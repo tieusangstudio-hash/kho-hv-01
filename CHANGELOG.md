@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.164] - 2026-12-27
+### Thêm mới
+- **Bộ TISA V5.15: cộng sự Chuyên Gia SEO Web.** Đưa địa chỉ web là cộng sự soát ngay, chỉ ra tối đa 3 việc nên sửa trước. Gõ "Bắt Đầu" để làm trọn gói: từ khóa, kế hoạch 90 ngày, viết bài, backlink, đo kết quả.
+- **Tìm từ khóa từ gợi ý thật của Google**, đọc số liệu Search Console để tìm từ sắp lên top. Chưa có số thì ghi "chưa đo", không tự đoán.
+- **Viết và đăng bài lên WordPress**, mặc định là bản nháp chờ anh/chị duyệt. Bài được soát lỗi trước khi đăng.
+- **Backlink đúng luật Google.** Cộng sự chọn nơi uy tín, soạn sẵn, ghi sổ và kiểm tra link còn sống không. Mật khẩu, mã xác minh và điều khoản do anh/chị tự làm. Không rải link hàng loạt, không hứa top 1.
+- Kèm 10 kỹ năng SEO mã nguồn mở (giấy phép MIT) từ marketingskills và claude-seo.
+
 ## [0.631.163] - 2026-12-26
 ### Sửa lỗi
 - **Bộ TISA V5.14: anh/chị tự làm nhân vật trong video của mình.** Trước đây luật về người thật viết chưa rõ, nên cộng sự làm video có lúc từ chối cả khi anh/chị dùng ảnh của chính mình. Nay anh/chị được đóng vai chính, diễn chung với nhân vật AI, kể cả trong truyện hư cấu.

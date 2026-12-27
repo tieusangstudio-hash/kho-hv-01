@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.164] - 2026-12-27
+### Added
+- **TISA V5.15: new Web SEO Expert agent (Chuyên Gia SEO Web).** Give it a website and it audits the site right away and names at most three things to fix first. Type "Bắt Đầu" for the full service: keywords, a 90-day plan, articles, backlinks and reporting.
+- **Keyword research from real Google suggestions**, plus Search Console data to find terms close to the top. Missing numbers are marked as not measured, never guessed.
+- **Writes and publishes to WordPress**, as drafts awaiting your approval by default. Every article is checked first.
+- **Backlinks within Google's rules.** The agent picks reputable places, prepares the content, keeps a log and checks that links are still live. You handle passwords, verification codes and terms. No mass link building and no promise of a top position.
+- Includes 10 open-source SEO skills (MIT) from marketingskills and claude-seo.
+
 ## [0.631.163] - 2026-12-26
 ### Fixed
 - **TISA V5.14: you can be a character in your own videos.** The rule about real people was unclear, so video agents sometimes refused even when you used your own photo. You can now play the lead and share scenes with AI characters, including in fictional stories.
