@@ -84,7 +84,7 @@
 .nv-note.c-ask { color: var(--nv-ask); }
 .nv-chipcol { padding-top: 1px; }
 .nv-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--surface-2); color: var(--text2); white-space: nowrap; }
-.nv-chip.s-run { color: var(--nv-run); } .nv-chip.s-ask { color: var(--nv-ask); } .nv-chip.c-over { color: var(--nv-over); }
+.nv-chip.s-run { color: var(--nv-run); } .nv-chip.s-ask { color: var(--nv-ask); } .nv-chip.s-calm, .nv-chip.c-over { color: var(--nv-over); }
 .nv-dots { width: 36px; height: 36px; flex: none; border: 0; border-radius: 10px; background: none; color: var(--text3); cursor: pointer;
   display: grid; place-items: center; opacity: 0; }
 .nv-rw:hover .nv-dots, .nv-rrow:hover .nv-dots, .nv-dots:focus-visible { opacity: 1; }

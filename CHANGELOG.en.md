@@ -8,6 +8,19 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.165] - 2026-12-28
+### Added
+- **TISA V5.16: the Monitor page shows where every job stands.** Open the Work menu, then Monitor: background jobs, Team jobs, assigned projects and interrupted chats share one board, split into needs a decision, stuck, running, waiting and just finished. Approve, pick A/B/C or give an order on each row; it goes to that job only.
+- **A red count on the Work menu** shows how many jobs are waiting for you or stuck. TISA BOT reminds you at 8:30 and 15:00 until they are handled. Change the times or turn it off in the Monitor settings.
+### Fixed
+- **Jobs that sat still after you assigned them.** New brains start with "AI self-driving" off, so assigned work neither ran nor said so. Work you assign now always runs. If you turned the switch off yourself, jobs still wait as you asked.
+- **Jobs that hit an error and stayed there.** They used to be retried once. They now run again several times, from 2 minutes to 12 hours apart, and the AI is told to check what already went through so nothing is sent or posted twice. Jobs you told it to stop are not run again.
+- **"I will report back" with nothing running**, or a chat cut off by a shutdown: a few minutes later the work continues in the same chat.
+- **Secondary machines in Multiple machines did no work.** They now run the jobs assigned on them and the schedules set for them.
+### Improved
+- You are asked only for a sign-in, a permission, an approval, a choice, or when every retry has failed. A stopped job no longer says TISA BOT is taking care of it.
+- To turn automatic retries off, open Monitor, Settings, and clear "Tự chạy lại việc bị dừng".
+
 ## [0.631.164] - 2026-12-27
 ### Added
 - **TISA V5.15: new Web SEO Expert agent (Chuyên Gia SEO Web).** Give it a website and it audits the site right away and names at most three things to fix first. Type "Bắt Đầu" for the full service: keywords, a 90-day plan, articles, backlinks and reporting.

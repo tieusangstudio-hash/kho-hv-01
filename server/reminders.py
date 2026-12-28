@@ -182,6 +182,17 @@ def may_lich_hieu_ghim() -> bool:
         return False
 
 
+def may_lich_dang_bat() -> bool:
+    """Máy giữ vai lịch có đang bật không, theo nhịp Trạm gần nhất."""
+    try:
+        import tisa_nhieu_may as nm
+        n = nm._tt.get("nhip") or {}
+        giu = (((n.get("vai") or {}).get("lich")) or {}).get("may_id") or ""
+        return any(x.get("id") == giu and x.get("dang_bat") for x in (n.get("may") or []))
+    except Exception:
+        return False
+
+
 def can_ghim_may(rem: dict) -> bool:
     return (rem.get("mode") in GHIM_MAY_MODES and not rem.get("cron")
             and int(float(rem.get("repeat_min") or 0)) <= 0)
@@ -197,7 +208,11 @@ def chay_o_may_nay(rem: dict, lich_o_day: bool, ma_may: str, now: float = None, 
     if ghim == ma_may:
         if lich_o_day:
             return True
-        return bool(may_lich_hieu_ghim() if lich_hieu_ghim is None else lich_hieu_ghim)
+        if not (may_lich_hieu_ghim() if lich_hieu_ghim is None else lich_hieu_ghim):
+            return False
+        # V5.16: đã trễ tới mức máy giữ vai lịch làm thay (GHIM_MAY_NHUONG_S) thì máy này thôi, để một việc không chạy ở hai máy.
+        tre = (_now() if now is None else now) - float(rem.get("due_at") or 0)
+        return tre < GHIM_MAY_NHUONG_S - 300 or not may_lich_dang_bat()
     if not lich_o_day:
         return False
     now = _now() if now is None else now
@@ -743,6 +758,7 @@ class RemindersFeature:
         return {"id": r.get("id"), "text": r.get("text"), "label": r.get("label"),
                 "mode": r.get("mode"), "status": r.get("status"),
                 "due_at": r.get("due_at"), "due_human": _fmt_vn(r.get("due_at", 0), tz),
+                "created_at": r.get("created_at") or 0,
                 "chat_id": r.get("chat_id"), "repeat_min": r.get("repeat_min", 0),
                 # cron_human: "0 7 * * *" đọc thành "7:00 mỗi ngày". Thẻ việc chỉ hiện biểu thức
                 # thô thì người dùng không biết lịch chạy lúc nào - đúng lỗi khách báo.

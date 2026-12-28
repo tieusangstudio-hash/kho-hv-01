@@ -1956,6 +1956,11 @@ async def _stop_web_chat(session_id: str) -> "str | None":
     job = _CHAT_RUNTIME.get_job(sid)
     tag = _CHAT_RUNTIME.cancel_session(sid)
     tien_trinh_nen.drop_stopped_followups(f"{WEB_CHAT_PREFIX}{sid}", since=job.started if job else None)
+    try:
+        import tisa_giam_sat
+        await asyncio.to_thread(tisa_giam_sat.ghi_dung, sid)     # V5.16: chủ bấm Dừng thì bảng Giám sát không tự làm tiếp câu đó
+    except Exception as _e:  # noqa: BLE001
+        print(f"[giam sat] ghi lần bấm dừng lỗi: {type(_e).__name__}: {_e}", file=sys.stderr)
     if limit_resume.REGISTRY.cancel(sid):
         await _CHAT_RUNTIME.publish({"type": "resume", "session_id": sid, "state": "cancelled", "reason": "stopped"})
     return tag
@@ -17941,6 +17946,7 @@ tasks_feature.deps.learn_hook = learn_feature.enqueue_job
 import reminders as reminders_mod
 import webhook_lazy  # the webhook routes; the platform itself loads at startup (keeps `import main` light)
 import incident_desk as incident_desk_mod
+import tisa_tu_lam_tiep      # V5.16: việc dừng thì tự chạy lại, máy phụ tự làm việc của mình
 import sentinel
 import change_receipt
 import team_bundle
@@ -18758,7 +18764,7 @@ def _viec_nen_view(brain: str, chat_id: str = "") -> dict:
     except Exception:
         tasks = []
     try:
-        orchestration = tasks_feature.store.board_mode(root)
+        orchestration = tasks_feature.store.owner_mode(root)     # V5.16: công tắc chưa ai đụng tới, việc chủ giao vẫn tự chạy
     except Exception:
         orchestration = "off"
     try:
@@ -19154,7 +19160,7 @@ def _push_chat_answer(conv_sid: str, final_text: str) -> bool:
 
 
 async def _canh_bao_hua_suong(brain: str, chat_id: str, final_text: str,
-                              runtime_trace=None) -> str:
+                              runtime_trace=None, loi_chu: str = "") -> str:
     """Dòng sự thật khi TISA BOT hứa "xong em báo" mà lượt đó KHÔNG có việc nền nào.
 
     Trả về chuỗi cảnh báo (rỗng = không cần cảnh báo). Người gọi quyết định dán vào đâu:
@@ -19166,12 +19172,26 @@ async def _canh_bao_hua_suong(brain: str, chat_id: str, final_text: str,
     mau = background_status.detect_promise(final_text or "")
     if not mau:
         return ""
+    tu_lam = False
     try:
         view = _viec_nen_view(brain, chat_id)
     except Exception:
         return ""    # không đọc được kho việc thì im, thà thiếu cảnh báo còn hơn cảnh báo sai
     if background_status.has_pending_work(view):
         return ""
+    # V5.16: lời hứa không có việc nào đứng sau được ghi lên bảng Giám sát (menu Giám sát), có nút Làm luôn, để không
+    # trôi mất như học viên báo 27/12/2026. Việc vừa giao cho Team hay bảng Giao dự án thì là việc thật, không cảnh báo.
+    try:
+        import tisa_giam_sat
+        if await asyncio.to_thread(tisa_giam_sat.vua_giao_noi_khac, chat_id):
+            return ""
+        await asyncio.to_thread(tisa_giam_sat.ghi_hua, _brain_root(brain), chat_id, loi_chu, final_text)
+        trang_thai = await asyncio.to_thread(tisa_giam_sat.hua_the_nao, chat_id)
+        if trang_thai == "cho_chu":       # câu trả lời kết bằng việc nhờ chủ: AI đang chờ chủ, không phải hứa suông
+            return ""
+        tu_lam = trang_thai == "tu_lam"
+    except Exception as e:  # noqa: BLE001 - bảng Giám sát hỏng thì vẫn còn dòng cảnh báo bên dưới
+        print(f"[giam sat] ghi lời hứa lỗi: {type(e).__name__}: {e}", file=sys.stderr)
     try:
         _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "promise.unbacked", {
             "pattern": mau, "orchestration": view.get("orchestration") or "",
@@ -19179,7 +19199,7 @@ async def _canh_bao_hua_suong(brain: str, chat_id: str, final_text: str,
         })
     except Exception:
         pass
-    return background_status.promise_note(view.get("orchestration") or "")
+    return background_status.promise_note(view.get("orchestration") or "", tu_lam)
 
 
 # ---- Link file trong câu trả lời: đưa về ĐÚNG đường dẫn mà khung chat mở được ----
@@ -19953,6 +19973,14 @@ async def _start_scheduler():
             try:
                 await asyncio.sleep(30)
                 if os.environ.get("TISA_CACH_LY") == "1":
+                    # V5.16: máy phụ của Nhiều máy (không giữ vai lịch) vẫn tự làm việc giao TRÊN MÁY NÀY và lịch hẹn ghim vào
+                    # chính nó. Trước đây dòng continue chặn luôn cả hai, việc giao ở máy phụ nằm im không ai chạy.
+                    if tisa_tu_lam_tiep.may_phu():
+                        try:
+                            await tasks_feature.tick()
+                            await reminders_feature.tick(schedules_run_here())
+                        except Exception as pe:  # noqa: BLE001
+                            print(f"[may phu tick] {type(pe).__name__}: {pe}", file=__import__('sys').stderr)
                     continue
                 # 1) Multi-loop tự cải thiện: mỗi tick chọn TỐI ĐA 1 loop đến hạn
                 #    (quá hạn lâu nhất), chạy tuần tự qua lock toàn cục.
@@ -22856,6 +22884,8 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
             try:
                 if bo:
                     tasks_feature.store.cancel_running(tid, "câu nói thêm, không có việc mới")
+                elif hong == "anh bảo dừng":      # V5.16: chủ bảo dừng là hủy, không phải việc hỏng cần xem
+                    tasks_feature.store.cancel_running(tid, hong)
                 elif hong:
                     tasks_feature.store.block(tid, "", "voice_live", str(hong)[:2000], result=str(ket_qua or "")[:20000])
                 else:
@@ -25812,7 +25842,7 @@ async def _chat_socket(ws):
                 # nên F5 vẫn còn - người dùng cần thấy dòng này đúng lúc họ quay lại đợi.
                 try:
                     _canh_bao = await _canh_bao_hua_suong(
-                        brain, WEB_CHAT_PREFIX + conv_sid, final_text, runtime_trace)
+                        brain, WEB_CHAT_PREFIX + conv_sid, final_text, runtime_trace, _lang_turn_text(user_message))
                     if _canh_bao:
                         await push_to_chat(conv_sid, _canh_bao)
                 except Exception as _e:
@@ -26624,11 +26654,11 @@ async def _chat_socket(ws):
                 if row["acted"]:
                     why = localefmt.chu(
                         "Máy chủ khởi động lại khi TISA BOT đang làm dở câu này, và lượt đó đã làm một việc ra ngoài "
-                        "(gửi, đăng, tạo...). TISA BOT không tự chạy lại để tránh làm trùng. Nhắn \"làm tiếp\" nếu "
-                        "bạn muốn TISA BOT làm nốt.",
+                        "(gửi, đăng, tạo...). Vài phút nữa TISA BOT tự kiểm lại phần đã làm rồi làm nốt phần còn thiếu, "
+                        "không gửi hay đăng lần hai.",
                         "The server restarted while TISA BOT was in the middle of this, and that turn had already done "
-                        "something outside (sent, posted, created...). TISA BOT did not run it again so nothing "
-                        "happens twice. Say \"continue\" if you want TISA BOT to finish.")
+                        "something outside (sent, posted, created...). In a few minutes TISA BOT checks what already went "
+                        "through and finishes the rest, without sending or posting twice.")
                 elif int(row["resumes"] or 0) >= turn_ledger.MAX_RESUMES:
                     why = localefmt.chu(
                         "Máy chủ đã khởi động lại nhiều lần khi đang trả lời câu này nên TISA BOT dừng tự chạy lại. "
@@ -26638,6 +26668,13 @@ async def _chat_socket(ws):
                 if why:
                     turn_ledger.drop(sid)
                     _persist_limit_notice(store, sid, row["user_message"], why)
+                    if row["acted"]:
+                        try:      # V5.16: bảng Giám sát tự mở lượt "kiểm rồi làm nốt" sau vài phút
+                            import tisa_giam_sat
+                            await asyncio.to_thread(tisa_giam_sat.ghi_hua, _brain_root(row["brain"]), f"{WEB_CHAT_PREFIX}{sid}",
+                                                    row["user_text"] or row["user_message"], why, "ngat")
+                        except Exception as _e:  # noqa: BLE001
+                            print(f"[giam sat] ghi lượt bị ngắt lỗi: {type(_e).__name__}: {_e}", file=sys.stderr)
                     await send_raw({"type": "system", "session_id": sid, "content": why})
                     continue
                 await send_raw({"type": "system", "session_id": sid, "content": localefmt.chu(
@@ -31162,7 +31199,7 @@ async def _tg_answer(text, meta=None, progress=None, channel="telegram", bot=Non
         if not bot and isinstance(out, dict):
             try:
                 _canh_bao = await _canh_bao_hua_suong(
-                    brain, str(chat_id or ""), out.get("text") or "", runtime_trace)
+                    brain, str(chat_id or ""), out.get("text") or "", runtime_trace, text)
                 if _canh_bao:
                     out["text"] = (out.get("text") or "") + "\n\n" + _canh_bao
             except Exception as e:
@@ -38681,7 +38718,7 @@ async def agent_jobs_list(slug: str, brain: str = "brain", source: str = "all", 
                                  source=source, bucket=bucket, cursor=cursor, limit=limit, marks=job_marks.marks(root),
                                  runs=_workflow_runs_store(), steps_of=_workflow_steps_of(root),
                                  schedules=lambda: _agent_schedules(root))
-        out["board"] = tasks_feature.store.board_mode(root)
+        out["board"] = tasks_feature.store.owner_mode(root)
         out["max_workers"] = tasks_feature.max_workers
         out["teams"] = _agent_jobs_teams(key, root)
         return dict(out, ok=True, agent_key=key)
@@ -38778,7 +38815,7 @@ async def agent_jobs_assign(slug: str, request: Request, brain: str = "brain"):
             if sub.get("task_id") and sub.get("created"):
                 _TEAM_API.kick()
             return {"ok": True, "task_id": sub.get("task_id"), "team_id": team_id, "kind": kind,
-                    "created": bool(sub.get("created")), "board": tasks_feature.store.board_mode(root)}
+                    "created": bool(sub.get("created")), "board": tasks_feature.store.owner_mode(root)}
         return await _TEAM_API.io(_team)
 
     def _do():
@@ -38797,7 +38834,7 @@ async def agent_jobs_assign(slug: str, request: Request, brain: str = "brain"):
                                     idempotency_key=agent_jobs.assign_key(key, slug, nonce, kind, link),
                                     dedupe_title=False)
         return {"ok": True, "task_id": tid, "session_id": sid, "kind": kind,
-                "board": tasks_feature.store.board_mode(root)}
+                "board": tasks_feature.store.owner_mode(root)}
     return await asyncio.to_thread(_do)
 
 
@@ -40099,6 +40136,55 @@ try:
     tisa_don_dep.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_don_dep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: bảng Giám sát mọi việc, duyệt và ra lệnh trên từng dòng, tự nhắc việc kẹt (server/tisa_giam_sat.py, V5.16) ----
+_GS_TEN: dict = {}
+
+
+def _gs_ten_cong_su(slug: str) -> str:
+    slug = str(slug or "").strip()
+    if not re.fullmatch(r"[\w-]{1,80}", slug):
+        return ""
+    hit = _GS_TEN.get(slug)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    ten = slug
+    for root in _background_brains():
+        try:
+            dau = (Path(_agents_dir(root)) / f"{slug}.md").read_text(encoding="utf-8")[:3000]
+        except OSError:
+            continue
+        m = re.search(r"^name:\s*[\"']?(.+?)[\"']?\s*$", dau, re.M)
+        ten = m[1] if m else slug
+        break
+    _GS_TEN[slug] = (time.time(), ten)
+    return ten
+
+
+async def _gs_mo_luot(sid: str, text: str, brain: str) -> bool:
+    """Lệnh của chủ trên bảng Giám sát mở một lượt trong đúng khung chat đó (cùng đường với lượt nối tiếp việc nền)."""
+    if _NOI_TIEP_CHUNG[0]:
+        tk = asyncio.create_task(_NOI_TIEP_CHUNG[0](sid, text, brain or "brain", 0))
+        _PUSH_TASKS.add(tk)
+        tk.add_done_callback(_PUSH_TASKS.discard)
+    else:       # máy chủ vừa khởi động, chưa trang nào nối vào: xếp hàng, trang đầu tiên mở ra là chạy
+        _CHO_NOI_TIEP.append((sid, text, 0))
+    return True
+
+
+async def _gs_bao(text: str, title: str, dedup: str) -> None:
+    await _notify_owner("", text, kind="report", label=localefmt.chu("Giám sát", "Monitor"), source="giam-sat", level="urgent", group="question",
+                        title=title, dedup=dedup, brain=_brain_root("brain"))
+
+
+try:
+    import tisa_giam_sat
+    tisa_giam_sat.gan(app, tasks=lambda: tasks_feature, team=lambda: _TEAM_API, sessions=lambda: get_store(), loops=lambda: loop_feature,
+                      reminders=lambda: reminders_feature, brains=_background_brains, ten_cong_su=_gs_ten_cong_su, nao_ui=_brain_ui_value,
+                      chat_dang_chay=lambda sid: _CHAT_RUNTIME.get_job(sid), mo_luot=_gs_mo_luot, bao=_gs_bao)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_giam_sat] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: tự tóm tắt nội dung cuộc hội thoại thành tên ô chat (server/tisa_tom_tat_chat.py) ----

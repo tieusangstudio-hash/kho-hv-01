@@ -109,7 +109,7 @@ def detect_promise(text: str, lang: str = "") -> str:
     return ""
 
 
-def promise_note(orchestration: str = "") -> str:
+def promise_note(orchestration: str = "", tu_lam: bool = False) -> str:
     """Dòng sự thật dán dưới câu trả lời có hứa mà KHÔNG có việc nền nào.
 
     Viết ở ngôi TISA BOT, bằng lời nói, không bảng và không em dash (luật CLAUDE.md).
@@ -119,6 +119,12 @@ def promise_note(orchestration: str = "") -> str:
     đúng nhưng là chuyện nội bộ, đọc giữa dòng chat thì chỉ thấy rối. Dòng này chỉ cần trả lời
     hai câu hỏi của người đọc: có báo cáo nào tự về không, và giờ phải làm gì.
     """
+    if tu_lam:      # V5.16 (chủ 28/12/2026: "nó phải tự làm chứ"): đã có hẹn giờ tự làm, không bắt chủ nhắn "làm luôn"
+        return localefmt.chu(
+            "Câu trả lời trên hẹn báo lại nhưng chưa có việc nào đang chạy. Vài phút nữa TISA BOT tự làm luôn rồi báo kết quả "
+            "ngay tại đây, không cần nhắc. Muốn thôi thì nhắn \"thôi khỏi\".",
+            "The answer above promises to report back but nothing is running yet. In a few minutes TISA BOT does it by itself "
+            "and reports right here; no reminder needed. To drop it, reply \"no longer needed\".")
     lines = [
         localefmt.chu(
             "⚠ Câu trả lời trên hẹn sẽ báo lại nhưng KHÔNG đặt việc nền nào, nên sẽ không có báo cáo "
@@ -128,14 +134,23 @@ def promise_note(orchestration: str = "") -> str:
             "arrive here on its own. Reply \"do it now\" and I will do it right away, or \"queue it\" "
             "and I will queue it so the result lands in this chat by itself."),
     ]
+    lines.append(localefmt.chu(
+        "Việc này đã được ghi vào bảng Giám sát (menu Việc) để không bị quên: bấm Làm luôn ở đó cũng được.",
+        "It is on the Monitor board (Work menu) so it is not forgotten: press Do it now there."))
     if orchestration and orchestration != "auto":
         lines.append(localefmt.chu(
-            "Lưu ý thêm: việc nền của brain này chưa tự chạy, có giao thì cũng nằm chờ. Bật "
-            "\"AI tự vận hành\" ở trang Nhiệm vụ nếu muốn nó chạy một mình.",
+            "Lưu ý thêm: anh/chị đã tắt \"AI tự vận hành\" ở trang Nhiệm vụ, nên việc nền mới giao sẽ nằm chờ "
+            "tới khi bật lại, hoặc bấm Chạy ở bảng Giám sát.",
             "Also note: background work in this brain does not run on its own yet, so queued work "
             "just waits. Turn on \"AI self-driving\" on the Tasks page to let it run by itself."
         ))
     return "\n\n".join(lines)
+
+
+def _khung_khac(viec: dict, chat_id: str) -> bool:
+    """Việc của một khung chat KHÁC trên dashboard: nó sẽ báo ở đó, không đỡ lưng được lời hứa ở đây."""
+    c = str(viec.get("chat_id") or "")
+    return c.startswith("web:") and c != str(chat_id or "")
 
 
 def _task_item(task: dict, chat_id: str) -> dict:
@@ -146,6 +161,8 @@ def _task_item(task: dict, chat_id: str) -> dict:
         "title": str(task.get("title") or tid)[:160],
         "status": str(task.get("status") or "triage"),
         "mine": bool(chat_id) and str(task.get("chat_id") or "") == chat_id,
+        "khac": _khung_khac(task, chat_id),
+        "born": float(task.get("created_at") or 0),
         "at": float(task.get("updated_at") or task.get("created_at") or 0),
     }
 
@@ -170,6 +187,8 @@ def _reminder_item(rem: dict, chat_id: str) -> dict:
         "title": str(rem.get("label") or rem.get("text") or rid)[:160],
         "status": "pending",
         "mine": bool(chat_id) and str(rem.get("chat_id") or "") == chat_id,
+        "khac": _khung_khac(rem, chat_id),
+        "born": float(rem.get("created_at") or 0),
         "at": float(rem.get("due_at") or 0),
         "due": str(rem.get("due_human") or ""),
     }
@@ -184,6 +203,8 @@ def _job_item(job: dict, chat_id: str) -> dict:
         "title": str(job.get("mo_ta") or localefmt.chu("tiến trình nền", "background process"))[:160],
         "status": "running",
         "mine": bool(chat_id) and str(job.get("chat_id") or "") == chat_id,
+        "khac": _khung_khac(job, chat_id),
+        "born": float(job.get("bat_dau") or 0),
         "at": float(job.get("bat_dau") or 0),
     }
     try:   # V3.55: tên dễ hiểu + dòng tiến độ cuối của nhật ký việc đó (tisa_viec_ngam.py); hỏng thì thẻ như cũ
@@ -197,6 +218,18 @@ def _job_item(job: dict, chat_id: str) -> dict:
     except Exception:  # noqa: BLE001
         pass
     return item
+
+
+# Lời hứa ở lượt vừa rồi còn được đỡ lưng bởi một việc VỪA mới sinh ra dù nó báo về nơi khác (Zalo, Telegram, thiếu người nhận).
+MOI_GIAO_SEC = 10 * 60
+
+
+def _do_lung(x: dict, orchestration: str, moc: float) -> bool:
+    """Mục này có tự nói chuyện lại với khung chat đang hỏi không (xem has_pending_work)."""
+    st = str(x.get("status") or "")
+    if x.get("kind") == "task" and not (st == "running" or (orchestration == "auto" and st in QUEUED_TASK_STATUS)):
+        return False        # bị chặn, chờ duyệt, nằm chờ vì công tắc tắt: không tự chạy tiếp được
+    return bool(x.get("mine")) or (not x.get("khac") and moc - float(x.get("born") or 0) <= MOI_GIAO_SEC)
 
 
 def active_view(tasks: list, loops: list, reminders: list, chat_id: str = "",
@@ -253,6 +286,9 @@ def active_view(tasks: list, loops: list, reminders: list, chat_id: str = "",
         x["stalled"] = bool(tat_dieu_phoi and x["kind"] == "task"
                             and x["status"] in QUEUED_TASK_STATUS and moi)
 
+    # Tính trên ĐỦ danh sách, trước khi cắt còn MAX_ITEMS (has_pending_work đọc lại ô này).
+    dieu_phoi = "auto" if not tat_dieu_phoi else str(orchestration or "off")
+    se_bao = bool(voice_tasks) or any(_do_lung(x, dieu_phoi, moc) for x in items)
     mine = [x for x in items if x["mine"]]
     running = [x for x in items if x["status"] == "running"]
     stalled = [x for x in items if x["stalled"]]
@@ -265,6 +301,7 @@ def active_view(tasks: list, loops: list, reminders: list, chat_id: str = "",
         # Đếm riêng việc nền của bộ não giọng: dashboard dùng số này để biết khi nào nên tự hỏi
         # thăm "em vẫn đang xem" (chỉ hỏi thăm cho việc của chính cuộc nói chuyện này).
         "voice_count": len(voice_tasks or []),
+        "will_report": se_bao,
         "level": level,
         "orchestration": str(orchestration or "off"),
         "items": items[:MAX_ITEMS],
@@ -272,17 +309,21 @@ def active_view(tasks: list, loops: list, reminders: list, chat_id: str = "",
     }
 
 
-def has_pending_work(view: dict) -> bool:
-    """Có thứ gì đó sẽ tự nói chuyện lại với khung chat này không.
+def has_pending_work(view: dict, now: float = 0.0) -> bool:
+    """Có thứ gì đó sẽ tự nói chuyện lại với KHUNG CHAT NÀY không.
 
     Dùng để quyết định có dán dòng cảnh báo hứa suông hay không. Việc đang XẾP HÀNG mà điều
     phối tắt thì KHÔNG tính là có: nó sẽ nằm im, và im lặng đúng là thứ người dùng đang than.
+
+    V5.16 (học viên báo 27/12/2026): bản cũ chỉ hỏi "bộ não này có việc nền nào không". Máy nào cũng có vài nhắc hẹn,
+    nên câu trả lời luôn là "có" và lời hứa suông KHÔNG BAO GIỜ bị bắt: người dùng ngồi đợi một báo cáo không có thật.
+    Giờ chỉ tính thứ thuộc đúng khung chat này, hoặc một việc vừa được giao trong 10 phút. Nhắc hẹn của việc
+    khác, loop của nhóm khác, việc nền của khung chat khác không còn che được lời hứa ở đây.
     """
     if not isinstance(view, dict):
         return False
-    if view.get("running_count"):
-        return True
-    if str(view.get("orchestration") or "off") == "auto" and view.get("count"):
-        return True
-    # Loop và nhắc hẹn tự chạy bằng scheduler riêng, không phụ thuộc điều phối Kanban.
-    return any(x.get("kind") in ("loop", "reminder") for x in (view.get("items") or []))
+    if "will_report" in view:
+        return bool(view["will_report"])
+    moc = float(now) or time.time()
+    muc = str(view.get("orchestration") or "off")
+    return bool(view.get("voice_count")) or any(_do_lung(x, muc, moc) for x in view.get("items") or [])

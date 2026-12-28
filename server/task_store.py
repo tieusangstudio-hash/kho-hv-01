@@ -185,7 +185,7 @@ def plan_round(meta: dict, cur: dict, reason: str, result: str, auto_fix: bool) 
 
 
 def _is_owner_entry(x: dict) -> bool:
-    return x.get("kind") == "followup" or (bool(x.get("a")) and x.get("kind") != "acceptance_fix"
+    return x.get("kind") == "followup" or (bool(x.get("a")) and x.get("kind") not in ("acceptance_fix", "self_rerun")
                                            and x.get("by") != "checker")
 
 
@@ -1077,7 +1077,9 @@ class TaskStore:
                 self._db.rollback()
                 raise
 
-    def next_candidate(self, brain_root: str) -> Optional[dict]:
+    def next_candidate(self, brain_root: str, since: float = 0.0) -> Optional[dict]:
+        """`since` > 0 (a machine that joined Nhiều máy with a copy of another machine's jobs): only jobs of this machine."""
+        rieng, them = self._since_sql(since)
         with self._lock:
             # Trợ lý đang chạy một việc giao trực tiếp thì việc kế của CÙNG trợ lý đứng chờ; việc khác vẫn đi tiếp
             # (không bỏ đói ai), và việc của trợ lý đó vẫn theo đúng thứ tự (FIFO trong cùng ưu tiên).
@@ -1093,12 +1095,12 @@ class TaskStore:
             # `not_before`: việc đang đợi gói thuê bao mở lại hạn mức chưa tới giờ thì
             # không phải ứng viên, dù status vẫn là ready.
             cur = self._db.execute(
-                """SELECT * FROM tasks
+                f"""SELECT * FROM tasks
                    WHERE brain_root=? AND status IN ('triage','ready')
-                     AND not_before <= ?
+                     AND not_before <= ? AND {rieng}
                    ORDER BY CASE status WHEN 'triage' THEN 0 ELSE 1 END,
                             priority, created_at""",
-                (brain_root, now()),
+                (brain_root, now(), *them),
             )
             row = None
             for r in cur:
@@ -1107,6 +1109,168 @@ class TaskStore:
                 row = r
                 break
         return self._task_from_row(row) if row else None
+
+    # V5.16 (học viên báo 27/12/2026: "giao nhiều việc, tưởng máy đang làm, mấy ngày sau hỏi lại mới biết chưa làm").
+    # Mọi bộ não mới mở ra với AI tự vận hành TẮT, nên việc chủ giao từ khung chat chỉ nằm xếp hàng mà không ai hay.
+    # Luật mới: công tắc đó chỉ quản việc AI TỰ NGHĨ RA. Việc do CHỦ giao thì chạy, và nút chủ bấm (chạy lại, trả lời,
+    # duyệt, dặn thêm) cũng chạy, kể cả khi công tắc tắt. Ba điều không đổi: việc AI tự học đề xuất ("learn"), việc do
+    # khách nhắn chatbot tạo ("bot:") và việc tồn từ trước bản này không tự chạy; chủ đã TỰ TAY tắt công tắc thì việc
+    # mới vẫn chờ như lời nút đó nói.
+    OWNER_RUN_KEY = "owner_jobs_run:v5.16"
+    OWNER_ORDER_EVENTS = ("operator_grant", "answered", "followup", "acceptance_fix", "owner_run")
+
+    def _since_sql(self, since: float) -> tuple[str, list]:
+        """Jobs created here after `since`, or older ones the owner gave an order on here after it."""
+        if not since:
+            return "1=1", []
+        dau = ",".join("?" for _ in self.OWNER_ORDER_EVENTS)
+        return (f"(created_at >= ? OR EXISTS(SELECT 1 FROM task_events e WHERE e.task_id=tasks.id AND e.created_at >= ? "
+                f"AND (e.event_type IN ({dau}) OR (e.event_type='operator_move' AND e.message LIKE '%-> ready: operator r%'))))",
+                [float(since), float(since), *self.OWNER_ORDER_EVENTS])
+
+    def _owner_run_since(self) -> float:
+        """When this install started running the owner's jobs on boards whose switch nobody touched. Written once."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT migrated_at FROM task_migrations WHERE migration_key=?", (self.OWNER_RUN_KEY,)).fetchone()
+            if row:
+                return float(row["migrated_at"])
+            ts = now()
+            self._db.execute("INSERT OR IGNORE INTO task_migrations(migration_key, migrated_at) VALUES (?, ?)",
+                             (self.OWNER_RUN_KEY, ts))
+            self._db.commit()
+            return ts
+
+    def switched_off_by_owner(self, brain_root: str) -> bool:
+        """The owner pressed the switch off (or Stop), as opposed to a board still at its first setting."""
+        self.ensure_board(brain_root)
+        with self._lock:
+            row = self._db.execute("SELECT orchestration, created_at, updated_at FROM boards WHERE brain_root=?",
+                                   (brain_root,)).fetchone()
+        return bool(row) and str(row["orchestration"]) != "auto" and \
+            float(row["updated_at"] or 0) - float(row["created_at"] or 0) > 5
+
+    def runs_owner_jobs(self, brain_root: str) -> bool:
+        """Whether a job the owner hands out now will run by itself on this board."""
+        return self.board_mode(brain_root) == "auto" or not self.switched_off_by_owner(brain_root)
+
+    def owner_mode(self, brain_root: str) -> str:
+        """The switch as it matters for a job the owner hands out now: "auto" when it will run by itself."""
+        return "auto" if self.runs_owner_jobs(brain_root) else self.board_mode(brain_root)
+
+    def watch_rows(self, done_since: float) -> dict:
+        """Every open job of every brain, Kanban and team, plus what finished lately, for the monitor board
+        (tisa_giam_sat.py). Two queries for the whole install instead of one per brain and per team."""
+        with self._lock:
+            rows = self._db.execute(
+                f"""SELECT * FROM tasks WHERE status IN ({','.join('?' for _ in ACTIVE_STATUS)}) OR status IN
+                    ({','.join('?' for _ in TEAM_OPEN_STATUS)}) OR (status='done' AND updated_at >= ?)
+                    ORDER BY updated_at DESC LIMIT 3000""",
+                (*sorted(ACTIVE_STATUS), *TEAM_OPEN_STATUS, float(done_since))).fetchall()
+            deps: dict = {}
+            for d in self._db.execute(
+                """SELECT d.task_id AS a, d.depends_on_id AS b, t.title AS title, t.status AS status
+                   FROM task_dependencies d JOIN tasks o ON o.id=d.task_id LEFT JOIN tasks t ON t.id=d.depends_on_id
+                   WHERE o.status='todo'"""):
+                deps.setdefault(str(d["a"]), []).append(
+                    {"id": str(d["b"]), "title": str(d["title"] or d["b"]), "status": str(d["status"] or "missing")})
+            out = [self._task_from_row(r, [x["id"] for x in deps.get(str(r["id"]), [])]) for r in rows]
+        return {"rows": out, "deps": deps}
+
+    def _owner_run_sql(self, brain_root: str) -> tuple[str, list]:
+        since = self._owner_run_since()
+        with self._lock:
+            row = self._db.execute("SELECT updated_at FROM boards WHERE brain_root=?", (brain_root,)).fetchone()
+        off = self.switched_off_by_owner(brain_root)
+        moc = max(since, float(row["updated_at"] or 0)) if (off and row) else since
+        dau = ",".join("?" for _ in self.OWNER_ORDER_EVENTS)
+        lenh = (f"EXISTS(SELECT 1 FROM task_events e WHERE e.task_id=tasks.id AND e.created_at >= ? "
+                f"AND (e.event_type IN ({dau}) OR (e.event_type='operator_move' AND e.message LIKE '%-> ready: operator r%')))")
+        args: list = [moc, *self.OWNER_ORDER_EVENTS]
+        if off:
+            return lenh, args
+        return f"({lenh} OR (created_at >= ? AND created_by <> 'learn' AND created_by NOT LIKE 'bot:%'))", args + [since]
+
+    def will_run(self, task_id: str) -> bool:
+        """Whether this waiting job starts on its own: its board is on, or it is the owner's own order."""
+        task = self.get_task(task_id)
+        if not task:
+            return False
+        root = str(task.get("brain_root") or "")
+        if self.board_mode(root) == "auto":
+            return True
+        dk, args = self._owner_run_sql(root)
+        with self._lock:
+            return self._db.execute(f"SELECT 1 FROM tasks WHERE id=? AND {dk}", (task_id, *args)).fetchone() is not None
+
+    def next_owner_candidate(self, brain_root: str, since: float = 0.0) -> Optional[dict]:
+        """`next_candidate` for a board whose switch is off: only what the owner handed out or told to run."""
+        dk, args = self._owner_run_sql(brain_root)
+        rieng, them = self._since_sql(since)
+        dk, args = f"{dk} AND {rieng}", [*args, *them]
+        with self._lock:
+            busy = {agent_prefix(r["idempotency_key"]) for r in self._db.execute(
+                """SELECT idempotency_key FROM tasks
+                   WHERE brain_root=? AND status='running' AND idempotency_key LIKE 'agent:%'""", (brain_root,))}
+            busy.discard("")
+            for r in self._db.execute(
+                f"""SELECT * FROM tasks WHERE brain_root=? AND lane<>'team' AND status IN ('triage','ready')
+                    AND not_before <= ? AND {dk}
+                    ORDER BY CASE status WHEN 'triage' THEN 0 ELSE 1 END, priority, created_at""",
+                (brain_root, now(), *args),
+            ):
+                if not (busy and agent_prefix(r["idempotency_key"]) in busy):
+                    return self._task_from_row(r)
+        return None
+
+    def self_rerun(self, task_id: str, note: str) -> bool:
+        """A job that stopped on a hitch goes back to the queue by itself (V5.16, tisa_tu_lam_tiep.py), with `note` telling
+        the next run to keep what is done and not to send or post twice. Not the owner's word, so it is logged apart from a
+        follow-up. False when the job is no longer stopped on a hitch (it runs, was cancelled, waits for the owner)."""
+        with self._lock:
+            self._tx()
+            try:
+                row = self._db.execute("SELECT * FROM tasks WHERE id=? AND lane<>'team'", (task_id,)).fetchone()
+                if not row or row["status"] != "blocked" or row["block_kind"] in ("needs_input", "capability", ACCEPTANCE_FAILED):
+                    self._db.rollback()
+                    return False
+                meta = _loads(row["metadata_json"], {})
+                qa = [x for x in (meta.get("qa") or []) if isinstance(x, dict) and x.get("kind") != "self_rerun"]
+                qa.append({"kind": "self_rerun", "q": str(row["block_reason"] or "")[:QA_TEXT_MAX], "a": str(note or "")[:QA_TEXT_MAX],
+                           "by": "tisa", "asked_at": now(), "answered_at": now(),
+                           "progress": str(row["result"] or "").strip()[:QA_PROGRESS_MAX]})
+                meta["qa"] = keep_qa(qa)
+                self._db.execute(
+                    """UPDATE tasks SET status='ready', block_kind='', block_reason='', attempts=0, metadata_json=?, claimed_by='',
+                       claim_expires_at=0, not_before=0, current_run_id='', updated_at=? WHERE id=?""", (_json(meta), now(), task_id))
+                self._event(task_id, "self_rerun", str(row["block_reason"] or "")[:400])
+                self._db.commit()
+                return True
+            except Exception:
+                self._db.rollback()
+                raise
+
+    def close_owner_stopped(self) -> int:
+        """Voice jobs the owner told to stop were kept as "blocked" and looked broken (V5.16): close them as cancelled.
+        `updated_at` stays, so old ones leave the board with the usual clean-up and can still be found in the history."""
+        with self._lock:
+            ids = [r["id"] for r in self._db.execute(
+                "SELECT id FROM tasks WHERE status='blocked' AND block_kind='voice_live' AND block_reason LIKE 'anh bảo dừng%'").fetchall()]
+            for tid in ids:
+                self._db.execute("UPDATE tasks SET status='cancelled', block_kind='cancelled' WHERE id=?", (tid,))
+                self._event(tid, "cancelled", "chủ đã bảo dừng")
+            if ids:
+                self._db.commit()
+        return len(ids)
+
+    def owner_run(self, task_id: str, reason: str = "") -> bool:
+        """The owner's "run it" on one job, whatever state it stopped in. False while it runs or when it is not here."""
+        if not self.move(task_id, "ready", "operator run" + (f": {reason[:200]}" if reason else "")):
+            return False
+        with self._lock:
+            self._event(task_id, "owner_run", (reason or "owner run")[:400])
+            self._db.commit()
+        return True
 
     def claim(
         self,

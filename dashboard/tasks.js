@@ -103,14 +103,14 @@
         var it = {
           id: "k:" + c.id, src: "kanban", ref: c.id, title: c.title || c.intent || "", desc: c.intent || "",
           who: agentOf(c) === CORE ? whoOf("k:" + c.id, c.created_by) : agentOf(c), st: st, date: ts.date || (FIN[st] ? null : today), time: ts.time, rep: "",
-          result: c.result || "", reason: c.block_reason || "", blockKind: c.block_kind || "", status: c.status,
+          result: c.result || "", reason: c.block_reason || "", blockKind: c.block_kind || "", status: c.status, tuChay: Number(c.self_rerun_at || 0),
           needsApproval: !!c.needs_approval, unverified: (c.status === "done" || c.status === "review") && String(md.acceptance_check || "") === "unverified",
           took: Number(md.run_seconds || 0), at: when || c.created_at || 0, raw: c
         };
         items.push(it);
         if (st === "done" || st === "cancel") log.push({ at: it.at, title: it.title, text: it.result, who: it.who, ok: st === "done", ref: it.id });
         if (st === "calm" && (c.block_kind === "transient" || c.block_kind === "limit")) {
-          fails.push({ id: "kf:" + c.id, ref: it.id, title: it.title, at: c.updated_at || now, why: c.block_reason || "", open: true, self: true });
+          fails.push({ id: "kf:" + c.id, ref: it.id, title: it.title, at: c.updated_at || now, why: c.block_reason || "", open: true, self: false });
         }
       });
     });
@@ -691,7 +691,8 @@
   function stIcon(it) {
     if (it.st === "run") return ic("loader-circle", "nv-spin c-run");
     if (it.st === "ask") return ic("circle-alert", "c-ask");
-    if (it.st === "calm") return ic("hourglass", "c-calm");
+    if (it.st === "calm" && it.tuChay) return ic("rotate-cw", "c-mute");
+    if (it.st === "calm") return ic("circle-alert", "c-over");   // V5.16: việc đã DỪNG, đồng hồ cát làm người xem tưởng còn chạy
     if (it.st === "done") return ic("circle-check", "c-ok");
     if (it.st === "cancel") return ic("circle-x", "c-mute");
     return '<span class="nv-ring"></span>';
@@ -703,6 +704,7 @@
   function chip(it) {
     if (it.over) return '<span class="nv-chip c-over">' + esc(tw("nv.st.over", { d: shortDate(it.date) })) + "</span>";
     if (it.unverified && it.st === "done") return '<span class="nv-chip s-ask">' + esc(tw("nv.st.unverified")) + "</span>";
+    if (it.st === "calm" && it.tuChay) return '<span class="nv-chip s-queue">' + esc(tw("nv.st.rerun", { t: hmOf(new Date(it.tuChay * 1000)) })) + "</span>";
     var k = { run: "nv.st.run", ask: "nv.st.ask", calm: "nv.st.calm", queue: "nv.st.queue", cancel: "nv.st.cancel" }[it.st];
     return k ? '<span class="nv-chip s-' + it.st + '">' + esc(tw(k)) + "</span>" : "";
   }

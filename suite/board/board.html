@@ -2370,6 +2370,9 @@ button.kh-med{cursor:zoom-in}
     $$('[data-sub-link]').forEach(function(a){if(a.getAttribute('data-sub-link')===v+'/'+sb)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(moved&&sb)try{window.scrollTo({top:0});}catch(e){}
     Object.keys(viewHooks).forEach(function(k){try{viewHooks[k](v);}catch(e){}});
+    /* V5.16: bảng Giám sát mở thẳng một việc: #ban-lam-viec/viec/<mã> */
+    if(parts[1]==='viec'&&parts[2]){var ma=decodeURIComponent(parts[2]),lan=0;try{history.replaceState(null,'',location.pathname+location.search+'#'+v);}catch(e){}
+      (function mo(){if(findResult(ma)){openResult(ma);return;}if(lan++<40)setTimeout(mo,300);else toast('Không thấy việc này trên bảng.');})();}
   }
   window.addEventListener('hashchange',route);
   function go(v){if(location.hash.split('/')[0]!=='#'+v||v.indexOf('/')>0)location.hash='#'+v;else route();try{window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});}catch(e){}}

@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/static/vendor/lucide-icons.css?v=1">
   <link rel="stylesheet" href="/static/style.css?v=186-g8-tisa">
   <link rel="stylesheet" href="/static/pin-bar.css?v=1">
-  <link rel="stylesheet" href="/static/console.css?v=150-3cham-tisa-v495">
+  <link rel="stylesheet" href="/static/console.css?v=151-3cham-tisa-v516">
   <link rel="stylesheet" href="/static/cong-ty.css?v=14-dt">
   <!-- Áp tông đã lưu TRƯỚC khi vẽ để không nháy tối rồi mới đổi sang sáng.
        Giá trị cũ "dim" (tông tối-nhạt, gỡ ở 0.9.250) quy về tối; theme.js sẽ ghi đè lại.
@@ -781,6 +781,7 @@
             <span class="rail-grp-ico" x-html="g.icon"></span>
             <span class="grp-name" x-text="g.label"></span>
             <span class="rail-dot" x-show="!$store.nav.isOpen(g.label) && $store.nav.groupUnread(g)" aria-hidden="true"></span>
+            <span class="rail-so" x-show="g.id === 'viec' && !$store.nav.isOpen(g.label) && $store.nav.canXuLy > 0" x-text="$store.nav.canXuLy > 99 ? '99+' : $store.nav.canXuLy" title="Việc đang chờ quyết hoặc bị kẹt"></span>
           </button>
           <div class="rail-grp-items">
             <!-- Nhãn mục đọc qua getter gọi t(), mà từ điển KHÔNG phải dữ liệu phản ứng của Alpine. Nhóm thường
@@ -792,6 +793,7 @@
                       @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
                 <span class="rail-ico" x-html="it.icon"></span>
                 <span class="rail-lbl" x-text="($store.nav.i18nTick, it.label)"></span>
+                <span class="rail-so" x-show="it.id === 'dq-giam-sat' && $store.nav.canXuLy > 0" x-text="$store.nav.canXuLy > 99 ? '99+' : $store.nav.canXuLy" title="Việc đang chờ quyết hoặc bị kẹt"></span>
                 <span class="rail-dot" x-show="$store.nav.unread[it.id]" role="img"
                       :aria-label="($store.nav.i18nTick, t('nav.unread'))" :title="($store.nav.i18nTick, t('nav.unread'))"></span>
               </button>
@@ -1211,10 +1213,10 @@
  ],
  "nhiemvu": [
   "/static/date-range.css?v=1",
-  "/static/tasks.css?v=10",
+  "/static/tasks.css?v=11-v516",
   "/static/date-range.js?v=1",
   "/static/tasks-stats.js?v=1",
-  "/static/tasks.js?v=12"
+  "/static/tasks.js?v=14-v516b"
  ]
 }</script>
   <script src="/static/nap-cham.js?v=1"></script>
@@ -1223,7 +1225,7 @@
   <!-- Start-up screen logic (2026-11-09): right after the dictionary, before the page modules. -->
   <script src="/static/boot-splash.js?v=1"></script>
   <script src="/static/vendor/lucide-icons.js?v=20"></script>
-  <script src="/static/tisa-icons.js?v=5-v507"></script>
+  <script src="/static/tisa-icons.js?v=7-v516b"></script>
   <script src="/static/icons.js?v=3"></script>
   <script src="/static/info-tip.js?v=2"></script>
   <!-- Timezone picker shared by the first-run setup and Settings (tz-picker.js, 0.443.0). -->
@@ -1399,7 +1401,7 @@
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=221-v507"></script>
+  <script src="/static/console.js?v=223-v516b"></script>
   <script src="/static/mobile-chat.js?v=17"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
@@ -1407,8 +1409,9 @@
   <!-- Mời tặng sao GitHub (0.324.0): thẻ hiện ở khoảnh khắc vui, xem server/star_nudge.py. -->
   <link rel="stylesheet" href="/static/star-nudge.css?v=3">
   <script src="/static/star-nudge.js?v=2"></script>
-  <script src="/static/notifications.js?v=16"></script>
+  <script src="/static/notifications.js?v=17-v516"></script>
   <script src="/static/rail-unread.js?v=1"></script>
+  <script src="/static/tisa-giam-sat-dem.js?v=1-v516"></script>
   <!-- Linh vật ở mép màn hình. Nạp SAU app.js vì nó chỉ được app.js gọi vào
        (setOrbState -> TISAPet.setState), và sau console.js để trang Cài đặt vẽ được thẻ chọn. -->
   <!-- Mascot menu the owner arranges (Settings > Mascot): load BEFORE pet.js, which builds its menu from it. -->
@@ -1427,7 +1430,7 @@
 <script src="/static/tisa-quan-tri-web.js?v=1"></script>
 <script src="/static/tisa-ban-giao.js?v=5"></script>
 <script src="/static/tisa-tro-ly-noi.js?v=16"></script>
-<script src="/static/tisa-doi-quan.js?v=9-v507"></script>
+<script src="/static/tisa-doi-quan.js?v=10-v516"></script>
 <script src="/static/tisa-coach-cai-dat.js?v=1"></script>
 <script src="/static/tisa-giao-dien.js?v=6"></script>
 <script src="/static/tisa-xem-tep.js?v=15"></script>

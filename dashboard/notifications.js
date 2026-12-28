@@ -848,6 +848,9 @@
   // gọi moTu() khi người dùng bấm vào thông báo của hệ điều hành.
   window.TISAInbox = {
     refresh: function () { taiThu(); },
+    // V5.16: bảng Giám sát mở đúng khung chat (đúng bộ não, đúng trang Cộng sự hay Team) của một dòng việc.
+    moMuc: function (item) { if (chuyenBrainNeuCan(item)) { setTimeout(function () { moThuTiep(item); }, 450); return; } moThuTiep(item); },
+    doiBrain: function (v) { return chuyenBrainNeuCan({ brain_ui: v }); },
     // Hội thoại đang mở thì thư của nó coi như đã đọc - không thì một kết quả bị đếm hai lần.
     docPhien: function (sid) {
       if (!sid) return;

@@ -136,7 +136,7 @@
     // can code, so a separate Coding area is redundant. Terminal lives here; Coding stays a real
     // page (old links, voice commands) but is hidden from the rail, see RAIL_AN.
     { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "browser"] },
-    { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["tasks", "webhooks"] },
+    { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["dq-giam-sat", "tasks", "webhooks"] },     // V5.16 (chủ 28/12): bảng Giám sát nằm trong nhóm Việc cho gọn
     { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-web", "mcp", "packs", "channels", "logins"] },
     { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-tai-khoan", "dq-sao-luu", "dq-nhan-vien", "dq-chuyen-may", "dq-ban-thu", "dq-kich-hoat"], foot: true },
   ];
@@ -10452,6 +10452,7 @@
       // Owner, 19/11/2026: a red dot on Chat, Partners and Team when something there is unread (rail-unread.js), in
       // place of a bell notification for every answer.
       unread: {},
+      canXuLy: 0,      // V5.16: số việc chờ quyết và đang kẹt trên bảng Giám sát (tisa-giam-sat-dem.js), hiện cạnh mục Giám sát
       groupUnread(g) { return !!(g && g.items && g.items.some(it => this.unread[it.id])); },
       get groups() { void this.i18nTick; return railGroups(); },
       get meta() { void this.i18nTick; return VIEW_META[this.active] || VIEW_META.home; },

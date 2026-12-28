@@ -41,6 +41,8 @@ import memory_control
 import plugins_host
 import once_ledger
 import task_store
+import tisa_giam_sat
+import tisa_tu_lam_tiep   # V5.16: việc dừng vì trục trặc thì tự chạy lại, không đợi chủ nhắc
 import turn_context
 from task_store import TaskStore, VALID_STATUS, agent_prefix as _agent_prefix
 
@@ -117,6 +119,7 @@ _VERDICT_RE = re.compile(
 _OWNER_ONLY_RE = re.compile(
     r"(mật khẩu|đăng nhập|mã xác (thực|nhận)|\botp\b|thanh toán|nạp tiền|chi tiền|cần (chủ|anh|chị|bạn) (duyệt|quyết|cho phép)"
     r"|password|sign[- ]?in|log ?in|verification code|payment|approval)", re.IGNORECASE)
+_LUA_CHON_RE = re.compile(r"^[A-Ea-e1-5]\s*[.):]\s*\S")      # "A. ...", "B) ...", "1. ..." under a worker's question
 NEEDS_INPUT = "[[NEEDS_INPUT]]"
 # The marker counts only where the worker is told to put it: at the START of a line (after list
 # or quote marks). Field report 14/10/2026 on 0.108.0 (job t_dbe86f05c62f): a worker that met the
@@ -200,12 +203,21 @@ def _stage_rule() -> str:
         return ""
 
 
+def _gio_ngay(ts: float) -> str:
+    """"10:35", hoặc "10:35 ngày 29/12" khi không phải hôm nay, theo múi giờ người dùng."""
+    try:
+        t, nay = datetime.fromtimestamp(ts, localefmt.tz()), datetime.now(localefmt.tz())
+    except Exception:  # noqa: BLE001
+        t, nay = datetime.fromtimestamp(ts), datetime.now()
+    return t.strftime("%H:%M") if t.date() == nay.date() else t.strftime(localefmt.chu("%H:%M ngày %d/%m", "%H:%M on %d/%m"))
+
+
 def owner_instructions(task: dict, limit: int = 6) -> list[str]:
     """The owner's own words on a job after it was handed out: follow-ups and answers, oldest first, newest last.
     The checker's fix reasons are not the owner's and are left out."""
     out: list[str] = []
     for x in ((task.get("metadata") or {}).get("qa") or []):
-        if not isinstance(x, dict) or not x.get("a") or x.get("kind") == "acceptance_fix":
+        if not isinstance(x, dict) or not x.get("a") or x.get("kind") in ("acceptance_fix", "self_rerun"):
             continue
         a = re.sub(r"\s+", " ", str(x.get("a") or "")).strip()[:800]
         if not a:
@@ -774,16 +786,23 @@ class TasksFeature:
     def _scan_candidates(self, active: set) -> list[dict]:
         """The blocking half of one dispatch pass: housekeeping writes and the next job of each auto board."""
         candidates: list[dict] = []
-        if os.environ.get("TISA_CACH_LY") == "1":
+        # V5.16: máy phụ của Nhiều máy cũng bật cờ TISA_CACH_LY (nó không giữ vai lịch), nên trước đây việc giao trên máy phụ
+        # nằm xếp hàng mãi: kho việc là của riêng từng máy, máy chính không thấy để làm thay. Giờ máy phụ tự làm việc của nó.
+        if not tisa_tu_lam_tiep.nhip_nen_chay():
             return candidates
+        rieng = tisa_tu_lam_tiep.moc_rieng()
         for root in self._brain_roots():
             self._housekeep(root, active)
-            if self.store.board_mode(root) != "auto":
-                continue
-            task = self.store.next_candidate(root)
+            # V5.16: công tắc tắt chỉ giữ lại việc AI tự nghĩ ra; việc chủ giao thì vẫn chạy (next_owner_candidate).
+            task = self.store.next_candidate(root, rieng) if self.store.board_mode(root) == "auto" \
+                else self.store.next_owner_candidate(root, rieng)
             if task:
                 candidates.append(task)
         return candidates
+
+    def _muc_chay(self, task_id: str, root: str) -> str:
+        """The switch as it matters for ONE job: "auto" when that job runs by itself (V5.16, the owner's own order)."""
+        return "auto" if self.store.will_run(task_id) else self.store.board_mode(root)
 
     async def _dispatch_available(self) -> None:
         self._prune_workers()
@@ -1702,6 +1721,9 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
                                    if best else "")
                                 + " rồi sửa theo cách khác, đừng đi tiếp từ bản tệ hơn.")
                 continue
+            if x.get("kind") == "self_rerun":
+                dong.append(f"{i}. TISA BOT TỰ CHẠY LẠI (không phải lời của chủ): {x.get('a') or ''}")
+                continue
             if x.get("kind") == "followup":
                 # 0.411.0: the owner's follow-up on a stopped or finished job. It is the newest instruction, so it
                 # wins over the original goal where the two differ.
@@ -1849,7 +1871,9 @@ DONE CONDITIONS:
 {left}{chr(10) + hoi_dap + chr(10) if hoi_dap else ""}
 If a decision or piece of data is missing and cannot be inferred safely, the result must start with
 [[NEEDS_INPUT]] followed by exactly ONE concrete question, answerable in one sentence; the owner
-answers and the job continues with that answer. If a done condition turns out to be out of your reach
+answers and the job continues with that answer. When the question is a choice, put 2 or 3 options under it, one per
+line, as "A. ...", "B. ...", "C. ..." (your recommendation first, marked as recommended): the owner's board turns them
+into buttons. If a done condition turns out to be out of your reach
 (only a person can do it, or a tool limit such as a file size cap blocks it), do everything up to it,
 then say so plainly in the report: what is left, why you cannot do it, and the path of the file the
 owner needs. When finished, report briefly: what you did, which data/files/artifacts were created,
@@ -2033,10 +2057,18 @@ that one; never build on a file marked rejected, waiting for cleanup or already 
             return re.sub(r"^[\s>#*_`\-•:|]+|[\s*_`|]+$", "", line).strip()
 
         raw = (result or "").splitlines()
-        for ln in raw:
+        for i, ln in enumerate(raw):
             if asks_for_input(ln):
                 same = _clean(ln)
+                # V5.16: các dòng lựa chọn "A. ... / B. ..." nằm ngay dưới câu hỏi đi cùng câu hỏi, để bảng Giám sát
+                # vẽ thành nút bấm. Chỉ khi có chỗ (câu hỏi đầy đủ), tin một dòng trên điện thoại vẫn ngắn như cũ.
+                duoi = [_clean(x) for x in raw[i + 1:i + 14] if x.strip()]
+                chon = [x for x in duoi if _LUA_CHON_RE.match(x)][:5]
+                if len(same) <= 8:      # câu hỏi viết ở dòng dưới dấu [[NEEDS_INPUT]]
+                    same = next((x for x in duoi if len(x) > 8 and not _LUA_CHON_RE.match(x)), "")
                 if len(same) > 8:
+                    if chon and limit >= 400:
+                        return "\n".join([same] + chon)[:limit]
                     return same[:limit]
         lines = [_clean(ln) for ln in raw]
         lines = [ln for ln in lines if len(ln) > 8]
@@ -2259,6 +2291,7 @@ Return ONLY one line of JSON, no markdown:
             "reason": str(task.get("block_reason") or task.get("block_kind") or "").strip(),
             "waiting": cho,
             "kind": str(task.get("block_kind") or ""),
+            "da": int((self._hen_tu_chay(task) or {}).get("da") or 0),
         })
         cu = self._hen_bao.get(chat_id)
         if cu and not cu.done():
@@ -2279,7 +2312,8 @@ Return ONLY one line of JSON, no markdown:
         không biết làm gì: phần lớn việc kẹt là lỗi kỹ thuật họ không sửa được, cũng không cần sửa (TISA Core nhận
         sự cố qua incident_hook, tự thử lại khi an toàn, và tự nhắn khi thật sự cần người). Nên:
           - xin quyền (`capability`): việc CHỈ chủ quyết được. Vẫn kêu, nói rõ đồng ý thì bấm gì, không thì thôi.
-          - mọi thứ khác: báo LẶNG vào hòm thư, nói thẳng là không cần làm gì, chi tiết kỹ thuật để cuối.
+          - mọi thứ khác: báo LẶNG vào hòm thư, nói thật là việc đang DỪNG và bấm vào đâu để chạy lại (V5.16: bàn sự cố chỉ tự
+            thử lại tối đa một lần; câu cũ "không cần làm gì" khiến học viên tưởng việc vẫn chạy), chi tiết kỹ thuật để cuối.
         MỘT việc thì giữ một câu, đừng biến nó thành danh sách một dòng."""
         items = self._ro_bao.pop(chat_id, [])
         self._hen_bao.pop(chat_id, None)
@@ -2302,7 +2336,7 @@ Return ONLY one line of JSON, no markdown:
     @staticmethod
     def _tin_tam_dung(items: list, kieu: str) -> list:
         """Câu chữ của tin việc tạm dừng. `kieu`: "permission" (chờ chủ cho phép) hoặc "technical"."""
-        xem = localefmt.chu("Xem ở trang Nhiệm vụ.", "See the Tasks page.")
+        xem = localefmt.chu("Xem ở menu Việc, mục Giám sát.", "See Work, Giám sát.")
         if kieu == "permission":
             if len(items) == 1:
                 parts = [localefmt.chu(
@@ -2323,11 +2357,14 @@ Return ONLY one line of JSON, no markdown:
                 "If you agree, press Grant on the Tasks page. If not, do nothing: the job just waits."))
             return parts
         if len(items) == 1:
+            da = int(items[0].get("da") or 0)
             parts = [localefmt.chu(
-                f"Việc '{items[0]['title']}' tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: TISA BOT đã ghi lại, "
-                "sẽ tự thử lại khi được, và chỉ nhắn bạn nếu thật sự cần bạn.",
-                f"Job '{items[0]['title']}' paused on a technical hitch. You do not need to do anything: TISA BOT logged "
-                "it, will retry when it can, and only messages you if it really needs you.")]
+                f"Việc '{items[0]['title']}' đang DỪNG, chưa xong. "
+                + (f"TISA BOT đã tự chạy lại {da} lần mà vẫn vấp. " if da else "")
+                + "Lý do ở dưới; xử lý xong thì bấm chạy tiếp hoặc ra lệnh ngay trên dòng của việc.",
+                f"Job '{items[0]['title']}' has STOPPED and is not finished. "
+                + (f"TISA BOT ran it again {da} times and it still fails. " if da else "")
+                + "The reason is below; once that is sorted, run it again or give an instruction on its row.")]
             cho = items[0].get("waiting") or []
             if cho:
                 # A blocked parent never reaches Done, so these sit in Todo with no word of
@@ -2340,8 +2377,8 @@ Return ONLY one line of JSON, no markdown:
                 parts.append(localefmt.chu("Chi tiết kỹ thuật: ", "Technical detail: ") + items[0]["reason"][:240])
         else:
             parts = [localefmt.chu(
-                f"{len(items)} việc tạm dừng vì trục trặc kỹ thuật. Bạn không cần làm gì, TISA BOT đang lo:",
-                f"{len(items)} jobs paused on technical hitches. You do not need to do anything, TISA BOT is on it:")]
+                f"{len(items)} việc đang DỪNG, chưa xong, TISA BOT không tự gỡ được:",
+                f"{len(items)} jobs have STOPPED, are not finished, and TISA BOT could not sort them out by itself:")]
             parts += [f"- {it['title']}" for it in items[:BAO_GOM_LIET_KE]]
             if len(items) > BAO_GOM_LIET_KE:
                 con = len(items) - BAO_GOM_LIET_KE
@@ -2539,7 +2576,36 @@ Return ONLY one line of JSON, no markdown:
         await self._asnapshot(str(done["brain_root"]))
         self.wake()
         return {"ok": True, "status": done["status"],
-                "orchestration": await asyncio.to_thread(self.store.board_mode, str(done["brain_root"]))}
+                "orchestration": await asyncio.to_thread(self._muc_chay, str(done["id"]), str(done["brain_root"]))}
+
+    @staticmethod
+    def _hen_tu_chay(task: dict) -> Optional[dict]:
+        """When this stopped job runs again by itself (tisa_tu_lam_tiep.hen), None when it does not."""
+        try:
+            loai = tisa_tu_lam_tiep.loai_viec_nen(task)
+            if not loai or not tisa_giam_sat.cai_dat()["tu_lam"]:
+                return None
+            return tisa_tu_lam_tiep.hen("kb:" + str(task.get("id") or ""), loai, float(task.get("updated_at") or 0))
+        except Exception as e:  # noqa: BLE001 - the plan only changes the wording, never the job
+            print(f"[kanban] lịch tự chạy lại: {type(e).__name__}: {e}", file=sys.stderr)
+            return None
+
+    async def _bao_tu_chay(self, task: dict, hen: dict) -> None:
+        """One quiet line where the job was handed out: it hit a hitch and runs again by itself."""
+        if not self.deps.report:
+            return
+        gio, ten = _gio_ngay(hen["toi"]), str(task.get("title") or "")
+        parts = [localefmt.chu(f"Việc '{ten}' vừa vấp trục trặc, chưa xong. TISA BOT tự chạy lại lúc {gio}, không cần bấm gì. "
+                               "Xong sẽ báo ngay tại đây.",
+                               f"Job '{ten}' hit a hitch and is not finished. TISA BOT runs it again at {gio}; nothing to press. "
+                               "The result is reported right here."),
+                 localefmt.chu("Lý do: ", "Reason: ") + str(task.get("block_reason") or task.get("block_kind") or "")[:240]]
+        try:
+            await self.deps.report(str(task.get("chat_id") or ""), channel_context.strip_control_blocks("\n\n".join(parts)), quiet=True,
+                                   **_report_extra(self.deps.report, task.get("brain_root"),
+                                                   f"tu-chay:{task.get('id')}:{int(float(task.get('updated_at') or 0))}"))
+        except Exception as e:  # noqa: BLE001
+            print(f"[kanban] báo việc tự chạy lại lỗi: {type(e).__name__}: {e}", file=sys.stderr)
 
     async def _report(self, task: dict) -> None:
         if not self.deps.report:
@@ -2547,8 +2613,15 @@ Return ONLY one line of JSON, no markdown:
         status = str(task.get("status") or "")
         if status == "done" and (task.get("metadata") or {}).get("silent"):
             return      # issue 1483: the job answered [SILENT], nothing to tell anyone
+        # V5.16 (chủ 28/12/2026: "nó phải tự làm chứ"): việc dừng vì trục trặc đã có lịch tự chạy lại thì nói đúng như vậy một
+        # lần, các lần sau im; hết số lần mà vẫn dừng mới đi đường cũ để nhờ chủ.
+        hen = self._hen_tu_chay(task)
+        if hen and not hen["het"] and hen["loai"] != "can_nguoi":
+            if not hen["da"]:
+                await self._bao_tu_chay(task, hen)
+            return
         # A job waiting for the owner (needs_input) or for a plan to reopen (limit) is not broken (0.199.0).
-        if (status == "blocked" and self.deps.incident_hook
+        if (status == "blocked" and self.deps.incident_hook and not (hen and hen["het"])
                 and str(task.get("block_kind") or "") not in ("needs_input", "limit", task_store.ACCEPTANCE_FAILED)):
             try:
                 self.deps.incident_hook("kanban", str(task.get("id") or ""), brain=str(task.get("brain_root") or ""),
@@ -2711,11 +2784,23 @@ Return ONLY one line of JSON, no markdown:
                                  "you agree, otherwise leave it.")
         if kind == "limit" and reason:
             return reason  # already written for people: which plan, and when it runs again
+        if st == "blocked" and tisa_tu_lam_tiep.chu_bao_dung(task):
+            return localefmt.chu("Anh/chị đã bảo dừng việc này.", "You told this job to stop.")
         if st == "blocked":
-            return localefmt.chu("Tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: TISA BOT đã ghi lại, tự thử "
-                                 "lại khi được, và chỉ nhắn bạn nếu thật sự cần.",
-                                 "Paused on a technical hitch. You do not need to do anything: TISA BOT logged it, retries "
-                                 "when it can, and only messages you if it really needs you.")
+            hen = TasksFeature._hen_tu_chay(task)
+            if hen and not hen["het"] and hen["loai"] != "can_nguoi":
+                gio = _gio_ngay(hen["toi"])
+                return localefmt.chu(f"Vừa vấp trục trặc, chưa xong. TISA BOT tự chạy lại lúc {gio} (lần {hen['lan']} trong "
+                                     f"{hen['tong']}), không cần bấm gì.",
+                                     f"Hit a hitch, not finished. TISA BOT runs it again at {gio} (try {hen['lan']} of "
+                                     f"{hen['tong']}); nothing to press.")
+            if hen and hen["het"]:
+                return localefmt.chu(f"Đang dừng: TISA BOT đã tự chạy lại {hen['da']} lần mà vẫn vấp. Xem lý do rồi bấm Thử "
+                                     "lại ngay hoặc dặn hướng khác.",
+                                     f"Stopped: TISA BOT ran it again {hen['da']} times and it still fails. See the reason, "
+                                     "then try again now or give another direction.")
+            return localefmt.chu("Đang dừng, chưa xong. Xem lý do rồi bấm Thử lại ngay hoặc dặn hướng khác.",
+                                 "Stopped, not finished. See the reason, then try again now or give another direction.")
         if st in ("ready", "todo", "triage") and kind:
             return localefmt.chu("Lần trước gặp trục trặc, TISA BOT sẽ tự chạy lại.",
                                  "The last try hit a hitch; TISA BOT will run it again by itself.")
@@ -2725,6 +2810,9 @@ Return ONLY one line of JSON, no markdown:
     def _card(cls, task: dict) -> dict:
         out = dict(task)
         out["calm"] = cls._calm(task)
+        hen = cls._hen_tu_chay(task)
+        if hen and not hen["het"] and hen["loai"] != "can_nguoi":
+            out["self_rerun_at"] = hen["toi"]       # V5.16: thẻ nói "Sẽ tự chạy lại", không nói "Đang dừng vì lỗi"
         out["waits_for_owner"] = TaskStore.waits_for_owner(task)
         res = str(out.get("result") or "")
         if len(res) > cls.CARD_RESULT_CHARS:
@@ -2790,6 +2878,7 @@ Return ONLY one line of JSON, no markdown:
             "rev": cur,
             "brain_root": root,
             "orchestration": self.store.board_mode(root),
+            "owner_jobs_run": self.store.runs_owner_jobs(root),
             "dispatcher": {
                 "running": bool(self._dispatcher_task and not self._dispatcher_task.done()),
                 "max_workers": self.max_workers,
@@ -2847,6 +2936,7 @@ Return ONLY one line of JSON, no markdown:
         task = await asyncio.to_thread(self.store.get_task, task_id)
         if not task or (brain and task.get("brain_root") != self._ensure(brain)):
             return {"ok": False, "error": localefmt.chu("Không tìm thấy việc", "Job not found")}
+        await asyncio.to_thread(tisa_tu_lam_tiep.quen, "kb:" + task_id)     # chủ vừa ra lệnh: đếm số lần tự chạy lại từ đầu
         if task.get("status") == "running":
             out = await self._note_running(task, text, by, stage, apply)
             if out is not None:
@@ -2864,7 +2954,7 @@ Return ONLY one line of JSON, no markdown:
         await self._asnapshot(str(done["brain_root"]))
         self.wake()
         return {"ok": True, "status": done["status"],
-                "orchestration": await asyncio.to_thread(self.store.board_mode, str(done["brain_root"]))}
+                "orchestration": await asyncio.to_thread(self._muc_chay, str(done["id"]), str(done["brain_root"]))}
 
     async def _note_running(self, task: dict, text: str, by: str, stage: str, apply: str) -> Optional[dict]:
         """Keep the owner's note for a running job and hand it over (V4.61). "next": into the worker's mailbox file,
@@ -2963,7 +3053,7 @@ Return ONLY one line of JSON, no markdown:
         await self._asnapshot(str(done["brain_root"]))
         self.wake()
         return {"ok": True, "status": done["status"],
-                "orchestration": await asyncio.to_thread(self.store.board_mode, str(done["brain_root"]))}
+                "orchestration": await asyncio.to_thread(self._muc_chay, str(done["id"]), str(done["brain_root"]))}
 
     def _make_router(self) -> APIRouter:
         router = APIRouter()
@@ -3194,6 +3284,7 @@ Return ONLY one line of JSON, no markdown:
             if not task or task.get("brain_root") != root:
                 return {"ok": False, "error": localefmt.chu("Không tìm thấy việc", "Job not found")}
             if task.get("status") not in ("triage", "ready"):
+                await asyncio.to_thread(tisa_tu_lam_tiep.quen, "kb:" + id)
                 if not await asyncio.to_thread(self.store.move, id, "ready", "operator run"):
                     return {"ok": False, "error": localefmt.chu("task đang chạy", "task is running")}
             started = await self._claim_and_spawn(id)
@@ -3215,6 +3306,7 @@ Return ONLY one line of JSON, no markdown:
             task = await asyncio.to_thread(self.store.get_task, id)
             if not task or task.get("brain_root") != root:
                 return {"ok": False, "error": localefmt.chu("Không tìm thấy việc", "Job not found")}
+            await asyncio.to_thread(tisa_tu_lam_tiep.quen, "kb:" + id)
             if not await asyncio.to_thread(self.store.move, id, "ready", "operator retry"):
                 return {"ok": False, "error": localefmt.chu("task đang chạy", "task is running")}
             await self._asnapshot(root)

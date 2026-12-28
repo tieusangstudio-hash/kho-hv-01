@@ -48,7 +48,7 @@
   /* (23/12/2026, chủ: "tải trang chậm") Các trang hay qua lại được GIỮ nguyên khi chuyển menu, bấm lại là hiện ngay, chữ đang gõ và chỗ đang xem còn nguyên.
      Trang đang giữ mà bị che thì coi như ẩn (document.hidden = true) nên tự nghỉ hỏi máy chủ; hiện lại thì trang nhận sự kiện "tisa-khung-hien" để lấy số mới.
      Trang bị che mà còn bật micro hoặc đang phát tiếng thì bỏ luôn như trước, không để nghe hay nói ngầm. Các trang ít dùng khác vẫn tải mới mỗi lần mở. */
-  var GIU = { "/tisa-hoi-nhom/": 1, "/tisa-quang-cao/": 1, "/tisa-coach/": 1, "/tisa-web/": 1, "/tisa-nhieu-may/": 1 }, kho = {}, chung = null, lanDau = true;
+  var GIU = { "/tisa-giam-sat/": 1, "/tisa-hoi-nhom/": 1, "/tisa-quang-cao/": 1, "/tisa-coach/": 1, "/tisa-web/": 1, "/tisa-nhieu-may/": 1 }, kho = {}, chung = null, lanDau = true;
   function goc(url) { return String(url || "").split(/[?#]/)[0]; }
   function canhTrang(f) {
     try {

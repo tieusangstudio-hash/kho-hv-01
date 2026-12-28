@@ -105,14 +105,16 @@ _MODE_MAC_DINH = "full"
 # Chỉ mức điều phối "auto" mới có dispatcher lấy việc ra chạy (`tasks.TaskRunner._dispatch`).
 # "off" (mặc định của MỌI brain mới) và "manual" đều để việc nằm im vô thời hạn.
 _CANH_BAO_DIEU_PHOI = (
-    "LƯU Ý QUAN TRỌNG: điều phối việc nền của brain này đang ở mức \"{muc}\" nên việc chỉ nằm "
+    "LƯU Ý QUAN TRỌNG: chủ đã tự tay tắt \"AI tự vận hành\" của brain này (mức \"{muc}\") nên việc mới chỉ nằm "
     "xếp hàng, KHÔNG tự chạy và sẽ không có kết quả nào tự về. Phải nói thẳng điều này với "
-    "người dùng và bảo họ bật \"AI tự vận hành\" ở trang Nhiệm vụ, đừng hứa là việc đang chạy."
+    "người dùng và chỉ hai cách: bật \"AI tự vận hành\" ở trang Nhiệm vụ, hoặc bấm Chạy ở bảng Giám sát (menu Việc). "
+    "Đừng hứa là việc đang chạy."
 )
 
 
-def _dieu_phoi_chay(muc) -> bool:
-    return str(muc or "").strip().lower() == "auto"
+def _dieu_phoi_chay(muc, view=None) -> bool:
+    """`view` (V5.16): board_view của brain. Công tắc chưa ai đụng tới thì việc chủ giao vẫn tự chạy (owner_jobs_run)."""
+    return str(muc or "").strip().lower() == "auto" or bool(isinstance(view, dict) and view.get("owner_jobs_run"))
 
 
 def _workflows(f, vault_root) -> dict:
@@ -287,12 +289,13 @@ def _them(args, ctx) -> str:
     # "đã giao việc" và "việc đang chạy" là hai chuyện hoàn toàn khác nhau. Trước bản này tool
     # kết thúc bằng câu "Việc chạy nền. Kết quả tự về" trong MỌI trường hợp - một lời hứa sai
     # mà model không có cách nào biết là sai, rồi nó chuyển tiếp nguyên văn cho người dùng.
-    muc = "off"
+    muc, bang = "off", {}
     try:
-        muc = f.board_view(ctx.vault_root).get("orchestration") or "off"
+        bang = f.board_view(ctx.vault_root)
+        muc = bang.get("orchestration") or "off"
     except Exception:
         pass
-    if _dieu_phoi_chay(muc):
+    if _dieu_phoi_chay(muc, bang):
         ra.append("Việc chạy nền. Kết quả tự về, tiến độ xem ở trang Nhiệm vụ.")
     else:
         ra.append(_CANH_BAO_DIEU_PHOI.format(muc=muc))
@@ -353,7 +356,7 @@ def _liet_ke(args, ctx) -> str:
     # là sai: "off" là chuỗi rỗng-khác-rỗng nên luôn truthy, và cảnh báo này chưa từng in ra
     # một lần nào kể từ khi được viết. Đúng cổng phải là so với "auto": chỉ mức đó mới có
     # dispatcher lấy việc ra chạy (xem `tasks.TaskRunner._dispatch`).
-    if not _dieu_phoi_chay(view.get("orchestration")):
+    if not _dieu_phoi_chay(view.get("orchestration"), view):
         dong.append(_CANH_BAO_DIEU_PHOI.format(muc=str(view.get("orchestration") or "off")))
     return "\n".join(dong)
 

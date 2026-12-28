@@ -109,6 +109,7 @@ THANH_BEN = [
         ("browser", "Trình duyệt", "tisa-web", None, _AD + ": AI điều khiển trình duyệt"),
     ]},
     {"nhom": "Việc", "icon": "tisa-viec", "muc": [
+        ("dq-giam-sat", "Giám sát", "tisa-giam-sat", None, _AD + ": thấy và duyệt mọi việc của admin"),
         ("tasks", "Nhiệm vụ", "tisa-danh-sach", "viec", ""),
         ("webhooks", "Tích hợp", "tisa-webhook", None, _AD + ": khoá bí mật"),
     ]},
@@ -142,7 +143,7 @@ NC_KHOA = {
     "models": _AD + ": gói AI, khoá API", "settings": _AD + ": khoá API, cài đặt máy", "mcp": _AD + ": khoá API",
     "logins": _AD + ": phiên đăng nhập", "packs": _AD + ": cài thêm vào máy", "channels": _AD + ": kênh của admin",
     "webhooks": _AD + ": khoá bí mật", "account": _AD + ": mật khẩu", "dq-nhan-vien": _AD + ": phân quyền",
-    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-cuoc-hop": _AD + ": ghi âm cuộc họp", "dq-tai-khoan": _AD, "dq-ban-thu": _AD,
+    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-giam-sat": _AD + ": thấy và duyệt mọi việc của admin", "dq-cuoc-hop": _AD + ": ghi âm cuộc họp", "dq-tai-khoan": _AD, "dq-ban-thu": _AD,
 }
 NC_TAT_MAC_DINH = ["dq-coach"]          # Coach 1:1 mặc định tắt với nhân viên, admin bật mới có
 
@@ -235,7 +236,7 @@ QUY_TAC = [(m, set(pt.split("|")), re.compile(d + r"\Z"), can) for m, pt, d, can
 # Không bao giờ cấp cho nhân viên, dù mức gì. Kiểm trước QUY_TAC.
 CHI_ADMIN = re.compile(
     r"/(auth|tisa-nv|backup|update|restore|claude|runtime|plan-accounts|oauth|terminal|logins|account|provider|models"
-    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|tisa-tai-khoan|brains/(delete|new|import|export|default)"
+    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|tisa-tai-khoan|tisa-giam-sat|brains/(delete|new|import|export|default)"
     r"|kanban/(run|task/retry|task/grant|task/followup|task/answer|orchestration|purge|clear|stop)|loops/(run-now|toggle)"
     r"|reminders/(run-now|scripts)|chatbots/[^/]+/delete|chatbots/verify-token|channels/accounts/.+|settings/.+)(/.*)?\Z")
 
@@ -791,7 +792,7 @@ def _chen_khung(html, nv):
 # Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
 # cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não.
 NC_CHAN = re.compile(
-    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|tisa-tai-khoan|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
+    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|tisa-tai-khoan|tisa-giam-sat|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
     r"|oauth|provider|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
 # Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
 NC_CHAN_GHI = re.compile(

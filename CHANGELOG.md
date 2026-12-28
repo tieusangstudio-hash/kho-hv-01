@@ -6,6 +6,19 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.165] - 2026-12-28
+### Thêm mới
+- **Bộ TISA V5.16: trang Giám sát, thấy hết mọi việc đang ở đâu.** Vào menu Việc, mục Giám sát: việc nền, việc của Team, Giao dự án, khung chat bị ngắt đều nằm chung một bảng, chia thành cần quyết, đang kẹt, đang làm, đang chờ, vừa xong. Duyệt, chọn A/B/C hoặc ra lệnh ngay trên từng dòng, lệnh đi đúng vào việc đó.
+- **Số đỏ ở menu Việc** cho biết còn mấy việc chờ anh/chị hoặc bị kẹt. TISA BOT nhắc lúc 8:30 và 15:00 tới khi xử lý xong, đổi giờ hoặc tắt trong Cài đặt của trang Giám sát.
+### Sửa lỗi
+- **Giao việc xong mà nằm im.** Bộ não mới tắt sẵn "AI tự vận hành" nên việc giao không chạy mà cũng không báo. Nay việc anh/chị giao luôn tự chạy. Đã tự tay tắt công tắc thì việc vẫn chờ như ý anh/chị.
+- **Việc vấp lỗi rồi nằm luôn.** Trước đây chỉ thử lại một lần. Nay tự chạy lại nhiều lần, cách nhau từ 2 phút tới 12 giờ, có dặn AI kiểm phần đã xong để không gửi hay đăng hai lần. Việc anh/chị bảo dừng thì không tự chạy lại.
+- **AI hẹn "xong em báo" mà không có việc nào chạy**, hoặc khung chat bị ngắt vì tắt máy: vài phút sau tự làm tiếp ngay trong khung đó.
+- **Máy phụ trong Nhiều máy không chịu làm việc.** Nay máy phụ tự làm việc giao ngay trên máy đó và lịch đặt cho máy đó.
+### Cải thiện
+- Chỉ hỏi anh/chị khi cần đăng nhập, cho phép, duyệt, chọn hướng, hoặc đã thử hết cách mà vẫn dừng. Không còn câu "TISA BOT đang tự lo" khi thật ra việc đã dừng.
+- Không muốn tự chạy lại thì vào Giám sát, Cài đặt, bỏ chọn "Tự chạy lại việc bị dừng".
+
 ## [0.631.164] - 2026-12-27
 ### Thêm mới
 - **Bộ TISA V5.15: cộng sự Chuyên Gia SEO Web.** Đưa địa chỉ web là cộng sự soát ngay, chỉ ra tối đa 3 việc nên sửa trước. Gõ "Bắt Đầu" để làm trọn gói: từ khóa, kế hoạch 90 ngày, viết bài, backlink, đo kết quả.

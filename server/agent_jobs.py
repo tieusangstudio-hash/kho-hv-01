@@ -301,7 +301,7 @@ def _kanban_jobs(agent_key: str, slug: str, root: str, brain_keys: Any, tasks, s
     chats = _chat_sessions(agent_key, slug, brain_keys, sessions, goals)
     board_off = False
     try:
-        board_off = tasks.board_mode(root) == "off"
+        board_off = getattr(tasks, "owner_mode", tasks.board_mode)(root) == "off"
     except Exception:  # noqa: BLE001
         pass
     if rows is None:
