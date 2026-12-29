@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.171] - 2026-12-29
+### Sửa lỗi
+- **Bộ TISA V5.22: bật Chat trên web của Web CRM chạy lại được.** Trước đây chọn cộng sự rồi bấm bật là báo lỗi, khách nhắn trên web không có ai trả lời. Ai từng bấm mà bị lỗi thì cập nhật xong bấm bật lại một lần, TISA BOT dùng tiếp bot đã tạo, không sinh thêm bot thừa.
+
 ## [0.631.170] - 2026-12-29
 ### Thêm mới
 - **Bộ TISA V5.21: gộp lõi Javis mới (0.720 đến 0.783), giữ nguyên giao diện và cách dùng của TISA BOT.**

@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.171] - 2026-12-29
+### Fixed
+- **TISA V5.22: turning on website chat in Web CRM works again.** Choosing a partner and turning chat on used to end in an error, so nobody answered customers on the website. If you hit this error, update and turn it on once more; TISA BOT reuses the bot it already created instead of adding another.
+
 ## [0.631.170] - 2026-12-29
 ### Added
 - **TISA V5.21: the new Javis core (0.720 to 0.783), with TISA BOT's own interface and behaviour kept.**

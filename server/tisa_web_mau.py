@@ -748,8 +748,10 @@ def _chat_luu(cfg):
         _db_ghi(d)
 
 
-def _chat_dam_bao(agent_slug, agent_ten, brain="brain"):
-    """Tài khoản kênh API + bot cho cộng sự đã chọn. Có rồi thì đổi cộng sự, chưa có thì tạo. Trả (cfg, lỗi)."""
+def _chat_dam_bao(agent_slug, agent_ten, brain="brain", bat_bot=None):
+    """Tài khoản kênh API + bot cho cộng sự đã chọn. Có rồi thì đổi cộng sự, chưa có thì tạo. Trả (cfg, lỗi).
+
+    Hàm này chạy ở luồng riêng, còn `start_bot` tạo tác vụ asyncio nên phải chạy trên vòng lặp chính: người gọi đưa `bat_bot`."""
     import channels
     import channel_accounts
     import chatbot_store
@@ -761,7 +763,10 @@ def _chat_dam_bao(agent_slug, agent_ten, brain="brain"):
     except OSError:
         khoa = ""
     acc = m.account_for_key(khoa) if khoa else None
-    if not acc or acc.get("id") != cfg.get("acc_id"):
+    if acc and acc.get("id") != cfg.get("acc_id"):      # lần bật trước dừng giữa chừng: dùng lại tài khoản và bot đã tạo
+        cfg["acc_id"] = acc["id"]
+        cfg["bot_id"] = next((b["id"] for b in chatbot_store.bots_using_account(acc["id"])), "")
+    if not acc:
         raw, stored = m.new_key()
         aid, loi = channel_accounts.create_account({"channel": "api", "token": stored, "label": "Chat trên web (CRM)", "external_id": "",
                                                     "meta": {**m.default_settings(), **m.key_meta(raw)}, "brain": brain})
@@ -789,7 +794,7 @@ def _chat_dam_bao(agent_slug, agent_ten, brain="brain"):
     ok, loi = chatbot_store.set_enabled(cfg["bot_id"], True)
     if not ok:
         return None, loi
-    ok, loi = chatbot_runtime.start_bot(cfg["bot_id"])
+    ok, loi = (bat_bot or chatbot_runtime.start_bot)(cfg["bot_id"])
     if not ok:
         return None, loi
     cfg.update({"bat": True, "agent_slug": agent_slug, "agent_ten": str(agent_ten or agent_slug)[:80], "brain": brain})
@@ -1036,7 +1041,13 @@ def gan(app):
         slug = str(b.get("agent_slug") or "").strip()
         if not slug:
             return JSONResponse({"ok": False, "error": "Chọn một cộng sự để trả lời khách."}, status_code=400)
-        moi, loi = await asyncio.to_thread(_chat_dam_bao, slug, str(b.get("agent_ten") or slug), str(b.get("brain") or "brain"))
+        import chatbot_runtime
+        vong = asyncio.get_running_loop()
+
+        async def _bat(bid):
+            return chatbot_runtime.start_bot(bid)
+        moi, loi = await asyncio.to_thread(_chat_dam_bao, slug, str(b.get("agent_ten") or slug), str(b.get("brain") or "brain"),
+                                           lambda bid: asyncio.run_coroutine_threadsafe(_bat(bid), vong).result(60))
         if not moi:
             return JSONResponse({"ok": False, "error": loi or "Chưa bật được."}, status_code=400)
         _chat_luu(moi)
