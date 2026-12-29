@@ -47,6 +47,7 @@ import wiki_recall    # tisa_wiki: the brain's wiki/ and sources/ searched inste
 import code_mode
 import delivery_ledger   # issues #1846, #1851: what a tool delivered is not sent again
 import secret_guard
+import send_receipt     # issue #2164: a send tool tells the model sent, failed or unknown
 import main_prompt_rendering   # the router's fixed skill order, shared with the system prompt
 import skill_finder      # 2026-11-27: find a skill by its whole description (search, suggestions, learning)
 import skill_router
@@ -227,7 +228,10 @@ OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "ti
                               "inbox_find", "inbox_reply",
                               # 2026-11-05 audit: adds an MCP server to the store EVERY brain shares and dials it
                               # at once. A customer must never plant a server in the owner's tool list.
-                              "tisa_add_mcp"})
+                              "tisa_add_mcp",
+                              # V4.94 (theo Javis 0.776.4): lists and reads workflow runs (their steps and outputs). A
+                              # stranger chatting with a bot must never read the owner's runs.
+                              "tisa_workflow"})
 
 
 # ============================================================
@@ -506,6 +510,18 @@ def _shaped_call(call, ent, fn, scope):
         return shaped.text if shaped.kind in tool_result_shaper.CHANGED_KINDS else result
 
     return _call
+
+
+def add_send_receipts(route):
+    """Issue #2164: a connection or plugin tool that sends a message ends a model's result with a DELIVERY line (sent,
+    failed or unknown, send_receipt.py), so a bot never guesses whether its message went out. Outside the shaping, the
+    guard and plugin hooks, which keep seeing the tool's own result."""
+    for fn, ent in route.items():
+        name = ent.get("tool") or fn
+        if (ent.get("call") and (ent.get("conn") or ent.get("source_type") == "plugin")
+                and ent.get("effect") != "read" and send_receipt.is_send_tool(name)):
+            ent["call"] = send_receipt.wrap(ent["call"], name)
+    return route
 
 
 def _guard(ent, fn, mode):
@@ -922,6 +938,34 @@ def _vung_nhan_file():
         return (Path(STATE_DIR) / ".staging").resolve()
     except Exception:
         return None
+
+
+def _own_upload(path) -> bool:
+    """True when `path` is a file inside the chat upload area (`STATE_DIR/.staging`). TISA has one owner per machine,
+    so the whole area is the owner's (Javis 0.747.1 splits it per account)."""
+    stage = _vung_nhan_file()
+    if not stage or not path:
+        return False
+    try:
+        t = Path(str(path)).resolve()
+    except OSError:
+        return False
+    if not (stage in t.parents and t.is_file()):
+        return False
+    # Như Javis: `.staging/accounts/<ai>/` là vùng riêng của tài khoản khác, không phải của chủ.
+    return t.relative_to(stage).parts[0] != "accounts"
+
+
+def owner_upload(path) -> bool:
+    """`_own_upload`, and only on the owner's own turn (dashboard, the owner's Telegram): a tool that is not built per
+    chat (a plugin such as tisa_describe_image) asks here before it opens a file of the chat upload area. A customer
+    bot's turn, a background job and a call with no turn behind it get False, as `_safe_read_path` without
+    `cho_phep_staging` does (V4.94, theo Javis 0.747.1)."""
+    try:
+        turn = turn_context.current() or {}
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(turn.get("la_chu")) and _own_upload(path)
 
 
 def _safe_read_path(vault_root, p, cho_phep_staging=False, workspace_root=None):
@@ -2378,19 +2422,23 @@ def _scope_tools(tools, route, allowlist):
 
 async def discover_all(mode="full", vault_root=None, include_plugins=True, include_ambient=False,
                        force_refresh=False, force_lazy=False, staging=False, workspace_root=None,
-                       coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None):
+                       coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None, use_pins=True):
     """(tools_spec, route) for one mode: the shared, cached list (`_discover_all_cached`). See there for the
     arguments."""
     return await _discover_all_cached(
         mode, vault_root, include_plugins, include_ambient, force_refresh=force_refresh, force_lazy=force_lazy,
         staging=staging, workspace_root=workspace_root, coding_ctx_cua_phien=coding_ctx_cua_phien, for_bot=for_bot,
-        tool_allowlist=tool_allowlist)
+        tool_allowlist=tool_allowlist, use_pins=use_pins)
 
 
 async def _discover_all_cached(mode="full", vault_root=None, include_plugins=True, include_ambient=False,
                                force_refresh=False, force_lazy=False, staging=False, workspace_root=None,
-                               coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None):
+                               coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None, use_pins=True):
     """(tools_spec, route) đầy đủ cho 1 mode. route entries ĐÃ bọc quyền + audit.
+    use_pins=False (TISA BOT Gate, 2026-12-13): no pinned tools (tool_pins) in this list, and no call through it is
+    counted. Pins follow what the brain itself calls, so they name single accounts (one Zalo account out of three)
+    and do not belong in the list a system-wide door gives to an outside AI. Every tool is still reached through the
+    tool search, as before.
     include_plugins=False: bỏ nhóm tool plugin - dùng khi engine SDK đã đấu plugin
     IN-PROCESS (header X-TISA-No-Plugins) để model không thấy tool trùng chức năng.
     include_ambient=True (đường engine Claude, header X-TISA-Engine=claude): tisa_connections +
@@ -2428,8 +2476,10 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
     # The brain's pinned tools (tool_pins) are part of the list, so they are part of the key: when the pins change
     # (at most once a day) the next turn builds a new list and the old entry ages out. The session id stays LAST,
     # `bo_cache_phien` reads it there.
-    pins_key = tool_pins.key(vault_root, bot=for_bot)
-    pins = tool_pins.pinned(pins_key)
+    # use_pins=False: an empty counter key, so nothing is counted, and None in the pins slot, so this list never
+    # shares a cache entry with a brain that simply has no pins yet (that entry's route still counts calls).
+    pins_key = tool_pins.key(vault_root, bot=for_bot) if use_pins else ""
+    pins = tool_pins.pinned(pins_key) if use_pins else None
     key = (mode, str(vault_root or ""), bool(include_plugins), _ambient_kind(include_ambient),
            bool(force_lazy), lang, bool(staging), _ten_goc(workspace_root), _quyen_ctx, bool(for_bot),
            pins, str(_sid_ctx or ""))
@@ -2458,7 +2508,7 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
                                                force_refresh=True, force_lazy=force_lazy, staging=staging,
                                                workspace_root=workspace_root,
                                                coding_ctx_cua_phien=coding_ctx_cua_phien, for_bot=for_bot,
-                                               tool_allowlist=tool_allowlist)
+                                               tool_allowlist=tool_allowlist, use_pins=use_pins)
                 except Exception as e:  # noqa: BLE001 - the next caller simply dials again
                     print(f"[hub] background refresh failed: {type(e).__name__}: {e}", file=sys.stderr)
                 finally:
@@ -2602,6 +2652,7 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
     for fn, ent in route.items():
         if ent.get("conn") and ent.get("tool") and ent.get("call"):
             ent["call"] = _shaped_call(ent["call"], ent, fn, str(vault_root or ""))
+    add_send_receipts(route)
     inventory_tools = list(tools_spec)
     inventory_route = dict(route)
     query_route.update(route)
@@ -2735,8 +2786,13 @@ def invalidate_cache():
                 continue
             # A session still in its first package download is closed as soon as its handshake
             # is over, not now: killing it mid-install leaves a half-installed npx folder that npx
-            # reuses forever. The new credentials or the disabled state apply right after.
-            mcp_client.pool.invalidate(c["id"], defer_if_starting=True)
+            # reuses forever. One in the middle of a tool call is closed when the call is over:
+            # closing kills its process tree, and with it a message half sent (a Zalo connection
+            # signed in again while its bot sends). The new credentials or the disabled state
+            # apply right after.
+            mcp_client.pool.invalidate(c["id"], defer_if_starting=True, defer_if_busy=True)
+            import npx_cache
+            npx_cache.start_reset(c["id"])    # the connection changed: its failed starts no longer count
     except Exception:
         pass
 
@@ -2884,7 +2940,7 @@ def resolve_vault(raw_vault):
     header_hong = ""
     if raw:
         # Ba cách đọc, nguyên văn trước: đường dẫn ASCII như cũ; dạng mã hoá phần trăm (Codex
-        # gửi brain tên có dấu như vậy, xem `ma_hoa_vault`); và UTF-8 thô mà Starlette đã giải
+        # gửi brain tên có dấu như vậy, xem `encode_vault_header`); và UTF-8 thô mà Starlette đã giải
         # thành latin-1, trường hợp một client khác gửi thẳng byte UTF-8 trong header.
         ung = [raw, unquote(raw)]
         try:
@@ -3026,10 +3082,13 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                 "prompts/list": "prompts"}[method]
         return {"jsonrpc": "2.0", "id": mid, "result": {khoa: []}}
     if method == "tools/list":
+        # TISA BOT Gate (2026-12-13): no pinned tools. They follow what the brain calls most, so an outside AI saw one
+        # Zalo account's tools (zalo-<account>__...) listed as if they were the system's own. See `_discover_all_cached`.
         tools, listed_route = await discover_all(mode, vault_root=vault_root, include_plugins=include_plugins,
                                                  include_ambient=include_ambient,
-                                                 for_bot=for_bot, **({"tool_allowlist": tool_allowlist}
-                                                                    if tool_allowlist is not None else {}))
+                                                 for_bot=for_bot, use_pins=gate is None,
+                                                 **({"tool_allowlist": tool_allowlist}
+                                                    if tool_allowlist is not None else {}))
         if gate is not None:
             # TISA BOT Gate (0.440.0): bốn tool chat CHỈ có ở cửa cho AI bên ngoài (chat_bridge.py).
             # #1726: every brain-bound tool also shows the optional `brain` argument there (gate_brain.py).
@@ -3059,7 +3118,9 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                     "content": [{"type": "text", "text": result}],
                     "isError": result.startswith("ERROR:"),
                 }}
+        # The same list tools/list gave: through the Gate no pins, and its calls do not feed the brain's pin counter.
         discover_kw = dict(include_plugins=include_plugins, include_ambient=include_ambient, for_bot=for_bot,
+                           use_pins=gate is None,
                            **({"tool_allowlist": tool_allowlist} if tool_allowlist is not None else {}))
         arguments = params.get("arguments") or {}
         tools, route = await discover_all(mode, vault_root=vault_root, **discover_kw)
@@ -3278,11 +3339,8 @@ def claude_config_path(mode="full", vault_root=None, bot=False):
                "X-TISA-Engine": "claude"}
     hau_to = ""
     if vault_root:
-        try:
-            vault = str(Path(vault_root).expanduser().resolve())
-        except Exception:
-            vault = str(vault_root)
-        headers["X-TISA-Vault"] = vault
+        vault = resolved_vault_path(vault_root)
+        headers["X-TISA-Vault"] = encode_vault_header(vault)
         hau_to = "_" + hashlib.sha1(vault.encode("utf-8")).hexdigest()[:10]
     if bot:
         headers["X-TISA-Bot"] = "1"
@@ -3300,7 +3358,7 @@ def claude_config_path(mode="full", vault_root=None, bot=False):
     return str(p)
 
 
-def antigravity_config_path(mode="full", vault_root=None):
+def antigravity_config_path(mode="full", vault_root=None, bot=False):
     """File mcp_config RIÊNG cho một lượt `agy`, tách theo brain (hậu tố băm như Claude).
 
     Chỉ có tác dụng nếu bản `agy` trên máy khai một cờ nhận file cấu hình - `AntigravityCLI.
@@ -3310,18 +3368,21 @@ def antigravity_config_path(mode="full", vault_root=None):
     thứ tương đương, và nó nằm sẵn đó cho ngày cờ kia có thật.
 
     Hình dạng entry lấy từ `antigravity_cli.hub_entry` - KHÔNG viết tay `httpUrl` như bên Gemini.
+
+    `bot=True` (2026-12-13, Bàn với Agent) adds X-TISA-Bot: 1, as `claude_config_path(bot=True)` does, in a file of
+    its own (suffix `_bot`).
     """
     mode = (mode or "full").strip().lower()
     headers = {"Authorization": f"Bearer {hub_token()}", "X-TISA-Mode": mode,
                "X-TISA-Engine": "antigravity"}
     hau_to = ""
     if vault_root:
-        try:
-            vault = str(Path(vault_root).expanduser().resolve())
-        except Exception:
-            vault = str(vault_root)
-        headers["X-TISA-Vault"] = vault
+        vault = resolved_vault_path(vault_root)
+        headers["X-TISA-Vault"] = encode_vault_header(vault)
         hau_to = "_" + hashlib.sha1(vault.encode("utf-8")).hexdigest()[:10]
+    if bot:
+        headers["X-TISA-Bot"] = "1"
+        hau_to += "_bot"
     try:
         import antigravity_cli
         entry = antigravity_cli.hub_entry(hub_url(), headers)
@@ -3432,11 +3493,29 @@ def codex_profile(mode="full"):
 CODEX_VAULT_KEY = "mcp_servers.tisa.http_headers.X-TISA-Vault"
 
 
-def ma_hoa_vault(vault: str) -> str:
-    """Giá trị header CHỈ được là ASCII: rmcp-client dựng header bằng `HeaderValue::from_str`,
-    hàm này từ chối ký tự ngoài ASCII, và brain tên tiếng Việt ("Ngọc Thu Phạm") thì đường
-    dẫn có dấu. Mã hoá phần trăm; hub thử nguyên văn trước rồi mới giải mã (`resolve_vault`)."""
+def encode_vault_header(vault: str) -> str:
+    """An X-TISA-Vault value must be ASCII: HTTP header values are, and every engine's client refuses anything else
+    (rmcp-client in Codex builds it with `HeaderValue::from_str`; Claude Code drops the whole tisa MCP server). A brain
+    with an accented name ("Ngọc Thu Phạm") has a non-ASCII path, so it is percent-encoded; the hub tries the value
+    as is first and then decodes it (`resolve_vault`). An ASCII path is returned unchanged."""
     return vault if vault.isascii() else quote(vault, safe="/:\\ ")
+
+
+def resolved_vault_path(vault_root) -> str:
+    """The brain folder as an absolute path, or the value as given when it cannot be resolved."""
+    try:
+        return str(Path(vault_root).expanduser().resolve())
+    except Exception:
+        return str(vault_root)
+
+
+def vault_header_value(vault_root) -> str:
+    """The X-TISA-Vault value for a brain folder: resolved, then encoded (`encode_vault_header`).
+
+    Every place that writes the header goes through here. Issue #2116: only the Codex override encoded it, so on a
+    brain with an accented name Claude Code, Grok and Antigravity got a raw non-ASCII header and lost every hub tool.
+    """
+    return encode_vault_header(resolved_vault_path(vault_root))
 
 
 def codex_vault_override(vault_root):
@@ -3447,11 +3526,7 @@ def codex_vault_override(vault_root):
     """
     if not vault_root:
         return None
-    try:
-        vault = str(Path(vault_root).expanduser().resolve())
-    except Exception:
-        vault = str(vault_root)
-    return f"{CODEX_VAULT_KEY}={_toml_str(ma_hoa_vault(vault))}"
+    return f"{CODEX_VAULT_KEY}={_toml_str(vault_header_value(vault_root))}"
 
 
 CODEX_MODE_KEY = "mcp_servers.tisa.http_headers.X-TISA-Mode"
@@ -3735,13 +3810,16 @@ async def validate_connection(conn_id):
     spec = mcp_client._conn_spec(conn)
     try:
         spec["headers"].update(await mcp_client._oauth_headers(conn))
+        import npx_cache
+        npx_cache.start_reset(conn.get("id") or "")   # a person pressed Test: no wait left over from failed starts
         tools = await mcp_client.pool.list_tools(spec, fresh=True)   # the Test button reaches the server
     except Exception as e:
-        if conn.get("connector_id") == "composio":
+        if conn.get("connector_id") in ("composio", "zalo"):
             import connect_health
             kind, msg = connect_health.classify_error(f"{type(e).__name__}: {e}", conn)
             if kind == "auth":
-                return {"ok": False, "label": "", "tools": 0, "error": msg}
+                # A personal Zalo account signed out: the fix is a new QR scan, never a key or URL to check.
+                return {"ok": False, "label": "", "tools": 0, "error": connect_health.shown(msg)}
         # Kèm nội dung lỗi thật: chỉ tên loại (vd "ValueError") thì không lần ra manh mối.
         # Giữ ĐUÔI chứ không giữ đầu: traceback Python để nguyên nhân ở dòng CUỐI, mà một
         # dòng "File .../.cache/uv/..." đã ~135 ký tự nên cắt [:160] từ đầu là NUỐT đúng

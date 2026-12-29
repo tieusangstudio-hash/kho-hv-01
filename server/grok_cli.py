@@ -73,9 +73,10 @@ import uuid
 from pathlib import Path
 from typing import AsyncIterator, Optional
 
+import child_env
 import localefmt
 import own_writes
-from claude_cli import _home_dir, _no_window, tim_binary
+from claude_cli import _home_dir, _no_window, _yield_cpu, tim_binary
 
 try:                       # Python 3.11+ có sẵn; đọc TOML, KHÔNG ghi được.
     import tomllib
@@ -171,7 +172,7 @@ def _mark_env(env, tag):
         return env
 
 
-def _moi_truong(home=None) -> dict:
+def _grok_env(home=None) -> dict:
     """Môi trường cho một lượt chạy `grok`: kế thừa của server, tắt bộ tự cập nhật.
 
     Vì sao phải tắt: TISA BOT chạy `grok` headless trên VPS và trong container. Bộ tự cập nhật của
@@ -183,7 +184,7 @@ def _moi_truong(home=None) -> dict:
     trường thì bản nào cũng nhận hoặc lặng lẽ bỏ qua - không bao giờ làm CLI thoát lỗi. Hai lớp
     phủ cho nhau.
     """
-    env = dict(os.environ)
+    env = child_env.for_engine()   # the server's environment without TISA BOT's own secrets (after Harness2#37)
     env.setdefault("GROK_DISABLE_AUTOUPDATER", "1")
     if home:
         env["GROK_HOME"] = str(home)   # an extra Grok account's folder (plan_accounts, 0.353.0)
@@ -214,7 +215,7 @@ def _help_text() -> str:
         # bàn phím vô hình ăn trọn timeout (cùng bài học với `agy`, 2026-08-30).
         r = subprocess.run([cli, "--help"], capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=20, creationflags=_no_window(),
-                           env=_moi_truong(), stdin=subprocess.DEVNULL)
+                           env=_grok_env(), stdin=subprocess.DEVNULL)
         txt = (r.stdout or "") + "\n" + (r.stderr or "")
     except Exception:
         txt = ""
@@ -826,7 +827,7 @@ def login_start(cho_giay: float = 30.0, home=None) -> dict:
         proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                 errors="replace", bufsize=1, creationflags=_no_window(),
-                                env=_moi_truong(home), start_new_session=(os.name != "nt"))
+                                env=_grok_env(home), start_new_session=(os.name != "nt"))
     except Exception as e:
         return {"ok": False, "error": f"{type(e).__name__}: {e}"}
     from collections import deque
@@ -912,7 +913,7 @@ def logout() -> dict:
     try:
         r = subprocess.run([cli, "logout"], capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=30, creationflags=_no_window(),
-                           env=_moi_truong(), stdin=subprocess.DEVNULL)
+                           env=_grok_env(), stdin=subprocess.DEVNULL)
     except Exception as e:
         return {"ok": False, "error": f"{type(e).__name__}: {e}"}
     if r.returncode != 0:
@@ -936,7 +937,7 @@ def list_models() -> Optional[list]:
         try:
             r = subprocess.run([cli, "models", "--json"], capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=20,
-                               creationflags=_no_window(), env=_moi_truong(),
+                               creationflags=_no_window(), env=_grok_env(),
                                stdin=subprocess.DEVNULL)
             if r.returncode == 0:
                 d = json.loads((r.stdout or "").strip() or "[]")
@@ -1065,6 +1066,9 @@ class GrokCLI:
     query() sinh dict {"type": "tool_call"|"tool_result"|"final"|"error"|"usage", ...} để mọi
     nơi gọi (chat dashboard, Telegram, việc nền) không phải biết đây là engine nào.
     """
+
+    # Runs below the web server's CPU priority (cpu_yield.py). A voice call turns this off: its answer is spoken live.
+    yield_cpu = True
 
     def __init__(self, cwd: Optional[str] = None, tag: str = "chat", model: Optional[str] = None,
                  instructions: Optional[str] = None):
@@ -1233,9 +1237,11 @@ class GrokCLI:
                     args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE, cwd=self.cwd, text=True, encoding="utf-8",
                     errors="replace", bufsize=1, creationflags=_no_window(),
-                    env=_mark_env(_moi_truong(getattr(self, "grok_home", None)), self.tag),
+                    env=_mark_env(_grok_env(getattr(self, "grok_home", None)), self.tag),
                     start_new_session=(os.name != "nt"),
                 )
+                if self.yield_cpu:   # V4.94 (theo Javis 0.778.0): nhường CPU cho máy chủ web; cuộc gọi thoại tắt cờ này
+                    _yield_cpu(proc)
                 try:   # lệnh chạy ngầm Grok bỏ lại sẽ được theo dõi sau lượt (tien_trinh_nen)
                     import tien_trinh_nen
                     tien_trinh_nen.ghi_nhom(self.tag, proc.pid)
@@ -1596,7 +1602,7 @@ def kiem_tra_nhanh(timeout: float = 30.0) -> dict:
     try:
         r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=timeout, creationflags=_no_window(),
-                           env=_moi_truong(), cwd=str(Path.home()),
+                           env=_grok_env(), cwd=str(Path.home()),
                            stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": localefmt.chu("Grok CLI không trả lời kịp.", "Grok CLI did not answer in time.")}

@@ -144,6 +144,11 @@ GPT_LIVE_PROMPT = (
 GPT_LIVE_APPEND_MAX = 1400
 
 
+# The owner's saved address form and reply language bind the call; the rest is background (#2180).
+MEMORY_INDEX_LABEL = ("\n\nUser memory (index). How to address the user and yourself, and the reply language, "
+                      "saved here are binding for the whole call; everything else is context only:\n")
+
+
 def _recognition_language(value: str) -> str:
     value = str(value or "vi-VN").strip()
     if value.lower() == "auto":
@@ -158,8 +163,10 @@ def _language_instruction(language: str) -> str:
     if language == "auto":
         policy = "Detect the user's spoken language and reply in that language."
     else:
-        policy = (f"The user selected recognition language {language}. Listen and reply in {language}; "
-                  "switch only when the user clearly speaks another language or explicitly requests it.")
+        # A greeting like "Hello" must not flip a fixed-language call (#2180).
+        policy = (f"The user selected recognition language {language}. Listen and reply in {language} for the whole call. "
+                  "Switch only when the user explicitly asks for another language or speaks several full sentences in it; "
+                  "never switch because of a greeting, a single word, a name or a borrowed phrase (such as \"Hello\" or \"OK\").")
     return policy + " If audio is unclear, ask for repetition in the current language; do not infer a language switch from noise."
 
 
@@ -1276,7 +1283,7 @@ class ChatGPTLive(LiveProvider):
                    "Khi anh nói đã làm xong bước được nhờ (đăng nhập, bấm Cho phép, dán mã...), chỉ đáp ngắn \"Dạ em làm tiếp ngay\" vì máy tự báo cho phần đang làm. "
                    "Chỉ giao việc cho bộ não chính khi anh nhờ làm một việc MỚI.")
         if self.memory_index.strip():
-            prompt += "\n\nBộ nhớ về người dùng (mục lục, chỉ làm ngữ cảnh):\n" + self.memory_index.strip()
+            prompt += MEMORY_INDEX_LABEL + self.memory_index.strip()
         params = {
             "threadId": self.thread_id, "version": "v3", "outputModality": "audio",
             "transport": {"type": "webrtc", "sdp": sdp},
@@ -1343,6 +1350,10 @@ class ChatGPTLive(LiveProvider):
             return []
         if method == "thread/realtime/error":
             text = str(p.get("message") or "lỗi không rõ")
+            import plan_ban
+            # 2026-12-09: the provider locked the account this call runs on: the ChatGPT card pauses (plan_ban), so
+            # the next call takes another path instead of the card's next account.
+            plan_ban.note_error("openai-oauth", text, self.account)
             lim = quota_error(text)
             if lim is not None:
                 self.quota = lim
@@ -1592,6 +1603,8 @@ CHATGPT_UNAVAILABLE = {
     "no_cli": "Chưa cài Codex CLI nên chưa dùng được ChatGPT Live. Cài Codex rồi nối ChatGPT ở trang Models.",
     "no_login": "Chưa nối ChatGPT ở trang Models nên chưa dùng được ChatGPT Live.",
     "old_cli": "Codex CLI trên máy đã cũ (cần bản 0.153 trở lên) nên chưa dùng được ChatGPT Live. Cập nhật Codex rồi thử lại.",
+    "locked": "Thẻ ChatGPT đang tạm ngắt vì nhà cung cấp đã khoá một tài khoản của thẻ, nên chưa dùng được ChatGPT Live. "
+              "Xem thông báo ở chuông để mở lại.",
 }
 
 

@@ -187,10 +187,16 @@ def gate_repo(sid: str, brain: str, repo: Dict[str, Any], force: bool = False) -
                 _last_gate[key] = fp
             return None
         rec = github_repos.find(brain, repo["full_name"]) or {}
-        report = github_gate.run_gate(wt, _base(repo), checks_for(rec, wt))
+        report = github_gate.run_gate(wt, _base(repo), checks_for(rec, wt),
+                                      timeout_s=rec.get("check_timeout_s", github_gate.CHECK_TIMEOUT_S))
         report["full_name"] = repo["full_name"]
+        # A time limit says nothing about this revision. Allow the next attempt even
+        # when only the budget or machine load has changed.
         with _lock:
-            _last_gate[key] = fp
+            if any(r.get("timed_out") for r in report.get("failed", [])):
+                _last_gate.pop(key, None)
+            else:
+                _last_gate[key] = fp
         return report
     finally:
         with _lock:
@@ -630,6 +636,11 @@ async def _after_turn_repo(sid: str, brain: str, repo: Dict[str, Any], user_mess
         gate = dict(row.get("gate") or {})
         gate.pop("ship_failed", None)
         row = st().update(sid, fn, gate=gate)
+    if not report["ok"] and any(r.get("timed_out") for r in report.get("failed", [])):
+        reason = github_gate.summary(report)
+        st().update(sid, fn, exec="stuck", stuck_reason=reason)
+        await _say(sid, f"**{fn}**\n{reason}", False)
+        return report
     if not report["ok"]:
         head = await asyncio.to_thread(github_repos.git_out, ["rev-parse", "HEAD"], repo["worktree"])
         why = _c("Kiểm tra ở máy đỏ trước khi đẩy lên", "Local checks failed before push") if not report["secrets"] \
@@ -1011,7 +1022,7 @@ async def merge_now(row: Dict[str, Any], pr: Dict[str, Any], by_person: bool = F
     lock = _MERGE_LOCKS.setdefault(fn.lower(), asyncio.Lock())
     async with lock:
         # A person pressing Merge again after a failure is a new decision; the automatic attempt happens once per head.
-        key = f"merge:{fn}:{head}" + (f":person:{time.time():.0f}" if by_person else "")
+        key = f"merge:{fn}:{head}" + (f":person:{time.time_ns()}" if by_person else "")
         if not st().mark_step(key):
             return st().get(sid, fn) or row
         gh = github_repos.client()
@@ -1025,6 +1036,13 @@ async def merge_now(row: Dict[str, Any], pr: Dict[str, Any], by_person: bool = F
             return st().get(sid, fn) or row
         if fresh.get("mergeable") is False:
             return await _conflict(row)
+        if by_person and fresh.get("draft") and row.get("pr_node_id"):
+            # TISA BOT opens drafts and marks them ready only on green CI (on_green). Without CI, a person's Merge on
+            # this same head is that go-ahead; otherwise GitHub refuses the merge of a draft.
+            try:
+                await asyncio.to_thread(gh.mark_ready, fn, row["pr_node_id"])
+            except (GitHubError, github_repos.RepoError):
+                pass
         rec = github_repos.find(row.get("brain") or "", fn) or {}
         last_err = ""
         for method in rec.get("merge_methods") or ["squash", "merge", "rebase"]:
@@ -1573,15 +1591,18 @@ async def review_fix(sid: str, full_name: str) -> Dict[str, Any]:
 
 
 async def review_skip(sid: str, full_name: str, merge: bool = True) -> Dict[str, Any]:
-    """"Skip and merge": the findings stop holding the PR, and it merges now when CI is green."""
+    """"Skip and merge": the findings stop holding the PR, and it merges now when CI is green.
+
+    "merge_failed" counts too: a person asking again after a refused merge (a draft since marked ready) is a new
+    decision. merge_now reads the PR again first, so a moved head goes back to CI instead of merging."""
     row = _review_row(sid, full_name)
     gate = dict(row.get("gate") or {})
     if gate.get("review_open"):
         gate["review_dismissed"] = gate.pop("review_open")
         row = st().update(sid, full_name, gate=gate)
-    await _say(sid, _c(f"**{full_name}**: đã bỏ qua các phát hiện của review chéo theo lựa chọn của bạn.",
-                       f"**{full_name}**: the cross-review findings were skipped, as you chose."), True)
-    if merge and row.get("integ") == "ready" and row.get("ci") in ("green", "no_ci"):
+        await _say(sid, _c(f"**{full_name}**: đã bỏ qua các phát hiện của review chéo theo lựa chọn của bạn.",
+                           f"**{full_name}**: the cross-review findings were skipped, as you chose."), True)
+    if merge and row.get("integ") in ("ready", "merge_failed") and row.get("ci") in ("green", "no_ci"):
         return await merge_by_person(sid, full_name)
     return {"row": _row_view(row)}
 

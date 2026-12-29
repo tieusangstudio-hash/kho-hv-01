@@ -670,7 +670,7 @@ async function napCaiDatGiong() {
 voice.sttSession = () => savedSessionId || "";
 voice.dangGoiLive = () => handsFree && voiceMode === "live";   // voice.js: đang gọi Live thì không đọc thêm giọng thứ hai
 napCaiDatGiong();
-window.TISAVoiceMode = { refresh: napCaiDatGiong, get: () => voiceMode };
+window.TISAVoiceMode = { refresh: napCaiDatGiong, get: () => voiceMode, voice };
 
 // Bậc Live: mic bấm là mở phiên nghe nói thẳng thay cho Web Speech. Bản ghi chữ hai chiều
 // vào khung chat như tin thường; orb theo cùng đạo diễn (nói / nghe / gọi tool).
@@ -1388,7 +1388,7 @@ function handleMessage(data) {
         window.TISAChatReactions.onAgentFrame(data, { isOpen: isActive, entryFor: isActive ? userEntryFor : null });
       }
       // A chat kept in the cache but not on screen: read it again, so going back draws the chip.
-      if (sid && sid !== savedSessionId && _phienCache.has(sid)) _taiPhien(sid).catch(() => {});
+      if (sid && sid !== savedSessionId && _phienCache.has(sid)) _taiPhien(sid, true).catch(() => {});
     } catch (e) {}
     return;
   }
@@ -1400,7 +1400,7 @@ function handleMessage(data) {
     // 2026-11-08: a chat answered while another one is on screen (the owner switched away mid-turn): refresh its kept
     // copy now, so going back draws the answer at once.
     try {
-      if (data.type === "turn_saved" && sid && sid !== savedSessionId && _phienCache.has(sid)) _taiPhien(sid).catch(() => {});
+      if (data.type === "turn_saved" && sid && sid !== savedSessionId && _phienCache.has(sid)) _taiPhien(sid, true).catch(() => {});
     } catch (e) {}
     return;
   }
@@ -1457,6 +1457,8 @@ function handleMessage(data) {
         else turn.defer(_doc);
       }
       try { if (el) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
+    } else {
+      try { nudgeCheck(data.session_id, data.content || ""); } catch (e) {}
     }
     // Đang xem phiên KHÁC thì tin vẫn nằm trong kho phiên (server ghi trước khi bắn), chỉ là
     // không hiện ở khung đang mở. Làm tươi Lịch sử để phiên đó nổi lên - không thì kết quả
@@ -2562,22 +2564,19 @@ function _safeDraw(draw, m, brain) {
   }
 }
 
-// Dựng lại MỘT tin đã lưu thành bong bóng, trả về mục tương ứng cho convo (null nếu bỏ qua).
-// Dùng chung cho lượt mở hội thoại và lượt chèn ngược, để hai đường không trôi lệch nhau.
+// Draws ONE stored message, returns its convo entry (null when skipped). Shared by opening a chat and loading older
+// pages. convo is saved for the next F5, so it gets the CLEAN text, never the one with hidden blocks.
 function veTinDaLuu(m, brainCua, sidCua) {
-  const ts = m.ts ? Math.round(m.ts * 1000) : 0;   // server lưu epoch giây (sessions.py)
-  // convo là thứ được ghi xuống localStorage rồi dựng lại ở lần F5 sau. Nhét bản CÒN khối
-  // vào đây là lỗi sống dai qua mọi lần tải lại, dù bong bóng lượt này đã sạch.
+  const ts = m.ts ? Math.round(m.ts * 1000) : 0;   // the server stores epoch seconds (sessions.py)
   if (m.role === "user") {
-    // Server chỉ lưu CHỮ đã gửi (kèm khối ngữ cảnh), không lưu riêng danh sách đính kèm.
-    // Đọc lại từ chính khối đó, không thì mở lại hội thoại là ảnh và file biến mất khỏi
-    // bong bóng, người dùng không xem lại được mình đã gửi gì (chủ repo báo 2026-09-10).
+    // Attachments are read back from the stored text's context block (the server keeps no separate list).
     const _sach = chuNguoiGo(m.content || "");
     const _vongCu = window.TISALenh && window.TISALenh.docVong ? window.TISALenh.docVong(m.content || "") : null;
     if (_vongCu) { appendGoalRound(_vongCu, false); return { role: "user", text: _sach, atts: [], ts, goalRound: _vongCu }; }
     const _atts = docDinhKem(m.content || "");
     // 0.440.0: the TISA BOT Gate sender ("from ChatGPT") is read from the stored text, which still has its block.
     const el = appendUserMessage(_sach, _atts, ts, nguonGate(m.content || ""));
+    stampTs(el, m);
     if(m.voice_metadata && m.voice_metadata.response_policy==='ack_only' && !m.voice_metadata.answer_requested) renderVoiceReceipt(el,{...m.voice_metadata,session_id:savedSessionId});
     // 2026-11-30: the emoji the chat's assistant put on this message (read-only chips under the bubble).
     const _ar = (m.agent_reactions || []).length ? m.agent_reactions : null;
@@ -2589,11 +2588,10 @@ function veTinDaLuu(m, brainCua, sidCua) {
     return { role: "user", text: _sach, atts: _atts, ts, voice_metadata:m.voice_metadata, mid: m.id,
              agentReactions: _ar || undefined };
   }
-  // brainCua: server LƯU SẴN brain của phiên (cột brain trong bảng sessions). Trước đây
-  // vứt đi nên ảnh trong hội thoại cũ luôn ghép với brain đang chọn - mở hội thoại của
-  // brain khác là ảnh hỏng hết. Giữ luôn vào convo để lần khôi phục sau còn dùng.
+  // brainCua: the chat's own brain, so pictures in a chat of another brain still resolve; kept in convo too.
   if (m.role === "assistant") {
     const el = appendTISAMessage(m.content || "", ts, brainCua);
+    stampTs(el, m);
     // T2 (0.154.0): mã tin, content_sha và reaction đi theo bong bóng lẫn convo, để thả cảm xúc được và F5 vẫn còn.
     const entry = { role: "tisa", text: m.content || "", atts: [], ts, brain: brainCua,
                     mid: m.id, sha: m.content_sha || "", reaction: m.reaction || null };
@@ -2608,14 +2606,13 @@ function veTinDaLuu(m, brainCua, sidCua) {
   return null;
 }
 
-// Ghim khung ở ĐÁY trong một quãng ngắn sau lượt mở hội thoại.
-//
-// Đặt scrollTop đúng một lần là không đủ: khung còn cao thêm vài nhịp nữa sau đó. Thanh mốc
-// hội thoại tự chèn nó vào rồi bật lề phải làm bong bóng xuống dòng, ảnh trong tin
-// cũ tải xong mới đẩy chiều cao ra. Đo thật trên cuộc 120 tin: mở xong đứng cách đáy 174px,
-// tức câu trả lời gần nhất - đúng thứ người ta vào để đọc - bị cắt mất một đoạn.
-//
-// Nhả NGAY khi người dùng tự cuộn, để cái ghim này không giành tay lái với họ.
+// The stored time (epoch seconds) on a drawn message: a history search hit opens the chat at it (chat-search-jump.js).
+function stampTs(el, m) { if (el && m.ts) el.dataset.ts = String(m.ts); }
+
+// Pins the view to the BOTTOM for a moment after a chat opens: the list keeps growing for a few frames (the marks rail,
+// old pictures loading), and one scrollTop left a 120-message chat 174px short of its last answer. Lets go the moment
+// the owner scrolls, or when a search hit took this open to its message (_pinStop).
+let _pinStop = -1;
 function ghimDay(ticket, ms) {
   const het = Date.now() + (ms || 700);
   let thoi = false;
@@ -2627,6 +2624,7 @@ function ghimDay(ticket, ms) {
     chatArea.removeEventListener("touchmove", nhaTay);
   };
   const nhip = () => {
+    if (ticket === _pinStop) { go(); return; }
     if (thoi || ticket !== sessionOpenSeq) { go(); return; }
     scrollBottom(true);
     if (Date.now() < het) requestAnimationFrame(nhip); else go();
@@ -2760,14 +2758,17 @@ function _vanTayPhien(sess) {
     `${m.id}:${m.content_sha || (m.content || "").length}:${m.reaction ? JSON.stringify(m.reaction) : ""}:${m.pinned ? 1 : 0}` +
     `:${m.agent_reactions ? JSON.stringify(m.agent_reactions) : ""}`)).join("|");
 }
-function _taiPhien(id) {
+// `ahead`: nobody waits for this chat (warmed, or refreshed off screen): kept out of the next switch's batch (aside).
+function _taiPhien(id, ahead) {
   // #1213: a load still in flight after STALE_MS is not handed out again. Retry on the Partners page used to join the
   // very read that was hanging, so it hung too; now it asks the server afresh (the old read, if it ever answers, still
   // fills the cache).
   const STALE_MS = 10 * 1000;
   const cur = _phienDangTai.get(id);
   if (cur && Date.now() - (cur.at || 0) < STALE_MS) return cur;
-  const p = fetch(_urlPhien(id)).then(r => r.json()).then(sess => {
+  const ask = () => fetch(_urlPhien(id));
+  const gop = ahead && typeof window !== "undefined" ? window.TISAFetchGop : null;
+  const p = (gop && gop.aside ? gop.aside(ask) : ask()).then(r => r.json()).then(sess => {
     if (sess && !sess.error) _ghiCachePhien(id, sess);
     return sess;
   }).finally(() => { if (_phienDangTai.get(id) === p) _phienDangTai.delete(id); });
@@ -2780,7 +2781,7 @@ function prefetchSession(id) {
   if (!id || id === savedSessionId) return;
   const e = _phienCache.get(id);
   if (e && Date.now() - e.at < _PREFETCH_TUOI) return;
-  _taiPhien(id).catch(() => {});
+  _taiPhien(id, true).catch(() => {});
 }
 // Phones have no hover: once the history list is drawn and the page idle, warm its first chats one at a time
 // (2026-11-08). Skipped on a data-saving connection; a chat with a fresh enough copy is not asked again.
@@ -2799,7 +2800,7 @@ function prefetchMany(ids) {
   const next = () => {
     const id = todo.shift();
     if (!id) { _warming = false; return; }
-    whenIdle(() => { _taiPhien(id).catch(() => {}).finally(next); });
+    whenIdle(() => { _taiPhien(id, true).catch(() => {}).finally(next); });
   };
   next();
 }
@@ -2808,7 +2809,7 @@ function prefetchMany(ids) {
 // chat being taught always waited for the server; now the copy is usually fresh again before the owner returns.
 function _quenPhienNeuDoi() {
   if (_phienMoLuc && _phienMoLuc.id === savedSessionId && convo.length !== _phienMoLuc.len) {
-    _taiPhien(_phienMoLuc.id).catch(() => {});
+    _taiPhien(_phienMoLuc.id, true).catch(() => {});
   }
 }
 
@@ -2888,6 +2889,28 @@ async function openStoredSession(id, stillCurrent, opts) {
 //   "slow"   nothing drawn yet for the chat just picked, the server is taking long;
 //   "stale"  a copy kept in this browser is on screen, the newest messages are not loaded;
 //   "failed" the chat could not be loaded at all.
+// 2026-12-15: a failed-check card landed in ANOTHER chat: one unstored line here with a button to it.
+function nudgeCheck(sid, content) {
+  const v = window.TISAViec ? window.TISAViec.tach(content).viec : null;
+  if (!sid || !v || v.status !== "kiem" || !v.id) return;
+  document.querySelectorAll(".msg-kiem-nudge").forEach((x) => { if (x.dataset.id === v.id) x.remove(); });
+  const el = document.createElement("div");
+  el.className = "msg msg-ghichu msg-kiem-nudge";
+  el.dataset.id = v.id;
+  el.setAttribute("role", "status");
+  const text = document.createElement("span");
+  text.textContent = window.t("viec.kiem_nudge", { title: v.title || "" });
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "older-btn";
+  btn.textContent = window.t("viec.kiem_nudge_open");
+  btn.onclick = () => { el.remove(); openStoredSession(sid); };
+  el.appendChild(text);
+  el.appendChild(btn);
+  chatAppend(el);
+  scrollBottom();
+}
+
 function _hideOpenNotice() {
   if (_openNoticeEl && _openNoticeEl.parentNode) _openNoticeEl.parentNode.removeChild(_openNoticeEl);
   _openNoticeEl = null;
@@ -3013,8 +3036,10 @@ function newChat() {
   resetChatView();
   try { chatInput.focus(); } catch (e) {}
 }
+// older, hold: for chat-search-jump.js. hold() stops the open's pin to the bottom and the follow of the end.
 window.TISASessions = { open: openStoredSession, new: newChat, blank: blankChat, brain: () => currentBrainPath(),
-                         current: () => savedSessionId, prefetch: prefetchSession, prefetchMany: prefetchMany };
+                         current: () => savedSessionId, prefetch: prefetchSession, prefetchMany: prefetchMany,
+                         older: loadOlderPage, hold: () => { _pinStop = sessionOpenSeq; chatScroll.setStuck(false); } };
 // Báo các UI khác (sidebar Lịch sử trong chat workspace) biết phiên/danh sách vừa đổi
 // Performance (2026-11-05): `reason` "open" = only WHICH chat is on screen changed (a switch), no message was added.
 // Listeners that count or list messages (history list, unread and job counts) skip their network round on it.
@@ -3788,17 +3813,19 @@ function jumpToQuoted(qEl) {
     skip: ".uquote",
     scroller: chatArea,
     beforeScroll: () => chatScroll.setStuck(false),
-    loadOlder: async () => {
-      const st = _tinCu;
-      if (!st || !st.con || st.sid !== savedSessionId) return false;
-      // A page already on its way (the list reached the top by itself): give it a moment, then look again.
-      if (st.dangTai) { await new Promise(r => setTimeout(r, 500)); return true; }
-      const n = chatArea.querySelectorAll(".msg").length;
-      await taiTinCu();
-      return chatArea.querySelectorAll(".msg").length > n;
-    },
+    loadOlder: loadOlderPage,
     flashClass: "quote-flash",
   });
+}
+// One more page of older messages: true when some were added. A page already on its way (the list reached the top by
+// itself): give it a moment, then look again.
+async function loadOlderPage() {
+  const st = _tinCu;
+  if (!st || !st.con || st.sid !== savedSessionId) return false;
+  if (st.dangTai) { await new Promise(r => setTimeout(r, 500)); return true; }
+  const n = chatArea.querySelectorAll(".msg").length;
+  await taiTinCu();
+  return chatArea.querySelectorAll(".msg").length > n;
 }
 // The quote is a span with role="button": Enter and Space work on it like on a real button.
 chatArea.addEventListener("keydown", (e) => {
@@ -4452,7 +4479,7 @@ function initStarfield() {
   let sky = SKY_DARK;
   let cssW = 0, cssH = 0, dpr = 1, lastDraw = 0;
   const STAR_IDLE_MS = 250;
-  const STAR_PARKED_MS = 400;   // how often the loop looks again while nobody can see the canvas
+  const STAR_PARKED_MS = 400;   // look-again rhythm while parked, only where nothing can wake the loop (see wake)
   let watchingSize = false;  // a ResizeObserver tells us when the panel changes size
   let sizeDirty = true;      // the panel's size may have changed: measure once at the next draw
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -4500,8 +4527,24 @@ function initStarfield() {
 
   // Nobody can see the canvas: a hidden tab, or a management page in front of the home screen.
   const isParked = () => document.hidden || document.body.classList.contains("in-console");
-  // While parked the timer only looks again; it asks for a frame once there is something to draw.
-  const wake = () => { if (isParked()) setTimeout(wake, STAR_PARKED_MS); else requestAnimationFrame(draw); };
+  // While parked nothing is scheduled at all (2026-12-13). The loop used to look again every STAR_PARKED_MS for as long
+  // as a management page stayed in front: a timer every 400 ms, for hours, to find the same answer. The only two things
+  // that can bring the canvas back into view now wake it: the tab becoming visible, and `in-console` leaving <body>.
+  // Without a MutationObserver the old look-again timer stays, so the canvas can never stay frozen.
+  let parkedAsleep = false, watchingPark = false;
+  const unpark = () => { if (parkedAsleep && !isParked()) { parkedAsleep = false; requestAnimationFrame(draw); } };
+  document.addEventListener("visibilitychange", unpark);
+  if (typeof MutationObserver === "function") {
+    try {
+      new MutationObserver(unpark).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      watchingPark = true;
+    } catch (e) { /* look again on a timer */ }
+  }
+  const wake = () => {
+    if (!isParked()) { requestAnimationFrame(draw); return; }
+    if (watchingPark) parkedAsleep = true;
+    else setTimeout(wake, STAR_PARKED_MS);
+  };
   function draw(now) {
     // 0.415.0: một trang quản lý (Cộng sự, Cài đặt...) đang che màn chính thì nền sao không ai nhìn thấy; vẽ tiếp chỉ đốt
     // CPU, và đo kích thước ở dưới còn ép trình duyệt tính lại bố cục mỗi lần. Khung cuối vẫn nằm trên canvas khi quay về.
@@ -4520,9 +4563,10 @@ function initStarfield() {
     // a frame on every frame only to return at once (hidden tab, a management page in front, a draw not due yet): 60
     // callbacks a second for at most four draws, and every one of those frames made the browser tick all the CSS
     // animations on the page too. A timer may fire a little late; the twinkle advances by elapsed time, so it shows no
-    // difference. Coming back to the home screen draws within STAR_PARKED_MS; the last frame stays on the canvas.
+    // difference. Coming back to the home screen draws on the next frame; the last frame stays on the canvas.
     if (active) requestAnimationFrame(draw);
-    else setTimeout(wake, parked ? STAR_PARKED_MS : Math.max(16, wait > 0 ? wait : interval));
+    else if (parked) wake();
+    else setTimeout(wake, Math.max(16, wait > 0 ? wait : interval));
     if (parked || wait > 0) return;
     const dt = (now && lastDraw) ? Math.min(now - lastDraw, 1000) : (active ? 33 : 66);
     lastDraw = now || 0;
@@ -5021,14 +5065,18 @@ window.TISAAttach = {
   note: (s) => { attachNote = String(s || ""); renderChips(); },
 };
 
-// Dán ảnh (Ctrl+V) thành file đính kèm. Dán CHỮ thì giữ chữ: tới 12.000 ký tự / 150 dòng vẫn dán
-// thẳng vào ô chat như thường. Vượt ngưỡng thì chat-paste.js hiện cả đoạn và HỎI: dán vào chat,
-// đính kèm .txt hay huỷ (0.430.1). Trước đây quá 1.500 ký tự là tự thành file, chủ không còn thấy
-// mình đã dán gì.
+// A pasted picture becomes an attachment. Words paste as usual; past 12,000 characters or 150 lines chat-paste.js
+// asks: paste, attach as .txt, or cancel (0.430.1).
 function pasteAsTxt(text) {
   uploadFile(window.TISAPaste.textFile(text));
 }
+// #2158: files go to the main chat only while it shows (TISA BOT screen, or a page with body.on-chat).
+function mainChatOnScreen() {
+  const page = nguCanhTrang();
+  return !page || page === "home" || document.body.classList.contains("on-chat");
+}
 document.addEventListener("paste", (e) => {
+  if (e.defaultPrevented || !mainChatOnScreen()) return;
   const items = e.clipboardData?.items;
   if (!items) return;
   for (const it of items) {
@@ -5047,30 +5095,29 @@ document.addEventListener("paste", (e) => {
   paste.offer(txt, (value) => paste.insertAt(chatInput, range, value), pasteAsTxt);
 });
 
-// Kéo-thả file
-// Vài khung có ô thả RIÊNG của nó (ngăn kéo project...) và tự đánh dấu [data-localdrop].
-// Thả vào đó thì file phải đi vào đúng khung đó, không được rơi tiếp xuống khung chat -
-// chủ repo báo 03/09: kéo file vào ô "kéo thả vào đây" của project thì nó nhảy sang chat.
+// Drag and drop. A box with its own drop zone (project drawer, Teams, a customer reply) is marked [data-localdrop]:
+// its file stays there.
 const inLocalDrop = (e) => !!(e.target && e.target.closest && e.target.closest("[data-localdrop]"));
 let dragDepth = 0;
 window.addEventListener("dragenter", (e) => {
   if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) {
-    dragDepth++; if (!inLocalDrop(e)) dropOverlay.classList.add("show");
+    dragDepth++; if (!inLocalDrop(e) && mainChatOnScreen()) dropOverlay.classList.add("show");
   }
 });
-// dragover nổ liên tục nên nó là chỗ chuẩn nhất để bật/tắt lớp phủ: rê qua ô thả riêng thì
-// lớp phủ biến đi, rê ra ngoài lại hiện.
+// dragover fires all the time, so it toggles the overlay.
 window.addEventListener("dragover", (e) => {
   e.preventDefault();
-  if (inLocalDrop(e)) dropOverlay.classList.remove("show");
+  if (inLocalDrop(e) || !mainChatOnScreen()) dropOverlay.classList.remove("show");
   else if (dragDepth > 0) dropOverlay.classList.add("show");
 });
 window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; dropOverlay.classList.remove("show"); } });
+// Capture: a drop a local zone stops never bubbles here, and the overlay would stick.
+window.addEventListener("drop", () => { dragDepth = 0; dropOverlay.classList.remove("show"); }, true);
 window.addEventListener("drop", (e) => {
-  dragDepth = 0; dropOverlay.classList.remove("show");
-  if (inLocalDrop(e)) return;   // chỗ kia đã preventDefault + chặn bọt, không đụng vào
-  e.preventDefault();
-  // chupFile gọi NGAY trong sự kiện thả, trước mọi await (xem chú thích ở hàm).
+  if (inLocalDrop(e)) return;   // that zone took it
+  e.preventDefault();           // or the browser opens the file in place of TISA BOT
+  if (!mainChatOnScreen()) return;
+  // chupFile runs inside the event, before any await (see the function).
   if (e.dataTransfer?.files) [...e.dataTransfer.files].map(chupFile).forEach(p => p.then(f => uploadFile(f)));
 });
 // Chép dữ liệu file NGAY lúc thả hay dán (0.65.30). iPhone chỉ cho đọc file kéo thả (ảnh vừa chụp

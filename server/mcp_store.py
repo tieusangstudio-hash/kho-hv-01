@@ -8,6 +8,7 @@ Registry KẾT NỐI MCP của TISA BOT - model v2: connector (mẫu, xem mcp_ca
 """
 import hashlib
 import json
+import json_store
 import os
 import re
 import sys
@@ -96,8 +97,7 @@ def _doc_tep(path):
                 cuu = None
         if isinstance(loi, ValueError):      # tệp hỏng thật: cất riêng, dùng bản tốt gần nhất
             try:
-                os.replace(path, path.with_name(f"mcp_servers.hong-{int(time.time())}.json"))
-                if cuu:
+                if json_store.quarantine(path) and cuu:
                     _ghi_tep(cuu)
                     print("[mcp_store] danh sách kết nối hỏng, đã lấy lại từ bản dự phòng", file=sys.stderr)
             except OSError:
@@ -134,8 +134,12 @@ def _ghi_tep(chu):
 @_locked
 def _load():
     path = STORE if STORE.exists() or not _LEGACY_STORE.exists() else _LEGACY_STORE
-    raw = _doc_tep(path)
-    if not raw:
+    try:
+        raw = _doc_tep(path)
+    except OSError as e:             # chưa đọc được mà cũng không có bản nào để dùng tạm: trả danh sách trống chỉ để xem, _save từ chối ghi
+        print(f"[mcp_store] {e}", file=sys.stderr)
+        return json_store.Unreadable({"version": 2, "connections": []})
+    if not isinstance(raw, dict) or not raw:
         return {"version": 2, "connections": []}
     if raw.get("version") == 2 and "connections" in raw:
         return raw
@@ -201,6 +205,7 @@ ON_SAVE: list = []
 
 
 def _save(d):
+    json_store.guard(d, STORE)
     with _LOCK:
         cu = _TOT[0]
         _ghi_tep(json.dumps(d, ensure_ascii=False, indent=2))

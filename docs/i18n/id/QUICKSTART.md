@@ -22,7 +22,7 @@ Pasang TISA BOT seperti aplikasi biasa: unduh satu file, buka, lalu Anda punya i
 
 Mengklik ikon membuka TISA BOT di jendelanya sendiri (tanpa bilah alamat), TISA BOT berjalan bersama komputer, dan tombol **Update** di aplikasi berfungsi seperti biasa. Data Anda ada di folder `TISABot` dalam folder pengguna; mencopot aplikasi tetap menyimpan folder itu.
 
-**Windows: pasang tanpa layar peringatan (disarankan).** Penginstal Windows belum ditandatangani kode, jadi unduhan lewat browser diblokir pada kali pertama. Tempel satu baris saja dan Anda mendapat penginstal yang sama dengan logo TISA BOT, tanpa diblokir: tekan Start, ketik `PowerShell`, buka, tempel baris ini lalu tekan Enter:
+**Windows: pasang tanpa layar peringatan (disarankan).** Penginstal Windows sudah ditandatangani kode (penerbit: SignPath Foundation), tetapi file yang baru dirilis masih jarang diunduh, jadi unduhan lewat browser masih bisa diblokir pada kali pertama. Tempel satu baris saja dan Anda mendapat penginstal yang sama dengan logo TISA BOT, tanpa diblokir: tekan Start, ketik `PowerShell`, buka, tempel baris ini lalu tekan Enter:
 ```
 irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
 ```

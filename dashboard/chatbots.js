@@ -63,6 +63,8 @@
   var _tkRanh = [];
   // Tài khoản kênh đang do MỘT bot trực (0.65.9): form Bot mới hiện chúng mờ kèm tên bot giữ, thay vì giấu đi.
   var _tkBan = [];
+  // The system timezone (Settings, locale.tz) from GET /chatbots: what "Follow the system" means in the active-hours picker.
+  var _systemTz = "";
 
   // Kênh KHÔNG đoán theo id: mọi thứ (nhãn, logo, năng lực) lấy từ danh sách server cấp. Kênh
   // lạ (server mới có kênh mà giao diện cũ) thì hiện tên trần, không vẽ nhầm logo kênh khác.
@@ -187,6 +189,7 @@
       if (window.Icons && Icons.learnChannels) Icons.learnChannels(_kenhDS);
       _tkRanh = d.tai_khoan || [];
       _tkBan = d.tai_khoan_ban || [];
+      _systemTz = d.system_tz || _systemTz;
       var vet = JSON.stringify(_bots);
       // Nhịp ngầm mà không có gì đổi thì ĐỪNG dựng lại DOM. Không phải để tiết kiệm: dựng lại
       // mỗi 5 giây nghĩa là cứ 5 giây một lần có một khoảnh khắc nút vừa bị thay khỏi cây, và
@@ -733,6 +736,14 @@
     return '<div class="cb-sec-h">' + ic(bieuTuong) + ' <span>' + esc(window.t(key)) + '</span></div>';
   }
   // Adds HTML (the (i) button of the section's folded explanation) at the end of a secH() title row.
+  // Options for the active-hours timezone: first "Follow the system (<zone>)" with value "" (the default), then every zone.
+  function dutyTzOptions(saved) {
+    // Only the city, so the closed picker fits a phone: "Follow the system (Ho Chi Minh)". The full list shows the offsets.
+    var sys = _systemTz ? " (" + _systemTz.split("/").pop().replace(/_/g, " ") + ")" : "";
+    var first = '<option value=""' + (saved ? "" : " selected") + ">" + esc(window.t("cb.duty_tz_system") + sys) + "</option>";
+    var rest = window.TISATz ? TISATz.options(saved) : (saved ? '<option value="' + esc(saved) + '" selected>' + esc(saved) + "</option>" : "");
+    return first + rest;
+  }
   function voiInfo(tieuDe, them) { return tieuDe.replace(/<\/div>$/, (them || infoBtn()) + "</div>"); }
 
   // Thẻ chọn (radio card) cho "bot trả lời ai": tiêu đề + một dòng mô tả. Ba phương án đứng cạnh
@@ -788,7 +799,7 @@
   // Một dòng "bot trả lời ai" cho thẻ: đọc là biết ngay bot đang nói chuyện với ai, không phải mở form.
   function tomTatDoiTuong(b) {
     var s = tomTatAi(b), g = b.gio_truc || {}, nl = (b.ngoai_le || []).length;
-    if (g.tu && g.den) s += " · " + window.t("cb.tt_gio_truc", { tu: g.tu, den: g.den });
+    if (g.tu && g.den) s += " · " + window.t("cb.tt_gio_truc", { tu: g.tu, den: g.den }) + (g.tz ? " (" + g.tz.replace(/_/g, " ") + ")" : "");
     // Per-chat exceptions (0.172.0) on the card: a chat running at another level must never be invisible.
     return nl ? s + " · " + window.t("cb.tt_ngoai_le", { n: nl }) : s;
   }
@@ -813,6 +824,12 @@
                     : b.reply_when === "auto" ? window.t("cb.tl_tu_danh_gia") : window.t("cb.tl_goi_ten"));
     }
     return s;
+  }
+
+  // "ID 5550001112223334441" as escaped HTML, with a no-break space so the label never sits alone on a line above
+  // its number (2026-12-09).
+  function idText(id) {
+    return esc(window.t("cb.nl_id", { id: id })).replace(/ /g, "&nbsp;");
   }
 
   function gioNgan(ts) {
@@ -1036,6 +1053,12 @@
               '<label>' + esc(window.t("cb.gio_den")) +
                 ' <input type="time" id="cbGioDen" value="' + esc(((b && b.gio_truc) || {}).den || "") + '"></label>' +
             '</div>' +
+            // Timezone the hours are read in (owner, 2026-12-14). Empty = the system timezone in Settings, so a bot left on
+            // the default follows the owner when they change it there; pick one only for customers who live elsewhere.
+            '<div class="cb-gio-truc">' +
+              '<label>' + esc(window.t("cb.duty_tz")) +
+                ' <select id="cbGioTz">' + dutyTzOptions(((b && b.gio_truc) || {}).tz || "") + '</select></label>' +
+            '</div>' +
             infoBody(esc(window.t("cb.hint_gio_truc"))) +
             // Owner yield (0.172.0 personal Zalo; Zalo OA and Messenger since issue #1693): minutes the bot stays out of a
             // chat after the owner, or a staff member in the channel's own app, types into it by hand; 0 = never. Left blank = not set: the channel default (10 minutes, groups silent as before), shown
@@ -1092,6 +1115,11 @@
               '<label class="cb-gio-truc" for="cbNhanKetBan"><input type="checkbox" id="cbNhanKetBan"' +
                 (b && b.nhan_ket_ban ? " checked" : "") + '> ' + esc(window.t("cb.nhan_ket_ban")) + infoBtn() + '</label>' +
               infoBody(esc(window.t("cb.hint_nhan_ket_ban"))) +
+            '</div>' +
+            '<div id="cbPancakeTags" style="display:none">' +
+              '<label for="cbPancakeOnly">' + esc(window.t("cb.pancake_only")) + infoBtn() + '</label>' +
+              infoBody(esc(window.t("cb.hint_pancake_only"))) +
+              '<input id="cbPancakeOnly" value="' + esc(((b && b.pancake_only_labels) || []).join(", ")) + '">' +
             '</div>' +
             // Never answer chats carrying these Zalo labels (0.281.0, personal Zalo only): the labels the owner set in the
             // Zalo app (Family, Friends...) are listed from the ticked accounts; one not listed can be typed below.
@@ -1381,8 +1409,13 @@
         return;
       }
       body.innerHTML = ds.map(function (c) {
+        var name = c.ten || c.id;
+        // The id under the name (2026-12-09), as in the exception search: same-name people stay apart, and the
+        // search box finds a chat by its id.
         return '<label class="cb-pk-li"><input type="checkbox" data-id="' + esc(c.id) + '"' +
-          (chon[pkTab][c.id] ? " checked" : "") + '><span class="cb-pk-n">' + esc(c.ten || c.id) + '</span>' +
+          (chon[pkTab][c.id] ? " checked" : "") + '><span class="cb-pk-who"><span class="cb-pk-n">' + esc(name) +
+          '</span>' + (String(name) !== String(c.id)
+            ? '<span class="cb-pk-id">' + idText(c.id) + '</span>' : '') + '</span>' +
           (c.cho ? '<span class="cb-bd">' + esc(window.t("cb2.pk_cho")) + '</span>'
                  : '<small>' + esc(gioNgan(c.luc)) + '</small>') + '</label>';
       }).join("");
@@ -1445,6 +1478,18 @@
       var a = tkDangChon().filter(function (x) { return x.id === aid; })[0];
       return a ? (a.ten || a.id) : aid;
     }
+    // 2026-12-09: the chat's id on its own line under the name. Two people can share a display name, the id never
+    // repeats, and the exception matches by id; the search box finds a chat by its id too. Nothing when the name
+    // already is the id.
+    function excIdLine(name, id) {
+      return id && String(id) !== String(name)
+        ? '<small class="cb-nl-id">' + idText(id) + '</small>' : '';
+    }
+    // The same name as plain text for a button's label: an aria-label replaces what the button shows, so without the
+    // id a screen reader would read two same-name rows alike. Escaped by the caller.
+    function excLabelName(name, id) {
+      return id && String(id) !== String(name) ? name + " (" + window.t("cb.nl_id", { id: id }) + ")" : name;
+    }
     // The saved exceptions. The row itself does nothing: only its X removes, so a stray tap never drops one.
     function drawExceptions() {
       var list = box.querySelector("#cbNlList");
@@ -1457,9 +1502,10 @@
         return '<div class="cb-nl-row' + (grp ? " is-group" : "") + (excKey(e) === excFlash ? " is-new" : "") +
           '" data-i="' + i + '">' +
           '<div class="cb-nl-top"><span class="cb-nl-who"><span class="cb-nl-name">' + esc(name) + '</span>' +
-            '<small>' + esc(sub) + '</small></span>' +
-            '<button type="button" class="cb-nl-x" title="' + esc(window.t("cb.nl_bo_ten", { name: name })) +
-              '" aria-label="' + esc(window.t("cb.nl_bo_ten", { name: name })) + '">' + ic("x") + '</button></div>' +
+            excIdLine(name, e.chat_id) + '<small>' + esc(sub) + '</small></span>' +
+            '<button type="button" class="cb-nl-x" title="' +
+              esc(window.t("cb.nl_bo_ten", { name: excLabelName(name, e.chat_id) })) + '" aria-label="' +
+              esc(window.t("cb.nl_bo_ten", { name: excLabelName(name, e.chat_id) })) + '">' + ic("x") + '</button></div>' +
           '<div class="cb-nl-ctl">' +
             '<label class="cb-nl-f"><span>' + esc(window.t("cb.nl_muc")) + '</span><select class="cb-nl-muc">' +
               muc.map(function (m) {
@@ -1507,11 +1553,11 @@
         var name = c.ten || c.id;
         var sub = [manyAccounts ? accountName(c.tk) : "", c.luc ? gioNgan(c.luc) : ""].filter(Boolean).join(" · ");
         return '<div role="listitem"><button type="button" class="cb-nl-hit" data-k="' + esc(chatKey(c)) +
-          '" aria-label="' + esc(window.t("cb.nl_add_ten", { name: name })) + '">' +
+          '" aria-label="' + esc(window.t("cb.nl_add_ten", { name: excLabelName(name, c.id) })) + '">' +
           // A group shows the group icon instead of an initial, so the two kinds never look alike.
           '<span class="cb-nl-av">' + (c.loai === "group" ? ic("users") : esc((name.trim()[0] || "?").toUpperCase())) +
           '</span>' +
-          '<span class="cb-nl-who"><span class="cb-nl-name">' + esc(name) + '</span>' +
+          '<span class="cb-nl-who"><span class="cb-nl-name">' + esc(name) + '</span>' + excIdLine(name, c.id) +
             (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
           '<span class="cb-nl-plus">' + ic("plus") + '</span></button></div>';
       }).join("");
@@ -1683,6 +1729,9 @@
       box.querySelector("#cbRwBox").style.display = co ? "" : "none";
       box.querySelector("#cbKbBox").style.display = coZaloCaNhan() ? "" : "none";
       box.querySelector("#cbGtBox").style.display = co && coZaloCaNhan() ? "" : "none";
+      box.querySelector("#cbPancakeTags").style.display = tkDangChon().some(function (a) {
+        return a.channel === "pancake";
+      }) ? "" : "none";
       box.querySelector("#cbTagBox").style.display = coZaloCaNhan() ? "" : "none";
       if (coZaloCaNhan()) taiTag();
       // Không có nhóm thì nói vì sao, thay vì ẩn im lặng (0.102.1): chủ tưởng phải đưa bot vào nhóm mới hiện.
@@ -1829,6 +1878,7 @@
       var gioTu = ((box.querySelector("#cbGioTu") || {}).value || "").trim();
       var gioDen = ((box.querySelector("#cbGioDen") || {}).value || "").trim();
       if (!gioTu !== !gioDen) return alert(window.t("cb.gio_thieu"));
+      var dutyTz = ((box.querySelector("#cbGioTz") || {}).value || "").trim();
       var nhuong = ((box.querySelector("#cbNhuongTay") || {}).value || "").trim();
       if (nhuong !== "" && !(/^\d+$/.test(nhuong) && +nhuong <= 240)) return alert(window.t("cb.nhuong_tay_sai"));
       var quiet = ((box.querySelector("#cbQuietWait") || {}).value || "").trim();
@@ -1868,7 +1918,7 @@
                     groups: co ? ds("group").join("\n") : "",
                     reply_when: co ? (the === "auto" ? "auto" : (giaTri("cbRw") || "mention")) : "mention",
                     account_ids: ids.join(","),
-                    gio_truc: gioTu ? JSON.stringify({ tu: gioTu, den: gioDen }) : "",
+                    gio_truc: gioTu ? JSON.stringify({ tu: gioTu, den: gioDen, tz: dutyTz }) : "",
                     nhuong_tay_phut: nhuong, bell_gap_min: bell, ngoai_le: JSON.stringify(excRows),
                     nhan_ket_ban: coZaloCaNhan() && (box.querySelector("#cbNhanKetBan") || {}).checked ? "1" : "0",
                     group_typing: (box.querySelector("#cbGroupTyping") || {}).checked === false ? "0" : "1",
@@ -1876,6 +1926,7 @@
                     quota_fallback: (box.querySelector("#cbQuotaFallback") || {}).checked ? "1" : "0",
                     quiet_wait_s: quiet,
                     reply_delay_s: delay,
+                    pancake_only_labels: JSON.stringify(box.querySelector("#cbPancakeOnly").value.split(",")),
                     skip_labels: coZaloCaNhan() ? tagLuu() : "[]" };
       if (sua && !keepName) chung.old_name_as_alias = "1";
       if (nang.length) chung.xac_nhan_ngoai_le = "1";

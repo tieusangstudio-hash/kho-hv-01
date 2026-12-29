@@ -26,7 +26,7 @@ Việc lặp được sửa trực tiếp bằng cách mở file `.md` trong Obs
 ## Mở ở đâu trong TISA BOT
 
 1. Mở dashboard TISA BOT (mặc định `http://localhost:7777`).
-2. Nhìn thanh điều hướng bên trái, bấm nhóm **Việc** để mở ra.
+2. Nhìn thanh điều hướng bên trái, bấm nhóm **Làm việc** để mở ra.
 3. Bấm mục **Việc định kỳ**.
 
 Trang mở ra với phụ đề "Việc định kỳ + nhắc hẹn đang chờ". Từ trên xuống dưới bạn thấy: một đoạn giới thiệu ngắn, hàng nút **+ Thêm việc** và **■ Dừng vòng đang chạy**, ô tìm kiếm, danh sách thẻ việc gom theo brain, cuối cùng là khối **Nhật ký gần đây**.
@@ -277,10 +277,11 @@ Hai rào an toàn cứng của đường này, không tham số nào đổi đư
 
 Nhắc hẹn chạy theo giờ. Webhook chạy theo **sự kiện**: khách vừa điền form trên landing page, vừa thanh toán, hay một app khác vừa có dữ liệu mới thì TISA BOT vào việc ngay, không phải chờ tới lượt lịch kế tiếp.
 
-**Tạo một webhook:** từ 0.204.0 webhook có trang riêng: mở nhóm **Việc** trên thanh bên, chọn **Webhook**, bấm **+ Thêm webhook**. Đặt tên, chọn brain, rồi chọn chạy gì:
+**Tạo một webhook:** từ 0.204.0 webhook có trang riêng: mở nhóm **Kết nối** trên thanh bên, chọn **Tích hợp**, bấm **+ Thêm webhook**. Đặt tên, chọn brain, rồi chọn chạy gì:
 
 - **Một quy trình**: chọn quy trình có sẵn trong brain. Dữ liệu sự kiện thành đầu vào của quy trình.
 - **Một việc viết tay**: viết việc cần làm, ví dụ "Gọi lại cho khách trong 5 phút, ghi vào sổ khách hàng".
+- **Chạy thẳng công cụ**: chọn một công cụ TISA BOT gọi được (công cụ của TISA BOT, của kết nối, của plugin đang bật) và viết tham số dạng JSON. `{{payload}}` là cả sự kiện, `{{payload.a.b}}` là một trường trong đó; TISA BOT điền từng giá trị vào đúng chỗ nên chữ trong sự kiện không làm hỏng JSON. Không qua AI nên chạy trong một hai giây, không tốn token và không tính vào số lượt AI mỗi giờ. Hợp với sự kiện có dạng cố định, ví dụ cảnh báo DOWN/UP của Uptime Kuma gửi vào nhóm Zalo. Bấm **Thử với dữ liệu mẫu** để xem tham số được điền từ sự kiện gần nhất (hoặc dữ liệu bạn dán vào), rồi **Chạy thật** nếu muốn thử gửi.
 
 Chọn mức quyền như nhắc hẹn (Chỉ đọc, Được ghi file, Toàn quyền), rồi **Lưu**.
 

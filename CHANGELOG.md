@@ -6,6 +6,33 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.170] - 2026-12-29
+### Thêm mới
+- **Bộ TISA V5.21: gộp lõi Javis mới (0.720 đến 0.783), giữ nguyên giao diện và cách dùng của TISA BOT.**
+- Xem tệp Excel, Word, PDF ngay trong TISA BOT, không cần tải về.
+- Hộp Trang Facebook đã kết nối có ô tìm và gỡ nhiều Trang một lượt.
+- Vòng hạn mức gói cho biết đang chạy tài khoản nào và đổi được ngay. Model chạy bằng khóa API có bảng Key và chi tiêu.
+- Việc chưa đạt có thẻ ghi rõ từng chỗ chưa đạt, chọn dùng kết quả hay làm lại ngay trong khung chat.
+- Tin khách mà bot không trả lời vẫn vào Hộp thư, có chuông khi khách nhắn ngoài giờ trực. Bot xem lại trước khi gửi: anh/chị đã nhận tay thì bot thôi.
+- Messenger gửi 2 đến 30 ảnh một lượt, nghe lại tin thoại và xem video trong Hội thoại. Bot lọc theo nhãn Pancake, để trống là như cũ.
+- Hội thoại Zalo cá nhân báo khi khách xóa hoặc thu hồi tin.
+- Chọn cỡ chữ cho toàn bộ giao diện. Model chạy bằng khóa API xem được ảnh dán vào khung chat.
+### Bảo mật
+- **Bot Telegram của anh/chị chỉ trả lời người đã được cho phép.** Trước đây để trống ô Chat ID thì ai nhắn cũng được trả lời. Sau khi cập nhật mà bot đáp bằng một mã số thì vào **Kênh, thẻ Telegram**, bấm **Cho phép** một lần, mỗi nhóm một lần. Chatbot trực khách không bị ảnh hưởng.
+- Nhân viên kiểu Nâng cao không còn chạm được vào phần cho phép chat của chủ, đổi tài khoản gói AI, xem số dư, cập nhật công cụ và truy cập từ xa.
+- Chatbot trực khách không đọc được lịch sử quy trình của chủ, và nhận ai là chủ theo danh sách Chủ bot, không theo trí nhớ của AI.
+- Máy chưa đặt mật khẩu mà mở từ máy khác qua mạng thì phải đăng nhập.
+### Cải thiện
+- Việc nền tự nhường sức máy cho giao diện nên bấm không còn chậm. Lịch sử, Hộp thư, trang Việc, trang Cộng sự nhanh hơn khi có nhiều dữ liệu.
+- Kết nối hỏng thì giãn dần lần thử lại thay vì tải lại liên tục. Bấm kiểm tra hoặc đăng nhập lại là thử ngay.
+- Khách nhắn thêm lúc bot đang soạn thì bot trả lời gộp một lần cho cả hai câu.
+- Tự dọn nhật ký Codex cũ do TISA BOT tạo ra, đỡ tốn ổ đĩa. Cuộc trò chuyện của anh/chị trong ứng dụng Codex không bị đụng tới. Mở Terminal trên web không còn làm treo máy chủ.
+### Sửa lỗi
+- Việc anh/chị vừa bảo làm lại hoặc cấp quyền không còn bị báo nhầm là đang chờ bật AI tự chạy.
+- Nhiều lỗi nhỏ của bot khách, Hội thoại và sao lưu. iPad có bàn phím thì Enter là gửi.
+### Lưu ý
+- Cập nhật xong mà lùi về bản cũ thì phải đăng nhập lại, dữ liệu vẫn còn nguyên.
+
 ## [0.631.169] - 2026-12-29
 ### Thêm mới
 - **Bộ TISA V5.20: khóa từng nick Zalo, từng Fanpage cho đúng một máy.** Ai dùng Nhiều máy vào **Hệ thống, Nhiều máy**, phần **Máy nào giữ kết nối nào**: mỗi nick Zalo, mỗi Trang, mỗi bot một dòng. Khóa rồi thì chỉ máy đó mở, đổi máy chính cũng không kéo đi, hai máy không còn làm nhau văng Zalo.

@@ -7,6 +7,53 @@
        dưới); ở tab Safari thường iOS 10+ vẫn cho zoom bằng tay vì lý do accessibility, nên còn
        chặn thêm bằng touch-action trong style.css làm lớp thứ hai. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- Text size, four levels (2026-12-13). Zoom stays locked above, so a reader who needs larger text gets a setting
+       instead. A phone or tablet scales the WHOLE app through the viewport: with no width given, the browser lays the
+       page out at (device width / initial-scale) and shows it at that scale, so every screen simply believes it runs on
+       a slightly narrower phone and nothing is cut off. "Medium" leaves the tag above untouched. A desktop browser
+       ignores this tag and has its own zoom (Ctrl +), so Settings shows that hint there (TISATextSize.touch()).
+       Runs here, before the first paint, so the page never jumps from one size to another. The choice is kept per
+       device in localStorage "tisa.textSize". On a small phone the two large levels are capped so the layout never
+       gets narrower than MIN_W. mobile-chat.js reads scale() to tell this scale from a pinch zoom. -->
+  <script id="textSizeBoot">(function () {
+    var KEY = "tisa.textSize", LEVELS = { s: 0.9, m: 1, l: 1.12, xl: 1.25 }, MIN_W = 300;
+    var meta = document.querySelector('meta[name="viewport"]');
+    var base = meta ? meta.getAttribute("content") : "";
+    function get() {
+      try { var v = localStorage.getItem(KEY); return LEVELS[v] ? v : "m"; } catch (e) { return "m"; }
+    }
+    function scale(level) {
+      var s = LEVELS[level || get()] || 1;
+      var w = Math.min(screen.width || 0, screen.height || 0);   // the portrait width, whichever way the device is held
+      if (s > 1 && w > 0) s = Math.max(1, Math.min(s, w / MIN_W));
+      return Math.round(s * 1000) / 1000;
+    }
+    function touch() {
+      var ua = navigator.userAgent || "";
+      return /Android|iP(hone|ad|od)/i.test(ua) || (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+    }
+    function apply() {
+      var s = touch() ? scale() : 1;
+      if (meta) {
+        meta.setAttribute("content", s === 1 ? base : "initial-scale=" + s + ", minimum-scale=" + s + ", maximum-scale=" + s
+          + ", user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content");
+      }
+      return s;
+    }
+    function set(level) {
+      if (!LEVELS[level]) return;
+      try { localStorage.setItem(KEY, level); } catch (e) { /* private mode: the size still applies until the app closes */ }
+      apply();
+      try { window.dispatchEvent(new CustomEvent("tisa-text-size-change", { detail: { level: level } })); } catch (e) { /* noop */ }
+    }
+    var applied = apply();
+    window.TISATextSize = { levels: ["s", "m", "l", "xl"], get: get, set: set, touch: touch,
+      scale: function (level) { return level ? scale(level) : applied; } };
+    function reapply() { applied = apply(); }
+    window.addEventListener("tisa-text-size-change", reapply);
+    // Another tab of this browser changed the size: follow it, so two tabs never disagree.
+    window.addEventListener("storage", function (e) { if (e.key === KEY) reapply(); });
+  })();</script>
   <title>TISA BOT</title>
   <!-- Private dashboard: keep it out of search results and AI even if the link leaks. The server also sends
        X-Robots-Tag on every answer and /robots.txt (server/bot_shield.py); this tag covers a saved copy. -->
@@ -30,6 +77,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="TISA BOT">
   <meta name="theme-color" content="#ffffff">
+  <!-- Home-screen icon on Android (06/12/2026): manifest.json also lists icon-maskable-*.png (tools/gen_home_icon.py),
+       the star whole inside the safe zone on a solid background. Android masks the app icon, a circle on most phones,
+       and the edge-to-edge logo lost its two bottom tips. ?v= goes up whenever the manifest changes. -->
   <!-- manifest.json khai icon PNG vuông 192/512 có sizes rõ ràng: đó là điều kiện để
        Chrome/Edge DESKTOP coi trang là cài được (icon "any" trên PNG bị coi là không hợp lệ
        nên trước đây chỉ mobile chạy dạng app, desktop không bao giờ có nút cài). Nút
@@ -40,9 +90,9 @@
   <!-- Biến --ic-* cho icon dùng trong content: của CSS. Phải đứng TRƯỚC style.css
        vì style.css tham chiếu các biến này. -->
   <link rel="stylesheet" href="/static/vendor/lucide-icons.css?v=1">
-  <link rel="stylesheet" href="/static/style.css?v=186-g8-tisa">
+  <link rel="stylesheet" href="/static/style.css?v=186-g8-tisa-v494">
   <link rel="stylesheet" href="/static/pin-bar.css?v=1">
-  <link rel="stylesheet" href="/static/console.css?v=151-3cham-tisa-v516">
+  <link rel="stylesheet" href="/static/console.css?v=156-tisa-v516-oviec">
   <link rel="stylesheet" href="/static/cong-ty.css?v=14-dt">
   <!-- Áp tông đã lưu TRƯỚC khi vẽ để không nháy tối rồi mới đổi sang sáng.
        Giá trị cũ "dim" (tông tối-nhạt, gỡ ở 0.9.250) quy về tối; theme.js sẽ ghi đè lại.
@@ -1147,22 +1197,35 @@
   <!-- Hộp đen lỗi giao diện (loi-may-khach.js, 0.416.0): đứng sớm để bắt được lỗi của mọi file phía dưới. -->
   <script src="/static/loi-may-khach.js?v=1"></script>
   <!-- Gộp các lượt đọc trùng nhau lúc mở app (fetch-gop.js, 0.416.0). Đứng trước mọi file gọi máy chủ. -->
-  <script src="/static/fetch-gop.js?v=2"></script>
+  <script src="/static/fetch-gop.js?v=2-v494"></script>
   <!-- Recently opened chats kept in this browser for an instant first paint (chat-cache.js, 2026-11-08). Before app.js. -->
   <script src="/static/chat-cache.js?v=1"></script>
   <!-- Code của từng trang nạp khi cần (nap-cham.js, 0.417.0): các file LỚN chỉ một trang dùng không còn chặn lúc mở app.
        Nhóm nào trang nào cần: console.js renderPage. Trang rảnh thì nạp nốt ở nền theo đúng thứ tự dưới đây. -->
   <script id="tisa-lazy" type="application/json">{
+ "planacct": [
+  "/static/plan-account.js?v=1"
+ ],
+ "chatjump": [
+  "/static/chat-search-jump.js?v=1"
+ ],
  "theviec": [
   "/static/mine-cards.js?v=1"
  ],
+ "checkcard": [
+  "/static/chat-check-card.js?v=1"
+ ],
  "editor": [
   "/static/editor-bar.js?v=2",
-  "/static/file-editor.js?v=18"
+  "/static/file-editor.js?v=18-v494"
+ ],
+ "docview": [
+  "/static/doc-view.css?v=1",
+  "/static/doc-view.js?v=1"
  ],
  "congviec": [
   "/static/improvement-candidates.css?v=3",
-  "/static/agent-jobs.js?v=9",
+  "/static/agent-jobs.js?v=9-v494",
   "/static/agent-pulse.js?v=4",
   "/static/agent-lessons-ui.js?v=4",
   "/static/agent-judge-ui.js?v=3",
@@ -1179,17 +1242,17 @@
   "/static/packs.js?v=7"
  ],
  "hoithoai": [
-  "/static/inbox-v5.css?v=19",
-  "/static/inbox-compact.css?v=13",
+  "/static/inbox-v5.css?v=19-v494",
+  "/static/inbox-compact.css?v=13-v494",
   "/static/date-range.css?v=1",
   "/static/chatbots-reply-policy.js?v=1",
   "/static/chatbots-try.js?v=1",
-  "/static/chatbots.js?v=21",
+  "/static/chatbots.js?v=21-v494",
   "/static/conversations-filters.js?v=9",
   "/static/date-range.js?v=1",
   "/static/inbox-v5.js?v=4",
-  "/static/inbox-channels.js?v=5",
-  "/static/inbox-stats.js?v=4",
+  "/static/inbox-channels.js?v=5-v494",
+  "/static/inbox-stats.js?v=4-v494",
   "/static/inbox-mau-the.js?v=2",
   "/static/inbox-agent-chat.js?v=7-chot",
   "/static/conversations.js?v=42-chot"
@@ -1197,12 +1260,16 @@
  "usage": [
   "/static/usage.js?v=3"
  ],
+ "textsize": [
+  "/static/text-size-box.js?v=1"
+ ],
  "webhooks": [
-  "/static/webhooks.css?v=1",
-  "/static/webhooks.js?v=8"
+  "/static/webhooks.css?v=1-v494",
+  "/static/webhooks.js?v=8-v494"
  ],
  "models": [
-  "/static/provider-presets.js?v=1"
+  "/static/provider-presets.js?v=1",
+  "/static/cli-updates.js?v=1"
  ],
  "browser": [
   "/static/browser-panel.css?v=1",
@@ -1216,7 +1283,7 @@
   "/static/tasks.css?v=11-v516",
   "/static/date-range.js?v=1",
   "/static/tasks-stats.js?v=1",
-  "/static/tasks.js?v=14-v516b"
+  "/static/tasks.js?v=14-v516b-v494"
  ]
 }</script>
   <script src="/static/nap-cham.js?v=1"></script>
@@ -1252,7 +1319,7 @@
   <script src="/static/tisa-dao-nao.js?v=1"></script>
   <script src="/static/graph.js?v=17"></script>
   <script src="/static/pan-zoom.js?v=1"></script>
-  <script src="/static/chat-render.js?v=26"></script>
+  <script src="/static/chat-render.js?v=26-v494"></script>
   <script src="/static/code-hl.js?v=1"></script>
   <script src="/static/dataview.js?v=2"></script>
   <!-- window.TISACopy: chép một chuỗi vào bảng nhớ tạm, có đường lui cho http trần. Đứng
@@ -1283,7 +1350,7 @@
        diện. Phải nạp TRƯỚC app.js (sendMessage gọi window.TISALenh) và SAU chat-slash.js (đọc menu). -->
   <script src="/static/chat-goal.js?v=1"></script>
   <script src="/static/chat-lenh.js?v=3"></script>
-  <script src="/static/chat-acts.js?v=7"></script>
+  <script src="/static/chat-acts.js?v=7-v494"></script>
   <script src="/static/chat-suggest.js?v=4"></script>
   <!-- One POST /upload with progress and stall watch, shared by the main chat and the Team chat (app.js, teams.js). -->
   <script src="/static/chat-upload.js?v=1"></script>
@@ -1310,23 +1377,23 @@
   <!-- Khối tiến trình từng bước trong khung chat: phải đứng TRƯỚC app.js vì app.js gọi
        window.TISASteps ngay khi khung tool_call đầu tiên về. -->
   <script src="/static/chat-steps.js?v=4"></script>
-  <script src="/static/chat-viec.js?v=7"></script>
+  <script src="/static/chat-viec.js?v=7-v494"></script>
   <script src="/static/chat-nho.js?v=1"></script>
   <script src="/static/chat-doi.js?v=1"></script>
   <script src="/static/chat-card.js?v=2"></script>
-  <script src="/static/chat-resonance.js?v=3"></script>
+  <script src="/static/chat-resonance.js?v=3-v494"></script>
   <script src="/static/resonance-agent.js?v=5"></script>
   <!-- Voice V1: khối ngữ cảnh giao diện + bộ nhận lệnh ui_action, nạp TRƯỚC app.js. -->
   <!-- Kéo đổi bề rộng cột ở trang đồ thị và trang Trò chuyện (0.148.0): nạp TRƯỚC app.js và console.js. -->
   <script src="/static/col-resize.js?v=2"></script>
   <script src="/static/ui-context.js?v=1"></script>
-  <script src="/static/ui-actions.js?v=3"></script>
+  <script src="/static/ui-actions.js?v=3-v494"></script>
   <!-- Voice V2: nghe nói thẳng (Live), app.js gọi lười khi bấm mic ở chế độ Live. -->
   <script src="/static/voice-live.js?v=7-g4"></script>
   <script src="/static/screen-awake.js?v=1"></script>
   <script src="/static/incoming-call.js?v=1"></script>
   <script src="/static/call-bar.js?v=1-g2"></script>
-  <script src="/static/app.js?v=170-v509"></script>
+  <script src="/static/app.js?v=170-v509-v494"></script>
   <!-- Pinned answers bar above the main chat, Partners and Chat (chat-pins.js, 2026-11-24). After app.js: it reads
        window.TISAChatPinHost. -->
   <script src="/static/chat-pins.js?v=1"></script>
@@ -1339,11 +1406,11 @@
   <!-- Models page usage order (0.351.0): drag, swap, popover placement. console.js calls window.TISAModelsOrder. -->
   <script src="/static/models-order.js?v=1"></script>
   <script src="/static/provider-logos.js?v=1"></script>
-  <script src="/static/plan-limit.js?v=3"></script>
+  <script src="/static/plan-limit.js?v=3-v494"></script>
   <script src="/static/model-picker.js?v=22-tisa"></script>
   <script src="/static/composer-plus.js?v=4"></script>
   <script src="/static/composer-folder.js?v=5-tisa"></script>
-  <script src="/static/github-connect.js?v=8-tisa"></script>
+  <script src="/static/github-connect.js?v=8-tisa-v494"></script>
   <!-- Brain backup on the signed-in GitHub account (20/11/2026): the top of the sync box on the Self-learning page. -->
   <script src="/static/backup-link.js?v=1"></script>
   <script src="/static/branding.js?v=11"></script>
@@ -1358,7 +1425,7 @@
   <!-- One roomy box to write or fix a short text (notes, lessons, document descriptions). Before sessions-ui.js and
        teams.js, which open it instead of prompt(). -->
   <script src="/static/text-edit-dialog.js?v=2"></script>
-  <script src="/static/sessions-ui.js?v=32-g1"></script>
+  <script src="/static/sessions-ui.js?v=32-g1-v494"></script>
   <script src="/static/agent-picker.js?v=1"></script>
   <script src="/static/studio.js?v=51"></script>
   <!-- Trang Cộng sự: nạp SAU studio.js (mượn trình sửa agent/workflow của Studio) và TRƯỚC
@@ -1378,7 +1445,7 @@
   <script src="/static/dictate.js?v=10-chot"></script>
   <script src="/static/composer-dictate.js?v=10-chot"></script>
   <!-- Trang Hội thoại (hộp thư khách): nạp TRƯỚC console.js để renderConversations uỷ quyền được. -->
-  <script src="/static/ht-media.js?v=4"></script>
+  <script src="/static/ht-media.js?v=4-v494"></script>
   <!-- Pinned messages bar (pin-bar.js, 2026-11-24): Chatbot customer chats and the main chat (Partners, Chat). -->
   <script src="/static/pin-bar.js?v=1"></script>
   <!-- Dashboard Token (trang Mức dùng nâng cấp): nạp TRƯỚC console.js để renderUsage ủy quyền được. -->
@@ -1399,10 +1466,10 @@
   <!-- Watch tab of the Recurring work page (0.239.0): token-free web page watching (server/web_watch.py). -->
   <script src="/static/web-watch.js?v=3"></script>
   <script src="/static/login-vault.js?v=3"></script>
-  <script src="/static/messenger-connect.js?v=4"></script>
+  <script src="/static/messenger-connect.js?v=4-v494"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=224-v518"></script>
-  <script src="/static/mobile-chat.js?v=17"></script>
+  <script src="/static/console.js?v=225-v518"></script>
+  <script src="/static/mobile-chat.js?v=17-v494"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
   <script src="/static/install-nudge.js?v=4"></script>

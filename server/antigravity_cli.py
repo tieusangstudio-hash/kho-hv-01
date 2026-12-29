@@ -43,9 +43,10 @@ import uuid
 from pathlib import Path
 from typing import AsyncIterator, Optional
 
+import child_env
 import localefmt
 import own_writes
-from claude_cli import _ACTIVE_PROCS, _PROC_LOCK, _home_dir, _kill_tree, _no_window, tim_binary
+from claude_cli import _ACTIVE_PROCS, _PROC_LOCK, _home_dir, _kill_tree, _no_window, _yield_cpu, tim_binary
 
 # Model mặc định khi người dùng chưa chọn gì. KHÔNG phải bảng model: chỉ là hạt giống để lượt
 # đầu chạy được nếu `agy models` chưa kịp trả lời. Danh sách thật luôn lấy từ CLI.
@@ -933,8 +934,11 @@ def _tach_model(doc) -> list[str]:
 _MODELS_JSON_REFUSED: dict = {}
 
 
-def list_models() -> Optional[list]:
+def list_models(env: Optional[dict] = None) -> Optional[list]:
     """Danh sách model hỏi thẳng CLI. None = chưa cài CLI (phía trên còn biết mà nói lý do).
+
+    `env`: variables of the plan account to ask (`plan_accounts.run_env`), merged over the server's own; None or {}
+    asks account 1 (#2193: an extra account may be offered other models than account 1).
 
     Không giữ bảng model chép tay: Google đổi tên model liên tục, và chính người dùng mới là
     người biết tài khoản mình được cấp những gì. `agy models` trả đúng thứ hiện trong trình
@@ -943,6 +947,7 @@ def list_models() -> Optional[list]:
     cli = find_antigravity_cli()
     if not cli:
         return None
+    run_env = {**child_env.for_engine(), **env} if env else None   # `agy models` only lists, no agent turn
     # Bản >= 1.1.12 có --output-format cho `models`; bản cũ thì chỉ in chữ. Thử JSON trước.
     # 1.5.15 dropped the flag from `models` again ("flags provided but not defined"), so every
     # refresh paid for a failing process first. A binary that refused it once is not asked again.
@@ -950,7 +955,7 @@ def list_models() -> Optional[list]:
         try:
             r = subprocess.run([cli, "models", "--output-format", "json"], capture_output=True,
                                text=True, encoding="utf-8", errors="replace", timeout=30,
-                               creationflags=_no_window(), stdin=subprocess.DEVNULL)
+                               creationflags=_no_window(), stdin=subprocess.DEVNULL, env=run_env)
             if r.returncode == 0 and (r.stdout or "").strip():
                 ds = _tach_model(json.loads(r.stdout))
                 if ds:
@@ -964,7 +969,7 @@ def list_models() -> Optional[list]:
         # phím; cắt stdin cho nó thoát nhanh thay vì ngồi đủ 30 giây.
         r = subprocess.run([cli, "models"], capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=30, creationflags=_no_window(),
-                           stdin=subprocess.DEVNULL)
+                           stdin=subprocess.DEVNULL, env=run_env)
     except Exception:
         return []
     if r.returncode != 0:
@@ -1520,16 +1525,18 @@ class AntigravityCLI:
         return self.cli_path is not None
 
     def engine_env(self):
-        """The environment agy starts with (None = the server's own)."""
+        """The environment agy starts with: the server's own without TISA BOT's secrets (child_env, after
+        Harness2#37), so an `env` agy's shell prints never shows the admin password or a TISA BOT token."""
+        base = child_env.for_engine()
         try:   # what agy's shell leaves running is adopted after the turn (tien_trinh_nen.ENV_MARK)
             import tien_trinh_nen
-            env = tien_trinh_nen.mark_env(None, self.tag)
+            env = tien_trinh_nen.mark_env(base, self.tag)
         except Exception:  # noqa: BLE001
-            env = None
+            env = base
         # An extra Google account (plan_accounts, Linux only): agy runs with that account's own HOME and keeps
         # its token in a file there instead of the machine's one keyring login.
         if getattr(self, "agy_home", None):
-            env = dict(env if env is not None else os.environ)
+            env = dict(env)
             env["HOME"] = self.agy_home
             env["GEMINI_FORCE_FILE_STORAGE"] = "true"
         return env
@@ -1883,6 +1890,7 @@ class AntigravityCLI:
                 )
                 with _PROC_LOCK:
                     _ACTIVE_PROCS[proc] = self.tag
+                _yield_cpu(proc)
                 held["proc"] = proc
 
                 def watch_exit(p=proc):
@@ -2363,7 +2371,7 @@ def kiem_tra_nhanh(timeout: float = 60.0) -> dict:
         # (xem chú thích dưới) - cắt stdin để nó thoát ngay với mã lỗi thay vì treo đủ timeout.
         r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=timeout, creationflags=_no_window(),
-                           stdin=subprocess.DEVNULL)
+                           stdin=subprocess.DEVNULL, env=child_env.for_engine())   # a real agent turn
     except subprocess.TimeoutExpired as e:
         # Hết giờ ở đây gần như LUÔN là "chưa đăng nhập" chứ không phải máy chậm: chưa có phiên
         # thì `agy` mở menu "Select login method" rồi ngồi chờ bàn phím, mà ở đây không có ai

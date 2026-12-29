@@ -1596,6 +1596,10 @@ li.task-done > .dv-ttext { text-decoration: line-through; text-decoration-color:
 .msg-ghichu.msg-open-notice { font-size: 16px; opacity: 1; padding: 6px 12px; display: flex; flex-wrap: wrap;
   align-items: center; justify-content: center; gap: 8px; color: var(--text2, var(--text3)); }
 .msg-open-notice .older-btn { font-size: 15px; padding: 5px 16px; color: var(--accent); border-color: var(--accent); }
+/* 2026-12-15: a failed-check job waits in another chat (app.js nhacKiem): same shape as the line above. */
+.msg-ghichu.msg-kiem-nudge { font-size: 16px; opacity: 1; padding: 6px 12px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: center; gap: 8px; color: var(--text2, var(--text3)); }
+.msg-kiem-nudge .older-btn { font-size: 15px; padding: 5px 16px; color: var(--warn-ink); border-color: var(--warn-ink); }
 /* A stored message the renderer could not draw, shown as plain text instead of cutting the chat short. */
 .msg-plain .bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Trả lời của lệnh "/" hệ thống (/status, /usage, /tasks...). Nền nhạt, chữ nhỏ hơn và viền
@@ -1923,6 +1927,8 @@ textarea.sug-ghosted::placeholder { color: transparent; }
   .cp-sheet.is-open .lim-bar { grid-row: 2; grid-column: 1 / -1; height: 6px; margin: 5px 0 0; }
   .cp-sheet.is-open .lim-at { margin-top: 8px; }
   .cp-sheet.is-open .lim-none { margin-top: 6px; font-size: 14px; }
+  .cp-sheet.is-open .lim-acc { margin-top: 0; }
+  .cp-sheet.is-open .lim-head:empty, .cp-sheet.is-open .lim-head:has(> .lim-who[hidden]) { display: none; }
   /* Keyboard up (searching a model): the sheet follows the part of the screen still in view, and the two fixed
      panels step aside so the list keeps its room. */
   body.kb-open .cp-sheet.is-open { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100dvh); }
@@ -2792,6 +2798,49 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .lim-het-r { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
 .lim-at, .lim-none { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--text3); }
 .lim-none { color: var(--text2); }
+/* The account pill on top of the usage panel (plan-account.js, V4.94 theo Javis 0.759.0): full width, so a long or short
+   e-mail never decides its size; logo left, the plan or key tail after the name, the caret on the right edge. With
+   several accounts it is a button and opens the drop-down under it. */
+.lim-acc { position: relative; margin-top: 8px; }
+.lim-acc-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px 0 8px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit;
+  font-size: 15px; text-align: left; }
+button.lim-acc-btn { cursor: pointer; }
+button.lim-acc-btn:hover, button.lim-acc-btn[aria-expanded="true"] { border-color: var(--text3); }
+button.lim-acc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lim-acc-lg { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg3); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; }
+.lim-acc-lg svg { width: 18px; height: 18px; }
+.lim-acc-n { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lim-acc-t { flex: none; color: var(--text3); white-space: nowrap; }
+.lim-acc-cv { flex: none; margin-left: auto; display: inline-flex; color: var(--text3); transition: transform .15s; }
+button.lim-acc-btn[aria-expanded="true"] .lim-acc-cv { transform: rotate(180deg); }
+.lim-acc-menu { margin-top: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg2);
+  box-shadow: var(--shadow-3); }
+.lim-acc-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lim-acc-row:hover:not(:disabled), .lim-acc-row:focus-visible { background: var(--bg3); outline: none; }
+.lim-acc-row.on { background: var(--bg3); cursor: default; }
+.lim-acc-row:disabled:not(.on) { cursor: default; opacity: .55; }
+.lim-acc-ck { flex: none; width: 20px; display: inline-flex; color: var(--accent-ink, var(--accent)); }
+.lim-acc-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.lim-acc-rn { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lim-acc-rs { margin-top: 1px; font-size: 13px; color: var(--text3); }
+.lim-acc-rs.warn { color: var(--warn-ink); }
+.lim-acc-err { margin: 6px 10px; font-size: 13px; color: var(--red); }
+.lim-acc-add { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 10px;
+  border: 0; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; background: transparent; color: var(--text2);
+  font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.lim-acc-add svg { flex: none; color: var(--accent-ink, var(--accent)); }
+.lim-acc-add:hover, .lim-acc-add:focus-visible { background: var(--bg3); outline: none; }
+/* An API card's panel: the balance, TISA BOT's own spending, the provider's billing page. */
+.lim-money { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.lim-big { font-size: 24px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.lim-of { font-size: 13px; color: var(--text3); text-align: right; }
+.lim-kv { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 15px; color: var(--text2); }
+.lim-kv b { font-weight: 600; color: var(--text); white-space: nowrap; }
+.lim-note { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text2); }
+.lim-lnk { color: var(--accent-ink, var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
 .eff-lbl { color: var(--text2); }
 .eff-val { color: var(--accent-ink); font-weight: 600; }
 .eff-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin: 12px 0 6px; }
@@ -4428,6 +4477,44 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .viec-tl-gui svg, .viec-tl-xong svg { width: 16px; height: 16px; }
 .viec-tl-bao { flex-basis: 100%; color: var(--red); font-size: 14px; }
 .viec-tl-xong { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 15px; }
+/* 2026-12-15: the failed-check card acts in the chat (chat-viec.js ganKiem): what the job did, the points with tick
+   boxes, "Use the result" / "Run it again". 16px text, 22px boxes and 44px buttons for a phone. Once the job's live
+   state is drawn, the stored text of the message (points, how to answer, old reply buttons) is hidden. */
+.msg-viec.viec-kiem .bubble { border-left-color: var(--warn-line); }
+.viec-kiem .viec-head .viec-ico { color: var(--warn-ink); }
+.msg-viec.viec-kiem-live .bubble > :not(.viec-head):not(.viec-kiem-box) { display: none; }
+.viec-kiem-box { display: grid; gap: 12px; font-family: var(--font); font-size: 16px; line-height: 1.5; }
+.viec-kiem-box:empty { display: none; }
+.viec-kiem-sec { display: grid; gap: 6px; }
+.viec-kiem-l { font-size: 14px; color: var(--text2); }
+.viec-kiem-did { color: var(--text); overflow-wrap: anywhere; }
+.viec-kiem-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.msg-tisa .bubble .viec-kiem-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.msg-tisa .bubble .viec-kiem-pts li { margin: 0; }
+.viec-kiem-pt { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.viec-kiem-ck { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent-solid); cursor: pointer; }
+.viec-kiem-minor { display: inline-block; font-size: 13px; font-weight: 600; color: var(--text2); background: var(--surface-2);
+  border-radius: 999px; padding: 0 8px; vertical-align: 1px; }
+.viec-kiem-detail { margin: 2px 0 0 32px; font-size: 15px; color: var(--text2); overflow-wrap: anywhere; }
+.viec-kiem-link { justify-self: start; background: none; border: 0; padding: 4px 0; min-height: 36px; font: inherit;
+  font-size: 15px; font-weight: 600; color: var(--link-ink); cursor: pointer; }
+.viec-kiem-o { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertical; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text); font: inherit; font-size: 16px; }
+.viec-kiem-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.viec-kiem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 14px;
+  white-space: nowrap;
+  border-radius: 10px; border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text); font: inherit;
+  font-size: 16px; cursor: pointer; }
+.viec-kiem-btn.pri { border-color: var(--accent-solid); background: var(--accent-solid); color: #fff; font-weight: 600; }
+.viec-kiem-btn[disabled] { opacity: .5; cursor: default; }
+.viec-kiem-btn svg, .viec-kiem-xong svg { width: 18px; height: 18px; }
+.viec-kiem-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.viec-kiem-sub:empty { display: none; }
+.viec-kiem-chip { font-size: 14px; color: var(--text2); }
+.viec-kiem-bao { color: var(--red); font-size: 15px; }
+.viec-kiem-xong { display: inline-flex; align-items: center; gap: 8px; color: var(--green); }
+.viec-kiem-xong.viec-kiem-khac { color: var(--text2); }
+@media (max-width: 560px) { .viec-kiem-act .viec-kiem-btn { flex: 1 1 140px; } }
 .viec-head {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
   margin: -4px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline);
@@ -4853,12 +4940,41 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .rs-details { margin-top: 8px; font-size: 13px; color: var(--text2); }
 .rs-details summary { cursor: pointer; }
 .rs-note { margin-top: 8px; font-size: 13px; color: var(--text2); }
-.rs-card.rs-old { padding: 8px 12px; opacity: .8; }
+/* 2026-12-14: in chat the card is ONE status line (chat-resonance.js lineHtml); an older card of the same goal is
+   hidden. The state drops under the text only when the row is too narrow (phone), the chevron stays at the right. */
+.rs-card.rs-old { display: none; }
+.rs-card.rs-one { padding: 2px 4px 2px 12px; font-size: 16px; }
+.rs-row { display: flex; align-items: center; gap: 6px; }
+.rs-row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.rs-row-main { flex: 1 1 14em; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.rs-row-ic { display: inline-flex; flex: none; color: var(--text3); }
+.rs-row-ic svg { width: 18px; height: 18px; }
+.rs-card.rs-done .rs-row-ic { color: var(--green); }
+.rs-row-name { flex: none; font-weight: 600; color: var(--text); }
+.rs-row-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+.rs-row .rs-state { flex: none; max-width: 100%; margin-left: 0; font-size: 14px; }
+.rs-tog.rs-row-tog {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  margin-left: 0; padding: 0; border-radius: 8px; color: var(--text3); text-decoration: none;
+}
+.rs-tog.rs-row-tog:hover { color: var(--accent); background: var(--surface-2); }
+.rs-row-tog svg { width: 20px; height: 20px; }
+.rs-row-warn .rs-row-ic { color: var(--warn-ink, var(--warning, #b7791f)); }
+/* A narrow card (phone, or a chat column next to a side panel): the card measures ITSELF, not the window. The text gets
+   the whole first row, and the block name moves down next to the state. */
+.rs-card.rs-one { container-type: inline-size; }
+@container (max-width: 520px) {
+  .rs-row-body { gap: 0 8px; padding: 6px 0; }
+  .rs-row-main { display: contents; }
+  .rs-row-ic { order: 1; }
+  .rs-row-text { order: 2; flex: 1 1 calc(100% - 30px); }
+  .rs-row-name { order: 3; font-size: 14px; }
+  .rs-row .rs-state { order: 4; }
+}
 .rs-dir .rs-drop { margin-left: 6px; padding: 2px 8px; }
 /* 0.175.0: bản GỌN của thẻ khi không còn gì chờ chủ quyết. Cách hiểu tối đa hai dòng, một dòng nhịp làm tiếp, nút Xem chi tiết. */
 .rs-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
 .rs-gon-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.rs-fit-ok { font-size: 13px; color: var(--green); }
 .rs-tog {
   font: inherit; font-size: 13px; padding: 4px 0; margin-left: auto; border: 0; background: none; cursor: pointer;
   color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
@@ -5049,6 +5165,16 @@ select option, select optgroup { background-color: var(--bg2); color: var(--text
 /* Facebook Messenger card on the Connections page (0.311.0) */
 .msc .msc-list { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 12px; max-width: 760px; }
 .msc .msc-new { max-width: 760px; margin-bottom: 12px; }
+/* V4.94 (theo Javis 0.730.0): search in the connected Pages dialog, fixed above the scrolling list; 16px so a phone does not zoom in. */
+.msc-q { flex: none; font-size: 16px; min-width: 0; box-sizing: border-box; }
+.msc-acc[hidden], .msc-none[hidden] { display: none; }
+/* Bulk disconnect (V4.94, theo Javis 0.747.0): a bar fixed above the scrolling list, and a 44px tick area at the front of each card. */
+.msc-bulk { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 20px 4px; }
+.msc-bulk-all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.msc-bulk input[type=checkbox], .msc-tick input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.msc-bulk-rm { min-height: 44px; font-size: 16px; color: var(--danger-ink, #b3261e); border-color: color-mix(in srgb, var(--danger-ink, #b3261e) 40%, transparent); }
+.msc-bulk-rm:disabled { opacity: .45; cursor: default; }
+.msc-tick { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin: -12px 0 -12px -12px; cursor: pointer; }
 .msc-form-head { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 8px; }
 .msc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .msc-field label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text2); margin-bottom: 4px; }
@@ -6191,3 +6317,10 @@ a.jv-mt-open .ic { width: 17px; height: 17px; }
 .cside-nv label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-dim, #6b7280); }
 .cside-nv select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border, rgba(127,127,127,.25)); background: var(--bg-2, transparent); color: inherit; font: inherit; font-size: 13px; }
 .cside-nv-ghi { margin-top: 6px; padding: 7px 9px; border-radius: 9px; font-size: 12px; line-height: 1.4; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
+
+/* ==== Gộp Javis 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+.jv-video { display: block; max-width: min(100%, 440px); max-height: 70vh; border-radius: 8px; margin: 6px 0; background: #000; }
+code.jv-appcode { cursor: help; }
+.cb-nl-who .cb-nl-id { font-size: 13px; color: var(--text2); white-space: normal; overflow-wrap: anywhere; }
+.cb-pk-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cb-pk-id { font-size: 13px; color: var(--text2); overflow-wrap: anywhere; }

@@ -18,6 +18,7 @@ import traceback
 from pathlib import Path
 from typing import AsyncIterator, Optional
 
+import child_env
 # Chỉ để dùng strip_provider_markers. engine KHÔNG import ngược claude_cli nên không có vòng.
 import engine
 import localefmt
@@ -84,6 +85,15 @@ def cancel_all(tag=None):
     except Exception:
         pass
     return n
+
+
+def _yield_cpu(p) -> None:
+    """An engine process just started runs below the web server's CPU priority (cpu_yield.py, 2026-12-21)."""
+    try:
+        import cpu_yield
+        cpu_yield.lower(p.pid)
+    except Exception:  # noqa: BLE001 - never worth a failed turn
+        pass
 
 
 def _kill_tree(p, grace_s: float = 2.0):
@@ -1500,6 +1510,19 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception:  # noqa: BLE001 - streaming must never stop a turn
         pass
     try:
+        # #2272: "Autocompact is thrashing" becomes a lost thread. Below the two wrappers that follow, for the same reason.
+        import claude_thread_full
+        claude_thread_full.install()
+    except Exception:  # noqa: BLE001 - never stop a turn over this
+        pass
+    try:
+        # 2026-12-17: `init` shows a TISA BOT MCP server not connected -> a log line and a `mcp_missing` event.
+        # Below the two wrappers that follow, for the same reason.
+        import claude_mcp_check
+        claude_mcp_check.install()
+    except Exception:  # noqa: BLE001 - never stop a turn over this
+        pass
+    try:
         _cai_dem_cache()
     except Exception:  # noqa: BLE001 - a counter must never stop a turn
         pass
@@ -1530,11 +1553,30 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception as e:  # noqa: BLE001 - reported, never a broken turn
         print(f"[gon khoi dong] not installed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
+        # #2137: --chrome for an owner chat that turned on Claude in Chrome. Before the secret hook (outermost wrapper).
+        import claude_chrome
+        claude_chrome.install()
+    except Exception as e:  # noqa: BLE001 - reported, never a broken turn
+        print(f"[chrome] Claude wrapper not installed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        # TISA BOT's own secrets (admin password, its tokens) reach `claude` empty (child_env). Before the secret hook.
+        import claude_env_scrub
+        claude_env_scrub.install()
+    except Exception as e:  # noqa: BLE001 - reported, never a broken turn
+        print(f"[env scrub] Claude wrapper not installed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
         # 2026-11-09 (owner incident): every Claude turn refuses tool calls on TISA BOT' secret files (secret_guard.py).
         import claude_secret_hook
         claude_secret_hook.install()
     except Exception as e:  # noqa: BLE001 - the guard must never stop a turn
         print(f"[secret guard] Claude hook not installed: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        # 2026-12-21: the CLI of a Claude turn runs below the web server's CPU priority. Before the exit reason wrapper,
+        # which checks only the top of the `query` chain for its own mark.
+        import cpu_yield
+        cpu_yield.install()
+    except Exception as e:  # noqa: BLE001 - reported, never a broken turn
+        print(f"[cpu yield] Claude wrapper not installed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
         # 2026-11-12 (customer report): a `claude` that exits before answering names the reason it printed, in place
         # of the SDK's "Check stderr output for details".
@@ -2068,8 +2110,10 @@ def _mark_env(env, tag):
 def codex_env(codex_home: Optional[str] = None) -> dict:
     """Biến môi trường cho MỌI tiến trình Codex mà TISA BOT bật.
 
-    `codex_home`: the folder of an extra ChatGPT account (plan_accounts, 0.353.0). None = account 1, as before."""
-    env = dict(os.environ)
+    `codex_home`: the folder of an extra ChatGPT account (plan_accounts, 0.353.0). None = account 1, as before.
+    The server's environment without TISA BOT's own secrets (child_env, after Harness2#37): Codex runs model-chosen
+    commands, and an `env` it prints lands in the transcript."""
+    env = child_env.for_engine()
     if codex_home:
         env["CODEX_HOME"] = str(codex_home)
         return env
@@ -2354,6 +2398,44 @@ def _codex_use_model(cli, model: str) -> None:
     cli.extra_config = keep
 
 
+# Only jobs whose callers consume a single answer. Team, chat, workflow and
+# arbitrary text-only engines can keep a thread between queries.
+def _codex_one_shot(cli) -> bool:
+    if os.getenv("TISA_CODEX_EPHEMERAL", "1").strip().lower() in ("0", "no", "false", "off"):
+        return False
+    tag = str(cli.tag or "")
+    return codex_is_text_only(cli) and (
+        tag in {"next-prompt", "customer-profile", "reply-policy", "reply-policy-review",
+                "agent-judge", "learn-agent-recall", "transcript-rewrite", "habit-coach", "incident-triage"}
+        or tag.startswith(("improvement-loop-solve-", "improvement-loop-improve-", "auto-learning-"))
+    )
+
+
+
+_EPHEMERAL_OK: dict = {}
+
+
+def _codex_has_ephemeral(path) -> bool:
+    """V4.94: `codex exec --ephemeral` only where this machine's Codex CLI knows the flag. An older CLI on a student's
+    machine would exit on an unknown argument and the one-shot job (next-prompt, reply-policy...) would fail, so it
+    keeps saving the session as before instead. Read once per binary (path + mtime)."""
+    p = str(path or "")
+    if not p:
+        return False
+    try:
+        key = (p, os.stat(p).st_mtime_ns)
+    except OSError:
+        return False
+    if key not in _EPHEMERAL_OK:
+        try:
+            r = subprocess.run([p, "exec", "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               stdin=subprocess.DEVNULL, timeout=10, **winproc.kwargs_no_window())
+            _EPHEMERAL_OK[key] = "--ephemeral" in ((r.stdout or "") + (r.stderr or ""))
+        except Exception:  # noqa: BLE001 - unknown means "do as before"
+            _EPHEMERAL_OK[key] = False
+    return _EPHEMERAL_OK[key]
+
+
 class CodexCLI:
     def __init__(self, cwd: Optional[str] = None, tag: str = "chat", model: Optional[str] = None,
                  instructions: Optional[str] = None):
@@ -2384,6 +2466,9 @@ class CodexCLI:
         self.steer = False
         # Folder of an extra ChatGPT account (plan_accounts.use, 0.353.0). None = account 1 (~/.codex).
         self.codex_home = None
+        # The part of `instructions` a resumed thread must still follow when it changes (issue #2468): a bot's role and
+        # rules, rebuilt every turn. Empty = the thread keeps its first turn's instructions (codex_steer.py).
+        self.refresh_instructions = ""
 
     def is_available(self) -> bool:
         return self.cli_path is not None
@@ -2426,6 +2511,8 @@ class CodexCLI:
         args += ["exec", "--json", "--skip-git-repo-check"]
         if self.session_id:
             args += ["resume", self.session_id]
+        elif _codex_one_shot(self) and _codex_has_ephemeral(self.cli_path):
+            args.append("--ephemeral")
         args.append("-")
         return args
 
@@ -2520,14 +2607,16 @@ class CodexCLI:
                            "tool_call", "local_shell_call", "web_search_call")
             try:
                 creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-                proc = subprocess.Popen(
-                    args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                import codex_rebuild
+                proc = codex_rebuild.launch(
+                    subprocess.Popen, args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     cwd=self.cwd, text=True, encoding="utf-8", errors="replace", bufsize=1,
                     creationflags=creationflags, start_new_session=(os.name != "nt"),
                     env=_mark_env(codex_env(getattr(self, "codex_home", None)), self.tag),
                 )
                 with _PROC_LOCK:
                     _ACTIVE_PROCS[proc] = self.tag
+                _yield_cpu(proc)
                 # Nhớ pid (= mã nhóm tiến trình) theo tag lượt: hết lượt mà nhóm còn sống là Codex
                 # đã bỏ lại lệnh chạy ngầm, TISA BOT nhận theo dõi (tien_trinh_nen, 0.64.66).
                 try:
@@ -2671,7 +2760,7 @@ class CodexCLI:
             t = ev.get("type")
             if t == "thread.started":
                 thread_id = ev.get("thread_id") or ""
-                if thread_id:
+                if thread_id and "--ephemeral" not in args:
                     self.session_id = thread_id
                     # Phát ngay để caller lưu trước cả khi lượt bị ngắt giữa chừng.
                     yield {"type": "session", "session_id": thread_id}
@@ -2743,16 +2832,23 @@ class CodexCLI:
                 if sandbox_hong:
                     final_text = ((final_text + "\n\n" if final_text else "")
                                   + localefmt.chu(_NOTE_SANDBOX_HONG, _NOTE_SANDBOX_HONG_EN))
-                # Ảnh Codex vẽ bằng skill imagegen riêng nằm ở ~/.codex/generated_images, ngoài
-                # brain: chép về attachments/ và nhúng lại để khung chat, Telegram hiện được.
-                # Làm ở đây thì mọi đường gọi Codex (chat, Telegram, workflow, việc nền) cùng có.
-                try:
-                    import anh_codex
-                    final_text, _ = anh_codex.dua_anh_ve_brain(
-                        final_text, self.session_id or "", t_bat_dau,
-                        self.vault_root or self.cwd)
-                except Exception as e:
-                    print(f"[anh codex] {type(e).__name__}: {e}", file=sys.stderr)
+                if "--ephemeral" in args:
+                    try:
+                        import usage_index
+                        await asyncio.to_thread(usage_index.record_codex_ephemeral, self.model, u)
+                    except Exception as exc:
+                        print(f"[codex usage] {type(exc).__name__}", file=sys.stderr)
+                else:
+                    # Ảnh Codex vẽ bằng skill imagegen riêng nằm ở ~/.codex/generated_images, ngoài
+                    # brain: chép về attachments/ và nhúng lại để khung chat, Telegram hiện được.
+                    # Làm ở đây thì mọi đường gọi Codex (chat, Telegram, workflow, việc nền) cùng có.
+                    try:
+                        import anh_codex
+                        final_text, _ = anh_codex.dua_anh_ve_brain(
+                            final_text, self.session_id or "", t_bat_dau,
+                            self.vault_root or self.cwd)
+                    except Exception as e:
+                        print(f"[anh codex] {type(e).__name__}: {e}", file=sys.stderr)
                 yield {"type": "final", "content": final_text, "session_id": self.session_id,
                        # Codex đã tính cached_input_tokens trong input_tokens.
                        "tokens_in": u.get("input_tokens") or 0,

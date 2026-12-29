@@ -35,7 +35,7 @@ That gives you the `tisa` command. Check it with `tisa --help`.
 
 The TISA BOT server accepts no outside commands without a token. **No token exists by default**, so until you create one by hand this door is closed.
 
-1. Open the TISA BOT dashboard, go to **Integrations** (the **Work** group in the left rail) and pick the **API token (for the CLI)** tab. It shares the page with webhooks, because both are doors for another program to call TISA BOT.
+1. Open the TISA BOT dashboard, go to **Integrations** (the **Connections** group in the left rail) and pick the **API token (for the CLI)** tab. It shares the page with webhooks, because both are doors for another program to call TISA BOT.
 2. Give it a memorable name, "my laptop" for example, so a later revocation is unambiguous.
 3. Choose the scope:
    - **Chat only** - reaches `/chat`, `/version`, `/health`, `/sessions`. Enough for asking questions and viewing history. Choose it if all you plan to do is ask.
@@ -156,7 +156,7 @@ When it cannot find an install it says so plainly: **`tisa up` does not contain 
 
 ## Managing tokens
 
-Go to **Integrations > API tokens** in the dashboard (Work group). The list shows the name, the first 12 characters, the scope, and the **last used** time; a token you do not recognise being used regularly is the sign to revoke it right away.
+Go to **Integrations > API tokens** in the dashboard (Connections group). The list shows the name, the first 12 characters, the scope, and the **last used** time; a token you do not recognise being used regularly is the sign to revoke it right away.
 
 Clicking **Revoke** kills the token instantly, any machine using it loses its connection at once, and it cannot be undone.
 

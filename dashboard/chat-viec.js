@@ -211,6 +211,15 @@
     });
   }
 
+  // A failed-check card acts in the chat (2026-12-15): chat-check-card.js, lazy group "checkcard".
+  function checkCard(msgEl, viec) {
+    if (typeof window === "undefined") return;
+    if (window.TISACheckCard) { window.TISACheckCard.bind(msgEl, viec); return; }
+    if (window.TISANapCham) {
+      window.TISANapCham.goi("checkcard", function () { if (window.TISACheckCard) window.TISACheckCard.bind(msgEl, viec); });
+    }
+  }
+
   /* Trang tri mot bong bong .msg-tisa da ve xong theo khoi viec. */
   function ve(msgEl, viec) {
     if (!msgEl || !viec) return msgEl;
@@ -231,6 +240,7 @@
       bubble.insertAdjacentHTML("beforeend", oTraLoi(viec));
       ganTraLoi(msgEl);
     }
+    if (viec.status === "kiem" && viec.id) checkCard(msgEl, viec);
     var nut = msgEl.querySelector(".viec-mo");
     if (nut && nut.addEventListener) {
       var trang = trangCua(viec.kind);

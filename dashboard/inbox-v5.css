@@ -636,3 +636,64 @@
 @media (max-width: 640px) {
   .ht-pinbar { --pin-x: 8px; padding-top: 6px; }
 }
+
+/* ==== Gộp Javis 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+.ag-learn { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; color: var(--ib-ai-ink); cursor: pointer;
+  min-height: 44px; }
+.ag-learn input { width: 18px; height: 18px; margin: 0; accent-color: var(--ib-ai); cursor: pointer; }
+.ag-act { border-color: var(--info-line); }
+.ag-act .ag-card-h { color: var(--info-ink); }
+.ag-act .ag-q { background: var(--info-wash); }
+.ag-act .ag-edit:focus { border-color: var(--info-line); }
+.ag-act-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.ag-act .ag-run { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+.ag-act.done { box-shadow: none; }
+.ag-when { display: flex; flex-direction: column; gap: 4px; font-size: 16px; color: var(--text2); font-weight: 600; }
+.ag-when small { color: var(--text3); font-weight: 400; font-size: 16px; }
+.ag-act-when { box-sizing: border-box; width: 100%; max-width: 280px; min-height: 44px; padding: 6px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 400; }
+.ag-act-when:focus { outline: none; border-color: var(--accent); }
+.ag-level label:has(input[value="full"]:checked) { border-color: var(--warn-line); background: var(--warn-wash); }
+.ag-level input[value="full"] { accent-color: var(--warn-ink); }
+.ag-act-warn { padding: 7px 9px; border-radius: 9px; background: var(--warn-wash); color: var(--warn-ink); }
+.ag-act-hint { margin: 0; color: var(--warn-ink); font-size: 16px; }
+.ag-m.me.is-steer .ag-bub { opacity: .92; }
+.ag-steer-note { align-self: flex-end; max-width: 100%; color: var(--text3); font-size: 16px; text-align: right; margin-top: 2px; }
+.ag-modes { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.ag-modes[hidden] { display: none; }
+.ag-mode { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 32px; padding: 3px 10px;
+  border-radius: 999px; border: 1px solid var(--hairline); background: var(--bg2); color: var(--text2); font: inherit;
+  font-size: 16px; cursor: pointer; }
+.ag-mode:hover { background: var(--surface-2); color: var(--text); }
+.ag-mode.is-own { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--text); }
+.ag-mode svg { width: 15px; height: 15px; flex: none; }
+.ag-mode .ag-mode-c { width: 13px; height: 13px; opacity: .6; }
+.ag-mode-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ag-modes .mb-pop, .ag-modes .eff-pop { left: 0; bottom: calc(100% + 6px); width: min(340px, calc(100vw - 32px));
+  max-height: min(52vh, 420px); }
+.ag-modes .mb-item, .ag-modes .mb-search, .ag-modes .mb-follow { font-size: 16px; }
+.ag-modes .mb-empty, .ag-modes .mb-link { font-size: 16px; }
+.ag-modes .mb-prov { font-size: 16px; }
+.ag-eff-back { margin: 10px 0 0; }
+.ag-modes .ag-call { margin-left: auto; }
+.ag-modes .ag-call[hidden] { display: none; }
+.ag-callbar { margin: 8px 14px 0; font-size: 16px; flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; }
+.ag-callbar .call-state { flex: 1 1 110px; }
+.ag-callbar .call-btn { font-size: 16px; padding: 5px 10px; min-height: 34px; }
+.ag-call-heard { flex: none; margin: 6px 14px 0; color: var(--text3); font-size: 16px; font-style: italic;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ag-call-heard[hidden] { display: none; }
+@media (max-width: 900px) {
+  .ag-mode { min-height: 36px; }
+  .ag-modes .mb-item { padding: 9px 10px; }
+  body.kb-open .ht-info.ag-on:has(> .ag-pane.is-typing) > .ib-ih-tabs,
+  body.kb-open .ag-pane.is-typing .ag-ctx,
+  body.kb-open .ag-pane.is-typing .ag-modes,
+  body.kb-open .ag-pane.is-typing .ag-foot,
+  body.kb-open .ag-pane.is-typing .ag-head small,
+  body.kb-open .ag-pane.is-typing .ag-head .ag-swap,
+  body.kb-open .ag-pane.is-typing .ag-head .ag-ws,
+  body.kb-open .ag-pane.is-typing .ag-head .info-i { display: none; }
+  body.kb-open .ag-pane.is-typing .ag-head { padding-top: 6px; padding-bottom: 6px; }
+  body.kb-open .ag-pane.is-typing .ag-compose { padding-bottom: 8px; }
+}

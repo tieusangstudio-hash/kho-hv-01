@@ -820,13 +820,15 @@ def _chen_khung(html, nv):
 # ---------------------------------------------------------------- kiểu Nâng cao
 
 # Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
-# cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não.
+# cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não, số dư và tài khoản gói AI, nhật ký và cập nhật các CLI (V5.21).
 NC_CHAN = re.compile(
     r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-sao-luu|tisa-tai-khoan|tisa-giam-sat|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
-    r"|oauth|provider|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
+    r"|oauth|provider|plan-limits/(account|use)|codex/logs|cli|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
 # Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
+# V5.21: thêm các kênh (cho phép một chat lạ thành chat của chủ ở /telegram/allow, /zalo-bot/allow là quyền admin), gói AI, truy cập từ xa.
 NC_CHAN_GHI = re.compile(
-    r"/(settings|models|claude|runtime|connect|hub|logins|mcp|packs|webhooks|channels/accounts)(/.*)?\Z")
+    r"/(settings|models|claude|runtime|connect|hub|logins|mcp|packs|webhooks|channels|telegram|zalo-bot|zalo-oa|messenger|threads|slack|whatsapp|discord|lark"
+    r"|codex|grok|antigravity|ollama-local|remote-access|domain|autostart|branding|gate|cache-keepwarm|tools/optional)(/.*)?\Z")
 # Mục admin TẮT trên cột menu thì máy chủ chặn luôn đường của mục đó: (trang, phương thức | None = mọi, đường).
 _NC_DUONG = [
     ("conversations", None, r"/(conversations|chatbots)(/.*)?"),

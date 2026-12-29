@@ -37,6 +37,7 @@ import uuid
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
+import npx_cache
 import winproc
 
 CONNECTOR_ID = "zalo"
@@ -46,7 +47,7 @@ DEFAULT_TIMEOUT = 120                     # tải file lên Zalo có thể lâu,
 TIMEOUT_MARK = "giây chưa xong"          # đuôi câu báo hết giờ; `is_timeout` nhận ra câu đó
 AUTO_INSTALL = True                       # test tắt cờ này để không cài thật
 INSTALL_TIMEOUT = 300                     # giây cho một lần `npm install`
-INSTALL_RETRY = 1800                      # cài hỏng thì chờ chừng này giây mới thử lại (không cài lại ở mọi câu trả lời)
+INSTALL_RETRY = 6 * 3600                  # a failed install waits six hours: each try downloads the pinned archive again (2026-12-21)
 _INSTALL_MARK = ".tisa-installed"        # ghi SAU KHI cài xong; cài dở (tắt máy giữa chừng) thì không có dấu này nên không dùng
 _install_state: dict = {"task": None, "failed_at": 0.0}
 _OLD_INSTALL_DIRS = ("zalo-agent-cli",)  # thư mục cài của gói cũ trong `tools/`, dọn sau khi cài xong bản mới
@@ -387,6 +388,10 @@ async def run_cli(conn: dict, command: List[str], positionals: Optional[List[str
     if why:
         return False, None, why
     rc, out, err = await run(argv, home, timeout)
+    if rc not in (0, None) and "--prefer-offline" in argv and npx_cache.stale_metadata(err):
+        # npm trusted the package list cached in this Zalo home, which predates a dependency version the CLI now
+        # needs (ETARGET, #2273). Asking the registry once refreshes that cache for every later run.
+        rc, out, err = await run(npx_cache.online_args(argv), home, timeout)
     return interpret(rc, out, err)
 
 

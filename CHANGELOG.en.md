@@ -8,6 +8,33 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.170] - 2026-12-29
+### Added
+- **TISA V5.21: the new Javis core (0.720 to 0.783), with TISA BOT's own interface and behaviour kept.**
+- View Excel, Word and PDF files inside TISA BOT, no download needed.
+- The connected Facebook Pages dialog has a search box and disconnects several Pages at once.
+- The plan usage ring shows the account in use and switches it at once. API-key models get a Key and spending panel.
+- A job that fails its check shows each point that failed; accept the result or redo it right in the chat.
+- Customer messages the bot does not answer still reach the Inbox, with a bell outside duty hours. The bot checks again before sending and stays quiet if you took over.
+- Messenger sends 2 to 30 images at once and plays voice messages and videos in Conversations. Bots can filter by Pancake label; empty keeps the old behaviour.
+- Personal Zalo conversations say when a customer deletes or recalls a message.
+- Choose the text size of the whole interface. API-key models see images pasted into the chat.
+### Security
+- **Your own Telegram bot answers only people you allowed.** Before, an empty Chat ID box meant anyone got an answer. If the bot replies with a code after this update, open **Channels, Telegram** and press **Allow** once per chat or group. Customer chatbots are not affected.
+- Advanced employee accounts can no longer reach the owner's chat approvals, AI plan accounts, balances, tool updates or remote access.
+- Customer chatbots cannot read the owner's workflow runs, and know who the owner is from the Bot owners list, not from the AI's memory.
+- With no password set, opening TISA BOT from another machine now requires signing in.
+### Improved
+- Background work yields the CPU to the interface, so clicks stay fast. History, Inbox, the job board and the Partners page are faster with large data.
+- A failing connection waits longer between retries instead of downloading again and again. Pressing Check or signing in again retries at once.
+- When a customer writes again while the bot is composing, one reply answers both messages.
+- Old Codex logs made by TISA BOT are cleaned up; your own chats in the Codex app are never touched. Opening the web Terminal can no longer hang the server.
+### Fixed
+- A job you just told to retry, or gave permission to, is no longer shown as waiting for AI self-running.
+- Many small fixes in customer bots, Conversations and backups. On an iPad with a keyboard, Enter sends.
+### Note
+- Rolling back to an older version requires signing in again; your data stays.
+
 ## [0.631.169] - 2026-12-29
 ### Added
 - **TISA V5.20: lock each Zalo account and each Facebook Page to one machine.** With Multi-machine on, open **System, Multi-machine**, section **Which machine holds which connection**: one row per Zalo account, Page and bot. Once locked, only that machine opens it, a change of main machine does not move it, and two machines no longer sign each other out of Zalo.

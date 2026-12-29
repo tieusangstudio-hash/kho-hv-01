@@ -20,7 +20,7 @@ TISA BOT'i diğer uygulamalar gibi kurun: tek bir dosya indirin, açın ve her g
 
 Simgeye tıklamak TISA BOT'i kendi penceresinde açar (adres çubuğu yok), TISA BOT bilgisayarla birlikte başlar ve uygulama içindeki **Güncelle** düğmesi her zamanki gibi çalışır. Verileriniz kullanıcı klasörünüzdeki `TISAOS` klasöründe durur; uygulamayı kaldırmak bu klasörü silmez.
 
-**Windows: uyarı ekranı olmadan kurun (önerilir).** Windows yükleyicisi henüz kod imzalı değil, bu yüzden tarayıcıdan indirme ilk seferde engellenir. Bunun yerine tek bir satır yapıştırın, aynı yükleyiciyi TISA BOT logosuyla ve engelsiz alırsınız: Başlat'a basın, `PowerShell` yazın, açın, bu satırı yapıştırın ve Enter'a basın:
+**Windows: uyarı ekranı olmadan kurun (önerilir).** Windows yükleyicisi kod imzalı (yayıncı: SignPath Foundation), ancak yeni yayımlanan dosya henüz az indirildi, bu yüzden tarayıcıdan indirme ilk seferde yine de engellenebilir. Bunun yerine tek bir satır yapıştırın, aynı yükleyiciyi TISA BOT logosuyla ve engelsiz alırsınız: Başlat'a basın, `PowerShell` yazın, açın, bu satırı yapıştırın ve Enter'a basın:
 ```
 irm https://git.tisaos.com/tisa-os/raw/packaging/windows/get-tisa.ps1 | iex
 ```

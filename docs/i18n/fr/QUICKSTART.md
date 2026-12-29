@@ -22,7 +22,7 @@ Installez TISA BOT comme n'importe quelle application : téléchargez un fichier
 
 Un clic sur l'icône ouvre TISA BOT dans sa propre fenêtre (sans barre d'adresse), TISA BOT démarre avec l'ordinateur et le bouton **Update** de l'application fonctionne comme d'habitude. Vos données sont dans le dossier `TISABot` de votre dossier utilisateur ; désinstaller l'application conserve ce dossier.
 
-**Windows : installer sans l'écran d'avertissement (recommandé).** L'installeur Windows n'est pas encore signé, un téléchargement par le navigateur est donc bloqué la première fois. Collez plutôt une ligne et vous obtenez le même installeur avec le logo TISA BOT, sans blocage : appuyez sur Démarrer, tapez `PowerShell`, ouvrez-le, collez cette ligne et appuyez sur Entrée :
+**Windows : installer sans l'écran d'avertissement (recommandé).** L'installeur Windows est signé (éditeur : SignPath Foundation), mais un fichier tout juste publié a encore peu de téléchargements, un téléchargement par le navigateur peut donc encore être bloqué la première fois. Collez plutôt une ligne et vous obtenez le même installeur avec le logo TISA BOT, sans blocage : appuyez sur Démarrer, tapez `PowerShell`, ouvrez-le, collez cette ligne et appuyez sur Entrée :
 ```
 irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
 ```

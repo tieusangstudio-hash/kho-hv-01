@@ -69,6 +69,64 @@
   var TAB_CU = { chatbot: "bot" };
   function chuanTab(id) { return TAB_CU[id] || id; }
   var _host = null, _timer = null, _tab = "inbox";
+  // ---- phone Back (issue 2445) BEGIN
+  // On a one-column screen an open chat (and the Channels tab's right side) replaces the list. With no history entry
+  // behind it, the system Back gesture left the whole app instead of going back to the list. Each such layer pushes one
+  // entry while it opens on a phone; Back (popstate) closes the layers whose entry went; closing on screen (the arrow,
+  // a delete) takes its entry back, so no dead step is left. Same idea as the picture viewer (chat-render.js) and the
+  // file editor (file-editor.js), whose entries always sit on top of these.
+  // `{jvi: n}` numbers our entries from the bottom, so a popstate tells how many of our layers are still below the
+  // current entry. A state with no `jvi` (the picture viewer's, the editor's) means a full-screen layer above ours went
+  // back to its own entry and ours is untouched. A layer that can no longer close anything visible (its page or tab
+  // was left) passes the Back on, so the press behaves as if that entry had never been there.
+  function backSteps(win) {
+    var lop = [];       // our entries, bottom first: {id, i, dong}; `dong()` closes the layer, true if it closed something
+    var skipPops = 0;      // popstate events our own history.go() is about to cause
+    var hist = function () { return win && win.history; };
+    function so(s) { return (s && s.jvi) || 0; }
+    function oneColumn() { try { return win.matchMedia("(max-width: 900px)").matches; } catch (e) { return false; } }
+    function co(id) { return lop.some(function (l) { return l.id === id; }); }
+    function mo(id, dong) {
+      if (co(id) || !oneColumn()) return false;
+      var i;
+      try {
+        i = Math.max(so(hist().state), lop.length ? lop[lop.length - 1].i : 0) + 1;
+        hist().pushState({ jvi: i }, "");
+      } catch (e) { return false; }
+      lop.push({ id: id, i: i, dong: dong });
+      return true;
+    }
+    // Closed on screen: take back this layer's entry and every entry of ours above it.
+    function dong(id) {
+      var k = 0;
+      while (k < lop.length && lop[k].id !== id) k++;
+      if (k >= lop.length) return;
+      var n = lop.length - k;
+      lop.length = k;
+      skipPops++;
+      try { hist().go(-n); } catch (e) { skipPops--; }
+    }
+    if (win && win.addEventListener) win.addEventListener("popstate", function (e) {
+      if (skipPops) { skipPops--; return; }
+      var s = e.state;
+      if (s && typeof s === "object" && !s.jvi) return;
+      var cur = so(s), bo = 0, hien = false;
+      while (lop.length && lop[lop.length - 1].i > cur) {
+        var l = lop.pop();
+        bo++;
+        try { if (l.dong()) hien = true; } catch (x) { /* one layer failing must not keep the rest open */ }
+      }
+      if (bo && !hien) { try { hist().back(); } catch (x) { /* nothing below */ } }
+    });
+    return { mo: mo, dong: dong, co: co, oneColumn: oneColumn };
+  }
+  // ---- phone Back (issue 2445) END
+  var _back = backSteps(window);
+  // The open chat is on screen: this page is showing, on the Conversations tab, with a chat open.
+  function threadShown() { return !!(_host && document.body.contains(_host) && _host.querySelector(".ht-wrap.thread-on")); }
+  function pushThreadStep() {
+    _back.mo("thread", function () { if (!threadShown() || !_chon) return false; dongThread(); return true; });
+  }
   var _items = [], _stats = {}, _dauVet = "";
   var _kenhLoc = "", _botLoc = "", _q = "";
   var _files = {};                      // conversation id -> images or files picked with + and not sent yet (2026-11-24)
@@ -267,7 +325,7 @@
     _q = postId; _kind = "comment";
     var s = _host && _host.querySelector(".ht-search");
     if (s) s.value = _q;
-    if (window.matchMedia && window.matchMedia("(max-width: 860px)").matches) dongThread();
+    if (_back.oneColumn()) dongThread();     // one column (900px, the CSS breakpoint): the list must show
     onFilterChange();
   }
   // Only a private direct-message chat has one customer, so only it has a customer profile. The server says which
@@ -466,6 +524,7 @@
       accounts: function () { return _tk; },
       youByAcc: youByAcc,
       allBrains: function () { return _tkMoiBrain; },
+      brainParam: brainParam,
       setAllBrains: function (on) { _tkMoiBrain = !!on; _dauVetTK = ""; return taiTK(false); },
       reloadAccounts: function () { _dauVetTK = ""; return Promise.all([taiTK(false), whoCounts()]).then(function () { veTabs(); }); },
       accountCard: function (a) { return theTK(a); },
@@ -477,6 +536,7 @@
       // Open one chat on the Conversations tab, every filter put aside so it is surely in the list.
       openChat: function (id) { _cho = {}; _chon = id; _msgs = []; _conv = null; _dauVetTin = ""; _vetMeta = ""; chonTab("inbox"); },
       goWho: function (w) { _who = w || ""; saveFilters(); chonTab("inbox"); },
+      backStep: _back,       // the phone Back entries (issue 2445), for the right side of the Channels tab
     };
   }
 
@@ -565,6 +625,7 @@
         '</div>' +
       '</div>';
     if (_chon) body.querySelector(".ht-wrap").classList.add("thread-on");     // a chat opened from another tab
+    if (_chon) pushThreadStep();
     var s = body.querySelector(".ht-search");
     // The query lives in `_q`, which outlives this box: the inbox is rebuilt on every tab or page switch. Put it back in
     // the new box, or the list stays filtered by a search nobody can see and "clearing" the empty box does nothing
@@ -1569,12 +1630,14 @@
   async function mo(id) {
     closeRowMenu(false);
     if (id !== _chon) { _pinsOpen = false; _pinMenu = ""; _tagPop = false; _tagEdit = 0; _tagErr = ""; _draftEdit = null; _noteEdit = null; _ctEdit = null; _privFor = null; _cmtReply = null; _msheet = false; dropMic(); }
+    if (id !== _chon) _back.dong("priv");      // the private chat view went with the chat it belonged to
     luuCache();
     _chon = id;
     _dauVetTin = "";
     _actNote = null;
     _msgs = []; _conCu = false; _dangTaiCu = false; _vetMeta = "";       // hội thoại khác: tải lại từ tin mới nhất
     _host.querySelector(".ht-wrap").classList.add("thread-on");
+    pushThreadStep();
     // Answer the tap at once (2026-11-04): move the highlight instead of redrawing the whole list, and show the chat from
     // the last visit (or a loading line) before the network answers. Only what came since is fetched then.
     chonDong(id);
@@ -1626,6 +1689,7 @@
     _chon = null;
     _msgs = [];
     _infoN = false; _msheet = false; _privFor = null; _cmtReply = null;
+    _back.dong("thread");      // closed on screen: take back its Back entry (a Back gesture already took it)
     var w = _host.querySelector(".ht-wrap");
     if (w) w.classList.remove("thread-on");
     stashBox();
@@ -1707,7 +1771,7 @@
     var c = _conv || {}, u = _msgs[_msgs.length - 1] || {};
     return JSON.stringify([c.id, c.mode, c.bot_id, c.bot_name, c.title, c.customer_name, c.channel, c.chat_type, c.account_name,
       c.tags || [], c.contact || "", c.email || "", c.note || "", c.profile_at || 0, c.who, c.who_code, c.ai_allowed, c.ai_pending, c.draft || null, c.reply_when,
-      c.yield_min, !!(c.metadata && c.metadata.blocked), !!(c.metadata && c.metadata.left), _silence, _running, u.sender_type,
+      c.reply_when_own || "", c.reply_when_bot || "", c.yield_min, !!(c.metadata && c.metadata.blocked), !!(c.metadata && c.metadata.left), _silence, _running, u.sender_type,
       (c.metadata && c.metadata.post) || null]);
   }
 
@@ -1934,12 +1998,14 @@
       if (plus && plusIn) {
         plus.onclick = function () { plusIn.click(); };
         plusIn.onchange = function () { addFiles(c, plusIn.files); };
+        // #2158: a pasted or dropped file joins the same list as the + button.
+        wireFileDrop(c, box.querySelector(".ht-compose"));
       }
       box.querySelectorAll(".ib-file-x").forEach(function (b) {
         b.onclick = function () { dropFile(c, Number(b.getAttribute("data-i")) || 0); };
       });
       var cx = box.querySelector(".ht-cmt-x");
-      if (cx) cx.onclick = function () { _privFor = null; _cmtReply = null; focusComposer(); };
+      if (cx) cx.onclick = function () { _privFor = null; _cmtReply = null; _back.dong("priv"); focusComposer(); };
       var ask = box.querySelector(".ib-ask");
       if (ask) ask.onclick = function () { aiReply(c, ta.value.trim(), "ask"); };
       var mic = box.querySelector(".ib-mic");
@@ -2217,6 +2283,10 @@
   }
 
   var YIELD_MIN = [0, 5, 10, 30, 60];
+  var WHEN = ["mention", "auto", "always"];
+  function whenLabel(v) {
+    return window.t(v === "auto" ? "ib.i_when_auto" : v === "always" ? "ib.i_when_always" : "ib.i_when_mention");
+  }
   function paintInfo() {
     var p = _host && _host.querySelector(".ht-info");
     if (!p) return;
@@ -2244,8 +2314,11 @@
       ai = '<div class="ib-sec"><h4>' + ic("sparkles") + ' ' + esc(t("ib.i_ai")) + '</h4>' +
         sel("who", t("ib.i_who"), [["off", t("ib.i_off")], ["ai", t("ib.m_ai")], ["draft", t("ib.m_draft")], ["human", t("ib.m_human")]],
             c.ai_allowed ? modeOf(c) : "off") +
+        // "Speak when" belongs to this group alone (2026-12-08): the first choice follows the bot, naming what it is.
         (c.chat_type === "group" && c.ai_allowed ? sel("when", t("ib.i_when"),
-            [["mention", t("ib.i_when_mention")], ["auto", t("ib.i_when_auto")], ["always", t("ib.i_when_always")]], c.reply_when || "mention") : "") +
+            [["", t("ib.i_when_bot", { mode: whenLabel(c.reply_when_bot || c.reply_when) })]].concat(WHEN.map(function (w) {
+              return [w, whenLabel(w)];
+            })), c.reply_when_own || "") : "") +
         (c.ai_allowed ? sel("yield", t("ib.i_yield"), yOpts, c.yield_min == null ? "" : String(c.yield_min)) +
           '<p class="ib-hint">' + esc(t("ib.i_botwide", { bot: bot })) + '</p>' : "") +
         '<button type="button" class="ib-link ib-open-bot">' + ic("settings") + ' ' + esc(t("ib.i_open_bot", { bot: bot })) + '</button></div>';
@@ -2424,14 +2497,20 @@
   async function onInfoSet(c, key, v) {
     if (key === "who") return setWho(c, v);
     if (!c.bot_id) return;
-    var patch = {}, prev = {};
-    if (key === "when") { patch.reply_when = v; prev.reply_when = c.reply_when || "mention"; }
-    else if (key === "yield") { patch.nhuong_tay_phut = v; prev.nhuong_tay_phut = c.yield_min == null ? "" : String(c.yield_min); }
-    else return;
-    await setBot(c.bot_id, patch, prev, key === "when" ? "ib.t_when" : "ib.t_yield");
+    if (key === "when") return setGroupWhen(c.id, v, c.reply_when_own || "");
+    if (key !== "yield") return;
+    await setBot(c.bot_id, { nhuong_tay_phut: v }, { nhuong_tay_phut: c.yield_min == null ? "" : String(c.yield_min) }, "ib.t_yield");
   }
 
-  // Bot-wide settings changed from a chat (reply_when, how long the A.I. waits after you type). Same route as the bot form.
+  // When the A.I. speaks in this one group (2026-12-08). "" = follow the bot's setting; other groups never change.
+  async function setGroupWhen(convId, v, prev, noUndo) {
+    try { await api("/conversations/" + convId + "/reply-when", { method: "POST", body: fd({ value: v }) }); }
+    catch (e) { setNote(window.t("ht.act_fail", { err: e.message }), true); refreshChat(); return; }
+    toast(window.t(v ? "ib.t_when_group" : "ib.t_when_follow"), noUndo ? null : function () { setGroupWhen(convId, prev, v, true); });
+    refreshChat();
+  }
+
+  // Bot-wide settings changed from a chat (how long the A.I. waits after you type). Same route as the bot form.
   async function setBot(botId, patch, prev, key, noUndo) {
     try { await api("/chatbots/" + encodeURIComponent(botId) + "/update", { method: "POST", body: fd(patch) }); }
     catch (e) { setNote(window.t("ht.act_fail", { err: e.message }), true); return; }
@@ -3086,6 +3165,57 @@
         '<button type="button" class="ib-file-x" data-i="' + i + '" aria-label="' + esc(window.t("ht.file_remove")) + '">' + ic("x") + '</button></span>';
     }).join("") + '</div>';
   }
+  // ───── #2158: paste and drop into the reply box, as in the main chat and Teams ─────
+  // The main chat listens for paste on the whole document and for drop on the whole window, so before this a picture
+  // pasted or dropped here went into the hidden main chat. The box is marked data-localdrop and stops the event, and the
+  // main chat now also ignores files while it is off screen (app.js mainChatOnScreen). Only where the + button is shown;
+  // a Facebook comment thread keeps pictures only, like its + button.
+  // Copy the bytes while the event runs: a phone only lets a page read a pasted or dropped file then (teams.js grabFile).
+  function grabFile(f) {
+    var read;
+    try { read = f.arrayBuffer(); } catch (e) { return Promise.resolve(f); }
+    return Promise.resolve(read).then(function (buf) {
+      return buf && buf.byteLength
+        ? new File([buf], f.name || "pasted.png", { type: f.type || "application/octet-stream", lastModified: f.lastModified || Date.now() })
+        : f;
+    }).catch(function () { return f; });
+  }
+  function takeFiles(c, list) {
+    var fm = fileMode(c, privOn(c)), skipped = [];
+    var files = Array.prototype.filter.call(list || [], function (f) {
+      var ok = fm === "any" || (fm === "image" && /^image\//.test(f.type || ""));
+      if (!ok && fm === "image") skipped.push(f.name || "file");
+      return ok;
+    });
+    if (skipped.length) alert(window.t("ht.file_img_only", { ten: skipped.join(", ") }));
+    if (files.length) Promise.all(files.map(grabFile)).then(function (got) { addFiles(c, got); });
+  }
+  function hasFiles(e) {
+    return !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0);
+  }
+  function wireFileDrop(c, compose) {
+    if (!compose) return;
+    compose.setAttribute("data-localdrop", "");
+    compose.onpaste = function (e) {
+      var cd = e.clipboardData, files = [];
+      Array.prototype.forEach.call((cd && cd.items) || [], function (it) {
+        if (it.kind === "file") { var f = it.getAsFile(); if (f) files.push(f); }
+      });
+      if (!files.length) return;          // text pastes as usual
+      e.preventDefault(); e.stopPropagation();
+      takeFiles(c, files);
+    };
+    var depth = 0;
+    compose.ondragenter = function (e) { if (hasFiles(e)) { depth++; compose.classList.add("is-drop"); } };
+    compose.ondragover = function (e) { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } };
+    compose.ondragleave = function () { if (--depth <= 0) { depth = 0; compose.classList.remove("is-drop"); } };
+    compose.ondrop = function (e) {
+      depth = 0; compose.classList.remove("is-drop");
+      if (!hasFiles(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      takeFiles(c, e.dataTransfer.files);
+    };
+  }
   function addFiles(c, list) {
     var ds = _files[c.id] || (_files[c.id] = []);
     var big = [];
@@ -3206,6 +3336,7 @@
     _privFor = null;
     _dauVetTin = "";
     veThread();
+    _back.dong("priv");       // closed on screen: take back its Back entry
   }
 
   // The private chat a comment's "Message privately" opens: the existing one, else the private chat view (its first
@@ -3224,12 +3355,15 @@
     dropMic();
     _cmtReply = null;
     _privFor = { conv: c.id, mid: m.id, cid: cid, name: m.sender_name || d.name || "", text: m.text || "" };
+    // On a phone the private chat view takes the pane: Back returns to the comment thread, like its arrow.
+    _back.mo("priv", function () { if (!threadShown() || !privOn(_conv)) return false; closePrivate(); return true; });
     focusComposer();
   }
   function cmtReply(c, mid) {
     var m = _msgs.filter(function (x) { return String(x.id) === String(mid); })[0];
     if (!m || !c) return;
     _privFor = null;
+    _back.dong("priv");
     _cmtReply = { conv: c.id, mid: m.id, cid: String(m.external_message_id || ""), name: m.sender_name || "", text: m.text || "" };
     focusComposer();
   }
@@ -3262,12 +3396,23 @@
     _dangGui = true;
     ta.disabled = true; if (nut) nut.disabled = true;
     try {
-      // Picked files first, one by one; the typed words ride as the caption of the first, so nothing is sent twice.
+      // Keep the caption pending until delivery, even if it fails after a successful album.
+      var album = c.channel === "messenger" && !chatKind(c) && ds.length >= 2 && ds.length <= 30 &&
+        ds.every(function (entry) { return /\.(png|jpe?g|gif|webp|bmp)$/i.test(entry.file.name); });
+      if (album) {
+        var batch = fd({});
+        ds.forEach(function (entry) { batch.append("files", entry.file); });
+        var delivery = await api("/conversations/" + c.id + "/send-images", { method: "POST", body: batch });
+        album = delivery.ok === true;
+        if (!album && !delivery.fallback) throw new Error(window.t("ht.loi_gui"));
+      }
       while (ds.length) {
         var f = ds[0];
-        await api("/conversations/" + c.id + "/send-file", { method: "POST", body: fd({ file: f.file, text: txt }) });
-        clearSent(boxKey, txt);
-        txt = ""; ta.value = "";
+        if (!album) {
+          await api("/conversations/" + c.id + "/send-file", { method: "POST", body: fd({ file: f.file, text: txt }) });
+          clearSent(boxKey, txt);
+          txt = ""; ta.value = "";
+        }
         ds.shift();
         var left = _files[c.id] || [];
         if (left[0] === f) { left.shift(); if (f.url && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(f.url); }
@@ -3308,6 +3453,8 @@
   // reply shows no line. The reasons are the codes of `conversations.ZALO_DELIVERY_REASONS`, plus "stale".
   var ZALO_RECEIPT = { sending: "ht.zalo_sending", failed: "ht.zalo_failed", unknown: "ht.zalo_unknown",
     cancelled: "ht.zalo_cancelled" };
+  // What the bot passed on to another chat with a send tool, and how it went (issue #2164, `send_receipt.take`).
+  var SEND_OUTCOME = { sent: "ht.send_sent", failed: "ht.send_failed", unknown: "ht.send_unknown" };
   var ZALO_WHY = { superseded: "ht.zalo_why.superseded", silent: "ht.zalo_why.silent",
     image_unconfirmed: "ht.zalo_why.image_unconfirmed", bot_stopped: "ht.zalo_why.bot_stopped",
     interrupted: "ht.zalo_why.interrupted", stale: "ht.zalo_why.stale" };
@@ -3353,6 +3500,13 @@
   function renderMessage(t) {
     var side = t.sender_type === "customer" ? "khach" : t.sender_type === "ai" ? "bot"
              : t.sender_type === "human" ? "nguoi" : "hethong";
+    var event = side === "hethong" && t.metadata && t.metadata.zalo_event;
+    if (event === "delete" || event === "delete_local" || event === "recall") {
+      var notice = event === "recall" ? window.t("ht.zalo_recall")
+        : event === "delete_local" ? window.t("ht.zalo_delete_local") : window.t("ht.zalo_delete");
+      return '<div class="ht-msg hethong ht-zalo-notice"><span>' + esc(notice) +
+        ' <span class="ht-notice-time">· ' + esc(gio(t.created_at)) + '</span></span></div>';
+    }
     var who = senderName(t);
     if (t.message_type === "reaction") return renderReaction(t, side, who);
     var body;
@@ -3362,7 +3516,7 @@
     // it used to read "image https://...zdn.vn/....jpg". Any non-text message goes through the same parser.
     var wantMedia = t.sender_type === "customer" || (t.message_type && t.message_type !== "text");
     var media = (wantMedia && window.TISAHtMedia) ? window.TISAHtMedia.phanTich(t, t.conversation_id) : null;
-    var hasMedia = !!(media && (media.anh || media.file));
+    var hasMedia = !!(media && (media.anh || media.file || media.label || media.items));
     if (hasMedia) {
       body = window.TISAHtMedia.html(media, esc, ic, window.t) + (media.chu ? '<div class="ht-chu-thich">' + esc(media.chu) + '</div>' : "");
     } else if (t.sender_type === "ai" && window.mdToHtml) {
@@ -3386,6 +3540,14 @@
       deliveryHtml = '<div class="' + (bad ? "ht-msg-loi" : "ht-msg-h") + '">' + (bad ? ic("triangle-alert") + ' ' : '') +
         esc(window.t(ZALO_RECEIPT[delivery.state])) + (why ? ' · ' + esc(why) : '') + '</div>';
     }
+    // On the bot's reply, or on the customer's message when the turn ended without one (a silent hand-off).
+    var sends = t.metadata && t.metadata.sends;
+    (Array.isArray(sends) ? sends : []).forEach(function (s) {
+      if (!s || !SEND_OUTCOME[s.status]) return;
+      var ok = s.status === "sent", note = ok ? s.message_id : s.reason;
+      deliveryHtml += '<div class="' + (ok ? "ht-msg-h" : "ht-msg-loi") + '">' + ic(ok ? "send" : "triangle-alert") + ' ' +
+        esc(window.t(SEND_OUTCOME[s.status], { to: s.to || s.tool || "?" })) + (note ? ' · ' + esc(note) : '') + '</div>';
+    });
     if (t.metadata && t.metadata.private_reply_to) {
       // Before 2026-11-30 a private message was also written into the comment thread: now one line that opens the
       // private chat, where the message really lives.
@@ -3485,7 +3647,7 @@
     var ten = a.external_id ? (a.tien_to_ten || "") + a.external_id : "";
     // BRAIN hiện khi nó là thông tin MỚI, không phải lúc nào cũng hiện:
     //   - đang xem "mọi brain": mỗi thẻ phải tự nói nó thuộc về đâu;
-    //   - tài khoản CHƯA gán chủ: nó hiện ở mọi brain, và đó là thứ người dùng cần biết để gắn;
+    //   - tài khoản CHƯA gán chủ: nó hiện ở brain mặc định (#2452), và đó là thứ người dùng cần biết để gắn;
     //   - bot trực nằm ở brain KHÁC chủ tài khoản: dữ liệu cũ lệch nhau, nói ra để còn sửa.
     // Lọc theo brain rồi mà thẻ nào cũng dán tên brain đang mở thì chỉ là tiếng ồn.
     var brNay = brain();
