@@ -426,6 +426,16 @@ class McpStdioSession:
     async def start(self):
         if self._closed:
             raise ConnectionError("phiên đã đóng")
+        # (V5.20) Chốt cuối của khóa kết nối theo máy: nick Zalo đang do máy khác giữ thì không lối nào ở máy này mở được.
+        if self.single_socket_home():
+            try:
+                import tisa_khoa_ket_noi
+                chan = await asyncio.to_thread(tisa_khoa_ket_noi.ly_do_chan, self.single_socket_home())
+            except Exception as e:      # noqa: BLE001 - phần khóa hỏng không được chặn Zalo của máy chạy một mình
+                print(f"[mcp] khóa theo máy: {type(e).__name__}: {e}", file=sys.stderr)
+                chan = ""
+            if chan:
+                raise RuntimeError(chan)
         # First stdio start of this server lifetime: kill what an earlier lifetime left running
         # (crash, kill -9, updater). Two live `mcp start` for one Zalo account and Zalo feeds only
         # one of them - the bot reads the other and goes silent (2026-10-13). See mcp_orphans.

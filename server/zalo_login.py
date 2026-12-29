@@ -120,9 +120,32 @@ def _same_account(own_ids: set, home: str):
     return None
 
 
+def _may_khac_giu(conn_id="", uids=()) -> str:
+    """(V5.20) Nick đang khóa cho máy khác trong Nhiều máy: câu từ chối, vì quét ở đây là đá văng máy đó. "" là quét được."""
+    try:
+        import tisa_khoa_ket_noi
+        return tisa_khoa_ket_noi.chan_quet(conn_id, uids)
+    except Exception as e:  # noqa: BLE001
+        print(f"[zalo_login] khóa theo máy: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
+def _bao_da_quet(own_ids, conn_id) -> None:
+    try:
+        import tisa_khoa_ket_noi
+        tisa_khoa_ket_noi.sau_khi_quet(next(iter(sorted(own_ids or ())), ""), conn_id)
+    except Exception as e:  # noqa: BLE001
+        print(f"[zalo_login] khóa theo máy: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 def _finish_ok(sess, obj):
     own = {str(obj.get(k)).strip() for k in ("ownId", "own_id") if str(obj.get(k) or "").strip()}
-    dup = _same_account(own | account_ids(sess["home"]), sess["home"])
+    own |= account_ids(sess["home"])
+    chan = _may_khac_giu(uids=own)
+    if chan:
+        sess.update(state="error", duplicate=True, error=chan)      # `duplicate`: đóng lượt đăng nhập, bỏ thư mục phiên vừa tạo
+        return
+    dup = _same_account(own, sess["home"])
     if dup:
         ten = str(dup.get("label") or "Zalo")
         sess.update(state="error", duplicate=True, error=localefmt.chu(
@@ -143,6 +166,7 @@ def _finish_ok(sess, obj):
                                                        f"Signed in, but the connection could not be saved: {err}"))
         return
     sess.update(state="done", label=str(label)[:60], conn_id=cid)
+    _bao_da_quet(own, cid)
     try:
         import mcp_hub
         mcp_hub.invalidate_cache()

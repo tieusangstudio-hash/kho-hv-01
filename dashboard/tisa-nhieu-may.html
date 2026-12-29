@@ -171,6 +171,22 @@ details[open] summary { margin-bottom: 8px; }
 .phan li span:last-child { font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .b { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; padding: 12px; } .b.nay { padding: 11px; } .b .stt { width: 30px; height: 30px; font-size: 15px; } .b h3 { min-height: 30px; } .b .than { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .phan li.nay::before { animation: none; } }
+
+/* V5.20: máy nào giữ kết nối nào */
+.giu-nhom { margin: 18px 0 0; font-size: 13px; color: var(--mo); font-weight: 700; }
+.giu-ds { margin-top: 6px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; }
+.giu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--vien); background: var(--nen); }
+.giu:first-child { border-top: 0; }
+.giu .ten { font-weight: 700; overflow-wrap: anywhere; }
+.giu .ten small { font-weight: 500; color: var(--mo); font-size: 13px; margin-left: 6px; }
+.giu .tr { font-size: 13.5px; color: var(--mo); }
+.giu .tr.tot { color: var(--xanh); } .giu .tr.cho { color: var(--vang); } .giu .tr.hong { color: var(--do); }
+.giu .dk { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.giu select { width: auto; max-width: 250px; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; background: var(--the); }
+.giu .da-khoa { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--xanh); }
+.giu .da-khoa svg { width: 14px; height: 14px; }
+.giu-them > summary { margin-top: 14px; font-size: 13.5px; }
+@media (max-width: 640px) { .giu { grid-template-columns: minmax(0, 1fr); } .giu .dk { justify-content: flex-start; } }
 @media (max-width: 640px) { .lon { width: 100%; } .mot-may .nut-may { flex: 1 1 100%; } .mot-may .nut-may .nut { flex: 1 1 auto; } .o-lenh .duoi .nut { width: 100%; } .the { padding: 16px; } }
 </style>
 </head>
@@ -259,6 +275,13 @@ details[open] summary { margin-bottom: 8px; }
       <div class="dau"><h2 style="margin:0">Các máy</h2><button class="nut cam" id="nutThem">Thêm máy</button></div>
       <div class="ds-may" id="cacMay"></div>
       <ul class="kiem" id="dsKiem"></ul>
+    </div>
+
+    <div class="the an" id="khungGiu">
+      <div class="dau"><h2 style="margin:0">Máy nào giữ kết nối nào</h2><button class="nut phu nho an" id="nutKhoaHet">Khóa hết vào máy đang giữ</button></div>
+      <p class="mo" style="margin-top:8px">Khóa rồi thì chỉ máy đó mở nick Zalo, trả lời Fanpage đó. Đổi máy chính cũng không kéo đi, hai máy không làm nhau văng.</p>
+      <div class="canh an" id="giuLuu"></div>
+      <div id="giuBang"></div>
     </div>
 
     <div class="the an" id="khungMoi">
@@ -371,7 +394,7 @@ details[open] summary { margin-bottom: 8px; }
     if (body !== undefined) { o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
     var r = await fetch(url, o), j = {};
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || ("Lỗi " + r.status));
+    if (!r.ok || j.ok === false) { var l = new Error(j.loi || j.error || ("Lỗi " + r.status)); l.d = j; throw l; }
     return j;
   }
   function bao(chu, kieu) { var t = $("tt"); t.textContent = chu || ""; t.className = "tt" + (kieu ? " " + kieu : ""); }
@@ -426,7 +449,7 @@ details[open] summary { margin-bottom: 8px; }
     if (!dangNhan && lucChon !== S.luc_chon) { lucChon = S.luc_chon; taiChon(); }      // lần đầu mở trang, hoặc máy khác vừa đổi lựa chọn
     veViec();
     if (!S.bat) { veBat(); return; }
-    veMay(); veMoi(); veNao(); veNangCao();
+    veMay(); veGiu(); veMoi(); veNao(); veNangCao();
   }
   function veNhan(n) {
     var loi = n.gd === "loi";
@@ -503,6 +526,80 @@ details[open] summary { margin-bottom: 8px; }
     $("token").value = ""; $("mk1").value = ""; window.scrollTo({ top: 0, behavior: "smooth" });
   }); };
   $("nutBatHuy").onclick = function () { lam(this, function () { return api("/tisa-nhieu-may/api/bat-huy", {}); }); };
+
+  /* ---- máy nào giữ kết nối nào (V5.20, tisa_khoa_ket_noi.py) ---- */
+  var K = null, chonMay = {}, moThem = {}, veLan = "";
+  var KHOA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function tenMay(id) { var m = ((K || {}).may || []).find(function (x) { return x.id === id; }); return m ? m.ten : "máy đã gỡ"; }
+  function chuGiu(r) {
+    var o = tenMay(r.giu);
+    if (r.tt === "dang_chuyen") return ["cho", r.cho_nha ? "Đang chuyển sang " + o + ", chờ " + tenMay(r.cho_nha) + " đóng" + (r.lau ? ". Đợi hơi lâu, máy đó có thể mất mạng" : "") : "Đang chuyển sang " + o];
+    if (!r.giu) return ["", r.bot ? "Bot đang tắt" : "Chưa có bot trả lời"];
+    if (r.tt === "may_tat") return ["hong", o + " đang tắt nên chưa ai trả lời"];
+    if (r.tt === "can_qr") return ["cho", "Cần quét QR một lần ở " + o];
+    if (r.tt === "loi") return ["hong", "Đang ở " + o + ", kết nối báo lỗi"];
+    if (r.tt === "chay") return ["tot", "Đang chạy ở " + o];
+    if (r.tt === "moi") return ["", "Đang mở ở " + o];
+    return ["", (r.loai === "zalo" ? "Đang tắt ở trang Kết nối" : r.bot ? "Bot đang tắt" : "Chưa có bot trả lời") + (r.khoa ? ", giữ ở " + o : "")];
+  }
+  function hangGiu(r) {
+    var tt = chuGiu(r), chon = chonMay[r.dt] || r.giu || K.may_id, doi = r.khoa && chon !== r.giu;
+    var ds = K.may.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === chon ? " selected" : "") + (m.ho_tro ? "" : " disabled") + ">" + esc(m.ten) + (m.nay ? " (máy này)" : "") + (!m.ho_tro ? ", cần cập nhật" : m.dang_bat ? "" : ", đang tắt") + "</option>";
+    }).join("");
+    return '<div class="giu" data-dt="' + esc(r.dt) + '"><div><div class="ten">' + esc(r.ten) + (r.bot ? "<small>" + esc(r.bot) + "</small>" : "") + "</div>" +
+      '<div class="tr ' + tt[0] + '">' + esc(tt[1]) + (r.loi ? ". " + esc(r.loi) : "") + "</div></div>" +
+      '<div class="dk">' + (r.khoa && !doi ? '<span class="da-khoa">' + KHOA_SVG + "Đã khóa</span>" : "") +
+      '<select aria-label="Máy giữ ' + esc(r.ten) + '">' + ds + "</select>" +
+      (r.lau ? '<button class="nut phu nho" data-viec="lay">Lấy luôn</button>' : r.tt === "dang_chuyen" ? "" :
+        !r.khoa ? '<button class="nut phu nho" data-viec="khoa">Khóa</button>' :
+        doi ? '<button class="nut nho" data-viec="khoa">Chuyển sang máy này</button>' : '<button class="nut-chu" data-viec="bo">Bỏ khóa</button>') + "</div></div>";
+  }
+  function veGiu() {
+    hien("khungGiu", !!(K && K.bat && K.muc && K.muc.length));
+    if (!K || !K.muc) return;
+    var cu = K.may.filter(function (m) { return !m.ho_tro; }).map(function (m) { return m.ten; });
+    var luu = [];
+    if (cu.length) luu.push("Máy " + cu.join(", ") + " chưa có bản biết khóa kết nối. Mở máy đó, cập nhật TISA BOT, rồi mới khóa hay chuyển sang được.");
+    if (K.loi && !K.da_hoi) luu.push("Chưa hỏi được kho chung: " + K.loi);
+    if (K.tin_cho) luu.push(K.tin_cho + " tin Fanpage đang chờ gửi sang máy giữ Trang, máy tự gửi lại.");
+    $("giuLuu").textContent = luu.join(" "); hien("giuLuu", luu.length > 0);
+    hien("nutKhoaHet", K.muc.some(function (r) { return !r.khoa && r.giu && r.tt && r.tt !== "dang_chuyen"; }));
+    var nhom = [["zalo", "Zalo cá nhân"], ["page", "Fanpage"], ["bot", "Bot khác"]].map(function (n) {
+      var ds = K.muc.filter(function (r) { return r.loai === n[0]; }), chinh = ds.filter(function (r) { return n[0] === "zalo" ? r.tt || r.khoa : r.khoa || r.tt || r.bot; }), phu = ds.filter(function (r) { return chinh.indexOf(r) < 0; });
+      if (!ds.length) return "";
+      return '<div class="giu-nhom">' + n[1] + "</div>" + (chinh.length ? '<div class="giu-ds">' + chinh.map(hangGiu).join("") + "</div>" : "") +
+        (phu.length ? '<details class="giu-them" data-them="' + n[0] + '"' + (moThem[n[0]] ? " open" : "") + "><summary>" + phu.length + (n[0] === "page" ? " Trang chưa có bot trả lời" : n[0] === "zalo" ? " nick đang tắt" : " bot chưa dùng") + '</summary><div class="giu-ds">' + phu.map(hangGiu).join("") + "</div></details>" : "");
+    }).join("");
+    if (nhom !== veLan && !$("giuBang").contains(document.activeElement && document.activeElement.tagName === "SELECT" ? document.activeElement : null)) { veLan = nhom; $("giuBang").innerHTML = nhom; }
+  }
+  $("giuBang").addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-them"); if (k) moThem[k] = e.target.open; }, true);
+  $("giuBang").addEventListener("change", function (e) {
+    var h = e.target.closest(".giu"); if (!h) return;
+    chonMay[h.getAttribute("data-dt")] = e.target.value; e.target.blur(); veGiu();
+  });
+  $("giuBang").addEventListener("click", function (e) {
+    var n = e.target.closest("[data-viec]"); if (!n) return;
+    var dt = n.closest(".giu").getAttribute("data-dt"), r = K.muc.find(function (x) { return x.dt === dt; }), viec = n.getAttribute("data-viec");
+    if (!r) return;
+    var may = viec === "bo" ? "" : viec === "lay" ? r.giu : chonMay[dt] || r.giu || K.may_id;
+    if (viec === "bo" && !confirm("Bỏ khóa " + r.ten + "?\n" + (r.loai === "zalo" ? "Nick này lại đi theo máy chính, đổi máy chính là đổi máy mở nick." : "Máy nào có Trang này đều có thể trả lời."))) return;
+    if (viec === "khoa" && r.giu && may !== r.giu && !confirm("Chuyển " + r.ten + " sang " + tenMay(may) + "?\n" + tenMay(r.giu) + " đóng trước, " + tenMay(may) + " mở sau, khoảng nửa phút. Không phải quét QR lại. Tin nhắn cũ với khách vẫn nằm ở " + tenMay(r.giu) + ".")) return;
+    lam(n, async function () {
+      try { await api("/tisa-nhieu-may/api/khoa", { dt: dt, may: may, lay_luon: viec === "lay" }); }
+      catch (l) {
+        if (!(l.d || {}).can_lay_luon) throw l;
+        if (!confirm(l.message + "\n\nLấy luôn?")) return;
+        await api("/tisa-nhieu-may/api/khoa", { dt: dt, may: may, lay_luon: true });
+      }
+      delete chonMay[dt];
+      bao(viec === "bo" ? "Đã bỏ khóa " + r.ten + "." : "Đã khóa " + r.ten + " cho " + tenMay(may) + ".", "ok");
+    });
+  });
+  $("nutKhoaHet").onclick = function () { lam(this, async function () {
+    var j = await api("/tisa-nhieu-may/api/khoa-het", {});
+    bao("Đã khóa " + j.so + " kết nối vào đúng máy đang giữ." + (j.bo && j.bo.length ? " Chưa khóa được: " + j.bo.join(", ") + "." : ""), "ok");
+  }); };
 
   /* ---- danh sách máy ---- */
   function veMay() {
@@ -728,13 +825,13 @@ details[open] summary { margin-bottom: 8px; }
     if (!S) return false;
     var m = S.moi || {}, d = S.day || {}, k = S.keo_dau || {};
     return (S.viec || {}).dang_chay || (S.bat_may || {}).dang_chay || (!S.bat && ["cho_goi", "tai", "giai_nen", "khoi_dong_lai"].indexOf((S.nhan || {}).gd) >= 0) ||
-      (S.bat && (!(S.may || []).length || moMoi || (d.tong && d.xong < d.tong) || (k.tong && !k.het) || (S.may || []).some(dangLam) || (m.goi || {}).gd === "gui"));
+      (S.bat && (!(S.may || []).length || moMoi || (d.tong && d.xong < d.tong) || (k.tong && !k.het) || (S.may || []).some(dangLam) || (m.goi || {}).gd === "gui" || ((K || {}).muc || []).some(function (r) { return r.tt === "dang_chuyen" || r.tt === "moi"; })));
   }
   async function tai() {
     clearTimeout(hen);
     if (document.hidden && S && !theVao) { hen = setTimeout(tai, 12000); return; }      // trang đang bị che: nghỉ hỏi, hiện lại là hỏi ngay
     if (await theoDoiVao()) { hen = setTimeout(tai, 2000); return; }
-    try { S = await api("/tisa-nhieu-may/api/tinh-trang"); ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
+    try { S = await api("/tisa-nhieu-may/api/tinh-trang"); if (S.bat) { try { K = await api("/tisa-nhieu-may/api/khoa"); } catch (e) {} } ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
     clearTimeout(hen);
     hen = setTimeout(tai, nhanh() ? 2500 : 12000);
   }

@@ -8485,7 +8485,9 @@ async def connect_test(request: Request):
 async def connect_health_all():
     """Sức khoẻ mọi connection (vòng nền connect_health cập nhật) + đèn báo não (engines).
     Connection chưa check thì vắng mặt - UI hiểu là 'chưa rõ' (chấm vàng)."""
-    return {"health": connect_health.snapshot(), "engines": connect_health.engines_snapshot()}
+    import tisa_khoa_ket_noi
+    may_khac = await asyncio.to_thread(tisa_khoa_ket_noi.suc_khoe)      # nick Zalo máy khác trong Nhiều máy đang giữ
+    return {"health": {**connect_health.snapshot(), **may_khac}, "engines": connect_health.engines_snapshot()}
 
 
 @app.post("/connect/health/check")
@@ -33968,12 +33970,18 @@ async def messenger_webhook(request: Request):
     if raw is None:
         return PlainTextResponse("too large", status_code=413)
     sig = request.headers.get("x-hub-signature-256", "")
-    if not messenger_bot.verify_signature(raw, sig, _ms_account_secrets()):
-        return PlainTextResponse("bad signature", status_code=401)
+    hop_le = messenger_bot.verify_signature(raw, sig, _ms_account_secrets())
     try:
-        payload = json.loads(raw.decode("utf-8") or "{}")
+        payload = json.loads(raw.decode("utf-8") or "{}") if hop_le else None
     except Exception:
         return PlainTextResponse("bad json", status_code=400)
+    # V5.20: Trang đang khóa cho máy khác trong Nhiều máy thì chuyển nguyên tin sang máy đó, máy này không trả lời.
+    import tisa_khoa_ket_noi
+    ma, payload = await tisa_khoa_ket_noi.nhan_webhook(raw, sig, request.headers, hop_le, payload)
+    if ma:
+        return PlainTextResponse("", status_code=ma)
+    if not hop_le:
+        return PlainTextResponse("bad signature", status_code=401)
     # Answer 200 right away (Meta wants it within seconds); the events run as tasks.
     n = await messenger_bot.handle_webhook(payload)
     return {"ok": True, "events": n}
@@ -35366,7 +35374,7 @@ async def chatbots_enable(bot_id: str, on: str = Form("1")):
         return JSONResponse({"ok": False, "error": err}, status_code=400)
     if bat:
         thanh, loi = chatbot_runtime.start_bot(bot_id)
-        if not thanh:
+        if not thanh and bot_id not in chatbot_runtime._NHUONG:   # V5.20: máy khác đang giữ kênh của bot thì vẫn bật, máy đó trả lời
             chatbot_store.set_enabled(bot_id, False)   # bật hụt thì đừng để cấu hình nói dối
             return JSONResponse({"ok": False, "error": loi}, status_code=400)
     else:

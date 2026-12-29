@@ -4001,6 +4001,30 @@ def _gan_tai_khoan(fn, account_id: str, vi_tri_meta: int):
     return _boc
 
 
+_NHUONG: Dict[str, dict] = {}        # bot đang bật nhưng mọi tài khoản của nó do máy khác giữ: {bot id: {id tài khoản: câu}}
+
+
+def _may_khac_giu(tk: dict) -> str:
+    """(V5.20) Tài khoản kênh này máy khác trong Nhiều máy đang giữ: câu cho người dùng, "" khi máy này được chạy."""
+    try:
+        import tisa_khoa_ket_noi
+        return tisa_khoa_ket_noi.cau_giu(tisa_khoa_ket_noi.dt_kenh(tk))
+    except Exception as e:  # noqa: BLE001 - phần khóa hỏng thì bot chạy như trước nay
+        print(f"[chatbot] khóa theo máy: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
+def _giu_doi(bot_id: str) -> bool:
+    """Bot đang chạy mà quyền giữ tài khoản vừa đổi (máy khác lấy mất, hoặc vừa giao về máy này)."""
+    run = _RUNNING.get(bot_id) or {}
+    truoc, dang = set(run.get("nhuong") or {}), set(run.get("pollers") or {})
+    for tk, token in chatbot_store.tokens(bot_id):
+        bi_giu = bool(_may_khac_giu(tk))
+        if (bi_giu and tk["id"] in dang) or (not bi_giu and (tk["id"] in truoc or tk["id"] not in run.get("thay", dang))):
+            return True
+    return False
+
+
 def start_bot(bot_id: str) -> tuple[bool, str]:
     """Bật một bot: MỖI tài khoản kênh của nó một poller. Đã chạy thì khởi động LẠI."""
     cfg = chatbot_store.get_bot(bot_id)
@@ -4015,8 +4039,13 @@ def start_bot(bot_id: str) -> tuple[bool, str]:
     stop_bot(bot_id)      # huỷ TRƯỚC khi tạo: hai poller cùng token thì máy chủ trả 409 và cả hai chết
     pollers = {}
     loi = []
+    nhuong = {}           # (V5.20) tài khoản đang do máy khác trong Nhiều máy giữ: {id tài khoản: câu nói rõ máy nào}
     for tk, token in ds:
         if not token:
+            continue
+        cau = _may_khac_giu(tk)
+        if cau:
+            nhuong[tk["id"]] = cau
             continue
         kenh = str(tk.get("channel") or "")
         Lop = _lop_kenh(kenh)
@@ -4073,9 +4102,13 @@ def start_bot(bot_id: str) -> tuple[bool, str]:
             continue
         pollers[aid] = tb
     if not pollers:
+        if nhuong and not loi:
+            _NHUONG[bot_id] = nhuong
+            return False, next(iter(nhuong.values()))
         return False, "; ".join(loi) or localefmt.chu(f"Chưa có token {nhan_kenh} cho bot này",
                                                       f"This bot has no {nhan_kenh} token yet")
-    _RUNNING[bot_id] = {"pollers": pollers, "cfg": cfg, "started": time.time(), "answered": 0}
+    _RUNNING[bot_id] = {"pollers": pollers, "cfg": cfg, "started": time.time(), "answered": 0, "nhuong": nhuong,
+                        "thay": {tk["id"] for tk, _ in ds}}
     return True, ("; ".join(loi) if loi else "")
 
 
@@ -4106,6 +4139,7 @@ def release_admin_token(kenh: str) -> list:
 
 
 def stop_bot(bot_id: str) -> bool:
+    _NHUONG.pop(bot_id, None)
     run = _RUNNING.pop(bot_id, None)
     if not run:
         return False
@@ -4153,6 +4187,9 @@ def status(bot_id: str) -> dict:
     """
     run = _RUNNING.get(bot_id)
     if not run:
+        if _NHUONG.get(bot_id):        # (V5.20) bot đang bật, máy khác trong Nhiều máy đang trả lời
+            return {"running": False, "state": "may_khac", "last_error": "", "answered": 0, "accounts": [],
+                    "may_khac": next(iter(_NHUONG[bot_id].values()))}
         return {"running": False, "state": "off", "last_error": "", "answered": 0, "accounts": []}
     ds = [_trang_thai_poller(tb) for tb in (run.get("pollers") or {}).values()]
     if not ds:
@@ -4186,7 +4223,7 @@ def sync_all() -> dict:
             stop_bot(bid)
     ok, loi = 0, {}
     for bid in muon:
-        if bid in _RUNNING and any(getattr(tb, "webhook_active", False) or
+        if bid in _RUNNING and not _giu_doi(bid) and any(getattr(tb, "webhook_active", False) or
                                    (getattr(tb, "_task", None) and not tb._task.done())
                                    for tb in _RUNNING[bid].get("pollers", {}).values()):
             ok += 1
@@ -4194,7 +4231,7 @@ def sync_all() -> dict:
         thanh, err = start_bot(bid)
         if thanh:
             ok += 1
-        else:
+        elif bid not in _NHUONG:        # máy khác giữ hết tài khoản của bot: không phải lỗi
             loi[bid] = err
     return {"running": ok, "errors": loi}
 

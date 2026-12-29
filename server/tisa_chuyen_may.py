@@ -831,10 +831,17 @@ def _la_may_win() -> bool:
     return sys.platform == "win32"
 
 
+# Đường dẫn chỉ được thay khi nó hết ở đó hoặc sau nó là dấu gạch: "/Users/sang" KHÔNG phải phần đầu của "/Users/sang-hocvien".
+_HET_DUONG = r"(?![\w\-]|\.\w)"
+
+
 def _thay(chu: str, cap: list, kieu: str) -> str:
     """Đổi tiền tố đường dẫn của máy cũ sang máy mới trong một đoạn chữ, rồi đổi dấu phân cách của PHẦN ĐUÔI theo máy mới.
     Đủ 4 hướng: Mac->Win, Win->Mac, Mac->Mac, Win->Win. kieu: "json" (thoát dấu gạch ngược), "toml" (đích luôn gạch xuôi), "tho" (văn bản thường).
-    V3.11: bản cũ chèn đường dẫn Windows thẳng vào JSON làm hỏng settings.json, và Win->Mac để lại dấu gạch ngược trong đường dẫn Mac."""
+    V3.11: bản cũ chèn đường dẫn Windows thẳng vào JSON làm hỏng settings.json, và Win->Mac để lại dấu gạch ngược trong đường dẫn Mac.
+    V5.20: thay MỘT LƯỢT, có xét ranh giới thư mục. Bản cũ thay lần lượt từng cặp: máy cũ "/Users/sang", máy mới "/Users/sang-hocvien"
+    thì cặp sau thay tiếp vào kết quả của cặp trước, ra "/Users/sang-hocvien-hocvien" không có thật, Zalo mất phiên đăng nhập."""
+    bang = {}
     for a, b in cap:
         a_win, b_win = _la_win(a), _la_win(b)
         if kieu == "json":
@@ -851,11 +858,39 @@ def _thay(chu: str, cap: list, kieu: str) -> str:
         else:
             nguon.append((a_t, "/"))
         for t, sep in nguon:
-            if t not in chu:
-                continue
-            chu = chu.replace(t, b_t)
-            if sep != sep_dich:
-                chu = re.sub(re.escape(b_t) + "((?:" + re.escape(sep) + _DOAN + ")+)", lambda m, sep=sep: b_t + m.group(1).replace(sep, sep_dich), chu)
+            if t and t in chu:
+                bang.setdefault(t, (b_t, sep, sep_dich))
+    if not bang:
+        return chu
+    khoa = sorted(bang, key=len, reverse=True)
+    mau = re.compile("(" + "|".join(re.escape(t) for t in khoa) + ")" + _HET_DUONG)
+    giu = {t: f"\ue000{i}\ue001" for i, t in enumerate(khoa)}          # chỗ giữ tạm: chữ đã thay không bị thay lần nữa
+    chu = mau.sub(lambda m: giu[m.group(1)], chu)
+    for t in khoa:
+        b_t, sep, sep_dich = bang[t]
+        if sep != sep_dich:
+            chu = re.sub(re.escape(giu[t]) + "((?:" + re.escape(sep) + _DOAN + ")+)", lambda m, g=giu[t], s=sep, d=sep_dich: g + m.group(1).replace(s, d), chu)
+    for t in khoa:
+        chu = chu.replace(giu[t], bang[t][0])
+    return chu
+
+
+def sua_nhan_doi(chu: str, nha: str = "") -> str:
+    """Chữa đường dẫn mà bản trước V5.20 đã ghi nhân đôi phần đuôi tên thư mục nhà ("/Users/an-binh-binh/..." -> "/Users/an-binh/...").
+    Chỉ sửa khi phần thừa đúng là phần đuôi của tên nhà lặp lại VÀ thư mục đó không có thật trên máy này."""
+    nha = nha or str(Path.home())
+    ten = re.split(r"[\\/]", nha.rstrip("\\/"))[-1]
+    if len(ten) < 4:
+        return chu
+    co = {}
+
+    def thua(them: str) -> bool:
+        if them not in co:
+            co[them] = any(len(them) % k == 0 and them == ten[-k:] * (len(them) // k) for k in range(3, len(ten))) and not os.path.isdir(nha + them)
+        return co[them]
+    for dang in dict.fromkeys((json.dumps(nha)[1:-1], nha, nha.replace("\\", "/"))):
+        if dang in chu:
+            chu = re.sub(re.escape(dang) + r"((?:[\w\-]|\.(?=\w))+)", lambda m, d=dang: d if thua(m.group(1)) else m.group(0), chu)
     return chu
 
 
@@ -1224,8 +1259,9 @@ def _bat_lai_dq() -> bool:
     return doi
 
 
-def _doi_trang_thai_mcp(ids, bat: bool, loc_zalo: bool = False) -> list:
-    """Bật/tắt các kết nối MCP của TISA BOT. loc_zalo: chọn mọi kết nối Zalo đang bật (cùng một tài khoản Zalo đăng nhập ở hai máy sẽ đá nhau). Trả danh sách id đã đổi."""
+def _doi_trang_thai_mcp(ids, bat: bool, loc_zalo: bool = False, tru: tuple = ()) -> list:
+    """Bật/tắt các kết nối MCP của TISA BOT. loc_zalo: chọn mọi kết nối Zalo đang bật (cùng một tài khoản Zalo đăng nhập ở hai máy sẽ đá nhau). `tru`: loại kết nối không đụng tới.
+    Trả danh sách id đã đổi."""
     p, d = _doc_mcp_tisa()
     if not isinstance(d, dict) or not isinstance(d.get("connections"), list):
         return []
@@ -1234,7 +1270,7 @@ def _doi_trang_thai_mcp(ids, bat: bool, loc_zalo: bool = False) -> list:
         if not isinstance(c, dict):
             continue
         if loc_zalo:
-            chon = c.get("enabled") is True and "zalo" in json.dumps(c, ensure_ascii=False).lower()
+            chon = c.get("enabled") is True and c.get("connector_id") not in tru and "zalo" in json.dumps(c, ensure_ascii=False).lower()
         else:
             chon = c.get("id") in ids
         if chon and bool(c.get("enabled")) != bat:

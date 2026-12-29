@@ -6200,8 +6200,9 @@
       if (rec.ok) {
         dot.classList.add("hok");
         chip.title = window.t("cs.cn_h_ok", { so: rec.tools || 0 }) + when;
-      } else if (rec.kind === "starting") {
+      } else if (rec.kind === "starting" || rec.kind === "may_khac") {
         // Still in its first start (often an npx download): not an error yet, so amber, not red.
+        // may_khac (V5.20): máy khác trong Nhiều máy đang giữ nick này, cũng không phải lỗi.
         dot.classList.add("hunk");
         chip.title = (rec.message || window.t("cs.cn_h_unchecked")) + when;
       } else {

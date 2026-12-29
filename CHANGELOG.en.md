@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.169] - 2026-12-29
+### Added
+- **TISA V5.20: lock each Zalo account and each Facebook Page to one machine.** With Multi-machine on, open **System, Multi-machine**, section **Which machine holds which connection**: one row per Zalo account, Page and bot. Once locked, only that machine opens it, a change of main machine does not move it, and two machines no longer sign each other out of Zalo.
+- Moving an account takes about half a minute: the old machine closes first, the new one opens after, with no new QR scan. When the holding machine is off, press **Take now**; no machine takes over by itself.
+- A Page message that reaches the wrong machine is passed on to the machine that holds the Page. If that machine is offline the message waits and is sent again for up to 24 hours.
+- **Lock all to the current machine** locks everything at once.
+### Fixed
+- Two machines with similar user names (such as `sang` and `sang-hocvien`) wrote wrong folder paths when syncing, so no Zalo account opened on the second machine. Paths are now written correctly, and machines already affected repair themselves at startup.
+- Scanning the QR of an account locked to another machine is now refused, and TISA BOT says which machine holds it.
+### Note
+- Both machines need this version before you can lock or move connections. With nothing locked, everything works as before. Single-machine setups are unchanged.
+
 ## [0.631.168] - 2026-12-29
 ### Fixed
 - **TISA V5.19: TISA Studio can make clips again in the "AI drives Chrome on Flow" mode.** Opening Flow to sign in or asking AI to make clips used to fail right away, before anything was pressed on Flow, so no credits were spent. SnapGen and fast Google Flow (gflow) were not affected.

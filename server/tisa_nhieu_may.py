@@ -511,6 +511,7 @@ def ap_vai_khi_khoi_dong() -> dict:
         if cau_hinh().get("ghep_nhe"):
             _tt["tien_do"] = "Đang nhận bộ não"
         d = _goi("POST", "/nhip", {"dia_chi": "", "ban": _ban_bao(), "he": _he(), "ten": ten_may()}, cho=6)
+        _tt["nhip"] = d                       # danh sách máy có ngay từ đầu: khóa kết nối theo máy cần nó trước khi mở kênh nào
         giu_tram = _giu_theo_tram(d.get("vai") or {}, cau_hinh().get("may_id"))
         if sorted(giu_tram) != sorted(vt.get("giu") or []):
             nhat_ky("doi_vai_khi_khoi_dong", tu=vt.get("giu"), thanh=giu_tram)
@@ -533,9 +534,16 @@ def ap_vai_khi_khoi_dong() -> dict:
             if isinstance(v, dict) and v.get("enabled") is True:
                 v["enabled"] = False; doi = True; tat.add(k)
         da_tat["kenh"] = sorted(tat)
-        m = cm._doi_trang_thai_mcp(None, False, loc_zalo=True)
+        # (V5.20) Nick Zalo cá nhân không tắt ở đây nữa: tisa_khoa_ket_noi quyết từng nick máy nào được mở, công tắc của chủ giữ nguyên.
+        m = cm._doi_trang_thai_mcp(None, False, loc_zalo=True, tru=("zalo",))
         if m:
             da_tat["mcp"] = sorted(set(da_tat.get("mcp") or []) | set(m))
+        if not cach_ly and da_tat.get("mcp"):
+            import tisa_khoa_ket_noi as kkn
+            ca_nhan = {c["id"] for c in kkn.ds_zalo()} & set(da_tat["mcp"])      # bản cũ từng tắt hết Zalo ở máy phụ: trả lại công tắc
+            if ca_nhan:
+                cm._doi_trang_thai_mcp(ca_nhan, True)
+                da_tat["mcp"] = sorted(set(da_tat["mcp"]) - ca_nhan)
     elif not cach_ly:
         for k in da_tat.get("kenh") or []:
             v = st.get(k)
@@ -802,8 +810,8 @@ def chuan_hoa(rel: str, du_lieu: bytes) -> bytes:
     moi = t
     for duong, kh in _goc_may():
         for dang in dict.fromkeys((json.dumps(duong)[1:-1], duong, duong.replace("\\", "/"))):
-            if dang and dang in moi:
-                moi = moi.replace(dang, kh)
+            if dang and dang in moi:                # có xét ranh giới: "/Users/an" không phải phần đầu của "/Users/an-binh"
+                moi = re.sub(re.escape(dang) + cm._HET_DUONG, lambda m, kh=kh: kh, moi)
     return moi.encode("utf-8") if moi != t else du_lieu
 
 
@@ -819,7 +827,7 @@ def tra_ve(rel: str, du_lieu: bytes) -> bytes:
     js = rel.lower().endswith((".json", ".jsonl"))
     for duong, kh in _goc_may():
         t = t.replace(kh, json.dumps(duong)[1:-1] if js else duong)
-    return t.encode("utf-8")
+    return cm.sua_nhan_doi(t).encode("utf-8")        # máy kia còn bản trước V5.20 thì tệp gửi sang có thể đã nhân đôi đường dẫn
 
 
 def _bam_tep(khoa: bytes, p: Path, size: int, mt: int, chi_muc: dict, rel: str) -> str:
@@ -1052,6 +1060,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
         import tisa_them_may
         return tisa_them_may.keo_lan_dau(khoa, db, chi_muc)
     import tisa_chon_dong_bo as chon
+    import tisa_khoa_ket_noi as kkn
     bo_nhom, dau_chon, moi_bat = chon.bo(), chon.dau_hieu(), chon.lay_moi_bat()      # (V5.13) phần người dùng bỏ tick: không gửi, không nhận, không xóa
     goi = _goi_da_nhan(db)                     # tệp đến cùng gói thêm máy mà máy chính chưa kịp gửi lên Trạm: remote -> dấu tệp
     so = {"keo": 0, "day": 0, "xoa": 0, "xung_dot": 0, "giong": 0, "loi": 0}
@@ -1079,6 +1088,8 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
             remote = _nfc(r["duong_dan"])
             if remote.startswith(TIEN_TO_CAU_HINH):
                 try:
+                    if remote == kkn.TREN_TRAM or remote.startswith(kkn.TIEN_TO_PHIEN):
+                        continue                       # sổ khóa kết nối có vòng hỏi riêng (tisa_khoa_ket_noi)
                     if remote == chon.TREN_TRAM:
                         doi_chon = chon.nhan(khoa, r, goc) or doi_chon
                     else:
@@ -1403,7 +1414,7 @@ def _ap_cau_hinh_cho() -> int:
             if ten not in TEP_CAU_HINH:
                 continue
             chu = base64.b64decode(goi["noi_dung"]).decode("utf-8")
-            chu = cm._thay(chu, cm._cap_doi({"may": goi.get("may") or {}}), "json")
+            chu = cm.sua_nhan_doi(cm._thay(chu, cm._cap_doi({"may": goi.get("may") or {}}), "json"))
             moi = json.loads(chu)
             dich = STATE_DIR / ten
             so_moi = None
@@ -1661,13 +1672,79 @@ def _bo_dang_nhap_chep() -> None:
     nhat_ky("bo_dang_nhap_chep")
 
 
+def _khoa_trung(chu: str) -> bool:
+    """Chữa đường dẫn xong có mục nào trùng khóa không (khi đó phải gộp theo cấu trúc, không thay chữ được)."""
+    trung = []
+
+    def cap(ds):
+        k = [x for x, _ in ds]
+        trung.extend([1] if len(set(k)) != len(k) else [])
+        return dict(ds)
+    json.loads(chu, object_pairs_hook=cap)
+    return bool(trung)
+
+
+def _chua_cau_truc(x):
+    """Chữa từng khóa, từng giá trị. Khóa đúng đã có sẵn thì giữ mục của khóa đúng."""
+    if isinstance(x, str):
+        return cm.sua_nhan_doi(x)
+    if isinstance(x, list):
+        return [_chua_cau_truc(y) for y in x]
+    if isinstance(x, dict):
+        ra = {}
+        for k, v in x.items():
+            m = cm.sua_nhan_doi(k)
+            if m == k or (m not in x and m not in ra):
+                ra[m] = _chua_cau_truc(v)
+        return ra
+    return x
+
+
+def chua_duong_dan_nhan_doi() -> list:
+    """(V5.20) Bản trước đồng bộ hai máy mà tên thư mục nhà máy này nối dài tên máy kia thì ghi sai đường dẫn: Zalo trỏ vào thư mục không có thật,
+    cộng sự mất cấu hình. Chữa các tệp cấu hình .json ngay đầu lần khởi động, trước khi ai đọc. Bản cũ cất ở nhieu-may/cau-hinh-truoc."""
+    da = []
+    for p in sorted(STATE_DIR.glob("*.json")) + sorted(STATE_DIR.glob(".*.json")):
+        try:
+            if p.is_symlink() or p.stat().st_size > 40_000_000:
+                continue
+            cu = p.read_text(encoding="utf-8")
+            moi = cm.sua_nhan_doi(cu)
+            if moi == cu:
+                continue
+            if _khoa_trung(moi):
+                moi = json.dumps(_chua_cau_truc(json.loads(cu)), ensure_ascii=False, indent=2)
+            cat = NM / "cau-hinh-truoc" / (time.strftime("%Y%m%d-%H%M%S") + "-nhan-doi")
+            cat.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, cat / p.name)
+            tam = p.with_name(p.name + ".tisa-chua")
+            tam.write_text(moi, encoding="utf-8")
+            shutil.copymode(p, tam)
+            os.replace(tam, p)
+            da.append(p.name)
+        except (OSError, ValueError) as e:
+            nhat_ky("loi_chua_duong_dan", tep=p.name, loi=str(e)[:150])
+    if da:
+        nhat_ky("chua_duong_dan_nhan_doi", tep=da)
+    return da
+
+
 def khi_khoi_dong() -> None:
     """Một lối vào duy nhất cho main.py, gọi ngay sau tisa_chuyen_may.ap_dung_khi_khoi_dong()."""
+    try:
+        chua_duong_dan_nhan_doi()
+    except Exception as e:  # noqa: BLE001
+        nhat_ky("loi_chua_duong_dan", loi=f"{type(e).__name__}: {e}"[:200])
     try:
         sau_khi_ap_goi()
         ap_vai_khi_khoi_dong()
     except Exception as e:  # noqa: BLE001 - không bao giờ chặn máy chủ khởi động
         nhat_ky("loi_khoi_dong", loi=f"{type(e).__name__}: {e}"[:300])
+    try:
+        import tisa_khoa_ket_noi
+        tisa_khoa_ket_noi.khi_khoi_dong()
+    except Exception as e:  # noqa: BLE001
+        nhat_ky("loi_khoi_dong_khoa_ket_noi", loi=f"{type(e).__name__}: {e}"[:300])
     try:
         import tisa_them_may
         tisa_them_may.khi_khoi_dong()
@@ -2010,5 +2087,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
 
     import tisa_them_may
     tisa_them_may.gan(app, tai_may=tai_may, cap_phien=cap_phien)
+    import tisa_khoa_ket_noi
+    tisa_khoa_ket_noi.gan(app)
     if dang_bat():
         bat_luong()

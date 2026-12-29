@@ -190,7 +190,12 @@ def tai_khoan_ao() -> List[dict]:
     """Tài khoản Zalo cá nhân đang có ở trang Kết nối, dưới dạng tài khoản kênh để CHỌN cho bot."""
     try:
         import zalo_personal_channel
-        return [_ao_cua(str(a["id"]), a.get("label") or "") for a in zalo_personal_channel.tai_khoan()]
+        ra = [_ao_cua(str(a["id"]), a.get("label") or "") for a in zalo_personal_channel.tai_khoan()]
+        # (V5.20) Nick đang bật mà máy khác trong Nhiều máy giữ: vẫn là tài khoản của bot, chỉ là máy này không chạy nó.
+        import tisa_khoa_ket_noi
+        co = {a["id"] for a in ra}
+        return ra + [_ao_cua(str(c["id"]), c.get("label") or "") for c in tisa_khoa_ket_noi.ds_zalo()
+                     if c.get("enabled") and str(c["id"]) not in co]
     except Exception:
         return []
 

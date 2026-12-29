@@ -189,6 +189,12 @@ async def check_one(conn, pool=None) -> dict:
     """Ping MỘT connection, cập nhật _state và trả bản ghi kết quả."""
     pool = pool or mcp_client.pool
     rec = {"ok": False, "kind": "", "message": "", "checked_at": time.time(), "tools": 0}
+    if conn.get("connector_id") == "zalo":        # (V5.20) nick này máy khác trong Nhiều máy đang giữ: không mở, không phải lỗi
+        import tisa_khoa_ket_noi
+        cau = await asyncio.to_thread(tisa_khoa_ket_noi.ly_do_chan, str((conn.get("env") or {}).get("HOME") or ""))
+        if cau:
+            _state.pop(conn["id"], None)
+            return dict(rec, kind="may_khac", message=cau)
     # Connection OAuth CHƯA TỪNG có token (đăng nhập bỏ dở giữa chừng) → đỏ với lý do
     # thật, khỏi dial cho tốn công. Soi TRƯỚC nhánh connector ảo: meta-ads-graph/facebook-
     # pages cũng là oauth ảo, chưa đăng nhập mà báo xanh là nói dối.

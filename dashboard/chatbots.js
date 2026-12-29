@@ -47,6 +47,7 @@
     starting: { nhan: "cb.tt_khoi_dong", mau: "wait" },
     error:    { nhan: "cb.tt_loi", mau: "err" },
     off:      { nhan: "cb.tt_tat", mau: "off" },
+    may_khac: { nhan: "", mau: "wait" },          // V5.20: máy khác trong Nhiều máy đang giữ kênh của bot, st.may_khac là câu nói rõ máy nào
   };
 
   // Nhãn + cảnh báo của từng mức quyền do SERVER cấp (kèm trong GET /chatbots). Không chép
@@ -249,6 +250,8 @@
     var st = b.status || {};
     var tt = TRANG_THAI[st.state] || TRANG_THAI.off;
     var loi = st.last_error ? '<div class="cb-err">' + esc(String(st.last_error).slice(0, 2000)) + '</div>' : "";
+    var nhanTT = st.may_khac ? "Máy khác trả lời" : window.t(tt.nhan);
+    if (st.may_khac) loi += '<div class="cb-warn">' + esc(st.may_khac) + '</div>';
     // Agent bị xoá hay đổi slug: bot vẫn chạy nhưng trả lời bằng vai trò rỗng. Phải báo,
     // không được để im - đó đúng kiểu hỏng mà cả tính năng này đang cố tránh.
     var mat = b.agent_missing
@@ -335,8 +338,8 @@
               ? '<span class="cb-ico-kenh" title="' + esc(kenhCua(kenh).nhan) + '">' + logoKenh(kenh, "14px") + '</span>'
               : "") + '</span>' +
           '<span class="cb-name">' + esc(b.name) + '</span>' +
-          '<span class="cb-dot ' + tt.mau + '" title="' + esc(st.last_error || window.t(tt.nhan)) + '"></span>' +
-          '<span class="cb-state">' + esc(window.t(tt.nhan)) + '</span>' +
+          '<span class="cb-dot ' + tt.mau + '" title="' + esc(st.may_khac || st.last_error || nhanTT) + '"></span>' +
+          '<span class="cb-state">' + esc(nhanTT) + '</span>' +
         '</div>' +
         // Không hiện brain trên thẻ nữa: mọi bot ở đây đều thuộc brain đang mở, nên nhắc lại
         // trên từng thẻ chỉ là nhiễu. Brain nói một lần ở đầu trang là đủ.

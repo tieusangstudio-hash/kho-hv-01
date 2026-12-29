@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.169] - 2026-12-29
+### Thêm mới
+- **Bộ TISA V5.20: khóa từng nick Zalo, từng Fanpage cho đúng một máy.** Ai dùng Nhiều máy vào **Hệ thống, Nhiều máy**, phần **Máy nào giữ kết nối nào**: mỗi nick Zalo, mỗi Trang, mỗi bot một dòng. Khóa rồi thì chỉ máy đó mở, đổi máy chính cũng không kéo đi, hai máy không còn làm nhau văng Zalo.
+- Chuyển nick sang máy khác khoảng nửa phút: máy cũ đóng trước, máy mới mở sau, không phải quét QR lại. Máy đang giữ bị tắt thì bấm **Lấy luôn**, không máy nào tự nhảy vào.
+- Tin Fanpage vào máy nào cũng được chuyển sang đúng máy đang giữ Trang. Máy đó tạm mất mạng thì tin chờ, tự gửi lại trong 24 giờ.
+- Nút **Khóa hết vào máy đang giữ** để khóa một lần cho xong.
+### Sửa lỗi
+- Hai máy có tên người dùng gần giống nhau (ví dụ `sang` và `sang-hocvien`) đồng bộ qua lại thì đường dẫn bị ghi sai, làm mọi nick Zalo ở máy phụ không mở được. Nay không ghi sai nữa, máy nào đã bị sai thì tự sửa khi khởi động.
+- Quét QR một nick đang khóa cho máy khác thì TISA BOT không nhận và báo rõ máy nào đang giữ.
+### Lưu ý
+- Cả hai máy đều phải cập nhật lên bản này mới khóa và chuyển qua lại được. Chưa khóa gì thì mọi thứ chạy như trước. Ai dùng một máy thì không có gì thay đổi.
+
 ## [0.631.168] - 2026-12-29
 ### Sửa lỗi
 - **Bộ TISA V5.19: TISA Studio làm clip bằng kiểu "AI điều khiển Chrome trên Flow" chạy lại được.** Trước đây bấm Mở Flow để đăng nhập hoặc AI làm clip là báo lỗi ngay, chưa kịp bấm gì trên Flow nên không mất credit. Kiểu SnapGen và Google Flow nhanh (gflow) không bị lỗi này.
