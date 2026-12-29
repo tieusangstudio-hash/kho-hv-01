@@ -6,6 +6,13 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.173] - 2026-12-29
+### Sửa lỗi
+- **Bộ TISA V5.24: quét mã QR để kết nối Zalo chạy lại được.** Từ V5.21 đến V5.23, bấm hiện mã QR ở kết nối Zalo là báo lỗi, không ra mã. Cập nhật xong bấm lại là có mã để quét.
+- Bấm **Kết nối lại** trên thẻ Zalo đã có thì đăng nhập lại đúng nick đó, giữ nguyên bot, tên và cài đặt. Quét nhầm nick khác thì TISA BOT báo rõ và không đổi gì.
+- Đóng rồi mở lại hộp quét thì vẫn dùng tiếp mã đang chờ, không sinh thêm mã khác.
+- Đã quét và bấm đồng ý trên điện thoại mà màn hình vẫn đứng ở mã QR: TISA BOT tự nhận ra và hoàn tất, không bắt quét lại.
+
 ## [0.631.172] - 2026-12-29
 ### Cải thiện
 - **Bộ TISA V5.23: nâng cấp không phải đăng nhập lại.** Trình duyệt, điện thoại đang đăng nhập thì cập nhật xong vẫn dùng tiếp. Bản mới lỡ không chạy được, TISA BOT tự quay về bản trước thì vẫn giữ đăng nhập (trong một ngày sau khi cập nhật).

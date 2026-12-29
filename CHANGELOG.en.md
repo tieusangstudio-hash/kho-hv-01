@@ -8,6 +8,13 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.173] - 2026-12-29
+### Fixed
+- **TISA V5.24: connecting Zalo with a QR code works again.** From V5.21 to V5.23, asking for the QR code on the Zalo connection ended in an error and no code appeared. Update, press the button again and scan.
+- **Reconnect** on an existing Zalo card signs that same account in again and keeps its bots, name and settings. If you scan with another account, TISA BOT says so and changes nothing.
+- Closing and reopening the QR window keeps the code that is still waiting instead of starting another one.
+- If you scanned and approved on the phone but the screen stays on the QR code, TISA BOT now notices and finishes the sign-in by itself.
+
 ## [0.631.172] - 2026-12-29
 ### Improved
 - **TISA V5.23: updating no longer asks you to sign in again.** Browsers and phones already signed in keep working after the update. If a new version cannot start and TISA BOT goes back to the previous one by itself, you stay signed in as well (for one day after the update).

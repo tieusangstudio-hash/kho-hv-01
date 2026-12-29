@@ -19,6 +19,10 @@ Thay luồng của zalo_login (giữ nguyên status/cancel và cách lưu kết 
   giới hạn riêng: tải bộ đăng nhập (`--version`, tối đa CHUAN_BI_TOI_DA) rồi lấy mã (mỗi lượt QR_DAU, thử LAY_QR_THU
   lần), bước nào hỏng báo đúng câu của bước đó; status kèm `buoc` + `cho` để màn hình hiện đang làm gì, chờ bao lâu.
   Windows gọi thẳng node + npx-cli.js, bỏ lớp `cmd.exe /c npx.cmd`.
+- Bấm hiện mã là báo lỗi 500 (chủ báo 29/12/2026, có từ V5.21): zalo_login.start nhận thêm `conn_id` (đăng nhập lại một
+  kết nối có sẵn) mà hàm thay ở đây thì không. `start` ở đây phải nhận ĐÚNG các tham số của hàm gốc và theo cùng luật:
+  kết nối đang khóa cho máy khác thì từ chối, mở lại hộp thoại thì dùng tiếp phiên đang chờ quét, phiên kết thúc mà
+  không thành kết nối mới thì xóa thư mục phiên. Bài kiểm test_tisa_zalo_qr.py so chữ ký hai hàm.
 """
 import os
 import re
@@ -287,6 +291,17 @@ def _loi_zalo(chi_tiet=""):
         + (" (%s)" % chi_tiet[:200] if chi_tiet else "")
 
 
+def _da_luu(sess) -> bool:
+    """Bộ đăng nhập đã lưu tài khoản vào thư mục phiên mà dòng báo xong không tới: vẫn là quét thành công, hoàn tất theo
+    tài khoản đã lưu thay vì đưa ra mã QR mới."""
+    tk = zl._registry(sess["home"])
+    if not tk:
+        return False
+    own, ten = next(iter(tk.items()))
+    zl._finish_once(sess, {"ownId": own, "displayName": ten})
+    return True
+
+
 def _mot_luot(sess):
     """Một lần chạy bộ đăng nhập. Trả "xong" | "loi" | "lam_moi" | "khong_qr" (chưa ra mã QR: Zalo báo lỗi hoặc quá
     QR_DAU giây không trả lời)."""
@@ -296,12 +311,15 @@ def _mot_luot(sess):
         sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
                                          "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")
         return "loi"
-    sess.update(buoc="qr", buoc_luc=time.time(), het_gio_qr=False)
+    sess.update(buoc="qr", buoc_luc=time.time(), het_gio_qr=False, qr_tu_anh=False)
     try:
         proc, nhat_ky, doc = _chay(sess, argv)
     except OSError as e:
         sess["nhat_ky"] = ""
         sess["loi_cuoi"] = _loi_khong_chay(e)
+        return "loi"
+    if sess.get("state") in ("done", "error"):      # vừa bị hủy đúng lúc bộ đăng nhập khởi động
+        _tat(proc)
         return "loi"
     ket, co_qr = "", False
     try:
@@ -309,10 +327,10 @@ def _mot_luot(sess):
             if sess.get("state") in ("done", "error"):
                 break
             raw = (raw or "").strip()
-            if not raw:
+            if "{" not in raw:
                 continue
             try:
-                obj = json.loads(raw)
+                obj = json.loads(raw[raw.index("{"):])   # trước JSON có thể lẫn chữ của npx hoặc mã màu
             except ValueError:
                 continue
             if not isinstance(obj, dict):
@@ -322,10 +340,12 @@ def _mot_luot(sess):
                 qr = zl._qr_from_event(obj, sess["home"])
                 if qr:
                     co_qr = True
-                    sess.update(state="qr", qr=qr, qr_luc=time.time())
+                    with zl._lock:
+                        if sess.get("state") in ("starting", "qr"):
+                            sess.update(state="qr", qr=qr, qr_luc=time.time())
                 continue
             if ev in zl._SUCCESS_EVENTS or (not ev and (obj.get("ownId") or obj.get("own_id"))):
-                zl._finish_ok(sess, obj)
+                zl._finish_once(sess, obj)
                 ket = "xong"
                 break
             if ev in zl._ERROR_EVENTS:
@@ -347,6 +367,9 @@ def _mot_luot(sess):
     _tat(proc)
     if sess.get("state") in ("done", "error"):
         return "loi"
+    if _da_luu(sess):
+        return "xong"
+    co_qr = co_qr or bool(sess.get("qr_tu_anh"))
     if sess.get("het_gio_qr") and not co_qr:
         doc.join(3)
         sess["nhat_ky"] = "".join(nhat_ky)
@@ -384,19 +407,38 @@ def _thu_lai_npm(sess) -> bool:
 
 
 def _bao_loi(sess, loi):
-    if sess.get("state") not in ("done", "error"):
-        sess.update(state="error", error=loi)
+    zl._fail(sess, loi)
+
+
+def _don_phien(sess):
+    """Phiên kết thúc mà không thành kết nối mới (lỗi, hủy, hết giờ, quét trùng) hoặc chỉ mang phiên sang kết nối có sẵn
+    (`drop_home`): xóa thư mục phiên, vì trong đó có thể còn một lần đăng nhập dùng được mà không kết nối nào giữ."""
+    if sess.get("state") != "done" or sess.get("drop_home"):
+        shutil.rmtree(sess["home"], ignore_errors=True)
 
 
 def _dieu_phoi(sid):
     sess = zl._sessions.get(sid)
     if not sess:
         return
+    try:
+        _chay_phien(sess)
+    except Exception as e:  # noqa: BLE001
+        print(f"[tisa_zalo_qr] {type(e).__name__}: {e}", file=sys.stderr)
+        _bao_loi(sess, f"{type(e).__name__}: {e}")
+    finally:
+        _tat(sess.get("proc"))
+        _don_phien(sess)
+
+
+def _chay_phien(sess):
     if not _chuan_bi(sess):
         _bao_loi(sess, sess.get("loi_cuoi") or loi_de_hieu(sess.get("nhat_ky", "")))
         return
     lan, khong_qr = 0, 0
     while True:
+        if sess.get("state") in ("done", "error"):
+            return
         kq = _mot_luot(sess)
         if kq == "xong" or sess.get("state") in ("done", "error"):
             return
@@ -421,6 +463,22 @@ def _dieu_phoi(sid):
         time.sleep(1)
 
 
+def _qr_tu_anh(sess) -> None:
+    """Dòng JSON báo mã QR không tới (gặp trên máy chủ Docker) nhưng ảnh mã đã nằm trong thư mục phiên: hiện ảnh đó.
+    Chỉ nhận ảnh của lượt đang chạy, ảnh lượt trước là mã đã chết."""
+    path = zl._qr_path(sess["home"])
+    try:
+        if os.path.getmtime(path) < sess["buoc_luc"] - 1:
+            return
+    except OSError:
+        return
+    qr = zl._png_data_url(path)
+    if qr:
+        with zl._lock:
+            if sess.get("state") in ("starting", "qr") and not sess.get("qr_luc"):
+                sess.update(state="qr", qr=qr, qr_luc=time.time(), qr_tu_anh=True)
+
+
 def _canh(sid):
     """Canh giờ: mã QR đứng quá lâu (chết hoặc bị từ chối trên điện thoại) thì tắt lượt hiện tại để _dieu_phoi tạo mã
     mới; lượt đang chạy quá QR_DAU giây mà chưa ra mã thì tắt để _dieu_phoi thử lại hoặc báo lỗi."""
@@ -430,6 +488,15 @@ def _canh(sid):
         if not sess or sess.get("state") in ("done", "error"):
             return
         bay_gio = time.time()
+        if sess.get("buoc") == "qr" and not sess.get("qr_luc") and sess.get("buoc_luc"):
+            _qr_tu_anh(sess)
+        if zl._registry(sess["home"]):
+            # Đã quét xong và lưu tài khoản mà dòng báo xong không tới: chờ thêm một nhịp rồi tự hoàn tất.
+            sess["luu_luc"] = sess.get("luu_luc") or bay_gio
+            if bay_gio - sess["luu_luc"] >= zl._SAVED_GRACE_S:
+                _da_luu(sess)
+                _tat(sess.get("proc"))
+                return
         if sess.get("state") == "qr" and sess.get("qr_luc") and bay_gio - sess["qr_luc"] > QR_SONG:
             sess["qr_luc"] = 0.0
             sess["loi_cuoi"] = ""
@@ -445,8 +512,31 @@ def _canh(sid):
             return
 
 
-def start(label=None):
+def _dang_cho(label, conn_id):
+    """Phiên còn chờ quét thì dùng tiếp (mở lại hộp thoại, tải lại trang), không chạy thêm bộ đăng nhập thứ hai."""
+    with zl._lock:
+        for sid, s in list(zl._sessions.items()):
+            if s.get("state") in ("starting", "qr") and s.get("bat_dau") and time.time() - s["bat_dau"] < TONG:
+                if label:
+                    s["label"] = label
+                s["target"] = conn_id       # hộp thoại mở sau cùng nói lần quét này dành cho kết nối nào
+                return sid
+    return ""
+
+
+def start(label=None, conn_id=None):
+    """Cùng tham số và cùng luật với zalo_login.start. `conn_id`: kết nối Zalo có sẵn cần đăng nhập lại; quét xong thì
+    làm mới phiên của chính kết nối đó (bot, tên, bộ não giữ nguyên) thay vì thêm kết nối mới."""
     zl._sweep()
+    label, conn_id = (label or "").strip(), (conn_id or "").strip()
+    if conn_id and zl._connection(conn_id) is None:
+        return {"ok": False, "error": localefmt.chu("Không tìm thấy kết nối Zalo này", "This Zalo connection was not found")}
+    chan = zl._may_khac_giu(conn_id=conn_id) if conn_id else ""
+    if chan:
+        return {"ok": False, "error": chan}
+    cu = _dang_cho(label, conn_id)
+    if cu:
+        return {"ok": True, "sid": cu}
     if not _npx_goc():
         return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
                                                     "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")}
@@ -457,7 +547,7 @@ def start(label=None):
     env = dict(os.environ)
     env["HOME"] = home
     env["USERPROFILE"] = home
-    sess = {"state": "starting", "qr": "", "label": (label or "").strip(), "conn_id": "", "error": "", "proc": None,
+    sess = {"state": "starting", "qr": "", "label": label, "target": conn_id, "conn_id": "", "error": "", "proc": None,
             "home": home, "ts": time.time(), "bat_dau": time.time(), "env": env, "online": False,
             "buoc": "tai", "buoc_luc": time.time()}
     zl._sessions[sid] = sess
@@ -465,6 +555,8 @@ def start(label=None):
         threading.Thread(target=_dieu_phoi, args=(sid,), daemon=True).start()
         threading.Thread(target=_canh, args=(sid,), daemon=True).start()
     except RuntimeError as e:
+        zl._fail(sess, str(e))
+        _don_phien(sess)
         return {"ok": False, "error": str(e)}
     return {"ok": True, "sid": sid}
 
