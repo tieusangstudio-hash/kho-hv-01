@@ -173,6 +173,14 @@ def _dau_ket_noi(c: dict) -> str:
                                      ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def _thu_muc_phien(c: dict) -> str:
+    """Thư mục phiên đăng nhập của một kết nối ở máy này ("" khi loại đó không dùng thư mục phiên)."""
+    nha = (c.get("config") or {}).get("home_dir") if isinstance(c.get("config"), dict) else ""
+    if not nha and c.get("connector_id") == "zalo":
+        nha = STATE_DIR / "connector-home" / f"zalo-{c.get('slug')}"      # cùng cách tính với mcp_store.resolved
+    return str(nha or "")
+
+
 def _ket_noi_gop(cu: dict, moi: dict, so: dict, dang_nhap: dict) -> tuple:
     """(danh sách sau khi gộp, sổ mới, tóm tắt). `so`: {id: dấu} lần nhận trước. `dang_nhap`: .oauth_mcp.json của máy này."""
     def ds(d):
@@ -203,6 +211,9 @@ def _ket_noi_gop(cu: dict, moi: dict, so: dict, dang_nhap: dict) -> tuple:
             for o in ("headers", "env", "secrets", "config"):
                 if isinstance(c.get(o), dict):
                     n[o] = {**c[o], **{k: v for k, v in (n.get(o) or {}).items() if v not in ("", None) or k not in c[o]}}
+            nha = _thu_muc_phien(c)
+            if nha:                             # thư mục phiên đăng nhập là của riêng từng máy: theo đường dẫn máy kia là mất phiên đang có ở đây
+                n["config"] = {**(n.get("config") or {}), "home_dir": nha}
             ra[vi_tri[cid]] = n
             tt["sua"] += 1
             continue
