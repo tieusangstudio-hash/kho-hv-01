@@ -39862,6 +39862,13 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_mau_edit] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+# ---- Dựng video (server/tisa_video.py, V5.18): trình dựng phim kiểu CapCut ở /tisa-video/, AI tự edit, Studio tạo video ----
+try:
+    import tisa_video
+    tisa_video.gan(app, chu=_coach_chu, ask=_coach_ask, nghe=_stt_nghe, xem_anh=_coach_xem_anh)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_video] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
 # ---- "Nói là làm" (server/tisa_noi_la_lam.py): bật micro, nói, máy làm ngay; việc lớn mới giao bộ não chính ----
 async def _noi_la_lam_lon(viec: str) -> str:
     """Việc lớn giao từ Nói là làm: chạy bộ não chính, câu hỏi và kết quả nằm trong MỘT cuộc trò chuyện cố định để xem lại."""

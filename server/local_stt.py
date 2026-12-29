@@ -64,7 +64,8 @@ def _lib_ready() -> bool:
 
 def _model_ready() -> bool:
     try:
-        return any(MODEL_DIR.rglob("model.bin"))
+        # is_file, not just a name: the hub keeps model.bin as a link, and a link whose blob was deleted cannot be loaded.
+        return any(p.is_file() for p in MODEL_DIR.rglob("model.bin"))
     except OSError:
         return False
 

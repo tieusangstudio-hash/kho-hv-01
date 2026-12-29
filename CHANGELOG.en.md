@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.167] - 2026-12-29
+### Added
+- **TISA Edition V5.18: a Video editor in the menu.** A CapCut-style editor inside TISA BOT: drag clips onto tracks, cut and split, Vietnamese subtitles that follow the speech, styled text, motion graphics, transitions, colour, music, sound effects, then export a Full HD MP4.
+- **AI auto edit.** Drop in a talking-head video and press one button: AI listens, trims silences, writes subtitles and shows its ideas for approval before building. Everything stays editable on the timeline and one Undo restores the original.
+- **TISA Studio.** With no footage yet, type an idea and AI writes the script and creates scenes with SnapGen or Google Flow, on your own account and credits.
+- **Missing tools are reported and installed from the page.** On first open press Install to fetch the video engine (about 40 MB). Automatic subtitles also need the speech listener; the page offers it when you get there.
+- Ships with 14 graphic sets, Vietnamese fonts and 41 sound effects made by TISA Academy, cleared for ads too. A button fetches 94 royalty-free music tracks.
+- AI agents in the chat can edit video for you, with access to the Video editor only. It is off for employee accounts until the owner turns on Dựng video for an Advanced employee.
+### Fixed
+- The on-device listener reads mp3 recordings again after its audio library changed, and reports correctly when its speech model is missing files.
+
 ## [0.631.166] - 2026-12-29
 ### Fixed
 - **TISA V5.17: posting to Facebook groups with photos or videos no longer stops at the attachment step.** Since V5.10 the text was typed and the run then stopped with "Node is not a file input element". Facebook hides its file field and TISA picked the frame around it instead. TISA now keeps the right file field even when it is hidden, on every website.

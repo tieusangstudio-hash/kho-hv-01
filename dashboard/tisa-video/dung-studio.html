@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dựng kiểu Studio · TISA BOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>(function(){try{var m=localStorage.getItem("tisa.theme"),L=m==="light";if(m==="auto"){var p=/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(localStorage.getItem("tisa.theme.schedule")||"")||[0,6,0,18,0],a=p[1]*60+ +p[2],b=p[3]*60+ +p[4],d=new Date(),n=d.getHours()*60+d.getMinutes();L=a!==b&&(a<b?n>=a&&n<b:n>=a||n<b);}if(L)document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/video.css">
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/studio.css">
+<style>
+.ds-wrap { max-width: 1120px; margin: 0 auto; padding: 22px 22px 60px; }
+.ds-gioi { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; margin-bottom: 18px; }
+.ds-gioi h1 { margin: 0 0 8px; font-size: 24px; font-weight: 900; }
+.ds-gioi h1 em { font-style: normal; background: linear-gradient(90deg, #8b5cf6, #ff7a1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ds-gioi p { margin: 0 0 10px; color: var(--mo); line-height: 1.6; font-size: 13.5px; }
+.ds-chip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ds-chip span { border: 1px solid var(--vien); border-radius: 999px; padding: 4px 10px; font-size: 12px; background: var(--tam2); }
+.ds-mau { border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #1e1452, #5b2ee5 60%, #ff7a1a); position: relative; min-height: 190px; }
+.ds-mau .giay { position: absolute; right: 18px; top: 18px; width: 58%; background: #fbf8ef; color: #14102e; border-radius: 8px; padding: 14px 16px; transform: rotate(3deg); box-shadow: 0 14px 30px rgba(30,20,82,.45); }
+.ds-mau .giay b { display: inline-block; background: #e5262b; color: #fff; font-size: 10px; padding: 3px 7px; border-radius: 4px; letter-spacing: .5px; }
+.ds-mau .giay div { font-weight: 900; font-size: 19px; line-height: 1.08; margin-top: 7px; }
+.ds-mau .giay div i { font-style: normal; color: #5b2ee5; }
+.ds-mau .bang { position: absolute; left: 50%; top: -9px; width: 46px; height: 16px; background: #ff6a1a; border-radius: 2px; transform: translateX(-50%) rotate(4deg); }
+.ds-mau .nguoi { position: absolute; left: 22px; bottom: 0; width: 120px; height: 150px; border-radius: 60px 60px 0 0; background: rgba(255,255,255,.18); }
+.ds-mau .nhan-bia { position: absolute; left: 14px; top: 12px; color: #fff; font-size: 11px; opacity: .85; }
+.ds-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.ds-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 12.5px; }
+.ds-form label small { font-weight: 400; color: var(--mo); }
+.ds-form input:not([type=file]), .ds-form select, .ds-form textarea { border: 1px solid var(--vien); background: var(--tam2); border-radius: 9px; padding: 9px 11px; font-weight: 400; }
+.ds-form textarea { min-height: 70px; resize: vertical; }
+.ds-form .rong { grid-column: 1 / -1; }
+.ds-nguon { display: flex; gap: 8px; flex-wrap: wrap; }
+.ds-nguon button.on { background: var(--nhan); border-color: var(--nhan); color: #fff; font-weight: 700; }
+.ds-tha { border: 2px dashed var(--vien); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; color: var(--mo); }
+.ds-tha.co { border-color: var(--nhan); color: var(--chu); }
+.ds-tha:hover { border-color: #8b5cf6; }
+.ds-hang { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+.ds-hang .gian { flex: 1; }
+.ds-thieu { border: 1px solid #c0392b; background: rgba(192,57,43,.08); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; line-height: 1.6; }
+.ds-viec { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ds-v { background: var(--tam); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px; }
+.ds-v-dau { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ds-v-dau b { font-size: 14.5px; }
+.ds-v-dau .gian { flex: 1; }
+.ds-tt { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--tam2); border: 1px solid var(--vien); }
+.ds-tt.xong { background: #1f7a4a; border-color: #1f7a4a; color: #fff; }
+.ds-tt.loi { background: #b3261e; border-color: #b3261e; color: #fff; }
+.ds-tt.dang { background: #5b2ee5; border-color: #5b2ee5; color: #fff; }
+.ds-phu { color: var(--mo); font-size: 12px; margin-top: 4px; }
+.ds-thanh { height: 8px; border-radius: 8px; background: var(--tam2); overflow: hidden; margin: 10px 0 6px; }
+.ds-thanh i { display: block; height: 100%; background: linear-gradient(90deg, #8b5cf6, #ff7a1a); transition: width .5s; }
+.ds-buoc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ds-buoc span { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--tam2); color: var(--mo); }
+.ds-buoc span.xong { color: var(--chu); }
+.ds-buoc span.xong::before { content: "✓ "; color: #2fbf71; }
+.ds-buoc span.nay { background: #5b2ee5; color: #fff; }
+.ds-loi { color: #ff7b7b; margin-top: 8px; white-space: pre-wrap; font-size: 12.5px; }
+.ds-kq { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 12px; align-items: start; }
+.ds-kq.doc { grid-template-columns: 300px 1fr; }
+.ds-kq video { width: 100%; border-radius: 10px; background: #000; }
+.ds-kq img { width: 100%; border-radius: 10px; border: 1px solid var(--vien); }
+.ds-bia { display: grid; gap: 8px; margin-top: 8px; }
+.ds-bia input, .ds-bia select { border: 1px solid var(--vien); background: var(--tam2); border-radius: 8px; padding: 7px 9px; }
+.ds-nk { margin-top: 8px; font-size: 12px; color: var(--mo); }
+.ds-nk summary { cursor: pointer; }
+.ds-trong { color: var(--mo); padding: 18px; text-align: center; border: 1px dashed var(--vien); border-radius: 12px; }
+html[data-theme="light"] .ds-thieu { background: #fdecea; }
+@media (max-width: 820px) { .ds-gioi, .ds-form, .ds-kq, .ds-kq.doc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="st-body">
+<header class="st-dau">
+  <a class="st-logo" href="/tisa-video/dung-studio">🎞 <b>Dựng kiểu Studio</b><small>Video người nói → video Remotion hoàn chỉnh</small></a>
+  <span class="gian"></span>
+  <button class="tv-nut nhe cc" id="btnGiaoDien" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng tối"><span class="gd-toi">🌙</span><span class="gd-sang">☀️</span></button>
+  <a class="tv-nut nhe" href="/tisa-video/huong-dan#dung-studio" target="_blank" rel="noopener">📖 Hướng dẫn</a>
+  <a class="tv-nut nhe" href="/tisa-video/studio">🎬 Studio tạo video</a>
+  <a class="tv-nut nhe" href="/tisa-video/">✂️ Trình dựng video</a>
+</header>
+<main class="ds-wrap">
+  <section class="ds-gioi">
+    <div class="st-the">
+      <h1>Dựng như <em>Studio Remotion</em> chỉ bằng một nút</h1>
+      <p>Đưa một video người nói (quay thật hoặc A-roll HeyGen). TISA BOT nghe lời từng từ, AI đạo diễn chia đoạn theo ý, viết lại phụ đề đúng chính tả, đặt graphic chuyển động đúng lúc câu được nói, đổi bố cục mặt, rồi Remotion dựng hình hoàn chỉnh.</p>
+      <div class="ds-chip"><span>🪝 Hook đầu video</span><span>🟣 Tím lavender nhấn cam</span><span>✨ Graphic theo từng câu</span><span>💬 Phụ đề karaoke có từ khoá</span><span>🔍 Zoom câu nhấn</span><span>🔊 SFX + nhạc nén theo giọng</span><span>🖼 Ảnh bìa ở khung đầu</span><span>📏 Chuẩn -14 LUFS + .srt</span></div>
+    </div>
+    <div class="ds-mau" aria-hidden="true"><span class="nhan-bia">Khung đầu = ảnh bìa</span><div class="nguoi"></div><div class="giay"><span class="bang"></span><b>TISABOT · AI AGENT</b><div>1 CÂU LỆNH<br><i>NHÂN SỰ SỐ</i><br>LÀM HẾT</div></div></div>
+  </section>
+  <div id="thieu"></div>
+  <section class="st-the" id="khuTao">
+    <h3>🎞 Dựng video mới</h3>
+    <div class="ds-form">
+      <div class="rong">
+        <div class="ds-nguon" id="nguonChon"><button class="tv-nut on" data-nguon="tai">⬆️ Tải video lên</button><button class="tv-nut" data-nguon="du-an">🗂 Video đã có trong Trình dựng</button></div>
+      </div>
+      <div class="rong" id="khuTai"><div class="ds-tha" id="tha" tabindex="0">Kéo thả video vào đây hoặc bấm để chọn (mp4, mov · khuyên dùng 30 giây – 5 phút)<input type="file" id="tep" accept="video/*" hidden></div></div>
+      <label class="rong" id="khuDuAn" hidden>Chọn video<select id="mediaChon"></select></label>
+      <label>Tên video<input id="ten" maxlength="120" placeholder="Vd: TISABOT nhân sự số bản ngắn"></label>
+      <label>Khung hình<select id="khung"><option value="tu-dong">Tự theo video nguồn</option><option value="ngang">Ngang 16:9 (bài học, demo)</option><option value="doc">Dọc 9:16 (Reels, TikTok)</option></select></label>
+      <label>Nhạc nền <small>không lời, tự nhỏ khi có giọng, nhỏ dần 2 giây cuối</small><select id="nhac"></select></label>
+      <label>Nhãn đỏ trên ảnh bìa <small>bỏ trống để AI tự đặt</small><input id="nhanBia" maxlength="34" placeholder="Vd: TISABOT · AI AGENT"></label>
+      <label class="rong">Dặn AI đạo diễn <small>thông điệp chính, lời kêu gọi cuối, tên riêng cần viết đúng, chỗ cần nhấn…</small><textarea id="yeuCau" maxlength="2000" placeholder="Vd: Đây là video giới thiệu TISABOT. Viết đúng: TISABOT, AI Agent, Học Viện TISA. Kết thúc kêu gọi bấm link bên dưới."></textarea></label>
+    </div>
+    <div class="ds-hang"><span class="ds-phu" id="tienTai"></span><span class="gian"></span><button class="tv-nut chinh" id="btnDung">🎞 Bắt đầu dựng</button></div>
+  </section>
+  <h3 style="margin:22px 0 10px">Các video đã dựng</h3>
+  <div class="ds-viec" id="dsViec"><p class="ds-trong">Đang tải…</p></div>
+</main>
+<div class="tv-thong-bao" id="thongBao" hidden></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { nguon: "tai", tep: null, viec: [], media: [], hen: 0, mo: {} };
+  var BUOC = ["Chuẩn bị", "Nghe lời", "AI lên kịch bản", "Cắt khoảng lặng", "Graphic & phụ đề", "Remotion dựng", "Ảnh bìa", "Nhạc & xuất"];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function bao(t, loi) { var b = $("thongBao"); b.textContent = t; b.hidden = false; b.className = "tv-thong-bao" + (loi ? " loi" : ""); clearTimeout(bao.h); bao.h = setTimeout(function () { b.hidden = true; }, 4200); }
+  function api(duong, tuy) {
+    tuy = tuy || {};
+    return fetch("/tisa-video/api/remotion" + (duong || ""), {method: tuy.method || "GET", body: tuy.body, headers: tuy.json ? {"content-type": "application/json"} : undefined, credentials: "same-origin"})
+      .then(function (r) { return r.json().catch(function () { return {ok: false, error: "Máy chủ trả lỗi " + r.status}; }).then(function (j) { if (r.status === 401) j.error = "Cần đăng nhập TISA BOT."; return j; }); });
+  }
+  function tai() {
+    return api("").then(function (j) {
+      if (!j.ok) { $("dsViec").innerHTML = '<p class="ds-trong">' + esc(j.error) + "</p>"; return; }
+      var kt = j.kiem_tra || {};
+      $("thieu").innerHTML = kt.ok ? "" : '<div class="ds-thieu"><b>Máy này chưa dựng kiểu Studio được.</b> Còn thiếu: ' + esc((kt.thieu || []).join("; ")) + ".<br>Bộ dựng nằm trong skill <code>tisa-edit-video-studio</code> của bộ não; cài một lần trên máy chính.</div>";
+      $("btnDung").disabled = !kt.ok;
+      if (!$("nhac").options.length) {
+        var o = '<option value="khong">Không dùng nhạc</option>';
+        (j.nhac || []).forEach(function (n) { o += '<option value="' + esc(n.tep) + '"' + (n.tep === "knowledge-flow.mp3" ? " selected" : "") + ">" + esc(n.ten) + (n.nhom ? " · " + esc(n.nhom) : "") + "</option>"; });
+        $("nhac").innerHTML = o;
+      }
+      S.media = j.media || [];
+      $("mediaChon").innerHTML = S.media.length ? S.media.map(function (m, i) { return '<option value="' + i + '">' + esc(m.da_ten) + " · " + esc(m.ten) + (m.dai ? " (" + Math.round(m.dai) + " giây)" : "") + "</option>"; }).join("") : '<option value="">Chưa có video nào trong Trình dựng</option>';
+      S.viec = j.viec || [];
+      ve();
+    });
+  }
+  function giay(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function theViec(v) {
+    var tt = {cho: "Đang xếp hàng", dang: "Đang dựng", xong: "Xong", loi: "Lỗi", huy: "Đã huỷ"}[v.trang_thai] || v.trang_thai;
+    var h = '<div class="ds-v" data-id="' + v.id + '"><div class="ds-v-dau"><b>' + esc(v.ten) + '</b><span class="ds-tt ' + esc(v.trang_thai) + '">' + esc(tt) + "</span>" +
+      '<span class="ds-phu">' + (v.comp === "S4" ? "Dọc 9:16" : v.comp === "S5" ? "Ngang 16:9" : "") + (v.dai_nguon ? " · nguồn " + giay(v.dai_nguon) : "") + " · " + esc((v.tao_luc || "").replace("T", " ").slice(0, 16)) + '</span><span class="gian"></span>';
+    if (v.trang_thai === "cho" || v.trang_thai === "dang") h += '<button class="tv-nut nho" data-lam="huy">Huỷ</button>';
+    else h += '<button class="tv-nut nho" data-lam="lai" title="AI lên kế hoạch dựng mới với cùng video">↻ Dựng lại</button><button class="tv-nut nho nguy" data-lam="xoa">Xoá</button>';
+    h += "</div>";
+    if (v.trang_thai === "cho" || v.trang_thai === "dang") {
+      h += '<div class="ds-thanh"><i style="width:' + (v.phan_tram || 0) + '%"></i></div><div class="ds-phu">' + esc(v.buoc_ten || "") + " · " + (v.phan_tram || 0) + "%</div><div class=\"ds-buoc\">" +
+        BUOC.map(function (b, i) { var k = i + 1; return '<span class="' + (k < v.buoc ? "xong" : k === v.buoc ? "nay" : "") + '">' + b + "</span>"; }).join("") + "</div>";
+    }
+    if (v.loi) h += '<div class="ds-loi">' + esc(v.loi) + "</div>";
+    var kq = v.ket_qua;
+    if (v.trang_thai === "xong" && kq) {
+      var goc = "/tisa-video/api/remotion/" + v.id + "/tep/", bia = v.bia || {}, t = "?t=" + encodeURIComponent(v.sua_luc || "");
+      h += '<div class="ds-kq' + (v.comp === "S4" ? " doc" : "") + '"><div><video controls preload="metadata" src="' + goc + encodeURIComponent(kq.video) + t + '" poster="' + goc + "bia.png" + t + '"></video>' +
+        '<div class="ds-hang" style="margin-top:8px"><a class="tv-nut chinh nho" href="' + goc + encodeURIComponent(kq.video) + '?tai=1">⬇ Tải video</a><a class="tv-nut nho" href="' + goc + encodeURIComponent(kq.srt) + '?tai=1">⬇ Phụ đề .srt</a><a class="tv-nut nho" href="' + goc + 'bia.png?tai=1">⬇ Ảnh bìa</a><span class="ds-phu">' + esc(kq.dai) + " giây · " + esc(kq.lufs) + " LUFS</span></div></div>" +
+        '<div><img alt="Ảnh bìa (khung đầu video)" src="' + goc + "bia.png" + t + '"><div class="ds-bia"><b>Sửa ảnh bìa</b>' +
+        '<input data-bia="nhan" maxlength="34" placeholder="Nhãn đỏ" value="' + esc(bia.nhan || "") + '">' +
+        [0, 1, 2].map(function (k) { return '<input data-bia="dong" maxlength="22" placeholder="Dòng tiêu đề ' + (k + 1) + (k === 2 ? " (tuỳ chọn)" : "") + '" value="' + esc((bia.dong || [])[k] || "") + '">'; }).join("") +
+        '<input data-bia="y_chinh" maxlength="48" placeholder="Dòng ý chính (tuỳ chọn)" value="' + esc(bia.y_chinh || "") + '">' +
+        '<select data-bia="vi_tri">' + (v.comp === "S4" ? '<option value="duoi">Tờ giấy ở dưới</option><option value="tren"' + (bia.vi_tri === "tren" ? " selected" : "") + ">Tờ giấy ở trên</option>" : '<option value="phai">Tờ giấy bên phải</option><option value="trai"' + (bia.vi_tri === "trai" ? " selected" : "") + ">Tờ giấy bên trái</option>") + "</select>" +
+        '<button class="tv-nut nho" data-lam="bia">🖼 Làm lại bìa</button></div></div></div>';
+    }
+    if ((v.nhat_ky || []).length) h += '<details class="ds-nk"' + (S.mo[v.id] ? " open" : "") + '><summary>Nhật ký dựng</summary>' + v.nhat_ky.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") + "</details>";
+    return h + "</div>";
+  }
+  function ve() {
+    document.querySelectorAll(".ds-nk").forEach(function (d) { var id = d.closest(".ds-v").dataset.id; S.mo[id] = d.open; });
+    var dangSua = document.activeElement && document.activeElement.closest && document.activeElement.closest(".ds-bia");
+    if (dangSua) { hen(); return; }
+    $("dsViec").innerHTML = S.viec.length ? S.viec.map(theViec).join("") : '<p class="ds-trong">Chưa có video nào. Đưa một video người nói ở trên để bắt đầu.</p>';
+    hen();
+  }
+  function hen() {
+    clearTimeout(S.hen);
+    if (S.viec.some(function (v) { return v.trang_thai === "cho" || v.trang_thai === "dang"; })) S.hen = setTimeout(tai, 3000);
+  }
+  $("nguonChon").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-nguon]"); if (!b) return;
+    S.nguon = b.dataset.nguon;
+    document.querySelectorAll("#nguonChon button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    $("khuTai").hidden = S.nguon !== "tai"; $("khuDuAn").hidden = S.nguon !== "du-an";
+  });
+  function chonTep(f) {
+    if (!f) return;
+    if (!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name)) { bao("Cần tệp video mp4 hoặc mov.", true); return; }
+    S.tep = f; $("tha").classList.add("co"); $("tha").firstChild.textContent = "🎬 " + f.name + " (" + (f.size / 1048576).toFixed(1) + " MB) · bấm để đổi tệp";
+    if (!$("ten").value) $("ten").value = f.name.replace(/\.[^.]+$/, "");
+  }
+  $("tha").addEventListener("click", function () { $("tep").click(); });
+  $("tha").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("tep").click(); } });
+  $("tep").addEventListener("change", function () { chonTep(this.files[0]); });
+  $("tha").addEventListener("dragover", function (e) { e.preventDefault(); this.classList.add("co"); });
+  $("tha").addEventListener("drop", function (e) { e.preventDefault(); chonTep(e.dataTransfer.files[0]); });
+  $("btnDung").addEventListener("click", function () {
+    var j = {ten: $("ten").value.trim(), khung: $("khung").value, nhac: $("nhac").value, nhan_bia: $("nhanBia").value.trim(), yeu_cau: $("yeuCau").value.trim()};
+    var nut = this;
+    if (S.nguon === "tai") {
+      if (!S.tep) { bao("Chọn video trước đã.", true); return; }
+      var fd = new FormData(); fd.append("du_lieu", JSON.stringify(j)); fd.append("tep", S.tep);
+      nut.disabled = true;
+      var x = new XMLHttpRequest(); x.open("POST", "/tisa-video/api/remotion");
+      x.upload.onprogress = function (e) { if (e.lengthComputable) $("tienTai").textContent = "Đang tải lên " + Math.round(e.loaded * 100 / e.total) + "%"; };
+      x.onload = function () { nut.disabled = false; $("tienTai").textContent = ""; var r = {}; try { r = JSON.parse(x.responseText); } catch (e) { r = {error: "Máy chủ trả lỗi " + x.status}; } xong(r); };
+      x.onerror = function () { nut.disabled = false; $("tienTai").textContent = ""; bao("Tải lên không được, thử lại.", true); };
+      x.send(fd);
+    } else {
+      var m = S.media[+$("mediaChon").value];
+      if (!m) { bao("Chưa có video trong Trình dựng.", true); return; }
+      j.da_id = m.da_id; j.mid = m.mid; if (!j.ten) j.ten = (m.ten || "").replace(/\.[^.]+$/, "");
+      nut.disabled = true;
+      api("", {method: "POST", json: true, body: JSON.stringify(j)}).then(function (r) { nut.disabled = false; xong(r); });
+    }
+  });
+  function xong(r) {
+    if (!r.ok) { bao(r.error || "Chưa bắt đầu được.", true); return; }
+    bao("Đã bắt đầu dựng. Video 1 phút mất khoảng 3 đến 10 phút.");
+    S.tep = null; $("tep").value = ""; $("tha").classList.remove("co"); $("tha").firstChild.textContent = "Kéo thả video vào đây hoặc bấm để chọn (mp4, mov · khuyên dùng 30 giây – 5 phút)"; $("ten").value = "";
+    tai();
+  }
+  $("dsViec").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lam]"); if (!b) return;
+    var the = b.closest(".ds-v"), id = the.dataset.id, lam = b.dataset.lam;
+    if (lam === "xoa") {
+      if (!b.classList.contains("chac")) { b.classList.add("chac"); b.textContent = "Bấm lần nữa để xoá"; setTimeout(function () { b.classList.remove("chac"); b.textContent = "Xoá"; }, 3500); return; }
+      api("/" + id + "/xoa", {method: "POST"}).then(function (r) { if (!r.ok) bao(r.error, true); tai(); });
+    } else if (lam === "huy") {
+      api("/" + id + "/huy", {method: "POST"}).then(function (r) { if (!r.ok) bao(r.error, true); tai(); });
+    } else if (lam === "lai") {
+      api("/" + id + "/lai", {method: "POST", json: true, body: "{}"}).then(function (r) { if (!r.ok) bao(r.error, true); else bao("Đang dựng lại."); tai(); });
+    } else if (lam === "bia") {
+      var j = {dong: []};
+      the.querySelectorAll("[data-bia]").forEach(function (x) { if (x.dataset.bia === "dong") { if (x.value.trim()) j.dong.push(x.value.trim()); } else j[x.dataset.bia] = x.value.trim(); });
+      if (!j.dong.length) { bao("Cần ít nhất một dòng tiêu đề.", true); return; }
+      b.disabled = true; b.textContent = "Đang làm lại…";
+      api("/" + id + "/bia", {method: "POST", json: true, body: JSON.stringify(j)}).then(function (r) { if (!r.ok) { bao(r.error, true); b.disabled = false; return; } document.activeElement.blur(); setTimeout(tai, 800); });
+    }
+  });
+  tai();
+})();
+</script>
+<script src="/tisa-video/tai-nguyen/giao-dien.js"></script>
+</body>
+</html>

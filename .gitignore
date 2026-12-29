@@ -260,3 +260,6 @@ server/cuoc-hop/
 /_truoc-chuyen-may-*/
 /_truoc-khi-ghep-*/
 /_ban-goi-da-ap-dung-*/
+# Dựng video: 41 tiếng hiệu ứng do TISA tự tạo (tools/tao_tieng_hieu_ung.py); dữ liệu dự án của người dùng thì không
+!dashboard/tisa-video/sfx/*.mp3
+server/video/

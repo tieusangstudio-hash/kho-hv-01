@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="/static/tisa-tong-mau.css?v=1">
 <style id="tisa-an">.rail-foot .rf-star,.sn-ho{display:none!important}</style>
 <link rel="stylesheet" href="/static/tisa-dang-nhap.css?v=5-v509">
-<link rel="stylesheet" href="/static/tisa-giao-dien.css?v=12-hop">
+<link rel="stylesheet" href="/static/tisa-giao-dien.css?v=13-v518">
 <link rel="stylesheet" href="/static/tisa-mat-moi.css?v=14">
 <link rel="stylesheet" href="/static/tisa-dien-thoai.css?v=6">
 <script src="/static/tisa-dien-thoai.js?v=9" defer></script>
@@ -769,7 +769,7 @@
         </div>
       </div>
       <div class="tisa-ghim tisa-ghim-duoi">
-        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao', 'dq-hoi-nhom', 'dq-cuoc-hop', 'dq-coach'].includes(it.id))" :key="it.id">
+        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao', 'dq-hoi-nhom', 'dq-video', 'dq-cuoc-hop', 'dq-coach'].includes(it.id))" :key="it.id">
           <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl"><span x-text="($store.nav.i18nTick, it.label)"></span><small class="rail-phu" x-show="window.TISA_RAIL_PHU && TISA_RAIL_PHU[it.id]" x-text="(window.TISA_RAIL_PHU || {})[it.id]"></small></span>
           </button>
@@ -1225,7 +1225,7 @@
   <!-- Start-up screen logic (2026-11-09): right after the dictionary, before the page modules. -->
   <script src="/static/boot-splash.js?v=1"></script>
   <script src="/static/vendor/lucide-icons.js?v=20"></script>
-  <script src="/static/tisa-icons.js?v=7-v516b"></script>
+  <script src="/static/tisa-icons.js?v=8-v518"></script>
   <script src="/static/icons.js?v=3"></script>
   <script src="/static/info-tip.js?v=2"></script>
   <!-- Timezone picker shared by the first-run setup and Settings (tz-picker.js, 0.443.0). -->
@@ -1401,7 +1401,7 @@
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=223-v516b"></script>
+  <script src="/static/console.js?v=224-v518"></script>
   <script src="/static/mobile-chat.js?v=17"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
@@ -1430,7 +1430,7 @@
 <script src="/static/tisa-quan-tri-web.js?v=1"></script>
 <script src="/static/tisa-ban-giao.js?v=5"></script>
 <script src="/static/tisa-tro-ly-noi.js?v=16"></script>
-<script src="/static/tisa-doi-quan.js?v=10-v516"></script>
+<script src="/static/tisa-doi-quan.js?v=11-v518"></script>
 <script src="/static/tisa-coach-cai-dat.js?v=1"></script>
 <script src="/static/tisa-giao-dien.js?v=6"></script>
 <script src="/static/tisa-xem-tep.js?v=15"></script>

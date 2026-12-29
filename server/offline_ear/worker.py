@@ -41,6 +41,20 @@ def install(lib, model, model_dir):
     return 0
 
 
+def decode(path):
+    """Audio file -> 16 kHz mono float32, read with PyAV directly. faster-whisper 1.2.1 still passes PyAV an argument
+    (`metadata_errors`) that PyAV 19 removed, so its own decoder raises TypeError on every file."""
+    import av
+    import numpy as np
+    parts = []
+    rs = av.AudioResampler(format="s16", layout="mono", rate=16000)
+    with av.open(path, mode="r") as c:
+        for frame in c.decode(audio=0):
+            parts += [r.to_ndarray().reshape(-1) for r in rs.resample(frame)]
+        parts += [r.to_ndarray().reshape(-1) for r in rs.resample(None)]
+    return np.concatenate(parts).astype(np.float32) / 32768.0 if parts else np.zeros(0, dtype=np.float32)
+
+
 def transcribe(lib, model, model_dir, path, lang, threads):
     # 0.444.4: lower priority than the TISA BOT server, so a long clip never makes the dashboard or /health wait.
     try:
@@ -48,7 +62,10 @@ def transcribe(lib, model, model_dir, path, lang, threads):
     except (AttributeError, OSError):
         pass
     m = load(lib, model, model_dir, threads)
-    segments, info = m.transcribe(path, language=lang or None, vad_filter=True, beam_size=5)
+    try:
+        segments, info = m.transcribe(path, language=lang or None, vad_filter=True, beam_size=5)
+    except TypeError:
+        segments, info = m.transcribe(decode(path), language=lang or None, vad_filter=True, beam_size=5)
     text = " ".join(s.text.strip() for s in segments if s.text and s.text.strip())
     say(ok=True, text=text, language=getattr(info, "language", "") or "")
     return 0
@@ -62,8 +79,13 @@ def main(argv=None):
     p.add_argument("--install", action="store_true")
     p.add_argument("--lang", default="")
     p.add_argument("--threads", type=int, default=0)
+    p.add_argument("--words", action="store_true")
     p.add_argument("audio", nargs="?")
     a = p.parse_args(argv)
+    if a.words:      # Trình dựng video gọi kiểu cũ (trước 28/12/2026): chuyển sang tệp riêng của nó
+        import tisa_video_worker
+        return tisa_video_worker.main(["--lib", a.lib, "--model", a.model, "--model-dir", a.model_dir, "--lang", a.lang,
+                                       "--threads", str(a.threads), a.audio])
     try:
         if a.install:
             return install(a.lib, a.model, a.model_dir)

@@ -551,7 +551,7 @@ input:focus { border-color: var(--nhan); }
     KIEU = n ? (n.kieu || "hoi_dap") : "hoi_dap";
     HN = n ? !!n.hoi_nhanh : true;
     CG = n ? !!(n.chuyen_gia || []).length : false;
-    NC_TAT = n && Array.isArray(n.nc_tat) ? n.nc_tat.slice() : ["dq-coach"];
+    NC_TAT = n && Array.isArray(n.nc_tat) ? n.nc_tat.slice() : ["dq-coach", "dq-video"];
     LUU = n ? (n.luu_bo_nao || "khong") : "khong";
     THU_MUC = n ? (n.bo_nao_thu_muc || []).slice() : [];
     BN_DOC = THU_MUC.length ? "chon" : "all";

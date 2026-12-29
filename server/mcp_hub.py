@@ -1592,6 +1592,24 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         tisa_quang_cao_thao_tac.dang_ky_hub(add, vault_root)
     except Exception as e:                         # noqa: BLE001
         print(f"[tisa_qc_bat_tat] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
+    # V5.18: công cụ Dựng video cho AI (tisa_video_api, tisa_video_dung_studio). Hỏng phần này không được kéo sập cả hub.
+    import importlib.util as _ilu
+    if _ilu.find_spec("tisa_video_remotion") is not None:
+        try:     # V4.15: AI trong chat dựng video kiểu Studio (Remotion) ngay trong TISA BOT
+            import tisa_video_remotion
+            tisa_video_remotion.dang_ky_hub(add, vault_root)
+        except Exception as e:                         # noqa: BLE001
+            print(f"[tisa_video_remotion] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
+    if _ilu.find_spec("tisa_cong_su_ai") is not None:
+        try:     # V4.19: cộng sự AI thao tác Trình dựng video / TISA Studio qua API bằng tài khoản Cộng sự AI
+            import tisa_cong_su_ai
+            tisa_cong_su_ai.dang_ky_hub(add, vault_root)
+            for _t in tools:     # tìm "dựng video"/"edit video"/"tisa-video" phải ra nó, không chỉ ra công cụ YouTube
+                if _t.get("fn") == "tisa_video_api":
+                    _t["namespace"] = "tisa-video"
+                    _t["label"] = "Trình dựng video TISA (edit video, Studio, dựng clip)"
+        except Exception as e:                         # noqa: BLE001
+            print(f"[tisa_cong_su_ai] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
     add("tisa_web_search", "Tìm trên web (tin mới, giá cả, tài liệu, bất cứ thứ gì cần thông tin hiện tại). "
         "Trả danh sách tiêu đề, địa chỉ, đoạn trích; đọc kỹ trang nào thì gọi tisa_web_fetch.",
         {"query": {"type": "string"}, "limit": {"type": "integer", "description": "số kết quả, mặc định 5"}},

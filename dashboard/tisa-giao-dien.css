@@ -597,3 +597,12 @@ html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] .rail-ico {
 html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"] .rail-phu { color: #f5a8f0; }
 html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"].active .rail-phu { color: #b0179e; }
 html:root .rail .tisa-ghim .rail-item[data-page="dq-hoi-nhom"]::after { content: none; display: none; }
+
+/* ---------- Dựng video (trình dựng phim kiểu CapCut): tông cam hồng ---------- */
+html:root .rail .tisa-ghim .rail-item[data-page="dq-video"] { position: relative; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-video"] .rail-ico {
+  background: linear-gradient(135deg, #ff8a1f 0%, #ff3d7f 100%) !important; color: #fff !important;
+  box-shadow: 0 6px 14px -6px rgba(255, 61, 127, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-video"] .rail-phu { color: #ffb38a; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-video"].active .rail-phu { color: #c2410c; }
+html:root .rail .tisa-ghim .rail-item[data-page="dq-video"]::after { content: none; display: none; }

@@ -1,0 +1,4019 @@
+{
+ "phien_ban": 1,
+ "bo": [
+  {
+   "id": "black-gold",
+   "ten": "Golden Authority (đen vàng)",
+   "mo_ta": "Phong cách case study đen–nâu ấm với vàng điện, hổ phách và trắng ấm; graphic face-safe, chuyển động spring mềm có drift nhẹ, sound design cinematic-tech. Dùng cho video talking-head dọc dạng case study, giáo dục bán hàng, social proof có số liệu thật.",
+   "mau": {
+    "nen": "#090806",
+    "nen2": "#1D1108",
+    "chu": "#FFF8E8",
+    "nhan": "#FFD400",
+    "nhan2": "#FFAA00"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 900,
+    "i1": 0,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "the": "toi",
+    "r": 28,
+    "goc": 0,
+    "sang": 1
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#FFD400"
+   },
+   "xem": "/tisa-video/phong-cach/black-gold/xem.jpg",
+   "quy_tac": [
+    "Không đặt card đục, waveform, checklist hay khối chữ lớn lên mắt, mũi, miệng; graphic rộng trên ~35% khung hoặc chạm mặt thì chuyển sang full nền đen–vàng.",
+    "Nội dung 1–3 dòng ưu tiên đặt ở 1/3 trên, hạ crop A-roll để mặt nằm dưới graphic.",
+    "Phụ đề karaoke một hàng, tối đa 5 từ, từ đang nói đổi vàng, luôn tách khỏi card và tránh vùng UI.",
+    "Không để A-roll lóe dưới 2 giây giữa hai graphic toàn màn hình.",
+    "Nền full graphic phải có gradient nâu–đen, glow hổ phách, lưới/hạt rất nhẹ và drift 2–5 px; không dùng đen phẳng; đỏ chỉ cho cảnh báo.",
+    "Graphic vào bằng spring mềm, trượt 30–70 px, scale nhỏ, sau đó vẫn drift/breathe 2–5 px; zoom A-roll 100/108/tối đa 115% theo beat."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "HeroNumber",
+     "ten": "Số lớn nhấn kết quả",
+     "bo": "so_lon",
+     "dung_khi": "Hook số lớn, doanh thu, phần trăm (full nền)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "DOANH THU MỖI NGÀY",
+      "so": "20",
+      "hau_to": "TRIỆU",
+      "tieu_de": "Tăng trưởng sau 30 ngày",
+      "phu": "CÚ LỘI NGƯỢC DÒNG"
+     }
+    },
+    {
+     "ma": "RevenueChart",
+     "ten": "Biểu đồ doanh thu tăng",
+     "bo": "bieu_do",
+     "dung_khi": "Kết quả tăng trưởng, before/after (full nền)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "DOANH THU TĂNG ĐỀU",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90"
+     }
+    },
+    {
+     "ma": "FormulaCard",
+     "ten": "Thẻ công thức N bước",
+     "bo": "buoc",
+     "dung_khi": "Số bước, framework (full nền hoặc 1/3 trên)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "FORM KỊCH BẢN",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra",
+      "phu": "Dành riêng cho ngành F&B",
+      "so": "5"
+     }
+    },
+    {
+     "ma": "SocialProof",
+     "ten": "Bằng chứng lượt xem",
+     "bo": "bang_chung",
+     "dung_khi": "View, reach, đơn hàng (full nền)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "so": "245,5K",
+      "nhan": "LƯỢT XEM",
+      "phu": "KÊNH HỌC VIÊN"
+     }
+    },
+    {
+     "ma": "PainAlert",
+     "ten": "Cảnh báo nỗi đau",
+     "bo": "canh_bao",
+     "dung_khi": "Vấn đề, hậu quả (trên A-roll nếu không chạm mặt, nếu chạm thì full nền)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "CẢNH BÁO",
+      "tieu_de": "HẬU QUẢ",
+      "phu": "Sai lầm phổ biến nhất",
+      "muc": "MẤT ĐỀ XUẤT\nLẸT ĐẸT VIEW\nKHÔNG CHUYỂN ĐỔI"
+     }
+    },
+    {
+     "ma": "StepStack",
+     "ten": "Chồng các bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình 3 bước (1/3 trên hoặc full nền)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 BƯỚC CHUYỂN ĐỔI",
+      "muc": "GỌI ĐÚNG KHÁCH\nĐẶC TẢ SẢN PHẨM\nCHỐT HẠ CTA"
+     }
+    },
+    {
+     "ma": "CtaOrbit",
+     "ten": "Kêu gọi hành động quỹ đạo",
+     "bo": "cta",
+     "dung_khi": "CTA (full nền)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "CHỐT HẠ 1 CTA",
+      "phu": "Không thử • Không đặt hàng",
+      "nhan_manh": "FOLLOW"
+     }
+    },
+    {
+     "ma": "KeywordBurst",
+     "ten": "Bùng nổ từ khóa",
+     "bo": "tu_khoa",
+     "dung_khi": "Từ khóa nhấn (overlay trong suốt, tránh mắt/miệng); bản engine dựng trên full nền",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "ĐÚNG FORMAT",
+      "nhan": "LÀM VIDEO"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gold-system",
+   "ten": "TISA Gold System (đen – vàng)",
+   "mo_ta": "Phong cách đen–vàng sang trọng: nền than tối với quầng vàng, tiêu đề Anton vàng đậm hẹp, phụ đề trắng Be Vietnam Pro, thẻ kem chồng lớp và chevron đỏ cho CTA. Dùng cho video người nói 9:16 về kinh doanh/khóa học/AI cần sơ đồ, checklist, minh chứng kết quả và l",
+   "mau": {
+    "nen": "#101216",
+    "nen2": "#1B1D20",
+    "chu": "#F7F7F0",
+    "nhan": "#F4DA68",
+    "nhan2": "#FF4238"
+   },
+   "giao": {
+    "f1": "Anton",
+    "w1": 400,
+    "i1": 0,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "the": "toi",
+    "r": 12,
+    "goc": 1,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#F4DA68"
+   },
+   "xem": "/tisa-video/phong-cach/gold-system/xem.jpg",
+   "quy_tac": [
+    "Giữ người, giọng và ý nguồn; không tự tăng tốc, cắt câu hay đổi giọng; mặc định không nhạc nền.",
+    "Giữ tỷ lệ video nguồn trừ khi người dùng yêu cầu đổi; bộ mẫu thiết kế cho 9:16, người nói ở trên, thông tin ở vùng ngực.",
+    "Chọn mẫu đồ họa theo nghĩa câu nói, mức vừa phải; không ép cả 24 mẫu vào một video.",
+    "Phụ đề theo cụm ý, tối đa 2 dòng, ≤38 ký tự/dòng (dọc); không để phụ đề chồng lên graphic nếu chưa kiểm tra bố cục.",
+    "Mẫu minh chứng (GS13/16/17/18/19/21) phải dùng ảnh, số liệu thật và có ghi chú nguồn; ảnh demo không phải bằng chứng, không bật demo để qua kiểm tra.",
+    "B-roll và screen recording phải là file thật đúng ngữ cảnh câu đang nói; âm B-roll tắt, giữ giọng người nói."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "GS01",
+     "ten": "Chữ nhấn theo ý",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn một ý/từ khóa chính khi người nói chốt ý (mẫu 3s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "AI HỖ TRỢ",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "AI HỖ TRỢ"
+     }
+    },
+    {
+     "ma": "GS02",
+     "ten": "Tên chương trình",
+     "bo": "ten_nguoi",
+     "dung_khi": "Giới thiệu tên chương trình/sản phẩm hai dòng (3.5s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "HỆ THỐNG AI\nCHO DOANH NGHIỆP",
+      "phu": "Từ kiến thức tới quy trình",
+      "nhan": "Ứng dụng vào công việc thực tế"
+     }
+    },
+    {
+     "ma": "GS03",
+     "ten": "Tiêu đề chương",
+     "bo": "chuong",
+     "dung_khi": "Mở một chương/phần mới (3.5s); bắt buộc có số chương.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "tieu_de": "NỀN TẢNG AI",
+      "phu": "NỀN TẢNG AI"
+     }
+    },
+    {
+     "ma": "GS04",
+     "ten": "Phụ đề trắng–vàng",
+     "bo": "tu_khoa",
+     "dung_khi": "Phụ đề nhấn: một dòng trắng và cụm trọng tâm vàng (3s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS05",
+     "ten": "Dải nhấn màu vàng",
+     "bo": "tu_khoa",
+     "dung_khi": "Cụm chữ đen trên highlight vàng để nhấn mạnh (3s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS06",
+     "ten": "Gạch chân từ khóa",
+     "bo": "tu_khoa",
+     "dung_khi": "Nét gạch vàng reveal dưới câu chốt (3s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS07",
+     "ten": "Câu hỏi chi phí",
+     "bo": "bieu_do",
+     "dung_khi": "Đặt câu hỏi lớn (thường về chi phí), lời giải thích trắng; không tự thêm số (3.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "CHI PHÍ VÀO ĐÂU?",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS08",
+     "ten": "Checklist 3 hàng",
+     "bo": "checklist",
+     "dung_khi": "Liệt kê 2–3 ý/ứng dụng, mỗi hàng hiện lần lượt (5.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "ỨNG DỤNG AI",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "phu": "ỨNG DỤNG AI"
+     }
+    },
+    {
+     "ma": "GS09",
+     "ten": "Sơ đồ 3 bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình 3 bước có ảnh/clip thật cho từng bước (6.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "MỘT QUY TRÌNH",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra",
+      "phu": "MỘT QUY TRÌNH"
+     }
+    },
+    {
+     "ma": "GS10",
+     "ten": "Second Brain – thẻ chồng",
+     "bo": "the",
+     "dung_khi": "Ba ý/thành phần dưới dạng thẻ kem chồng lớp (6s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "SECOND\nBRAIN",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS11",
+     "ten": "Nghiên cứu thị trường",
+     "bo": "the",
+     "dung_khi": "Thẻ nhu cầu + ảnh minh họa thật + câu kết luận (5.5s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "NGHIÊN CỨU\nTHỊ TRƯỜNG",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ"
+     }
+    },
+    {
+     "ma": "GS12",
+     "ten": "Demo trước–sau",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh trước/sau bằng hai ảnh hoặc clip thật trên nền sáng (6s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "CÙNG MỘT VIDEO",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Trước khi có quy trình",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Sau khi có quy trình"
+     }
+    },
+    {
+     "ma": "GS13",
+     "ten": "Hai màn hình điện thoại",
+     "bo": "the",
+     "dung_khi": "Chứng minh bằng hai tài khoản/kênh thật, có nhãn nền tảng và nguồn (6s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "HAI KÊNH NỘI DUNG",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ"
+     }
+    },
+    {
+     "ma": "GS14",
+     "ten": "Trang bán hàng",
+     "bo": "checklist",
+     "dung_khi": "Giới thiệu trang bán hàng trong khung trình duyệt kèm 2–3 lợi ích (5.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TRANG\nBÁN HÀNG",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "GS15",
+     "ten": "Màn hình trước ngực",
+     "bo": "the",
+     "dung_khi": "Giữ mặt người nói ở trên, chèn screen recording bo góc ở vùng ngực (5s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "NỘI DUNG AI",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GS16",
+     "ten": "Bảng chi phí–doanh thu",
+     "bo": "bieu_do",
+     "dung_khi": "Biểu đồ/ảnh thật và đúng 3 hàng chỉ số được cung cấp (6s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "NHÌN RÕ\nKINH DOANH",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT"
+     }
+    },
+    {
+     "ma": "GS17",
+     "ten": "Card cộng đồng",
+     "bo": "so_lon",
+     "dung_khi": "Screenshot cộng đồng thật và chỉ số được cung cấp, có nguồn (5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "so": "120",
+      "hau_to": "%",
+      "tieu_de": "CỘNG ĐỒNG\nHỌC TẬP",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT"
+     }
+    },
+    {
+     "ma": "GS18",
+     "ten": "Card kết quả khách hàng",
+     "bo": "bang_chung",
+     "dung_khi": "Chân dung thật, tên, kết quả và nguồn của khách hàng (5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "so": "1,2 triệu",
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT",
+      "tieu_de": "KẾT QUẢ\nTHỰC HÀNH",
+      "nhan_manh": "ỨNG DỤNG THỰC TẾ"
+     }
+    },
+    {
+     "ma": "GS19",
+     "ten": "So sánh thời gian",
+     "bo": "so_sanh",
+     "dung_khi": "Hai giá trị trước/sau (thời gian), không suy diễn hiệu quả (4.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "THỜI GIAN\nTHỰC HIỆN",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Trước khi có quy trình",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Sau khi có quy trình",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT"
+     }
+    },
+    {
+     "ma": "GS20",
+     "ten": "Lộ trình 4 bước",
+     "bo": "buoc",
+     "dung_khi": "Lộ trình 2–4 mốc theo thứ tự đọc (6.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "MỘT QUY TRÌNH",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "GS21",
+     "ten": "Con số nhấn mạnh",
+     "bo": "so_lon",
+     "dung_khi": "Đếm tới một con số người dùng cung cấp (có nguồn) (3.5s).",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "Ứng dụng vào công việc thực tế",
+      "so": "24",
+      "hau_to": "mẫu đồ họa",
+      "tieu_de": "Tăng trưởng sau 30 ngày",
+      "phu": "NỘI DUNG MINH HỌA · THAY BẰNG DỮ LIỆU THẬT"
+     }
+    },
+    {
+     "ma": "GS22",
+     "ten": "Câu chốt trung tâm",
+     "bo": "trich_dan",
+     "dung_khi": "Câu kết ngắn ở cuối ý, điểm nhấn vàng (4s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "tieu_de": "ÍT THAO TÁC HƠN.\nHIỂU CÔNG VIỆC HƠN.",
+      "phu": "Giữ chất lượng trong từng bước",
+      "nhan": "Ứng dụng vào công việc thực tế"
+     }
+    },
+    {
+     "ma": "GS23",
+     "ten": "CTA chỉ link",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi bấm link bên dưới: chữ trắng/vàng + chevron đỏ (3.5s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "LINK BÊN DƯỚI",
+      "phu": "Xem thông tin chương trình",
+      "nhan_manh": "FOLLOW",
+      "nhan": "Ứng dụng vào công việc thực tế"
+     }
+    },
+    {
+     "ma": "GS24",
+     "ten": "CTA kết video",
+     "bo": "cta",
+     "dung_khi": "Màn kết: nền tối, hành động chính và chỉ dẫn rõ (4s).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "ĐĂNG KÝ NHẬN\nLỘ TRÌNH",
+      "phu": "Theo hướng dẫn trong phần mô tả",
+      "nhan_manh": "FOLLOW",
+      "nhan": "Ứng dụng vào công việc thực tế"
+     }
+    }
+   ]
+  },
+  {
+   "id": "editorial-gold",
+   "ten": "TISA Editorial Gold (Kem – Đen – Vàng)",
+   "mo_ta": "Phong cách biên tập sang trọng kem–đen–vàng: chữ Be Vietnam Pro đậm trắng/đen phối Lora nghiêng vàng, thẻ ảnh bo góc nghiêng nhẹ, bóng mềm, chuyển động trượt–mờ êm. Dùng cho video dọc người nói chia sẻ kiến thức, hướng dẫn, thương hiệu cá nhân cần cảm giác cao",
+   "mau": {
+    "nen": "#F8F5EC",
+    "nen2": "#171711",
+    "chu": "#171711",
+    "nhan": "#D6B63E",
+    "nhan2": "#F2DC7A"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 700,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 500,
+    "f3": "Lora",
+    "the": "sang",
+    "r": 8,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#F2DC7A"
+   },
+   "xem": "/tisa-video/phong-cach/editorial-gold/xem.jpg",
+   "quy_tac": [
+    "Mặc định dọc 1080×1920, 30 fps; chữ trắng Be Vietnam Pro phối Lora nghiêng vàng, nền kem/đen/vàng, thẻ ảnh bo góc nghiêng nhẹ, bóng mềm.",
+    "Một ý quan trọng dùng một graphic có chức năng rõ; không ép dùng cả 20 mẫu.",
+    "Phụ đề theo cụm ý, mỗi cụm chỉ một phần nhấn vàng, các dòng trắng làm câu nền; không karaoke từng từ, không đổi lời khi nhấn.",
+    "Graphic vào khoảng 0.25–0.45 giây, phần tử con vào theo lượt rồi đứng đọc 2.5–6 giây tùy lượng chữ; tránh xoay quá mạnh.",
+    "Thẻ lớn đã thay nhiệm vụ phụ đề thì ẩn phụ đề; không chồng hai khối chữ cạnh tranh; giữ mặt và tay quan trọng thoáng.",
+    "SFX có chủ ý (ưu tiên whoosh-soft, paper, tick, Kenney click/select), gain thấp 0.08–0.16, không thêm tiếng cho mọi từ."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "EG01",
+     "ten": "Tiêu đề phân lớp",
+     "bo": "hook",
+     "dung_khi": "Hook mở đầu; chữ lớn sau đầu khi có lớp foreground alpha (PNG/WebM/MOV) cùng kích thước/timing.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "VIDEO",
+      "nhan_manh": "edit theo phong cách riêng",
+      "phu": "TISA · EDITORIAL GOLD"
+     }
+    },
+    {
+     "ma": "EG02",
+     "ten": "Phụ đề trắng–vàng",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn một cụm thoại, overlay trên A-roll.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Chỉ với",
+      "nhan_manh": "một cách làm mới",
+      "phu": "từ chính nội dung của bạn"
+     }
+    },
+    {
+     "ma": "EG03",
+     "ten": "Hướng dẫn có video nhỏ",
+     "bo": "buoc",
+     "dung_khi": "Bước thao tác/công cụ, có số bước rõ; host là video người nói đang chạy.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Bắt đầu từ video nguồn",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra",
+      "nhan_manh": "Chuẩn bị nội dung",
+      "so": "01"
+     }
+    },
+    {
+     "ma": "EG04",
+     "ten": "Thẻ lợi ích nền kem",
+     "bo": "checklist",
+     "dung_khi": "Một lợi ích hoặc một con số chính, nền sáng.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Trình bày lợi ích",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "nhan_manh": "Rõ ràng, dễ nhớ",
+      "so": "01"
+     }
+    },
+    {
+     "ma": "EG05",
+     "ten": "Thẻ lợi ích nền đen",
+     "bo": "checklist",
+     "dung_khi": "Cùng cấu trúc EG04 nhưng tương phản tối.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Thông điệp trọng tâm",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "nhan_manh": "Một ý mỗi màn",
+      "so": "02"
+     }
+    },
+    {
+     "ma": "EG06",
+     "ten": "Ba câu hỏi nền vàng",
+     "bo": "checklist",
+     "dung_khi": "Ba câu hỏi định vị / ba ý liên quan.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Hiểu phong cách của bạn (không hiển thị)",
+      "muc": "Bạn là ai?\nPhong cách gì?\nDấu ấn cá nhân"
+     }
+    },
+    {
+     "ma": "EG07",
+     "ten": "Lưới bốn thẻ xuất hiện lần lượt",
+     "bo": "checklist",
+     "dung_khi": "Bốn thành phần được nhắc theo lượt.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Xây dựng bộ dựng",
+      "muc": "Âm thanh\nMàu sắc\nBố cục\nẢnh bìa",
+      "nhan_manh": "theo cách của bạn"
+     }
+    },
+    {
+     "ma": "EG08",
+     "ten": "Cộng đồng + người nói",
+     "bo": "the",
+     "dung_khi": "Có ảnh nhóm thật phù hợp lời mời cộng đồng.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "cùng học · cùng làm",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "cộng đồng"
+     }
+    },
+    {
+     "ma": "EG09",
+     "ten": "Tư liệu + cửa sổ người nói",
+     "bo": "the",
+     "dung_khi": "Tổng hợp các tư liệu vừa được nói tới, kèm cửa sổ người nói.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "cảnh minh họa bằng",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "tư liệu của bạn"
+     }
+    },
+    {
+     "ma": "EG10",
+     "ten": "Bộ ba ảnh chồng lớp",
+     "bo": "the",
+     "dung_khi": "Mẫu ảnh/portfolio có thật.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "ảnh cho thương hiệu",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "cá nhân"
+     }
+    },
+    {
+     "ma": "EG11",
+     "ten": "Lịch tuần nền vàng",
+     "bo": "buoc",
+     "dung_khi": "Kế hoạch / thời gian, các ngày trong tuần.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Kế hoạch",
+      "muc": "T2\nT3\nT4\nT5\nT6\nT7",
+      "nhan_manh": "một tuần nội dung"
+     }
+    },
+    {
+     "ma": "EG12",
+     "ten": "CTA chữ nghiêng vàng",
+     "bo": "cta",
+     "dung_khi": "CTA có trong brief/nguồn, giữ đủ thời gian đọc.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Bình luận",
+      "phu": "khi đây là CTA bạn đã chọn",
+      "nhan_manh": "quan tâm"
+     }
+    },
+    {
+     "ma": "EG13",
+     "ten": "Trích dẫn có khoảng trắng",
+     "bo": "trich_dan",
+     "dung_khi": "Câu nguyên tắc hoặc phát biểu cần nhớ.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "tieu_de": "Giữ một ý rõ trong mỗi nhịp hình",
+      "phu": "Một nguyên tắc biên tập"
+     }
+    },
+    {
+     "ma": "EG14",
+     "ten": "So sánh trước và sau",
+     "bo": "so_sanh",
+     "dung_khi": "Hai cách / so sánh thực, không bịa kết quả.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Hai cách trình bày",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3",
+      "muc": "Trước\nSau"
+     }
+    },
+    {
+     "ma": "EG15",
+     "ten": "Mở chương nền đen",
+     "bo": "chuong",
+     "dung_khi": "Chuyển chủ đề lớn.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Dấu ấn cá nhân",
+      "phu": "Chủ đề tiếp theo",
+      "so": "03"
+     }
+    },
+    {
+     "ma": "EG16",
+     "ten": "Quy trình theo trục dọc",
+     "bo": "buoc",
+     "dung_khi": "Quy trình tối đa 4 bước.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Ba bước thực hiện",
+      "muc": "Chuẩn bị\nThực hiện\nHoàn thiện"
+     }
+    },
+    {
+     "ma": "EG17",
+     "ten": "Màn hình + video nhỏ",
+     "bo": "the",
+     "dung_khi": "Thao tác cần thấy giao diện rõ, kèm PIP người nói.",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Theo dõi thao tác",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "Từng bước rõ ràng"
+     }
+    },
+    {
+     "ma": "EG18",
+     "ten": "Danh sách lợi ích",
+     "bo": "checklist",
+     "dung_khi": "Tối đa 4 lợi ích có căn cứ.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Điều người xem nhận được",
+      "muc": "Rõ nội dung\nDễ theo dõi\nCó dấu ấn"
+     }
+    },
+    {
+     "ma": "EG19",
+     "ten": "Con số tăng dần",
+     "bo": "so_lon",
+     "dung_khi": "Số liệu có nguồn; không dùng chỉ vì hiệu ứng.",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "100",
+      "hau_to": "đơn vị minh họa",
+      "tieu_de": "Ví dụ chuyển động số",
+      "phu": "Không dùng số demo làm tuyên bố thật"
+     }
+    },
+    {
+     "ma": "EG20",
+     "ten": "Tên và vai trò",
+     "bo": "ten_nguoi",
+     "dung_khi": "Giới thiệu tác giả / người nói, nhãn gọn (lower third).",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "Tên của bạn",
+      "phu": "Lĩnh vực · vai trò chuyên môn"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gold-explain",
+   "ten": "TISA Gold Explain (vàng – navy)",
+   "mo_ta": "Video giải thích talking-head: tiêu đề Anton vàng/cam cao hẹp kèm dòng viết tay trắng, sơ đồ trên nền navy/đen (hoặc video nguồn làm mờ tối), icon sáng lần lượt, checklist chuyển xanh, vấn đề đỏ/giải pháp xanh và CTA quầng vàng. Dùng cho video dạy/giải thích q",
+   "mau": {
+    "nen": "#07111F",
+    "nen2": "#080B12",
+    "chu": "#FFFFFF",
+    "nhan": "#FFD640",
+    "nhan2": "#FFAA24"
+   },
+   "giao": {
+    "f1": "Anton",
+    "w1": 400,
+    "i1": 0,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "the": "toi",
+    "r": 14,
+    "goc": 0,
+    "sang": 1
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#FFD640"
+   },
+   "xem": "/tisa-video/phong-cach/gold-explain/xem.jpg",
+   "quy_tac": [
+    "Giữ tiếng và ý người nói, giữ tỷ lệ nguồn; không tự crop dọc, tăng tốc, đổi giọng, cắt nội dung hay viết lại lời.",
+    "Không ép đủ 20 mẫu: graphic phải đúng nghĩa câu nói; chữ nhấn 1–3s, sơ đồ 4–8s, xen đoạn nguồn sạch; không thêm zoom/flash/chuyển cảnh mọi câu.",
+    "GE01/02 chọn bên trống theo vị trí mặt; GE04–06 đặt dưới vùng mặt; GE07–18 dùng nền video nguồn blur/tối hoặc nền riêng.",
+    "Số mục: GE08 đúng 2, GE12 đúng 3, các danh sách khác 2–4; mốc từng mục (atMs/completeMs/stepMs) khớp lời nói.",
+    "GE14 cần đủ left/right; GE15 phải là 2 ảnh thật (cấm ảnh demo); GE16 chỉ dùng số liệu có nguồn; GE20 CTA thật.",
+    "Phụ đề tối đa 2 dòng, 34 ký tự/dòng (dọc) hoặc 65 (ngang), đặt 18% từ đáy; không trùng chữ template, không che mắt/miệng; chỉnh wrap/font thay vì bỏ chữ."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "GE01",
+     "ten": "Tiêu đề trái",
+     "bo": "hook",
+     "dung_khi": "Mở ý/đặt tên chủ đề khi mặt người nói lệch phải (ngang); 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "Cách làm đơn giản",
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "nhan_manh": "mất cả tháng",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE02",
+     "ten": "Tiêu đề phải",
+     "bo": "hook",
+     "dung_khi": "Như GE01 nhưng mặt người nói lệch trái; 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "Cách làm đơn giản",
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "nhan_manh": "mất cả tháng",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE03",
+     "ten": "Cảnh báo đỏ",
+     "bo": "canh_bao",
+     "dung_khi": "Câu cảnh báo, điều không nên làm; 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "Cách làm đơn giản",
+      "tieu_de": "ĐỪNG LÀM\nMỌI VIỆC",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE04",
+     "ten": "Phụ đề nền vàng",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn một cụm từ trong câu nói; 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "TỰ ĐỘNG HÓA",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE05",
+     "ten": "Phụ đề khoanh tròn",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn từ khóa bằng vòng khoanh; 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "TỰ ĐỘNG HÓA",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE06",
+     "ten": "Phụ đề gạch dưới",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn cụm quan trọng bằng gạch dưới; 3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "TỰ ĐỘNG HÓA",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE07",
+     "ten": "Danh sách icon ngang",
+     "bo": "checklist",
+     "dung_khi": "Liệt kê 2–4 ý ngắn có icon; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung\nDựng video\nĐo kết quả",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE08",
+     "ten": "Hai lợi ích",
+     "bo": "checklist",
+     "dung_khi": "Đúng 2 lợi ích/ý song song; 4,5s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE09",
+     "ten": "Lưới phòng ban",
+     "bo": "checklist",
+     "dung_khi": "2–4 nhóm/bộ phận/mảng việc; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung\nDựng video\nĐo kết quả",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE10",
+     "ten": "Checklist hoàn tất",
+     "bo": "checklist",
+     "dung_khi": "Danh sách việc đã/đang hoàn thành; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE11",
+     "ten": "Lộ trình nội dung",
+     "bo": "buoc",
+     "dung_khi": "Lộ trình/các mốc nối tiếp; 7,5s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung\nDựng video\nĐo kết quả",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE12",
+     "ten": "Quy trình 3 bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình đúng 3 bước có kết quả cuối; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung\nDựng video",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE13",
+     "ten": "Dây chuyền 4 bước",
+     "bo": "buoc",
+     "dung_khi": "Chuỗi 2–4 bước; dọc thành lưới 2x2; 7,5s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu\nViết nội dung\nDựng video\nĐo kết quả",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE14",
+     "ten": "Vấn đề → giải pháp",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh cách sai (đỏ) với cách đúng (xanh); 5s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm mọi việc thủ công",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Xây quy trình có kiểm soát",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE15",
+     "ten": "Minh chứng trước–sau",
+     "bo": "bang_chung",
+     "dung_khi": "Có 2 ảnh thật trước/sau; 5s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "so": "1,2 triệu",
+      "nhan": "Cách làm đơn giản",
+      "phu": "chỉ sau 7 ngày",
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC"
+     }
+    },
+    {
+     "ma": "GE16",
+     "ten": "Bảng chỉ số",
+     "bo": "bieu_do",
+     "dung_khi": "2–4 con số có nguồn thật; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "TỐI ƯU\nCÔNG VIỆC",
+      "muc": "Nghiên cứu: Ví dụ 01\nViết nội dung: Ví dụ 02",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE17",
+     "ten": "Câu chốt",
+     "bo": "trich_dan",
+     "dung_khi": "Câu kết luận/trích dẫn quan trọng; 4,5s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "tieu_de": "Ít thao tác hơn.\nTập trung vào điều quan trọng.",
+      "phu": "Giữ chất lượng trong từng bước"
+     }
+    },
+    {
+     "ma": "GE18",
+     "ten": "Bước đang làm",
+     "bo": "buoc",
+     "dung_khi": "Nhấn bước hiện tại trong chuỗi; 6s",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Nghiên cứu\nViết nội dung"
+     }
+    },
+    {
+     "ma": "GE19",
+     "ten": "Chỉ dẫn đường link",
+     "bo": "cta",
+     "dung_khi": "Dẫn người xem tới link/bình luận bên dưới; 3,5s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TÌM HIỂU\nTHÊM",
+      "phu": "Giữ chất lượng trong từng bước",
+      "nhan_manh": "FOLLOW",
+      "nhan": "Cách làm đơn giản"
+     }
+    },
+    {
+     "ma": "GE20",
+     "ten": "CTA nền đen",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi hành động cuối video (endcard, CTA thật); 3,5s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TÌM HIỂU\nTHÊM",
+      "phu": "Giữ chất lượng trong từng bước",
+      "nhan_manh": "FOLLOW",
+      "nhan": "Cách làm đơn giản"
+     }
+    }
+   ]
+  },
+  {
+   "id": "command-motion",
+   "ten": "Command Motion (đen cam)",
+   "mo_ta": "Bộ 10 motion graphic toàn màn hình nền xanh đen có lưới 90 px, chữ trắng–vàng cam, card viền vàng, phụ đề word-highlight chữ hoa và SFX Mixkit. Dùng cho video talking-head dọc kiểu hướng dẫn/công cụ AI, chèn graphic break toàn màn hình xen giữa footage trong k",
+   "mau": {
+    "nen": "#0E141B",
+    "nen2": "#17202A",
+    "chu": "#F5F5F2",
+    "nhan": "#FFB000",
+    "nhan2": "#FF4D36"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 900,
+    "i1": 1,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 700,
+    "the": "toi",
+    "r": 22,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#FFC83D"
+   },
+   "xem": "/tisa-video/phong-cach/command-motion/xem.jpg",
+   "quy_tac": [
+    "Graphic chính là graphic break toàn màn hình xen giữa footage, lời nói vẫn chạy; không dán card nhỏ lên trán người nói.",
+    "Giữ đúng bảng màu: nền #0E141B, vàng #FFB000, cam đỏ #FF4D36, chữ #F5F5F2; không thay bằng theme của skill khác, không glassmorphism sáng hay gradient nhiều màu.",
+    "Mỗi video chọn 6–10 graphic theo đúng ngữ nghĩa, không cần đủ 10 mẫu; các graphic không được chồng nhau.",
+    "Thời lượng graphic thường 42–72 frame (1,4–2,4 s) ở 30 fps; CTA cuối có thể dài hơn.",
+    "Không bịa số liệu: chỉ dùng hero-number/stat-counter khi lời nói có con số.",
+    "Chữ chính dưới 32 ký tự, mỗi bước dưới 14 ký tự; không ép transcript dài vào graphic."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "hero-number",
+     "ten": "Số/lời hứa lớn",
+     "bo": "so_lon",
+     "dung_khi": "Có số hoặc lời hứa rất ngắn; hook mạnh",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "AI CHỈ MẤT",
+      "so": "2 PHÚT",
+      "hau_to": "%",
+      "tieu_de": "Tăng trưởng sau 30 ngày",
+      "nhan_manh": "CẮT SẠCH KHOẢNG LẶNG"
+     }
+    },
+    {
+     "ma": "waveform-keyword",
+     "ten": "Sóng âm + từ khóa",
+     "bo": "tu_khoa",
+     "dung_khi": "Nói về âm thanh, giọng nói",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "phu": "CẮT SẠCH TIẾNG À, ỪM"
+     }
+    },
+    {
+     "ma": "caption-punch",
+     "ten": "Câu hook đập mạnh",
+     "bo": "tu_khoa",
+     "dung_khi": "Hook hai dòng / tuyên bố mạnh",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "muc": "CHỈ CẦN\nMỘT CÂU LỆNH"
+     }
+    },
+    {
+     "ma": "command-pill",
+     "ten": "Viên thuốc câu lệnh",
+     "bo": "hook",
+     "dung_khi": "Một câu lệnh/từ khóa/CTA ngắn giữa video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "BÌNH LUẬN: CÂU LỆNH",
+      "nhan_manh": "mất cả tháng"
+     }
+    },
+    {
+     "ma": "focus-callout",
+     "ten": "Khoanh vùng thao tác",
+     "bo": "tu_khoa",
+     "dung_khi": "Chỉ nơi nhập hoặc thao tác trên giao diện",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "nhan": "DÁN CÂU LỆNH VÀO ĐÂY"
+     }
+    },
+    {
+     "ma": "before-after",
+     "ten": "Trước / sau",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh hai cách làm có thật",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "BẢN GỐC",
+      "trai": "BẢN GỐC",
+      "trai_y": "TỐN THỜI GIAN",
+      "phai": "AI ĐÃ CẮT",
+      "phai_y": "NHANH HƠN"
+     }
+    },
+    {
+     "ma": "process-steps",
+     "ten": "Quy trình 3 bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình ba bước",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "NÉM VIDEO\nNHẬN 1 CÂU\nĐĂNG NGAY"
+     }
+    },
+    {
+     "ma": "stat-counter",
+     "ten": "Bộ đếm số liệu",
+     "bo": "so_lon",
+     "dung_khi": "Số liệu có bằng chứng",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "72",
+      "hau_to": "%",
+      "tieu_de": "Tăng trưởng sau 30 ngày"
+     }
+    },
+    {
+     "ma": "warning-card",
+     "ten": "Thẻ cảnh báo",
+     "bo": "canh_bao",
+     "dung_khi": "Nỗi đau / cảnh báo",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "CẢNH BÁO",
+      "tieu_de": "ĐỪNG EDIT THỦ CÔNG",
+      "phu": "NHỮNG ĐOẠN AI CÓ THỂ LÀM"
+     }
+    },
+    {
+     "ma": "cta-end-card",
+     "ten": "Thẻ kết kêu gọi",
+     "bo": "cta",
+     "dung_khi": "Kết video (có thể dài hơn, ví dụ 6 s)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "MUỐN LẤY BỘ MẪU?",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "BÌNH LUẬN “MOTION”"
+     }
+    }
+   ]
+  },
+  {
+   "id": "xanh-cam",
+   "ten": "TISA Edit AI Xanh–Cam",
+   "mo_ta": "Phong cách tối hiện đại: nền xanh navy đậm, thẻ kính mờ, nhấn cyan và cam, chữ trắng Be Vietnam Pro đậm. Dùng cho video talking-head dọc (giáo dục, chia sẻ kinh nghiệm, công nghệ/AI) cần graphic gọn phủ phía trên người nói.",
+   "mau": {
+    "nen": "#071018",
+    "nen2": "#0D1820",
+    "chu": "#F6FAFC",
+    "nhan": "#28C7F4",
+    "nhan2": "#FF7047"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 800,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "the": "kinh",
+    "r": 34,
+    "goc": 0,
+    "sang": 1
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#FF7047"
+   },
+   "xem": "/tisa-video/phong-cach/xanh-cam/xem.jpg",
+   "quy_tac": [
+    "Chỉ dùng 10 component đã duyệt; chọn mẫu theo nghĩa lời nói, không ép đủ 10 vào clip ngắn; nếu dùng đủ thì giãn cách rõ.",
+    "Khung 1080×1920, 30 fps, font Be Vietnam Pro, nền navy đậm với nhấn cyan và cam, chữ trắng.",
+    "ChapterTransition là mẫu duy nhất phủ toàn màn hình; các mẫu khác là lớp phủ, người nói luôn hiện.",
+    "Dành y=150–1100 cho chữ graphic và y=1500–1740 cho phụ đề; các khối chữ cách nhau tối thiểu 48px; không đặt chữ đè mắt, mũi, miệng (vùng mặt y≈760–1320).",
+    "Focus zoom 3–5 lần cho clip 60–90s tại ý chính/con số/cảnh báo: phóng 4–6%, giữ ~2,4s, trả về mềm ~0,4s.",
+    "Khi Comparison/Warning/Conclusion lấn vào mặt: đẩy video xuống 230–260px và phóng 25–30%, ease ~0,4s."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "HookGlass",
+     "ten": "Hook thẻ kính",
+     "bo": "hook",
+     "dung_khi": "Câu mở đầu / tuyên bố giữ chân người xem (scroll-stopping hook)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "MỞ ĐẦU TRONG 3 GIÂY",
+      "tieu_de": "Đừng vội làm thật",
+      "nhan_manh": "làm thật",
+      "phu": "Thử ý tưởng trước"
+     }
+    },
+    {
+     "ma": "KeywordCaption",
+     "ten": "Từ khóa theo cụm ý",
+     "bo": "tu_khoa",
+     "dung_khi": "Danh sách chính, tóm tắt hoặc cụm từ cần ghi nhớ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Tập trung vào điều đáng nhớ nhất",
+      "nhan_manh": "đáng nhớ",
+      "nhan": "CAPTION THEO CỤM Ý",
+      "phu": "Một nhịp nói, một cụm chữ"
+     }
+    },
+    {
+     "ma": "Comparison",
+     "ten": "So sánh hai lựa chọn",
+     "bo": "so_sanh",
+     "dung_khi": "Hai tiêu chí, phương án hoặc phép kiểm tra cụ thể",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Nhanh hơn hay chắc hơn?",
+      "trai": "THỬ NHANH",
+      "trai_y": "Có dữ liệu đầu tiên",
+      "phai": "LÀM HOÀN CHỈNH",
+      "phai_y": "Mới biết đúng hay sai",
+      "nhan": "SO SÁNH NHANH",
+      "nhan_manh": "cyan",
+      "phu": "Ưu tiên tín hiệu trước khi đầu tư lớn."
+     }
+    },
+    {
+     "ma": "Warning",
+     "ten": "Cảnh báo rủi ro",
+     "bo": "canh_bao",
+     "dung_khi": "Rủi ro, sai lầm hoặc điều cần loại trừ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "ĐIỂM MÙ THƯỜNG GẶP",
+      "tieu_de": "Đừng tối ưu quá sớm",
+      "phu": "Tốn thời gian và nguồn lực",
+      "nhan_manh": "quá sớm"
+     }
+    },
+    {
+     "ma": "ChapterTransition",
+     "ten": "Chuyển chương (toàn màn hình)",
+     "bo": "chuong",
+     "dung_khi": "Mở một phần lớn / nguyên tắc mới; mẫu duy nhất được phủ toàn khung",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG TIẾP THEO",
+      "tieu_de": "Từ thử nhanh đến tăng trưởng",
+      "nhan_manh": "tăng trưởng",
+      "phu": "Biến tín hiệu nhỏ thành hệ thống có thể lặp lại."
+     }
+    },
+    {
+     "ma": "Conclusion",
+     "ten": "Kết luận / CTA",
+     "bo": "cta",
+     "dung_khi": "Nguyên tắc cuối, lời kêu gọi hành động hoặc điều rút ra",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Dùng AI như một đòn bẩy",
+      "phu": "Lưu lại để áp dụng",
+      "nhan_manh": "đòn bẩy",
+      "nhan": "GÓC NHÌN CUỐI",
+      "muc": "THỬ NHANH\nĐO LƯỜNG\nLẶP LẠI"
+     }
+    },
+    {
+     "ma": "StatHighlight",
+     "ten": "Con số nổi bật",
+     "bo": "so_lon",
+     "dung_khi": "Một con số chính, kết quả đo được hoặc tuyên bố hiệu quả",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ ĐO ĐƯỢC",
+      "so": "120",
+      "hau_to": "%",
+      "tieu_de": "TIẾT KIỆM THỜI GIAN",
+      "nhan_manh": "80%",
+      "phu": "Tập trung vào nội dung quan trọng"
+     }
+    },
+    {
+     "ma": "ProcessFlow",
+     "ten": "Quy trình 3 bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình ba bước, luồng công việc hoặc trình tự",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 BƯỚC RA VIDEO",
+      "muc": "NẠP CLIP\nGIAO AI\nNHẬN VIDEO",
+      "nhan": "QUY TRÌNH TỰ ĐỘNG",
+      "nhan_manh": "3 BƯỚC",
+      "phu": "Từ clip thô đến bản dựng hoàn chỉnh"
+     }
+    },
+    {
+     "ma": "Checklist",
+     "ten": "Danh sách kiểm tra",
+     "bo": "checklist",
+     "dung_khi": "Tiêu chí chất lượng, yêu cầu hoặc danh sách xác minh ngắn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "VIDEO ĐÃ SẴN SÀNG?",
+      "muc": "LỜI THOẠI MƯỢT\nPHỤ ĐỀ RÕ\nB-ROLL ĐÚNG Ý",
+      "nhan": "KIỂM TRA TRƯỚC KHI ĐĂNG",
+      "nhan_manh": "SẴN SÀNG",
+      "phu": "Đủ rõ để người xem hành động"
+     }
+    },
+    {
+     "ma": "SocialProof",
+     "ten": "Bằng chứng xã hội",
+     "bo": "bang_chung",
+     "dung_khi": "Phản hồi học viên, lời chứng thực hoặc bằng chứng kết quả",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "so": "1,2 triệu",
+      "nhan": "HỌC VIÊN NÓI GÌ",
+      "phu": "Đã áp dụng AI Editor Agent",
+      "tieu_de": "Dựng nhanh hơn mà vẫn đúng chất riêng",
+      "nhan_manh": "HỌC VIÊN TISA"
+     }
+    }
+   ]
+  },
+  {
+   "id": "navy",
+   "ten": "TISA Navy Motion",
+   "mo_ta": "Phong cách công nghệ navy/cobalt: nền navy giấy/lưới có quầng xanh, panel kính tối bo 32, chữ theo tầng, icon nét mảnh phát sáng, điểm nhấn serif và caption cụm ngắn có từ khóa teal. Hợp Reel hướng dẫn, giải thích AI/quy trình, dọc 9:16 1080×1920 30fps.",
+   "mau": {
+    "nen": "#06162F",
+    "nen2": "#030C1C",
+    "chu": "#F5F5F1",
+    "nhan": "#67E6C2",
+    "nhan2": "#F0D46B"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 800,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "f3": "Noto Serif Display",
+    "the": "toi",
+    "r": 6,
+    "goc": 1,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#67E6C2"
+   },
+   "xem": "/tisa-video/phong-cach/navy/xem.jpg",
+   "quy_tac": [
+    "Mặc định 9:16 1080×1920 30fps; tỷ lệ khác phải thiết kế lại bố cục, không kéo giãn bộ dọc.",
+    "Một headline ngắn theo nghĩa + dòng phụ ngắn, đặt không che mặt.",
+    "Caption là lời thực sự nghe được, tối đa 2 dòng (~44 ký tự/cụm), từ khóa màu teal, đặt khoảng y=1420 và dời khi vướng mặt/tay/UI.",
+    "Chỉ 1 điểm sáng chính; teal cho quy trình, gold cho điểm nhấn, red cho cảnh báo, purple cho nhãn/so sánh.",
+    "Nút/sơ đồ: hiện nền mờ trước rồi sáng từng bước; chart phải có dữ liệu nguồn, số mẫu chỉ để xem animation.",
+    "Hook 0–3s đưa lợi ích/kết quả lên sớm; B-roll đi cùng nội dung đang nói."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "M01",
+     "ten": "Hook chữ phối serif + khung góc",
+     "bo": "hook",
+     "dung_khi": "Mở đầu, nêu kết quả/lợi ích trong 0–3s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "Sai một bước",
+      "nhan_manh": "mất cả tháng"
+     }
+    },
+    {
+     "ma": "M02",
+     "ten": "Tiêu đề icon halo",
+     "bo": "hook",
+     "dung_khi": "Nhấn một luận điểm bằng một biểu tượng",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "Sai một bước",
+      "nhan_manh": "mất cả tháng"
+     }
+    },
+    {
+     "ma": "M03",
+     "ten": "Caption theo cụm",
+     "bo": "tu_khoa",
+     "dung_khi": "Xem mẫu caption/overlay ngắn có từ nhấn",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "M04",
+     "ten": "Sơ đồ suy luận",
+     "bo": "buoc",
+     "dung_khi": "Đầu vào → xử lý → kết quả (3 ô)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "M05",
+     "ten": "Mạng nút",
+     "bo": "the",
+     "dung_khi": "Kết nối, học tập, hệ thống",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M06",
+     "ten": "Quả cầu/quỹ đạo",
+     "bo": "the",
+     "dung_khi": "Chủ đề công nghệ, tổng quan",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M07",
+     "ten": "Mắt cảnh báo",
+     "bo": "canh_bao",
+     "dung_khi": "Điều cần kiểm tra/chú ý",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "CẢNH BÁO",
+      "tieu_de": "Đừng làm điều này",
+      "phu": "Sai lầm phổ biến nhất"
+     }
+    },
+    {
+     "ma": "M08",
+     "ten": "Cột tăng dần",
+     "bo": "bieu_do",
+     "dung_khi": "Dữ liệu/khái niệm có hướng tăng (tối đa 6 giá trị 0–100)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "Hiệu quả",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90"
+     }
+    },
+    {
+     "ma": "M09",
+     "ten": "Hai đường đối chiếu",
+     "bo": "so_sanh",
+     "dung_khi": "Minh họa hai hướng (không phải dữ liệu đo)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "M10",
+     "ten": "Lộ trình 4 bước",
+     "bo": "buoc",
+     "dung_khi": "Hướng dẫn thao tác theo bước",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "M11",
+     "ten": "So sánh hai panel",
+     "bo": "so_sanh",
+     "dung_khi": "Hai output/phương án cạnh nhau",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "M12",
+     "ten": "B-roll callout",
+     "bo": "the",
+     "dung_khi": "Chỉ vùng UI cần chú ý trên màn hình",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M13",
+     "ten": "Trước–sau",
+     "bo": "so_sanh",
+     "dung_khi": "Cho thấy thay đổi trước/sau",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "M14",
+     "ten": "Panel + người dẫn",
+     "bo": "ten_nguoi",
+     "dung_khi": "Vừa demo vừa giải thích (PiP)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "Tên của bạn",
+      "phu": "Chuyên gia / vai trò"
+     }
+    },
+    {
+     "ma": "M15",
+     "ten": "Số liệu đếm",
+     "bo": "so_lon",
+     "dung_khi": "Một con số có nguồn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "120",
+      "hau_to": "%",
+      "tieu_de": "Tăng trưởng sau 30 ngày"
+     }
+    },
+    {
+     "ma": "M16",
+     "ten": "Nhãn phiên bản",
+     "bo": "the",
+     "dung_khi": "Đánh dấu bản chỉnh/phiên bản",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M17",
+     "ten": "Wipe mép sáng",
+     "bo": "chuong",
+     "dung_khi": "Chuyển nội dung trong panel sang graphic",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    },
+    {
+     "ma": "M18",
+     "ten": "CTA",
+     "bo": "cta",
+     "dung_khi": "Một hành động cuối video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Theo dõi để xem tiếp",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW"
+     }
+    }
+   ]
+  },
+  {
+   "id": "proof-motion",
+   "ten": "TISA Proof Motion (cam–vàng, thẻ minh chứng)",
+   "mo_ta": "Video dọc nền tối #0D1321 với hook cam–vàng, A-roll làm mờ 18px phủ nền, vòng mặt tròn phía trên và thẻ minh chứng bo góc phía dưới; tiêu đề Barlow Condensed đen nghiêng. Dùng cho video chia sẻ kiến thức/công cụ cần chứng minh bằng số liệu, giao diện, quy trìn",
+   "mau": {
+    "nen": "#0D1321",
+    "nen2": "#161C27",
+    "chu": "#FFFFFF",
+    "nhan": "#F47725",
+    "nhan2": "#FFDD36"
+   },
+   "giao": {
+    "f1": "Barlow Condensed",
+    "w1": 900,
+    "i1": 1,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 800,
+    "the": "dac",
+    "r": 18,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#FFDD36"
+   },
+   "xem": "/tisa-video/phong-cach/proof-motion/xem.jpg",
+   "quy_tac": [
+    "Cấu trúc: hook cam–vàng 1.5–3s → thân bài A-roll mờ 18px + vòng mặt Ø400 (top370) + thẻ 880×620 (left64, top880) → CTA quay lại người nói.",
+    "Title 3–7 từ, 1–2 dòng; câu dài thì chia thành nhiều thẻ/caption.",
+    "Phụ đề mặc định chọn lọc; chỉ chạy full khi người dùng yêu cầu; chỉ highlight từ khi có timestamp thật.",
+    "Graphic bắt đầu sau khi câu dẫn hé lộ ý, giữ 2.5–6s để kịp đọc; motion opacity+Y+scale, spring vào nhanh, stagger, exit cuối cảnh.",
+    "Flash trắng chỉ ở vài điểm đổi chủ đề, không flash ở mọi cut; không dùng chuyển cảnh lạ làm đứt lời.",
+    "Giữ vùng an toàn: trái 70, phải 150, trên 160, dưới 290 px; vùng phải chừa cho UI nền tảng."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "PM01",
+     "ten": "Hook cam–vàng",
+     "bo": "hook",
+     "dung_khi": "Hook 0–3s với collage và headline",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "3 Ý TƯỞNG MỚI",
+      "nhan_manh": "VẼ RÕ Ý TƯỞNG",
+      "muc": "Khảo sát / Thiết kế / Thực hiện / Kiểm tra"
+     }
+    },
+    {
+     "ma": "PM02",
+     "ten": "Câu nhấn + dấu hỏi",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn sự tò mò, câu hỏi gợi mở",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "BẠN ĐÃ BIẾT CHƯA?",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "PM03",
+     "ten": "Nhãn chương + icon",
+     "bo": "chuong",
+     "dung_khi": "Giới thiệu tên công cụ/chương",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "CÔNG CỤ CỦA BẠN"
+     }
+    },
+    {
+     "ma": "PM04",
+     "ten": "Biểu đồ hiệu suất",
+     "bo": "bieu_do",
+     "dung_khi": "So sánh giá trị có thật (biểu đồ cột)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "HIỆU SUẤT",
+      "muc": "[{label: Khảo sát, value: 42},{Thiết kế,76},{Thực hiện,92},{Kiểm tra,68}]",
+      "hau_to": "%"
+     }
+    },
+    {
+     "ma": "PM05",
+     "ten": "Bộ đếm kết quả",
+     "bo": "so_lon",
+     "dung_khi": "Nhấn một con số",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "335",
+      "hau_to": "K",
+      "tieu_de": "KẾT QUẢ"
+     }
+    },
+    {
+     "ma": "PM06",
+     "ten": "Terminal từng dòng",
+     "bo": "buoc",
+     "dung_khi": "Mô tả quy trình kỹ thuật",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "QUY TRÌNH THỰC HIỆN",
+      "muc": "['$ chuẩn-bị dữ-liệu','✓ Đã đọc thông tin đầu vào','→ Tạo kế hoạch theo nội dung','✓ Kiểm tra từng bước','✓ Hoàn tất bản minh họa']"
+     }
+    },
+    {
+     "ma": "PM07",
+     "ten": "Chỉ số giảm + mũi tên",
+     "bo": "so_lon",
+     "dung_khi": "Nhấn mức giảm",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "50",
+      "hau_to": "%",
+      "tieu_de": "GIẢM THỜI GIAN"
+     }
+    },
+    {
+     "ma": "PM08",
+     "ten": "Prompt + con trỏ click",
+     "bo": "the",
+     "dung_khi": "Diễn giải thao tác UI",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "THỬ MỘT CÂU LỆNH",
+      "phu": "Giải thích ngắn gọn",
+      "nhan_manh": "Tạo kế hoạch từ dữ liệu đã có"
+     }
+    },
+    {
+     "ma": "PM09",
+     "ten": "Lưới công cụ + highlight",
+     "bo": "checklist",
+     "dung_khi": "Chỉ vùng cần nhìn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "BỘ CÔNG CỤ",
+      "muc": "Nhóm 1..Nhóm 8 (label, icon tùy chọn)"
+     }
+    },
+    {
+     "ma": "PM10",
+     "ten": "Trạng thái lỗi → thành công",
+     "bo": "canh_bao",
+     "dung_khi": "Cho thấy xử lý vấn đề",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "CẢNH BÁO",
+      "tieu_de": "CHUYỂN TRẠNG THÁI",
+      "phu": "Sai lầm phổ biến nhất",
+      "nhan_manh": "ĐÃ XỬ LÝ"
+     }
+    },
+    {
+     "ma": "PM11",
+     "ten": "Carousel lựa chọn",
+     "bo": "the",
+     "dung_khi": "Chuyển lựa chọn tự động (3 lựa chọn ngắn)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "CHỌN PHƯƠNG ÁN",
+      "phu": "Giải thích ngắn gọn",
+      "muc": "Phương án A / B / C / D"
+     }
+    },
+    {
+     "ma": "PM12",
+     "ten": "Thanh phân bổ ngân sách",
+     "bo": "bieu_do",
+     "dung_khi": "Biểu đồ thanh ngang",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "PHÂN BỔ NGUỒN LỰC",
+      "muc": "[{Nghiên cứu,78},{Nội dung,64},{Thiết kế,53},{Kiểm tra,39}]",
+      "hau_to": "%"
+     }
+    },
+    {
+     "ma": "PM13",
+     "ten": "Mạng lưới tri thức",
+     "bo": "checklist",
+     "dung_khi": "Biểu diễn các liên kết",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "KẾT NỐI DỮ LIỆU",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "PM14",
+     "ten": "Mascot pixel + terminal",
+     "bo": "buoc",
+     "dung_khi": "Minh họa kỹ thuật vui",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "TRỢ LÝ ĐANG XỬ LÝ",
+      "muc": "['$ đọc thông tin','✓ liên kết nguồn','✓ lưu kết quả']",
+      "nhan_manh": "Đang kết nối dữ liệu..."
+     }
+    },
+    {
+     "ma": "PM15",
+     "ten": "Tiêu đề kỹ năng + tag",
+     "bo": "checklist",
+     "dung_khi": "Giải thích khái niệm",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "HỆ THỐNG KỸ NĂNG",
+      "muc": "tag nhãn ngắn"
+     }
+    },
+    {
+     "ma": "PM16",
+     "ten": "Tài liệu + viền nhấn",
+     "bo": "the",
+     "dung_khi": "Nhấn dòng trong tài liệu",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "ĐỌC ĐÚNG ĐIỂM",
+      "phu": "Giải thích ngắn gọn",
+      "muc": "['Mục tiêu: hiểu đúng nhu cầu','Dữ liệu: những thông tin đã có','Kế hoạch: chia bước thực hiện','Kiểm tra: đối chiếu kết quả','Hoàn thiện: sửa điểm còn thiếu']"
+     }
+    },
+    {
+     "ma": "PM17",
+     "ten": "Thẻ tác giả kem–cam",
+     "bo": "ten_nguoi",
+     "dung_khi": "Chân dung và thông tin nguồn",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "Tên của bạn",
+      "phu": "Chuyên môn thực tế",
+      "muc": "Kinh nghiệm / Chuyên môn / Nguồn tin"
+     }
+    },
+    {
+     "ma": "PM18",
+     "ten": "Sơ đồ tác vụ → kỹ năng",
+     "bo": "buoc",
+     "dung_khi": "Quy trình nhiều bước",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Ý tưởng / Nghiên cứu / Nội dung / Thiết kế / Kiểm tra / Xuất bản",
+      "nhan_manh": "TÁC VỤ CỦA BẠN"
+     }
+    },
+    {
+     "ma": "PM19",
+     "ten": "CTA nhận tài liệu",
+     "bo": "cta",
+     "dung_khi": "Lời mời nhận tài liệu theo brief",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "NHẬN TÀI LIỆU",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "Xem hướng dẫn trong phần mô tả"
+     }
+    },
+    {
+     "ma": "PM20",
+     "ten": "Follow + từ khóa xanh",
+     "bo": "cta",
+     "dung_khi": "CTA cuối video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Follow",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "HỌC"
+     }
+    }
+   ]
+  },
+  {
+   "id": "recap-cam",
+   "ten": "TISA Recap Cam (trắng–cam)",
+   "mo_ta": "Phong cách recap nền tối #101114 với chữ đậm nghiêng trắng–cam #F5A623, B-roll trong card bo góc trên nền mờ, collage và card nền lưới cho luận điểm lớn. Dùng cho video recap sự kiện, talking-head chia sẻ, giới thiệu địa điểm/đơn vị đồng hành/quà tặng.",
+   "mau": {
+    "nen": "#101114",
+    "nen2": "#1d2024",
+    "chu": "#fffaf3",
+    "nhan": "#F5A623",
+    "nhan2": "#183448"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 800,
+    "i1": 1,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 700,
+    "the": "toi",
+    "r": 24,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#F5A623"
+   },
+   "xem": "/tisa-video/phong-cach/recap-cam/xem.jpg",
+   "quy_tac": [
+    "Lời nói là trục: đổi hình theo ý nghĩa; A-roll có thể 4–6s, B-roll/card 2–5s; không ép cắt theo nhạc.",
+    "Chữ tóm ý chọn lọc, không karaoke từng từ: dòng dẫn trắng nhỏ, dòng chính cam lớn, đậm nghiêng có bóng tối.",
+    "Tránh che mắt/mặt; vùng chữ khởi điểm x 90–930, y 180–1620; vùng an toàn trái 90, phải 150, trên 180, dưới 300.",
+    "Khung sườn: M01 hook, M02/M10 caption, M06/M07 B-roll, M09 luận điểm, M16 kết; chỉ thêm M03/M04/M05/M12/M13 khi nội dung thật cần, không ép đủ 18 mẫu.",
+    "B-roll dọc/ngang giữ tỷ lệ trong card bo góc, nền ngoài mờ tối; giữ giọng nói khi hình chuyển sang B-roll.",
+    "Animation ngắn, stagger, easing mềm; không zoom/bounce mạnh mọi cảnh; glitch dải ngang dùng thưa ~0.3–0.4s quanh cut."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "M01",
+     "ten": "Hook hai dòng",
+     "bo": "hook",
+     "dung_khi": "Hook 0–3s, đặt chồng lên video nguồn",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "CÔNG VIỆC CỦA BẠN",
+      "tieu_de": "có thể nhẹ hơn?",
+      "nhan_manh": "(trống)"
+     }
+    },
+    {
+     "ma": "M02",
+     "ten": "Phụ đề tóm ý",
+     "bo": "tu_khoa",
+     "dung_khi": "Tóm ý quan trọng bằng chữ chồng lên video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "MỘT VIỆC NHỎ",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "nhan": "BẮT ĐẦU TỪ"
+     }
+    },
+    {
+     "ma": "M03",
+     "ten": "Thẻ số đếm",
+     "bo": "so_lon",
+     "dung_khi": "Số liệu có nguồn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "NGƯỜI THAM DỰ",
+      "so": "120",
+      "hau_to": "%",
+      "tieu_de": "CÙNG HỌC HỎI"
+     }
+    },
+    {
+     "ma": "M04",
+     "ten": "Bản đồ địa điểm",
+     "bo": "the",
+     "dung_khi": "Địa điểm có ảnh bản đồ thật",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "ĐỊA ĐIỂM SỰ KIỆN",
+      "tieu_de": "ĐIỂM HẸN HÔM NAY",
+      "phu": "Địa chỉ do người dùng cung cấp"
+     }
+    },
+    {
+     "ma": "M05",
+     "ten": "Collage ba khung",
+     "bo": "the",
+     "dung_khi": "Ba vai tư liệu sự kiện (bối cảnh/nhân vật/phản hồi)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "NGƯỜI THAM DỰ",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M06",
+     "ten": "B-roll dọc bo góc",
+     "bo": "the",
+     "dung_khi": "B-roll dọc",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "MỘT GÓC NHÌN MỚI",
+      "tieu_de": "TỪ THỰC TẾ",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M07",
+     "ten": "B-roll ngang nền mờ",
+     "bo": "the",
+     "dung_khi": "B-roll ngang",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "CÔNG CỤ PHÙ HỢP",
+      "tieu_de": "TIẾT KIỆM THỜI GIAN",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M08",
+     "ten": "B-roll công nghệ",
+     "bo": "the",
+     "dung_khi": "Công nghệ minh họa",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "ỨNG DỤNG CÔNG NGHỆ",
+      "tieu_de": "VÀO CÔNG VIỆC",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M09",
+     "ten": "Luận điểm nền lưới",
+     "bo": "checklist",
+     "dung_khi": "Luận điểm lớn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "CÔNG CỤ TỐT",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "nhan": "ĐIỀU ĐÁNG NHỚ",
+      "nhan_manh": "CẦN CÁCH DÙNG ĐÚNG"
+     }
+    },
+    {
+     "ma": "M10",
+     "ten": "Phụ đề điều kiện",
+     "bo": "tu_khoa",
+     "dung_khi": "Điều kiện/hệ quả",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "HÃY THỬ MỘT CÁCH MỚI",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "nhan": "NẾU MUỐN TIẾN BỘ"
+     }
+    },
+    {
+     "ma": "M11",
+     "ten": "Thẻ thực hành",
+     "bo": "the",
+     "dung_khi": "Chứng minh thực hành",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "TỪ Ý TƯỞNG",
+      "tieu_de": "ĐẾN VIỆC LÀM",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M12",
+     "ten": "Thẻ đơn vị đồng hành",
+     "bo": "ten_nguoi",
+     "dung_khi": "Tài trợ/đơn vị đồng hành",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "THƯƠNG HIỆU CỦA BẠN",
+      "phu": "Chuyên gia / vai trò",
+      "nhan": "ĐỒNG HÀNH CÙNG BẠN"
+     }
+    },
+    {
+     "ma": "M13",
+     "ten": "Quà tặng nền lưới",
+     "bo": "checklist",
+     "dung_khi": "Quà có thật",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "MỘT PHẦN QUÀ",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "nhan": "DÀNH CHO NGƯỜI THAM GIA",
+      "nhan_manh": "ĐANG CHỜ BẠN"
+     }
+    },
+    {
+     "ma": "M14",
+     "ten": "Từ khóa xếp lớp",
+     "bo": "tu_khoa",
+     "dung_khi": "Chuỗi từ khóa học/chia sẻ/thực hành",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "CHIA SẺ",
+      "nhan_manh": "THỰC HÀNH",
+      "nhan": "HỌC HỎI"
+     }
+    },
+    {
+     "ma": "M15",
+     "ten": "Chuyển cảnh dải ngang",
+     "bo": "chuong",
+     "dung_khi": "Đổi shot, dùng thưa (~0.3–0.4s quanh cut)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHUYỂN SANG",
+      "tieu_de": "GÓC NHÌN MỚI"
+     }
+    },
+    {
+     "ma": "M16",
+     "ten": "Badge kết thúc",
+     "bo": "cta",
+     "dung_khi": "CTA/nhắc chủ đề cuối video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "CÙNG BẠN TIẾN BỘ",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW",
+      "nhan": "BẮT ĐẦU HÔM NAY"
+     }
+    },
+    {
+     "ma": "M17",
+     "ten": "So sánh hai cách làm",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh cũ/mới (mẫu mở rộng)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "CÁCH MỚI",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3",
+      "nhan": "CÁCH CŨ"
+     }
+    },
+    {
+     "ma": "M18",
+     "ten": "Checklist ba bước",
+     "bo": "checklist",
+     "dung_khi": "Quy trình 3 bước (mẫu mở rộng)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "THỬ • ĐO • CẢI THIỆN",
+      "muc": "Chọn một việc cần cải thiện / Thực hiện và đo kết quả / Điều chỉnh cách làm",
+      "nhan": "MỘT QUY TRÌNH RÕ RÀNG"
+     }
+    }
+   ]
+  },
+  {
+   "id": "warm-flow",
+   "ten": "Warm Flow cam–kem",
+   "mo_ta": "Phong cách ấm cam–kem–đen với headline Barlow Condensed đậm nghiêng, sơ đồ node–dây phát sáng và panel giao diện 2,5D. Hợp Reel danh sách công cụ/giải thích có người nói, B-roll, thẻ số và infographic luồng công việc.",
+   "mau": {
+    "nen": "#FFF4E4",
+    "nen2": "#14151D",
+    "chu": "#211C1B",
+    "nhan": "#ED8B26",
+    "nhan2": "#FFC974"
+   },
+   "giao": {
+    "f1": "Barlow Condensed",
+    "w1": 900,
+    "i1": 1,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 700,
+    "the": "sang",
+    "r": 26,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#ED8B26"
+   },
+   "xem": "/tisa-video/phong-cach/warm-flow/xem.jpg",
+   "quy_tac": [
+    "Mặc định 9:16 1080×1920, 30fps, phụ đề tiếng Việt, tông cam–kem; độ dài cảnh theo nghĩa câu (nhịp lớn 1,3–6s), không ép đều 3 giây.",
+    "Chọn layout theo nghĩa: người nói cho nhận xét, thẻ số cho tên mục, B-roll cho tình huống, infographic cho luồng, panel cho đầu ra, CTA cho hành động; luân phiên talking/split/broll/graphic.",
+    "Cam–kem–đen–trắng là nền tảng; đỏ chỉ cho tương phản/cảnh báo, xanh chỉ cho trạng thái hoàn tất.",
+    "Headline đậm nghiêng và phụ đề nhỏ là hai cấp thông tin, không để hai câu tranh cùng vị trí; chữ quan trọng trong vùng x=100–930, y=190–1560.",
+    "Sơ đồ reveal theo thứ tự đường → node → kết quả, các node cách nhau vài frame, kết quả được giữ đủ lâu để đọc.",
+    "Phụ đề chỉ chứa lời nói thật, tối đa 2 dòng ≤48 ký tự/dòng; không thu nhỏ chữ quá mức, không thêm câu tự viết."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "WF01",
+     "ten": "Hook vòng panel",
+     "bo": "hook",
+     "dung_khi": "Mở đầu video dạng danh sách N mục",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "Sai một bước",
+      "nhan_manh": "mất cả tháng"
+     }
+    },
+    {
+     "ma": "WF02",
+     "ten": "Thẻ số đĩa xoay",
+     "bo": "chuong",
+     "dung_khi": "Chuyển chương / giới thiệu từng mục",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    },
+    {
+     "ma": "WF03",
+     "ten": "Con số lợi ích",
+     "bo": "checklist",
+     "dung_khi": "Nhấn một số liệu có thật (%)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "WF04",
+     "ten": "Headline gạch sáng",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn một ý quan trọng",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "WF05",
+     "ten": "Hub nghiên cứu",
+     "bo": "the",
+     "dung_khi": "Nhiều nguồn hội tụ về một tâm",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF06",
+     "ten": "Tìm kiếm hội tụ",
+     "bo": "so_lon",
+     "dung_khi": "Ba nguồn/kênh → một kết quả",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "impact-soft",
+     "truong": {
+      "nhan": "KẾT QUẢ",
+      "so": "120",
+      "hau_to": "%",
+      "tieu_de": "Tăng trưởng sau 30 ngày"
+     }
+    },
+    {
+     "ma": "WF07",
+     "ten": "Hệ thống thương hiệu",
+     "bo": "the",
+     "dung_khi": "Nói về màu sắc, chữ, giọng điệu thương hiệu",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF08",
+     "ten": "Chiến dịch đa kênh",
+     "bo": "the",
+     "dung_khi": "Brief → AI agent → 4 kênh",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF09",
+     "ten": "Tài liệu kính phóng đại",
+     "bo": "the",
+     "dung_khi": "Phóng to vùng đầu ra của tài liệu",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF10",
+     "ten": "Giao diện + con trỏ",
+     "bo": "the",
+     "dung_khi": "Chỉ vào thao tác trên giao diện",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF11",
+     "ten": "Trước và sau",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh hai trạng thái",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "WF12",
+     "ten": "Bốn bước quy trình",
+     "bo": "buoc",
+     "dung_khi": "Hướng dẫn tuần tự 4 bước",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "WF13",
+     "ten": "Hội đồng phản biện",
+     "bo": "the",
+     "dung_khi": "Ba vai trò/góc nhìn → một quyết định",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "WF14",
+     "ten": "Thẻ trích dẫn",
+     "bo": "trich_dan",
+     "dung_khi": "Giữ một ý chính cần nhớ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "tieu_de": "Làm ít nhưng làm đều mỗi ngày",
+      "phu": "Học Viện TISA"
+     }
+    },
+    {
+     "ma": "WF15",
+     "ten": "Timeline tiến độ",
+     "bo": "buoc",
+     "dung_khi": "Ba cột mốc theo thời gian",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "WF16",
+     "ten": "Biểu đồ kết quả",
+     "bo": "bieu_do",
+     "dung_khi": "Ba giá trị dạng cột (thay bằng dữ liệu thật)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "Hiệu quả",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90"
+     }
+    },
+    {
+     "ma": "WF17",
+     "ten": "CTA nhận tài liệu",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi bình luận từ khóa để nhận tài liệu",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Theo dõi để xem tiếp",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW"
+     }
+    },
+    {
+     "ma": "WF18",
+     "ten": "Ánh sáng chuyển ý",
+     "bo": "chuong",
+     "dung_khi": "Chuyển sang ý tiếp theo bằng vệt sáng ấm",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kem-cam",
+   "ten": "TISA Edit Kem–Cam",
+   "mo_ta": "Phong cách sáng ấm: nền kem, quầng cam nhẹ, thẻ trắng bo góc bóng mềm, tiêu đề serif Lora và nhãn Be Vietnam Pro, nhấn cam. Dùng cho talking-head dọc kiểu hướng dẫn/giới thiệu dịch vụ, luân phiên A-roll toàn khung, graphic trên – người dưới và graphic/B-roll t",
+   "mau": {
+    "nen": "#F5EFE2",
+    "nen2": "#FFFDFA",
+    "chu": "#201B17",
+    "nhan": "#DB512D",
+    "nhan2": "#E9B862"
+   },
+   "giao": {
+    "f1": "Lora",
+    "w1": 700,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 700,
+    "the": "sang",
+    "r": 30,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#E9B862"
+   },
+   "xem": "/tisa-video/phong-cach/kem-cam/xem.jpg",
+   "quy_tac": [
+    "Khung 9:16 1080×1920, 30 fps; bảng màu kem/cam/đen/trắng; Lora cho tiêu đề, Be Vietnam Pro cho nhãn.",
+    "Graphic diễn giải đúng câu đang nói, xuất hiện rồi giữ đủ lâu để đọc; tránh chuyển động lặp gây nhiễu chữ.",
+    "Luân phiên ba bố cục: A-roll toàn khung (overlay), graphic trên – người dưới (split), graphic/B-roll toàn khung (full).",
+    "Mỗi cụm ngữ nghĩa quan trọng chỉ 1 graphic; không dùng đủ 18 mẫu chỉ để lấp timeline; scenes không chồng nhau.",
+    "Tiêu đề tối đa 2 dòng, nhãn tối đa 2 dòng, CTA ngắn; giữ chữ tránh mép phải và vùng nút nền tảng phía dưới; không che mặt.",
+    "Không thêm CTA bán hàng, số liệu hay tuyên bố ngoài nguồn; M05/M14 dùng ảnh thật thì không lấy demo làm bằng chứng."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "M01",
+     "ten": "Nhãn hook ba tầng",
+     "bo": "hook",
+     "dung_khi": "Hook/chủ đề mở đầu",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "Biến ý tưởng thành video",
+      "nhan_manh": "mất cả tháng",
+      "phu": "Chuyên nghiệp và dễ dùng",
+      "muc": "Một quy trình rõ ràng"
+     }
+    },
+    {
+     "ma": "M02",
+     "ten": "Thanh trượt mức độ dễ",
+     "bo": "buoc",
+     "dung_khi": "Mức độ dễ hoặc tiến trình",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Bắt đầu thật đơn giản",
+      "muc": "Khó\nDễ",
+      "phu": "Từ phức tạp đến dễ sử dụng"
+     }
+    },
+    {
+     "ma": "M03",
+     "ten": "Thẻ người mới và xác nhận",
+     "bo": "the",
+     "dung_khi": "Người mới / hoàn thành",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Ai cũng có thể bắt đầu",
+      "phu": "Học từng bước, làm từng việc",
+      "muc": "Người mới\nĐã hoàn thành"
+     }
+    },
+    {
+     "ma": "M04",
+     "ten": "Quy trình ba bước",
+     "bo": "buoc",
+     "dung_khi": "Quy trình ngắn 3–4 bước",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Một quy trình gọn",
+      "muc": "Đưa video vào\nNêu yêu cầu\nNhận bản dựng",
+      "phu": "Tập trung vào nội dung"
+     }
+    },
+    {
+     "ma": "M05",
+     "ten": "Quay màn hình có callout",
+     "bo": "the",
+     "dung_khi": "Thao tác thật / quay màn hình (bắt buộc media thật)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Xem thao tác thực tế",
+      "phu": "Làm rõ từng bước",
+      "muc": "Chọn tệp\nKiểm tra nội dung"
+     }
+    },
+    {
+     "ma": "M06",
+     "ten": "Chữ nhấn lợi ích",
+     "bo": "checklist",
+     "dung_khi": "Lợi ích cần nhấn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "TỰ ĐỘNG HÓA",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "phu": "CÔNG VIỆC LẶP LẠI"
+     }
+    },
+    {
+     "ma": "M07",
+     "ten": "Timeline nhiều track",
+     "bo": "buoc",
+     "dung_khi": "Các lớp công việc / timeline",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Các lớp của bản dựng",
+      "muc": "Lời thoại\nPhụ đề\nHình minh họa\nĐồ họa",
+      "phu": "Xuất hiện theo lời nói"
+     }
+    },
+    {
+     "ma": "M08",
+     "ten": "Bộ icon tính năng",
+     "bo": "checklist",
+     "dung_khi": "Ba tính năng (icon)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Mỗi lớp có nhiệm vụ",
+      "muc": "Âm nhạc\nÂm thanh\nHiệu ứng",
+      "phu": "Cùng phục vụ một thông điệp"
+     }
+    },
+    {
+     "ma": "M09",
+     "ten": "Trình duyệt và prompt",
+     "bo": "buoc",
+     "dung_khi": "Mô tả quy trình số / prompt AI",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Từ yêu cầu đến kết quả",
+      "muc": "Mô tả cảnh cần tạo\nXem kết quả",
+      "phu": "Nhập yêu cầu rõ ràng"
+     }
+    },
+    {
+     "ma": "M10",
+     "ten": "Đường sáng quanh chủ thể",
+     "bo": "the",
+     "dung_khi": "Hiệu ứng bổ trợ: đường sáng quanh ngực",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Nhấn đúng thời điểm",
+      "phu": "Chuyển động có chủ đích"
+     }
+    },
+    {
+     "ma": "M11",
+     "ten": "Download vào timeline",
+     "bo": "buoc",
+     "dung_khi": "Tải xuống và đưa vào bản dựng",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "Đưa tài sản vào bản dựng",
+      "muc": "Tải xuống\nChèn vào timeline",
+      "phu": "Một bước hoàn chỉnh"
+     }
+    },
+    {
+     "ma": "M12",
+     "ten": "B-roll thẻ nổi và vòng sáng",
+     "bo": "checklist",
+     "dung_khi": "B-roll / ẩn dụ lợi ích (toàn khung)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Để công cụ hỗ trợ bạn",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả",
+      "phu": "Tập trung vào điều quan trọng"
+     }
+    },
+    {
+     "ma": "M13",
+     "ten": "Hai nhãn nhấn theo cụm ý",
+     "bo": "tu_khoa",
+     "dung_khi": "Cô đọng câu nhấn: hai nhãn nghiêng",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "BẠN CHUẨN BỊ NỘI DUNG",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "phu": "CÔNG CỤ HỖ TRỢ PHẦN DỰNG"
+     }
+    },
+    {
+     "ma": "M14",
+     "ten": "Montage mẫu trượt ngang",
+     "bo": "checklist",
+     "dung_khi": "Nhiều mẫu/sản phẩm: montage ngang",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Nhiều cách thể hiện",
+      "muc": "Sáng và gọn\nTập trung nội dung\nẤm và tinh tế",
+      "phu": "Chọn theo thông điệp"
+     }
+    },
+    {
+     "ma": "M15",
+     "ten": "Thẻ ngành thu gọn",
+     "bo": "checklist",
+     "dung_khi": "Danh sách ngành (thẻ thu gọn)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Phù hợp từng lĩnh vực",
+      "muc": "Bất động sản\nLàm đẹp\nPhát triển bản thân\nGiáo dục\nSáng tạo nội dung",
+      "phu": "Một hệ thống linh hoạt"
+     }
+    },
+    {
+     "ma": "M16",
+     "ten": "Tùy chỉnh và chat nhập chữ",
+     "bo": "the",
+     "dung_khi": "Tùy chỉnh / chat nhập chữ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Điều chỉnh theo yêu cầu",
+      "phu": "Nhắn bằng tiếng Việt",
+      "muc": "Đổi màu\nĐổi chữ\nĐổi nhạc"
+     }
+    },
+    {
+     "ma": "M17",
+     "ten": "Đường dẫn hỗ trợ",
+     "bo": "cta",
+     "dung_khi": "Đồng hành / quy trình: đường chấm",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "ĐỒNG HÀNH TỪNG BƯỚC",
+      "phu": "ĐẾN BẢN DỰNG CỦA BẠN",
+      "nhan_manh": "FOLLOW"
+     }
+    },
+    {
+     "ma": "M18",
+     "ten": "CTA ba tầng",
+     "bo": "cta",
+     "dung_khi": "Kết thúc có hành động (CTA ba tầng)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "KHÁM PHÁ THÊM",
+      "phu": "BẮT ĐẦU NGAY",
+      "nhan_manh": "FOLLOW",
+      "muc": "XEM HƯỚNG DẪN"
+     }
+    }
+   ]
+  },
+  {
+   "id": "red-white",
+   "ten": "Đỏ–Trắng",
+   "mo_ta": "Phong cách tối giản đỏ #C81024 trên giấy trắng ấm/nền tối, chữ ba tầng (dẫn nhập nhỏ – từ khóa đậm trên thanh đỏ – dòng phụ in nghiêng). Hợp video hướng dẫn, talking-head chia sẻ công cụ, quy trình, CTA lưu/theo dõi.",
+   "mau": {
+    "nen": "#F8F5F0",
+    "nen2": "#1A2428",
+    "chu": "#242124",
+    "nhan": "#C81024",
+    "nhan2": "#FFFFFF"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 900,
+    "i1": 0,
+    "hoa": 1,
+    "f2": "Be Vietnam Pro",
+    "w2": 400,
+    "f3": "Lora",
+    "the": "sang",
+    "r": 10,
+    "goc": 0,
+    "sang": 0
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#C81024"
+   },
+   "xem": "/tisa-video/phong-cach/red-white/xem.jpg",
+   "quy_tac": [
+    "Video dọc 1080×1920, 30fps; cắt theo câu và ý nghĩa, không cắt mất âm đầu/cuối.",
+    "Chỉ nhấn 1–4 từ khóa bằng thanh đỏ, không phủ đỏ mọi từ; chữ dài thì tự giảm cỡ, không kéo giãn, giữ đủ dấu.",
+    "Chuyển động vào 0,25–0,45s, trễ giữa các tầng 0,08–0,16s, ra 0,18–0,25s; slide ngang gắn với đổi nhóm ý.",
+    "Thẻ graphic M03–M06, M10–M15 dùng khi đổi khái niệm/số/quy trình/CTA; M01, M02, M07, M08, M16–M18 là overlay trên video.",
+    "Phụ đề bám đúng lời thực, tối đa 2 dòng, chừa vùng giao diện nền tảng; soát tên riêng, tên app, con số.",
+    "SFX chỉ ở đổi thẻ, nhấn số, click thao tác hoặc CTA; âm lượng 0,15–0,30, không gán vào mọi từ; giữ tiếng nguồn khi chèn B-roll."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "M01",
+     "ten": "Phụ đề ba tầng",
+     "bo": "tu_khoa",
+     "dung_khi": "Phụ đề lời nói theo cụm: dẫn nhập nhỏ – từ khóa – dòng phụ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "M02",
+     "ten": "Từ khóa nền đỏ",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn 1–4 từ khóa quan trọng trên thanh đỏ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "M03",
+     "ten": "Lợi ích chữ nổi",
+     "bo": "checklist",
+     "dung_khi": "Nhấn lợi ích/con số lớn dạng chữ nổi 3D",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "M04",
+     "ten": "Bước làm + điện thoại",
+     "bo": "buoc",
+     "dung_khi": "Giới thiệu một bước thao tác trên điện thoại",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "M05",
+     "ten": "Công cụ âm thanh",
+     "bo": "the",
+     "dung_khi": "Nói về âm thanh, giọng nói, micro",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M06",
+     "ten": "Danh mục trượt ngang",
+     "bo": "the",
+     "dung_khi": "Liệt kê nhiều lựa chọn/phong cách lần lượt",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "M07",
+     "ten": "Lưu video / CTA",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi lưu video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Theo dõi để xem tiếp",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW"
+     }
+    },
+    {
+     "ma": "M08",
+     "ten": "Tên người / lower third",
+     "bo": "ten_nguoi",
+     "dung_khi": "Giới thiệu người nói, chức danh",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop-soft",
+     "truong": {
+      "tieu_de": "Tên của bạn",
+      "phu": "Chuyên gia / vai trò"
+     }
+    },
+    {
+     "ma": "M09",
+     "ten": "Trích dẫn hai dòng",
+     "bo": "trich_dan",
+     "dung_khi": "Chốt ý chính dạng trích dẫn",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "tieu_de": "Làm ít nhưng làm đều mỗi ngày",
+      "phu": "Học Viện TISA"
+     }
+    },
+    {
+     "ma": "M10",
+     "ten": "Checklist lần lượt",
+     "bo": "checklist",
+     "dung_khi": "Danh sách kiểm tra 2–4 ý",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "M11",
+     "ten": "Bộ đếm lợi ích",
+     "bo": "checklist",
+     "dung_khi": "Nhấn một con số",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "M12",
+     "ten": "So sánh hai cột",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh trước/sau",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "M13",
+     "ten": "Khung demo điện thoại",
+     "bo": "bang_chung",
+     "dung_khi": "Minh họa thao tác (không phải bằng chứng sản phẩm)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "so": "1,2 triệu",
+      "nhan": "LƯỢT XEM",
+      "phu": "chỉ sau 7 ngày"
+     }
+    },
+    {
+     "ma": "M14",
+     "ten": "Lưới portfolio",
+     "bo": "checklist",
+     "dung_khi": "Giới thiệu bộ sưu tập/nhóm nội dung (6 ô)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "M15",
+     "ten": "Mở chương / chapter",
+     "bo": "chuong",
+     "dung_khi": "Mở một phần/chương mới",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    },
+    {
+     "ma": "M16",
+     "ten": "Gạch nhấn mở ngang",
+     "bo": "tu_khoa",
+     "dung_khi": "Nhấn từ khóa bằng gạch chân đỏ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "M17",
+     "ten": "Chuyển cảnh giấy trắng",
+     "bo": "chuong",
+     "dung_khi": "Chuyển cảnh/đổi nhóm ý",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    },
+    {
+     "ma": "M18",
+     "ten": "Theo dõi / kết video",
+     "bo": "cta",
+     "dung_khi": "CTA theo dõi cuối video",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Theo dõi để xem tiếp",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW"
+     }
+    }
+   ]
+  },
+  {
+   "id": "magenta",
+   "ten": "TISA Magenta Explainer",
+   "mo_ta": "Phong cách giải thích hồng–tím–đen: nền đen tím có quầng hồng, thẻ kính đỏ tím, chữ đinh Barlow Condensed, nhiều cảnh tài liệu/trang sách/UI. Hợp video giảng giải, giới thiệu ebook, khóa học, bộ tài liệu; gốc 16:9 nhưng có bố cục 9:16 (sân khấu 1000×1550 phóng",
+   "mau": {
+    "nen": "#100810",
+    "nen2": "#290A20",
+    "chu": "#F5F1F4",
+    "nhan": "#EC258B",
+    "nhan2": "#F4BF34"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 900,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 700,
+    "the": "toi",
+    "r": 26,
+    "goc": 0,
+    "sang": 1
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#EC258B"
+   },
+   "xem": "/tisa-video/phong-cach/magenta/xem.jpg",
+   "quy_tac": [
+    "Mỗi cảnh giải thích một ý: người nói → từ khóa → tài liệu/UI minh họa → nhấn dòng → quay lại người nói; chọn mẫu theo ý nghĩa, không rải đủ 20 mẫu.",
+    "Chữ đinh ngắn 3–8 từ, bẻ dòng có chủ ý; không dùng cả đoạn thoại làm tiêu đề.",
+    "Một graphic mặc định 4–6.5 giây; thời điểm item (atMs) khớp từ khóa trong lời nói, mặc định cách nhau 0.75s.",
+    "Phụ đề chép đúng lời, sửa lỗi ASR tiếng Việt/tên riêng/số; tối đa 2 dòng, nhấn một cụm bằng nền hồng, giữ dưới mặt và tránh nút giao diện nền tảng.",
+    "Không đặt cùng lúc caption dài và graphic dày chữ.",
+    "Chữ sau người chỉ khi có foreground alpha thật đã rà; 9:16 thì graphic xếp dọc, split graphic trên/người dưới, không kéo giãn nguồn."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "ME01",
+     "ten": "Chữ đinh sau người",
+     "bo": "the",
+     "dung_khi": "Nhấn một câu quan trọng; layout keyed cần video foreground alpha để chữ nằm sau người",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME02",
+     "ten": "Từ khóa hiện dần",
+     "bo": "tu_khoa",
+     "dung_khi": "Xây ý từng cụm từ khóa theo lời nói",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "Điều quan trọng nhất",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN"
+     }
+    },
+    {
+     "ma": "ME03",
+     "ten": "Mục lục năm chương",
+     "bo": "chuong",
+     "dung_khi": "Giới thiệu cấu trúc 5 phần, chương đang nói sáng hơn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "Bắt đầu từ đâu?"
+     }
+    },
+    {
+     "ma": "ME04",
+     "ten": "Danh sách có trạng thái",
+     "bo": "checklist",
+     "dung_khi": "Liệt kê 1–4 ý, thêm dòng và dấu tích theo lời giải thích",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "ME05",
+     "ten": "Bìa sách và trang vệ tinh",
+     "bo": "the",
+     "dung_khi": "Giới thiệu ebook/tài liệu: bìa nổi giữa, các trang bay vào hai bên",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME06",
+     "ten": "Sách mở/lật trang",
+     "bo": "the",
+     "dung_khi": "Lật qua nội dung sách/tài liệu nhiều trang (≥6 ảnh), cảnh ≥5.5s",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME07",
+     "ten": "Kim tự tháp kiến thức",
+     "bo": "the",
+     "dung_khi": "Ý chính ở đỉnh, tầng tài liệu rộng dần bên dưới (≥5 ảnh)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME08",
+     "ten": "Hồ sơ xòe quạt",
+     "bo": "the",
+     "dung_khi": "Khoe bộ tài liệu/hồ sơ: trang bung quạt rồi dàn hàng (≥3 ảnh)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME09",
+     "ten": "Checklist sáng từng dòng",
+     "bo": "checklist",
+     "dung_khi": "Danh sách việc cần làm, sáng/tích từng dòng theo lời",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "ME10",
+     "ten": "Giao diện bật công cụ",
+     "bo": "the",
+     "dung_khi": "Mô tả công cụ/tính năng: panel UI với công tắc bật dần và tài liệu đầu ra",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME11",
+     "ten": "Phóng chi tiết tài liệu",
+     "bo": "the",
+     "dung_khi": "Chỉ vào một chi tiết thật trong trang tài liệu (crop thật)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME12",
+     "ten": "So sánh hai phương án",
+     "bo": "so_sanh",
+     "dung_khi": "So sánh đúng 2 lựa chọn, kết luận nghiêng về phương án 2",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "Cách cũ và cách mới",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3"
+     }
+    },
+    {
+     "ma": "ME13",
+     "ten": "Mười trang mở đầu",
+     "bo": "hook",
+     "dung_khi": "Lướt qua 10 trang đầu/tiến trình nhiều phần (≥10 ảnh)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "whoosh-soft",
+     "truong": {
+      "nhan": "BẠN CÓ BIẾT",
+      "tieu_de": "Sai một bước",
+      "nhan_manh": "mất cả tháng"
+     }
+    },
+    {
+     "ma": "ME14",
+     "ten": "Thời gian/tiến độ",
+     "bo": "buoc",
+     "dung_khi": "Thể hiện tiến độ hoặc thời gian tới một mốc cuối",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "3 bước làm ngay",
+      "muc": "Chuẩn bị\nThực hiện\nKiểm tra"
+     }
+    },
+    {
+     "ma": "ME15",
+     "ten": "Bảng chi phí cộng dồn",
+     "bo": "bieu_do",
+     "dung_khi": "Liệt kê chi phí từng hạng mục, tổng tăng dần (cùng đơn vị)",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "Hiệu quả",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90"
+     }
+    },
+    {
+     "ma": "ME16",
+     "ten": "Ma trận cộng đồng",
+     "bo": "checklist",
+     "dung_khi": "Thể hiện quy mô cộng đồng/số người bằng lưới avatar và số đếm",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Cần có",
+      "muc": "Mục tiêu rõ\nKế hoạch tuần\nĐo kết quả"
+     }
+    },
+    {
+     "ma": "ME17",
+     "ten": "Bộ quà/tài sản",
+     "bo": "the",
+     "dung_khi": "Giới thiệu bộ quà tặng/tài sản: thẻ chính giữa, tài liệu mở hai bên",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME18",
+     "ten": "Điểm số các nhánh",
+     "bo": "bieu_do",
+     "dung_khi": "Chấm điểm 1–4 nhánh (0–5 sao) có căn cứ",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "Hiệu quả",
+      "muc": "Tháng 1: 30\nTháng 2: 55\nTháng 3: 90"
+     }
+    },
+    {
+     "ma": "ME19",
+     "ten": "Panel vỡ → huy hiệu",
+     "bo": "the",
+     "dung_khi": "Chuyển từ vấn đề rời rạc sang dấu chất lượng/cam kết",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Một ý quan trọng",
+      "phu": "Giải thích ngắn gọn"
+     }
+    },
+    {
+     "ma": "ME20",
+     "ten": "CTA hồng–vàng",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi hành động cuối video (dùng làm endcard)",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "Theo dõi để xem tiếp",
+      "phu": "Bình luận \"CÓ\" để nhận tài liệu",
+      "nhan_manh": "FOLLOW"
+     }
+    }
+   ]
+  },
+  {
+   "id": "semantic-motion",
+   "ten": "TISA Semantic Motion (tím đỏ giải thích ý)",
+   "mo_ta": "Phong cách nền burgundy tím đỏ tối có lưới 80px và quầng hồng, chữ Be Vietnam Pro đậm trắng/hồng, 20 thẻ motion graphic 880×620 minh họa từng ý. Dùng cho video talking-head giải thích kiến thức/quy trình: A-roll làm trục, chèn graphic khi lời nói cần được làm ",
+   "mau": {
+    "nen": "#420C30",
+    "nen2": "#08060D",
+    "chu": "#FFF8FC",
+    "nhan": "#F54F9E",
+    "nhan2": "#FF8739"
+   },
+   "giao": {
+    "f1": "Be Vietnam Pro",
+    "w1": 800,
+    "i1": 0,
+    "hoa": 0,
+    "f2": "Be Vietnam Pro",
+    "w2": 600,
+    "the": "kinh",
+    "r": 30,
+    "goc": 0,
+    "sang": 1
+   },
+   "phu_de": {
+    "mau": "#FFFFFF",
+    "nhan": "#F54F9E"
+   },
+   "xem": "/tisa-video/phong-cach/semantic-motion/xem.jpg",
+   "quy_tac": [
+    "Canvas 1080×1920, 30fps; nền gradient 160deg #420C30→#170711 (65%)→#08060D, lưới 80px nét #F54F9E alpha ~7%, quầng radial hồng lắc nhẹ; lớp hoàn thiện: phủ cam 2.5% soft-light, nhiễu 1.8%, vignette.",
+    "Title trắng/hồng; xanh #75F0B0 chỉ cho trạng thái giữ/hoàn thành; cam #FF8739 chỉ dành cho CTA.",
+    "Mỗi scene graphic một ý, thường 2.5–6s (demo 4s); tối đa 2–3 scene graphic liên tiếp rồi trở về người nói.",
+    "Animation: vào 0.3–0.6s bằng spring nhẹ (không bounce mạnh), hành động 0.8–2s, giữ để đọc, ra 0.2s; tránh flash/gimmick.",
+    "Cảnh full graphic: title 67px ExtraBold tại x80 y220 (subtitle 29px #C8A9BD), thẻ 880×620 tại x60 y700. Cảnh talking có panel: thẻ x70 y1060 scale .85 (cardTop 600–1600, scale .65–1), phải tránh che mặt.",
+    "Headline/hook trên A-roll: hộp top160 left80 right170 nền #160711BF radius 20, viền dưới 4px #F54F9E, chữ 66px (hook) hoặc 52px căn giữa."
+   ],
+   "mau_graphic": [
+    {
+     "ma": "SM01",
+     "ten": "Câu nhấn mở đầu",
+     "bo": "tu_khoa",
+     "dung_khi": "Câu nhấn/hook mở đầu, mỗi hình ảnh làm rõ một ý",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "DỰNG THEO Ý NGHĨA",
+      "nhan_manh": "LÀ SỰ ĐỀU ĐẶN",
+      "phu": "Mỗi hình ảnh làm rõ một ý"
+     }
+    },
+    {
+     "ma": "SM02",
+     "ten": "Biểu đồ + hội thoại",
+     "bo": "bieu_do",
+     "dung_khi": "So sánh tiêu chí bằng cột + bong bóng hội thoại",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "tieu_de": "HIỂU TRƯỚC KHI CẮT",
+      "muc": "Ngữ cảnh: 86\nĐộ dài: 43\nNhịp nói: 69",
+      "nhan_manh": "Ý này có cần thiết?",
+      "phu": "Đừng chỉ nhìn vào độ dài"
+     }
+    },
+    {
+     "ma": "SM03",
+     "ten": "Tệp bay vào AI",
+     "bo": "the",
+     "dung_khi": "Một đầu vào được AI tách thành nhiều lớp thông tin",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "TỪ VIDEO ĐẾN DỮ LIỆU",
+      "phu": "Một đầu vào • nhiều lớp thông tin",
+      "nhan_manh": "VIDEO"
+     }
+    },
+    {
+     "ma": "SM04",
+     "ten": "Tiến trình phân tích",
+     "bo": "buoc",
+     "dung_khi": "Liệt kê 3 lớp đang được xử lý",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "click-soft",
+     "truong": {
+      "tieu_de": "ĐỌC TỪNG LỚP",
+      "muc": "Lời nói\nHình ảnh\nNgữ cảnh",
+      "phu": "Hình ảnh • lời nói • ngữ cảnh"
+     }
+    },
+    {
+     "ma": "SM05",
+     "ten": "Kính lúp transcript",
+     "bo": "tu_khoa",
+     "dung_khi": "Tìm từ khóa trong câu/transcript",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "tieu_de": "TÌM ĐÚNG TỪ KHÓA",
+      "nhan_manh": "ý nghĩa",
+      "phu": "Đọc trong câu, hiểu trong ngữ cảnh",
+      "muc": "Nghe lời nói trong ngữ cảnh\nGiữ ý có ích cho người xem\nBỏ những câu được nói lại\nKhoảng nghỉ có thể có ý nghĩa"
+     }
+    },
+    {
+     "ma": "SM06",
+     "ten": "Thẻ ý nghĩa",
+     "bo": "the",
+     "dung_khi": "3 thẻ tiêu chí, thẻ cuối được giữ",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "Ý NÀO CẦN GIỮ?",
+      "phu": "Thông tin có giá trị với người xem",
+      "muc": "Thông tin\nNgữ cảnh\nMục đích"
+     }
+    },
+    {
+     "ma": "SM07",
+     "ten": "Waveform cắt lặp",
+     "bo": "the",
+     "dung_khi": "Minh họa cắt câu nói lặp",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "CẮT PHẦN LẶP",
+      "phu": "Giữ lại ý, bỏ câu nói lại",
+      "muc": "Ý đầu\nCâu lặp\nÝ tiếp"
+     }
+    },
+    {
+     "ma": "SM08",
+     "ten": "Giữ khoảng nghỉ",
+     "bo": "the",
+     "dung_khi": "Nhấn mạnh khoảng lặng có chủ ý",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "KHOẢNG NGHỈ CÓ Ý ĐỒ",
+      "phu": "Không phải im lặng nào cũng thừa",
+      "nhan_manh": "Một nhịp để người xem hiểu"
+     }
+    },
+    {
+     "ma": "SM09",
+     "ten": "Đồng hồ nhịp nói",
+     "bo": "the",
+     "dung_khi": "Nói về tốc độ/nhịp nói",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "NHỊP NÓI CŨNG LÀ Ý",
+      "phu": "Chậm lại ở điều cần nhớ",
+      "muc": "Chậm ở ý chính\nNhanh ở ý nối\nNghỉ trước kết luận"
+     }
+    },
+    {
+     "ma": "SM10",
+     "ten": "Ma trận giữ / cắt",
+     "bo": "so_sanh",
+     "dung_khi": "Bảng quyết định giữ/cắt nhiều đoạn",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "swoosh-rev",
+     "truong": {
+      "tieu_de": "CHỌN CÓ LÝ DO",
+      "trai": "CÁCH CŨ",
+      "trai_y": "Làm thủ công\nTốn thời gian",
+      "phai": "CÁCH MỚI",
+      "phai_y": "Tự động\nNhanh gấp 3",
+      "phu": "Mỗi quyết định có căn cứ",
+      "muc": "Mở đầu\nNói lại"
+     }
+    },
+    {
+     "ma": "SM11",
+     "ten": "Filmstrip ghép cảnh",
+     "bo": "the",
+     "dung_khi": "Ghép các đoạn giữ lại thành một mạch",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "NỐI THÀNH MẠCH",
+      "phu": "Các đoạn giữ lại kể cùng một chuyện",
+      "muc": "Hook\nVí dụ\nÝ chính\nKết"
+     }
+    },
+    {
+     "ma": "SM12",
+     "ten": "Bàn dựng + thời gian",
+     "bo": "the",
+     "dung_khi": "Nói về thời gian/công việc lặp lại",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "THỜI GIAN ĐANG TRÔI",
+      "phu": "Tự động hóa những thao tác lặp",
+      "nhan_manh": "Một ngày làm việc → một quy trình"
+     }
+    },
+    {
+     "ma": "SM13",
+     "ten": "Clapper đổi chương",
+     "bo": "chuong",
+     "dung_khi": "Chuyển chương/ý mới",
+     "full": true,
+     "dai": 3.5,
+     "sfx": "whoosh-fast",
+     "truong": {
+      "nhan": "CHƯƠNG 01",
+      "tieu_de": "CHUYỂN SANG Ý MỚI",
+      "nhan_manh": "CHƯƠNG MỚI",
+      "phu": "Cho người xem một nhịp chuẩn bị",
+      "muc": "Ý tiếp theo"
+     }
+    },
+    {
+     "ma": "SM14",
+     "ten": "Sân khấu vai trò",
+     "bo": "the",
+     "dung_khi": "Giới thiệu 3 vai trò/lớp",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "MỖI LỚP MỘT VAI TRÒ",
+      "phu": "Nội dung • nhịp • hình ảnh",
+      "muc": "Nội dung\nNhịp dựng\nHình ảnh"
+     }
+    },
+    {
+     "ma": "SM15",
+     "ten": "Tảng băng ẩn ý",
+     "bo": "the",
+     "dung_khi": "Phần nổi ít, phần chìm nhiều",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "PHẦN CHƯA ĐƯỢC NÓI",
+      "phu": "Bề mặt ít, ngữ cảnh nhiều",
+      "nhan_manh": "Hiểu phần dưới bề mặt",
+      "muc": "Lời nói\nNgữ cảnh"
+     }
+    },
+    {
+     "ma": "SM16",
+     "ten": "Sổ quyết định",
+     "bo": "the",
+     "dung_khi": "Liệt kê đoạn và lý do giữ/cắt",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "VÌ SAO ĐOẠN NÀY Ở LẠI?",
+      "phu": "Ghi lại lý do, dễ kiểm tra",
+      "muc": "Ví dụ làm rõ ý\nCâu nói lặp\nKết luận"
+     }
+    },
+    {
+     "ma": "SM17",
+     "ten": "Quy tắc gom vào máy",
+     "bo": "the",
+     "dung_khi": "Từ nguyên tắc thành hệ thống",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "THỐNG NHẤT CÁCH DỰNG",
+      "phu": "Từ nguyên tắc đến hệ thống",
+      "muc": "Ưu tiên ý nghĩa\nGiữ đúng ngữ cảnh\nTôn trọng nhịp nói"
+     }
+    },
+    {
+     "ma": "SM18",
+     "ten": "B-roll trong khung",
+     "bo": "the",
+     "dung_khi": "Đặt ảnh/screenshot minh họa trong khung",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "pop",
+     "truong": {
+      "nhan": "GHI NHỚ",
+      "tieu_de": "CHO Ý TƯỞNG MỘT HÌNH ẢNH",
+      "phu": "Tư liệu minh họa đúng lúc",
+      "nhan_manh": "B-ROLL MINH HỌA"
+     }
+    },
+    {
+     "ma": "SM19",
+     "ten": "Nhắc theo dõi + đếm",
+     "bo": "cta",
+     "dung_khi": "Kêu gọi theo dõi kèm con số đếm",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "ĐỪNG BỎ LỠ Ý TIẾP THEO",
+      "phu": "Một lời mời rõ ràng",
+      "nhan_manh": "THEO DÕI TISA",
+      "so": "3",
+      "hau_to": "Ý CẦN NHỚ"
+     }
+    },
+    {
+     "ma": "SM20",
+     "ten": "End card + CTA",
+     "bo": "cta",
+     "dung_khi": "Kết video, kêu gọi hành động",
+     "full": false,
+     "dai": 3.0,
+     "sfx": "ding",
+     "truong": {
+      "tieu_de": "BIẾN Ý TƯỞNG THÀNH VIDEO",
+      "phu": "Bắt đầu từ video của bạn",
+      "nhan_manh": "BẮT ĐẦU NGAY →",
+      "muc": "Rõ ý\nĐúng nhịp\nDễ xem"
+     }
+    }
+   ]
+  }
+ ]
+}

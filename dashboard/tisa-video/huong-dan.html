@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn dựng video · TISA BOT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>(function(){try{var m=localStorage.getItem("tisa.theme"),L=m==="light";if(m==="auto"){var p=/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(localStorage.getItem("tisa.theme.schedule")||"")||[0,6,0,18,0],a=p[1]*60+ +p[2],b=p[3]*60+ +p[4],d=new Date(),n=d.getHours()*60+d.getMinutes();L=a!==b&&(a<b?n>=a&&n<b:n>=a||n<b);}if(L)document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/video.css">
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/studio.css">
+<style>
+  .hd { max-width: 1060px; margin: 0 auto; padding: 22px 20px 80px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
+  .hd-muc-luc { position: sticky; top: 76px; align-self: start; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+  .hd-muc-luc b { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--nhat); margin: 4px 0 6px; }
+  .hd-muc-luc a { color: var(--mo); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+  .hd-muc-luc a:hover { background: var(--tam2); color: var(--chu); }
+  .hd-than { min-width: 0; }
+  .hd-bia { background: linear-gradient(135deg, rgba(255,138,31,.16), rgba(255,61,127,.12) 55%, rgba(14,165,233,.12)); border: 1px solid var(--vien); border-radius: 20px; padding: 26px 26px 22px; margin-bottom: 22px; }
+  .hd-bia h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
+  .hd-bia p { margin: 0; color: var(--mo); line-height: 1.65; font-size: 14.5px; max-width: 760px; }
+  .hd-bia .the { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--tam); border: 1px solid var(--vien); }
+  .hd section { background: var(--tam); border: 1px solid var(--vien); border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; scroll-margin-top: 80px; }
+  .hd h2 { margin: 0 0 6px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .hd h2 .so { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--nhan); color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .hd h3 { margin: 18px 0 8px; font-size: 15px; }
+  .hd p, .hd li { line-height: 1.7; font-size: 14px; }
+  .hd .phu { color: var(--mo); margin: 0 0 12px; }
+  .hd ol, .hd ul { padding-left: 20px; margin: 6px 0; }
+  .hd li { margin: 3px 0; }
+  .hd kbd, .hd .nut { display: inline-block; font-family: inherit; font-weight: 700; font-size: 12.5px; line-height: 1.3; padding: 2px 8px; margin: 1px 0; border-radius: 7px; background: rgba(255,138,31,.14); border: 1px solid rgba(255,138,31,.45); color: var(--chu); white-space: nowrap; }
+  .hd kbd { background: var(--tam2); border-color: var(--vien); border-bottom-width: 2px; }
+  .hd table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; }
+  .hd th, .hd td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--vien); line-height: 1.55; }
+  .hd th { font-size: 12px; color: var(--mo); font-weight: 700; background: var(--tam2); }
+  .hd .bang { overflow-x: auto; border: 1px solid var(--vien); border-radius: 12px; }
+  .hd .bang table { margin: 0; }
+  .hd .bang tr:last-child td { border-bottom: 0; }
+  .hd .chon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .hd .chon > div { background: var(--tam2); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px; }
+  .hd .chon b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .hd .chon small { color: var(--mo); font-size: 13px; line-height: 1.6; display: block; }
+  .hd .buoc { counter-reset: b; list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  .hd .buoc > li { counter-increment: b; position: relative; padding: 12px 14px 12px 52px; background: var(--tam2); border: 1px solid var(--vien); border-radius: 12px; margin: 0; }
+  .hd .buoc > li::before { content: counter(b); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--nen); border: 1.5px solid var(--nhan); color: var(--nhan); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .hd .buoc > li > b:first-child { display: block; margin-bottom: 2px; }
+  .hd .buoc .meo { display: block; color: var(--mo); font-size: 13px; margin-top: 4px; }
+  .hd .luu-y { border-left: 3px solid #ff8a1f; background: rgba(255,138,31,.08); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; font-size: 13.5px; line-height: 1.65; }
+  .hd .tot { border-left-color: #12d6a0; background: rgba(18,214,160,.08); }
+  .hd .ck { list-style: none; padding: 0; columns: 2; column-gap: 20px; }
+  .hd .ck li { break-inside: avoid; padding-left: 26px; position: relative; }
+  .hd .ck li::before { content: "☐"; position: absolute; left: 4px; color: var(--nhan); font-weight: 700; }
+  .hd .x { color: #f0506e; font-weight: 700; }
+  .hd .v { color: #12b886; font-weight: 700; }
+  @media (max-width: 860px) { .hd { grid-template-columns: 1fr; } .hd-muc-luc { position: static; flex-direction: row; flex-wrap: wrap; } .hd-muc-luc b { width: 100%; } .hd .chon { grid-template-columns: 1fr; } .hd .ck { columns: 1; } }
+  @media print { .st-dau, .hd-muc-luc { display: none; } .hd { display: block; } .hd section { break-inside: avoid; } }
+</style>
+</head>
+<body class="st-body">
+<header class="st-dau">
+  <a class="st-logo" href="/tisa-video/huong-dan">📖 <b>Hướng dẫn dựng video</b><small>Dành cho cộng sự quản lý video</small></a>
+  <span class="gian"></span>
+  <button class="tv-nut nhe" id="btnGiaoDien" title="Đổi giao diện sáng tối"><span class="gd-toi">🌙</span><span class="gd-sang">☀️</span></button>
+  <button class="tv-nut nhe" onclick="window.print()" title="In hoặc lưu PDF">🖨 In / PDF</button>
+  <a class="tv-nut nhe" href="/tisa-video/studio">🎬 TISA Studio</a>
+  <a class="tv-nut nhe" href="/tisa-video/">✂️ Trình dựng video</a>
+</header>
+
+<div class="hd">
+  <nav class="hd-muc-luc">
+    <b>Mục lục</b>
+    <a href="#tong-quan">1. Chọn đúng công cụ</a>
+    <a href="#chuan-bi">2. Chuẩn bị một lần</a>
+    <a href="#kho">3. Kho thương hiệu</a>
+    <a href="#quy-trinh-a">4. Edit video đã quay</a>
+    <a href="#quy-trinh-b">5. Tạo video bằng Studio</a>
+    <a href="#quy-trinh-c">6. Livestream thành video ngắn</a>
+    <a href="#dung-studio">7. AI tự edit kiểu Studio Remotion</a>
+    <a href="#bi-quyet">8. Bí quyết video mượt</a>
+    <a href="#gop-y">9. Cách góp ý cho AI</a>
+    <a href="#duyet">10. Duyệt, quyền, chi phí</a>
+    <a href="#loi">11. Lỗi thường gặp</a>
+    <a href="#kiem-tra">12. Kiểm tra trước khi xuất</a>
+  </nav>
+
+  <main class="hd-than">
+    <div class="hd-bia">
+      <h1>Làm video tự động trong TISA BOT, đẹp và đúng ý ngay từ lần đầu</h1>
+      <p>Trang này dành cho cộng sự được giao quản lý phần dựng video. Đọc một lượt (khoảng 15 phút), làm theo phần <b>Chuẩn bị một lần</b>, sau đó mỗi video chỉ cần đi theo đúng quy trình. AI làm phần nặng; việc của bạn là chọn đúng nguyên liệu, duyệt từng bước và góp ý cụ thể.</p>
+      <span class="the">Áp dụng cho TISA BOT từ V5.18 · Trình dựng video + TISA Studio</span>
+    </div>
+
+    <section id="tong-quan">
+      <h2><span class="so">1</span>Chọn đúng công cụ</h2>
+      <p class="phu">TISA BOT có hai công cụ. Chọn sai công cụ là nguyên nhân số một khiến video "không ra gì".</p>
+      <div class="chon">
+        <div><b>✂️ Trình dựng video</b><small><b style="display:inline;font-size:13px">Khi đã có video quay thật</b> (người nói vào camera, review, chia sẻ kiến thức, livestream). AI nghe lời nói, cắt khoảng lặng và từ thừa, làm phụ đề, hook, zoom, B-roll, graphic, nhạc, chuyển cảnh, màu và làm đẹp, rồi xuất video.</small></div>
+        <div><b>🎬 TISA Studio</b><small><b style="display:inline;font-size:13px">Khi chưa có cảnh quay</b>, chỉ có ý tưởng. AI viết kịch bản, tạo gương mặt KOL/KOC và sản phẩm nhất quán, dựng từng cảnh bằng Veo (qua SnapGen hoặc Google Flow), đọc lời tiếng Việt, ghép thành video. Có thể mở tiếp trong Trình dựng để hoàn thiện.</small></div>
+      </div>
+      <div class="chon" style="margin-top:10px"><div><b>🎞 Kiểu Studio Remotion (trong AI tự edit)</b><small><b style="display:inline;font-size:13px">Khi có video người nói và muốn ra ngay bản hoàn chỉnh</b>: trong Trình dựng bấm ✨ AI tự edit, chọn thẻ Studio Remotion (thẻ chỉ hiện trên máy đã cài bộ dựng này). Có graphic theo từng câu, phụ đề karaoke, SFX, nhạc, ảnh bìa khung đầu. Xem mục 7.</small></div></div>
+      <div class="luu-y tot"><b>Quy tắc nhanh:</b> có người thật nói thì dùng Trình dựng video. Quảng cáo sản phẩm, phim ngắn, hoạt hình, bất động sản, món ăn khi chưa quay thì dùng Studio. Video lai (người nói và cảnh AI xen kẽ) thì làm cảnh AI ở Studio trước, sau đó đưa vào Trình dựng làm B-roll.</div>
+    </section>
+
+    <section id="chuan-bi">
+      <h2><span class="so">2</span>Chuẩn bị một lần (làm ngày đầu tiên)</h2>
+      <p class="phu">Làm kỹ phần này thì video nào cũng đồng bộ thương hiệu, không phải chọn lại từ đầu.</p>
+      <div class="bang"><table>
+        <tr><th style="width:34%">Việc</th><th>Làm ở đâu, làm thế nào</th></tr>
+        <tr><td><b>Cài đủ công cụ dựng</b></td><td>Trình dựng video, nút <span class="nut">🧰</span> trên cùng. Mục nào báo "Thiếu" thì bấm <span class="nut">Cài đặt ngay</span>. Cần đủ ffmpeg (xuất video) và bộ nghe lời nói (phụ đề, cắt khoảng lặng).</td></tr>
+        <tr><td><b>Kho thương hiệu: KOL/KOC và sản phẩm</b></td><td>TISA Studio, trang đầu, mục <span class="nut">📚 Kho thương hiệu</span>. Xem chi tiết ở <a href="#kho">mục 3</a>. Đây là việc quan trọng nhất cho video quảng cáo.</td></tr>
+        <tr><td><b>Màu thương hiệu</b></td><td>Trình dựng, <span class="nut">✨ AI tự edit</span>, mục màu sắc, tải logo hoặc ảnh nhận diện lên để AI tách bộ màu. Lưu lại thành mẫu.</td></tr>
+        <tr><td><b>Mẫu edit chuẩn của công ty</b></td><td>Trong <span class="nut">✨ AI tự edit</span>: chọn phong cách graphic, font, màu, kiểu phụ đề, nhạc, B-roll, rồi bấm <b>Lưu thành mẫu của tôi</b> (ví dụ "Reels kiến thức", "Video bán hàng"). Lần sau chỉ chọn mẫu.</td></tr>
+        <tr><td><b>Học theo video bạn thích</b></td><td>Trình dựng, cột trái, <span class="nut">🧬 Nhân bản mẫu</span>: dán link hoặc tải lên một video có kiểu edit đẹp. AI đo nhịp cắt, màu, kiểu chữ và đóng gói thành mẫu "🧬 …" dùng lâu dài.</td></tr>
+        <tr><td><b>Kho B-roll, nhạc, SFX, font</b></td><td>Có sẵn bộ font Việt, 41 hiệu ứng âm thanh, và 94 bản nhạc nền miễn phí bản quyền (bấm Nạp kho một lần để tải về). Có thể nối thêm thư mục B-roll trên máy hoặc link Drive của công ty.</td></tr>
+        <tr><td><b>Bộ não doanh nghiệp</b></td><td>Điền hồ sơ doanh nghiệp trong TISA BOT. Nút <span class="nut">Gợi ý từ Bộ não doanh nghiệp</span> (trong ✨ AI tự edit) sẽ tự điền khán giả, thông điệp, CTA đúng doanh nghiệp.</td></tr>
+        <tr><td><b>Nguồn tạo video AI (Studio)</b></td><td>Chọn một trong hai: <b>SnapGen</b> (dán khoá ở TISA BOT, Kết nối, snapgen; trừ credit SnapGen) hoặc <b>Google Flow</b> (bấm <span class="nut">🌐 Mở Flow để đăng nhập</span>, chủ tài khoản tự đăng nhập Google một lần; dùng credit Flow của tài khoản đó).</td></tr>
+      </table></div>
+    </section>
+
+    <section id="kho">
+      <h2><span class="so">3</span>Kho thương hiệu: một gương mặt, một sản phẩm, mọi video</h2>
+      <p class="phu">Kho giữ gương mặt KOL/KOC, sản phẩm và bối cảnh hay dùng. Lưu một lần, video nào cũng bấm chọn là dùng. AI giữ đúng khuôn mặt và đúng bao bì sản phẩm ở mọi cảnh, mọi video.</p>
+      <div class="bang"><table>
+        <tr><th style="width:22%">Loại</th><th style="width:38%">Ảnh nên tải</th><th>Mô tả và ghi chú nên viết</th></tr>
+        <tr><td><b>👤 KOL</b><br><small>gương mặt thương hiệu, người dẫn, nói thẳng vào camera</small></td><td>Ảnh chân dung rõ mặt, nhìn thẳng, ánh sáng đều, nền trơn, trang phục quen thuộc của thương hiệu. Một người một mẫu.</td><td>Tuổi, kiểu tóc, màu da, trang phục, phụ kiện. Ghi chú: cách xưng hô ("chị em mình"), câu cửa miệng, giọng điệu.</td></tr>
+        <tr><td><b>👤 KOC</b><br><small>khách dùng thật kể trải nghiệm</small></td><td>Ảnh đời thường, tự nhiên, như tự chụp bằng điện thoại.</td><td>Hoàn cảnh (sinh viên, mẹ bỉm, dân văn phòng), vấn đề trước khi dùng, kết quả sau khi dùng.</td></tr>
+        <tr><td><b>📦 Sản phẩm</b><br><small>5-10 sản phẩm hay bán</small></td><td>Ảnh sản phẩm thật, chính diện, nền trắng hoặc nền sạch, thấy rõ nhãn và màu bao bì.</td><td>Chất liệu, màu, kích thước, nhãn. Ghi chú: công dụng chính, điểm khác biệt, giá, ưu đãi đang chạy.</td></tr>
+        <tr><td><b>🏞 Bối cảnh</b></td><td>Ảnh cửa hàng, văn phòng, phòng khách mẫu.</td><td>Không gian, ánh sáng, màu chủ đạo.</td></tr>
+      </table></div>
+      <h3>Cách dùng</h3>
+      <ol class="buoc">
+        <li><b>Thêm vào kho</b>Studio, trang đầu, <span class="nut">⚙ Quản lý kho</span> hoặc ô <span class="nut">＋ Thêm gương mặt / sản phẩm</span>. Chọn ảnh, đặt tên dễ nhận ra (ví dụ "Chị Lan KOL", "Serum Mộc Lan 30ml"), viết mô tả và ghi chú.<span class="meo">Bấm 📌 Ghim cho gương mặt chính và sản phẩm chủ lực: luôn nằm đầu danh sách.</span></li>
+        <li><b>Chọn cho video mới</b>Bước 1 <i>Ý tưởng</i>, mục <b>Gương mặt &amp; sản phẩm của thương hiệu</b>: bấm vào thẻ để chọn (viền xanh, dấu ✓), bấm lần nữa để bỏ. Nút <span class="nut">↺ Dùng lại bộ lần trước</span> chọn lại đúng bộ của video gần nhất.<span class="meo">Kho tự xếp: đã ghim, rồi dùng nhiều nhất, rồi dùng gần nhất.</span></li>
+        <li><b>Lưu nhân vật AI tạo ra mà bạn ưng</b>Ở bước 2 <i>Kịch bản &amp; nhân vật</i>, thẻ nhân vật hoặc sản phẩm nào đã có ảnh đẹp thì bấm <span class="nut">⭐ Lưu vào kho</span>. Sửa xong thẻ đã lấy từ kho thì bấm <span class="nut">⭐ Cập nhật kho</span>.</li>
+        <li><b>Đã viết kịch bản rồi mới thêm từ kho</b>Bấm <span class="nut">📚 Chọn từ kho thương hiệu</span>, rồi bấm tên nhân vật ở từng cảnh để gắn vào cảnh, hoặc gõ góp ý "đưa Chị Lan vào cảnh 1 và cảnh cuối" để AI viết lại.</li>
+      </ol>
+      <div class="luu-y">Ảnh kho quyết định độ giống. Ảnh mờ, nghiêng, nhiều người hoặc có chữ đè lên thì AI sẽ vẽ lệch. Chỉ dùng ảnh người đã đồng ý cho thương hiệu sử dụng hình ảnh.</div>
+    </section>
+
+    <section id="quy-trinh-a">
+      <h2><span class="so">4</span>Quy trình A: edit video đã quay (Trình dựng video)</h2>
+      <p class="phu">Dùng cho video người nói 30 giây đến 3 phút. Các nút AI và chỉnh sửa nằm ở cột trái. Không có thời gian thì bấm <span class="nut">⚡ Làm nhanh</span>: chọn một mẫu, TISA BOT tự nghe lời, cắt khoảng lặng, làm phụ đề, hook, zoom, hiệu ứng âm.</p>
+      <ol class="buoc">
+        <li><b>Tạo dự án, tải video quay lên</b><span class="nut">Dự án ▾</span>, tạo mới, kéo thả file vào làn Video. Đặt tên theo quy ước: <i>Ngày - Chủ đề - Kênh</i> (ví dụ "0612 - Serum 7 ngày - TikTok").</li>
+        <li><b>Chọn khung hình</b>Bảng bên phải: 9:16 cho TikTok, Reels, Shorts; 16:9 cho YouTube; 1:1 hoặc 4:5 cho bài đăng Facebook. Kéo khung để căn mặt người vào giữa.</li>
+        <li><b>Cắt gọt lời trước tiên</b>Cột trái, <span class="nut">✂️ Cắt gọt lời</span>: AI bỏ "ừm, à", lặp từ, câu nói hỏng rồi nói lại. <b>Đọc lại danh sách, bỏ tick chỗ không muốn cắt, rồi mới bấm cắt.</b> AI không đổi lời người quay.<span class="meo">Sau đó bấm <span class="nut">🔇 Cắt khoảng lặng</span> nếu vẫn còn chỗ ngập ngừng.</span></li>
+        <li><b>AI tự edit theo mẫu</b>Cột trái, <span class="nut">✨ AI tự edit</span>: chọn mẫu đã lưu (hoặc điền thông tin, phong cách, font, màu, nhạc, B-roll). AI đưa ra <b>bảng ý tưởng</b> (hook, chỗ zoom, graphic, B-roll). Bỏ tick mục không ưng, bấm <span class="nut">Duyệt và dựng</span>.</li>
+        <li><b>Tối ưu 3 giây đầu</b><span class="nut">🪝 Tối ưu hook</span>: AI chọn câu gây tò mò nhất đưa lên đầu, kèm tiêu đề hook. Xem lại: 3 giây đầu phải khiến người xem dừng lướt.</li>
+        <li><b>B-roll minh hoạ</b>Kéo từ kho B-roll, hoặc <span class="nut">🎞 B-roll AI</span> để AI đọc lời rồi tạo cảnh minh hoạ (SnapGen, có hỏi trước khi trừ credit). Chọn bố cục: phủ kín, người nói trong khung tròn, hoặc chia đôi.</li>
+        <li><b>Hoàn thiện</b><span class="nut">💬 Phụ đề</span> (chọn kiểu, tối đa 2 dòng), <span class="nut">🔀 Chuyển cảnh</span> (mức "vừa"), <span class="nut">🎨 Màu &amp; làm đẹp</span> (bật tự chỉnh màu, làm mịn da mức Nhẹ).</li>
+        <li><b>Xem lại toàn bộ, góp ý cho AI sửa</b>Phát từ đầu đến cuối ít nhất một lần, có tiếng. Chỗ nào chưa ưng thì <span class="nut">💬 Góp ý AI sửa</span> (xem <a href="#gop-y">mục 9</a>). Sửa tay: chọn khối, phím tắt <kbd>Cmd/Ctrl+B</kbd> tách, <kbd>Delete</kbd> xoá, <kbd>Cmd/Ctrl+Z</kbd> hoàn tác.</li>
+        <li><b>Xuất và gửi duyệt</b>Bấm <span class="nut">Xuất video</span>. Video có làm đẹp xuất lâu hơn (khoảng 25 giây cho video 40 giây). Xuất xong bấm <span class="nut">Gửi duyệt</span> để chủ xem.</li>
+      </ol>
+    </section>
+
+    <section id="quy-trinh-b">
+      <h2><span class="so">5</span>Quy trình B: tạo video từ ý tưởng (TISA Studio)</h2>
+      <p class="phu">Dùng cho quảng cáo sản phẩm, review kiểu UGC, kể chuyện thương hiệu, phim ngắn, hoạt hình, bất động sản, ẩm thực, bán khoá học.</p>
+      <ol class="buoc">
+        <li><b>Ý tưởng</b>Chọn loại video. Gõ ý tưởng bằng lời của bạn, càng cụ thể càng tốt: <i>ai</i>, <i>vấn đề gì</i>, <i>sản phẩm giải quyết thế nào</i>, <i>kết quả</i>, <i>kêu gọi gì</i>. Chọn gương mặt và sản phẩm từ kho. Chọn thời lượng, khung hình, kiểu lời (giọng dẫn, nhân vật tự nói, không lời), giọng đọc (bấm ▶ nghe thử), và nguồn tạo hình (SnapGen hoặc Flow).</li>
+        <li><b>Kịch bản &amp; nhân vật</b>Bấm <span class="nut">✍️ AI viết kịch bản</span>. Đọc từng cảnh: lời đọc (bộ đếm chữ báo khi lời quá dài so với thời lượng cảnh), chữ trên màn hình, hình, chuyển động. Sửa thẳng vào chữ, hoặc gõ góp ý để AI viết lại. Kiểm tra mỗi cảnh đã gắn đúng nhân vật và sản phẩm.</li>
+        <li><b>Duyệt hình</b>AI tạo ảnh khung đầu cho từng cảnh từ ảnh tham chiếu. Ảnh nào chưa ưng: bấm ✏️ sửa mô tả rồi tạo lại, hoặc tải ảnh thật lên. Ưng thì bấm <span class="nut">✅ Duyệt</span>.</li>
+        <li><b>Video từng cảnh</b><b>SnapGen:</b> TISA BOT tạo clip Veo, luôn hỏi trước khi trừ credit. <b>Google Flow:</b> bấm <span class="nut">🤖 AI làm clip</span>, AI tự thao tác trên cửa sổ Flow (tạo, đưa ảnh khung đầu, gõ prompt, chờ, tải về) khoảng vài phút mỗi cảnh. Gặp CAPTCHA hoặc đăng nhập, AI dừng và Studio hiện thông báo để bạn tự làm trong cửa sổ Flow. Xem từng clip, duyệt hoặc làm lại.</li>
+        <li><b>Giọng &amp; ghép</b>AI đọc lời, thêm nhạc và phụ đề, ghép thành dự án. Bấm <span class="nut">Mở trong Trình dựng video</span> để xem, chỉnh và xuất như quy trình A.</li>
+      </ol>
+      <div class="luu-y"><b>"Làm toàn bộ tự động"</b> chạy hết 5 bước không dừng hỏi. Chỉ dùng khi đã quen, kho thương hiệu đã chuẩn và ý tưởng đã rõ. Video quan trọng thì đi từng bước và duyệt.</div>
+    </section>
+
+    <section id="quy-trinh-c">
+      <h2><span class="so">6</span>Quy trình C: buổi Zoom, livestream dài thành nhiều video ngắn</h2>
+      <ol class="buoc">
+        <li><b>Tải bản ghi lên</b>Trình dựng, cột trái, <span class="nut">✂️ Cắt buổi Zoom</span>. Nhận bản ghi 1-4 tiếng.</li>
+        <li><b>AI chia chủ đề</b>AI nghe toàn bộ, tách thành từng đoạn theo chủ đề, mỗi đoạn có tiêu đề và hook. Chọn đoạn muốn làm.</li>
+        <li><b>Tạo video ngắn</b>Mỗi đoạn thành một dự án riêng có phụ đề. Mở từng dự án, làm tiếp từ bước 4 của quy trình A.</li>
+      </ol>
+    </section>
+
+    <section id="dung-studio">
+      <h2><span class="so">7</span>Quy trình D: AI tự edit kiểu Studio Remotion</h2>
+      <p class="phu">Dùng khi có video người nói (quay thật hoặc A-roll HeyGen) và muốn ra ngay bản hoàn chỉnh kiểu Studio: tím lavender nhấn cam, người nói đổi bố cục (toàn khung, lệch trái phải, khung nhỏ), graphic chuyển động theo từng câu, phụ đề karaoke có từ khoá, tiếng hiệu ứng, nhạc nền nhỏ dưới giọng, ảnh bìa ở khung đầu. Đây là một phong cách nằm ngay trong <span class="nut">✨ AI tự edit</span>, không có trang riêng.</p>
+      <ol class="buoc">
+        <li><b>Đưa video lên timeline</b>Trong Trình dựng, tạo hoặc mở dự án, thêm video người nói vào làn Video. Chọn khung hình của dự án (9:16 dọc hoặc 16:9 ngang); máy dựng đúng khung đó. Nên dùng video 30 giây đến 5 phút, tiếng rõ, một người nói.</li>
+        <li><b>Mở thiết lập</b>Cột trái bấm <span class="nut">✨ AI tự edit</span>.</li>
+        <li><b>Điền mục ②</b>Chủ đề, thương hiệu (dùng làm nhãn đỏ trên ảnh bìa), người xem, kêu gọi hành động (AI đặt ở đoạn cuối), từ khoá cần nhấn, mô tả thêm. Tên riêng ghi đúng chính tả (vd: TISABOT, AI Agent, Học Viện TISA). Điền càng rõ, graphic và phụ đề càng trúng. Có thể bấm <span class="nut">🧠 Gợi ý từ Bộ não doanh nghiệp</span> để AI điền hộ.</li>
+        <li><b>Chọn thẻ đầu tiên ở mục ③</b><span class="nut">🎞 Studio Remotion</span>. Nhạc nền lấy theo mục ④ (<i>Tự chọn từ kho</i> dùng bản không lời nhẹ; <i>Không dùng nhạc nền</i> nếu video đã có nhạc). Các ô màu, font, phụ đề, B-roll, zoom chỉ dùng cho các bộ graphic khác.</li>
+        <li><b>Bấm</b> <span class="nut">✨ AI làm tự động</span>. Ngay trong bảng hiện 10 bước: chuẩn bị, nghe lời, AI lên kịch bản dựng, cắt khoảng lặng, đặt graphic và phụ đề, Remotion dựng nền người nói, Remotion dựng từng graphic, ảnh bìa, đóng gói lớp, đưa vào dự án. Video 1 phút mất khoảng 5 đến 8 phút. Đóng bảng vẫn chạy tiếp; mở lại <span class="nut">✨ AI tự edit</span> để xem tiến độ. Cần dừng thì bấm <span class="nut">Huỷ dựng</span>.</li>
+        <li><b>Xem kết quả: mọi thứ là lớp riêng, sửa được</b>Xong, timeline được thay bằng các khối riêng: làn Video là nền người nói (đã cắt khoảng lặng, đổi bố cục); làn Hình có <b>mỗi graphic là một lớp trong suốt riêng</b> (kéo để dời chỗ, kéo góc để phóng to thu nhỏ, kéo hai đầu khối để đổi giờ hiện, xoá nếu không cần) và ảnh bìa ở khung đầu; làn Chữ là phụ đề karaoke (sửa chữ, đổi màu, cỡ chữ như phụ đề thường); làn Âm thanh là tiếng hiệu ứng và nhạc nền (chỉnh to nhỏ, xoá). Sửa xong bấm <span class="nut">Xuất video</span> như mọi dự án. Bảng còn có nút <span class="nut">🖼 Tải ảnh bìa</span>, <span class="nut">💬 Tải phụ đề .srt</span>.</li>
+        <li><b>Chưa ưng</b>Sửa từng lớp ngay trên timeline, hoặc bấm Hoàn tác (↶) để quay lại timeline cũ, sửa mục ② rồi chạy lại.</li>
+      </ol>
+      <div class="luu-y"><b>Lưu ý:</b> kiểu Studio dùng nguyên video gốc dài nhất trên làn Video, không theo các đoạn đã cắt tay trên timeline (máy tự cắt khoảng lặng).</div>
+      <div class="luu-y tot"><b>Nhờ AI trong chat làm hộ:</b> trong khung chat TISA BOT, gõ kiểu "Dựng video /đường/dẫn/video.mp4 kiểu Studio, kêu gọi bấm link bên dưới". AI dùng công cụ dựng kiểu Studio ngay trong TISA BOT, không cần đăng nhập trình duyệt. Mỗi lần cộng sự dựng sẽ <b>tạo một dự án mới trong Trình dựng</b> (tên bắt đầu bằng 🎞) với đủ các lớp như trên, để anh/chị mở ra kiểm tra và sửa. Video tạo bằng FlowKit qua TISA Studio cũng được ghép thành dự án trong Trình dựng.</div>
+      <div class="luu-y"><b>Máy cần có:</b> bộ dựng Studio (skill tisa-edit-video-studio trong bộ não, đã cài Remotion), Node.js, Python có sherpa-onnx và mô hình nghe tiếng Việt. Máy chưa có thì không thấy thẻ này, anh/chị dùng một trong 14 bộ graphic còn lại.</div>
+    </section>
+
+    <section id="bi-quyet">
+      <h2><span class="so">8</span>Bí quyết để video mượt và hấp dẫn</h2>
+      <h3>Khi quay (quyết định 70% chất lượng)</h3>
+      <ul>
+        <li>Ánh sáng chiếu thẳng vào mặt, không ngồi quay lưng ra cửa sổ. Dùng micro cài áo; tiếng rè là thứ người xem bỏ đi nhanh nhất.</li>
+        <li>Nói câu ngắn, ngắt rõ giữa các ý. Nói sai thì dừng 2 giây rồi nói lại cả câu: Cắt gọt lời sẽ tự bỏ câu hỏng.</li>
+        <li>Câu đầu tiên phải là hook: một vấn đề, một con số, hoặc một câu hỏi gây tò mò. Không mở bằng "Xin chào các bạn".</li>
+        <li>Quay dư 1-2 giây ở đầu và cuối để có chỗ chuyển cảnh.</li>
+      </ul>
+      <h3>Khi dựng</h3>
+      <div class="bang"><table>
+        <tr><th style="width:24%">Yếu tố</th><th><span class="v">Nên</span></th><th><span class="x">Tránh</span></th></tr>
+        <tr><td>Nhịp</td><td>Cứ 2-4 giây có một thay đổi về hình: zoom nhẹ, B-roll, graphic, đổi góc.</td><td>Dồn hiệu ứng liên tục làm người xem mỏi mắt; hoặc để 10 giây chỉ một khung hình.</td></tr>
+        <tr><td>Phụ đề</td><td>Tối đa 2 dòng, chữ to, tô màu từ khoá, nằm ở 1/3 dưới, không che mặt.</td><td>Cả câu dài trên màn hình; màu chữ chìm vào nền.</td></tr>
+        <tr><td>Graphic, chữ hiệu ứng</td><td>Chỉ dùng cho con số, từ khoá, lợi ích chính. Đúng màu thương hiệu.</td><td>Mỗi câu một graphic; trộn nhiều phong cách trong một video.</td></tr>
+        <tr><td>B-roll</td><td>Minh hoạ đúng điều đang nói, 1,5-3 giây mỗi đoạn.</td><td>B-roll không liên quan, hoặc che mặt người nói quá lâu lúc đang thuyết phục.</td></tr>
+        <tr><td>Chuyển cảnh</td><td>Mức "vừa", cùng một họ hiệu ứng trong cả video.</td><td>Mỗi chỗ cắt một kiểu khác nhau.</td></tr>
+        <tr><td>Nhạc nền</td><td>Nhỏ hơn hẳn giọng nói, hợp cảm xúc video.</td><td>Nhạc to át lời; nhạc có lời hát tiếng Việt chồng lên giọng nói.</td></tr>
+        <tr><td>Màu, làm đẹp</td><td>Tự chỉnh màu, làm mịn da mức Nhẹ hoặc Vừa.</td><td>Mức Mạnh làm mặt giả, mất chi tiết.</td></tr>
+        <tr><td>Kết video</td><td>Một CTA rõ trong 3 giây cuối: nhắn tin, bình luận, bấm link.</td><td>Ba CTA cùng lúc; kết đột ngột không có lời kêu gọi.</td></tr>
+      </table></div>
+      <h3>Riêng với Studio</h3>
+      <ul>
+        <li>Mỗi cảnh 7-8 giây, lời đọc khoảng 19 chữ trở xuống (bộ đếm chữ sẽ báo khi quá dài).</li>
+        <li>Mô tả chuyển động đơn giản, một hành động mỗi cảnh: "cô ấy mỉm cười, xoay chai serum về phía camera, máy đẩy chậm vào". Nhiều hành động trong một cảnh dễ bị méo hình.</li>
+        <li>Luôn chọn gương mặt và sản phẩm từ kho. Không có ảnh tham chiếu thì mỗi cảnh một khuôn mặt khác nhau.</li>
+        <li>Cảnh có chữ (nhãn, bảng hiệu) thường bị AI vẽ sai chữ. Đặt chữ quan trọng thành "chữ trên màn hình" thay vì để AI vẽ vào hình.</li>
+      </ul>
+    </section>
+
+    <section id="gop-y">
+      <h2><span class="so">9</span>Cách góp ý để AI sửa đúng chỗ</h2>
+      <p class="phu">Góp ý càng cụ thể (vị trí, việc cần làm, mức độ), AI sửa càng trúng. Mỗi lần góp ý 1-3 việc.</p>
+      <div class="bang"><table>
+        <tr><th><span class="x">Góp ý mơ hồ</span></th><th><span class="v">Góp ý cụ thể</span></th></tr>
+        <tr><td>Làm cho hay hơn</td><td>Hook 3 giây đầu yếu, đổi sang câu "7 ngày da sáng rõ, không cần spa" và thêm chữ lớn màu vàng.</td></tr>
+        <tr><td>Phụ đề xấu quá</td><td>Phụ đề đổi sang kiểu nền đen chữ trắng, tô vàng từ khoá, đẩy lên cao hơn để không che cằm.</td></tr>
+        <tr><td>Nhiều hiệu ứng quá</td><td>Bỏ chuyển cảnh ở các chỗ cắt giữa câu, chỉ giữ ở chỗ đổi ý. Bỏ graphic ở giây 12 và 25.</td></tr>
+        <tr><td>Đoạn giữa chán</td><td>Từ giây 15 đến 30, thêm 2 B-roll minh hoạ cảnh thoa serum và cận cảnh làn da.</td></tr>
+        <tr><td>Kịch bản chưa hay (Studio)</td><td>Cảnh 1 đổi thành Chị Lan cầm chai serum nói thẳng vào camera về da xỉn màu buổi sáng; cảnh cuối thêm ưu đãi 30% hôm nay.</td></tr>
+      </table></div>
+      <div class="luu-y tot">AI sửa sai thì bấm hoàn tác (<kbd>Cmd/Ctrl+Z</kbd>) rồi góp ý lại rõ hơn, đừng sửa chồng nhiều lần lên một bản đã lệch.</div>
+    </section>
+
+    <section id="duyet">
+      <h2><span class="so">10</span>Duyệt, phân quyền và chi phí</h2>
+      <ul>
+        <li><b>Gửi duyệt:</b> cộng sự xuất xong bấm <span class="nut">Gửi duyệt</span>. Chủ xem, duyệt hoặc trả về kèm góp ý. Sửa xong gửi lại.</li>
+        <li><b>Quyền:</b> chủ cấp quyền menu "Dựng video" ở mức <i>Xem</i> hoặc <i>Dùng</i> trong phần Phân quyền nhân viên. Cài công cụ và xoá dự án chỉ chủ làm được.</li>
+        <li><b>Chi phí SnapGen:</b> mỗi lần tạo ảnh hoặc video, TISA BOT hiện hộp xác nhận số ảnh, số video trước khi trừ credit. Video Veo tốn credit nhiều hơn ảnh. Duyệt ảnh kỹ trước khi tạo video để không tốn credit làm lại.</li>
+        <li><b>Google Flow:</b> dùng credit của tài khoản Google đã đăng nhập. AI không bao giờ bấm mua credit, nâng gói hay thanh toán; hết credit thì AI dừng và báo.</li>
+        <li><b>Bản quyền:</b> nhạc trong kho là nhạc miễn phí bản quyền. Hình ảnh KOL/KOC phải được người trong ảnh đồng ý. Không dùng logo, nhân vật của thương hiệu khác.</li>
+      </ul>
+    </section>
+
+    <section id="loi">
+      <h2><span class="so">11</span>Lỗi thường gặp và cách xử lý</h2>
+      <div class="bang"><table>
+        <tr><th style="width:34%">Hiện tượng</th><th>Cách xử lý</th></tr>
+        <tr><td>Không làm được phụ đề, không xuất được</td><td>Bấm <span class="nut">🧰</span>, cài mục đang báo "Thiếu". Cài xong tải lại trang.</td></tr>
+        <tr><td>Nhân vật mỗi cảnh một khuôn mặt</td><td>Chưa có ảnh tham chiếu, hoặc cảnh chưa gắn nhân vật. Chọn gương mặt từ kho, bấm tên nhân vật ở từng cảnh để gắn, tạo lại ảnh cảnh đó.</td></tr>
+        <tr><td>SnapGen báo lỗi hoặc hết credit</td><td>Kiểm tra khoá và credit trong tài khoản SnapGen. Có thể chuyển sang chế độ Google Flow ở bước Ý tưởng, mục 5.</td></tr>
+        <tr><td>Studio báo "Cần anh/chị làm trên cửa sổ Flow"</td><td>Mở cửa sổ Chrome của TISA BOT, tự đăng nhập Google hoặc giải CAPTCHA, rồi bấm <span class="nut">Tôi làm xong rồi</span>. AI làm tiếp.</td></tr>
+        <tr><td>AI làm clip trên Flow bị dừng hoặc báo lỗi</td><td>Xem cửa sổ Flow đang ở đâu (hết credit, Flow đổi giao diện, mạng chậm). Bấm 🔁 ở cảnh đó để AI làm lại, hoặc tự làm trên Flow rồi tải clip lên đúng ô cảnh.</td></tr>
+        <tr><td>Giọng đọc không ra tiếng</td><td>Đổi sang nguồn giọng VieNeu (chạy trên máy, không phụ thuộc mạng) rồi bấm đọc lại lời thoại.</td></tr>
+        <tr><td>Xuất video lâu</td><td>Làm đẹp da và nhiều B-roll làm xuất lâu hơn. Tắt làm đẹp khi xuất bản nháp, bật lại khi xuất bản cuối.</td></tr>
+        <tr><td>Kết quả AI tự edit chưa ưng</td><td>Không dựng lại từ đầu: dùng <span class="nut">💬 Góp ý AI sửa</span> với góp ý cụ thể, hoặc đổi mẫu trong ✨ AI tự edit rồi dựng lại.</td></tr>
+      </table></div>
+    </section>
+
+    <section id="kiem-tra">
+      <h2><span class="so">12</span>Kiểm tra trước khi xuất (bắt buộc)</h2>
+      <p class="phu">Xem lại toàn bộ video với tiếng, tick đủ 12 mục mới bấm xuất và gửi duyệt.</p>
+      <ul class="ck">
+        <li>3 giây đầu có hook rõ, không mở bằng lời chào.</li>
+        <li>Không còn "ừm, à", câu hỏng, khoảng lặng dài.</li>
+        <li>Phụ đề đúng chính tả, khớp lời, không che mặt.</li>
+        <li>Tên sản phẩm, giá, số liệu đúng.</li>
+        <li>Gương mặt, sản phẩm giống nhau ở mọi cảnh.</li>
+        <li>B-roll đúng với lời đang nói.</li>
+        <li>Graphic, chữ đúng màu và font thương hiệu.</li>
+        <li>Nhạc nhỏ hơn giọng, không át lời.</li>
+        <li>Chuyển cảnh nhẹ nhàng, không giật khó chịu.</li>
+        <li>Màu da tự nhiên, không quá trắng hoặc bệt.</li>
+        <li>Có CTA rõ ở cuối.</li>
+        <li>Đúng khung hình kênh đăng (9:16, 16:9, 1:1, 4:5).</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<script src="/tisa-video/tai-nguyen/giao-dien.js"></script>
+</body>
+</html>

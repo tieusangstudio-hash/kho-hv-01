@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.167] - 2026-12-29
+### Thêm mới
+- **Bộ TISA V5.18: mục Dựng video trên menu.** Trình dựng phim ngay trong TISA BOT, làm việc như CapCut: kéo thả video lên các làn, cắt, tách, phụ đề tiếng Việt chạy theo lời, chữ đẹp, graphic động, chuyển cảnh, chỉnh màu, nhạc nền, hiệu ứng âm, rồi xuất MP4 Full HD.
+- **AI tự edit.** Đưa video người nói vào, bấm một nút: AI nghe lời, cắt khoảng lặng, làm phụ đề, lên bảng ý tưởng để anh/chị duyệt rồi mới dựng. Mọi thứ nằm trên timeline, sửa lại được, bấm Hoàn tác là về như cũ.
+- **TISA Studio.** Chưa có cảnh quay thì gõ ý tưởng, AI viết kịch bản và tạo cảnh bằng SnapGen hoặc Google Flow. Phần này dùng tài khoản và credit của anh/chị.
+- **Thiếu công cụ thì trang tự báo và cài giúp.** Lần đầu mở, bấm Cài đặt ngay để tải bộ dựng video (khoảng 40 MB). Làm phụ đề tự động cần thêm bộ nghe lời, trang sẽ mời cài khi bấm tới.
+- Kèm sẵn 14 bộ graphic, bộ font Việt và 41 hiệu ứng âm do Học Viện TISA tự tạo, dùng được cả cho quảng cáo. Có nút tải thêm 94 bản nhạc nền miễn phí bản quyền.
+- Cộng sự AI trong khung chat cũng dựng video giúp được, và chỉ vào được đúng mục Dựng video. Tài khoản nhân viên thì mặc định tắt: chủ máy bật mục Dựng video trong Tài khoản nhân viên (kiểu Nâng cao) mới dùng được.
+### Sửa lỗi
+- Bộ nghe trên máy đọc lại được tệp ghi âm mp3 sau khi thư viện âm thanh đổi bản, và báo đúng khi mô hình nghe bị thiếu tệp.
+
 ## [0.631.166] - 2026-12-29
 ### Sửa lỗi
 - **Bộ TISA V5.17: đăng bài có ảnh, video vào nhóm Facebook không còn dừng ở bước thêm ảnh.** Từ V5.10, máy gõ xong chữ rồi báo "Node is not a file input element" và dừng cả đợt. Nguyên nhân là Facebook giấu ô chọn tệp, TISA lại nhận nhầm khung bên ngoài. Nay TISA nhận đúng ô chọn tệp dù ô đang bị giấu, ở mọi trang web chứ không riêng Facebook.

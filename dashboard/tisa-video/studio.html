@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TISA Studio · Tạo video từ ý tưởng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>(function(){try{var m=localStorage.getItem("tisa.theme"),L=m==="light";if(m==="auto"){var p=/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(localStorage.getItem("tisa.theme.schedule")||"")||[0,6,0,18,0],a=p[1]*60+ +p[2],b=p[3]*60+ +p[4],d=new Date(),n=d.getHours()*60+d.getMinutes();L=a!==b&&(a<b?n>=a&&n<b:n>=a||n<b);}if(L)document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/video.css">
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/studio.css">
+</head>
+<body class="st-body">
+<header class="st-dau">
+  <a class="st-logo" href="/tisa-video/studio" title="Về trang đầu Studio">🎬 <b>TISA Studio</b><small>Tạo video từ ý tưởng</small></a>
+  <input class="tv-ten" id="stTen" maxlength="120" spellcheck="false" aria-label="Tên video" hidden>
+  <span class="tv-tt-luu" id="stLuu"></span>
+  <span class="gian"></span>
+  <button class="tv-nut nhe cc" id="btnGiaoDien" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng tối"><span class="gd-toi">🌙</span><span class="gd-sang">☀️</span></button>
+  <a class="tv-nut nhe" href="/tisa-video/huong-dan" target="_blank" rel="noopener" title="Hướng dẫn chi tiết cho người làm video">📖 Hướng dẫn</a>
+  <a class="tv-nut nhe" href="/tisa-video/" title="Mở Trình dựng video">✂️ Trình dựng video</a>
+</header>
+<nav class="st-buoc" id="stBuoc" hidden></nav>
+<div class="st-viec" id="stViec" hidden></div>
+<main class="st-than" id="stThan"><p class="st-cho">Đang tải…</p></main>
+<div class="tv-thong-bao" id="thongBao" hidden></div>
+<div class="tv-nen-hop" id="nenHop" hidden><div class="tv-hop" id="hop" role="dialog" aria-modal="true"></div></div>
+<script src="/tisa-video/tai-nguyen/studio.js"></script>
+<script src="/tisa-video/tai-nguyen/giao-dien.js"></script>
+</body>
+</html>

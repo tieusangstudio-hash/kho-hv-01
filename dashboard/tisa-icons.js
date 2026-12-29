@@ -71,6 +71,8 @@
     "tisa-coach": tronNen(12, 12, 3.2) + tron(12, 12, 3.2) + tron(4.5, 5.5, 2) + tron(19.5, 5.5, 2) + tron(19.5, 18.5, 2) + net("M9.4 10.2 6.1 6.9M14.6 10.2l3.3-3.3M14.6 13.8l3.3 3.3M8.8 12H3.5"),
     // Ghi chú cuộc họp: micro và các dòng ghi chú.
     "tisa-cuoc-hop": oNen(4.5, 3, 6, 10.5, 3) + o(4.5, 3, 6, 10.5, 3) + net("M2 11a5.5 5.5 0 0 0 11 0M7.5 16.5V20M5 20h5M16 6h5.5M16 11h5.5M16 16h5.5"),
+    // Dựng video: khung hình dọc có nút phát, bên dưới là thanh thời gian.
+    "tisa-video": oNen(6, 2.5, 9, 14, 1.8) + o(6, 2.5, 9, 14, 1.8) + net("M9.3 7v5l4.2-2.5z") + net("M3 19.5h18M7 17.5v4M15 17.5v4"),
     // Hội nhóm Facebook: ba người, người giữa nổi bật.
     "tisa-hoi-nhom": nen("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z") + net("M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20v-1.5a4.5 4.5 0 0 0-3.5-4.4"),
     "tisa-quang-cao": nen("M4 14V9l11-5v16L4 15z") + net("M4 9v6l11 5V4zM15 9.5a3 3 0 0 1 0 5M7 15.5l1.4 4.5h2.6l-1-4") + net("M18.5 7.5l2-1.2M18.5 16.5l2 1.2"),
@@ -107,11 +109,11 @@
     "nap-kien-thuc": "dq-nap-kien-thuc", "kho": "dq-kho" };
   // Trang riêng của TISA mở trong cùng khung (không phải trang của bảng).
   var TRANG_RIENG = [["dq-giam-sat", "tisa-giam-sat", "Giám sát", "/tisa-giam-sat/"], ["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
-    ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-cuoc-hop", "tisa-cuoc-hop", "Cuộc họp", "/tisa-cuoc-hop/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
+    ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-video", "tisa-video", "Dựng video", "/tisa-video/"], ["dq-cuoc-hop", "tisa-cuoc-hop", "Cuộc họp", "/tisa-cuoc-hop/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
     ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"], ["dq-kich-hoat", "tisa-tai-khoan", "Kích hoạt", "/tisa-kich-hoat/"],
     ["dq-tai-khoan", "tisa-tai-khoan", "Tài khoản TISA", "/tisa-tai-khoan/"], ["dq-ban-thu", "tisa-nhieu-may", "Bản thử", "/tisa-ban-thu/"]];
   // Dòng chữ nhỏ dưới 3 cấp giao việc và Chatbot ở khối trên cùng thanh menu.
-  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-cuoc-hop": "Ghi âm, tóm tắt cuộc họp", "dq-coach": "Học theo sơ đồ mục tiêu" };
+  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-video": "Cắt ghép, phụ đề, AI edit", "dq-cuoc-hop": "Ghi âm, tóm tắt cuộc họp", "dq-coach": "Học theo sơ đồ mục tiêu" };
   // Mục "Kích hoạt" chỉ hiện trên máy chủ cấp mã (máy của chủ). Máy học viên không bao giờ thấy.
   try { window.TISA_KH_CHU = localStorage.getItem("tisa-kh-chu") === "1"; } catch (e) { window.TISA_KH_CHU = false; }
   // Mục "Tài khoản TISA" chỉ hiện với máy vào bằng tài khoản tisaagent.com; máy kích hoạt theo cách cũ không thấy gì mới.
@@ -142,6 +144,16 @@
       document.title = "Bản thử, " + document.title;
     }
   }
+  // Mục "Dựng video" (trình dựng phim kiểu CapCut ở /tisa-video/): hiện khi máy có bộ dựng phim (server/tisa_video.py) và tài khoản này được dùng.
+  // Máy khác không có đường /tisa-video/ (404) thì không thấy mục này. Mất mạng, chưa đăng nhập (401) thì giữ nguyên như lần trước.
+  try { window.TISA_VIDEO_ON = localStorage.getItem("tisa-video-on") === "1"; } catch (e) { window.TISA_VIDEO_ON = false; }
+  function videoCo(on) {
+    on = !!on;
+    try { localStorage.setItem("tisa-video-on", on ? "1" : "0"); } catch (e) { /* bỏ qua */ }
+    if (window.TISA_VIDEO_ON === on) return;
+    window.TISA_VIDEO_ON = on;
+    try { var nav = window.Alpine && Alpine.store("nav"); if (nav) nav.i18nTick = (nav.i18nTick || 0) + 1; } catch (e) { /* bỏ qua */ }
+  }
   function khCo(on) {
     on = !!on;
     try { localStorage.setItem("tisa-kh-chu", on ? "1" : "0"); } catch (e) { /* bỏ qua */ }
@@ -153,6 +165,9 @@
     fetch("/tisa-kich-hoat/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.ok) { khCo(j.may_chu); tkCo(j.tai_khoan); btCo(j.ban_thu_mo, j.ban_thu); } })
+      .catch(function () { /* bỏ qua */ });
+    fetch("/tisa-video/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { if (r.ok) return r.json().then(function (j) { videoCo(j && j.ok); }); if (r.status === 404) videoCo(false); })
       .catch(function () { /* bỏ qua */ });
     // Máy học viên đang mở TISA BOT mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
     setInterval(function () {

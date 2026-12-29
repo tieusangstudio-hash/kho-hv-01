@@ -90,6 +90,7 @@ THANH_BEN = [
         ("conversations", "Chatbot", "tisa-truc-khach", "chatbot", ""),
         ("dq-quang-cao", "Quảng Cáo", "tisa-quang-cao", "quang_cao", ""),
         ("dq-hoi-nhom", "Hội nhóm", "tisa-hoi-nhom", None, "Chưa cấp được ở bản này"),
+        ("dq-video", "Dựng video", "tisa-video", None, "Chưa cấp được cho kiểu Hỏi đáp"),
         ("dq-cuoc-hop", "Cuộc họp", "tisa-cuoc-hop", None, _AD + ": ghi âm cuộc họp"),
         ("dq-coach", "Coach 1:1", "tisa-coach", "coach", ""),
     ]},
@@ -145,7 +146,9 @@ NC_KHOA = {
     "webhooks": _AD + ": khoá bí mật", "account": _AD + ": mật khẩu", "dq-nhan-vien": _AD + ": phân quyền",
     "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-giam-sat": _AD + ": thấy và duyệt mọi việc của admin", "dq-cuoc-hop": _AD + ": ghi âm cuộc họp", "dq-tai-khoan": _AD, "dq-ban-thu": _AD,
 }
-NC_TAT_MAC_DINH = ["dq-coach"]          # Coach 1:1 mặc định tắt với nhân viên, admin bật mới có
+NC_TAT_MAC_DINH = ["dq-coach", "dq-video"]          # Coach 1:1, Dựng video mặc định tắt với nhân viên, admin bật mới có
+# Mục thêm sau khi đã có tài khoản nhân viên: tài khoản lưu từ trước (chưa có dấu nc_biet) coi như TẮT tới khi admin mở ra và lưu lại.
+NC_MUC_MOI = ["dq-video"]
 
 
 def nc_bat_duoc():
@@ -159,14 +162,41 @@ def thanh_ben():
             for g in THANH_BEN]
 
 
+# Tài khoản Cộng sự AI (tisa_cong_su_ai.py, kiểu Hỏi đáp) cần vào mục Dựng video để làm việc được giao. Luật riêng, hẹp: CHỈ tài
+# khoản nv_congsuai, CHỈ các đường Dựng video, Studio ở mức Dùng (xoá dự án, cài ffmpeg vẫn là việc của chủ máy).
+CONG_SU_AI_ID = "nv_congsuai"
+_CONG_SU_AI_DUONG = [(m, re.compile(rx)) for _, m, rx, _ in [
+    ("video", "GET", r"/tisa-video/(|studio|huong-dan|dung-studio|api/gflow|api/remotion|api/remotion/[^/]+|api/remotion/[^/]+/tep/[^/]+|api/studio|api/studio-kho|api/studio-kho/anh/[^/]+|api/studio/[^/]+|api/studio/[^/]+/(flow\.txt|tep/[^/]+)|tai-nguyen/[^/]+|sfx/[^/]+|kho/[a-z-]+/[^?#]+|phong-cach/[^?#]+|mau-edit/[^?#]*|dang-video/[^?#]*|nhan-ban/[^/]+/[^/]+|tham-chieu/[^/]+|api/(trang-thai|cong-cu|sfx|kho|nhan-ban|nhan-ban/viec/[^/]+|broll-ai|broll-ai/viec/[^/]+|du-an|du-an-tong|du-an/[^/]+|du-an/[^/]+/(media|tai-ve|nghe|viec)/[^/]+"
+                     r"|du-an/[^/]+/xuat/[^/]+))", XEM),
+    ("video", "POST", r"/tisa-video/api/(gflow|remotion|remotion/[^/]+/(huy|lai|bia|xoa|vao-du-an)|du-an|du-an-tong|du-an-tong/[^/]+|du-an/[^/]+|du-an/[^/]+/(nhom|gui-duyet|tai-len|xuat|ai-nhap|them-sfx|them-kho|nghe|lang|ai-lam-giup|hook|tim-mat|cat-got|ai-sua|zoom/chia|zoom/tao|broll-ai/goi-y)|du-an/[^/]+/xuat/[^/]+/huy"
+                      r"|kho/broll|kho/broll/[^/]+|kho/(broll|nhac|sfx|font)/[^/]+/xoa|thiet-lap|thiet-lap/[^/]+/xoa|nhan-ban/(link|tai-len)|nhan-ban/[^/]+/xoa|tone-thuong-hieu|broll-ai/tao|broll-ai/tim-anh|broll-ai/lay-anh|broll-ai/tham-chieu|broll-ai/tham-chieu/[^/]+|bo-nao/goi-y|studio|studio/[^/]+|studio/[^/]+/(kich-ban|tai-len|tao|dung|nghe-thu|xoa|flow|dung-kho|luu-kho)|studio-kho|studio-kho/[^/]+/xoa)", DUNG),
+]]
+
+
+def cong_su_ai_duoc(nv, method, path):
+    if (nv or {}).get("id") != CONG_SU_AI_ID:
+        return False
+    return any(m == method and d.fullmatch(path) for m, d in _CONG_SU_AI_DUONG)
+
+
 def kieu_cua(nv):
     return "nang_cao" if nv.get("kieu") == "nang_cao" else "hoi_dap"
 
 
-def nc_trang(nv):
+def nc_tat_cua(nv):
+    """Các mục đang tắt với nhân viên này, tính cả mục mới mà tài khoản cũ chưa từng được admin quyết."""
     tat = nv.get("nc_tat")
-    tat = set(NC_TAT_MAC_DINH if not isinstance(tat, list) else tat)
+    if not isinstance(tat, list):
+        return list(NC_TAT_MAC_DINH)
+    biet = nv.get("nc_biet") if isinstance(nv.get("nc_biet"), list) else []
+    return tat + [t for t in NC_MUC_MOI if t not in biet and t not in tat]
+
+
+def nc_trang(nv):
+    tat = set(nc_tat_cua(nv))
     return [t for t in nc_bat_duoc() if t not in tat]
+
+
 LUU = ("khong", "duyet", "co")
 
 # (menu, phương thức, đường dạng regex khớp trọn, mức cần)
@@ -303,7 +333,7 @@ def lam_sach(d, cu=None):
     kieu = str(d.get("kieu") or "hoi_dap")
     duoc = set(nc_bat_duoc())
     nc_tat = [t for t in (d.get("nc_tat") if isinstance(d.get("nc_tat"), list) else NC_TAT_MAC_DINH) if t in duoc]
-    return {"kieu": kieu if kieu in KIEU else "hoi_dap", "nc_tat": nc_tat,
+    return {"kieu": kieu if kieu in KIEU else "hoi_dap", "nc_tat": nc_tat, "nc_biet": list(NC_MUC_MOI),
             "quyen": quyen, "luu_bo_nao": luu if luu in LUU else "khong", "gio": gio, "het_han": han,
             "bo_nao_thu_muc": thu_muc[:50], "goi_y": str(d.get("goi_y") or "")[:40]}
 
@@ -802,6 +832,7 @@ _NC_DUONG = [
     ("conversations", None, r"/(conversations|chatbots)(/.*)?"),
     ("dq-quang-cao", None, r"/tisa-quang-cao(/.*)?"),
     ("dq-hoi-nhom", None, r"/tisa-hoi-nhom(/.*)?"),
+    ("dq-video", None, r"/tisa-video(/.*)?"),
     ("dq-cuoc-hop", None, r"/tisa-cuoc-hop(/.*)?"),
     ("dq-web", None, r"/tisa-web(/.*)?"),
     ("terminal", None, r"/terminal(/.*)?"),
@@ -1060,6 +1091,9 @@ def gan(app):
                                  "username": nv.get("ten") or nv.get("user"), "nhan_vien": True})
         if kieu_cua(nv) == "nang_cao":
             return await _nang_cao(request, call_next, nv, method, path)
+        if cong_su_ai_duoc(nv, method, path):
+            request.scope["tisa_nv"] = nv["id"]
+            return await call_next(request)
         if path != "/":
             # Kiểu Hỏi đáp chỉ dùng trang /nv/ (đi riêng ở trên), không gọi gì của giao diện chính.
             return JSONResponse({"ok": False, "error": "Tài khoản của bạn chỉ dùng trang Hỏi đáp.", "nv_chan": True},

@@ -127,7 +127,7 @@
     // NHÌN vào chính bộ não (đồ thị là khoang não, trò chuyện là nói với bộ não đó), nên
     // đứng thành một tầng riêng ngang hàng với Bộ não là thừa một bậc. Hai mục dồn xuống
     // "Bộ não" và đứng đầu nhóm, vì đó là hai trang được mở nhiều nhất.
-    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-hoi-nhom", "dq-cuoc-hop", "dq-coach"] },
+    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-hoi-nhom", "dq-video", "dq-cuoc-hop", "dq-coach"] },
     { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "teams", "dq-doi-ngu"] },     // V4.39 (chủ 10/12): Team nằm ngay dưới Kết quả
     { id: "bo_nao", get label() { return t("nav.group.bo_nao"); },      icon: GICON.bo_nao,      ids: ["home", "dq-ho-so", "files", "learn", "dq-nap-kien-thuc", "dq-kho"] },
     // 0.61.0: Chatbot gộp vào trang Hội thoại (tab thứ ba); id "chatbots" giữ làm bí danh
@@ -177,7 +177,7 @@
     const groups = RAIL_GROUPS.map(g => {
       const items = (g.ids || [])
         // Coach 1:1 (V3.85) chỉ hiện khi máy đã nhập mã kích hoạt trong Cài đặt (tisa-coach-cai-dat.js đặt cờ).
-        .map(id => { seen.add(id); return RAIL_AN.has(id) || (id === "dq-coach" && !window.TISA_COACH_ON) || (id === "dq-kich-hoat" && !window.TISA_KH_CHU) || (id === "dq-tai-khoan" && !window.TISA_TK_ON) || (id === "dq-ban-thu" && !window.TISA_BT_ON) ? null : RAIL_BY_ID[id]; })
+        .map(id => { seen.add(id); return RAIL_AN.has(id) || (id === "dq-coach" && !window.TISA_COACH_ON) || (id === "dq-kich-hoat" && !window.TISA_KH_CHU) || (id === "dq-tai-khoan" && !window.TISA_TK_ON) || (id === "dq-ban-thu" && !window.TISA_BT_ON) || (id === "dq-video" && !window.TISA_VIDEO_ON) ? null : RAIL_BY_ID[id]; })
         .filter(Boolean);
       return { id: g.id || "", label: g.label, icon: g.icon || "", foot: !!g.foot, ghim: !!g.ghim, items };
     }).filter(g => g.items.length);

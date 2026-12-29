@@ -184,7 +184,7 @@ def chatbot_co():
 def _cong_khai(nv):
     return {k: nv.get(k) for k in ("id", "ten", "user", "khoa", "hoi_nhanh", "chuyen_gia", "chatbot", "gioi_han", "tao_luc", "mo_hinh",
                                    "luu_bo_nao", "gio", "het_han", "bo_nao_thu_muc", "goi_y")} | \
-        {"kieu": _pq().kieu_cua(nv), "nc_tat": nv.get("nc_tat") if isinstance(nv.get("nc_tat"), list) else list(_pq().NC_TAT_MAC_DINH)} | \
+        {"kieu": _pq().kieu_cua(nv), "nc_tat": _pq().nc_tat_cua(nv)} | \
         {"da_dung": _da_dung(nv.get("id")), "quyen": _pq().quyen_cua(nv)}
 
 
