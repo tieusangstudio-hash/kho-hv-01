@@ -1680,6 +1680,7 @@ _TIM_O_SOAN = r"""[...document.querySelectorAll('[role=button]')].find(e => /ban
 _TIM_O_CHU = r"""(() => { const d = [...document.querySelectorAll('[role=dialog]')].reverse().find(d => d.querySelector('[contenteditable=true][role=textbox]'));
   return d ? d.querySelector('[contenteditable=true][role=textbox]') : null; })()"""
 _HOP = r"""[...document.querySelectorAll('[role=dialog]')].reverse().find(d => d.querySelector('[contenteditable=true][role=textbox]'))"""
+_TIM_FILE_HOP = r"""(() => { const d = %s; if (!d) return null; return d.querySelector('input[type=file][accept*=image], input[type=file]'); })()""" % _HOP
 _TIM_FILE = r"""(() => { const d = %s; if (!d) return null; return d.querySelector('input[type=file][accept*=image], input[type=file]') ||
   document.querySelector('input[type=file][accept*=image][multiple]'); })()""" % _HOP
 _TIM_NUT_ANH = r"""(() => { const d = %s; if (!d) return null; return [...d.querySelectorAll('[role=button],[aria-label]')].find(e =>
@@ -1701,6 +1702,25 @@ def _js_voi_bo(bieu: str) -> str:
 
 async def _danh_dau(tim: str) -> bool:
     return bool(await _js("(() => { %s %s })()" % (_JS_BO, "return " + _js_danh_dau(tim) + ";")))
+
+
+async def _bam_khong_mo_hop_tep(giay: float) -> None:
+    """Bấm nút Ảnh/video đã đánh dấu [1] rồi chờ ô thêm ảnh hiện trong hộp soạn. Có kiểu nút mở luôn hộp chọn tệp của máy, hộp đó che màn hình và không ai chọn:
+    chặn hộp trong lúc bấm (ảnh vẫn được đưa thẳng vào ô thêm ảnh)."""
+    B = _B()
+    t = await B._trang_hien_tai()
+    async with B._Phien(t["webSocketDebuggerUrl"]) as p:
+        try:
+            await p.gui("Page.enable")
+            await p.gui("Page.setInterceptFileChooserDialog", {"enabled": True})
+        except Exception:  # noqa: BLE001
+            pass
+        await _lam("click", {"id": 1})
+        await _cho("!!" + _TIM_FILE_HOP, giay)
+        try:
+            await p.gui("Page.setInterceptFileChooserDialog", {"enabled": False})
+        except Exception:  # noqa: BLE001
+            pass
 
 
 async def _go_nhieu_dong(text: str, xoa: bool = True) -> None:
@@ -1984,16 +2004,22 @@ async def _dang_mot_nhom(link: str, noi_dung: str, anh: list, thu: bool, brain="
     ten_tep = ("%d video, %d ảnh" % (so_vd, len(anh) - so_vd)) if so_vd else ("%d ảnh" % len(anh))
     if anh:
         _viec["buoc"] = "Thêm " + ten_tep
-        if not await _danh_dau(_TIM_FILE):
+        if not await _danh_dau(_TIM_FILE_HOP):      # có tài khoản phải bấm nút Ảnh/video thì ô thêm ảnh mới hiện trong hộp soạn
             if await _danh_dau(_TIM_NUT_ANH):
-                await _lam("click", {"id": 1})
-                await asyncio.sleep(1.5)
+                await _bam_khong_mo_hop_tep(8)
         if not await _danh_dau(_TIM_FILE):
             return "loi", "Không thấy chỗ thêm ảnh trong hộp soạn.", await _chup("hoi-nhom-khong-o-anh")
         for k, f in enumerate(anh):
-            if not await _danh_dau(_TIM_FILE):
-                return "loi", "Mất ô thêm ảnh ở ảnh %d." % (k + 1), ""
-            await _lam("upload", {"id": 1, "path": str(f)})
+            for lan in (1, 2, 3):                   # Facebook vẽ lại hộp soạn sau mỗi ảnh: ô vừa đánh dấu có thể mất, tìm lại rồi đưa đúng ảnh đó
+                try:
+                    if not await _danh_dau(_TIM_FILE):
+                        raise _Loi("Mất ô thêm ảnh ở ảnh %d." % (k + 1))
+                    await _lam("upload", {"id": 1, "path": str(f)})
+                    break
+                except (_Loi, RuntimeError) as e:
+                    if lan == 3 or not re.search(r"ô thêm ảnh|không còn trên trang|ô chọn tệp|file input|Could not find object|Cannot find context|không thấy ô", str(e)):
+                        raise
+                    await asyncio.sleep(1.5)
             _viec["buoc"] = "Thêm %s %d/%d" % ("video" if la_video(f.name) else "ảnh", k + 1, len(anh))
             await asyncio.sleep(random.uniform(4.0, 6.0) if la_video(f.name) else random.uniform(1.2, 2.2))
         han = 120 + _cho_video(anh)

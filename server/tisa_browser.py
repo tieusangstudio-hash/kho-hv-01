@@ -2946,7 +2946,10 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
             f = Path(str(a.get("path") or "")).expanduser()
             if not f.is_file():
                 return "LOI: không thấy tệp %s" % f
-            obj = await p.js("(window.__tisa.marks || [])[%d - 1]" % i, tham_chieu=True)
+            obj = await p.js("(%s)(%d)" % (BM.JS_O_TEP, i), tham_chieu=True) or {}
+            if not obj.get("objectId"):
+                _ghi_nk({"op": "upload", "ket_qua": "không thấy ô tệp", "ten": f.name, "host": nc.get("host", "")})
+                return "LOI: [%d] không phải ô chọn tệp và quanh nó cũng không có ô nào. Gọi tisa_browser_look op=bieu_mau để lấy số của ô có kiểu file, hoặc bấm nút thêm ảnh trước rồi xem lại." % i
             await p.gui("DOM.setFileInputFiles", {"files": [str(f)], "objectId": obj["objectId"]})
             _ghi_nk({"op": "upload", "ket_qua": "ok", "ten": f.name, "host": nc.get("host", "")})
             return "Đã chọn tệp %s vào ô tải lên [%d]." % (f.name, i)

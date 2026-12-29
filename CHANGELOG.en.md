@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.166] - 2026-12-29
+### Fixed
+- **TISA V5.17: posting to Facebook groups with photos or videos no longer stops at the attachment step.** Since V5.10 the text was typed and the run then stopped with "Node is not a file input element". Facebook hides its file field and TISA picked the frame around it instead. TISA now keeps the right file field even when it is hidden, on every website.
+- Facebook shows the post box differently from one account to another. TISA presses the Photo/video button itself when the attachment field is not there yet, and finds the field again when Facebook redraws the box midway.
+- If a group posting run stopped because of this, open it again and press **Chạy tiếp** (Continue).
+
 ## [0.631.165] - 2026-12-28
 ### Added
 - **TISA V5.16: the Monitor page shows where every job stands.** Open the Work menu, then Monitor: background jobs, Team jobs, assigned projects and interrupted chats share one board, split into needs a decision, stuck, running, waiting and just finished. Approve, pick A/B/C or give an order on each row; it goes to that job only.

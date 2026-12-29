@@ -96,12 +96,12 @@ JS_TOI = r"""((i, captcha) => { """ + JS_O + r"""
   if (!e) return mat;
   if (!e.isConnected) {
     const dau = x => [x.tagName, x.getAttribute('role') || '', x.type || '', x.getAttribute('name') || '', x.getAttribute('aria-label') || '', x.getAttribute('placeholder') || '', x.getAttribute('href') || '', __o.gon(x.textContent).slice(0, 80)].join('|');
-    const c = dau(e), ds = [...document.querySelectorAll(e.tagName)].filter(x => dau(x) === c && __o.hien(x));
+    const c = dau(e), ds = [...document.querySelectorAll(e.tagName)].filter(x => dau(x) === c && (x.type === 'file' || __o.hien(x)));
     const theo = e.id ? document.getElementById(e.id) : null;
     const x = theo && theo.tagName === e.tagName ? theo : (ds.length === 1 ? ds[0] : null);
     if (!x) return mat; e = m[i - 1] = x; }
   if (!__o.hien(e)) { const l = e.labels && [...e.labels].find(__o.hien); let c = l || e.parentElement; for (let k = 0; !l && k < 3 && c && !__o.hien(c); k++) c = c.parentElement;
-    if (!c || c === document.body || c === document.documentElement || !__o.hien(c)) { if (e.type !== 'file') return {loi: 'Phần tử [' + i + '] đang bị ẩn trên trang nên không bấm được. Gọi op=look để xem trang đang hiện gì.'}; } else e = m[i - 1] = c; }
+    if (!c || c === document.body || c === document.documentElement || !__o.hien(c)) { if (e.type !== 'file') return {loi: 'Phần tử [' + i + '] đang bị ẩn trên trang nên không bấm được. Gọi op=look để xem trang đang hiện gì.'}; } else { if (e.type !== 'file') m[i - 1] = c; e = c; } }
   try { e.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'}); } catch (x) { e.scrollIntoView({block: 'center', inline: 'center'}); }
   const r = e.getBoundingClientRect(); const f = e.closest('form,[role=dialog],dialog');
   const nut = f ? [...f.querySelectorAll('button,input[type=submit],[role=button]')].map(b => (b.innerText || b.value || '').trim()).filter(Boolean).slice(0, 6).join(' | ') : '';
@@ -128,6 +128,15 @@ JS_TOI = r"""((i, captcha) => { """ + JS_O + r"""
     chon: __o.chon(e), tat: __o.tat(e), thieu: loiNutMo, che, xo_che, xo: laO && __o.xoTen(e),
     o_tim: e.type === 'search' || __o.vai(e) === 'searchbox' || !!e.closest('[role=search]') || /(^|[\s_-])(search|tìm|tim kiem|query|q)([\s_-]|$)/i.test((e.getAttribute('name') || '') + ' ' + (e.id || '') + ' ' + (laO ? __o.nhan(e) : ''))};
 })"""
+
+# op=upload cần đúng Ô CHỌN TỆP (<input type=file>). Trang hay giấu ô này rồi vẽ nút hoặc khung bên ngoài, nên số đang trỏ có thể là nút, nhãn, khung:
+# tìm ô tệp gắn với nó (nhãn của ô, bên trong, rồi lên dần tối đa 6 lớp). Có hơn một ô tệp ở lớp gần nhất thì không đoán, trả null.
+JS_O_TEP = r"""((i) => { const e = ((window.__tisa || {}).marks || [])[i - 1]; if (!e) return null;
+  const la = x => !!x && x.tagName === 'INPUT' && x.type === 'file'; if (la(e)) return e; if (la(e.control)) return e.control;
+  for (let n = e, k = 0; n && k < 7 && n !== document.body && n !== document.documentElement; k++, n = n.parentElement) {
+    const ds = [...n.querySelectorAll('input[type=file]')].filter(x => !x.disabled); if (ds.length) return ds.length === 1 ? ds[0] : null;
+    if (/dialog/.test(n.getAttribute('role') || '') || /^(FORM|DIALOG)$/.test(n.tagName)) break; }
+  return null; })"""
 
 _JS_DOC_LAI = r"""((i) => { """ + JS_O + r""" const e = ((window.__tisa || {}).marks || [])[i - 1]; if (!e) return null;
   return {gia_tri: __o.laO(e) ? __o.giaTri(e) : null, loi: __o.laO(e) ? __o.loi(e) : '', chon: __o.chon(e), mo: e.getAttribute('aria-expanded'), duoc: e.getAttribute('aria-selected') || e.getAttribute('aria-pressed'), khoa: __o.laO(e) ? __o.khoa(e) : ''}; })"""

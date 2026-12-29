@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.166] - 2026-12-29
+### Sửa lỗi
+- **Bộ TISA V5.17: đăng bài có ảnh, video vào nhóm Facebook không còn dừng ở bước thêm ảnh.** Từ V5.10, máy gõ xong chữ rồi báo "Node is not a file input element" và dừng cả đợt. Nguyên nhân là Facebook giấu ô chọn tệp, TISA lại nhận nhầm khung bên ngoài. Nay TISA nhận đúng ô chọn tệp dù ô đang bị giấu, ở mọi trang web chứ không riêng Facebook.
+- Mỗi tài khoản Facebook có thể hiện khung soạn bài một kiểu. TISA tự bấm nút Ảnh/video khi ô thêm ảnh chưa hiện, và tự tìm lại ô đó khi Facebook vẽ lại khung giữa chừng.
+- Đợt đăng nhóm nào đã dừng vì lỗi này thì mở lại và bấm **Chạy tiếp**.
+
 ## [0.631.165] - 2026-12-28
 ### Thêm mới
 - **Bộ TISA V5.16: trang Giám sát, thấy hết mọi việc đang ở đâu.** Vào menu Việc, mục Giám sát: việc nền, việc của Team, Giao dự án, khung chat bị ngắt đều nằm chung một bảng, chia thành cần quyết, đang kẹt, đang làm, đang chờ, vừa xong. Duyệt, chọn A/B/C hoặc ra lệnh ngay trên từng dòng, lệnh đi đúng vào việc đó.
