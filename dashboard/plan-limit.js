@@ -4,7 +4,7 @@
  * The ring fills with the larger of the two meters (5-hour session, weekly) and turns amber, then red, when
  * either gets close to its limit. Clicking it opens the two meters with their reset times, like Claude's
  * "Plan usage limits". Numbers come from GET /plan-limits (server/plan_limits.py).
- * V4.94 (theo Javis 0.759.0): the panel names the account in use, with a drop-down to switch, and API cards get a key
+ * V4.94 (theo lõi 0.759.0): the panel names the account in use, with a drop-down to switch, and API cards get a key
  * panel; both are drawn by plan-account.js (lazy). Data: GET /plan-limits/account (server/account_panel.py).
  * Pure parts (which brain, level, reset text, account rows) are tested with node.
  */

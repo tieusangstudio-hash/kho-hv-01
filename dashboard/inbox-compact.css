@@ -402,7 +402,7 @@
 .ht-prof-open { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .ht-prof-note { color: var(--text3); font-size: 13.5px; line-height: 1.5; }
 
-/* ==== Gộp Javis 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .ib-krow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; container-type: inline-size; }
 .ib-krow:empty { display: none; }
 .ib-kseg { display: inline-flex; flex: 0 1 auto; min-width: 0; height: 34px; box-sizing: border-box; padding: 2px; gap: 2px;

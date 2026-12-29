@@ -68,7 +68,7 @@ MAX_TIN = 7000            # steer_inbox.MAX_CHARS là 8000, chừa chỗ cho kh�
 MAX_CHU_MOT_TIN = 4000    # mỗi tin khi đọc hội thoại
 MAX_TRA_VE = 14000        # tổng chữ một lần trả về cho AI bên ngoài
 # Seconds one Gate call waits for TISA BOT's reply. Most MCP HTTP clients give up on a single call around 60 s, so the
-# ceiling stays at 50. TISA BOT keeps its own default of 25 s (Javis raised it to 45 on 29/11/2026, #1924; not taken
+# ceiling stays at 50. TISA BOT keeps its own default of 25 s (the core raised it to 45 on 29/11/2026, #1924; not taken
 # here so the Gate behaves as before).
 DEFAULT_WAIT_S = 25
 MAX_WAIT_S = 50

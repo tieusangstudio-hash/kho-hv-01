@@ -443,7 +443,7 @@
 .ib-fm-cal { margin-bottom: 6px; display: inline-flex; gap: 6px; align-items: center; font-size: 16px; }
 .ib-fm-cal.on { border-color: var(--ib-ai); color: var(--ib-ai); font-weight: 600; }
 
-/* ==== Gộp Javis 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .ib-pk-glogo { display: inline-flex; flex: none; }
 .ib-pk-glogo svg { width: 18px; height: 18px; }
 .ib-pk-gname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -637,7 +637,7 @@
   .ht-pinbar { --pin-x: 8px; padding-top: 6px; }
 }
 
-/* ==== Gộp Javis 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .ag-learn { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; color: var(--ib-ai-ink); cursor: pointer;
   min-height: 44px; }
 .ag-learn input { width: 18px; height: 18px; margin: 0; accent-color: var(--ib-ai); cursor: pointer; }

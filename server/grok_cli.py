@@ -1151,7 +1151,7 @@ class GrokCLI:
                 f.write(full)
         except Exception:
             tep = None
-        # 26/11/2026 (lấy từ Javis OS 0.642.3): làm nóng bộ nhớ `--help` ở luồng phụ. `_build_args` hỏi nó cho từng cờ, và khi chưa có
+        # 26/11/2026 (lấy từ lõi 0.642.3): làm nóng bộ nhớ `--help` ở luồng phụ. `_build_args` hỏi nó cho từng cờ, và khi chưa có
         # thì chạy `grok --help` ngay trên luồng chính, làm cả máy chủ đứng vài giây.
         await asyncio.to_thread(_help_text)
         args = self._build_args(prompt_file=tep, prompt_argv=full)
@@ -1240,7 +1240,7 @@ class GrokCLI:
                     env=_mark_env(_grok_env(getattr(self, "grok_home", None)), self.tag),
                     start_new_session=(os.name != "nt"),
                 )
-                if self.yield_cpu:   # V4.94 (theo Javis 0.778.0): nhường CPU cho máy chủ web; cuộc gọi thoại tắt cờ này
+                if self.yield_cpu:   # V4.94 (theo lõi 0.778.0): nhường CPU cho máy chủ web; cuộc gọi thoại tắt cờ này
                     _yield_cpu(proc)
                 try:   # lệnh chạy ngầm Grok bỏ lại sẽ được theo dõi sau lượt (tien_trinh_nen)
                     import tien_trinh_nen

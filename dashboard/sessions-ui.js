@@ -2477,7 +2477,7 @@
   // NGAY từ cache (fetch mới vẫn chạy nền đè lên sau) - trước đây mở panel mới bắt đầu
   // debounce 150ms + fetch nên user thấy "Đang tải…" delay rõ.
   var cached = null;   // {brain, project, kenh, arch, nv, items, archCount}
-  // V4.94 (theo Javis 0.724.3): one kept list per history (brain + channel + project + archived view + staff view), not
+  // V4.94 (theo lõi 0.724.3): one kept list per history (brain + channel + project + archived view + staff view), not
   // only the last one. Going back to an assistant opened a moment ago paints its chats at once instead of "Loading…";
   // the fresh answer still replaces them. Any change to a chat (pin, move, rename, archive, delete) forgets them all.
   var kept = new Map(), KEEP_MAX = 24;

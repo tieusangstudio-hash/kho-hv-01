@@ -6,13 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.172] - 2026-12-29
+### Cải thiện
+- **Bộ TISA V5.23: nâng cấp không phải đăng nhập lại.** Trình duyệt, điện thoại đang đăng nhập thì cập nhật xong vẫn dùng tiếp. Bản mới lỡ không chạy được, TISA BOT tự quay về bản trước thì vẫn giữ đăng nhập (trong một ngày sau khi cập nhật).
+- Ai dùng Nhiều máy: đăng nhập một lần là vào được ở mọi máy cùng nhóm. Trước đây cập nhật hay đổi máy chính làm link chuyển sang máy kia thì phải gõ mật khẩu lại. Các máy cần cùng lên bản này và dùng chung một tài khoản, mật khẩu.
+### Bảo mật
+- Đăng xuất một thiết bị ở máy này thì các máy còn lại cũng đăng xuất thiết bị đó, chậm nhất vài phút. Các máy chỉ báo nhau dấu băm đã mã hóa, không gửi mật khẩu hay mã đăng nhập. Lần đăng nhập bỏ chọn "Giữ đăng nhập" không được chia sang máy khác.
+
 ## [0.631.171] - 2026-12-29
 ### Sửa lỗi
 - **Bộ TISA V5.22: bật Chat trên web của Web CRM chạy lại được.** Trước đây chọn cộng sự rồi bấm bật là báo lỗi, khách nhắn trên web không có ai trả lời. Ai từng bấm mà bị lỗi thì cập nhật xong bấm bật lại một lần, TISA BOT dùng tiếp bot đã tạo, không sinh thêm bot thừa.
 
 ## [0.631.170] - 2026-12-29
 ### Thêm mới
-- **Bộ TISA V5.21: gộp lõi Javis mới (0.720 đến 0.783), giữ nguyên giao diện và cách dùng của TISA BOT.**
+- **Bộ TISA V5.21: nâng lõi TISA BOT lên bản mới, giữ nguyên giao diện và cách dùng.**
 - Xem tệp Excel, Word, PDF ngay trong TISA BOT, không cần tải về.
 - Hộp Trang Facebook đã kết nối có ô tìm và gỡ nhiều Trang một lượt.
 - Vòng hạn mức gói cho biết đang chạy tài khoản nào và đổi được ngay. Model chạy bằng khóa API có bảng Key và chi tiêu.
@@ -34,8 +41,6 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Sửa lỗi
 - Việc anh/chị vừa bảo làm lại hoặc cấp quyền không còn bị báo nhầm là đang chờ bật AI tự chạy.
 - Nhiều lỗi nhỏ của bot khách, Hội thoại và sao lưu. iPad có bàn phím thì Enter là gửi.
-### Lưu ý
-- Cập nhật xong mà lùi về bản cũ thì phải đăng nhập lại, dữ liệu vẫn còn nguyên.
 
 ## [0.631.169] - 2026-12-29
 ### Thêm mới
@@ -1139,7 +1144,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 ## [0.631.24] - 2026-11-27
 ### Sửa lỗi
-- **Bộ TISA V3.73:** Giọng đọc gọi đúng tên "TISA BOT" (đọc là Ti-sa Bót), không còn đọc thành "gia vít" nghe như Javis. Áp dụng cho nút Nghe thử, đọc câu trả lời và ghi chú giọng nói; cuộc gọi ChatGPT Live và Live qua API cũng được dặn đọc tên đúng. Phần nghe vẫn hiểu khi anh gọi nhầm thành Javis.
+- **Bộ TISA V3.73:** Giọng đọc gọi đúng tên "TISA BOT" (đọc là Ti-sa Bót), không còn đọc thành "gia vít" nghe như tên khác. Áp dụng cho nút Nghe thử, đọc câu trả lời và ghi chú giọng nói; cuộc gọi ChatGPT Live và Live qua API cũng được dặn đọc tên đúng. Phần nghe vẫn hiểu khi anh gọi nhầm tên.
 
 ## [0.631.23] - 2026-11-27
 ### Thêm mới
@@ -1175,7 +1180,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Thêm mới
 - **Bộ TISA V3.67:** Lịch chạy quy trình. Trong tab Quy trình, cột phải có khung **Lịch chạy**: chọn giờ và ngày (mỗi ngày, thứ 2 đến thứ 6, cuối tuần) rồi bấm Đặt lịch. Hoặc nhắn thẳng trong ô quy trình: "chạy mỗi ngày lúc 6h sáng", "tắt lịch". Tới giờ quy trình tự chạy, kết quả về đúng ô chat của quy trình và hòm thư.
 ### Sửa lỗi
-- **Bộ TISA V3.67:** (lấy từ Javis 0.645) Bước quy trình kiểm mãi không đạt, hoặc quy trình chờ duyệt, giờ thành câu hỏi ở trang Nhiệm vụ và trên chuông; trước đây việc bị chạy lại âm thầm hoặc kẹt mà không hỏi gì. Bước chạy bằng model API giữ đúng mức suy nghĩ của trợ lý, không còn bị tắt suy nghĩ.
+- **Bộ TISA V3.67:** Bước quy trình kiểm mãi không đạt, hoặc quy trình chờ duyệt, giờ thành câu hỏi ở trang Nhiệm vụ và trên chuông; trước đây việc bị chạy lại âm thầm hoặc kẹt mà không hỏi gì. Bước chạy bằng model API giữ đúng mức suy nghĩ của trợ lý, không còn bị tắt suy nghĩ.
 
 ## [0.631.17] - 2026-11-26
 ### Sửa lỗi
@@ -1203,7 +1208,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Sửa lỗi
 - **Bộ TISA V3.61:** Bớt đứng cả hệ thống khi nhiều ô chat cùng làm việc. Mỗi lượt chat trước đây soát lại toàn bộ thư mục skill ngay trên luồng chính, kể cả hơn 20.000 tệp thư viện của skill dựng video (`node_modules`, `.venv`): đo trên MacBook mất 0,8 giây mỗi lượt (lần đầu sau khởi động 10 giây), trong lúc đó mọi ô chat khác đứng theo; máy Windows còn lâu hơn. Nay bỏ qua các thư mục thư viện đó khi soát và sao chép (bản sao nối thẳng về bản gốc), còn khoảng 0,1 giây.
 - **Bộ TISA V3.61:** Các việc nặng không còn chạy trên luồng chính: dựng lời dặn cho chat với cộng sự, mở video hay ảnh không tìm thấy (quét thư mục tới 4 giây), hỏi trạng thái trình duyệt TISA (khi trình duyệt đang tắt, máy Windows chờ 0,6 giây mỗi lần hỏi), và bước AI đọc tin trong ô chat quy trình (tới 45 giây, trước đây chặn cả tab). Một ô chat đang chạy không còn làm các ô khác khựng theo.
-- **Bộ TISA V3.61:** Máy Windows: một kết nối rớt không còn làm máy chủ ngừng nhận kết nối mới (trông như treo hẳn tới khi khởi động lại). Dùng Grok không còn làm cả máy chủ đứng vài giây. Hai bản sửa này lấy từ Javis OS 0.642.3 và 0.645.1.
+- **Bộ TISA V3.61:** Máy Windows: một kết nối rớt không còn làm máy chủ ngừng nhận kết nối mới (trông như treo hẳn tới khi khởi động lại). Dùng Grok không còn làm cả máy chủ đứng vài giây.
 ### Cải thiện
 - **Bộ TISA V3.61:** Bảng giao việc (Đội Quân) chạy được tới 3 việc cùng lúc. Trước đây việc thứ hai phải chờ cả đội làm xong việc thứ nhất. Hai lần gửi cho CÙNG một việc (ví dụ gửi sửa khi việc còn đang chạy) vẫn chạy lần lượt. Đổi số việc chạy cùng lúc bằng `TISA_DOI_QUAN_SONG_SONG` (1 đến 4; đặt 1 để như cũ).
 

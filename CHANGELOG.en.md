@@ -8,13 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.172] - 2026-12-29
+### Improved
+- **TISA V5.23: updating no longer asks you to sign in again.** Browsers and phones already signed in keep working after the update. If a new version cannot start and TISA BOT goes back to the previous one by itself, you stay signed in as well (for one day after the update).
+- With several machines: sign in once and every machine of the group knows your device. Before, an update or a change of the main machine moved your link to another machine, which asked for the password again. The machines all need this version and the same account and password.
+### Security
+- Signing a device out on one machine signs it out on the others too, within a few minutes. The machines only exchange encrypted hashes, never a password or a sign-in code. A sign-in with "Keep me signed in" unticked is not shared.
+
 ## [0.631.171] - 2026-12-29
 ### Fixed
 - **TISA V5.22: turning on website chat in Web CRM works again.** Choosing a partner and turning chat on used to end in an error, so nobody answered customers on the website. If you hit this error, update and turn it on once more; TISA BOT reuses the bot it already created instead of adding another.
 
 ## [0.631.170] - 2026-12-29
 ### Added
-- **TISA V5.21: the new Javis core (0.720 to 0.783), with TISA BOT's own interface and behaviour kept.**
+- **TISA V5.21: TISA BOT's core moved to its new version, with the same interface and behaviour.**
 - View Excel, Word and PDF files inside TISA BOT, no download needed.
 - The connected Facebook Pages dialog has a search box and disconnects several Pages at once.
 - The plan usage ring shows the account in use and switches it at once. API-key models get a Key and spending panel.
@@ -36,8 +43,6 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Fixed
 - A job you just told to retry, or gave permission to, is no longer shown as waiting for AI self-running.
 - Many small fixes in customer bots, Conversations and backups. On an iPad with a keyboard, Enter sends.
-### Note
-- Rolling back to an older version requires signing in again; your data stays.
 
 ## [0.631.169] - 2026-12-29
 ### Added

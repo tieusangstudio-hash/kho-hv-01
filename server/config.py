@@ -1354,7 +1354,9 @@ def auth_guard_check(grace: float = None):
             pass
         _AUTH_CHECK.update(sig=sig, pending=0.0)
         n = len(SESSIONS)
-        clear_sessions()
+        # Only here: on a machine of a group this also fires when the main machine's new password arrives, and the
+        # devices signed in with that new password must stay signed in there.
+        clear_sessions(everywhere=False)
         try:
             import security_log
             security_log.record("auth_changed_outside", detail=f"changed={','.join(changed)}; sessions_ended={n}",
@@ -1675,11 +1677,15 @@ def totp_dung_ma_khoi_phuc(ma):
 # themselves, so anything able to read `.sessions.json` (an engine with file access, a backup, a copied state folder)
 # could put one in a cookie and be signed in as the owner. Now the file only proves that a token is valid once
 # someone presents it; it cannot be turned back into one. A file written by an older version is converted on load.
-# Downgrading to a version from before this change signs every device out once: it looks for the raw token.
+# V5.23: updating must not ask anyone to sign in again, in either direction. A version from before this change looks for
+# the raw token, and the updater goes back to it by itself when a new version fails to start. So a remembered session
+# made by such a version keeps its old form on disk for _OLD_FORM_KEEP after the update, then only the hash is left.
 import time as _time
 _SESS_PATH = STATE_DIR / ".sessions.json"
 _SESSION_TTL = 30 * 86400   # 30 days
 _SESSION_KEY_RE = re.compile(r"^[0-9a-f]{64}$")
+_OLD_FORM_KEEP = 86400
+_OLD_FORM: dict = {}   # key -> the token as the older version wrote it, only while it is kept (see _old_form_prune)
 
 
 def _session_key(token) -> str:
@@ -1710,6 +1716,7 @@ def _load_sessions():
                         continue
                     if key != k:
                         _SESSIONS_CONVERTED[0] = True
+                        _OLD_FORM[key] = k
                     out[key] = float(v)
                 return out
     except Exception:
@@ -1720,9 +1727,21 @@ def _load_sessions():
 SESSIONS = _load_sessions()
 
 
+def _old_form_prune() -> bool:
+    """Forget the old form of every session that ended, was not remembered, or was converted long enough ago.
+    True = something was dropped, so both files must be written again."""
+    now = _time.time()
+    gone = [k for k in _OLD_FORM if k not in SESSIONS or not _key_remembered(k)
+            or not 0 <= now - float((SESSION_META.get(k) or {}).get("converted") or 0) < _OLD_FORM_KEEP]
+    for k in gone:
+        _OLD_FORM.pop(k, None)
+    return bool(gone)
+
+
 def _save_sessions():
     try:
-        write_private_text(_SESS_PATH, json.dumps(SESSIONS))
+        _old_form_prune()
+        write_private_text(_SESS_PATH, json.dumps({_OLD_FORM.get(k, k): v for k, v in list(SESSIONS.items())}))
     except Exception:
         pass
 
@@ -1815,6 +1834,7 @@ def renew_session(token) -> bool:
 
 
 def _drop_key(key):
+    _note_ended([key])
     SESSIONS.pop(key, None)
     SESSION_META.pop(key, None)
     _save_sessions()
@@ -1825,9 +1845,12 @@ def drop_session(token):
     _drop_key(_session_key(token))
 
 
-def clear_sessions(keep: str = ""):
-    """End every session, or every one but `keep` (the token of the device asking "sign out my other devices")."""
+def clear_sessions(keep: str = "", *, everywhere: bool = True):
+    """End every session, or every one but `keep` (the token of the device asking "sign out my other devices").
+    everywhere=False: only here, the owner's other machines are not told (see SESSIONS_ENDED)."""
     key = _session_key(keep)
+    if everywhere:
+        _note_ended([k for k in SESSIONS if k != key])
     kept = SESSIONS.get(key) if key else None
     meta = SESSION_META.get(key) if key else None
     SESSIONS.clear()
@@ -1886,17 +1909,104 @@ SESSION_META = _load_session_meta()
 
 def _save_session_meta():
     try:
-        write_private_text(_SESS_META_PATH, json.dumps({k: v for k, v in SESSION_META.items() if k in SESSIONS}))
+        if _old_form_prune():
+            _save_sessions()
+        write_private_text(_SESS_META_PATH, json.dumps({_OLD_FORM.get(k, k): v for k, v in list(SESSION_META.items())
+                                                        if k in SESSIONS}))
     except Exception:  # noqa: BLE001
         pass
     _META_SAVED[0] = _time.time()
 
 
 if _SESSIONS_CONVERTED[0]:
-    # Files from before 2026-12-14 held raw tokens: write the hashed form back now, not at the next sign-in, so the
-    # tokens stop sitting on disk as soon as this version starts.
+    # Files from before 2026-12-14 held raw tokens: write them back now, not at the next sign-in, so a token stops
+    # sitting on disk as soon as it is no longer needed for going back a version (_OLD_FORM_KEEP).
+    for _k in _OLD_FORM:
+        SESSION_META.setdefault(_k, {}).setdefault("converted", _time.time())
     _save_sessions()
     _save_session_meta()
+
+
+# ---- Sign-ins shared by the owner's own machines (V5.23, tisa_phien_may.py) ----
+# With several machines, the owner's address moves to another one on an update or a change of roles. That machine had
+# never seen the browser and asked for the password again. The machines now tell each other which devices are signed in:
+# hashes only, encrypted on the way, and taken only by a machine with the very same account block.
+_SESS_ENDED_PATH = STATE_DIR / ".sessions_ended.json"
+
+
+def _load_ended() -> dict:
+    try:
+        data = json.loads(_SESS_ENDED_PATH.read_text(encoding="utf-8"))
+        return {k: float(v) for k, v in data.items() if _SESSION_KEY_RE.match(k)}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+SESSIONS_ENDED = _load_ended()   # key -> when it was signed out on purpose, so no other machine brings it back
+
+
+def _note_ended(keys):
+    now = _time.time()
+    new = {k: now for k in keys if k in SESSIONS and k not in SESSIONS_ENDED and (SESSION_META.get(k) or {}).get("ua")}
+    if not new:
+        return
+    SESSIONS_ENDED.update(new)
+    for k in [k for k, t in list(SESSIONS_ENDED.items()) if now - t > _SESSION_TTL + 86400]:
+        SESSIONS_ENDED.pop(k, None)
+    try:
+        write_private_text(_SESS_ENDED_PATH, json.dumps(SESSIONS_ENDED))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _auth_fp() -> str:
+    """The account block as it is on disk (same reading as auth_guard_check), or "" when there is no account."""
+    try:
+        raw = json.loads(SETTINGS_PATH.read_text(encoding="utf-8")).get("auth")
+    except Exception:  # noqa: BLE001
+        return ""
+    return _parts_fp(_auth_parts(raw)) if isinstance(raw, dict) and raw.get("password_hash") else ""
+
+
+def device_sessions() -> dict:
+    """What the owner's other machines need to know: remembered sign-ins of real devices, and the ended ones."""
+    now, fp, out = _time.time(), _auth_fp(), {}
+    for k, ts in list(SESSIONS.items()):
+        m = SESSION_META.get(k) or {}
+        if fp and m.get("ua") and _key_remembered(k) and not _key_expired(k, now):
+            out[k] = {"ts": ts, "created": float(m.get("created") or ts), "ip": m.get("ip", ""), "ua": m.get("ua", "")}
+    return {"tai_khoan": fp, "phien": out, "het": dict(SESSIONS_ENDED)}
+
+
+def merge_device_sessions(book: dict) -> int:
+    """Take in what device_sessions() of another machine said. Returns how many sessions changed here."""
+    if not isinstance(book, dict):
+        return 0
+    now, changed = _time.time(), 0
+    ended = [k for k in (book.get("het") or {}) if k in SESSIONS]
+    if ended:
+        _note_ended(ended)
+        for k in ended:
+            SESSIONS.pop(k, None)
+            SESSION_META.pop(k, None)
+        changed += len(ended)
+    if book.get("tai_khoan") and book.get("tai_khoan") == _auth_fp():
+        for k, m in (book.get("phien") or {}).items():
+            if not _SESSION_KEY_RE.match(str(k)) or not isinstance(m, dict) or k in SESSIONS_ENDED \
+                    or k in (book.get("het") or {}):
+                continue
+            ts = min(float(m.get("ts") or 0), now)
+            if now - ts > _SESSION_TTL or ts <= SESSIONS.get(k, 0):
+                continue
+            if k not in SESSIONS:
+                SESSION_META[k] = {"ip": str(m.get("ip") or "")[:64], "ua": str(m.get("ua") or "")[:200], "last": ts,
+                                   "last_ip": str(m.get("ip") or "")[:64], "created": min(float(m.get("created") or ts), now)}
+            SESSIONS[k] = ts
+            changed += 1
+    if changed:
+        _save_sessions()
+        _save_session_meta()
+    return changed
 
 
 def _key_id(key) -> str:
@@ -1937,7 +2047,7 @@ def list_sessions(current: str = "") -> list:
     out = []
     now = _time.time()
     cur = _session_key(current)
-    for key, created in SESSIONS.items():
+    for key, created in list(SESSIONS.items()):
         if now - float(created or 0) > _SESSION_TTL or _short_session_over(key, now):
             continue
         m = SESSION_META.get(key) or {}

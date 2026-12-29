@@ -399,7 +399,7 @@ def _make_router() -> APIRouter:
         except packs_fetch.LoiTai as e:
             return JSONResponse({"ok": False, "stage": "download", "error": str(e)},
                                 status_code=400)
-        # (Javis: the store lives at two homes; TISA BOT has one, GitHub): a download that fails on one is asked from
+        # (The core's store lives at two homes; TISA BOT has one, GitHub): a download that fails on one is asked from
         # the other, and the fingerprint check below still decides whether the bytes are the ones the store published.
         first_error = None
         for candidate in [url] + packs_fetch.store_alternates(url):

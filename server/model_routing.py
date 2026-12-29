@@ -35,7 +35,7 @@ OFF_PROFILE = {"model": "", "reasoning": "off"}
 # suy luận mặc định để high ... người dùng khi đấu vào thường bị để off nên kết quả trả ra khá tệ"). Before this every
 # new card started at "off", which most people never changed. "off" stays a valid choice; it is only no longer the
 # default. A model without reasoning levels still runs as "off" (nearest_effort).
-DEFAULT_LEVEL = "off"   # TISA BOT (gộp Javis 0.704.1): giữ mặc định cũ "off"; Javis 0.663 đổi thành "high"
+DEFAULT_LEVEL = "off"   # TISA BOT (gộp lõi 0.704.1): giữ mặc định cũ "off"; lõi 0.663 đổi thành "high"
 # raise_default_reasoning() runs once per settings file; this records that it did.
 REASONING_DEFAULT_VERSION = 1
 
@@ -542,7 +542,7 @@ def raise_default_reasoning(m: dict) -> bool:
     assistant's own level are choices made in that place and are left alone. Runs once: after it, "off" chosen again
     on the Models page stays "off". Returns True when it changed something (the version mark counts)."""
     m = m if isinstance(m, dict) else {}
-    # TISA BOT (gộp Javis 0.704.1): không tự nâng mức suy nghĩ của học viên; cài đặt giữ nguyên như trước.
+    # TISA BOT (gộp lõi 0.704.1): không tự nâng mức suy nghĩ của học viên; cài đặt giữ nguyên như trước.
     return False
     if int(m.get("reasoning_default_version") or 0) >= REASONING_DEFAULT_VERSION:
         return False

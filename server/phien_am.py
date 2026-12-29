@@ -529,7 +529,7 @@ def doc_viet(text: str, vietnamese: bool = False) -> str:
     s = str(text or "")
     if not vietnamese and not co_tieng_viet(s):
         return s
-    # Tên của chính mình (27/11/2026, chủ: "giọng nói không nói javis mà nói tisa bot"): loa đọc "ti sa bót". TU_DIEN vẫn giữ
+    # Tên của chính mình (27/11/2026, chủ: "giọng nói phải nói đúng tên tisa bot"): loa đọc "ti sa bót". TU_DIEN vẫn giữ
     # "tisa": "gia vít" vì phía NGHE (doc_cum, so âm câu máy chép) cần nó; chỉ phía ĐỌC đổi ở đây.
     s = _TEN_MINH_BOT.sub("ti sa bót", s)
     s = _TEN_MINH.sub("ti sa", s)

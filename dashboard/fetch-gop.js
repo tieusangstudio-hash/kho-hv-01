@@ -386,7 +386,7 @@
     if (list.length >= 2 && !batchOff) sendBatch(list.slice(0, BATCH_MAX));
   };
 
-  // V4.94 (theo Javis 0.776.5): the moment is over. The Partners page calls it as a partner is clicked, so that
+  // V4.94 (theo lõi 0.776.5): the moment is over. The Partners page calls it as a partner is clicked, so that
   // partner's own reads are not recorded as the tail of the chat leaving the screen (quick clicks piled them up).
   api.endMoment = function (kind) {
     kind = String(kind || "");

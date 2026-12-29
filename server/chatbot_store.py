@@ -592,7 +592,7 @@ def clean_bat(v: Any) -> bool:
     return v is True or str(v if v is not None else "").strip().lower() in ("1", "true", "yes", "on")
 
 
-DEFAULT_QUIET_WAIT_S = 0  # TISA BOT (gộp Javis 0.704.1): mặc định trả lời ngay như trước (Javis: 5)
+DEFAULT_QUIET_WAIT_S = 0  # TISA BOT (gộp lõi 0.704.1): mặc định trả lời ngay như trước (lõi: 5)
 QUIET_WAIT_MAX_S = 60
 
 
@@ -627,7 +627,7 @@ def quiet_wait_of(cfg: dict, meta: Optional[dict], default: float = DEFAULT_QUIE
 # before it sends, counted from the moment it starts answering (after the quiet wait above), so the time it spends
 # composing counts too: a slow reply is sent as soon as it is ready, never held longer. Unset = 3 to 10 seconds; 0 to 0
 # = answer at once.
-DEFAULT_REPLY_DELAY_S = (0, 0)   # TISA BOT (gộp Javis 0.704.1): mặc định trả lời ngay như trước; chủ tự đặt khoảng chờ
+DEFAULT_REPLY_DELAY_S = (0, 0)   # TISA BOT (gộp lõi 0.704.1): mặc định trả lời ngay như trước; chủ tự đặt khoảng chờ
 REPLY_DELAY_MAX_S = 60
 # Channels where nobody chats on a platform: the internal API answers a caller's HTTP request, which only gets slower.
 NO_REPLY_DELAY_CHANNELS = ("api",)

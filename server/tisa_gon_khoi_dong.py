@@ -38,10 +38,10 @@ CHAN_LUON = ("Workflow", "CronCreate", "CronDelete", "CronList", "ScheduleWakeup
              "NotebookEdit")
 # KHÔNG chặn SendMessage / ListAgents: chat của chủ dùng chúng để giao tiếp trợ lý con (Agent) sau khi phiên bị ngắt
 # (đo 17/12/2026: 50 lần SendMessage, 7 lần ListAgents trong transcript của Brain Default).
-# Bộ Artifact (bảng/trang của claude.ai): 12.200 token. Skill Đội Quân dq-tao-anh-javis tải ảnh lên bảng giao việc bằng nó.
+# Bộ Artifact (bảng/trang của claude.ai): 12.200 token. Skill tạo ảnh của Đội Quân tải ảnh lên bảng giao việc bằng nó.
 CHAN_ARTIFACT = ("Artifact", "ArtifactComments", "ArtifactData")
 # Phiên giữ Artifact: chat của chủ, Telegram, bot. Đo 17/12/2026 trên mọi transcript TISA của máy chủ: chưa phiên nào
-# gọi Artifact, skill dq-tao-anh-javis (bản gốc Javis) cũng chưa chạy lần nào. Đội Quân và việc nền bỏ nó (12.200 token
+# gọi Artifact, skill tạo ảnh (bản gốc) cũng chưa chạy lần nào. Đội Quân và việc nền bỏ nó (12.200 token
 # mỗi lượt gọi model). `toi_uu_token.giu_artifact: false` bỏ luôn ở chat; `artifact_doi_quan: true` trả lại cho Đội Quân.
 _GIU_ARTIFACT = ("chat", "telegram", "bot")
 CHI_DOC_TIM = ["Read", "Glob", "Grep"]

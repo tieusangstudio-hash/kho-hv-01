@@ -139,7 +139,7 @@
       + '<div class="msc-slot"></div></div>';
   }
 
-  // V4.94 (theo Javis 0.747.0): bulk disconnect. A shop moving dozens of Pages to another Meta app, or starting over, had
+  // V4.94 (theo lõi 0.747.0): bulk disconnect. A shop moving dozens of Pages to another Meta app, or starting over, had
   // to press the red button and confirm once per Page. Each card gets a tick box; the bar above the list ticks every card
   // the search shows and disconnects the ticked ones through the same per-account delete as the red button, one by one.
   function pickBoxHtml(name) {

@@ -5072,7 +5072,7 @@ button.tm-quote-src:hover, button.tm-quote-src:focus-visible { border-color: var
 .ws-item-wrap.has-info > .ws-item-info { right: 12px; top: 9px; }
 .ws-item-wrap.has-info > .ws-item-more { right: 10px; top: 34px; transform: none; width: 24px; height: 24px; }
 
-/* ==== Gộp Javis 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .prov-action .muse-cookie { flex: 1 1 100%; max-width: 420px; min-height: 88px; font-size: 16px; resize: vertical;
   font-family: inherit; }
 .prov-action.muse-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
@@ -5221,7 +5221,7 @@ body.aa-crop-open { overflow:hidden; }
   .tm-typing-sum { min-height: 44px; }
 }
 
-/* ==== Gộp Javis 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .prov-note .cli-upd-new { color: var(--accent-ink); }
 .ts-box { padding: 14px 18px 16px; }
 .ts-head { display: flex; flex-direction: column; gap: 3px; }

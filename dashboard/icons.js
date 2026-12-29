@@ -171,7 +171,7 @@
     // official Zalo mark (the "Zalo" word in its speech bubble). Then, same day: "zalo cắt cho nét vào đừng để nền trắng
     // như vậy thiếu chuyên nghiệp": logos/zalo-mark.png is that mark cut out of the white ground of logos/zalo.png
     // (white turned to transparency, edges kept smooth) and cropped tight, so it fills its box like Messenger's.
-    // TISA BOT giữ dấu Zalo riêng của TISA (khung xanh chữ "Zalo") khi gộp Javis 0.704: không đổi icon giao diện TISA.
+    // TISA BOT giữ dấu Zalo riêng của TISA (khung xanh chữ "Zalo") khi gộp lõi 0.704: không đổi icon giao diện TISA.
     zalo: {
       nhan: "Zalo",
       mau: "#0068FF",

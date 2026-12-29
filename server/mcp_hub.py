@@ -229,7 +229,7 @@ OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "ti
                               # 2026-11-05 audit: adds an MCP server to the store EVERY brain shares and dials it
                               # at once. A customer must never plant a server in the owner's tool list.
                               "tisa_add_mcp",
-                              # V4.94 (theo Javis 0.776.4): lists and reads workflow runs (their steps and outputs). A
+                              # V4.94 (theo lõi 0.776.4): lists and reads workflow runs (their steps and outputs). A
                               # stranger chatting with a bot must never read the owner's runs.
                               "tisa_workflow"})
 
@@ -942,7 +942,7 @@ def _vung_nhan_file():
 
 def _own_upload(path) -> bool:
     """True when `path` is a file inside the chat upload area (`STATE_DIR/.staging`). TISA has one owner per machine,
-    so the whole area is the owner's (Javis 0.747.1 splits it per account)."""
+    so the whole area is the owner's (core 0.747.1 splits it per account)."""
     stage = _vung_nhan_file()
     if not stage or not path:
         return False
@@ -952,7 +952,7 @@ def _own_upload(path) -> bool:
         return False
     if not (stage in t.parents and t.is_file()):
         return False
-    # Như Javis: `.staging/accounts/<ai>/` là vùng riêng của tài khoản khác, không phải của chủ.
+    # Như lõi: `.staging/accounts/<ai>/` là vùng riêng của tài khoản khác, không phải của chủ.
     return t.relative_to(stage).parts[0] != "accounts"
 
 
@@ -960,7 +960,7 @@ def owner_upload(path) -> bool:
     """`_own_upload`, and only on the owner's own turn (dashboard, the owner's Telegram): a tool that is not built per
     chat (a plugin such as tisa_describe_image) asks here before it opens a file of the chat upload area. A customer
     bot's turn, a background job and a call with no turn behind it get False, as `_safe_read_path` without
-    `cho_phep_staging` does (V4.94, theo Javis 0.747.1)."""
+    `cho_phep_staging` does (V4.94, theo lõi 0.747.1)."""
     try:
         turn = turn_context.current() or {}
     except Exception:  # noqa: BLE001

@@ -80,7 +80,7 @@ BO_THU_MUC = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_c
               "thung-rac-tisa"}   # V4.65: thùng rác TISA (tisa_don_dep) không mang theo
 BO_TEP = {"bin_paths.json", "claude-update.json", "agy-update.json", "update_state.json", "update.log",
           "mcp-stdio-pids.json", "loop_beat.json", "loop_restarts.json", "engine_down_notified.json",
-          "remote-tunnel.pid", ".sessions.json", ".sessions_meta.json", "client_errors.json", ".DS_Store",
+          "remote-tunnel.pid", ".sessions.json", ".sessions_meta.json", ".sessions_ended.json", "client_errors.json", ".DS_Store",
           "settings.json.bak", "packs.json.bak"}
 BO_DUOI = (".pyc", ".pid", ".lock", ".log", "-shm", "-wal", ".tmp", ".swp")
 DUOI_SQLITE = (".db", ".sqlite", ".sqlite3")

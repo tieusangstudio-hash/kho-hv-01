@@ -2798,7 +2798,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .lim-het-r { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--text2); }
 .lim-at, .lim-none { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--text3); }
 .lim-none { color: var(--text2); }
-/* The account pill on top of the usage panel (plan-account.js, V4.94 theo Javis 0.759.0): full width, so a long or short
+/* The account pill on top of the usage panel (plan-account.js, V4.94 theo lõi 0.759.0): full width, so a long or short
    e-mail never decides its size; logo left, the plan or key tail after the name, the caret on the right edge. With
    several accounts it is a button and opens the drop-down under it. */
 .lim-acc { position: relative; margin-top: 8px; }
@@ -5165,10 +5165,10 @@ select option, select optgroup { background-color: var(--bg2); color: var(--text
 /* Facebook Messenger card on the Connections page (0.311.0) */
 .msc .msc-list { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 12px; max-width: 760px; }
 .msc .msc-new { max-width: 760px; margin-bottom: 12px; }
-/* V4.94 (theo Javis 0.730.0): search in the connected Pages dialog, fixed above the scrolling list; 16px so a phone does not zoom in. */
+/* V4.94 (theo lõi 0.730.0): search in the connected Pages dialog, fixed above the scrolling list; 16px so a phone does not zoom in. */
 .msc-q { flex: none; font-size: 16px; min-width: 0; box-sizing: border-box; }
 .msc-acc[hidden], .msc-none[hidden] { display: none; }
-/* Bulk disconnect (V4.94, theo Javis 0.747.0): a bar fixed above the scrolling list, and a 44px tick area at the front of each card. */
+/* Bulk disconnect (V4.94, theo lõi 0.747.0): a bar fixed above the scrolling list, and a 44px tick area at the front of each card. */
 .msc-bulk { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 20px 4px; }
 .msc-bulk-all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; cursor: pointer; }
 .msc-bulk input[type=checkbox], .msc-tick input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
@@ -5659,7 +5659,7 @@ a.cp-mi.gh-more-conn { text-decoration: none; color: inherit; }
 .jv-math-block .katex-display { margin: 0; }
 .jv-math[data-tex] { font-family: var(--font-mono, monospace); opacity: .85; }
 
-/* ==== Gộp Javis 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .notification-panel.menu-open { min-height: min(560px, calc(100dvh - 90px)); }
 .c-need { --cat: var(--red); }
 .c-remind { --cat: var(--link-ink); }
@@ -6318,7 +6318,7 @@ a.jv-mt-open .ic { width: 17px; height: 17px; }
 .cside-nv select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border, rgba(127,127,127,.25)); background: var(--bg-2, transparent); color: inherit; font: inherit; font-size: 13px; }
 .cside-nv-ghi { margin-top: 6px; padding: 7px 9px; border-radius: 9px; font-size: 12px; line-height: 1.4; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
 
-/* ==== Gộp Javis 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
 .jv-video { display: block; max-width: min(100%, 440px); max-height: 70vh; border-radius: 8px; margin: 6px 0; background: #000; }
 code.jv-appcode { cursor: help; }
 .cb-nl-who .cb-nl-id { font-size: 13px; color: var(--text2); white-space: normal; overflow-wrap: anywhere; }

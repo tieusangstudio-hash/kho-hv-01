@@ -99,8 +99,8 @@ _AUTH_HEADERS = ("Authorization", "PRIVATE-TOKEN")
 # more without it. Reports of 2026-12-02: "Không tìm thấy tệp ở địa chỉ này (404)" when installing from the store.
 _RETRY_WITHOUT_TOKEN = (401, 403, 404)
 
-# Javis 0.685 keeps its store at two homes (its own mirror and GitHub). TISA BOT's store has one home,
-# GitHub tieusangstudio-hash/tisa-store, so there is no other home to ask (gộp Javis 0.704.1, 06/12/2026).
+# The core (0.685) keeps its store at two homes (its own mirror and GitHub). TISA BOT's store has one home,
+# GitHub tieusangstudio-hash/tisa-store, so there is no other home to ask (gộp lõi 0.704.1, 06/12/2026).
 _STORE_HOMES = ()
 
 

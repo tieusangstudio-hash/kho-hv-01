@@ -89,7 +89,7 @@ os.environ.setdefault("TISA_CLAUDE_TOOL_TIMEOUT", "0")
 # 0.197.1: no WebSocket compression, whatever started uvicorn (ws_compat explains the Safari drops it prevents).
 import ws_compat  # noqa: E402
 ws_compat.disable_deflate()
-# 26/11/2026 (lấy từ Javis OS 0.642.3 / 0.645.1, giấy phép MIT): trên Windows, một kết nối rớt lúc đang nhận không còn làm máy chủ
+# 26/11/2026 (lấy từ lõi 0.642.3 / 0.645.1, giấy phép MIT): trên Windows, một kết nối rớt lúc đang nhận không còn làm máy chủ
 # đóng cổng nghe (tiến trình vẫn sống nhưng từ chối mọi kết nối mới, trông như treo hẳn cho tới khi khởi động lại). Không tác dụng ngoài Windows.
 import accept_guard  # noqa: E402
 accept_guard.install()
@@ -2152,7 +2152,7 @@ def _create_admin(request, username, password, setup_token, onboarding, db, cfg)
     password = cfgmod.clean_password(password)
     if len(password) < 8:
         return JSONResponse({"ok": False, "error": localefmt.chu("Mật khẩu tối thiểu 8 ký tự", "Password must be at least 8 characters")}, status_code=400)
-    # Gộp Javis 0.720.0 (13/12/2026): Javis bắt nhập mã kích hoạt lấy trên máy chủ khi tạo tài khoản đầu tiên từ máy khác.
+    # Gộp lõi 0.720.0 (13/12/2026): lõi bắt nhập mã kích hoạt lấy trên máy chủ khi tạo tài khoản đầu tiên từ máy khác.
     # TISA BOT giữ cách cài cũ (học viên tạo tài khoản ngay trên trình duyệt sau khi cài VPS); bật lại bằng
     # TISA_SETUP_CODE=1 nếu muốn.
     if (_env_bat("TISA_SETUP_CODE") and not _on_this_machine(request)
@@ -2778,7 +2778,7 @@ PROVIDER_DEFS = [   # thứ tự = thứ tự hiển thị card ở trang Models
     # Owner 26/11/2026: Muse (Meta's app at muse.ai) as a fallback and background model, connected by pasting an
     # account's cookie on this page. It runs through Muse Gateway (server/muse.py): the accounts and their cookies
     # live in the gateway, TISA BOT keeps only the gateway's address and admin key (`muse_base`, `muse_key`).
-    # TISA BOT (gộp Javis 0.704.1): Muse không hiện trong danh sách nhà cung cấp (luật gộp số 6). Mã muse.py vẫn để đó.
+    # TISA BOT (gộp lõi 0.704.1): Muse không hiện trong danh sách nhà cung cấp (luật gộp số 6). Mã muse.py vẫn để đó.
     # {"id": "muse", "label": "Muse", "kind": "api", "key_field": "muse_key",
     #  "catalog_key": "muse", "default_models": [muse.MODEL]},
 ]
@@ -6694,7 +6694,7 @@ def _reasoning_level(mcfg):
 # bình"): each assistant keeps its own reasoning level in its frontmatter (`reasoning`), used by its chat and its team
 # turns. An assistant that never set one thinks at "medium" there, not at the main chat's level. A workflow step uses
 # the level only when the assistant set one (#1302, see _agent_own_reasoning).
-AGENT_REASONING_DEFAULT = "medium"   # TISA BOT giữ mặc định cũ (Javis 0.663 đổi thành "high")
+AGENT_REASONING_DEFAULT = "medium"   # TISA BOT giữ mặc định cũ (lõi 0.663 đổi thành "high")
 
 
 def _agent_reasoning(meta) -> str:
@@ -16003,7 +16003,7 @@ def _workflow_agent_helpers(brain, tools, mode=None):
             # (nhà đã chọn chết giữa chừng thì lùi về Claude/bộ não chính, không chết lặng).
             # Gọi SAU khi đã gắn tisa_vault/system_prompt vì _build_* đọc lại từ engine này.
             try:
-                # 27/11/2026 (lấy từ Javis 0.645): mức suy nghĩ của trợ lý đi cùng model của nó. Trước đây spec không có
+                # 27/11/2026 (lấy từ lõi 0.645): mức suy nghĩ của trợ lý đi cùng model của nó. Trước đây spec không có
                 # `reasoning` nên bước chạy model API ở mức "off" dù trợ lý đặt mức nào; các thẻ dự phòng vẫn theo mức
                 # đặt trên thẻ của chúng.
                 return aux_engine.swap(c, tag="workflow", codex_profile=_write_codex_profile,
@@ -18098,7 +18098,7 @@ async def _notify_owner(owner_chat, text, *, kind="answer", label="", source="",
     scheduled = source in _OWNER_SCHEDULED
     route = _report_route(owner_chat, brain, kind, quiet=quiet if scheduled else (quiet or filtered),
                           filtered=False if scheduled else filtered)
-    # V4.94 (theo Javis 0.762.1): only an explicit mute of this failed check suppresses its web card. The task remains
+    # V4.94 (theo lõi 0.762.1): only an explicit mute of this failed check suppresses its web card. The task remains
     # pending on the Tasks page. Normal quiet delivery still reaches the chat.
     if (route.get("chat") and dec.get("why") == "muted" and dec.get("level") == "urgent"
             and isinstance(viec, dict) and viec.get("kind") == "task" and viec.get("status") == "kiem"):
@@ -18660,7 +18660,7 @@ async def _lich_chay_quy_trinh(brain, slug, text, level):
         if kind == "done":
             result = ev.get("result") or result
         elif tasks_mod.workflow_stops_for_owner(ev):
-            # Lấy từ Javis (issue 1841): lỗi của bước ngay trước chính là lần dừng này, kể ở dòng của bước. Không tính là lỗi.
+            # Lấy từ lõi (issue 1841): lỗi của bước ngay trước chính là lần dừng này, kể ở dòng của bước. Không tính là lỗi.
             needs_input, error = True, ""
             result = (result + "\n" if result else "") + str(
                 ev.get("content") or ev.get("reason") or ev.get("prompt") or ev.get("node") or "")
@@ -18741,7 +18741,7 @@ async def _webhook_run_workflow(brain, slug, prompt, level):
         if kind == "done":
             result = ev.get("result") or result
         elif tasks_mod.workflow_stops_for_owner(ev):
-            # Lấy từ Javis (issue 1841): lỗi của bước ngay trước chính là lần dừng này, kể ở dòng của bước. Không tính là lỗi.
+            # Lấy từ lõi (issue 1841): lỗi của bước ngay trước chính là lần dừng này, kể ở dòng của bước. Không tính là lỗi.
             needs_input, error = True, ""
             result = (result + "\n" if result else "") + str(
                 ev.get("content") or ev.get("reason") or ev.get("prompt") or ev.get("node") or "")
@@ -20410,6 +20410,11 @@ async def _start_scheduler():
     except Exception as e:
         print(f"[auth guard] {e}", file=_sys.stderr)
     try:
+        import tisa_phien_may      # devices signed in on the owner's other machines (after the guard, which may clear)
+        tisa_phien_may.gop()
+    except Exception as e:
+        print(f"[phien may khac] {e}", file=_sys.stderr)
+    try:
         _env_admin = cfgmod.provision_admin_from_env()
         if _env_admin == "created":
             print("[auth] Đã tạo tài khoản admin từ TISA_ADMIN_PASSWORD (env).", file=_sys.stderr)
@@ -20938,7 +20943,7 @@ async def config():
 # ============================================
 GITHUB_REPO = "tieusangstudio-hash/tisa-bot"
 # Release files (VERSION, CHANGELOG, ANNOUNCEMENTS) come straight from TISA BOT's GitHub repo (TISA BOT does not use
-# Javis's mirror host).
+# the core's own mirror host).
 RELEASE_RAW = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
 _UPDATE_TASKS = set()   # giữ ref mạnh cho asyncio.create_task (tránh GC nuốt mất task)
 
@@ -21372,7 +21377,7 @@ async def _update_core():
 
 async def _self_upgrade_start() -> dict:
     """`tisa_improve op=update` (2026-11-15): the very same path as the Update button, its answer as a dict.
-    TISA BOT (gộp Javis 0.704.1) giữ cách cũ: trợ lý được bắt đầu cập nhật khi chủ nhờ (Javis 0.631.2 bỏ việc này)."""
+    TISA BOT (gộp lõi 0.704.1) giữ cách cũ: trợ lý được bắt đầu cập nhật khi chủ nhờ (lõi 0.631.2 bỏ việc này)."""
     res = await _update_core()
     if isinstance(res, dict):
         return res
@@ -31104,7 +31109,7 @@ _TG_BOT = None
 
 def tool_trace_on(settings=None) -> bool:
     """Owner chat channels show the tool trail under answers (issue #1893). TISA BOT: on unless the owner turned it
-    off (TISA always showed the tool line; Javis 2026-12-01 made it off by default, not taken here)."""
+    off (TISA always showed the tool line; the core on 2026-12-01 made it off by default, not taken here)."""
     s = settings if settings is not None else cfgmod.read_settings()
     return (s.get("chat") or {}).get("tool_trace", True) is True
 
@@ -34447,7 +34452,7 @@ def _zalo_precheck(text, meta):
         # An allowed chat: a mention naming no agent, or several, is answered with the list before a turn starts.
         return _tg_owner_precheck(text, {**(meta or {}), "chat_id": ZALO_CHAT_PREFIX + cid})
     # DANH SÁCH RỖNG = CHƯA AI ĐƯỢC PHÉP, không phải "ai cũng được". Bot Telegram của chủ cũng
-    # vậy từ V4.94 (`_tg_stranger`, theo Javis 0.743.0); trước đó bên Telegram ô trống là mở cho tất cả.
+    # vậy từ V4.94 (`_tg_stranger`, theo lõi 0.743.0); trước đó bên Telegram ô trống là mở cho tất cả.
     #
     # Zalo không có @userinfobot để tra id, nên luồng đúng là bật bot với ô TRỐNG rồi tự nhắn cho nó một
     # câu để hiện lên hàng chờ. Nếu ô trống lại mở cho tất cả thì đúng cái luồng mà giao diện

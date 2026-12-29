@@ -628,6 +628,13 @@ def nhip() -> dict:
         tisa_them_may.canh_loi_moi()
     except Exception as e:  # noqa: BLE001 - phần theo dõi máy mới không được làm hỏng nhịp
         nhat_ky("loi_canh_loi_moi", loi=f"{type(e).__name__}: {e}"[:200])
+    try:
+        import tisa_phien_may
+        tisa_phien_may.day()                                  # thiết bị vừa đăng nhập, đăng xuất ở đây: báo các máy kia
+    except Exception as e:  # noqa: BLE001 - không gửi được thì nhịp sau gửi lại
+        if str(e) != _tt.get("loi_gui_dang_nhap"):
+            nhat_ky("loi_gui_dang_nhap", loi=f"{type(e).__name__}: {e}"[:200])
+        _tt["loi_gui_dang_nhap"] = str(e)
     giu_moi = _giu_theo_tram(d.get("vai") or {}, cau_hinh().get("may_id"))
     vt = _doc(VAI_TT, {}) or {}
     if sorted(giu_moi) != sorted(vt.get("giu") or []):
@@ -1060,6 +1067,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
         import tisa_them_may
         return tisa_them_may.keo_lan_dau(khoa, db, chi_muc)
     import tisa_chon_dong_bo as chon
+    import tisa_phien_may as phien_may
     import tisa_khoa_ket_noi as kkn
     bo_nhom, dau_chon, moi_bat = chon.bo(), chon.dau_hieu(), chon.lay_moi_bat()      # (V5.13) phần người dùng bỏ tick: không gửi, không nhận, không xóa
     goi = _goi_da_nhan(db)                     # tệp đến cùng gói thêm máy mà máy chính chưa kịp gửi lên Trạm: remote -> dấu tệp
@@ -1090,7 +1098,9 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                 try:
                     if remote == kkn.TREN_TRAM or remote.startswith(kkn.TIEN_TO_PHIEN):
                         continue                       # sổ khóa kết nối có vòng hỏi riêng (tisa_khoa_ket_noi)
-                    if remote == chon.TREN_TRAM:
+                    if remote.startswith(phien_may.TIEN_TO):
+                        phien_may.nhan(khoa, r, goc)
+                    elif remote == chon.TREN_TRAM:
                         doi_chon = chon.nhan(khoa, r, goc) or doi_chon
                     else:
                         _nhan_cau_hinh(khoa, r, goc)
@@ -1180,6 +1190,10 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
             return so
         if len(hang) < 1000:
             break
+    try:
+        phien_may.gop()                                  # thiết bị đã đăng nhập ở máy khác thì vào đây khỏi đăng nhập lại
+    except Exception as e:  # noqa: BLE001
+        nhat_ky("loi_gop_dang_nhap", loi=str(e)[:150])
     if moi_bat:
         chon.xong_moi_bat(moi_bat)
     if moi_ghep:

@@ -1917,7 +1917,7 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
                         if kind == "error" and isinstance(event.get("limit"), dict):
                             step_limit = event["limit"]
                     if workflow_stops_for_owner(event):
-                        # 27/11/2026 (lấy từ Javis 0.645, issue 1841): lần chạy dừng để CHỜ CHỦ. Bước kiểm vẫn không đạt
+                        # 27/11/2026 (lấy từ lõi 0.645, issue 1841): lần chạy dừng để CHỜ CHỦ. Bước kiểm vẫn không đạt
                         # sau lần thử cuối thì báo trước bằng `step_error` cùng câu, và `error` đó thắng: worker đọc
                         # `error` trước `needs_input`, nên việc bị chạy lại âm thầm hoặc kẹt mà không có câu hỏi nào.
                         # Giờ việc thành một câu hỏi ở trang Nhiệm vụ và trên chuông; chủ trả lời là chạy tiếp.
@@ -2354,7 +2354,7 @@ Return ONLY one line of JSON, no markdown:
             return AcceptanceVerdict(True, "\n".join(handoff + later), "ai")
         points = verdict_points(verdict)
         if points and all(p["minor"] for p in points):
-            # V4.94 (theo Javis 0.735.0): only small slips (a few minutes off, wording): the result is usable, so the
+            # V4.94 (theo lõi 0.735.0): only small slips (a few minutes off, wording): the result is usable, so the
             # job is done and the slips ride along with the result instead of a fix round and a card for the owner.
             return AcceptanceVerdict(True, "\n".join(later), "ai", notes=[p["text"] for p in points])
         return AcceptanceVerdict(False, points_reason(points) or why, "ai", points=points)
@@ -2638,7 +2638,7 @@ Return ONLY one line of JSON, no markdown:
                 if retried else
                 localefmt.chu(f"🔎 Việc '{title}' chạy xong nhưng máy tự kiểm chưa qua.",
                               f"🔎 Job '{title}' finished but the automatic check does not pass."))
-        # V4.94 (theo Javis 0.735.0): the checker's points in plain words when it gave them, else the reason's lines.
+        # V4.94 (theo lõi 0.735.0): the checker's points in plain words when it gave them, else the reason's lines.
         stored = [p for p in (md_r.get(ACCEPTANCE_POINTS_KEY) or []) if isinstance(p, dict) and p.get("text")]
         points = [str(p["text"]) for p in stored][:ACCEPTANCE_POINTS_SHOWN] or acceptance_points(why)
         if points:
@@ -2674,7 +2674,7 @@ Return ONLY one line of JSON, no markdown:
                 ngan=channel_context.strip_control_blocks("\n\n".join(x for x in short if x)),
                 viec={"kind": "task", "status": "kiem", "title": title, "id": tid},
                 web=channel_context.strip_control_blocks("\n\n".join(x for x in full[1:] if x)),
-                # V4.94 (theo Javis 0.735.0, 0.739.0): two tap buttons that send the decision with the job's id, so the
+                # V4.94 (theo lõi 0.735.0, 0.739.0): two tap buttons that send the decision with the job's id, so the
                 # owner does not have to type "chấp nhận" / "sửa lại". They are drawn on Telegram; the job card in the
                 # web chat draws its own points and buttons from the job's live state (`acceptance_view`).
                 **_report_buttons(self.deps.report, "<!-- TISA_CARD: " + json.dumps(
@@ -2862,7 +2862,7 @@ Return ONLY one line of JSON, no markdown:
             con_lai = clean_lines((task.get("metadata") or {}).get(HANDOFF))
             notes = clean_lines((task.get("metadata") or {}).get(ACCEPTANCE_NOTES_KEY), ACCEPTANCE_POINTS_MAX)
             if notes:
-                # V4.94 (theo Javis 0.735.0): the check found only small slips and let the job through; they are told,
+                # V4.94 (theo lõi 0.735.0): the check found only small slips and let the job through; they are told,
                 # not hidden.
                 nho = localefmt.chu("Lưu ý nhỏ (không ảnh hưởng kết quả):",
                                     "Small notes (the result is fine to use):") + "\n" + "\n".join("- " + x for x in notes)

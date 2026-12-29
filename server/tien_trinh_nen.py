@@ -615,7 +615,7 @@ def is_engine_helper(members: List[dict]) -> bool:
                                or _ENGINE_AM.search(str(m.get("cmd") or "")) for m in roots)
 
 
-# Gộp Javis 0.704.1 (06/12/2026): Javis giữ sẵn một engine "ấm" (claude_warm.prepare_new_thread, agy_warm) để lượt
+# Gộp lõi 0.704.1 (06/12/2026): lõi giữ sẵn một engine "ấm" (claude_warm.prepare_new_thread, agy_warm) để lượt
 # chat mới khỏi chờ khởi động. Nó nằm chung nhóm tiến trình với lượt vừa xong nên trông như việc bị bỏ lại; đó là
 # engine chờ việc chứ không phải việc nền của người dùng, không nhận theo dõi.
 _ENGINE_AM = re.compile(r"(^|/)(claude|claude\.exe|claude\.cmd)\s.*--output-format\s+stream-json|(^|/)agy(\.exe)?\s+.*\bacp\b")

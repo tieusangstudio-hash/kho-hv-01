@@ -18,7 +18,7 @@ _TAG_ARCHIVE = re.compile(r"https://codeload\.github\.com/blogminhquy/(tisa-[a-z
 
 def rewrite(value):
     """`value` with every old GitHub address of a TISA BOT repository replaced; anything else comes back unchanged."""
-    # TISA BOT (gộp Javis 0.704.1): mã và Store của TISA BOT ở GitHub tieusangstudio-hash, không có
+    # TISA BOT (gộp lõi 0.704.1): mã và Store của TISA BOT ở GitHub tieusangstudio-hash, không có
     # git.tisaos.com. Giữ nguyên mọi địa chỉ.
     return value
     if not isinstance(value, str) or "github" not in value:
