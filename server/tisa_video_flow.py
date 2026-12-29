@@ -58,7 +58,7 @@ def _ho_so_flow() -> str:
     except Exception:  # noqa: BLE001
         pass
     tb._HS.set(HS_FLOW)
-    tb._EP.set(HS_FLOW)          # V4.33: thao tác (thuc_hien) cũng ở lại cửa sổ Flow
+    tb._HS_RIENG.set(HS_FLOW)    # thao tác (thuc_hien) cũng ở lại cửa sổ Flow, không kéo về Chrome đã ghim
     return HS_FLOW
 
 HE_FLOW = """Bạn là trợ lý thao tác trình duyệt, đang điều khiển Google Flow (labs.google/fx/tools/flow) bằng tài khoản Google CỦA CHÍNH người dùng, theo yêu cầu của họ.

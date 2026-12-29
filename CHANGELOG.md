@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.168] - 2026-12-29
+### Sửa lỗi
+- **Bộ TISA V5.19: TISA Studio làm clip bằng kiểu "AI điều khiển Chrome trên Flow" chạy lại được.** Trước đây bấm Mở Flow để đăng nhập hoặc AI làm clip là báo lỗi ngay, chưa kịp bấm gì trên Flow nên không mất credit. Kiểu SnapGen và Google Flow nhanh (gflow) không bị lỗi này.
+- AI làm trọn việc trong cửa sổ Chrome Google Flow, không nhảy sang cửa sổ Chrome anh/chị đang ghim.
+- Cảnh nào đã dừng vì lỗi này thì mở lại dự án và bấm **AI làm clip** lần nữa.
+
 ## [0.631.167] - 2026-12-29
 ### Thêm mới
 - **Bộ TISA V5.18: mục Dựng video trên menu.** Trình dựng phim ngay trong TISA BOT, làm việc như CapCut: kéo thả video lên các làn, cắt, tách, phụ đề tiếng Việt chạy theo lời, chữ đẹp, graphic động, chuyển cảnh, chỉnh màu, nhạc nền, hiệu ứng âm, rồi xuất MP4 Full HD.

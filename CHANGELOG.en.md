@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.168] - 2026-12-29
+### Fixed
+- **TISA V5.19: TISA Studio can make clips again in the "AI drives Chrome on Flow" mode.** Opening Flow to sign in or asking AI to make clips used to fail right away, before anything was pressed on Flow, so no credits were spent. SnapGen and fast Google Flow (gflow) were not affected.
+- AI now does the whole job in the Chrome Google Flow window and does not jump to the Chrome window you pinned.
+- If a scene stopped because of this, open the project again and press **AI làm clip** (AI makes the clips) once more.
+
 ## [0.631.167] - 2026-12-29
 ### Added
 - **TISA Edition V5.18: a Video editor in the menu.** A CapCut-style editor inside TISA BOT: drag clips onto tracks, cut and split, Vietnamese subtitles that follow the speech, styled text, motion graphics, transitions, colour, music, sound effects, then export a Full HD MP4.
