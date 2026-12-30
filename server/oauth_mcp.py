@@ -1067,12 +1067,18 @@ async def handle_callback(state, code, error="", error_description=""):
                scopes=str(tk.get("scope") or ""),
                # (V6.13) để tự nối lại: mở lại đúng trang đăng nhập với đúng địa chỉ quay về đã dùng được, và nhận ra lượt đăng nhập Google chỉ sống
                # 7 ngày (ứng dụng còn ở chế độ Testing).
+               song=float(tk.get("expires_in") or (5184000 if is_meta else 3600)),
                quay_ve=p["redirect_uri"], quay_ve_ban=_toi(), dang_nhap_luc=time.time(), rt_song=_so_giay(tk.get("refresh_token_expires_in")),
                expires_at=time.time() + float(tk.get("expires_in") or (5184000 if is_meta else 3600)))
     ent = _giu(p["conn_id"], lambda cu: ent)
     _LOI_GIA_HAN.pop(p["conn_id"], None)
     if tk.get("refresh_token"):
         await asyncio.to_thread(_so_chu, p["conn_id"], ent, True)       # vừa đăng nhập ở bản này: bản này giữ quyền gia hạn
+    try:
+        import tisa_dung_chung
+        await asyncio.to_thread(tisa_dung_chung.vua_dang_nhap, p["conn_id"])      # (V6.15) nhóm nhiều máy dùng chung: các máy kia có ngay
+    except Exception as e:  # noqa: BLE001
+        print(f"[oauth] dùng chung {p['conn_id']}: {type(e).__name__}: {e}", file=sys.stderr)
     return {"ok": True, "conn_id": p["conn_id"], "first_auth": first_auth,
             "email": _email_from_id_token(tk.get("id_token", "")), "after": p.get("after") or {}}
 
@@ -1180,7 +1186,8 @@ async def _refresh(conn_id, ent):
         _ghi_loi(conn_id, "tam", dau)
         print(f"[oauth refresh] {conn_id}: {type(e).__name__}: {e}", file=sys.stderr)
         return None
-    moi = dict(access_token=secrets_store.encrypt(tk["access_token"]), expires_at=time.time() + float(tk.get("expires_in") or 3600))
+    moi = dict(access_token=secrets_store.encrypt(tk["access_token"]), expires_at=time.time() + float(tk.get("expires_in") or 3600),
+               song=float(tk.get("expires_in") or 3600))
     if tk.get("scope"):   # Google trả lại scope mỗi lần refresh - giữ bản mới nhất
         moi["scopes"] = str(tk["scope"])
     if tk.get("refresh_token"):
@@ -1312,7 +1319,9 @@ async def _gia_han(conn_id, ent, force, rejected):
         due = time.time() > float(ent.get("expires_at") or 0) - 60
         replaced = force and _bearer(ent).get("Authorization", "") != rejected
         if due or (force and not replaced):
-            ent = await _refresh(conn_id, ent) or ent
+            import tisa_dung_chung
+            # (V6.15) Cả nhóm máy dùng chung lượt đăng nhập này: xin lượt trước, máy khác vừa gia hạn thì lấy luôn mã đó.
+            ent = (await tisa_dung_chung.gia_han(conn_id, ent, _refresh) if tisa_dung_chung.can_xin(conn_id) else await _refresh(conn_id, ent)) or ent
     return _bearer(ent)
 
 

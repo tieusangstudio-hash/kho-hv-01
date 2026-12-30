@@ -187,6 +187,13 @@ details[open] summary { margin-bottom: 8px; }
 .giu .da-khoa { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--xanh); }
 .giu .da-khoa svg { width: 14px; height: 14px; }
 .giu-them > summary { margin-top: 14px; font-size: 13.5px; }
+#chungBang .giu-ds { margin-top: 12px; }
+.chung-ds { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
+.chung-may { font-size: 13.5px; color: var(--mo); }
+.chung-may::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.chung-may.tot { color: var(--xanh); } .chung-may.cho { color: var(--vang); } .chung-may.hong { color: var(--do); }
+.chung-cach { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--mo); }
+.chung-cach li { margin: 5px 0; }
 @media (max-width: 640px) { .giu { grid-template-columns: minmax(0, 1fr); } .giu .dk { justify-content: flex-start; } }
 @media (max-width: 640px) { .lon { width: 100%; } .mot-may .nut-may { flex: 1 1 100%; } .mot-may .nut-may .nut { flex: 1 1 auto; } .o-lenh .duoi .nut { width: 100%; } .the { padding: 16px; } }
 </style>
@@ -287,9 +294,24 @@ details[open] summary { margin-bottom: 8px; }
       <label class="o an" id="nvChonO">Nhân viên làm việc trên máy<select id="nvMay"></select></label>
     </div>
 
+    <div class="the an" id="khungChung">
+      <div class="dau"><h2 style="margin:0">Dùng chung cho mọi máy</h2><button class="nut an" id="nutChungHet">Dùng chung tất cả</button></div>
+      <p class="mo" style="margin-top:8px">Đăng nhập hay dán khóa ở một máy, các máy còn lại và VPS dùng được ngay. Mỗi lần chỉ một máy xin gia hạn rồi chia cho cả nhóm, nên không máy nào làm máy khác văng.</p>
+      <div class="canh an" id="chungLuu"></div>
+      <div id="chungBang"></div>
+      <details class="giu-them"><summary>Cách dùng</summary>
+        <ul class="chung-cach">
+          <li>Cập nhật TISA BOT ở mọi máy lên cùng bản, rồi bấm <b>Dùng chung tất cả</b> một lần ở máy nào cũng được.</li>
+          <li>Kết nối nào báo cần đăng nhập thì đăng nhập một lần ở một máy bất kỳ, các máy khác tự nhận.</li>
+          <li>Đổi khóa API ở một máy thì các máy khác tự đổi theo.</li>
+          <li>Zalo cá nhân, NotebookLM, Google Keep chỉ mở được ở một máy. Cộng sự ở máy khác vẫn dùng được: máy đó tự nhờ máy đang giữ làm rồi nhận kết quả. Máy đang giữ phải bật.</li>
+        </ul>
+      </details>
+    </div>
+
     <div class="the an" id="khungGiu">
       <div class="dau"><h2 style="margin:0">Máy nào giữ kết nối nào</h2><button class="nut phu nho an" id="nutKhoaHet">Khóa hết vào máy đang giữ</button></div>
-      <p class="mo" style="margin-top:8px">Khóa rồi thì chỉ máy đó mở nick Zalo, trả lời Fanpage, dùng kết nối đó. Đổi máy chính cũng không kéo đi, hai máy không làm nhau văng.</p>
+      <p class="mo" style="margin-top:8px">Khóa rồi thì chỉ máy đó mở nick Zalo, trả lời Fanpage, dùng kết nối đó. Đổi máy chính cũng không kéo đi. Cộng sự ở máy khác cần thì máy tự nhờ máy đang giữ làm.</p>
       <div class="canh an" id="giuLuu"></div>
       <div id="giuBang"></div>
     </div>
@@ -462,7 +484,7 @@ details[open] summary { margin-bottom: 8px; }
     if (!dangNhan && lucChon !== S.luc_chon) { lucChon = S.luc_chon; taiChon(); }      // lần đầu mở trang, hoặc máy khác vừa đổi lựa chọn
     veViec();
     if (!S.bat) { veBat(); return; }
-    veMay(); veLink(); veGiu(); veMoi(); veNao(); veNangCao();
+    veMay(); veLink(); veChung(); veGiu(); veMoi(); veNao(); veNangCao();
   }
   function veNhan(n) {
     var loi = n.gd === "loi";
@@ -555,6 +577,51 @@ details[open] summary { margin-bottom: 8px; }
     if (r.tt === "moi") return ["", "Đang mở ở " + o];
     return ["", "Đang tắt ở trang Kết nối" + (r.khoa ? ", giữ ở " + o : "")];
   }
+  /* ---- dùng chung một lượt đăng nhập, một khóa cho mọi máy (V6.15, tisa_dung_chung.py) ---- */
+  var CHUNG_TT = { chay: ["tot", "dùng được"], moi: ["cho", "đang mở"], can_dn: ["cho", "cần đăng nhập"], loi: ["hong", "báo lỗi"], ngat: ["", "đã gỡ ở máy này"], "": ["", "đang tắt"] };
+  var chungGiu = "", chungLan = "";
+  function chungHang(r) {
+    var can = Object.keys(r.o).some(function (k) { return r.o[k] === "can_dn"; });
+    var may = K.may.map(function (m) {
+      var cu = K.chung.cu.indexOf(m.ten) >= 0, t = cu ? ["", "cần cập nhật"] : r.o[m.id] === undefined ? ["cho", "đang nhận"] : CHUNG_TT[r.o[m.id]] || CHUNG_TT.loi;
+      return '<span class="chung-may ' + (m.dang_bat ? t[0] : "") + '">' + esc(m.ten) + ": " + (m.dang_bat ? t[1] : "đang tắt máy") + "</span>";
+    }).join("");
+    var duoc = K.may.filter(function (m) { return r.o[m.id] !== undefined && r.o[m.id] !== "ngat"; });
+    return '<div class="giu" data-id="' + esc(r.id) + '"><div><div class="ten">' + esc(r.ten) + "<small>" + (r.loai === "khoa" ? "Khóa API" : "Đăng nhập") + "</small></div>" +
+      '<div class="chung-ds">' + may + "</div>" + (can ? '<div class="tr cho">Mở trang Kết nối, bấm Đăng nhập một lần ở máy bất kỳ là các máy cùng có lại.</div>' : r.loi ? '<div class="tr cho">Máy này chưa hỏi được kho chung, đang tự thử lại.</div>' : "") + "</div>" +
+      '<div class="dk">' + (chungGiu === r.id ?
+        (r.loai === "xoay" ? '<select aria-label="Máy giữ lại ' + esc(r.ten) + '">' + duoc.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.ten) + " giữ lại</option>"; }).join("") + "</select>" : "") +
+        '<button class="nut nho" data-chung="tat">Ngừng dùng chung</button><button class="nut-chu" data-chung="thoi">Thôi</button>' :
+        '<button class="nut-chu" data-chung="hoi">Ngừng dùng chung</button>') + "</div></div>";
+  }
+  function veChung() {
+    var C = (K || {}).chung;
+    hien("khungChung", !!(K && K.bat && C && K.may.length > 1));
+    if (!C || !K.bat) return;
+    $("chungLuu").textContent = C.cu.length ? "Máy " + C.cu.join(", ") + " còn bản cũ nên chưa dùng chung được. Mở máy đó, cập nhật TISA BOT, máy tự vào nhóm dùng chung." : "";
+    hien("chungLuu", C.cu.length > 0);
+    var conKhoa = K.muc.some(function (r) { return r.loai === "dn" && (r.da_dn || []).length; });
+    hien("nutChungHet", !C.het || conKhoa || C.chua > 0);
+    var h = C.ds.length ? '<div class="giu-ds">' + C.ds.map(chungHang).join("") + "</div>" : '<p class="mo" style="margin:12px 0 0">Chưa có kết nối nào dùng chung. Bấm Dùng chung tất cả để các máy cùng dùng HeyGen, SnapGen, Google, Meta và mọi khóa API đang có.</p>';
+    h += C.het ? '<p class="mo" style="margin:12px 0 0">Kết nối mới thêm ở máy nào cũng tự dùng chung. <button class="nut-chu" data-chung="thoi_tu_them">Thôi tự thêm</button></p>' : "";
+    if (h !== chungLan && !$("chungBang").contains(document.activeElement && document.activeElement.tagName === "SELECT" ? document.activeElement : null)) { chungLan = h; $("chungBang").innerHTML = h; }
+  }
+  $("chungBang").addEventListener("click", function (e) {
+    var n = e.target.closest("[data-chung]"); if (!n) return;
+    var viec = n.getAttribute("data-chung"), h = n.closest(".giu"), id = h && h.getAttribute("data-id"), r = K.chung.ds.find(function (x) { return x.id === id; }) || {};
+    if (viec === "hoi" || viec === "thoi") { chungGiu = viec === "hoi" ? id : ""; veChung(); return; }
+    var s = h && h.querySelector("select"), giu = s ? s.value : K.may_id;
+    lam(n, async function () {
+      await api("/tisa-nhieu-may/api/chung", viec === "tat" ? { viec: "tat", id: id, giu: giu } : { viec: viec });
+      chungGiu = "";
+      bao(viec === "tat" ? "Đã ngừng dùng chung " + r.ten + "." + (r.loai === "xoay" ? " " + tenMay(giu) + " giữ lại, máy khác nhờ máy đó làm khi cần." : " Máy nào đang có thì vẫn dùng bản của máy đó.") : "Kết nối mới sẽ không tự dùng chung nữa.", "ok");
+    });
+  });
+  $("nutChungHet").onclick = function () { lam(this, async function () {
+    var j = await api("/tisa-nhieu-may/api/chung", { viec: "het" });
+    var bo = (j.bo || []).map(function (id) { var r = K.muc.find(function (x) { return x.dt === "dn:" + id; }); return r ? r.ten : ""; }).filter(Boolean);
+    bao("Đã bật dùng chung. Các máy nhận trong khoảng nửa phút." + (bo.length ? " Chưa chuyển được " + bo.join(", ") + ": máy đang giữ còn bản cũ hoặc đang chuyển dở." : ""), "ok");
+  }); };
   function chuGiu(r) {
     var o = tenMay(r.giu);
     if (r.tt === "dang_chuyen") return ["cho", r.cho_nha ? "Đang chuyển sang " + o + ", chờ " + tenMay(r.cho_nha) + " đóng" + (r.lau ? ". Đợi hơi lâu, máy đó có thể mất mạng" : "") : "Đang chuyển sang " + o];
@@ -578,6 +645,7 @@ details[open] summary { margin-bottom: 8px; }
       '<div class="tr ' + tt[0] + '">' + esc(tt[1]) + (r.loi ? ". " + esc(r.loi) : "") + "</div></div>" +
       '<div class="dk">' + (r.khoa && !doi ? '<span class="da-khoa">' + KHOA_SVG + "Đã khóa</span>" : "") +
       '<select aria-label="Máy giữ ' + esc(r.ten) + '">' + ds + "</select>" +
+      (r.loai === "dn" && K.chung && (r.da_dn || []).length && r.tt !== "dang_chuyen" ? '<button class="nut nho" data-viec="chung">Dùng chung</button>' : "") +
       (r.lau ? '<button class="nut phu nho" data-viec="lay">Lấy luôn</button>' : r.tt === "dang_chuyen" ? "" :
         !r.khoa ? '<button class="nut phu nho" data-viec="khoa">Khóa</button>' :
         doi ? '<button class="nut nho" data-viec="khoa">Chuyển sang máy này</button>' : '<button class="nut-chu" data-viec="bo">Bỏ khóa</button>') + "</div></div>";
@@ -595,7 +663,7 @@ details[open] summary { margin-bottom: 8px; }
     var nhom = [["zalo", "Zalo cá nhân"], ["page", "Fanpage"], ["dn", "Kết nối phải đăng nhập"], ["bot", "Bot khác"]].map(function (n) {
       var ds = K.muc.filter(function (r) { return r.loai === n[0]; }), chinh = ds.filter(function (r) { return n[0] === "zalo" ? r.tt || r.khoa : r.khoa || r.tt || r.bot || (r.da_dn || []).length; }), phu = ds.filter(function (r) { return chinh.indexOf(r) < 0; });
       if (!ds.length) return "";
-      return '<div class="giu-nhom">' + n[1] + "</div>" + (n[0] === "dn" ? '<p class="mo" style="margin:0 0 8px">HeyGen, SnapGen, Higgsfield và các kết nối bấm nút Đăng nhập mới dùng được. Mỗi máy đăng nhập riêng, muốn hai máy cùng dùng thì đừng khóa.</p>' : "") + (chinh.length ? '<div class="giu-ds">' + chinh.map(hangGiu).join("") + "</div>" : "") +
+      return '<div class="giu-nhom">' + n[1] + "</div>" + (n[0] === "dn" ? '<p class="mo" style="margin:0 0 8px">HeyGen, SnapGen, Higgsfield và các kết nối bấm nút Đăng nhập mới dùng được. Bấm Dùng chung để mọi máy cùng dùng một lượt đăng nhập. Khóa cho một máy thì máy khác nhờ máy đó làm.</p>' : "") + (chinh.length ? '<div class="giu-ds">' + chinh.map(hangGiu).join("") + "</div>" : "") +
         (phu.length ? '<details class="giu-them" data-them="' + n[0] + '"' + (moThem[n[0]] ? " open" : "") + "><summary>" + phu.length + (n[0] === "page" ? " Trang chưa có bot trả lời" : n[0] === "zalo" ? " nick đang tắt" : n[0] === "dn" ? " kết nối chưa đăng nhập" : " bot chưa dùng") + '</summary><div class="giu-ds">' + phu.map(hangGiu).join("") + "</div></details>" : "");
     }).join("");
     if (nhom !== veLan && !$("giuBang").contains(document.activeElement && document.activeElement.tagName === "SELECT" ? document.activeElement : null)) { veLan = nhom; $("giuBang").innerHTML = nhom; }
@@ -609,6 +677,7 @@ details[open] summary { margin-bottom: 8px; }
     var n = e.target.closest("[data-viec]"); if (!n) return;
     var dt = n.closest(".giu").getAttribute("data-dt"), r = K.muc.find(function (x) { return x.dt === dt; }), viec = n.getAttribute("data-viec");
     if (!r) return;
+    if (viec === "chung") { lam(n, async function () { await api("/tisa-nhieu-may/api/chung", { viec: "bat", id: r.dt.slice(3) }); bao("Đã dùng chung " + r.ten + ". Các máy nhận trong khoảng nửa phút.", "ok"); }); return; }
     var may = viec === "bo" ? "" : viec === "lay" ? r.giu : chonMay[dt] || r.giu || K.may_id;
     if (viec === "bo" && !confirm("Bỏ khóa " + r.ten + "?\n" + (r.loai === "zalo" ? "Nick này lại đi theo máy chính, đổi máy chính là đổi máy mở nick." : r.loai === "dn" ? "Máy nào đăng nhập thì máy đó dùng, máy chưa đăng nhập lại báo đỏ." : "Máy nào có Trang này đều có thể trả lời."))) return;
     if (viec === "khoa" && r.loai === "dn") {

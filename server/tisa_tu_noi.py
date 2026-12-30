@@ -173,10 +173,17 @@ def nghe(conn, rec) -> None:
         print(f"[tu noi] {type(e).__name__}: {e}", file=sys.stderr)
 
 
+def _nho_may_khac(cid) -> bool:
+    """(V6.15) Ở máy này chưa đăng nhập nhưng máy khác trong nhóm đang có và làm giúp: không phải việc cần chủ bấm."""
+    import tisa_goi_nho
+    return cid in tisa_goi_nho.nho_tep()
+
+
 def _nghe(conn, rec) -> None:
     _nap()
     cid = conn["id"]
-    if rec.get("kind") == "may_khac" or conn.get("enabled") is False:
+    nho = not rec.get("ok") and _nho_may_khac(cid)
+    if rec.get("kind") == "may_khac" or conn.get("enabled") is False or nho:
         with _khoa:
             if cid in _so:
                 _so[cid].update(hong=0.0, nguoi="", lan=0)

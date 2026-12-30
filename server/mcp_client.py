@@ -67,6 +67,7 @@ _TOOLS_TTL = 600
 _DOWN_TTL = 60           # nguồn vừa khởi động hỏng: trả lỗi ngay trong chừng này giây (SessionPool.call_tool)
 _INTERNAL = {"botcake": "botcake_mcp", "substack": "substack_mcp",   # transport internal → tên module
              "http_api": "http_api_mcp",
+             "goi_nho": "tisa_goi_nho",      # (V6.15) kết nối máy khác trong Nhiều máy đang giữ: gọi nhờ qua máy đó
              # Google's own Workspace MCP servers, nine of them behind one sign-in (google_workspace_mcp.py).
              "google_workspace": "google_workspace_mcp"}
 

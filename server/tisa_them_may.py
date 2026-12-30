@@ -31,6 +31,7 @@ import urllib.parse
 from pathlib import Path
 
 import tisa_chuyen_may as cm
+import tisa_khoa_ket_noi as kkn
 import tisa_nhieu_may as nm
 
 try:    # cấp module: FastAPI đọc chú thích kiểu dạng chuỗi theo tên toàn cục
@@ -613,6 +614,8 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
                     pass
         db["goi_luc"] = time.time()
     for remote, r in hang.items():
+        if remote.startswith(kkn.TIEN_TO_PHIEN):
+            continue                                           # đăng nhập dùng chung và vé xếp hàng có vòng riêng, tải về đây chỉ tốn thời gian
         if remote.startswith(nm.TIEN_TO_CAU_HINH):
             try:
                 chon.nhan(khoa, r, goc) if remote == chon.TREN_TRAM else nm._nhan_cau_hinh(khoa, r, goc)

@@ -1048,7 +1048,8 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
             rec["trang_thai"] = "ĐANG TẮT - bật lại ở trang Kết nối là mọi brain dùng được ngay."
         elif c.get("id") in may_khac:
             rec["trang_thai"] = ("MÁY KHÁC GIỮ, không phải hỏng, đừng bảo đăng nhập lại. " + may_khac[c["id"]]["message"]
-                                 + " Việc cần nguồn này thì giao cho máy đó bằng nút Máy làm ở ô chat.")
+                                 + (" Công cụ vẫn gọi được ở đây như thường, TISA BOT tự nhờ máy đó làm." if may_khac[c["id"]].get("goi_nho")
+                                    else " Việc cần nguồn này thì mở trang của máy đó mà giao."))
         elif c.get("id") in bo_qua:
             rec["trang_thai"] = ("KHÔNG DÒ ĐƯỢC lúc này nên tool của nguồn này đang vắng. Nói "
                                  "thẳng là nguồn đang hỏng/không nối được."
@@ -2536,6 +2537,9 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
     # thường xuyên, và mỗi lần trượt trên loop là mọi request khác của dashboard phải chờ
     # (chủ repo 23/09: đổi trợ lý giữa lúc Gemini đang chạy thì màn hình đứng yên).
     conns = await asyncio.to_thread(mcp_store.resolved, enabled_only=True)
+    if not for_bot:      # (V6.15) Zalo, kết nối đã khóa cho máy khác: cộng sự ở đây vẫn dùng được, gọi nhờ qua máy đang giữ
+        import tisa_goi_nho
+        conns = await asyncio.to_thread(tisa_goi_nho.them_vao, conns)
     bo_qua = set()
     raw_tools, raw_route = await mcp_client.discover_resolved(conns, bo_qua=bo_qua)
 

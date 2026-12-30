@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.15] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V6.15: đăng nhập một lần, mọi máy và VPS cùng dùng, không máy nào làm máy khác văng.** Trang **Nhiều máy** có khu **Dùng chung cho mọi máy**: bấm **Dùng chung tất cả** một lần là HeyGen, SnapGen, Higgsfield, Google, Meta và các khóa API đã nối dùng được ở mọi máy trong nhóm. Trước đây hai máy tự gia hạn riêng nên dịch vụ hủy cả hai lượt đăng nhập. Giờ mỗi lần chỉ một máy gia hạn rồi chia cho cả nhóm.
+- **Đăng nhập lại hay đổi khóa API ở một máy, các máy khác tự nhận.** Bảng trên trang cho biết từng máy đang dùng được kết nối nào, máy nào còn cần cập nhật.
+- **Zalo cá nhân, NotebookLM, Google Keep dùng được từ máy khác.** Các dịch vụ này chỉ mở được ở một máy. Cộng sự ở máy khác cần thì máy đó tự nhờ máy đang giữ làm rồi nhận kết quả, kèm cả tệp tới 25 MB. Máy đang giữ phải bật. Tắt máy giữa chừng thì việc không bị làm lại lần hai, TISA BOT báo để bạn xem lại.
+### Lưu ý
+- Chỉ dành cho người dùng từ hai máy trở lên hoặc có VPS. Cập nhật mọi máy lên cùng bản rồi mới bấm **Dùng chung tất cả**. Không bấm thì mỗi máy vẫn đăng nhập riêng như trước.
+- Khi dùng chung, lượt đăng nhập và khóa API được mã hóa bằng mật khẩu bộ não rồi gửi qua kho Cloudflare của chính bạn. Muốn thôi thì bấm **Ngừng dùng chung** ở từng dòng.
+
 ## [0.900.14] - 2026-12-30
 ### Sửa lỗi
 - **Bộ TISA V6.14: Video Chuyên Gia dùng đúng tấm hình bạn chọn làm avatar HeyGen.** Trước đây dặn "dùng tấm hình số 1" mà cộng sự có lúc lại lấy bản nhân bản từ video, hoặc lấy một tấm hình khác, vì trên HeyGen hình và video của cùng một người thường trùng tên. Giờ cộng sự làm theo lời bạn nói sau cùng, chọn nhầm loại là tự dừng, chưa tạo video, chưa tốn credit.

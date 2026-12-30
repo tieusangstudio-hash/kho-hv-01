@@ -29,6 +29,7 @@ TISA BOT tự nối lại ngầm trước rồi; anh nhờ tới bạn nghĩa l�
 - Đăng nhập bằng trang web: `tisa_browser_do op=noi_lai ma=<mã>` mở đúng trang đăng nhập. Quét mã QR hoặc thay khóa: `op=ui_tisa lenh=noi_lai ma=<mã>` mở đúng ô của kết nối đó.
 - Xong khi `op=noi_lai ma=<mã> lenh=kiem` trả về "DAT". Chưa có chữ đó thì chưa báo xong.
 - Bị văng lặp lại sau đúng 7 ngày (Google): ứng dụng đang ở chế độ Testing, phải bấm Publish app thì mới hết, xem bậc 6 thang gỡ rối.
+- **Anh dùng hai máy trở lên hoặc có VPS** mà máy này làm máy kia văng: đừng bảo đăng nhập lại từng máy. Mở trang **Nhiều máy**, khu **Dùng chung cho mọi máy**, bấm **Dùng chung tất cả** một lần. Sau đó đăng nhập hay đổi khóa ở một máy là đủ. Cách làm ở mục "Nhiều máy cùng dùng một kết nối" trong `references/90-thang-go-roi.md`.
 
 ## Làm nhanh (bắt buộc)
 - Mở thẳng đúng địa chỉ trang cần (trong sổ tay), đừng đi từ trang chủ rồi bấm dần.

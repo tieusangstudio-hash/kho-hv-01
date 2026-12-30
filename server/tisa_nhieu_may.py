@@ -1855,6 +1855,11 @@ def tat(xac_nhan: bool = False) -> dict:
     vt["giu"] = list(VAI)
     _ghi(VAI_TT, vt)
     ap_vai_khi_khoi_dong()           # bật lại kênh, lịch, bảng đã ghi trong da_tat
+    try:
+        import tisa_dung_chung
+        tisa_dung_chung.khi_roi()    # đăng nhập dùng chung ở lại với nhóm, không để hai bên cùng gia hạn một mã
+    except Exception as e:  # noqa: BLE001
+        nhat_ky("loi_roi_dung_chung", loi=f"{type(e).__name__}: {e}"[:200])
     c = cau_hinh()
     c["bat"] = False
     _ghi(CAU_HINH, c)

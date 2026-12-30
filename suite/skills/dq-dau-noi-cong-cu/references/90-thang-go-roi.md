@@ -34,6 +34,19 @@ TISA BOT tự nối lại ngầm (mạng rớt, máy ngủ dậy, dịch vụ kh
 | Google cứ 7 ngày lại văng | Google Cloud, Google Auth Platform, Audience, Publish app (đang Testing), rồi nối lại một lần |
 Kiểm: `op=noi_lai ma=<mã> lenh=kiem` trả về "DAT". Không thêm kết nối mới thay cho kết nối cũ: bot và cộng sự gắn theo mã.
 
+## Nhiều máy cùng dùng một kết nối
+Nguyên nhân hay gặp: HeyGen, SnapGen, Higgsfield đổi mã sau mỗi lần gia hạn. Hai máy tự gia hạn riêng thì dịch vụ coi là mã bị lộ và hủy cả hai.
+Cách đúng: trang **Nhiều máy** (`/tisa-nhieu-may/`), khu **Dùng chung cho mọi máy**, bấm **Dùng chung tất cả** một lần ở máy nào cũng được. Mỗi lần chỉ một máy gia hạn, xong chia mã mới cho cả nhóm.
+| Loại | Ví dụ | Cách chạy |
+|---|---|---|
+| Đăng nhập trên web | HeyGen, SnapGen, Higgsfield, Google, Meta | Dùng chung, đăng nhập một lần ở máy bất kỳ |
+| Khóa API | mọi thẻ dán khóa | Dùng chung, đổi khóa ở một máy là các máy khác tự đổi |
+| Phiên chỉ mở được ở một máy | Zalo cá nhân, NotebookLM, Google Keep | Một máy giữ, cộng sự ở máy khác tự nhờ máy đó làm rồi nhận kết quả |
+- Mọi máy phải cùng bản TISA BOT mới. Trang ghi tên máy nào còn bản cũ: cập nhật máy đó trước.
+- Báo "cần đăng nhập": đăng nhập **một lần ở một máy**, chờ khoảng nửa phút, không đăng nhập thêm ở máy kia.
+- Báo máy đang giữ tắt hoặc không trả lời: bật máy đó lên. Muốn máy khác giữ thì chọn lại ở khu **Máy nào giữ kết nối nào**.
+- Không tự chép tệp đăng nhập từ máy này sang máy kia: đó chính là cách làm cả hai cùng văng.
+
 ## Công cụ chẩn đoán nhanh
 - MCP: `claude mcp list` (trạng thái), `/mcp`, `claude --debug-file /tmp/x.log`, log `~/Library/Logs/Claude/mcp*.log`, Inspector `--cli ... --method initialize`/`tools/list` (mã thoát 3 chưa xác thực, 4 không tới server, 5 tool lỗi, 11 429). Xem `10-mcp-chung.md`.
 - Hạ tầng: `curl -I https://...`, `dig ten-mien +short`, `curl -v` để xem mã trạng thái/tiêu đề; `wrangler whoami`, `WRANGLER_LOG=debug`.

@@ -155,13 +155,18 @@ def _da_nhan(dt: str, m: dict) -> bool:
     return not m.get("phien") or (_rieng().get("da_nhan") or {}).get(dt) == m.get("ky")
 
 
+def _chung():
+    import tisa_dung_chung
+    return tisa_dung_chung
+
+
 def duoc_giu(dt: str) -> bool:
     """Máy này có được mở kết nối `dt` lúc này không."""
     if not dt or not _bat():
         return True
     m = _muc(dt)
     if m is None:
-        return _la_khach() if dt.startswith("zalo") else True
+        return _la_khach() if dt.startswith("zalo") else not (_la_dn(dt) and _chung().dang_cho_nhan(dt[3:]))
     if m["may"] != _toi() or m.get("cho_nha") or not _da_nhan(dt, m):
         return False
     # Vừa bật máy mà chưa nói chuyện được với Trạm: có thể máy khác đã lấy kết nối này lúc máy này tắt. Đợi một lát rồi mới dùng bản đã biết.
@@ -187,7 +192,7 @@ def cau_giu(dt: str) -> str:
             return f"Đang chờ máy {ten_may(m['cho_nha'])} đóng kết nối này rồi máy này mới mở."
         return "Đang nhận phiên đăng nhập từ máy cũ." if m.get("phien") else "Đang hỏi xem máy nào giữ kết nối này, chờ một lát."
     if not may:
-        return "Chưa máy nào nhận khách. " + cho
+        return "Đang nhận lượt đăng nhập dùng chung từ máy khác, chờ một lát." if _la_dn(dt) else "Chưa máy nào nhận khách. " + cho
     return f"Máy {ten_may(may)} đang giữ kết nối này nên máy này không mở. {cho}"
 
 
@@ -359,9 +364,16 @@ def suc_khoe() -> dict:
             dt = _dt_kn(c)
             cau = cau_giu(dt)
             if cau:
-                giu = giu_o(dt)
-                ra[c["id"]] = {"ok": False, "kind": "may_khac", "message": cau, "checked_at": time.time(), "tools": 0,
+                import tisa_goi_nho
+                giu, nho = giu_o(dt), bool(tisa_goi_nho.giu_o(c))
+                if nho:
+                    cau = f"Máy {ten_may(giu)} đang giữ kết nối này. Cộng sự ở máy này vẫn dùng được, máy tự nhờ {ten_may(giu)} làm."
+                ra[c["id"]] = {"ok": False, "kind": "may_khac", "message": cau, "checked_at": time.time(), "tools": 0, "goi_nho": nho,
                                "nhan_giu": localefmt.chu(f"{ten_may(giu)} giữ", f"Held by {ten_may(giu)}") if giu and giu != _toi() else ""}
+    import tisa_goi_nho
+    for cid, (giu, _x) in tisa_goi_nho.nho_tep().items():
+        ra[cid] = {"ok": False, "kind": "may_khac", "message": f"Máy {ten_may(giu)} đã đăng nhập dịch vụ này. Cộng sự ở máy này vẫn dùng được, máy tự nhờ {ten_may(giu)} làm.",
+                   "checked_at": time.time(), "tools": 0, "goi_nho": True, "nhan_giu": localefmt.chu(f"{ten_may(giu)} giữ", f"Held by {ten_may(giu)}")}
     return ra
 
 
@@ -541,6 +553,8 @@ def _ky_moi(m: dict) -> int:
 def _dat_dn(dt: str, may: str, lay_luon: bool) -> dict:
     """Khóa một kết nối phải đăng nhập. Lượt đăng nhập chỉ đi theo khi máy mới chưa có lượt nào dùng được."""
     m0, toi = _muc(dt), _toi()
+    if may and _chung().dang_chung(dt[3:]):
+        raise ValueError("Kết nối này đang dùng chung cho mọi máy. Bấm Ngừng dùng chung trước rồi mới khóa cho một máy.")
     if m0 and (m0.get("cho_nha") or m0.get("phien")) and not lay_luon:
         raise ValueError("Kết nối này đang chuyển dở, chờ vài giây rồi bấm lại.")
     nha = ""
@@ -579,7 +593,7 @@ def khoa_het() -> dict:
     hoi()
     co, viec, bo = _tat_ca(), {}, []
     for dt, x in co.items():
-        if _muc(dt) or not (x.get("tt") or (dt.startswith("zalo:") and x.get("bat"))):
+        if _muc(dt) or _chung().dang_chung(dt[3:]) or not (x.get("tt") or (dt.startswith("zalo:") and x.get("bat"))):
             continue
         may = nguoi_giu(dt)
         if not may:
@@ -727,14 +741,15 @@ def _tat_ca(cua_toi: dict = None) -> dict:
 
 def _bao_tinh_hinh(gap: bool = False) -> None:
     """Ghi vào sổ chung máy này có gì, chỉ khi có đổi. Trạng thái chập chờn thì mỗi phút ghi nhiều nhất một lần."""
+    import tisa_goi_nho
     toi, co = _toi(), co_gi()
-    moi = {"ten": nm.ten_may(), "ban": cm._ban(), "co": co, "dn": dn_gi()}
+    moi = {"ten": nm.ten_may(), "ban": cm._ban(), "co": co, "dn": dn_gi(), "chung": _chung().cua_toi(), "gn": tisa_goi_nho.cua_toi()}
     cu = dict((_so().get("may") or {}).get(toi) or {})
     cu.pop("luc", None)
     if cu == moi:
         return
-    khung = lambda d: {k: {**v, "tt": ""} for k, v in _co_may(d).items()}
-    chi_tt = not gap and bool(cu) and khung(cu) == khung(moi) and cu.get("ban") == moi["ban"]
+    khung = lambda d: [{k: {**v, "tt": ""} for k, v in x.items()} for x in (_co_may(d), d.get("chung") or {})]
+    chi_tt = not gap and bool(cu) and "gn" in cu and khung(cu) == khung(moi) and cu.get("ban") == moi["ban"]
     if chi_tt and time.time() - _tt["luc_bao"] < 60:
         return
 
@@ -1249,6 +1264,10 @@ def _mot_vong() -> bool:
             if _tt["loi_chuyen"].get(dt) != chu:
                 nm.nhat_ky("loi_chuyen_ket_noi", ket_noi=dt, loi=chu)
             _tt["loi_chuyen"][dt] = chu
+    try:
+        _chung().mot_vong()
+    except Exception as e:  # noqa: BLE001 - phần dùng chung lỗi không được chặn phần khóa
+        _chung()._bao_loi("", e)
     _ap()
     try:
         doi = _bot_tu_may_chinh()
@@ -1262,6 +1281,11 @@ def _mot_vong() -> bool:
         _theo_ten_moi()
     except Exception as e:  # noqa: BLE001
         nm.nhat_ky("loi_theo_ten_zalo", loi=f"{type(e).__name__}: {e}"[:200])
+    try:
+        import tisa_goi_nho
+        tisa_goi_nho.xem_doi()
+    except Exception as e:  # noqa: BLE001
+        nm.nhat_ky("loi_goi_nho", loi=f"{type(e).__name__}: {e}"[:200])
     _bao_tinh_hinh(gap=dang)
     return dang
 
@@ -1476,6 +1500,7 @@ def bang() -> dict:
     may = [{"id": m["id"], "ten": m.get("ten") or m["id"], "dang_bat": bool(m.get("dang_bat")) or m["id"] == toi, "ho_tro": _ho_tro(m["id"]), "ho_tro_dn": _biet_dn(m["id"]), "nay": m["id"] == toi}
            for m in _ds_may()]
     ra = []
+    co = {dt: x for dt, x in co.items() if not (_la_dn(dt) and _chung().dang_chung(dt[3:]))}      # dùng chung thì nằm ở phần riêng của trang
     for dt in set(co) | {k for k in (so.get("muc") or {}) if _muc(k)}:           # kết nối đăng nhập đã xóa ở mọi máy thì khỏi hiện
         x, m = co.get(dt) or {"loai": dt.split(":")[0].replace("-kn", ""), "ten": dt.split(":", 1)[1], "o": []}, _muc(dt)
         giu = m["may"] if m else nguoi_giu(dt)
@@ -1498,10 +1523,13 @@ def bang() -> dict:
     thu = {"zalo": 0, "page": 1, "dn": 2}
     ra.sort(key=lambda r: (thu.get(r["loai"], 3), not (r["khoa"] or r["tt"]), not r["bot_bat"], r["ten"].lower()))
     cho_tin = len(list(CHO_FANPAGE.glob("*.json"))) if CHO_FANPAGE.is_dir() else 0
-    return {"ok": True, "bat": True, "may_id": toi, "may": may, "khach": _may_khach(), "muc": ra, "loi": _tt["loi"], "da_hoi": _tt["da_hoi"], "tin_cho": cho_tin}
+    return {"ok": True, "bat": True, "may_id": toi, "may": may, "khach": _may_khach(), "muc": ra, "loi": _tt["loi"], "da_hoi": _tt["da_hoi"], "tin_cho": cho_tin, "chung": _chung().bang()}
 
 
 def gan(app) -> None:
+    import tisa_goi_nho
+    tisa_goi_nho.gan(app)
+
     def _loi(e, **kw):
         return JSONResponse({"ok": False, "loi": str(e), **kw}, status_code=400)
 
@@ -1529,6 +1557,23 @@ def gan(app) -> None:
     async def _het():
         try:
             return await asyncio.to_thread(khoa_het)
+        except (ValueError, nm.LoiTram) as e:
+            return _loi(e)
+
+    @app.post("/tisa-nhieu-may/api/chung")
+    async def _dung_chung(req: Request):
+        try:
+            b = await req.json()
+        except Exception:  # noqa: BLE001
+            b = {}
+        dc, viec, cid = _chung(), str(b.get("viec") or ""), str(b.get("id") or "")
+        if viec in ("bat", "tat") and not re.fullmatch(r"[\w\-]{1,80}", cid):
+            return _loi("Thiếu kết nối cần dùng chung.")
+        if not _bat():
+            return _loi("Máy này chưa bật Nhiều máy.")
+        try:
+            ham = {"bat": lambda: dc.bat(cid), "tat": lambda: dc.tat(cid, str(b.get("giu") or _toi())), "het": dc.bat_het, "thoi_tu_them": dc.tat_tu_them}.get(viec)
+            return await asyncio.to_thread(ham) if ham else _loi("Không hiểu việc cần làm.")
         except (ValueError, nm.LoiTram) as e:
             return _loi(e)
 

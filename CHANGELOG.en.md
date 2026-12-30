@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.15] - 2026-12-30
+### Added
+- **TISA V6.15: sign in once and every computer and VPS can use it, without signing each other out.** The **Nhiều máy** (Multiple computers) page has a new area, **Dùng chung cho mọi máy** (Shared by every computer). Press **Dùng chung tất cả** (Share all) once and your HeyGen, SnapGen, Higgsfield, Google, Meta and API key connections work on every computer in the group. Before, two computers renewed the same sign-in separately, so the service cancelled both. Now one computer renews at a time and passes the result to the others.
+- **Sign in again or change an API key on one computer and the others pick it up.** A table shows which computer can use each connection and which one still needs an update.
+- **Personal Zalo, NotebookLM and Google Keep can be used from another computer.** These services stay open on one computer only. When an assistant elsewhere needs one, its computer asks the one holding it to do the work and gets the result back, including files up to 25 MB. The computer holding it must be on. If that computer stops halfway, the work is not done a second time and TISA BOT asks you to check.
+### Note
+- This is only for people with two or more computers or a VPS. Update every computer to the same version before pressing **Dùng chung tất cả**. If you do not press it, each computer keeps its own sign-ins as before.
+- When shared, sign-ins and API keys are encrypted with your brain password and sent through your own Cloudflare storage. To stop, press **Ngừng dùng chung** (Stop sharing) on that row.
+
 ## [0.900.14] - 2026-12-30
 ### Fixed
 - **TISA V6.14: the Video Expert uses exactly the picture you chose as the HeyGen avatar.** Asking for "picture number 1" could end up with the avatar cloned from a video, or with a different picture, because HeyGen often gives a person's photo and video the same name. The assistant now follows what you said last. If the wrong type is picked it stops before creating anything, so no credits are spent.
