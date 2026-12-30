@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.11] - 2026-12-30
+### Fixed
+- **TISA V6.11: connecting SnapGen no longer stops at "Client ID ... not found".** When a sign-in server has removed an app registration that was idle for a while, TISA BOT registers again before opening the sign-in page. Working connections are left alone and do not need a new sign-in.
+
 ## [0.900.10] - 2026-12-30
 ### Added
 - **TISA V6.10: set up a VPS without pasting any command.** The new **Set up my VPS** page shows how to rent the server button by button, with pictures. Then enter the VPS address and password and TISA BOT signs in, installs everything and shows the progress. Open it from Multiple machines (Add machine, VPS), or from the TISA account page if you sign in with tisaagent.com.

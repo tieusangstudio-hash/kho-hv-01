@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.11] - 2026-12-30
+### Sửa lỗi
+- **Bộ TISA V6.11: bấm Kết nối SnapGen không còn gặp trang báo "Client ID ... not found".** Nơi đăng nhập xóa mã ứng dụng lâu không dùng thì TISA BOT tự xin mã mới rồi mới mở trang đăng nhập. Kết nối đang chạy tốt không bị đụng tới, không phải đăng nhập lại.
+
 ## [0.900.10] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V6.10: cài VPS không cần dán lệnh.** Trang mới **Cài VPS giúp tôi** chỉ cách thuê gói VPS từng nút một, có hình. Thuê xong, điền địa chỉ và mật khẩu VPS là TISA BOT tự vào, tự cài, hiện phần trăm cho tới khi xong. Mở ở trang Nhiều máy (bấm Thêm máy, chọn VPS), máy vào bằng tài khoản tisaagent.com thì ở trang Tài khoản TISA.
