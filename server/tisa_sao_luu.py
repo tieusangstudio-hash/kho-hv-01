@@ -21,11 +21,8 @@ Sau khi khôi phục, anh đăng nhập lại các kết nối (Drive, Facebook,
 Khôi phục an toàn: giải vào thư mục chờ `STATE_DIR/.khoi-phuc-cho/`, rồi TISA BOT tự khởi động lại; lúc khởi động (trước khi mở
 cơ sở dữ liệu) `ap_dung_khoi_phuc_cho()` mới đặt tệp vào chỗ thật. Tệp hệ thống cũ bị thay được cất ở sao-luu/truoc-khoi-phuc/.
 
-Hai cách đưa lên Drive (V6.09):
-  - "app" (mặc định cho máy chưa sao lưu bao giờ): ghi thẳng vào thư mục của ứng dụng Google Drive trên máy (tisa_drive_may.py), ứng dụng của Google tự
-    đưa lên mạng. Người dùng chỉ đăng nhập Gmail một lần, không cần Client ID. Đúng chính sách Google, cả sau 01/02/2027.
-  - "api" (máy đã dùng từ trước V6.09): gọi Google Drive API, dùng chung kết nối với Kho tư liệu (tisa_drive.py, tisa_kho_drive.py).
-Cách nào cũng cùng dạng gói, khôi phục được lẫn nhau, và không có thao tác xóa trên Drive.
+Đi bằng kết nối Google Drive CHUNG của cả TISA BOT (tisa_drive_chung.py, trang /tisa-drive/), không có thao tác xóa trên Drive.
+Nối bằng ứng dụng Google Drive thì đóng xong phần nào đưa lên phần đó rồi bỏ bản tạm (V6.09), ổ đĩa không phải chứa trọn cả bản sao lưu.
 Cấu hình và sổ ở STATE_DIR/sao-luu/ (cau-hinh.json, trang-thai.json, chi-muc.json).
 """
 from __future__ import annotations
@@ -58,6 +55,9 @@ PHAN_TOI_DA = int(os.getenv("TISA_SAO_LUU_PHAN_MB", "1024")) * 1024 * 1024
 CHUA_LAI = int(os.getenv("TISA_SAO_LUU_CHUA_MB", "3072")) * 1024 * 1024      # ổ phải còn trống chừng này trong lúc đóng gói
 CHO_LEN = 3600           # ổ sắp đầy thì đợi ứng dụng Google Drive đưa bớt lên mạng, tối đa chừng này giây
 TEN_THU_MUC = "TISA BOT - Sao lưu"
+RE_GOI = re.compile(r"goi-\d{4}-phan-\d{2}\.zip$")
+DOC_TRUOC = ("Bản sao lưu TISA BOT.\nKhôi phục: mở TISA BOT > Sao lưu dữ liệu > Khôi phục. Có thể tải cả thư mục này về (Drive nén thành .zip)"
+             " rồi thả vào ô Khôi phục từ tệp.\nGói 1 là gói gốc, các gói sau chỉ chứa phần mới. Đừng xóa bớt gói ở giữa.\n")
 GOI_TOI_DA = 60          # quá số gói này trong một chuỗi thì tự làm gói gốc mới (khôi phục không phải giải quá nhiều gói)
 
 NHOM = {"he_thong": "Dữ liệu hệ thống", "bo_nao": "Bộ não", "ket_qua": "Kết quả và video", "skill": "Skill và công cụ"}
@@ -102,13 +102,9 @@ def _ghi(p: Path, d) -> None:
 
 def cau_hinh() -> dict:
     c = _doc(DIR / "cau-hinh.json", {})
-    if c.get("cach") not in ("app", "api"):
-        c["cach"] = "api" if (c.get("thu_muc") or {}).get("id") or sys.platform not in ("darwin", "win32") else "app"
-    if not isinstance(c.get("noi_luu"), dict):
-        c["noi_luu"] = {}                 # cách "app": {duong, ten, tai_khoan}, thư mục của ứng dụng Google Drive trên máy này
     c.setdefault("bat", False)
     c.setdefault("che_do", "ngay")        # ngay: mỗi ngày lúc `gio` · gio: mỗi `moi_gio` giờ · tuan: mỗi tuần vào `thu` lúc `gio`
-    c.setdefault("gio", "00:00" if c["cach"] == "app" else "02:00")
+    c.setdefault("gio", "00:00")
     c.setdefault("moi_gio", 6)
     c.setdefault("thu", 0)                # 0 = thứ Hai ... 6 = Chủ nhật (time.localtime().tm_wday)
     c.setdefault("thu_muc", {})           # {id, ten, duong}: thư mục Drive anh chọn
@@ -124,8 +120,6 @@ def luu_cau_hinh(yc: dict) -> dict:
         c["bat"] = bool(yc["bat"])
     if yc.get("che_do") in ("ngay", "gio", "tuan"):
         c["che_do"] = yc["che_do"]
-    if yc.get("cach") in ("app", "api") and yc["cach"] != c["cach"]:
-        c["cach"] = yc["cach"]
     if "gio" in yc:
         g = str(yc["gio"] or "").strip()
         m = re.fullmatch(r"(\d{1,2})[:hH.]?(\d{2})?", g)
@@ -187,6 +181,8 @@ def _da_theo_doi() -> set:
 
 
 def _bo_tep(ten: str) -> bool:
+    if ten == "drive-tai-len-dang-do.json":     # sổ phiên tải lên của riêng máy này, đổi theo từng lần sao lưu: chép nó thì lần nào cũng thành "có thay đổi"
+        return True
     return ten == ".DS_Store" or ten.endswith(DUOI_BO) or ".truoc-" in ten or ten.startswith("~$")
 
 
@@ -299,7 +295,7 @@ def _chup_sqlite(src: Path, dich: Path) -> bool:
 
 def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict, xong_phan=None, den_pt: float = 50) -> list:
     """Ghi các tệp vào các phần .zip (mỗi phần <= PHAN_TOI_DA). Trả danh sách đường dẫn phần. Phần cuối giữ mô tả đầy đủ.
-    `xong_phan(đường dẫn)`: gọi ngay khi một phần đóng xong, để chuyển đi rồi xóa, ổ đĩa không phải chứa trọn cả gói."""
+    `xong_phan(đường dẫn)`: gọi ngay khi một phần đóng xong, để chuyển đi rồi xóa."""
     thu_muc.mkdir(parents=True, exist_ok=True)
     chup = thu_muc / "_chup"
     chup.mkdir(exist_ok=True)
@@ -366,43 +362,22 @@ def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict,
     return phan
 
 
-# ---------------------------------------------------------------- ứng dụng Google Drive trên máy (cách "app")
-def _ten_goc() -> str:
-    return "%s (%s)" % (TEN_THU_MUC, socket.gethostname().split(".")[0] or "may")
+# ---------------------------------------------------------------- Drive
+def _drive():
+    import tisa_drive as D
+    import tisa_drive_chung as C
+    return D, C.mo()            # Drive đang nối chung cho cả TISA BOT (trang Google Drive)
 
 
-def noi_app(mo: bool = True) -> Path:
-    """Thư mục người dùng đã chọn trong ứng dụng Google Drive. Ổ đổi chữ cái thì tự dò lại; ứng dụng đang tắt thì mở lên rồi đợi."""
-    import tisa_drive_may as dm
-    n = cau_hinh()["noi_luu"]
-    if not n.get("duong"):
-        raise ValueError("Chưa nối Google Drive.")
-
-    def tim():
-        ds = dm.do_tim()
-        for x in ds:
-            if x["duong"] == n["duong"] and not x.get("thieu_quyen"):
-                return x
-        for x in ds:                              # Windows: ổ G: đổi thành H:. Có nhiều tài khoản thì chỉ nhận nơi đã có sẵn thư mục sao lưu.
-            if x["dv"] == n.get("dv", "google") and not x.get("thieu_quyen") and (x["tai_khoan"] == (n.get("tai_khoan") or x["tai_khoan"])) and (Path(x["duong"]) / n["ten"]).is_dir():
-                return x
-        return None
-    x = tim()
-    if x is None and mo and n.get("dv", "google") == "google" and dm.co_app():
-        _buoc("Đang mở ứng dụng Google Drive")
-        dm.mo_app()
-        het = time.time() + 90
-        while x is None and time.time() < het:
-            time.sleep(3)
-            _buoc("Đang đợi Google Drive mở xong")
-            x = tim()
-    if x is None:
-        raise ValueError("Máy này chưa thấy thư mục Google Drive. Mở ứng dụng Google Drive, đăng nhập đúng Gmail đã chọn rồi thử lại.")
-    if x["duong"] != n["duong"]:
-        c = cau_hinh()
-        c["noi_luu"] = {**n, "duong": x["duong"]}
-        _ghi(DIR / "cau-hinh.json", c)
-    return Path(x["duong"]) / n["ten"]
+def _goi_day() -> None:
+    """Tới giờ sao lưu mà ứng dụng Google Drive đang tắt: mở lên rồi đợi, không bắt chủ tự mở."""
+    import tisa_drive_chung as C
+    try:
+        C.goi_day(bao=_buoc)
+    except Dung:
+        raise
+    except Exception:  # noqa: BLE001 - mở không được thì lượt sao lưu tự báo lý do
+        pass
 
 
 def _doi_cho_trong(can: int) -> None:
@@ -415,145 +390,41 @@ def _doi_cho_trong(can: int) -> None:
         time.sleep(10)
 
 
-def _chuyen_vao(p: Path, dich: Path) -> None:
-    """Chép một phần vào thư mục Google Drive rồi bỏ bản tạm. Chép dưới tên khác, đủ byte mới đổi tên: đứt giữa chừng không để lại gói hỏng."""
-    co = p.stat().st_size
-    _doi_cho_trong(co)
-    tam = dich / (p.name + ".dang-chep")
+def _dut_chuoi(ch: dict) -> bool:
+    """Lỡ xóa thư mục hay xóa bớt gói trên Drive thì chuỗi đó không khôi phục đủ được nữa: phải làm gói gốc mới. Mạng lỗi thì coi như còn nguyên."""
+    D, d = _drive()
     try:
-        with open(p, "rb") as a, open(tam, "wb") as b:
-            while True:
-                buf = a.read(8 * 1024 * 1024)
-                if not buf:
-                    break
-                b.write(buf)
-                _buoc("Đang chép %s vào Google Drive" % p.name)
-            b.flush()
-            try:
-                os.fsync(b.fileno())
-            except OSError:                    # ổ ảo của ứng dụng đám mây có khi không nhận lệnh này, cỡ tệp ở dưới vẫn được kiểm
-                pass
-        if tam.stat().st_size != co:
-            raise ValueError("Chép vào Google Drive chưa đủ. Bấm Sao lưu ngay để làm lại.")
-        os.replace(tam, dich / p.name)
-    except OSError as e:
-        raise ValueError("Chưa ghi được vào thư mục Google Drive (%s). Mở ứng dụng Google Drive xem còn đăng nhập, còn chỗ trống không." % (e.strerror or type(e).__name__)) from e
-    finally:
-        try:
-            tam.unlink(missing_ok=True)
-        except OSError:
-            pass
-    p.unlink(missing_ok=True)
+        return len({f["name"] for f in d.liet_ke(ch["id_drive"]) if RE_GOI.match(f["name"])}) < int(ch.get("so_tep") or 1)
+    except D.LoiDrive as e:
+        return bool(re.search(r"Drive trả 404|không thấy mục này", str(e)))
 
 
-def _chuoi_app(t: dict, c: dict, moi: bool) -> dict:
-    goc = noi_app()
-    noi = c["noi_luu"].get("ten", "") + "|" + (c["noi_luu"].get("tai_khoan") or "")
-    ch = t.get("chuoi") or {}
-    if not moi and ch.get("cach") == "app" and ch.get("noi") == noi and (goc / ch.get("trong", "-")).is_dir():
-        return ch
-    ten = "Chuoi-" + time.strftime("%Y%m%d-%H%M%S")
-    trong = _ten_goc() + "/" + ten
-    try:
-        (goc / trong).mkdir(parents=True, exist_ok=True)
-        (goc / trong / "DOC-TRUOC.txt").write_text(DOC_TRUOC, encoding="utf-8")
-    except OSError as e:
-        raise ValueError("Chưa tạo được thư mục trong Google Drive (%s)." % (e.strerror or type(e).__name__)) from e
-    return {"ma": ten, "ten": ten, "cach": "app", "trong": trong, "noi": noi, "goi": 0, "nhom": dict(c["nhom"]), "bat_dau": time.time()}
-
-
-def _tep_goi_app(ch: dict) -> list:
-    try:
-        return [x.name for x in (noi_app(False) / ch["trong"]).iterdir() if RE_GOI.match(x.name)]
-    except (OSError, ValueError, KeyError):
-        return []
-
-
-def tim_ban_app() -> list:
-    """Các bản sao lưu đang có trong Google Drive, OneDrive... trên máy này, mới nhất trước. Dùng cho máy mới muốn lấy dữ liệu về."""
+def tim_ban() -> list:
+    """Các bản sao lưu đang có trong Google Drive, OneDrive... trên máy này, mới nhất trước. Dùng cho máy mới muốn lấy dữ liệu về, chưa cần nối gì."""
+    import unicodedata
     import tisa_drive_may as dm
-    ra = []
+    ra = {}
+
+    def dung_ten(p):
+        return unicodedata.normalize("NFC", p.name).startswith(TEN_THU_MUC)
     for x in dm.do_tim():
-        if x.get("thieu_quyen"):
-            continue
         goc = Path(x["duong"])
         try:
-            cha = [goc] + [p for p in goc.iterdir() if not p.name.startswith(".") and p.is_dir()][:300]
+            cha = [goc] + ([] if x.get("thieu_quyen") else [p for p in goc.iterdir() if not p.name.startswith(".") and p.is_dir()][:300])
         except OSError:
             continue
         for a in cha:
             try:
-                may = [a] if a.name.startswith(TEN_THU_MUC) else [p for p in a.iterdir() if p.name.startswith(TEN_THU_MUC) and p.is_dir()]
-                for m in may:
+                for m in [a] if dung_ten(a) else [p for p in a.iterdir() if dung_ten(p) and p.is_dir()]:
                     for b in m.iterdir():
-                        if not b.name.startswith("Chuoi-") or not b.is_dir():
-                            continue
-                        goi = [f for f in b.iterdir() if RE_GOI.match(f.name)]
+                        goi = [f for f in b.iterdir() if RE_GOI.match(f.name)] if b.name.startswith("Chuoi-") and b.is_dir() else []
                         if goi:
                             st = [f.stat() for f in goi]
-                            ra.append({"duong": str(b), "ten": b.name, "may": (re.search(r"\((.+)\)$", m.name) or [None, ""])[1], "noi": x["ten"], "tai_khoan": x["tai_khoan"],
-                                       "so_goi": len({f.name[:8] for f in goi}), "dung_luong": sum(s.st_size for s in st), "luc": max(s.st_mtime for s in st)})
+                            ra[str(b)] = {"duong": str(b), "ten": b.name, "may": (re.search(r"\((.+)\)$", m.name) or [None, ""])[1], "noi": x["ten"], "tai_khoan": x["tai_khoan"],
+                                          "so_goi": len({f.name[:8] for f in goi}), "dung_luong": sum(s.st_size for s in st), "luc": max(s.st_mtime for s in st)}
             except OSError:
                 continue
-    da, kq = set(), []
-    for r in sorted(ra, key=lambda r: -r["luc"]):
-        if r["duong"] not in da:
-            da.add(r["duong"])
-            kq.append(r)
-    return kq[:12]
-
-
-def drive_app() -> dict:
-    """Bước 1 của trang: ứng dụng Google Drive trên máy này đang ở đâu."""
-    import tisa_drive_may as dm
-    ds = [x for x in dm.do_tim() if x["dv"] == "google"]
-    mo = [x for x in ds if not x.get("thieu_quyen")]
-    return {"he": {"darwin": "mac", "win32": "win"}.get(sys.platform, "khac"), "buoc": "xong" if mo else "quyen" if ds else "dang-nhap" if dm.co_app() else "cai",
-            "ds": [{k: x.get(k) for k in ("duong", "tai_khoan", "trong")} for x in (mo or ds)], "viec": dict(dm._viec), "trang_tai": dm.TRANG_TAI}
-
-
-def noi_app_dat(yc: dict) -> dict:
-    """Một nút: nhớ thư mục, đặt giờ, bật tự sao lưu, làm bản đầu."""
-    import tisa_drive_may as dm
-    ds = [x for x in dm.do_tim() if x["dv"] == "google" and not x.get("thieu_quyen")]
-    x = next((x for x in ds if x["duong"] == yc.get("duong")), ds[0] if ds and not yc.get("duong") else None)
-    if not x:
-        raise ValueError("Chưa thấy Google Drive trên máy này. Đăng nhập Gmail trong ứng dụng Google Drive trước.")
-    if _viec["loai"]:
-        raise ValueError("Đang có việc khác chạy, chờ xong đã.")
-    c = luu_cau_hinh({"cach": "app", "bat": True, "che_do": "ngay", **({"gio": yc["gio"]} if yc.get("gio") else {})})
-    c["noi_luu"] = {"dv": "google", "duong": x["duong"], "tai_khoan": x["tai_khoan"], "ten": dm.sach_ten(yc.get("ten"), "TISA BOT Backup")}
-    _ghi(DIR / "cau-hinh.json", c)
-    return chay_sao_luu(False, "tay")
-
-
-def mo_thu_muc() -> dict:
-    import tisa_drive_may as dm
-    p = noi_app(False)
-    ch = _tt().get("chuoi") or {}
-    if ch.get("cach") == "app" and (p / ch["trong"]).is_dir():
-        p = p / ch["trong"]
-    if dm._gia() is None:
-        if sys.platform == "darwin":
-            subprocess.run(["/usr/bin/open", str(p)], timeout=20, check=False)
-        elif sys.platform == "win32":
-            os.startfile(p)  # noqa: S606
-    return {"ok": True, "duong": str(p)}
-
-
-def da_noi(c: dict) -> bool:
-    return bool(c["noi_luu"].get("duong")) if c["cach"] == "app" else bool((c["thu_muc"] or {}).get("id"))
-
-
-# ---------------------------------------------------------------- Drive (cách "api")
-DOC_TRUOC = ("Bản sao lưu TISA BOT.\nKhôi phục: mở TISA BOT > Sao lưu dữ liệu > Khôi phục. Có thể tải cả thư mục này về (Drive nén thành .zip)"
-             " rồi thả vào ô Khôi phục từ tệp.\nGói 1 là gói gốc, các gói sau chỉ chứa phần mới. Đừng xóa bớt gói ở giữa.\n")
-RE_GOI = re.compile(r"goi-\d{4}-phan-\d{2}\.zip$")
-
-
-def _drive():
-    import tisa_drive as D
-    return D, D.Drive()
+    return sorted(ra.values(), key=lambda r: -r["luc"])[:12]
 
 
 def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
@@ -562,15 +433,18 @@ def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
     ch = t.get("chuoi") or {}
     if not moi and ch.get("id_drive") and ch.get("thu_muc") == c["thu_muc"].get("id"):
         return ch
-    goc = d.tao_thu_muc("TISA BOT - Sao lưu (%s)" % (socket.gethostname().split(".")[0] or "may"), c["thu_muc"]["id"])
-    ten = "Chuoi-" + time.strftime("%Y%m%d-%H%M")
+    goc = d.tao_thu_muc(TEN_THU_MUC + " (%s)" % (socket.gethostname().split(".")[0] or "may"), c["thu_muc"]["id"])
+    ten = "Chuoi-" + time.strftime("%Y%m%d-%H%M%S")
     f = d.tao_thu_muc(ten, goc["id"])
     try:
-        d._goi("POST", D.UPLOAD + "/files", params={"uploadType": "multipart", "supportsAllDrives": "true"},
-               headers={"Content-Type": "multipart/related; boundary=tisa"},
-               data=("--tisa\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
-                     json.dumps({"name": "DOC-TRUOC.txt", "parents": [f["id"]]}) + "\r\n--tisa\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" +
-                     DOC_TRUOC + "\r\n--tisa--\r\n").encode("utf-8"))
+        if d.la_app:
+            Path(d.duong(f["id"]), "DOC-TRUOC.txt").write_text(DOC_TRUOC, encoding="utf-8")
+        else:
+            d._goi("POST", D.UPLOAD + "/files", params={"uploadType": "multipart", "supportsAllDrives": "true"},
+                   headers={"Content-Type": "multipart/related; boundary=tisa"},
+                   data=("--tisa\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                         json.dumps({"name": "DOC-TRUOC.txt", "parents": [f["id"]]}) + "\r\n--tisa\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" +
+                         DOC_TRUOC + "\r\n--tisa--\r\n").encode("utf-8"))
     except Exception:  # noqa: BLE001
         pass
     return {"ma": ten, "ten": ten, "id_drive": f["id"], "goi": 0, "thu_muc": c["thu_muc"]["id"], "nhom": dict(c["nhom"]),
@@ -580,20 +454,14 @@ def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
 def sao_luu(lam_lai_goc: bool = False, ly_do: str = "tay") -> dict:
     """Một lần sao lưu: gói gốc nếu chưa có chuỗi, không thì gói thêm (chỉ tệp mới, tệp đổi)."""
     c = cau_hinh()
-    app = c["cach"] == "app"
-    if not da_noi(c):
-        raise ValueError("Chưa nối Google Drive." if app else "Chưa chọn thư mục Drive để lưu bản sao.")
-    if app:
-        noi_app()                              # Google Drive đang tắt, chưa đăng nhập: báo ngay, khỏi đóng gói xong mới biết
-        c = cau_hinh()
+    if not (c["thu_muc"] or {}).get("id"):
+        raise ValueError("Chưa chọn thư mục Drive để lưu bản sao.")
+    _goi_day()
     t = _tt()
     ch = t.get("chuoi") or {}
     chi_muc = _doc(DIR / "chi-muc.json", {})
-    if app:                                    # người dùng lỡ xóa thư mục, xóa bớt gói trên Drive: chuỗi đó không khôi phục được nữa, làm gói gốc mới
-        dut = ch.get("cach") != "app" or len(_tep_goi_app(ch)) < int(ch.get("so_tep") or 1)
-    else:
-        dut = not ch.get("id_drive") or ch.get("thu_muc") != c["thu_muc"]["id"]
-    moi = lam_lai_goc or dut or ch.get("nhom") != c["nhom"] or int(ch.get("goi") or 0) >= GOI_TOI_DA or chi_muc.get("chuoi") != ch.get("ma")
+    moi = (lam_lai_goc or not ch.get("id_drive") or ch.get("thu_muc") != c["thu_muc"]["id"] or ch.get("nhom") != c["nhom"]
+           or int(ch.get("goi") or 0) >= GOI_TOI_DA or chi_muc.get("chuoi") != ch.get("ma") or _dut_chuoi(ch))
     _buoc("Đang xem tệp nào mới, tệp nào đổi", 2)
     ds = quet(c["nhom"])
     cu = {} if moi else (chi_muc.get("tep") or {})
@@ -605,7 +473,7 @@ def sao_luu(lam_lai_goc: bool = False, ly_do: str = "tay") -> dict:
         _ghi_tt(t)
         return {"ok": True, "khong_doi": True}
     _buoc("Đang mở thư mục trên Drive", 4)
-    ch = (_chuoi_app if app else _thu_muc_chuoi)(t, c, moi)
+    ch = _thu_muc_chuoi(t, c, moi)
     so = int(ch.get("goi") or 0) + 1
     ten_goc = "goi-%04d" % so
     lan = "%s-%d" % (ten_goc, int(time.time()))
@@ -614,20 +482,23 @@ def sao_luu(lam_lai_goc: bool = False, ly_do: str = "tay") -> dict:
              "nhom": c["nhom"], "chi_muc": {k: v[:2] for k, v in ds.items()}, "xoa": xoa}
     tam = DIR / "tam" / lan
     try:
-        tong = da = 0
-        if app:
-            dich, co = noi_app() / ch["trong"], []
-
+        D, d = _drive()
+        da = cho_len = 0
+        if d.la_app:                                # đóng xong phần nào đưa lên phần đó rồi bỏ bản tạm: ổ đĩa chỉ phải chứa thêm một phần
             def giao(p):
-                co.append(p.stat().st_size)
-                _chuyen_vao(p, dich)
+                nonlocal da, cho_len
+                size = p.stat().st_size
+                _doi_cho_trong(size)
+                r = d.tai_len(str(p), ch["id_drive"], p.name, tien_do=lambda n, _t=None: _buoc("Đưa %s lên Google Drive" % p.name), ghi_de=True)
+                cho_len += 1 if r.get("da_len") is False else 0
+                da += size
+                p.unlink(missing_ok=True)
             phan = _dong_goi(doi, ds, tam, ten_goc, mo_ta, giao, 96)
-            tong = sum(co)
+            tong = da
         else:
             phan = _dong_goi(doi, ds, tam, ten_goc, mo_ta)
-            D, d = _drive()
             tong = max(1, sum(p.stat().st_size for p in phan))
-        for i, p in enumerate(phan if not app else []):
+        for i, p in enumerate([] if d.la_app else phan):
             _buoc("Tải lên Drive phần %d/%d" % (i + 1, len(phan)), 50 + 48 * da / tong)
             size = p.stat().st_size
 
@@ -639,9 +510,10 @@ def sao_luu(lam_lai_goc: bool = False, ly_do: str = "tay") -> dict:
         ch["cap_nhat"] = time.time()
         t["chuoi"] = ch
         _ghi(DIR / "chi-muc.json", {"chuoi": ch["ma"], "goi": so, "tep": {k: v[:2] for k, v in ds.items()}})
-        t.update(lan_cuoi=time.time(), lan_cuoi_ok=time.time(), loi="")
+        t.update(lan_cuoi=time.time(), lan_cuoi_ok=time.time(),
+                 loi="Bản sao đã nằm trong thư mục Google Drive nhưng ứng dụng chưa đưa lên xong %d gói. Để máy mở và kiểm tra mạng, ứng dụng tự đưa nốt." % cho_len if cho_len else "")
         t["lich_su"].append({"luc": time.time(), "loai": mo_ta["loai"], "goi": so, "so_tep": len(doi), "so_xoa": len(xoa),
-                             "dung_luong": tong, "so_phan": len(phan), "ly_do": ly_do, "loi_doc": len(mo_ta.get("loi_doc") or [])})
+                             "dung_luong": tong, "so_phan": len(phan), "ly_do": ly_do, "loi_doc": len(mo_ta.get("loi_doc") or []), "cho_len": cho_len})
         _ghi_tt(t)
         _buoc("Xong", 100)
         return {"ok": True, "goi": so, "so_tep": len(doi), "dung_luong": tong, "so_phan": len(phan)}
@@ -707,7 +579,7 @@ def _vong_lich() -> None:
     while True:
         try:
             c = cau_hinh()
-            if c["bat"] and da_noi(c) and not _viec["loai"] and not CHO.joinpath("SAN_SANG.json").exists():
+            if c["bat"] and (c["thu_muc"] or {}).get("id") and not _viec["loai"] and not CHO.joinpath("SAN_SANG.json").exists():
                 t = _tt()
                 bay_gio = time.time()
                 if _den_gio(c, t, bay_gio):
@@ -980,8 +852,6 @@ def trang_thai() -> dict:
     t = _tt()
     ket_noi = {"buoc": "chua_client"}
     try:
-        if c["cach"] == "app":
-            raise LookupError                 # cách này không hỏi Google Drive API
         import tisa_kho_drive as K
         tk = K.trang_thai()
         ket_noi = {"buoc": tk.get("buoc", ""), "email": tk.get("email", "")}
@@ -990,14 +860,13 @@ def trang_thai() -> dict:
     except Exception:  # noqa: BLE001
         pass
     kp = _doc(DIR / "khoi-phuc-ket-qua.json", None)
-    return {"ok": True, "cau_hinh": c, "da_noi": da_noi(c), "co_app": sys.platform in ("darwin", "win32"), "app": drive_app() if c["cach"] == "app" else {}, "tu_tai_khoan": _tu_tai_khoan(),
-            "chuoi": t.get("chuoi") or {}, "lan_cuoi": t["lan_cuoi"], "lan_cuoi_ok": t["lan_cuoi_ok"],
+    return {"ok": True, "cau_hinh": c, "chuoi": t.get("chuoi") or {}, "lan_cuoi": t["lan_cuoi"], "lan_cuoi_ok": t["lan_cuoi_ok"],
             "loi": t["loi"], "lich_su": list(reversed(t["lich_su"][-30:])), "ket_noi": ket_noi, "nhom_ten": NHOM, "nhom_mo_ta": NHOM_MO_TA,
             "viec": {"loai": _viec["loai"], "buoc": _viec["buoc"], "phan_tram": _viec["phan_tram"], "kq": _viec.get("kq")},
-            "lan_toi": _lan_toi(c, t), "khoi_phuc": kp, "cho_khoi_dong": CHO.joinpath("SAN_SANG.json").exists()}
+            "lan_toi": _lan_toi(c, t), "khoi_phuc": kp, "cho_khoi_dong": CHO.joinpath("SAN_SANG.json").exists(), "tim_duoc": sys.platform in ("darwin", "win32"), "tu_tai_khoan": tu_tai_khoan()}
 
 
-def _tu_tai_khoan() -> dict:
+def tu_tai_khoan() -> dict:
     """Bản tisaagent.com sao lưu ở trang Tài khoản TISA: nói cho người dùng biết đã nối hay chưa, khỏi làm hai lần. `noi`: bản sao lưu đã nằm ngoài máy này."""
     try:
         import tisa_he
@@ -1074,20 +943,10 @@ def gan(app, brains_dir: str = "") -> None:
         except ValueError as e:
             return loi(e)
 
-    @app.post("/tisa-sao-luu/api/app/{viec}")
-    async def _app(viec: str, request: Request):
-        """Nối ứng dụng Google Drive: cai, mo, noi, xem-thu-muc, tim-ban."""
+    @app.post("/tisa-sao-luu/api/tim-ban")
+    async def _tb():
         import asyncio
-        import tisa_drive_may as dm
-        import tisa_tai_khoan as tk
-        b = await body(request)
-        ham = {"cai": dm.cai, "mo": dm.mo_app, "noi": lambda: noi_app_dat(b), "xem-thu-muc": mo_thu_muc, "tim-ban": lambda: {"ok": True, "ds": tim_ban_app()}}.get(viec)
-        if not ham:
-            return loi("Không có việc này.", 404)
-        try:
-            return await asyncio.to_thread(ham)
-        except (ValueError, TypeError, OSError, tk.LoiCong) as e:
-            return loi(e)
+        return {"ok": True, "ds": await asyncio.to_thread(tim_ban)}
 
     @app.post("/tisa-sao-luu/api/dung")
     async def _dung():

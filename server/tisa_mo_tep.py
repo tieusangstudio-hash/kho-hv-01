@@ -9,17 +9,27 @@ Hàng rào:
 - Vẫn đòi phiên đăng nhập của chủ như mọi đường khác.
 - Đường dẫn khoá trong bộ não (_safe_serve_path). Chỉ mở bằng ứng dụng các đuôi tài liệu, ảnh, âm thanh,
   video; tệp chạy được (.app, .command, .sh, .exe...) chỉ được "mở thư mục", không bao giờ chạy.
+
+"Máy này" (V5.30): chủ ngồi ngay máy chạy TISA BOT nhưng mở bằng tên miền thì máy chủ không tự biết. Bấm "Đây là máy chạy
+TISA BOT" một lần: máy chủ mở một trang xác nhận trên màn hình của CHÍNH NÓ, kèm con số trùng với số đang hiện trong trang chủ
+đang dùng. Ai ngồi trước màn hình đó bấm Đúng thì trình duyệt kia được nhớ là "đang ngồi ở máy này". Người ở xa không bấm được vì
+trang xác nhận chỉ nhận từ 127.0.0.1.
 """
+import hashlib
+import json
 import os
 import re
+import secrets
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 from typing import List
 
 from fastapi import Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 DUOI_MO = {
     "pptx", "ppt", "key", "docx", "doc", "pages", "rtf", "xlsx", "xls", "csv", "numbers", "pdf", "txt", "md",
@@ -49,6 +59,68 @@ def tren_may_chu(request: Request) -> bool:
     return site in (None, "", "same-origin")
 
 
+# ---- "Máy này": trình duyệt vào bằng tên miền nhưng đang ngồi ngay máy chủ ----
+COOKIE = "tisa_may_nay"
+_SO_TOI_DA = 20
+_cho = {}                    # mã -> {"t", "so", "xong"}
+_khoa = threading.Lock()
+
+
+def _so_may() -> Path:
+    try:
+        import config
+        g = Path(config.STATE_DIR)
+    except Exception:  # noqa: BLE001
+        g = Path(__file__).resolve().parent
+    return g / "kho-tep" / "may-nay.json"
+
+
+def _doc_so() -> list:
+    try:
+        d = json.loads(_so_may().read_text(encoding="utf-8"))
+        return [x for x in d if isinstance(x, dict) and x.get("bam")] if isinstance(d, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _bam(x: str) -> str:
+    return hashlib.sha256(("tisa-may-nay|" + x).encode()).hexdigest()
+
+
+def _ghi_nho(x: str) -> None:
+    with _khoa:
+        ds = (_doc_so() + [{"bam": _bam(x), "t": time.time()}])[-_SO_TOI_DA:]
+        p = _so_may()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tam = p.with_suffix(".tmp")
+        tam.write_text(json.dumps(ds), encoding="utf-8")
+        os.replace(tam, p)
+
+
+def ngoi_o_may_nay(request: Request) -> bool:
+    """Vào bằng 127.0.0.1, hoặc trình duyệt đã được người ngồi trước máy chủ xác nhận."""
+    if tren_may_chu(request):
+        return True
+    x = request.cookies.get(COOKIE) or ""
+    if len(x) < 30 or request.headers.get("sec-fetch-site") not in (None, "", "same-origin"):
+        return False
+    b = _bam(x)
+    return any(secrets.compare_digest(b, str(d["bam"])) for d in _doc_so())
+
+
+def co_man_hinh() -> bool:
+    return sys.platform == "darwin" or (os.name == "nt" and not os.environ.get("TISA_VPS"))
+
+
+def _trang_xn(noi_dung: str) -> HTMLResponse:
+    return HTMLResponse("""<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TISA BOT</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#faf7f2;color:#241c15}
+main{max-width:430px;margin:20px;padding:28px;border-radius:20px;background:#fff;box-shadow:0 10px 40px #0001;text-align:center}h1{font-size:21px;margin:0 0 10px;line-height:1.35}
+.so{font-size:44px;font-weight:800;letter-spacing:8px;color:#e85d1f;margin:12px 0}p{margin:8px 0;color:#6b5d50}button{width:100%;padding:14px;border:0;border-radius:12px;background:#e85d1f;color:#fff;
+font:700 16px system-ui;cursor:pointer;margin-top:12px}@media(prefers-color-scheme:dark){body{background:#17130f;color:#f4ece3}main{background:#221c17}p{color:#b7a898}}</style>
+<main>""" + noi_dung + "</main></html>", headers={"cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'"})
+
+
 def _mo(duong, cach):
     duong = str(duong)
     if sys.platform == "darwin":
@@ -65,15 +137,95 @@ def _mo(duong, cach):
         subprocess.Popen(["xdg-open", dich], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def _mo_url(url: str) -> None:
+    if sys.platform == "darwin":
+        subprocess.Popen(["open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif os.name == "nt":
+        os.startfile(url)  # noqa: S606 - địa chỉ do chính máy chủ dựng, luôn là http://127.0.0.1
+    else:
+        raise RuntimeError("khong co man hinh")
+
+
+def _ngay_tai_may(request: Request) -> bool:
+    """Như tren_may_chu nhưng nhận cả lúc trình duyệt tự mở địa chỉ (sec-fetch-site: none)."""
+    if (request.client.host if request.client else "") not in ("127.0.0.1", "::1"):
+        return False
+    return not any(request.headers.get(h) for h in _CHUYEN_TIEP) and _host(request.headers.get("host")) in _LOOP
+
+
 def gan(app, safe_path, brain_root):
 
     @app.get("/tisa-mo-tep/may-chu")
     async def _may_chu(request: Request):
-        return JSONResponse({"may_chu": tren_may_chu(request)}, headers={"cache-control": "no-store"})
+        o = ngoi_o_may_nay(request)
+        return JSONResponse({"may_chu": o, "gan_duoc": not o and co_man_hinh()}, headers={"cache-control": "no-store"})
+
+    @app.post("/tisa-mo-tep/may-nay/bat-dau")
+    async def _mn_bat_dau(request: Request):
+        """Mở trang xác nhận trên màn hình máy chủ. Trả con số để người dùng so hai bên."""
+        if request.headers.get("sec-fetch-site") not in (None, "", "same-origin"):
+            return JSONResponse({"ok": False, "error": "Yêu cầu không hợp lệ"}, status_code=403)
+        if not co_man_hinh():
+            return JSONResponse({"ok": False, "error": "TISA BOT đang chạy trên máy không có màn hình"}, status_code=400)
+        nay = time.time()
+        with _khoa:
+            for k in [k for k, v in _cho.items() if nay - v["t"] > 300]:
+                _cho.pop(k, None)
+            if any(nay - v["t"] < 4 for v in _cho.values()) or len(_cho) > 8:
+                return JSONResponse({"ok": False, "error": "Vừa mở rồi, xem cửa sổ trình duyệt trên máy đó"}, status_code=429)
+            ma, xn, so = secrets.token_urlsafe(24), secrets.token_urlsafe(24), "%04d" % secrets.randbelow(10000)
+            _cho[ma] = {"t": nay, "so": so, "xn": xn, "xong": False}
+        cong = (request.scope.get("server") or ("", 7777))[1] or 7777
+        url = "http://127.0.0.1:%d/tisa-mo-tep/may-nay/xac-nhan?x=%s" % (int(cong), xn)
+        try:
+            _mo_url(url)
+        except Exception as e:  # noqa: BLE001
+            return JSONResponse({"ok": False, "error": "Không mở được trình duyệt trên máy: %s" % type(e).__name__}, status_code=500)
+        return JSONResponse({"ok": True, "ma": ma, "so": so}, headers={"cache-control": "no-store"})
+
+    @app.get("/tisa-mo-tep/may-nay/trang-thai")
+    async def _mn_trang_thai(request: Request, ma: str = Query("")):
+        with _khoa:
+            v = _cho.get(ma)
+            if not v or time.time() - v["t"] > 300:
+                return JSONResponse({"ok": False, "het_han": True}, headers={"cache-control": "no-store"})
+            if not v["xong"]:
+                return JSONResponse({"ok": True, "xong": False}, headers={"cache-control": "no-store"})
+            _cho.pop(ma, None)
+        x = secrets.token_urlsafe(32)
+        _ghi_nho(x)
+        r = JSONResponse({"ok": True, "xong": True}, headers={"cache-control": "no-store"})
+        an = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+        r.set_cookie(COOKIE, x, max_age=365 * 86400, httponly=True, samesite="lax", secure=an, path="/")
+        return r
+
+    @app.get("/tisa-mo-tep/may-nay/xac-nhan")
+    async def _mn_xem(request: Request, x: str = Query("")):
+        """Trang hiện trên màn hình máy chủ. Mở từ ngoài vào thì bị từ chối."""
+        if not _ngay_tai_may(request):
+            return HTMLResponse("Trang này chỉ mở được trên máy đang chạy TISA BOT", status_code=403)
+        v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
+        if not v or time.time() - v["t"] > 300:
+            return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại Kho tệp trong TISA BOT và bấm lại.</p>")
+        return _trang_xn("<h1>Bạn đang ngồi ở máy này và xem Kho tệp?</h1><p>So con số này với số đang hiện trong Kho tệp:</p><div class='so'>" + v["so"] +
+                         "</div><p>Đúng số thì bấm nút dưới. Từ đó bấm vào tệp là mở ngay bằng ứng dụng trên máy, không phải tải về.</p>"
+                         "<form method='post' action='/tisa-mo-tep/may-nay/xac-nhan?x=" + v["xn"] + "'><button>Đúng, tôi đang ngồi ở máy này</button></form>"
+                         "<p>Nếu không phải bạn bấm, đóng cửa sổ này lại là được.</p>")
+
+    @app.post("/tisa-mo-tep/may-nay/xac-nhan")
+    async def _mn_nhan(request: Request, x: str = Query("")):
+        if not tren_may_chu(request) or request.headers.get("sec-fetch-site") != "same-origin":
+            return HTMLResponse("Trang này chỉ dùng được trên máy đang chạy TISA BOT", status_code=403)
+        with _khoa:
+            v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
+            if not v or time.time() - v["t"] > 300:
+                return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại Kho tệp trong TISA BOT và bấm lại.</p>")
+            v["xong"] = True
+        return _trang_xn("<h1>Xong rồi</h1><p>Đóng cửa sổ này và quay lại Kho tệp. Từ giờ bấm vào tệp là mở ngay trên máy.</p>")
 
     @app.post("/tisa-mo-tep")
     async def _mo_tep(request: Request):
-        if not tren_may_chu(request):
+        if not ngoi_o_may_nay(request):
             return JSONResponse({"ok": False, "error": "Chỉ mở được trên máy đang chạy TISA BOT"}, status_code=403)
         try:
             body = await request.json()

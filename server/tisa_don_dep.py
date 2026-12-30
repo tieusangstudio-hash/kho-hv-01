@@ -785,7 +785,8 @@ def _chi_phuong_tien(k: str, toi_da: int = 50000) -> bool:
 
 def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "", tu_dong: bool = False,
                 bo_qua_phu_thuoc: bool = False, viec: str = "", xoa_han_luon: bool = False, chi_kiem: bool = False,
-                ly_do_theo: dict | None = None, phu_thuoc_giay: float = PHU_THUOC_GIAY, can_kiem_het: bool = False) -> dict:
+                ly_do_theo: dict | None = None, phu_thuoc_giay: float = PHU_THUOC_GIAY, can_kiem_het: bool = False,
+                chu_bam: bool = False) -> dict:
     """Chuyển tệp/thư mục vào thùng rác TISA. Trả {ok, xong:[...], bo_qua:[...], tong}.
     chi_kiem=True: chạy đủ mọi kiểm tra rồi dừng, trả {se_chuyen:[...], bo_qua, thong_tin} (không chuyển gì).
 
@@ -794,12 +795,14 @@ def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "
       - Tệp vùng bảo vệ, hoặc ngoài bộ não và ngoài vùng chủ cho dọn: chỉ khi chủ đang bật Quyền xóa tệp.
       - Tự dọn (tu_dong): chỉ ảnh, video, âm thanh, tệp tạm, thư mục chỉ chứa những thứ đó; không đụng vùng bảo vệ.
       - xoa_han_luon: xóa hẳn ngay sau khi vào thùng rác, cần Quyền xóa đang bật.
+      - chu_bam: chính chủ chọn tệp rồi bấm trên trang Kho tệp (đường chỉ trình duyệt gọi được, AI không gọi được): như đang bật
+        Quyền xóa cho đúng các tệp này. Thư mục hệ thống, mã TISA BOT, gốc bộ não vẫn không bao giờ đụng.
     Mọi kiểm tra chạy trên cả đường dẫn đưa vào lẫn đường dẫn thật (qua symlink): một lối tắt trong bộ não trỏ ra
     ngoài không mở đường dọn thư mục bên ngoài.
     """
     ghi_nho_nao(vault_root)
     cs = chinh_sach()
-    quyen = _quyen_xoa_giay() > 0
+    quyen = chu_bam or _quyen_xoa_giay() > 0
     if xoa_han_luon and not quyen and not tu_dong:
         return {"ok": False, "loi": "Xóa hẳn ngay cần chủ bật Quyền xóa tệp (Điều khiển của AI → Máy tính → Quyền xóa tệp). "
                 "Chưa bật thì cứ đưa vào thùng rác (bỏ xoa_han_luon): khôi phục được, tự xóa hẳn sau %d ngày." % cs["giu_thung_rac_ngay"]}
@@ -2083,7 +2086,7 @@ def gan(app) -> None:
     async def _chi_tu_trang(request: Request, call_next):
         # Nút ghi của trang Dọn dẹp chỉ nhận lời gọi từ chính trang trong trình duyệt (có Origin trùng máy chủ). Lệnh
         # curl/script của AI không gửi Origin nên bị chặn: AI xin dọn qua op=de_xuat, không tự bấm duyệt thay chủ.
-        if request.method == "POST" and request.scope.get("path", "").startswith("/tisa-don-dep/api/"):
+        if request.method == "POST" and request.scope.get("path", "").startswith(("/tisa-don-dep/api/", "/tisa-kho-tep/api/", "/tisa-drive/api/")):
             o = request.headers.get("origin") or ""
             h = request.headers.get("host") or ""
             hop = False
@@ -2094,7 +2097,7 @@ def gan(app) -> None:
                 except Exception:  # noqa: BLE001
                     hop = o.split("://", 1)[-1].rstrip("/") == h
             if not hop:
-                return JSONResponse({"ok": False, "loi": "Chỉ bấm được từ trang Dọn dẹp trong trình duyệt."}, status_code=403)
+                return JSONResponse({"ok": False, "loi": "Chỉ bấm được từ trang của TISA BOT trong trình duyệt.", "error": "Chỉ bấm được từ trang của TISA BOT trong trình duyệt."}, status_code=403)
         return await call_next(request)
 
     @app.post("/tisa-don-dep/api/duyet")

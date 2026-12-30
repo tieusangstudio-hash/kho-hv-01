@@ -1,6 +1,6 @@
 """tisa_drive_may.py - Ứng dụng Google Drive trên máy này: tải, cài, mở, và tìm thư mục của nó (V6.09, 30/12/2026).
 
-Dùng chung cho trang Sao lưu dữ liệu và trang Tài khoản TISA. TISA BOT không gọi thẳng Google Drive API để sao lưu: chính sách của Google cấm dùng quyền
+Dùng cho trang Google Drive (tisa_drive_chung.py, chỗ nối duy nhất), nút Tìm bản sao lưu và trang Tài khoản TISA. Vì sao nên đi qua ứng dụng: chính sách của Google cấm dùng quyền
 Drive để chép dữ liệu của phần mềm lên Drive, và từ 01/02/2027 phần mềm AI còn bị siết thêm. Ghi vào thư mục của ứng dụng Google Drive thì không vướng,
 người dùng cũng chỉ phải đăng nhập Gmail một lần, không cần tạo Client ID. OneDrive, Dropbox, iCloud chạy y vậy.
 

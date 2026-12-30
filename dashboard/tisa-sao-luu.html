@@ -65,20 +65,8 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
 .hop .muc:hover { background: var(--nen2); }
 .dau-hop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .an { display: none !important; }
-/* nối bằng ứng dụng Google Drive (V6.09) */
-.b-app { display: flex; gap: 12px; padding: 14px 0 0; }
-.b-app > i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; background: var(--nen2); color: var(--mo); }
-.b-app.dang > i { background: var(--nhan); color: #fff; }
-.b-app.xong > i { background: var(--xanh); color: #fff; }
-.b-app > div { flex: 1; min-width: 0; }
-.b-app a { color: inherit; }
-.b-app p { margin: 2px 0 0; color: var(--mo); font-size: 14px; }
-.o-app { align-items: flex-end; }
-.o-app label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; flex: 1 1 180px; min-width: 0; }
-.o-app input, .o-app select { width: 100%; box-sizing: border-box; }
-.chu { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
 .ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--vien); }
-.ban > div { min-width: 0; overflow-wrap: anywhere; }
+.ban > div { min-width: 0; overflow-wrap: anywhere; } .ban .nut { flex: none; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -114,7 +102,7 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   function dl(b) { b = +b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : b + " B"; }
   function gio(t) { if (!t) return "chưa có"; var d = new Date(t * 1000); return d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); }
   var THU = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
-  var st = { d: null, ut: null, msg: {}, picker: null, dn: false, kpMsg: null, app: { duong: "", ten: "TISA BOT Backup", gio: "00:00", doi: false, dang: "" }, ban: null };
+  var st = { d: null, ut: null, msg: {}, picker: null, kpMsg: null, ban: null };
 
   function nap() { return api("/tisa-sao-luu/api/trang-thai").then(function (d) { if (d && d.ok) { st.d = d; ve(); } }); }
   function napUt() { api("/tisa-sao-luu/api/uoc-tinh").then(function (r) { if (r && r.ok) { st.ut = r; ve(); } }); }
@@ -122,67 +110,29 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   function bao(k) { var m = st.msg[k]; return m ? '<div class="bao ' + m.loai + '">' + m.t + "</div>" : ""; }
   function datBao(k, t, loai) { st.msg[k] = t ? { t: t, loai: loai || "ok" } : null; ve(); }
 
-  // V6.09: nối bằng ứng dụng Google Drive trên máy. Chỉ đăng nhập Gmail, không cần Client ID.
-  function laApp(d) { return d.cau_hinh.cach === "app"; }
-  function coDrive(d) { return laApp(d) ? !!d.da_noi : (d.ket_noi || {}).buoc === "da_ket_noi" && !!(d.cau_hinh.thu_muc || {}).id; }
   function veTuTaiKhoan(d) {
     var x = d.tu_tai_khoan || {};
     if (!x.co) return "";
     if (x.noi) return '<div class="bao ok"><b>Máy này đã tự sao lưu ở trang Tài khoản TISA</b>, mỗi ngày lúc ' + esc(x.gio || "00:00") + ". Trang này để ai muốn giữ thêm một bản tệp .zip đọc được trong Google Drive.</div>";
     return '<div class="bao canh"><b>Bản sao lưu đang chỉ nằm trên máy này.</b> Nối Google Drive một lần ở trang Tài khoản TISA là đủ, khôi phục được cả bộ não lẫn các kết nối. Các bước bên dưới chỉ dành cho ai muốn giữ thêm một bản tệp .zip.<div style="margin-top:10px"><a class="nut nho" style="display:inline-block;text-decoration:none" href="/tisa-tai-khoan/">Nối ở Tài khoản TISA</a></div></div>';
   }
-  function buocApp(so, tt, ten, chu, them) {
-    return '<div class="b-app ' + tt + '"><i>' + (tt === "xong" ? "✓" : so) + "</i><div><b>" + ten + "</b><p>" + chu + "</p>" + (them || "") + "</div></div>";
-  }
-  function veApp(d) {
-    var a = d.app || {}, n = d.cau_hinh.noi_luu || {}, v = a.viec || {}, m = st.app, xong = a.buoc === "xong", cai = a.buoc !== "cai", ds = a.ds || [], h;
-    if (d.da_noi && !m.doi) {
-      h = '<div class="the"><h2><span class="so">1</span> Google Drive</h2><div class="hang" style="margin-top:6px"><span class="nhan ' + (xong ? "xanh" : "vang") + '">● ' + (xong ? "Đã nối" : "Google Drive đang tắt") + "</span><span>" + esc(n.tai_khoan || "") + "</span></div>" +
-        '<p class="mo">Thư mục <b>' + esc(n.ten || "") + "</b> trong Google Drive của anh. TISA BOT ghi vào đó, ứng dụng Google Drive tự đưa lên mạng.</p>" +
-        (xong ? "" : '<div class="bao canh">Tới giờ sao lưu TISA BOT tự mở ứng dụng Google Drive. Muốn mở ngay thì bấm nút dưới.</div>') +
-        '<div class="hang">' + (xong ? '<button class="nut phu" data-app="xem-thu-muc">Mở thư mục</button>' : '<button class="nut" data-app="mo">Mở Google Drive</button>') + '<button class="nut phu" data-app-doi>Đổi Gmail, đổi thư mục</button></div>';
-      return h + bao("kn") + "</div>";
-    }
-    h = '<div class="the"><h2><span class="so">1</span> Nối Google Drive</h2><p class="mo">Máy hỏng vẫn lấy lại được mọi thứ. Anh chỉ cần đăng nhập Gmail, còn lại TISA BOT làm.</p>' +
-      buocApp("1", cai ? "xong" : "dang", "Cài ứng dụng Google Drive", cai ? "Máy này đã có." : v.buoc ? esc(v.chu) : "Ứng dụng miễn phí của Google. TISA BOT tải về từ Google, kiểm chữ ký rồi mở trình cài.",
-        cai ? "" : (v.loi ? '<div class="bao loi">' + esc(v.loi) + "</div>" : "") + (v.buoc ? '<div class="thanh"><i style="width:' + (+v.pt || 0) + '%"></i></div>' : '<div class="hang"><button class="nut" data-app="cai">Cài giúp tôi</button><a href="' + esc(a.trang_tai) + '" target="_blank" rel="noopener">Tự tải ở trang Google</a></div>')) +
-      buocApp("2", xong ? "xong" : cai ? "dang" : "", "Đăng nhập Gmail", xong ? (ds.length === 1 && ds[0].tai_khoan ? "Đã vào " + esc(ds[0].tai_khoan) + "." : "Đã đăng nhập.") : a.buoc === "quyen" ? "Máy hỏi có cho TISA BOT mở Google Drive không thì bấm Cho phép. Lỡ bấm Không: vào Cài đặt hệ thống, Quyền riêng tư và bảo mật, Tệp và thư mục, bật cho TISA BOT hoặc Python." : cai ? "Bấm nút dưới, trong cửa sổ Google Drive bấm Đăng nhập rồi chọn Gmail. Xong là trang này tự sang bước 3." : "Dùng Gmail của anh. Bản sao lưu nằm trong Google Drive của Gmail này.",
-        cai && !xong ? '<div class="hang"><button class="nut" data-app="mo">Mở Google Drive</button></div>' : "");
-    var o = "";
-    if (xong) {
-      o = '<div class="hang o-app">' + (ds.length > 1 ? '<label>Gmail nào<select data-ap="duong">' + ds.map(function (x) { return '<option value="' + esc(x.duong) + '"' + (m.duong === x.duong ? " selected" : "") + ">" + esc(x.tai_khoan || x.duong) + "</option>"; }).join("") + "</select></label>" : "") +
-        '<label>Tên thư mục<input type="text" data-ap="ten" maxlength="60" value="' + esc(m.ten) + '"></label><label>Tự sao lưu mỗi ngày lúc<input type="time" data-ap="gio" value="' + esc(m.gio) + '"></label></div>' +
-        '<div class="hang"><button class="nut cam" data-app="noi"' + (m.dang === "noi" ? " disabled" : "") + ">" + (m.dang === "noi" ? "Đang nối..." : "Nối và sao lưu ngay") + "</button>" + (d.da_noi ? '<button class="nut phu" data-app-doi>Thôi</button>' : "") + "</div>";
-    }
-    h += buocApp("3", xong ? "dang" : "", "Chọn giờ rồi bấm một nút", "TISA BOT tự tạo thư mục, làm bản đầu, sau đó mỗi ngày tự làm phần mới.", o);
-    return h + bao("kn") + '<p class="mo nho" style="margin-top:12px">Quen dùng Client ID của Google Cloud? <button class="chu" data-cach="api">Dùng cách cũ</button></p></div>';
-  }
 
   function veKetNoi(d) {
-    if (laApp(d)) return veApp(d);
     var k = d.ket_noi || {};
     var h = '<div class="the"><h2><span class="so">1</span> Kết nối Google Drive</h2>';
     if (k.buoc === "da_ket_noi") {
-      h += '<div class="hang" style="margin-top:6px"><span class="nhan xanh">● Đã kết nối</span><span>' + esc(k.email || "") + "</span></div>" +
-        '<p class="mo nho">Dùng chung kết nối với Kho tư liệu. Muốn đổi tài khoản Google: vào Kho tư liệu, bấm Ngắt kết nối rồi đăng nhập lại.</p>';
-    } else if (k.buoc === "chua_dang_nhap") {
-      h += '<p class="mo">Bấm nút dưới, chọn tài khoản Google rồi bấm <b>Cho phép</b>. Xong quay lại đây.</p>' +
-        '<div class="hang"><button class="nut" data-dn' + (st.dn ? " disabled" : "") + ">" + (st.dn ? "Đang chờ anh bấm Cho phép…" : "Đăng nhập Google Drive") + "</button><span id='dnLink'></span></div>";
+      h += '<div class="hang" style="margin-top:6px"><span class="nhan xanh">● Đã kết nối</span><span>' + esc(k.email || "") + '</span><button class="nut phu nho" data-mo-drive>Quản lý kết nối</button></div>';
     } else {
-      h += '<p class="mo">Máy này chưa có khóa ứng dụng Google (OAuth client loại <b>Desktop app</b>). Dán Client ID và Client secret (cách lấy giống phần Kho tư liệu) rồi đăng nhập.</p>' +
-        '<div class="hang"><input type="text" id="cid" placeholder="Client ID (….apps.googleusercontent.com)" style="flex:1;min-width:260px"><input type="text" id="csec" placeholder="Client secret (GOCSPX-…)" style="flex:1;min-width:200px">' +
-        '<button class="nut" data-client>Lưu khóa</button></div>';
+      h += '<p class="mo">Nối một lần ở trang Google Drive, mọi phần của TISA BOT cùng dùng. Xong quay lại đây.</p><div class="hang"><button class="nut" data-mo-drive>Nối Google Drive</button></div>';
     }
-    if (d.co_app) h += '<div class="bao canh" style="margin-top:12px">Có cách mới dễ hơn: nối bằng ứng dụng Google Drive, chỉ cần đăng nhập Gmail. Google siết cách đang dùng từ 01/02/2027 nên anh nên đổi trước ngày đó. Bản đã lưu vẫn còn nguyên, lần đầu ở cách mới sẽ làm lại gói gốc.<div class="hang"><button class="nut phu" data-cach="app">Đổi sang cách mới</button></div></div>';
     return h + bao("kn") + "</div>";
   }
 
   function veThuMuc(d) {
-    if (laApp(d)) return "";
     var c = d.cau_hinh, tm = c.thu_muc || {}, dn = (d.ket_noi || {}).buoc === "da_ket_noi";
     var h = '<div class="the"><h2><span class="so">2</span> Thư mục lưu trên Drive</h2>';
     h += tm.id ? '<div class="hang" style="margin-top:6px">📁 <b>' + esc(tm.duong || tm.ten || tm.id) + "</b>" +
-      '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(tm.id) + '">Mở trên Drive ↗</a>' +
+      (/^m_/.test(tm.id) ? "" : '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(tm.id) + '">Mở trên Drive ↗</a>') +
       ((d.ket_noi || {}).email ? '<span class="mo nho">tài khoản ' + esc(d.ket_noi.email) + "</span>" : "") + "</div>" +
       '<p class="mo nho">TISA tạo trong đó thư mục <b>TISA BOT - Sao lưu (tên máy)</b>, mỗi chuỗi sao lưu một thư mục <b>Chuoi-ngày-giờ</b>.</p>'
       : '<p class="mo">Chưa chọn thư mục. Nên tạo một thư mục riêng, ví dụ "TISA BOT Backup".</p>';
@@ -219,23 +169,23 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   }
 
   function veChay(d) {
-    var v = d.viec || {}, ch = d.chuoi || {}, c = d.cau_hinh, sanSang = coDrive(d);
+    var v = d.viec || {}, ch = d.chuoi || {}, c = d.cau_hinh, sanSang = (d.ket_noi || {}).buoc === "da_ket_noi" && (c.thu_muc || {}).id;
     var h = '<div class="the"><h2><span class="so">5</span> Sao lưu</h2>';
     h += '<div class="hang" style="margin-top:4px">' +
       (d.lan_cuoi_ok ? '<span class="nhan xanh">Lần thành công gần nhất: ' + gio(d.lan_cuoi_ok) + "</span>" : '<span class="nhan vang">Chưa sao lưu lần nào</span>') +
       (ch.ma ? '<span class="nhan">Chuỗi ' + esc(ch.ma) + " · " + (ch.goi || 0) + " gói</span>" : "") +
-      (ch.id_drive ? '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(ch.id_drive) + '">Xem bản sao lưu trên Drive ↗</a>' : "") + "</div>";
+      (ch.id_drive && !/^m_/.test(ch.id_drive) ? '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(ch.id_drive) + '">Xem bản sao lưu trên Drive ↗</a>' : "") + "</div>";
     if (d.loi) h += '<div class="bao loi">Lần chạy gần nhất lỗi: ' + esc(d.loi) + "</div>";
     if (v.loai) {
       h += '<div class="bao canh"><b>' + (v.loai === "sao_luu" ? "Đang sao lưu" : "Đang khôi phục") + ":</b> " + esc(v.buoc || "") + " (" + (v.phan_tram || 0) + "%)" +
         '<div class="thanh"><i style="width:' + (v.phan_tram || 0) + '%"></i></div><div class="hang"><button class="nut do nho" data-dung>Dừng</button></div></div>';
     } else if (v.kq && st.daXemKq !== JSON.stringify(v.kq)) {
-      h += v.kq.ok ? '<div class="bao ok">' + (v.kq.khong_doi ? "Không có gì mới từ lần trước, không cần tải lên." : v.kq.goi ? "Đã sao lưu gói " + v.kq.goi + ": " + v.kq.so_tep.toLocaleString("vi-VN") + " tệp, " + dl(v.kq.dung_luong) + (v.kq.so_phan > 1 ? " (" + v.kq.so_phan + " phần)" : "") + "." + (laApp(d) ? " Google Drive đang đưa lên mạng, để máy mở thêm một lúc." : "") : "Xong.") + "</div>"
+      h += v.kq.ok ? '<div class="bao ok">' + (v.kq.khong_doi ? "Không có gì mới từ lần trước, không cần tải lên." : v.kq.goi ? "Đã sao lưu gói " + v.kq.goi + ": " + v.kq.so_tep.toLocaleString("vi-VN") + " tệp, " + dl(v.kq.dung_luong) + (v.kq.so_phan > 1 ? " (" + v.kq.so_phan + " phần)" : "") + "." : "Xong.") + "</div>"
         : '<div class="bao loi">' + esc(v.kq.error || "Lỗi") + "</div>";
     }
     h += '<div class="hang"><button class="nut cam" data-sao-luu' + (sanSang && !v.loai ? "" : " disabled") + ">" + (ch.goi ? "Sao lưu phần mới ngay" : "Tạo gói gốc ngay") + "</button>" +
       (ch.goi ? '<button class="nut phu" data-lam-goc' + (sanSang && !v.loai ? "" : " disabled") + ' title="Bắt đầu chuỗi mới với một gói gốc đầy đủ">Làm lại gói gốc</button>' : "") + "</div>";
-    if (!sanSang) h += '<p class="mo nho">' + (laApp(d) ? "Cần nối Google Drive ở bước 1 trước." : "Cần kết nối Drive và chọn thư mục trước.") + "</p>";
+    if (!sanSang) h += '<p class="mo nho">Cần kết nối Drive và chọn thư mục trước.</p>';
     var ls = d.lich_su || [];
     if (ls.length) {
       h += "<table><tr><th>Lúc</th><th>Loại</th><th>Tệp</th><th>Dung lượng</th><th>Cách chạy</th></tr>" + ls.slice(0, 15).map(function (x) {
@@ -247,14 +197,13 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
     return h + bao("chay") + "</div>";
   }
 
-  function veBan(d, v) {
-    var ds = st.ban, xong = (d.app || {}).buoc === "xong";
-    return '<div class="khung-nho"><b>Cách 1: Lấy thẳng từ Google Drive</b><p class="mo nho">Máy mới: đăng nhập đúng Gmail cũ ở bước 1, rồi bấm Tìm bản sao lưu.</p>' +
-      '<div class="hang"><button class="nut" data-tim-ban' + (xong && !v.loai && ds !== "dang" ? "" : " disabled") + ">" + (ds === "dang" ? "Đang tìm..." : "Tìm bản sao lưu") + "</button></div>" +
+  // Máy mới: bản sao lưu nằm sẵn trong thư mục Google Drive trên máy thì liệt kê ra cho bấm, khỏi phải nhớ chỗ (V6.09).
+  function veTimBan(d, v) {
+    var ds = st.ban;
+    return '<div class="hang"><button class="nut" data-tim-ban' + (v.loai || ds === "dang" ? " disabled" : "") + ">" + (ds === "dang" ? "Đang tìm..." : "Tìm bản sao lưu") + "</button></div>" +
       (ds && ds !== "dang" ? ds.length ? ds.map(function (b, i) {
         return '<div class="ban"><div><b>' + gio(b.luc) + '</b><div class="mo nho">' + esc((b.may ? "Máy " + b.may + " · " : "") + b.so_goi + " gói · " + dl(b.dung_luong) + (b.tai_khoan ? " · " + b.tai_khoan : "")) + '</div></div><button class="nut phu nho" data-lay-ban="' + i + '"' + (v.loai ? " disabled" : "") + ">Khôi phục</button></div>";
-      }).join("") : '<p class="mo nho">Chưa thấy bản nào. Vừa đăng nhập thì đợi Google Drive hiện đủ thư mục, khoảng một phút, rồi tìm lại.</p>' : "") +
-      (xong ? "" : '<p class="mo nho">Cần đăng nhập Google Drive ở bước 1 trước.</p>') + "</div>";
+      }).join("") : '<p class="mo nho">Chưa thấy bản nào trên máy này. Mở ứng dụng Google Drive, đăng nhập đúng Gmail cũ, đợi khoảng một phút rồi tìm lại.</p>' : "");
   }
 
   function veKhoiPhuc(d) {
@@ -263,8 +212,8 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
     if (d.cho_khoi_dong) h += '<div class="bao canh">Dữ liệu khôi phục đã sẵn sàng, đang chờ TISA BOT khởi động lại để đặt vào chỗ. Đợi khoảng 30 giây rồi tải lại trang.</div>';
     if (kp && kp.luc && Date.now() / 1000 - kp.luc < 7 * 86400) h += '<div class="bao ok">Đã khôi phục ' + (kp.so_tep || 0).toLocaleString("vi-VN") + " tệp từ bản sao lưu lúc " + esc(kp.luc_sao_luu || "") + " (khôi phục lúc " + gio(kp.luc) + ")." + (kp.loi ? " " + kp.loi + " tệp không đặt được." : "") + " Nhớ đăng nhập lại các kết nối.</div>";
     h += '<div class="bao canh" style="margin-top:10px">Khôi phục sẽ <b>ghi đè</b> dữ liệu hiện có trên máy này bằng dữ liệu trong bản sao lưu (tệp hệ thống cũ được cất lại trong thư mục sao-luu/truoc-khoi-phuc). Cần trống ổ cứng gấp khoảng 2 lần dung lượng bản sao lưu.</div>';
-    h += '<div class="chia" style="margin-top:12px">' + (laApp(d) ? veBan(d, v) : '<div class="khung-nho"><b>Cách 1: Lấy thẳng từ Google Drive</b><p class="mo nho">Kết nối Drive (bước 1), chọn thư mục sao lưu (thư mục chứa "TISA BOT - Sao lưu", hoặc chính thư mục Chuoi-…). TISA lấy chuỗi mới nhất.</p>' +
-      '<div class="hang"><button class="nut" data-chon-tm="kp"' + (dn && !v.loai ? "" : " disabled") + ">Chọn thư mục và khôi phục</button></div>" + (dn ? "" : '<p class="mo nho">Cần kết nối Drive trước.</p>') + "</div>") +
+    h += '<div class="chia" style="margin-top:12px"><div class="khung-nho"><b>Cách 1: Lấy thẳng từ Google Drive</b><p class="mo nho">' + (d.tim_duoc ? "Máy có ứng dụng Google Drive đăng nhập đúng Gmail cũ: bấm Tìm bản sao lưu, chọn ngày rồi bấm Khôi phục." : 'Kết nối Drive (bước 1), chọn thư mục sao lưu (thư mục chứa "TISA BOT - Sao lưu", hoặc chính thư mục Chuoi-…). TISA lấy chuỗi mới nhất.') + "</p>" + (d.tim_duoc ? veTimBan(d, v) + '<p class="mo nho" style="margin-top:12px">Không thấy trong danh sách? Tự chọn thư mục trên Drive:</p>' : "") +
+      '<div class="hang"><button class="nut' + (d.tim_duoc ? " phu" : "") + '" data-chon-tm="kp"' + (dn && !v.loai ? "" : " disabled") + ">Chọn thư mục và khôi phục</button></div>" + (dn ? "" : '<p class="mo nho">Cần kết nối Drive trước.</p>') + "</div>" +
       '<div class="khung-nho"><b>Cách 2: Từ tệp đã tải về</b><p class="mo nho">Trên Drive, bấm chuột phải thư mục <b>Chuoi-…</b> chọn <b>Tải xuống</b> (Drive nén thành một hay nhiều tệp .zip). Kéo thả tất cả tệp đó vào đây (hoặc các tệp goi-0001-phan-01.zip…).</p>' +
       '<label class="tha" id="tha"><input type="file" id="tepKp" accept=".zip" multiple class="an">📦 Kéo thả tệp .zip vào đây, hoặc <b>bấm để chọn</b></label>' +
       '<details style="margin-top:14px"><summary class="mo nho" style="cursor:pointer">Hoặc dán đường dẫn thư mục trên máy (tệp rất lớn)</summary><div class="hang"><input type="text" id="duongKp" placeholder="/Users/ten/Downloads/Chuoi-20261212-0200" style="flex:1"><button class="nut phu nho" data-kp-duong' + (v.loai ? " disabled" : "") + ">Khôi phục</button></div></details></div></div>";
@@ -276,10 +225,7 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   function ve() {
     var d = st.d; if (!d) return;
     var cuon = window.scrollY;
-    var dangGo = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-ap");
-    if (dangGo && $("goc").contains(document.activeElement)) return;          // đang gõ tên thư mục, đang chọn giờ: vẽ lại là mất con trỏ
-    var buoc = 0;                                                             // cách mới bớt một thẻ nên đánh số lại
-    $("goc").innerHTML = (veTuTaiKhoan(d) + veKetNoi(d) + veThuMuc(d) + veNhom(d) + veLich(d) + veChay(d) + veKhoiPhuc(d)).replace(/<span class="so">\d<\/span>/g, function () { return '<span class="so">' + (++buoc) + "</span>"; });
+    $("goc").innerHTML = veTuTaiKhoan(d) + veKetNoi(d) + veThuMuc(d) + veNhom(d) + veLich(d) + veChay(d) + veKhoiPhuc(d);
     window.scrollTo(0, cuon);
     var tha = $("tha");
     if (tha) {
@@ -357,48 +303,9 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
       return;
     }
     if (ds.chonTm) { moPicker(ds.chonTm); return; }
-    if (ds.dn !== undefined) {
-      st.dn = true; ve();
-      api("/tisa-kho-drive/api/dang-nhap", {}).then(function (r) {
-        if (!r || !r.ok) { st.dn = false; datBao("kn", esc((r && r.error) || "Chưa mở được đăng nhập."), "loi"); return; }
-        var w = null; try { w = window.open(r.url, "_blank"); } catch (er) { w = null; }
-        if (!w) { var l = $("dnLink"); if (l) l.innerHTML = '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">Bấm vào đây để mở trang Google</a>'; }
-        var n = 0, tm = setInterval(function () {
-          n++;
-          api("/tisa-kho-drive/api/dang-nhap-xem").then(function (x) {
-            if (x.ket_qua === "ok" || x.buoc === "da_ket_noi") { clearInterval(tm); st.dn = false; datBao("kn", "Đã kết nối Google Drive.", "ok"); nap(); }
-            else if (x.ket_qua === "that_bai" || x.ket_qua === "het_gio" || n > 150) { clearInterval(tm); st.dn = false; datBao("kn", "Google chưa trả mã về (có thể anh bấm Hủy). Thử lại.", "loi"); }
-          });
-        }, 2000);
-      });
-      return;
-    }
-    if (ds.client !== undefined) {
-      api("/tisa-kho-drive/api/client", { client_id: $("cid").value, client_secret: $("csec").value }).then(function (r) { datBao("kn", esc(r.ok ? r.thong_bao : r.error), r.ok ? "ok" : "loi"); nap(); });
-      return;
-    }
-    if (ds.cach) {
-      api("/tisa-sao-luu/api/cai-dat", { cach: ds.cach }).then(function (r) { if (!r.ok) datBao("kn", esc(r.error), "loi"); else st.msg.kn = null; nap(); });
-      return;
-    }
-    if (ds.appDoi !== undefined) { var ch0 = st.d.cau_hinh; st.app.doi = !st.app.doi; st.app.gio = ch0.gio || "00:00"; st.app.ten = (ch0.noi_luu || {}).ten || st.app.ten; st.app.duong = (ch0.noi_luu || {}).duong || ""; ve(); return; }
-    if (ds.app) {
-      var viec = ds.app, gui = viec === "noi" ? { duong: st.app.duong, ten: st.app.ten, gio: st.app.gio } : {};
-      if (viec === "noi") { st.app.dang = "noi"; ve(); }
-      api("/tisa-sao-luu/api/app/" + viec, gui).then(function (r) {
-        st.app.dang = "";
-        if (!r.ok) datBao("kn", esc(r.error), "loi"); else { st.msg.kn = null; if (viec === "noi") st.app.doi = false; st.gapToi = Date.now() + 15 * 60000; }
-        nap();
-      });
-      return;
-    }
-    if (ds.timBan !== undefined) { st.ban = "dang"; ve(); api("/tisa-sao-luu/api/app/tim-ban", {}).then(function (r) { st.ban = (r.ok && r.ds) || []; ve(); }); return; }
-    if (ds.layBan !== undefined) {
-      var bn = st.ban[+ds.layBan]; if (!bn) return;
-      hoi("Khôi phục bản lúc " + gio(bn.luc) + "? Dữ liệu hiện có trên máy này sẽ bị ghi đè, rồi TISA BOT tự khởi động lại.").then(function (ok) {
-        if (!ok) return;
-        api("/tisa-sao-luu/api/khoi-phuc", { duong_dan: bn.duong }).then(function (r) { st.kpMsg = r.ok ? { t: "Đang khôi phục…", loai: "ok" } : { t: esc(r.error), loai: "loi" }; nap(); });
-      });
+    if (ds.moDrive !== undefined) {
+      var cha = null; try { cha = window.parent !== window ? window.parent.TISADriveNoi : null; } catch (er) { cha = null; }
+      if (cha) cha.mo(); else location.href = "/tisa-drive/";
       return;
     }
     if (ds.bat !== undefined) { luu({ bat: !st.d.cau_hinh.bat }, "lich"); return; }
@@ -411,6 +318,15 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
       return;
     }
     if (ds.dung !== undefined) { api("/tisa-sao-luu/api/dung", {}).then(nap); return; }
+    if (ds.timBan !== undefined) { st.ban = "dang"; ve(); api("/tisa-sao-luu/api/tim-ban", {}).then(function (r) { st.ban = (r.ok && r.ds) || []; ve(); }); return; }
+    if (ds.layBan !== undefined) {
+      var bn = st.ban[+ds.layBan]; if (!bn) return;
+      hoi("Khôi phục bản lúc " + gio(bn.luc) + "? Dữ liệu hiện có trên máy này sẽ bị ghi đè, rồi TISA BOT tự khởi động lại.").then(function (ok) {
+        if (!ok) return;
+        api("/tisa-sao-luu/api/khoi-phuc", { duong_dan: bn.duong }).then(function (r) { st.kpMsg = r.ok ? { t: "Đang khôi phục…", loai: "ok" } : { t: esc(r.error), loai: "loi" }; nap(); });
+      });
+      return;
+    }
     if (ds.kpDuong !== undefined) {
       var duongKp = ($("duongKp").value || "").trim(); if (!duongKp) return;
       hoi("Khôi phục từ " + duongKp + "? Dữ liệu hiện có trên máy này sẽ bị ghi đè, rồi TISA BOT tự khởi động lại.").then(function (ok) {
@@ -421,7 +337,6 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   });
   document.addEventListener("change", function (e) {
     var t = e.target, ds = t.dataset;
-    if (ds.ap) { st.app[ds.ap] = t.value; return; }
     if (ds.nhom) { var n = {}; n[ds.nhom] = t.checked; luu({ nhom: n }, "nhom"); return; }
     if (ds.cd) { var o = {}; o[ds.cd] = t.value; luu(o, "lich"); }
   });
@@ -431,7 +346,7 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   setInterval(function () {
     var v = st.d && st.d.viec;
     if (document.hidden || st.picker) return;
-    if ((v && v.loai) || st.dangCho || (st.d && st.d.app && (st.d.app.viec || {}).buoc) || (st.gapToi > Date.now() && st.d && laApp(st.d) && !st.d.da_noi)) { nap(); }
+    if ((v && v.loai) || st.dangCho) { nap(); }
   }, 2000);
   setInterval(function () { if (!document.hidden && !st.picker) nap(); }, 30000);
 })();

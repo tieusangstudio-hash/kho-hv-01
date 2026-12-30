@@ -1336,6 +1336,7 @@
   "proj.add_doc": "Thêm tài liệu",
   "proj.mode_link": "Dán link",
   "proj.tab_learned": "Đã học",
+  "proj.tab_made": "Đã làm ra",
   "proj.learned_hint": "TISA BOT tự ghi trong lúc làm việc ở project này. Bạn sửa, xoá, thêm được.",
   "proj.learned_info": "Đây là ngữ cảnh TISA BOT rút ra khi làm việc trong project: sự thật, quyết định đã chốt, thuật ngữ. Mỗi lượt chat trong project đều nạp phần này (khoảng 2000 ký tự, ghi chú của bạn đứng trước), nên bạn không phải giải thích lại ở cuộc mới. Khác với Hướng dẫn: Hướng dẫn là luật do bạn viết, TISA BOT chỉ sửa khi bạn bảo. Ghi chú bạn viết hay sửa ở đây thành của bạn và không bị thay khi đầy. Tắt việc ghi nhớ mới của brain thì TISA BOT cũng ngừng tự ghi ở đây.",
   "proj.learned_empty": "Chưa có gì. Cứ trò chuyện và thả tài liệu vào chat, TISA BOT sẽ tự ghi dần.",

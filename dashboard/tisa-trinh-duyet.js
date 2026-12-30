@@ -1187,6 +1187,7 @@
   /* (21/12) Nói "kết nối Gmail", "nối Fanpage" với Nói là làm: qua trang Kết nối, tìm đúng thẻ rồi bấm "⚡ Kết nối tự động" (nhanh thì không cần AI, khó thì giao Đạt). */
   function ketNoiTheoTen(ten) {
     var k = nfc(ten).replace(/\s+/g, " ").trim();
+    if (k === "google drive" && W.TISADriveNoi) { W.TISADriveNoi.mo(); return Promise.resolve(ten); }      // (30/12) Drive nối ở trang riêng, dùng chung cho mọi phần
     try { W.Alpine.store("nav").go("mcp"); } catch (x) { location.hash = "#p=mcp"; }
     var n = 0;
     return new Promise(function (xong) {

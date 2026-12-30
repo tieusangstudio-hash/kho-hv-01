@@ -308,6 +308,52 @@ def xoa_thiet_lap(goc: Path, tid: str) -> None:
         (thu_kho(goc) / "thiet-lap.json").write_text(json.dumps(ds, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
+# ------------------------------------------------------------------ lấy từ Google Drive đã nối (thư mục riêng cũng được)
+def tai_drive_da_noi(fid: str, dich: Path, bao: Optional[Callable[[str], None]] = None) -> Optional[int]:
+    """Lấy một thư mục (kể cả thư mục con) hoặc một tệp bằng kết nối Google Drive chung của TISA BOT (trang Google Drive).
+    None = chưa nối, hoặc tài khoản đang nối không mở được mục này: nơi gọi thử đường link công khai."""
+    try:
+        import tisa_drive as D
+        import tisa_drive_chung as C
+        import tisa_kho_drive as K
+        if not C.da_noi():
+            return None
+        d = C.mo()
+        x = d.thong_tin(fid)
+    except Exception:  # noqa: BLE001
+        return None
+    ds, hang = [], []
+
+    def ten_sach(t: str) -> str:
+        return re.sub(r'[/\\:\x00]', "_", str(t or "")).strip(" .") or "_"
+    if x.get("mimeType") == D.FOLDER:
+        hang.append((x["id"], dich))
+    else:
+        ds.append((x, dich / ten_sach(x.get("name"))))
+    while hang:
+        ma, p = hang.pop()
+        for f in d.liet_ke(ma):
+            if f.get("mimeType") == D.FOLDER:
+                hang.append((f["id"], p / ten_sach(f["name"])))
+            else:
+                ds.append((f, p / ten_sach(f["name"])))
+    ds = [(f, p) for f, p in ds if f.get("size") and p.suffix.lower() in DUOI_KHO["broll"]]
+    n, loi = 0, ""
+    for i, (f, p) in enumerate(ds, 1):
+        if p.is_file() and p.stat().st_size == int(f["size"]):
+            continue
+        try:
+            K._tai_tep(d, f["id"], p, tong=int(f["size"]))
+            n += 1
+        except D.LoiDrive as e:
+            loi = str(e)
+        if bao and (i % 5 == 0 or i == len(ds)):
+            bao("Đã tải %d/%d tệp" % (i, len(ds)))
+    if loi and not n:
+        raise ValueError(loi.replace("LOI: ", ""))
+    return n
+
+
 # ------------------------------------------------------------------ tải thư mục Google Drive công khai (ai có link)
 def tai_thu_muc_drive(fid: str, dich: Path, bao: Optional[Callable[[str], None]] = None) -> int:
     import html as _html
@@ -441,7 +487,7 @@ def them_nguon(goc: Path, loai: str, duong: str = "", link: str = "", ten: str =
         m = DRIVE_LINK.search(str(link or ""))
         if not m:
             raise ValueError("Link Drive chưa đúng. Dán link thư mục dạng https://drive.google.com/drive/folders/… "
-                             "và nhớ chia sẻ \"Bất kỳ ai có đường liên kết\".")
+                             "(nối Google Drive ở menu thì thư mục riêng cũng lấy được, chưa nối thì bật chia sẻ \"Bất kỳ ai có đường liên kết\").")
         x = {"loai": "drive", "link": str(link).strip()[:400], "fid": m.group(1), "la_tep": "/file/d/" in str(link),
              "ten": (ten or "Thư mục Drive")[:80]}
     else:

@@ -265,6 +265,16 @@ server/coach/
 
 # Nhiều máy (tisa_nhieu_may.py): danh tính máy với Trạm, khóa máy đã mã hóa, sổ vai. Riêng từng máy, không bao giờ lên repo.
 server/nhieu-may/
+
+# Kho tệp, Dọn dẹp (tisa_kho_tep.py, tisa_don_dep.py): sổ và ảnh nhỏ của riêng máy này
+server/kho-tep/
+server/don-dep/
+
+# Google Drive (tisa_drive_chung.py, tisa_kho_drive.py, tisa_sao_luu.py): máy này nối tài khoản nào, sổ đã lên đã về, kho khoá dạng tệp. Riêng từng máy.
+server/drive-chung.json
+server/kho-drive/
+server/sao-luu/
+server/tisa-kho-khoa.json
 server/push_policy.json
 
 # tệp tạm của nút Cập nhật (updater bản phát hành)

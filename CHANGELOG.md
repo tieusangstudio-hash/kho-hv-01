@@ -8,17 +8,33 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 ## [0.900.9] - 2026-12-30
 ### Thêm mới
-- **Bộ TISA V6.09: sao lưu lên Google Drive chỉ cần đăng nhập Gmail.** Mở Sao lưu dữ liệu, bấm Cài giúp tôi, đăng nhập Gmail, chọn giờ rồi bấm Nối và sao lưu ngay. Không còn phải tạo Client ID ở Google Cloud. TISA BOT tự tạo thư mục, làm bản đầu, sau đó mỗi đêm lúc 12 giờ chỉ thêm phần mới. Giờ và tên thư mục tự đổi được.
-- Máy hỏng thì cài TISA BOT lên máy mới, đăng nhập đúng Gmail đó, bấm Tìm bản sao lưu rồi Khôi phục. Bản sao lưu của mọi máy hiện thành danh sách có ngày giờ.
+- **Bộ TISA V6.09: nối Google Drive chỉ cần đăng nhập Gmail.** Menu Kết nối, mục **Google Drive**, bấm **Cài Google Drive giúp tôi**: TISA BOT tải ứng dụng từ Google, mở trình cài, bạn chỉ đăng nhập Gmail. Đăng nhập xong là trang tự nối, không phải tạo Client ID ở Google Cloud. Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng kết nối này.
+- **Tự sao lưu mỗi đêm bằng một nút.** Nối xong, trang hỏi có bật tự sao lưu lúc 12 giờ đêm không. Bấm Bật là làm luôn bản đầu, sau đó mỗi đêm chỉ thêm phần mới. Giờ tự đổi được trong Sao lưu dữ liệu.
+- **Máy hỏng thì lấy lại trên máy mới:** cài TISA BOT, đăng nhập Google Drive đúng Gmail cũ, vào Sao lưu dữ liệu bấm **Tìm bản sao lưu**, chọn ngày rồi bấm Khôi phục.
 - **Thêm VPS vào nhóm máy bằng một lệnh.** Trang Nhiều máy (máy vào bằng tài khoản tisaagent.com thì ở trang Tài khoản TISA), bấm Thêm máy, chọn VPS, chép lệnh dán vào VPS Ubuntu hoặc Debian. VPS tự cài, tự nhận cộng sự, kỹ năng, trí nhớ, khóa API. Bấm Cho làm máy chính là VPS trả lời khách cả khi máy tính tắt.
 ### Cải thiện
-- Máy đang sao lưu bằng Client ID vẫn chạy như cũ. Trang Sao lưu có nút Đổi sang cách mới: Google siết cách cũ từ 01/02/2027 nên bạn nên đổi trước ngày đó. Bản đã lưu vẫn khôi phục được.
+- Ai đã nối Google Drive từ trước thì giữ nguyên kết nối, thư mục và lịch sao lưu.
+- Tới giờ sao lưu mà ứng dụng Google Drive đang tắt thì TISA BOT tự mở lên.
 - Lỡ xóa bớt gói sao lưu trên Drive thì lần sau TISA BOT tự làm lại gói gốc, không để bản sao bị thiếu.
+- Sao lưu qua ứng dụng Google Drive không cần chỗ trống bằng cả bản sao nữa. Ổ đĩa sắp đầy thì chờ Google Drive đưa bớt lên mạng rồi mới ghi tiếp.
 - Thư mục trí nhớ tên `Memory` hay `memory` nay được hiểu là một. Gắn thêm VPS không làm trí nhớ trên máy tính bị xóa hay nằm hai nơi.
-- Ổ đĩa sắp đầy thì chờ Google Drive đưa bớt lên mạng rồi mới ghi tiếp.
-- Từ bản này mọi bản TISA BOT dùng chung một số phiên bản, nên máy đang ở V5.29 lên thẳng V6.09. Dữ liệu và đăng nhập giữ nguyên.
+- Từ bản này mọi bản TISA BOT dùng chung một số phiên bản, nên máy đang ở V5.30 lên thẳng V6.09. Dữ liệu và đăng nhập giữ nguyên.
 ### Bảo mật
 - VPS, máy Linux hay Mac nhận cài đặt từ máy chính: tệp mật khẩu và khóa kết nối nay chỉ tài khoản chạy TISA BOT đọc được. Máy đã cài từ trước tự sửa ở lần khởi động tới.
+
+## [0.631.179] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V5.30: Google Drive nối một chỗ, và Kho tệp để xem lại mọi thứ cộng sự đã làm.** Menu Kết nối có mục **Google Drive**. Nối ở đó một lần là Kho tệp, Sao lưu dữ liệu, Kho tư liệu, Dựng video và cộng sự trong ô chat cùng dùng, không phải nối riêng từng phần.
+- **Nối thật nhanh:** máy đã cài ứng dụng Google Drive thì bấm một nút là xong, không cần đăng nhập lại, không cần khoá. Chưa có gì thì bấm **Nhờ Đạt nối giúp**: Đạt làm từng bước, bạn chỉ đăng nhập Google và bấm Cho phép. Đạt dừng giữa chừng thì TISA BOT tự nhắc làm tiếp, tới khi ghi thử và đọc lại được trên Drive mới báo xong.
+- **Kho tệp** (menu Đội Quân AI): xem lại toàn bộ tệp của mọi ô chat theo ngày, theo tháng, theo cộng sự. Ngồi ngay máy chạy TISA BOT thì bấm vào là mở tệp trên máy luôn, khỏi tải về. Trong ngăn của từng cộng sự có thẻ **Đã làm ra**.
+- **Dọn cho nhẹ máy:** thấy rõ tệp dựng dở, tệp tạm, bản cũ đang chiếm bao nhiêu và dọn bằng một nút. Bạn chọn bỏ vào Thùng rác (còn lấy lại được) hoặc xoá hẳn.
+- **Đưa lên Drive rồi xoá ở máy:** tick từng việc, chọn cả ngày, hoặc để TISA BOT tự chọn việc cũ. Tệp lên đủ và khớp mới xoá ở máy. Vẫn thấy trong Kho tệp và lấy về được. Muốn làm tự động thì tự bật, mặc định đang tắt.
+### Sửa lỗi
+- Sao lưu lên Drive không còn gửi thêm gói mới khi dữ liệu không đổi.
+### Cải thiện
+- Ai đã nối Google Drive từ trước thì giữ nguyên kết nối, thư mục và lịch sao lưu, không phải làm lại.
+- Dùng nhiều máy: tệp bạn tự tay dọn hoặc đưa lên Drive ở một máy thì máy kia cũng bỏ theo, không tự chép ngược về. Các máy trong nhóm nên cùng lên bản này.
+- Nhân viên không mở được trang Google Drive và Kho tệp, chỉ chủ dùng.
 
 ## [0.631.178] - 2026-12-30
 ### Sửa lỗi

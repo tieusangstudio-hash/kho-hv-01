@@ -10,17 +10,33 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 
 ## [0.900.9] - 2026-12-30
 ### Added
-- **TISA V6.09: back up to Google Drive by signing in to Gmail, nothing else.** Open Data backup, press Install for me, sign in to Gmail, pick a time and press Connect and back up now. No more Client ID from Google Cloud. TISA BOT creates the folder, makes the first backup, then adds only what is new every night at midnight. You can change the time and the folder name.
-- If a machine breaks, install TISA BOT on a new one, sign in to the same Gmail, press Find backups and then Restore. Backups from every machine are listed with their dates.
-- **Add a VPS to your machines with one command.** On the Machines page (or the TISA account page if you sign in with tisaagent.com) press Add a machine, choose VPS, and paste the command into an Ubuntu or Debian VPS. It installs itself and receives your co-workers, skills, memory and API keys. Press Make this the main machine and the VPS keeps answering customers while your computer is off.
+- **TISA V6.09: connect Google Drive by just signing in to Gmail.** In the Connections menu, open **Google Drive** and press the install button: TISA BOT downloads the app from Google and opens the installer, you only sign in to Gmail. The page connects itself afterwards, no Google Cloud Client ID needed. File store, Backup, Drive library and Video studio share this connection.
+- **Nightly backup with one button.** After connecting, the page offers automatic backup at midnight. Turning it on makes the first backup right away, later nights only add what changed. You can change the time in Backup.
+- **Recover on a new computer:** install TISA BOT, sign in to Google Drive with the same Gmail, open Backup, press **Find backups**, pick a date and restore.
+- **Add a VPS to your machines with one command.** Open Multiple machines (or the TISA account page if you sign in with tisaagent.com), press Add machine, choose VPS and paste the command on an Ubuntu or Debian VPS. It installs itself and receives your agents, skills, memory and API keys. Make it the main machine and it keeps answering customers while your computer is off.
 ### Improved
-- Machines that already back up with a Client ID keep working as before. The backup page has a button to switch: Google tightens the old way from 1 February 2027, so switch before then. Existing backups can still be restored.
-- If some backup files were deleted from Drive, the next run makes a fresh full backup instead of leaving a gap.
-- A memory folder named `Memory` or `memory` is now treated as the same one. Adding a VPS no longer deletes memories on your computer or keeps them in two places.
-- When the disk is nearly full, TISA BOT waits for Google Drive to upload before writing more.
-- Every TISA BOT edition now shares one version number, so machines on V5.29 go straight to V6.09. Your data and sign-ins stay as they are.
+- Anyone already connected to Google Drive keeps the same connection, folder and backup schedule.
+- If the Google Drive app is closed at backup time, TISA BOT opens it.
+- If some backup packages were deleted on Drive, the next run makes a new full package.
+- Backing up through the Google Drive app no longer needs free space for the whole backup. When the disk is nearly full it waits for Google Drive to upload before writing more.
+- Memory folders named `Memory` and `memory` are now treated as one, so adding a VPS never removes or splits memory.
+- All TISA BOT editions now share one version number, so V5.30 goes straight to V6.09. Data and sign-ins stay as they are.
 ### Security
 - On a VPS, Linux or Mac machine that receives its setup from the main machine, the files holding passwords and connection keys can now be read only by the account that runs TISA BOT. Machines set up earlier fix themselves at the next start.
+
+## [0.631.179] - 2026-12-30
+### Added
+- **TISA V5.30: connect Google Drive in one place, and a Files page with everything your teammates have made.** The Connections menu now has a **Google Drive** page. Connect once there and the Files page, Backup, the asset library, Video and teammates in chat all use it; no more separate connections.
+- **Quick to connect:** if the Google Drive app is already on the machine, one button does it, with no sign-in and no key. Otherwise press **Ask Đạt to connect it**: Đạt does every step and you only sign in to Google and press Allow. If Đạt stops halfway, TISA BOT reminds it to go on, and it is only reported as done after a test file has been written to Drive and read back.
+- **Files page** (AI Team menu): browse the files of every chat by day, month or teammate. When you sit at the machine running TISA BOT, a click opens the file right on that machine. Each teammate also has a **Made** tab.
+- **Free up space:** see how much half-finished renders, temporary files and old versions take, and clean them up with one button. You choose the trash (can be restored) or permanent deletion.
+- **Move to Drive, then delete locally:** tick jobs, pick a whole day, or let TISA BOT pick old ones. A file is only deleted after its copy on Drive has been verified. It stays listed in the Files page and can be brought back. Automatic moving is off until you turn it on.
+### Fixed
+- Backup to Drive no longer uploads another package when nothing has changed.
+### Improved
+- If Google Drive was already connected, your connection, folders and backup schedule stay as they are.
+- With several machines, files you clean up or move to Drive on one machine are removed on the others too, instead of being copied back. Update every machine in the group to this release.
+- Staff accounts cannot open the Google Drive and Files pages; they are for the owner only.
 
 ## [0.631.178] - 2026-12-30
 ### Fixed

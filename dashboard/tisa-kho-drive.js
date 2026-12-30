@@ -1,13 +1,13 @@
 /* tisa-kho-drive.js - Kho tư liệu nối Google Drive (V3.34, chủ yêu cầu 19/11/2026). Chạy TRONG trang Đội Quân AI mở qua /doiquanagent
    (tisa_giao_dien.py chèn vào), thêm thẻ "Google Drive" lên đầu trang Kho tư liệu và sắp lại trang thành ba nguồn rõ ràng:
-   1. Google Drive: nối một lần, chọn THƯ MỤC LÀM VIỆC (chép tư liệu về kho) và THƯ MỤC NHẬN KẾT QUẢ (đội tải kết quả lên).
+   1. Google Drive: nối ở trang Google Drive trên menu (một chỗ cho cả TISA BOT, từ 30/12/2026), ở đây chỉ chọn THƯ MỤC LÀM VIỆC (chép tư liệu về kho) và THƯ MỤC NHẬN KẾT QUẢ (đội tải kết quả lên).
    2. Tải từ máy tính (khung kéo thả có sẵn).  3. Thư mục có sẵn trên máy (liên kết có sẵn).
-   Máy chủ: server/tisa_kho_drive.py (/tisa-kho-drive/api/*). Khóa Google không bao giờ đi qua bảng hay AI: ô dán khóa gửi thẳng về máy này. */
+   Máy chủ: server/tisa_kho_drive.py (/tisa-kho-drive/api/*). */
 (function () {
   "use strict";
   var W = window, D = document;
   var API = "/tisa-kho-drive/api/";
-  var st = null, view = null, root = null, timer = 0, dnTimer = 0, dangDangNhap = false, moForm = false, moHd = false, msg = {}, modal = null;
+  var st = null, view = null, root = null, timer = 0, msg = {}, modal = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function api(path, body) {
@@ -67,38 +67,12 @@
     var s = D.createElement("style"); s.id = "kdCss"; s.textContent = CSS; (D.head || D.documentElement).appendChild(s);
   }
 
-  // ---------------------------------------------------------------- lời nhờ TISA BOT tự kết nối (giao cho Đạt Đấu Nối)
-  function loiNho() {
-    return [
-      "Nối Google Drive vào Kho tư liệu của TISA BOT bằng API. Các bước ở ngay dưới: làm luôn, KHÔNG đọc trước các skill (kẹt mới mở dq-ho-tro-ket-noi phần Google Drive và dq-dau-noi-cong-cu/references/20-google-workspace.md).",
-      "Mục tiêu: Kho tư liệu chép tư liệu từ một thư mục Drive về máy, và tải kết quả đội AI làm xong lên một thư mục Drive.",
-      "Dùng đúng trình duyệt anh đã chọn. Chưa đăng nhập Google thì dừng (wait_user) để anh tự đăng nhập.",
-      "",
-      "CÁC BƯỚC:",
-      "1. tisa_drive_do op=trang_thai: xem đã có khóa Google (co_oauth_client) và đã đăng nhập chưa. Đã đăng nhập rồi thì báo anh, không làm lại.",
-      "2. Chưa có khóa: vào https://console.cloud.google.com. Dùng project TISA BOT sẵn có hoặc tạo mới. Bật Google Drive API. Màn hình đồng ý OAuth (Google Auth Platform): loại External, thêm CHÍNH email Google của anh vào người dùng thử, rồi bấm Publish app để quyền không hết hạn sau 7 ngày.",
-      "   Tạo OAuth client ID loại \"Desktop app\" (ứng dụng máy tính). Cất Client ID và Client secret vào kho khóa bằng tisa_browser_do op=luu_keychain ten=drive-client truong=client_id, rồi truong=client_secret (giá trị đi thẳng từ trang vào kho khóa, KHÔNG đọc ra, KHÔNG chép vào chat).",
-      "3. tisa_drive_do op=dang_nhap: mở địa chỉ trả về trong trình duyệt anh đã chọn để anh bấm Cho phép (bước chỉ người thật làm; Google báo \"chưa được xác minh\" thì bấm Nâng cao rồi Tiếp tục). Xong gọi op=dang_nhap_xem.",
-      "4. Báo anh: \"Xong phần kết nối. Anh quay lại trang Kho tư liệu bấm Chọn thư mục làm việc và Chọn thư mục nhận kết quả.\"",
-      "",
-      "LUẬT: KHÔNG đọc hay chép Client secret, mật khẩu, mã xác thực ra chat. Dừng nhờ anh ở: đăng nhập, mật khẩu, mã xác thực, CAPTCHA, bấm Cho phép của Google. Không xóa gì trên Drive. Cuối cùng tóm tắt ngắn bước nào xong, bước nào anh cần làm."
-    ].join("\n");
-  }
-  function nhoTuDong() {
-    var f = null;
-    try { f = (W.parent && W.parent !== W && W.parent.TISANhoAI) || W.TISANhoAI || null; } catch (e) { f = null; }
-    if (typeof f === "function") {
-      datMsg("nho", "Đang giao việc cho TISA BOT, xem ở khung chat.", "ok"); ve();
-      try {
-        var p = f(loiNho(), "Kết nối Google Drive");
-        if (p && p.then) p.then(function (ok) { if (!ok) { datMsg("nho", "Chưa giao được việc, thử lại hoặc tự kết nối bên dưới.", "loi"); ve(); } });
-      } catch (e) { datMsg("nho", "Chưa giao được việc, thử lại hoặc tự kết nối bên dưới.", "loi"); ve(); }
-      return;
-    }
-    var t = loiNho();
-    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
-      datMsg("nho", "Đã chép lời nhờ. Dán vào khung chat TISA BOT.", "ok"); ve();
-    }, function () { datMsg("nho", "Chưa tự giao được. Mở khung chat TISA BOT và nhắn: \"Nối Google Drive cho Kho tư liệu\".", "loi"); ve(); });
+  // ---------------------------------------------------------------- trang Google Drive (chỗ nối duy nhất)
+  function moDrive() {
+    var p = null;
+    try { p = W.parent && W.parent !== W ? W.parent.TISADriveNoi : null; } catch (e) { p = null; }
+    p = p || W.TISADriveNoi;
+    if (p) p.mo(); else W.open("/tisa-drive/", "_blank");
   }
   function datMsg(k, t, loai) { msg[k] = t ? { t: t, loai: loai || "", luc: Date.now() } : null; }
   // Thông báo thành công tự hết sau 8 giây (lỗi giữ tới khi thao tác lại).
@@ -109,32 +83,9 @@
   }
 
   // ---------------------------------------------------------------- vẽ
-  function khungTu() {
-    return '<details class="kd-hd"' + (moHd ? " open" : "") + '><summary>Cách lấy khóa Google (khoảng 5 phút, làm một lần)</summary><ol>' +
-      "<li>Vào <b>console.cloud.google.com</b>, chọn hoặc tạo một project (tên gì cũng được).</li>" +
-      "<li>Mục <b>APIs &amp; Services &gt; Library</b>: tìm <b>Google Drive API</b>, bấm <b>Enable</b>.</li>" +
-      "<li><b>Google Auth Platform</b>: loại <b>External</b>, thêm email Google của anh vào <b>Test users</b>, rồi bấm <b>Publish app</b> (để quyền không hết hạn sau 7 ngày).</li>" +
-      "<li><b>Credentials &gt; Create credentials &gt; OAuth client ID</b>, loại <b>Desktop app</b>. Chép <b>Client ID</b> và <b>Client secret</b> dán vào hai ô bên trên.</li>" +
-      "<li>Bấm <b>Lưu khóa và đăng nhập</b>, chọn tài khoản Google, bấm <b>Cho phép</b>. Google báo \"chưa được xác minh\" thì bấm <b>Nâng cao</b> rồi <b>Tiếp tục</b>.</li></ol></details>";
-  }
   function veChuaNoi() {
-    var chuaKhoa = st.buoc === "chua_client";
-    var h = '<div class="kd-hero">';
-    if (chuaKhoa) {
-      h += "<p><b>Bước 1 trên 2: lấy khóa Google.</b> Cách dễ nhất: để TISA BOT làm giúp: TISA BOT tự bấm trên trang Google, anh chỉ đăng nhập và bấm Cho phép.</p>" +
-        '<div class="kd-hang"><button type="button" class="btn btn-primary" data-kd="nho">⚡ Nhờ TISA BOT kết nối tự động</button>' +
-        '<button type="button" class="btn" data-kd="mo-form">' + (moForm ? "Ẩn ô dán khóa" : "Tự kết nối: dán khóa Google") + "</button></div>" + dong("nho");
-      if (moForm) {
-        h += '<div class="kd-form"><label>Client ID<input type="text" id="kdCid" autocomplete="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com"></label>' +
-          '<label>Client secret<input type="password" id="kdCs" autocomplete="off" spellcheck="false" placeholder="GOCSPX-..."></label></div>' +
-          '<div class="kd-hang"><button type="button" class="btn btn-primary" data-kd="luu-khoa">Lưu khóa và đăng nhập</button><span id="kdKhoaMsg" class="kd-loi"></span></div>' + khungTu();
-      }
-    } else {
-      h += "<p><b>Bước 2 trên 2: đăng nhập Google.</b> Đã có khóa Google trên máy này. Bấm đăng nhập, chọn tài khoản có Drive anh muốn dùng và bấm <b>Cho phép</b>.</p>" +
-        '<div class="kd-hang"><button type="button" class="btn btn-primary" data-kd="dang-nhap"' + (dangDangNhap ? " disabled" : "") + ">" + (dangDangNhap ? "Đang chờ anh bấm Cho phép..." : "Đăng nhập Google Drive") + "</button>" +
-        '<button type="button" class="btn" data-kd="nho">⚡ Nhờ TISA BOT làm giúp</button></div>' + dong("dn") + dong("nho");
-    }
-    return h + "</div>";
+    return '<div class="kd-hero"><p><b>Chưa nối Google Drive.</b> Nối một lần ở trang Google Drive, xong quay lại đây chọn thư mục.</p>' +
+      '<div class="kd-hang"><button type="button" class="btn btn-primary" data-kd="mo-drive">Nối Google Drive</button></div></div>';
   }
   function thanhChon(vt, tm, nhan) {
     if (!tm) return '<div class="kd-chon kd-trong">' + ICO_DIR + '<span class="kd-ten">Chưa chọn thư mục</span><button type="button" class="btn btn-primary btn-sm" data-kd="chon" data-vt="' + vt + '">Chọn thư mục</button></div>';
@@ -175,19 +126,17 @@
   function ve() {
     if (!root) return;
     var a = D.activeElement, giu = a && root.contains(a) && a.id ? a.id : "";
-    var gtri = {}; ["kdCid", "kdCs"].forEach(function (i) { var e = D.getElementById(i); if (e) gtri[i] = e.value; });
     var h = '<div class="kd-top"><span class="kd-ico">' + ICO_DRIVE + '</span><div class="kd-tt"><b>Google Drive</b>';
     if (!st) { root.innerHTML = h + "<small>Đang kiểm tra...</small></div></div>"; return; }
     if (st.buoc === "da_ket_noi") {
       h += '<small><span class="kd-dot"></span>Đã kết nối' + (st.email ? " · " + esc(st.email) : "") + "</small></div>" +
-        '<button type="button" class="btn btn-sm" data-kd="ngat">Ngắt kết nối</button></div>';
+        '<button type="button" class="btn btn-sm" data-kd="mo-drive">Quản lý kết nối</button></div>';
       if (!st.cau_noi_song) h += '<div class="kd-canh">Cầu nối của Đội Quân AI chưa chạy trên máy này nên chưa chép hay tải được. Mở lại TISA BOT (hoặc chờ vài chục giây nếu vừa mở).</div>';
       h += '<div class="kd-cols">' + veVe() + veLen() + "</div>" + dong("chung");
     } else {
-      h += "<small>Nối Drive để đội lấy tư liệu thật từ Drive về kho và gửi kết quả lại lên Drive. Khóa nằm trên máy anh, không đi qua mạng khác.</small></div></div>" + veChuaNoi();
+      h += "<small>Nối Drive để đội lấy tư liệu thật từ Drive về kho và gửi kết quả lại lên Drive.</small></div></div>" + veChuaNoi();
     }
     root.innerHTML = h;
-    Object.keys(gtri).forEach(function (i) { var e = D.getElementById(i); if (e) e.value = gtri[i]; });
     if (giu) { var e2 = D.getElementById(giu); if (e2) try { e2.focus(); } catch (x) {} }
   }
 
@@ -200,9 +149,8 @@
         var v = JSON.stringify(r);
         if (v !== dauVan) { dauVan = v; doi = true; }
         st = r;
-        if (st.buoc === "da_ket_noi") dangDangNhap = false;
       } else if (!st) { st = { buoc: "chua_client", ve: {}, len: {} }; doi = true; }
-      var ban = !!(st && (st.dang_chay || st.cho_ve || st.cho_len || dangDangNhap));
+      var ban = !!(st && (st.dang_chay || st.cho_ve || st.cho_len));
       if (doi || Object.keys(msg).some(function (k) { return msg[k] && msg[k].loai !== "loi" && Date.now() - msg[k].luc > 8000; })) ve();
       clearTimeout(timer);
       if (view && !view.hidden) timer = setTimeout(function () { lam(); }, ban ? 3000 : 20000);
@@ -262,47 +210,12 @@
     vao("", "Google Drive");
   }
 
-  // ---------------------------------------------------------------- đăng nhập
-  function dangNhap() {
-    dangDangNhap = true; datMsg("dn", "", ""); ve();
-    api("dang-nhap", {}).then(function (r) {
-      if (!r || !r.ok) { dangDangNhap = false; datMsg("dn", (r && r.error) || "Chưa mở được đăng nhập.", "loi"); ve(); return; }
-      var w = null; try { w = W.open(r.url, "_blank"); } catch (e) { w = null; }
-      datMsg("dn", w ? "Đã mở trang Google. Chọn tài khoản và bấm Cho phép, xong quay lại đây." : "", "ok");
-      if (!w) msg.dn = { t: "", loai: "ok", link: r.url };
-      ve();
-      if (!w) { var m = root.querySelector('[data-kd="dang-nhap"]'); if (m) m.insertAdjacentHTML("afterend", ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Bấm vào đây để mở trang Google</a>'); }
-      var t0 = Date.now();
-      clearInterval(dnTimer);
-      dnTimer = setInterval(function () {
-        if (Date.now() - t0 > 5 * 60 * 1000) { clearInterval(dnTimer); dangDangNhap = false; datMsg("dn", "Hết giờ chờ. Bấm Đăng nhập Google Drive để làm lại.", "loi"); ve(); return; }
-        api("dang-nhap-xem").then(function (x) {
-          if (!x || !x.ok) return;
-          if (x.ket_qua === "ok" || x.buoc === "da_ket_noi") { clearInterval(dnTimer); dangDangNhap = false; datMsg("dn", "", ""); lam(); }
-          else if (x.ket_qua === "that_bai" || x.ket_qua === "het_gio") { clearInterval(dnTimer); dangDangNhap = false; datMsg("dn", "Google chưa trả mã về (có thể anh bấm Hủy hoặc khóa chưa đúng loại Desktop app). Thử lại.", "loi"); ve(); }
-        });
-      }, 2000);
-    });
-  }
-
   // ---------------------------------------------------------------- sự kiện
   function click(e) {
     var b = e.target.closest && e.target.closest("[data-kd]");
     if (!b || b.disabled || b.tagName === "SELECT" || b.type === "checkbox") return;
     var a = b.getAttribute("data-kd");
-    if (a === "nho") nhoTuDong();
-    else if (a === "mo-form") { moForm = !moForm; if (moForm) moHd = true; ve(); }
-    else if (a === "luu-khoa") {
-      var cid = (D.getElementById("kdCid") || {}).value || "", cs = (D.getElementById("kdCs") || {}).value || "", m = D.getElementById("kdKhoaMsg");
-      if (m) m.textContent = "";
-      b.disabled = true;
-      api("client", { client_id: cid, client_secret: cs }).then(function (r) {
-        b.disabled = false;
-        if (r && r.ok) { var s = D.getElementById("kdCs"); if (s) s.value = ""; moForm = false; lam().then(function () { if (st.buoc === "chua_dang_nhap") dangNhap(); }); }
-        else if (m) m.textContent = (r && r.error) || "Chưa cất được khóa.";
-      });
-    } else if (a === "dang-nhap") dangNhap();
-    else if (a === "ngat") { if (W.confirm("Ngắt kết nối Google Drive? Tệp đã chép về kho và tệp đã tải lên Drive vẫn giữ nguyên.")) api("ngat", {}).then(function () { st = null; dauVan = ""; lam(); }); }
+    if (a === "mo-drive") moDrive();
     else if (a === "chon") moChon(b.getAttribute("data-vt"));
     else if (a === "chay") {
       var v = b.getAttribute("data-v");

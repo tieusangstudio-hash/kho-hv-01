@@ -27,6 +27,7 @@ import urllib.request
 from pathlib import Path
 
 import tisa_drive as D
+import tisa_drive_chung as C       # (30/12/2026) một kết nối Drive cho cả TISA BOT: C.mo() là Drive đang nối
 
 try:
     import config as _cfg
@@ -114,7 +115,7 @@ def luu_client(client_id: str, client_secret: str) -> tuple[bool, str]:
 
 
 def da_ket_noi() -> bool:
-    return D.da_dang_nhap()
+    return C.da_noi()
 
 
 def dang_nhap() -> dict:
@@ -128,9 +129,7 @@ def dang_nhap_xem() -> str:
 
 
 def ngat_ket_noi() -> bool:
-    ok = D._kc().xoa(D.DICH_VU)
-    luu_cau_hinh(email="")
-    return ok
+    return C.ngat()
 
 
 def tai_khoan() -> str:
@@ -138,8 +137,7 @@ def tai_khoan() -> str:
     if c.get("email") and time.time() - float(c.get("email_luc") or 0) < 3600:
         return c["email"]
     try:
-        u = D.Drive()._json("GET", D.API + "/about", params={"fields": "user(emailAddress,displayName)"}).get("user") or {}
-        e = u.get("emailAddress") or u.get("displayName") or ""
+        e = C.mo().gioi_thieu()["email"]
         luu_cau_hinh(email=e, email_luc=time.time())
         return e
     except Exception:  # noqa: BLE001
@@ -153,8 +151,10 @@ def _muc_thu_muc(f: dict) -> dict:
 
 def liet_ke_thu_muc(cha: str = "") -> dict:
     """Thư mục con của một thư mục Drive. Gốc: Drive của tôi, Được chia sẻ với tôi, các ổ dùng chung."""
-    d = D.Drive()
+    d = C.mo()
     cha = str(cha or "").strip()
+    if not cha and d.la_app:
+        return {"cha": "", "ten": "Google Drive", "muc": [{"id": "root", "ten": "Drive của tôi"}]}
     if not cha:
         muc = [{"id": "root", "ten": "Drive của tôi"}, {"id": "sharedWithMe", "ten": "Được chia sẻ với tôi"}]
         try:
@@ -180,7 +180,7 @@ def phan_giai(lien_ket: str) -> dict:
     ma = m.group(1) if m else (t if _ONE_ID.match(t) else "")
     if not ma:
         raise D.LoiDrive("LOI: Không đọc được mã thư mục từ link đã dán. Mở thư mục trên Drive, chép địa chỉ trên thanh địa chỉ (có dạng drive.google.com/drive/folders/...).")
-    f = D.Drive().thong_tin(ma)
+    f = C.mo().thong_tin(ma)
     if f.get("mimeType") != D.FOLDER:
         raise D.LoiDrive("LOI: Link này là một tệp, không phải thư mục.")
     return {"id": f["id"], "ten": f.get("name") or f["id"]}
@@ -188,7 +188,9 @@ def phan_giai(lien_ket: str) -> dict:
 
 def duong_ten(ma: str, toi_da: int = 6) -> str:
     """Đường dẫn chữ 'Drive > A > B' của một thư mục (đi ngược lên tối đa vài cấp)."""
-    d = D.Drive()
+    d = C.mo()
+    if d.la_app:
+        return " › ".join(["Drive của tôi"] + [x for x in C._nfc(os.path.relpath(d.duong(ma), d.goc)).split(os.sep) if x != "."])
     ten = []
     cur = ma
     for _ in range(toi_da):
@@ -209,7 +211,7 @@ def tao_thu_muc(cha: str, ten: str) -> dict:
     if not ten or len(ten) > 100:
         raise D.LoiDrive("LOI: Tên thư mục trống hoặc quá dài.")
     cha = re.sub(r"[^A-Za-z0-9_-]", "", str(cha or "")) or "root"
-    f = D.Drive().tao_thu_muc(ten, cha)
+    f = C.mo().tao_thu_muc(ten, cha)
     return _muc_thu_muc(f)
 
 
@@ -219,7 +221,7 @@ def chon(vai_tro: str, ma: str, ten: str = "") -> dict:
     ma = re.sub(r"[^A-Za-z0-9_-]", "", str(ma or ""))
     if not ma:
         raise D.LoiDrive("LOI: chưa chọn thư mục")
-    f = D.Drive().thong_tin(ma) if ma != "root" else {"id": "root", "name": "Drive của tôi", "mimeType": D.FOLDER}
+    f = C.mo().thong_tin(ma) if ma != "root" else {"id": "root", "name": "Drive của tôi", "mimeType": D.FOLDER}
     if f.get("mimeType") != D.FOLDER:
         raise D.LoiDrive("LOI: Đây không phải thư mục.")
     muc = {"id": f["id"], "ten": f.get("name") or ma, "duong": duong_ten(f["id"]) if ma != "root" else "Drive của tôi"}
@@ -245,7 +247,7 @@ def trang_thai() -> dict:
     buoc = "da_ket_noi" if da else ("chua_dang_nhap" if co_c else "chua_client")
     if da and c.get("email") and time.time() - float(c.get("email_luc") or 0) >= 3600:
         c["email"] = ""     # (V4.53) tên tài khoản nhớ quá 1 giờ: để route đọc lại từ Drive, không hiện tên cũ sai
-    return {"ok": True, "buoc": buoc, "email": c.get("email") or "", "lam_viec": c.get("lam_viec"), "ket_qua": c.get("ket_qua"),
+    return {"ok": True, "buoc": buoc, "cach": C.cach() if da else "", "email": c.get("email") or "", "lam_viec": c.get("lam_viec"), "ket_qua": c.get("ket_qua"),
             "tu_ve": bool(c.get("tu_ve")), "ve_moi_phut": int(c.get("ve_moi_phut") or 15), "tu_len": bool(c.get("tu_len")),
             "gioi_han_mb": int(c.get("gioi_han_mb") or 500), "ve": tt.get("ve") or {}, "len": tt.get("len") or {},
             "dang_chay": tt.get("dang_chay") or "", "cau_noi_luc": tt.get("cau_noi_luc") or 0,
@@ -279,6 +281,8 @@ def _ghi_tt(**kw) -> None:
 def _tai_tep(d: D.Drive, ma: str, dich: Path, xuat_mime: str = "", tong: int = 0) -> int:
     """Tải một tệp Drive về `dich` (qua .part, nối tiếp khi đứt). `tong` là dung lượng Drive báo (0 = không biết, tệp xuất của Google).
     Chỉ coi là xong khi đủ dung lượng: đứt giữa chừng mà thiếu thì nối tiếp, không bao giờ để tệp cụt thành tệp thật."""
+    if d.la_app:
+        return d.chep_ve(ma, dich, tong)
     dich.parent.mkdir(parents=True, exist_ok=True)
     part = dich.with_name(dich.name + ".part")
     if part.exists():
@@ -338,7 +342,7 @@ def dong_bo_ve(kho_root: Path, log=print) -> dict:
     if not lam:
         raise D.LoiDrive("LOI: Chưa chọn thư mục Drive làm việc.")
     gh = int(c.get("gioi_han_mb") or 500) * MB
-    d = D.Drive()
+    d = C.mo()
     dich_goc = Path(kho_root) / NGAN_MAY / ("Google Drive - " + _ten_an_toan(lam.get("ten"), "thu muc"))
     so = _doc(TEP_VE, {})
     kq = {"so_moi": 0, "so_tong": 0, "bo_qua_lon": [], "loi": [], "dung_luong": 0}
@@ -366,6 +370,9 @@ def dong_bo_ve(kho_root: Path, log=print) -> dict:
             kich_thuoc = int(f.get("size") or 0)
             if kich_thuoc > gh:
                 kq["bo_qua_lon"].append({"ten": ten, "dung_luong": kich_thuoc})
+                continue
+            if d.la_app and not cu and dich.is_file() and dich.stat().st_size == kich_thuoc:      # vừa đổi cách nối: tệp đã chép về từ trước, chỉ ghi sổ lại
+                so[f["id"]] = {"ten": ten, "chu_ky": chu_ky, "rel": str(dich.relative_to(dich_goc)), "luc": time.time()}
                 continue
             # trùng tên khác tệp: thêm đuôi mã để không đè
             if dich.exists() and cu.get("rel") != str(dich.relative_to(dich_goc)):
@@ -413,7 +420,7 @@ def tai_ket_qua_len(office: Path, log=print, chua_doi: float = 60.0) -> dict:
     kq = {"so_moi": 0, "loi": [], "gan_nhat": [], "cho_on_dinh": 0}
     if not goc.is_dir():
         return kq
-    d = D.Drive()
+    d = C.mo()
     so = _doc(TEP_LEN, {})
     cache = {"": kqf["id"]}
     dem = 0
