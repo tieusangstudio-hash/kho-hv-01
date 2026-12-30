@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.14] - 2026-12-30
+### Sửa lỗi
+- **Bộ TISA V6.14: Video Chuyên Gia dùng đúng tấm hình bạn chọn làm avatar HeyGen.** Trước đây dặn "dùng tấm hình số 1" mà cộng sự có lúc lại lấy bản nhân bản từ video, hoặc lấy một tấm hình khác, vì trên HeyGen hình và video của cùng một người thường trùng tên. Giờ cộng sự làm theo lời bạn nói sau cùng, chọn nhầm loại là tự dừng, chưa tạo video, chưa tốn credit.
+### Cải thiện
+- **Chọn avatar bằng số trên ảnh.** Cộng sự gửi bảng ảnh có đánh số, ghi rõ HÌNH hay VIDEO, bạn chỉ cần gõ số. Muốn dùng hình mới thì gửi thẳng tấm hình vào khung chat. Bạn được xem ảnh avatar trước khi tạo, video về có ảnh so sánh với tấm đã chọn.
+
 ## [0.900.13] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V6.13: kết nối bị văng thì TISA BOT tự nối lại.** Áp dụng cho MCP, API đã nối dùng được: rớt mạng, máy vừa ngủ dậy, dịch vụ khởi động lại, phiên hết hạn đều tự nối lại ở nền, anh/chị không phải bấm. Đang chat mà gọi trúng kết nối vừa rớt thì nối lại rồi chạy tiếp.

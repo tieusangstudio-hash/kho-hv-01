@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.14] - 2026-12-30
+### Fixed
+- **TISA V6.14: the Video Expert uses exactly the picture you chose as the HeyGen avatar.** Asking for "picture number 1" could end up with the avatar cloned from a video, or with a different picture, because HeyGen often gives a person's photo and video the same name. The assistant now follows what you said last. If the wrong type is picked it stops before creating anything, so no credits are spent.
+### Improved
+- **Pick an avatar by its number.** The assistant sends a numbered picture board that marks each avatar as PHOTO or VIDEO, and you reply with a number. To use a new picture, send it straight into the chat. You see the avatar before the video is created, and the finished video comes with a side-by-side picture for checking.
+
 ## [0.900.13] - 2026-12-30
 ### Added
 - **TISA V6.13: TISA BOT reconnects dropped connections by itself.** This covers MCP and API connections that were already working: a network drop, a computer waking from sleep, a service restart or an expired session is reconnected in the background with nothing to press. If a chat reaches a connection that just dropped, it reconnects and carries on.
