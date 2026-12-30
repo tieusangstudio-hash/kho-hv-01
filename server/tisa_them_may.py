@@ -151,6 +151,7 @@ def lenh(dong: str) -> dict:
     """Lệnh dán vào máy mới. Bản Windows không dùng dấu $ nên dán vào Command Prompt hay PowerShell đều chạy."""
     n = nguon_cai()
     return {"mac": "curl -fsSL %s/macos/them-may.sh | bash -s -- '%s'" % (n, dong),
+            "vps": "curl -fsSL %s/linux/them-may.sh | bash -s -- '%s'" % (n, dong),
             "win": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"& ([scriptblock]::Create((irm %s/windows/them-may.ps1))) '%s'\"" % (n, dong)}
 
 

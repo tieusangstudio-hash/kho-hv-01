@@ -144,9 +144,9 @@ details[open] summary { margin-bottom: 8px; }
 .b.xong .than { display: none; }
 .phim { display: inline-block; min-width: 30px; padding: 3px 9px; border: 1px solid var(--vien); border-bottom-width: 3px; border-radius: 8px; background: var(--the); font-weight: 700; font-size: 13.5px; text-align: center; }
 .chuoi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
-.chon-may { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
+.chon-may { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; max-width: 640px; }
 .chon-may button { padding: 13px 12px; border: 2px solid var(--vien); border-radius: 14px; background: var(--the); font-weight: 800; cursor: pointer; }
-.chon-may button.chon { border-color: var(--nhan); }
+.chon-may button.chon { display: block; margin: 0; border-color: var(--nhan); }
 .chon-may small { display: block; font-weight: 500; color: var(--mo); }
 .cua-so { max-width: 520px; margin: 12px 0 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--vien); background: #10131f; color: #e8ebf7; font: 12.5px/1.65 ui-monospace, Menlo, Consolas, monospace; }
 .cua-so .tua { display: flex; align-items: center; gap: 6px; padding: 7px 11px; background: #262b3d; color: #cfd5ea; font: 600 12px/1.4 system-ui, sans-serif; }
@@ -304,15 +304,16 @@ details[open] summary { margin-bottom: 8px; }
             <p class="mo chon-tt" data-chon-tt></p>
             <button class="nut cam" id="nutLayLenh">Tiếp tục</button></div></li>
         <li class="b" data-b="2"><span class="stt">2</span><h3>Máy mới là máy gì?</h3>
-          <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button></div></div></li>
+          <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button><button data-he="vps">VPS<small>Máy chủ thuê, chạy 24/7</small></button></div>
+            <div id="vpsCan" class="an"><p>Để VPS trả lời khách khi máy tính tắt. Thuê gói <b>Ubuntu 24.04</b>, RAM từ <b>2 GB</b> (nên 4 GB), ổ trống từ 8 GB. Nơi thuê gửi cho anh/chị một địa chỉ dạng <b>103.12.34.56</b> và mật khẩu root.</p><button class="nut cam nho" data-tiep="3">Đã có VPS, bước tiếp</button></div></div></li>
         <li class="b" data-b="3"><span class="stt">3</span><h3>Chép lệnh ở máy này</h3>
           <div class="than"><div class="chuoi"><button class="nut cam" id="nutChepMoi">Chép lệnh</button><span class="mo" id="moiHan"></span></div>
             <details><summary class="mo">Xem lệnh</summary><div class="o-lenh"><code id="lenhMoi">Đang lấy lệnh...</code></div></details></div></li>
         <li class="b" data-b="4"><span class="stt">4</span><h3>Gửi lệnh sang máy mới</h3>
-          <div class="than"><p>Dán lệnh vào Zalo, gửi cho chính mình (mục <b>Cloud của tôi</b>). Sang máy mới mở Zalo, chép lại nguyên tin nhắn đó.</p>
+          <div class="than"><p id="guiVps" class="an">VPS mở ngay trên máy này, khỏi gửi đi đâu.</p><p id="guiMay">Dán lệnh vào Zalo, gửi cho chính mình (mục <b>Cloud của tôi</b>). Sang máy mới mở Zalo, chép lại nguyên tin nhắn đó.</p>
             <p class="mo" id="meoMac">Hai máy Mac dùng chung tài khoản Apple và để gần nhau thì khỏi gửi: chép ở đây, sang máy kia dán được luôn.</p>
-            <button class="nut phu nho" data-tiep="5">Đã gửi, bước tiếp</button></div></li>
-        <li class="b" data-b="5"><span class="stt">5</span><h3>Ở máy mới, mở cửa sổ dán lệnh</h3>
+            <button class="nut phu nho" data-tiep="5" id="nutGui">Đã gửi, bước tiếp</button></div></li>
+        <li class="b" data-b="5"><span class="stt">5</span><h3 id="deMo">Ở máy mới, mở cửa sổ dán lệnh</h3>
           <div class="than"><div id="moCuaSo"></div><button class="nut phu nho" data-tiep="6">Đã mở, bước tiếp</button></div></li>
         <li class="b" data-b="6"><span class="stt">6</span><h3>Dán lệnh rồi bấm Enter</h3>
           <div class="than"><div id="danLenh"></div><button class="nut phu nho" data-tiep="7">Đã bấm Enter</button></div></li>
@@ -321,8 +322,8 @@ details[open] summary { margin-bottom: 8px; }
             <ul class="phan" id="moiPhan"></ul>
             <div class="tt" id="moiChu"></div>
             <div class="hang an" id="moiLai"><button class="nut phu" id="nutMoiLai">Thử lại</button></div></div></li>
-        <li class="b" data-b="8"><span class="stt">8</span><h3>Ở máy mới, đăng nhập Claude và ChatGPT</h3>
-          <div class="than"><p>TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
+        <li class="b" data-b="8"><span class="stt">8</span><h3 id="deCuoi">Ở máy mới, đăng nhập Claude và ChatGPT</h3>
+          <div class="than"><div id="cuoiVps" class="an"><p>Ở danh sách <b>Các máy</b> phía trên, dòng VPS:</p><p>1. Bấm <b>Mở máy này</b>, vào <b>Hệ thống</b>, <b>Models</b>, đăng nhập Claude hoặc ChatGPT.</p><p>2. Quay lại đây, bấm <b>Cho làm máy chính</b>.</p><p class="mo">Từ đó VPS trả lời khách và chạy lịch, tắt máy tính vẫn chạy. Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính: muốn VPS giữ thì đổi ở mục Máy nào giữ kết nối nào.</p></div><p id="cuoiMay">TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
             <p class="mo">Tài khoản này không tự sang được, vì hai máy dùng chung một lượt đăng nhập sẽ làm nhau bị văng. HeyGen, SnapGen, Canva cũng vậy: dùng tới thì đăng nhập.</p>
             <button class="nut" id="nutMoiXong">Xong, đóng hướng dẫn</button></div></li>
       </ol>
@@ -661,7 +662,7 @@ details[open] summary { margin-bottom: 8px; }
       var phu = !m.dang_bat ? "Đang tắt, thấy lần cuối " + truoc(m.lan_cuoi) : lamDo ? m.ban : vm.y;
       return '<div class="mot-may' + (vm.chinh ? " chinh" : "") + '"><div class="giua"><div class="ten"><span class="cham' + (!m.dang_bat ? "" : lamDo ? " lam" : " bat") + '"></span>' + esc(m.ten) +
         (nay ? ' <span class="mo">(máy này)</span>' : "") + '<span class="the-vai' + (vm.chinh ? " chu" : "") + '">' + esc(vm.ten) + "</span></div>" +
-        '<div class="mo">' + esc({ mac: "Mac", windows: "Windows", linux: "Linux" }[m.he] || m.he || "") + (phu ? " · " + esc(phu) : "") + "</div>" +
+        '<div class="mo">' + esc({ mac: "Mac", windows: "Windows", linux: "VPS, Linux" }[m.he] || m.he || "") + (phu ? " · " + esc(phu) : "") + "</div>" +
         dongLink(m) + (lamDo && m.dang_bat && pt ? '<div class="thanh"><i style="width:' + pt + '%"></i></div>' : "") + "</div>" +
         '<div class="nut-may">' +
         (!vm.chinh && m.dang_bat && !lamDo ? '<button class="nut phu nho" data-chinh="' + esc(m.id) + '">Cho làm máy chính</button>' : "") +
@@ -697,7 +698,11 @@ details[open] summary { margin-bottom: 8px; }
       ten: "Terminal", dau: "may-moi ~ %", hoi: "Máy hỏi cài <b>Command Line Tools</b> thì bấm <b>Install</b> (Cài đặt), rồi <b>Agree</b> (Đồng ý)." },
     win: { mo: '<div class="chuoi">Bấm phím ' + PHIM("⊞ Windows") + '</div><div class="chuoi">Gõ chữ ' + PHIM("PowerShell") + " rồi bấm " + PHIM("Enter") + "</div><p>Một cửa sổ màu xanh hoặc đen có chữ hiện ra là đúng.</p>",
       dan: '<p>Nhấp <b>chuột phải</b> vào trong cửa sổ đó để dán.</p><div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
-      ten: "Windows PowerShell", dau: "PS C:\\Users\\may-moi>", hoi: "Windows hỏi có cho phép thay đổi máy không thì bấm <b>Yes</b> (Có)." }
+      ten: "Windows PowerShell", dau: "PS C:\\Users\\may-moi>", hoi: "Windows hỏi có cho phép thay đổi máy không thì bấm <b>Yes</b> (Có)." },
+    vps: { mo: '<p>Ngay trên máy này, mở ' + PHIM("PowerShell") + " (Windows) hoặc " + PHIM("Terminal") + ' (Mac), gõ dòng dưới, thay số bằng địa chỉ VPS của anh/chị, rồi bấm ' + PHIM("Enter") + '</p><div class="o-lenh"><code>ssh root@103.12.34.56</code></div>' +
+        "<p>Máy hỏi <b>yes/no</b> thì gõ " + PHIM("yes") + ". Hỏi <b>password</b> thì dán mật khẩu root rồi bấm " + PHIM("Enter") + '. Lúc nhập mật khẩu màn hình không hiện chữ nào, vậy là đúng.</p><p class="mo">Cách khác: ở trang quản lý VPS bấm nút Console hoặc VNC.</p>',
+      dan: '<p>Bấm vào cửa sổ đó, dán lệnh vừa chép (Windows: nhấp <b>chuột phải</b>, Mac: ' + PHIM("⌘ Command") + " + " + PHIM("V") + ')</p><div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
+      ten: "VPS", dau: "root@vps:~#", hoi: "Đừng tắt máy này trong lúc VPS nhận cài đặt." }
   };
   var buocMoi = 1, choTu = 0, heDaVe = "";
   function sangBuoc(k) { buocMoi = k; if (k === 7 && !choTu) choTu = Date.now(); veMoi(); var n = document.querySelector('#buocMoi > [data-b="' + k + '"]'); if (n) n.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
@@ -724,6 +729,12 @@ details[open] summary { margin-bottom: 8px; }
     hien("moiLuat", du || (luat.toi_da && !luat.tu_mo));
     $("moiLuat").textContent = du ? "Tài khoản của anh/chị dùng được trên " + luat.toi_da + " máy, nhóm này đã đủ. Thêm nữa thì máy mới sẽ chờ Admin duyệt." : "Máy mới sẽ hỏi mã kích hoạt: nhập lại đúng mã Admin đã gửi cho anh/chị.";
     hien("meoMac", he === "mac" && S.he === "mac");
+    var vps = he === "vps" || (may && may.he === "linux");
+    ["vpsCan", "guiVps", "cuoiVps"].forEach(function (k) { hien(k, vps); });
+    ["guiMay", "cuoiMay"].forEach(function (k) { hien(k, !vps); });
+    $("nutGui").textContent = vps ? "Bước tiếp" : "Đã gửi, bước tiếp";
+    $("deMo").textContent = vps ? "Mở cửa sổ dòng lệnh của VPS" : "Ở máy mới, mở cửa sổ dán lệnh";
+    $("deCuoi").textContent = vps ? "Đăng nhập Claude trên VPS, cho VPS làm máy chính" : "Ở máy mới, đăng nhập Claude và ChatGPT";
     var co = m.con_han && m.lenh, con = Math.max(1, Math.round((m.het * 1000 - Date.now()) / 60000));
     $("lenhMoi").textContent = co ? m.lenh[he] : m.het ? "Lệnh đã hết hạn." : "Đang lấy lệnh...";
     if (!vuaChep) $("nutChepMoi").textContent = co || !m.het ? "Chép lệnh" : "Lấy lệnh mới";
@@ -784,10 +795,10 @@ details[open] summary { margin-bottom: 8px; }
   $("nutChepMoi").onclick = function () {
     if (S.moi && S.moi.con_han) {
       chep(S.moi.lenh[he], ""); var n = this; vuaChep = true; n.textContent = "Đã chép ✓";
-      setTimeout(function () { vuaChep = false; if (buocMoi < 4) sangBuoc(4); }, 700);
+      setTimeout(function () { vuaChep = false; if (buocMoi < 4) sangBuoc(he === "vps" ? 5 : 4); }, 700);
     } else lam(this, function () { return api("/tisa-nhieu-may/api/them-may", {}); });
   };
-  document.querySelectorAll(".chon-may button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); if (buocMoi < 3) sangBuoc(3); else veMoi(); }; });
+  document.querySelectorAll(".chon-may button").forEach(function (b) { b.onclick = function () { he = b.getAttribute("data-he"); if (buocMoi < 3 && he !== "vps") sangBuoc(3); else veMoi(); }; });
   document.querySelectorAll("[data-tiep]").forEach(function (b) { b.onclick = function () { sangBuoc(Number(b.getAttribute("data-tiep"))); }; });
   document.querySelectorAll("#buocMoi > .b > h3").forEach(function (h) { h.onclick = function () { var k = Number(h.parentNode.getAttribute("data-b")); if (h.parentNode.classList.contains("xong") && k < 7 && !(S.moi || {}).may_moi) sangBuoc(k); }; });
 

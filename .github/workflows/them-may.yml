@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, macos-15 ]
+        os: [ windows-latest, macos-15, ubuntu-22.04, ubuntu-24.04 ]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     steps:
@@ -55,6 +55,12 @@ jobs:
           python -m pip install -q -r requirements.txt --prefer-binary
           if [ "$RUNNER_OS" = "macOS" ]; then
             launchctl setenv TISA_KICH_HOAT_MAY_CHU "$TISA_KICH_HOAT_MAY_CHU"; launchctl setenv TISA_TAI_KHOAN_CONG "$TISA_TAI_KHOAN_CONG"
+          fi
+          if [ "$RUNNER_OS" = "Linux" ]; then      # lệnh cài chạy bằng root rồi trao cho tài khoản thường: cả hai đều phải thấy kho thử
+            sudo git config --system "url.$goc.insteadOf" "https://github.com/tieusangstudio-hash/tisa-bot.git"
+            sudo git config --system uploadpack.allowFilter true
+            sudo git config --system --add safe.directory '*'
+            sudo systemctl set-environment "TISA_KICH_HOAT_MAY_CHU=$TISA_KICH_HOAT_MAY_CHU" "TISA_TAI_KHOAN_CONG=$TISA_TAI_KHOAN_CONG"
           fi
       - name: Dan mot lenh tren may trang
         shell: bash

@@ -1,7 +1,8 @@
 """Thử thật lệnh Thêm máy trên một máy trắng (GitHub Actions, .github/workflows/them-may.yml). Chỉ dùng thư viện có sẵn của Python.
 
 Trên cùng một máy: Trạm chạy cục bộ bằng wrangler dev, máy chính A chạy từ mã đang thử (cổng 7810, dữ liệu trong thư mục tạm), rồi dán ĐÚNG lệnh mà
-trang Nhiều máy của A đưa ra. Lệnh phải tự cài TISA BOT vào ~/TISABot, tự nối, tự nhận cài đặt và bộ não. Không chạm Trạm thật, không cần khóa nào.
+trang Nhiều máy của A đưa ra. Lệnh phải tự cài TISA BOT vào ~/TISABot (VPS Linux: /opt/TISABot), tự nối, tự nhận cài đặt và bộ não.
+Không chạm Trạm thật, không cần khóa nào.
 """
 import http.cookiejar, http.server, json, os, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
 from functools import partial
@@ -10,6 +11,8 @@ from pathlib import Path
 KHO = Path(__file__).resolve().parent.parent
 TAM = Path(os.environ.get("RUNNER_TEMP") or "/tmp") / "thu-them-may"
 WIN = os.name == "nt"
+LIN = sys.platform.startswith("linux")
+NHA_B = Path("/opt/TISABot") if LIN else Path.home() / "TISABot"      # nơi lệnh cài TISA BOT vào
 MK = "mat-khau-may-thu-2026"
 TRAM, A, B, TEP = "http://127.0.0.1:8950", "http://127.0.0.1:7810", "http://127.0.0.1:7777", 8951
 BD = time.time()
@@ -24,9 +27,11 @@ def dung(dk, ten, them=""):
     noi(("ĐẠT   " if dk else "HỎNG  ") + ten)
     if not dk:
         print(str(them)[-6000:], flush=True)
-        for f in [TAM / "a.log", TAM / "tram.log", Path.home() / "TISABot/server/tisa.log", Path.home() / ".tisa/them-may/cai.log", *Path.home().glob("TISABot/server/nhieu-may/*.jsonl")]:
+        for f in [TAM / "a.log", TAM / "tram.log", NHA_B / "server/tisa.log", Path.home() / ".tisa/them-may/cai.log", *NHA_B.glob("server/nhieu-may/*.jsonl")]:
             if f.exists():
                 print(f"----- {f}\n" + f.read_text(errors="replace")[-3500:], flush=True)
+        if LIN:
+            subprocess.run("sudo tail -c 4000 /var/log/tisa-them-may.log; sudo journalctl -u tisa -n 60 --no-pager", shell=True)
         sys.exit(1)
 
 
@@ -43,6 +48,12 @@ class Khach:
     def vao(self):
         r = urllib.request.Request(self.goc + "/auth/login", data=urllib.parse.urlencode({"username": "admin", "password": MK}).encode())
         return bool(json.loads(self.o.open(r, timeout=30).read()).get("ok"))
+
+
+def Khach_b():
+    k = Khach(B)
+    k.vao()
+    return k
 
 
 def den(ham, ten, cho=120):
@@ -99,8 +110,8 @@ def chinh():
             (nao / rel).parent.mkdir(parents=True, exist_ok=True)
             (nao / rel).write_text(nd, encoding="utf-8")
     dung(a.goi("/tisa-nhieu-may/api/chon", {"bo": ["ket_qua", "cong_su"]}).get("bo") == ["ket_qua"], "bỏ chọn kết quả đã làm, phần bắt buộc không bỏ được")
-    lenh = a.goi("/tisa-nhieu-may/api/them-may", {})["moi"]["lenh"]["win" if WIN else "mac"]
-    dung(not (Path.home() / "TISABot").exists(), "máy này chưa có TISA BOT")
+    lenh = a.goi("/tisa-nhieu-may/api/them-may", {})["moi"]["lenh"]["win" if WIN else "vps" if LIN else "mac"]
+    dung(not NHA_B.exists(), "máy này chưa có TISA BOT")
 
     # Nút Bật Nhiều máy: công cụ của Cloudflare đưa ra được trang xin quyền trên hệ này. Có link là dừng, không đăng nhập.
     sys.path.insert(0, str(KHO / "server"))
@@ -131,10 +142,15 @@ def chinh():
     den(lambda: Khach(B).goi("/tisa-nhieu-may/nhan/tu-ghep").get("gd") == "xong", "máy mới nhận đủ cài đặt", 60)
     b = Khach(B)
     dung(b.vao(), "vào máy mới bằng mật khẩu của máy chính")
-    nb = Path.home() / "TISABot/brains/Brain Default"
+    if LIN:                 # chạy bằng tài khoản thường, chỉ nghe trong máy, tự bật cùng VPS
+        ps = subprocess.run("systemctl show tisa -p User -p UnitFileState -p Restart; ss -ltnH 'sport = :7777'; sudo stat -c %U:%a /opt/TISABot/.env", shell=True, capture_output=True, text=True).stdout
+        dung("User=tisa" in ps and "UnitFileState=enabled" in ps and "Restart=always" in ps, "TISA BOT chạy bằng tài khoản thường, tự bật cùng VPS", ps)
+        dung("127.0.0.1:7777" in ps and "0.0.0.0:7777" not in ps and "tisa:600" in ps, "không mở cổng ra Internet, tệp mật khẩu chỉ chủ đọc được", ps)
+        subprocess.run("sudo chmod -R a+rX /opt/TISABot/brains && sudo setfacl -R -m u:$USER:rwX -d -m u:$USER:rwX /opt/TISABot/brains 2>/dev/null || sudo chmod -R a+rwX /opt/TISABot/brains", shell=True)
+    nb = NHA_B / "brains/Brain Default"
     dung((nb / "Memory/tri-nho-thu.md").is_file() and len(list((nb / "skills/ky-nang-thu").rglob("tệp số *.md"))) == 120, "vừa vào đã có đủ trí nhớ, kỹ năng, không phải đợi")
     den(lambda: (nb / "Memory/tri-nho-thu.md").read_text(encoding="utf-8") == "trí nhớ của máy chính" and (nb / "skills/ky-nang-thu/SKILL.md").exists(), "bộ não đã về máy mới")
-    den(lambda: any(m["he"] == ("windows" if WIN else "mac") and not m["ban"].startswith("Đang") for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["dang_bat"] and m["id"] != a.goi("/tisa-nhieu-may/api/tinh-trang")["may_id"]), "máy A thấy máy mới đã xong")
+    den(lambda: any(m["he"] == ("windows" if WIN else "linux" if LIN else "mac") and not m["ban"].startswith("Đang") for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["dang_bat"] and m["id"] != a.goi("/tisa-nhieu-may/api/tinh-trang")["may_id"]), "máy A thấy máy mới đã xong")
     (nb / "Memory/viet-o-may-moi.md").write_text("từ máy mới", encoding="utf-8")
 
     def ve():
@@ -155,6 +171,12 @@ def chinh():
     ra = (r.stdout + r.stderr).decode("utf-8", "replace")
     dung("Nhieu may roi" in ra or "Nhiều máy rồi" in ra, "dán lại lệnh cũ: báo đã ở trong nhóm", ra)
     dung(song(B), "máy mới vẫn chạy")
+    if LIN:                 # cho VPS làm máy chính: chính là lúc máy tính tắt mà VPS vẫn trả lời khách
+        idb = next(m["id"] for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["he"] == "linux" and m["ten"].startswith("VPS"))
+        a.goi("/tisa-nhieu-may/api/che-do", {"che_do": "phu", "may_chu": idb})
+        den(lambda: "khach" in (Khach_b().goi("/tisa-nhieu-may/api/tinh-trang").get("giu") or []), "VPS nhận vai máy chính, tự khởi động lại xong", 240)
+        subprocess.run("sudo systemctl restart tisa", shell=True)
+        den(lambda: "khach" in (Khach_b().goi("/tisa-nhieu-may/api/tinh-trang").get("giu") or []), "khởi động lại VPS thì vẫn là máy chính", 120)
     noi("XONG")
 
 
