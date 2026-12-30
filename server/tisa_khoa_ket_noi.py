@@ -12,7 +12,12 @@ web nên hai máy đá nhau. Từ bản này:
     "Lấy luôn", không máy nào tự ý nhảy vào.
   - Tin Fanpage vào máy nào cũng được chuyển sang đúng máy đang giữ Trang đó, máy kia tạm mất mạng thì xếp hàng gửi lại.
 
-Danh tính ("dt"): zalo:<uid> (chưa biết uid thì zalo-kn:<id kết nối>), page:<page id>, còn lại kenh:<id tài khoản kênh>.
+Danh tính ("dt"): zalo:<uid> (chưa biết uid thì zalo-kn:<id kết nối>), page:<page id>, dn:<id kết nối>, còn lại kenh:<id tài khoản kênh>.
+
+"dn" (chủ 29/12/2026, "phần này hay bị văng... cho phép khóa lại theo máy") là kết nối phải ĐĂNG NHẬP mà mã đăng nhập tự đổi sau mỗi lần gia hạn:
+HeyGen, SnapGen, Higgsfield, Apify... Mỗi máy đăng nhập riêng nên máy chưa đăng nhập cứ báo đỏ. Khóa cho máy nào thì chỉ máy đó dùng, máy kia nói
+rõ máy nào đang giữ. Đổi máy giữ thì lượt đăng nhập đi theo và máy cũ xóa bản của mình, vì hai máy cùng gia hạn một mã là bị thu hồi. Loại này nằm
+ở ngăn "dn" riêng trong sổ để máy còn bản cũ không thấy. Đăng nhập Google, Meta và khóa API cố định dùng chung được nên không có ở đây.
 Không bật Nhiều máy thì mọi hàm ở đây trả lời "được giữ", tức là không đổi gì."""
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+import localefmt
 import tisa_chuyen_may as cm
 import tisa_nhieu_may as nm
 
@@ -44,7 +50,7 @@ TIEN_TO_PHIEN = nm.TIEN_TO_CAU_HINH + "khoa-phien/"
 TEP = nm.NM / "khoa-ket-noi.json"                    # bản sổ gần nhất máy này biết: {"bam", "so"}
 TEP_RIENG = nm.NM / "khoa-ket-noi-may-nay.json"      # {"da_nhan": {dt: nhiệm kỳ đã nhận phiên}}
 CHO_FANPAGE = nm.NM / "fanpage-cho"                  # tin Fanpage chờ gửi sang máy đang giữ, mỗi tin một tệp
-PHIEN_CU = nm.NM / "phien-truoc"                     # phiên Zalo cũ của máy này trước khi nhận phiên mới
+PHIEN_CU = nm.NM / "phien-truoc"                     # phiên Zalo, lượt đăng nhập cũ của máy này trước khi nhận bản mới hoặc sau khi gửi đi
 HOI_GIAY, HOI_NHANH = 12, 3                          # nhịp hỏi sổ; đang chuyển máy thì hỏi dày
 CHO_TRAM = 180                                       # vừa khởi động mà chưa hỏi được Trạm: kết nối đã khóa chờ tối đa chừng này rồi dùng bản đã biết
 LAU_CHUA_NHA = 150                                   # quá chừng này mà máy cũ chưa nhả thì trang mời bấm Lấy luôn
@@ -121,9 +127,22 @@ def ten_may(may_id: str) -> str:
     return str(((_so().get("may") or {}).get(may_id) or {}).get("ten") or "máy khác")
 
 
+def _la_dn(dt: str) -> bool:
+    return str(dt).startswith("dn:")
+
+
+def _ngan(so: dict, dt: str) -> dict:
+    """Ngăn chứa dòng khóa của `dt`, để sửa."""
+    return so.setdefault("dn", {}) if _la_dn(dt) else so["muc"]
+
+
+def _moi_dong(so: dict) -> dict:
+    return {**(so.get("muc") or {}), **(so.get("dn") or {})}
+
+
 def _muc(dt: str):
     """Dòng khóa còn hiệu lực. Máy giữ đã bị gỡ khỏi nhóm thì coi như chưa khóa."""
-    m = (_so().get("muc") or {}).get(dt)
+    m = (_so().get("dn" if _la_dn(dt) else "muc") or {}).get(dt)
     if not isinstance(m, dict) or not m.get("may"):
         return None
     ds = _ds_may()
@@ -265,11 +284,58 @@ def ds_zalo() -> list:
         return []
 
 
-def zalo_duoc_mo(c: dict) -> bool:
-    """Cho mcp_store.resolved: kết nối này có được dùng ở máy này không. Kết nối không phải Zalo cá nhân thì luôn được."""
-    if (c or {}).get("connector_id") != "zalo" or not _bat():
+def dt_dn(c: dict) -> str:
+    """Danh tính của kết nối phải đăng nhập riêng từng máy ("" khi không phải loại đó: khóa cố định, Google, Meta)."""
+    if not isinstance(c, dict) or c.get("auth") != "oauth" or not c.get("id"):
+        return ""
+    import mcp_catalog
+    con = mcp_catalog.get(c.get("connector_id"))
+    if con is None and c.get("connector_id") != "custom":
+        return ""
+    ncc = str(((con or {}).get("auth") or {}).get("provider") or "").strip().lower()
+    return "" if ncc in nm.OAUTH_DI_CHUNG else "dn:" + str(c["id"])
+
+
+def ds_dn() -> list:
+    """Kết nối phải đăng nhập riêng từng máy, ở bản ghi thô."""
+    try:
+        import mcp_store
+        return [c for c in mcp_store._load().get("connections") or [] if dt_dn(c)]
+    except Exception as e:  # noqa: BLE001
+        print(f"[khoa ket noi] đọc kết nối đăng nhập: {type(e).__name__}: {e}", file=sys.stderr)
+        return []
+
+
+def _dt_kn(c: dict) -> str:
+    return dt_zalo(c) if (c or {}).get("connector_id") == "zalo" else dt_dn(c)
+
+
+def duoc_mo(c: dict) -> bool:
+    """Cho mcp_store.resolved: kết nối này có được dùng ở máy này không. Loại không khóa theo máy được thì luôn được."""
+    if not _bat():
         return True
-    return duoc_giu(dt_zalo(c))
+    dt = _dt_kn(c)
+    return not dt or duoc_giu(dt)
+
+
+def ly_do_khong_dung(c: dict) -> str:
+    """Vì sao máy này không dùng kết nối `c` ("" khi được dùng)."""
+    dt = _dt_kn(c) if _bat() else ""
+    return cau_giu(dt) if dt else ""
+
+
+def ma_bi_giu(conn_id: str) -> bool:
+    """Cho oauth_mcp: lượt đăng nhập này máy khác đang giữ (hoặc đang chuyển), máy này không được dùng hay gia hạn."""
+    return bool(conn_id) and _bat() and not duoc_giu("dn:" + str(conn_id))
+
+
+def chan_dang_nhap(conn_id: str) -> str:
+    """Câu từ chối khi bấm Đăng nhập một kết nối đang khóa cho máy khác. "" là cho đăng nhập."""
+    m = _muc("dn:" + str(conn_id or "")) if _bat() else None
+    if not m or m["may"] == _toi():
+        return ""
+    return (f"Kết nối này đang khóa cho máy {ten_may(m['may'])}. Muốn dùng ở máy này thì vào Hệ thống, Nhiều máy, chuyển sang máy này, "
+            "thường không cần đăng nhập lại.")
 
 
 def ly_do_chan(home: str) -> str:
@@ -284,15 +350,18 @@ def ly_do_chan(home: str) -> str:
 
 
 def suc_khoe() -> dict:
-    """Đèn sức khỏe cho kết nối Zalo đang bật mà máy khác giữ: không phải lỗi."""
+    """Đèn sức khỏe cho kết nối đang bật mà máy khác giữ: không phải lỗi."""
     if not _bat():
         return {}
     ra = {}
-    for c in ds_zalo():
+    for c in ds_zalo() + ds_dn():
         if c.get("enabled"):
-            cau = cau_giu(dt_zalo(c))
+            dt = _dt_kn(c)
+            cau = cau_giu(dt)
             if cau:
-                ra[c["id"]] = {"ok": False, "kind": "may_khac", "message": cau, "checked_at": time.time(), "tools": 0}
+                giu = giu_o(dt)
+                ra[c["id"]] = {"ok": False, "kind": "may_khac", "message": cau, "checked_at": time.time(), "tools": 0,
+                               "nhan_giu": localefmt.chu(f"{ten_may(giu)} giữ", f"Held by {ten_may(giu)}") if giu and giu != _toi() else ""}
     return ra
 
 
@@ -376,6 +445,18 @@ def _dang_song(may_id: str) -> bool:
     return may_id == _toi() or any(m["id"] == may_id and m.get("dang_bat") for m in _ds_may())
 
 
+def _biet_dn(may_id: str) -> bool:
+    """Máy đó có bản biết khóa kết nối đăng nhập không (bản cũ chỉ biết Zalo, Trang, bot)."""
+    return may_id == _toi() or (_ho_tro(may_id) and isinstance(((_so().get("may") or {}).get(may_id) or {}).get("dn"), dict))
+
+
+def _may_da_dn(dt: str) -> list:
+    """Những máy đang có lượt đăng nhập còn dùng được của `dt`."""
+    con = {m["id"] for m in _ds_may()}
+    ra = [mid for mid, x in (_so().get("may") or {}).items() if mid != _toi() and mid in con and (((x or {}).get("dn") or {}).get(dt) or {}).get("dn")]
+    return ([_toi()] if (_dem("dn", dn_gi).get(dt) or {}).get("dn") else []) + ra
+
+
 def _dang_chay_o(dt: str) -> str:
     """Trang, bot chưa khóa: máy đang thật sự chạy nó (ưu tiên máy nhận khách)."""
     co = [mid for mid, x in (_so().get("may") or {}).items() if ((x or {}).get("co") or {}).get(dt, {}).get("tt") in ("chay", "loi")]
@@ -388,6 +469,9 @@ def nguoi_giu(dt: str) -> str:
     m = _muc(dt)
     if m:
         return m.get("cho_nha") or m["may"]
+    if _la_dn(dt):                                   # nhiều máy cùng đăng nhập riêng thì không máy nào là máy giữ
+        co = _may_da_dn(dt)
+        return co[0] if len(co) == 1 else ""
     return giu_o(dt) or _dang_chay_o(dt)
 
 
@@ -399,6 +483,8 @@ def dat(dt: str, may: str, lay_luon: bool = False) -> dict:
     co = _tat_ca()
     if dt not in co and not _muc(dt):
         raise ValueError("Không thấy kết nối này ở máy nào.")
+    if _la_dn(dt):
+        return _dat_dn(dt, may, lay_luon)
     tha = not may
     if tha:
         if not _muc(dt):
@@ -434,7 +520,7 @@ def dat(dt: str, may: str, lay_luon: bool = False) -> dict:
         if tha and not nha:
             so["muc"].pop(dt, None)
             return
-        moi = {"may": may, "ky": int(m.get("ky") or 0) + 1, "luc": time.time(), "boi": toi, "cho_nha": nha, "phien": None}
+        moi = {"may": may, "ky": _ky_moi(m), "luc": time.time(), "boi": toi, "cho_nha": nha, "phien": None}
         if co.get(dt, {}).get("ig"):
             moi["ig"] = co[dt]["ig"]
         if tha:
@@ -447,8 +533,49 @@ def dat(dt: str, may: str, lay_luon: bool = False) -> dict:
     return {"ok": True, "dang_chuyen": bool(nha)}
 
 
+def _ky_moi(m: dict) -> int:
+    """Nhiệm kỳ mới, luôn lớn hơn mọi lần trước kể cả khi dòng khóa đã bỏ rồi khóa lại. Đếm lại từ 1 thì máy nhận tưởng gói phiên mới là gói đã nhận."""
+    return max(int((m or {}).get("ky") or 0) + 1, int(time.time()))
+
+
+def _dat_dn(dt: str, may: str, lay_luon: bool) -> dict:
+    """Khóa một kết nối phải đăng nhập. Lượt đăng nhập chỉ đi theo khi máy mới chưa có lượt nào dùng được."""
+    m0, toi = _muc(dt), _toi()
+    if m0 and (m0.get("cho_nha") or m0.get("phien")) and not lay_luon:
+        raise ValueError("Kết nối này đang chuyển dở, chờ vài giây rồi bấm lại.")
+    nha = ""
+    if may:
+        if not any(m["id"] == may for m in _ds_may()):
+            raise ValueError("Máy đó không còn trong nhóm.")
+        if m0 and m0["may"] == may and not m0.get("cho_nha"):
+            return {"ok": True, "dang_chuyen": bool(m0.get("phien"))}
+        co = _may_da_dn(dt)
+        if may not in co and not lay_luon:
+            cu = m0["may"] if m0 and m0["may"] in co else next(iter(sorted(co, key=lambda x: not _dang_song(x))), "")
+            if cu and not _biet_dn(may):
+                raise ValueError(f"Máy {ten_may(may)} đang chạy bản cũ nên chưa nhận được lượt đăng nhập gửi sang. Cập nhật TISA BOT ở máy đó rồi khóa lại.")
+            if cu and not _dang_song(cu):
+                raise CanLayLuon(f"Máy {ten_may(cu)} đang tắt nên không gửi lượt đăng nhập sang được. Bấm Lấy luôn thì máy {ten_may(may)} giữ ngay, "
+                                 "rồi đăng nhập một lần ở máy đó.")
+            nha = cu
+    elif not m0:
+        return {"ok": True}
+
+    def sua(so):
+        ds = _ngan(so, dt)
+        if not may:
+            ds.pop(dt, None)
+            return
+        ds[dt] = {"may": may, "ky": _ky_moi(ds.get(dt)), "luc": time.time(), "boi": toi, "cho_nha": nha, "phien": None}
+    _sua(sua)
+    _tt["loi_chuyen"].pop(dt, None)
+    nm.nhat_ky("khoa_ket_noi", ket_noi=dt, may=may, cho_nha=nha, bo_khoa=not may, lay_luon=lay_luon)
+    _thuc.set()
+    return {"ok": True, "dang_chuyen": bool(nha)}
+
+
 def khoa_het() -> dict:
-    """Khóa mọi nick Zalo đang có phiên, mọi Trang và bot đang trả lời vào đúng máy đang giữ nó lúc này."""
+    """Khóa mọi nick Zalo đang có phiên, mọi Trang và bot đang trả lời, mọi kết nối chỉ một máy đăng nhập vào đúng máy đang giữ nó lúc này."""
     hoi()
     co, viec, bo = _tat_ca(), {}, []
     for dt, x in co.items():
@@ -464,7 +591,7 @@ def khoa_het() -> dict:
 
     def sua(so):
         for dt, m in viec.items():
-            so["muc"].setdefault(dt, m)
+            _ngan(so, dt).setdefault(dt, m)
     if viec:
         _sua(sua)
         nm.nhat_ky("khoa_het", so=len(viec))
@@ -532,16 +659,43 @@ def co_gi() -> dict:
     return ra
 
 
+def dn_gi() -> dict:
+    """{dt: mô tả} mọi kết nối phải đăng nhập có ở máy này. "dn": máy này có lượt đăng nhập còn dùng được. Không có mã đăng nhập nào trong đây."""
+    ds, ra = ds_dn(), {}
+    if not ds:
+        return ra
+    try:
+        import connect_health
+        import oauth_mcp
+        kho = oauth_mcp._load()
+    except Exception as e:  # noqa: BLE001
+        print(f"[khoa ket noi] đọc lượt đăng nhập: {type(e).__name__}: {e}", file=sys.stderr)
+        return ra
+    for c in ds:
+        dt, co, bat = dt_dn(c), oauth_mcp.con_dung_duoc(c["id"], kho.get(c["id"])), bool(c.get("enabled"))
+        tt = ""
+        if bat and duoc_giu(dt):
+            r = connect_health._state.get(c["id"])
+            tt = "can_dn" if not co else "moi" if not r else "chay" if r.get("ok") else "can_dn" if r.get("kind") == "auth" else "loi"
+        ra[dt] = {"loai": "dn", "ten": str(c.get("label") or c.get("connector_id") or "")[:60], "nd": c["id"], "dn": co, "bat": bat, "bot": "", "tt": tt}
+    return ra
+
+
+def _co_may(x: dict) -> dict:
+    """Mọi thứ một máy ghi trong sổ."""
+    return {**((x or {}).get("co") or {}), **((x or {}).get("dn") or {})}
+
+
 def _tat_ca(cua_toi: dict = None) -> dict:
     """Gộp mọi máy: {dt: mô tả}. Lấy mô tả của máy đang giữ, không có thì máy nào có cũng được."""
     ra = {}
     toi, so_may = _toi(), dict(_so().get("may") or {})
-    so_may[toi] = {"co": co_gi() if cua_toi is None else cua_toi}
+    so_may[toi] = {"co": co_gi(), "dn": dn_gi()} if cua_toi is None else cua_toi
     con = {m["id"] for m in _ds_may()} or set(so_may)
     for mid, x in so_may.items():
         if mid not in con:
             continue
-        for dt, d in ((x or {}).get("co") or {}).items():
+        for dt, d in _co_may(x).items():
             r = ra.setdefault(dt, {**d, "o": []})
             r["o"].append(mid)
             if mid == nguoi_giu(dt):
@@ -554,12 +708,12 @@ def _tat_ca(cua_toi: dict = None) -> dict:
 def _bao_tinh_hinh(gap: bool = False) -> None:
     """Ghi vào sổ chung máy này có gì, chỉ khi có đổi. Trạng thái chập chờn thì mỗi phút ghi nhiều nhất một lần."""
     toi, co = _toi(), co_gi()
-    moi = {"ten": nm.ten_may(), "ban": cm._ban(), "co": co}
+    moi = {"ten": nm.ten_may(), "ban": cm._ban(), "co": co, "dn": dn_gi()}
     cu = dict((_so().get("may") or {}).get(toi) or {})
     cu.pop("luc", None)
     if cu == moi:
         return
-    khung = lambda d: {k: {**v, "tt": ""} for k, v in (d.get("co") or {}).items()}
+    khung = lambda d: {k: {**v, "tt": ""} for k, v in _co_may(d).items()}
     chi_tt = not gap and bool(cu) and khung(cu) == khung(moi) and cu.get("ban") == moi["ban"]
     if chi_tt and time.time() - _tt["luc_bao"] < 60:
         return
@@ -640,14 +794,78 @@ def _goi_phien(dt: str) -> dict:
     return {}
 
 
+async def _dong_dn(cid: str) -> None:
+    """Đóng phiên MCP của kết nối. Đang gọi dở một công cụ thì chờ xong (tối đa 20 giây)."""
+    import mcp_client
+    for _ in range(40):
+        if not mcp_client.pool.dang_ban_theo_key(cid):
+            break
+        await asyncio.sleep(0.5)
+    await mcp_client.pool.close_now(cid)
+
+
+def _goi_dn(dt: str) -> dict:
+    """Lượt đăng nhập của `dt` ở máy này kèm bản ghi kết nối (máy mới có thể chưa có dòng này)."""
+    import oauth_mcp
+    import secrets_store
+    c = next((c for c in ds_dn() if dt_dn(c) == dt), None)
+    ma = oauth_mcp.lay_dang_nhap(c["id"]) if c else {}
+    if not ma:
+        return {}
+    kn = {k: c.get(k) for k in ("id", "connector_id", "label", "slug", "transport", "url", "command", "args", "config", "auth", "perm", "deny_tools")}
+    return {"loai": "dn", "kn": {**kn, **{k: secrets_store.decrypt_map(c.get(k) or {}) for k in ("headers", "env", "secrets")}}, "ma": ma}
+
+
+def _cat_dn(cid: str) -> None:
+    """Cất lượt đăng nhập đang có ở máy này (vẫn mã hóa) trước khi thay hoặc xóa."""
+    import oauth_mcp
+    cu = oauth_mcp._load().get(cid)
+    if cu and cu.get("access_token"):
+        PHIEN_CU.mkdir(parents=True, exist_ok=True)
+        os.chmod(PHIEN_CU, 0o700)
+        _ghi_kin(PHIEN_CU / f"dn-{re.sub(r'[^0-9A-Za-z_-]', '', cid)}-{time.strftime('%Y%m%d-%H%M%S')}.json", json.dumps(cu, ensure_ascii=False))
+
+
+def _ghi_dang_gui(dt: str, ky) -> None:
+    """Nhớ là máy này đang gửi lượt đăng nhập đi (ky=None: xong). Tắt máy giữa chừng thì lúc bật lại biết đường xóa bản đã gửi."""
+    with _khoa:
+        r = _rieng()
+        d = r.setdefault("dang_gui", {})
+        if ky is None:
+            d.pop(dt, None)
+        else:
+            d[dt] = ky
+        nm._ghi(TEP_RIENG, r)
+
+
+def _don_dang_gui() -> None:
+    """Lượt đăng nhập đã gửi sang máy khác thì xóa ở đây: giữ lại, lần nào đó hai máy cùng gia hạn một mã là nhà cung cấp thu hồi."""
+    for dt, ky in list((_rieng().get("dang_gui") or {}).items()):
+        m = (_so().get("dn") or {}).get(dt) or {}
+        if m.get("ky") == ky and m.get("cho_nha") == _toi():
+            continue                                         # chưa báo nhả xong, nhịp này gửi lại
+        if m.get("may") != _toi():
+            import oauth_mcp
+            _cat_dn(dt[3:])
+            oauth_mcp.forget(dt[3:])
+        _ghi_dang_gui(dt, None)
+
+
 def _nha(dt: str, m: dict) -> None:
     """Máy này đang phải nhả `dt`: đóng trước, gửi phiên sang, rồi mới báo đã nhả."""
-    if dt.startswith("zalo"):
+    if _la_dn(dt):
+        _tren_loop(_dong_dn(dt[3:]))
+    elif dt.startswith("zalo"):
         for c in ds_zalo():
             if dt_zalo(c) == dt:
                 _tren_loop(_dong_zalo(c["id"], _home(c)))
     _tren_loop(_dong_bo_bot())
-    goi, phien = _goi_phien(dt), None
+    if _la_dn(dt):
+        goi, phien = {} if m.get("may") in _may_da_dn(dt) else _goi_dn(dt), None      # máy mới vừa tự đăng nhập: ai dùng lượt của người đó
+        if goi:
+            _ghi_dang_gui(dt, m.get("ky"))
+    else:
+        goi, phien = _goi_phien(dt), None
     if goi:
         khoa = nm._khoa_nao()
         noi = json.dumps({**goi, "may": _goc_may(), "tu": _toi(), "ky": m.get("ky"), "luc": time.time()}, ensure_ascii=False).encode()
@@ -655,11 +873,18 @@ def _nha(dt: str, m: dict) -> None:
         nm._goi("PUT", _duong(dd, bam, _dau_tram(dd)), raw=nm.ma_hoa(khoa, noi, b"tep"), cho=60)
         phien = {"dd": dd, "bam": bam}
 
+    giao = {}
+
     def sua(so):
-        x = so["muc"].get(dt)
-        if x and x.get("ky") == m.get("ky") and x.get("cho_nha") == _toi():
+        x = _ngan(so, dt).get(dt)
+        giao["duoc"] = bool(x and x.get("ky") == m.get("ky") and x.get("cho_nha") == _toi())
+        if giao["duoc"]:
             x.update(cho_nha="", phien=phien)
     _sua(sua)
+    if _la_dn(dt):
+        if not giao["duoc"]:                                 # chủ vừa bấm Lấy luôn hay bỏ khóa: gói chưa tới tay ai, giữ lại bản của máy này
+            _ghi_dang_gui(dt, None)
+        _don_dang_gui()
     nm.nhat_ky("nha_ket_noi", ket_noi=dt, cho=m.get("may"), co_phien=bool(phien))
 
 
@@ -700,6 +925,33 @@ def _nhan_zalo(goi: dict) -> None:
             cfgmod.write_settings(cfg)
     _nho.clear()
     _nhan_bot(goi, str(goi.get("id") or ""), c["id"])
+
+
+def _nhan_dn(goi: dict) -> None:
+    import mcp_store
+    import oauth_mcp
+    import secrets_store
+    kn = goi["kn"]
+    cid = str(kn["id"])
+    with mcp_store._LOCK:
+        d = mcp_store._load()
+        x = mcp_store._find(d, cid)
+        if x is None:
+            cung = [c for c in d["connections"] if c.get("connector_id") == kn.get("connector_id")]
+            ten, goc, i = {c.get("slug") for c in cung}, str(kn.get("slug") or "ket-noi"), 2
+            while kn["slug"] in ten:
+                kn["slug"], i = f"{goc}-{i}", i + 1
+            d["connections"].append({**kn, **{k: secrets_store.encrypt_map(kn.get(k) or {}) for k in ("headers", "env", "secrets")},
+                                     "enabled": True, "is_default": not cung})
+            mcp_store._save(d)
+        elif not x.get("enabled"):
+            x["enabled"] = True
+            mcp_store._save(d)
+    _cat_dn(cid)
+    oauth_mcp.dat_dang_nhap(cid, goi["ma"])
+    if isinstance(_tt["duoc"], dict):        # trước đó máy này được mở mà chưa đăng nhập: coi như vừa được mở, để _ap kiểm lại và AI thấy công cụ ngay
+        _tt["duoc"][cid] = (False, "")
+    _nho.clear()
 
 
 def _nhan_kenh(goi: dict) -> None:
@@ -811,7 +1063,7 @@ async def _nap_lai_bot(ids: list) -> None:
 def _nhan(dt: str, m: dict) -> None:
     """Máy cũ đã nhả và gửi phiên: đặt phiên vào chỗ, rồi mới được mở."""
     goi = json.loads(nm.giai_ma(nm._khoa_nao(), nm._tai_noi_dung(m["phien"]["bam"]), b"tep").decode())
-    (_nhan_zalo if goi.get("loai") == "zalo" else _nhan_kenh)(goi)
+    {"zalo": _nhan_zalo, "dn": _nhan_dn}.get(goi.get("loai"), _nhan_kenh)(goi)
     with _khoa:
         r = _rieng()
         r.setdefault("da_nhan", {})[dt] = m.get("ky")
@@ -822,11 +1074,11 @@ def _nhan(dt: str, m: dict) -> None:
 def _don_sau_nhan(dt: str, m: dict) -> None:
     """Đã nhận xong: gỡ gói phiên khỏi sổ và khỏi danh sách tệp trên Trạm; đang bỏ khóa thì bỏ luôn dòng khóa."""
     def sua(so):
-        x = so["muc"].get(dt)
+        x = _ngan(so, dt).get(dt)
         if x and x.get("ky") == m.get("ky"):
             x["phien"] = None
             if x.get("tha"):
-                so["muc"].pop(dt)
+                _ngan(so, dt).pop(dt)
     _sua(sua)
     if m.get("phien"):
         try:
@@ -837,8 +1089,9 @@ def _don_sau_nhan(dt: str, m: dict) -> None:
 
 # ================================================================ áp vào máy đang chạy
 def _duoc_hien() -> dict:
-    """{id kết nối Zalo hoặc id tài khoản kênh: được mở} ở máy này."""
+    """{id kết nối Zalo, kết nối đăng nhập hoặc tài khoản kênh: (được mở, thư mục phiên Zalo)} ở máy này."""
     ra = {c["id"]: (duoc_giu(dt_zalo(c)), _home(c)) for c in ds_zalo() if c.get("enabled")}
+    ra.update({c["id"]: (duoc_giu(dt_dn(c)), "") for c in ds_dn() if c.get("enabled")})
     try:
         import channel_accounts
         for a in channel_accounts._load().get("accounts") or []:
@@ -863,9 +1116,12 @@ def _ap() -> None:
     if not dong and not mo:
         _tt["duoc"] = hien
         return
+    dn = {c["id"] for c in ds_dn()}
     for k, home in dong:
         if home:
             _tren_loop(_dong_zalo(k, home))
+        elif k in dn:
+            _tren_loop(_dong_dn(k))
     try:
         import connect_health
         import mcp_hub
@@ -881,17 +1137,17 @@ def _ap() -> None:
     try:
         import zalo_personal_channel
         zalo_personal_channel.wake()
-        zalo_mo = [k for k in mo if hien[k][1]]
-        if zalo_mo:
-            _tren_loop(_kiem_zalo(zalo_mo), 5)
+        kiem = [k for k in mo if hien[k][1] or k in dn]
+        if kiem:
+            _tren_loop(_kiem_mo(kiem), 5)
     except Exception as e:  # noqa: BLE001
         print(f"[khoa ket noi] {type(e).__name__}: {e}", file=sys.stderr)
     _tt.update(duoc=hien, tre=False)
     nm.nhat_ky("ap_khoa_ket_noi", dong=[x for x, _ in dong], mo=mo)
 
 
-async def _kiem_zalo(ids: list) -> None:
-    """Mở ngay phiên Zalo vừa được giữ, khỏi chờ vòng quét sức khỏe, để đèn và bảng khóa báo đúng sau vài giây."""
+async def _kiem_mo(ids: list) -> None:
+    """Mở ngay kết nối vừa được giữ, khỏi chờ vòng quét sức khỏe, để đèn và bảng khóa báo đúng sau vài giây."""
     import connect_health
 
     async def lam():
@@ -899,7 +1155,8 @@ async def _kiem_zalo(ids: list) -> None:
             try:
                 await connect_health.check_by_id(k)
             except Exception as e:  # noqa: BLE001
-                print(f"[khoa ket noi] mở Zalo {k}: {type(e).__name__}: {e}", file=sys.stderr)
+                print(f"[khoa ket noi] mở {k}: {type(e).__name__}: {e}", file=sys.stderr)
+        _tt["luc_bao"] = 0.0                                 # vừa đổi máy giữ: báo kết quả lên sổ ngay, khỏi chờ nhịp ghi mỗi phút
         _thuc.set()
     asyncio.create_task(lam())
 
@@ -947,7 +1204,8 @@ def _mot_vong() -> bool:
     hoi()
     _nho.clear()
     toi, dang = _toi(), False
-    for dt, m in list((_so().get("muc") or {}).items()):
+    _don_dang_gui()
+    for dt, m in list(_moi_dong(_so()).items()):
         if not isinstance(m, dict):
             continue
         try:
@@ -1189,17 +1447,17 @@ def bang() -> dict:
     """Dữ liệu cho bảng "Máy nào giữ kết nối nào"."""
     if not _bat():
         return {"ok": True, "bat": False}
-    cua_toi = co_gi()
+    cua_toi = {"co": co_gi(), "dn": dn_gi()}
     co, so, toi = _tat_ca(cua_toi), _so(), _toi()
-    may = [{"id": m["id"], "ten": m.get("ten") or m["id"], "dang_bat": bool(m.get("dang_bat")) or m["id"] == toi, "ho_tro": _ho_tro(m["id"]), "nay": m["id"] == toi}
+    may = [{"id": m["id"], "ten": m.get("ten") or m["id"], "dang_bat": bool(m.get("dang_bat")) or m["id"] == toi, "ho_tro": _ho_tro(m["id"]), "ho_tro_dn": _biet_dn(m["id"]), "nay": m["id"] == toi}
            for m in _ds_may()]
     ra = []
-    for dt in set(co) | {k for k in (so.get("muc") or {}) if _muc(k)}:
+    for dt in set(co) | {k for k in (so.get("muc") or {}) if _muc(k)}:           # kết nối đăng nhập đã xóa ở mọi máy thì khỏi hiện
         x, m = co.get(dt) or {"loai": dt.split(":")[0].replace("-kn", ""), "ten": dt.split(":", 1)[1], "o": []}, _muc(dt)
         giu = m["may"] if m else nguoi_giu(dt)
         cho = (m or {}).get("cho_nha") or ""
         # Trạng thái lấy của chính máy đang giữ; máy tắt thì trạng thái cũ không còn đúng
-        cua = (cua_toi if giu == toi else ((so.get("may") or {}).get(giu) or {}).get("co") or {}).get(dt) or {}
+        cua = _co_may(cua_toi if giu == toi else (so.get("may") or {}).get(giu)).get(dt) or {}
         tt = cua.get("tt") or ""
         if m and (cho or m.get("phien")):
             tt = "dang_chuyen"
@@ -1207,12 +1465,14 @@ def bang() -> dict:
             tt = "may_tat"
         elif m and dt.startswith("zalo") and not cua.get("phien"):
             tt = "can_qr"
+        elif m and _la_dn(dt):                       # máy giữ còn bản cũ thì không biết nó đã đăng nhập chưa
+            tt = "chua_ro" if not _biet_dn(giu) else tt or ("can_dn" if cua and not cua.get("dn") else "")
         lau = bool(m) and tt == "dang_chuyen" and time.time() - float(m.get("luc") or 0) > LAU_CHUA_NHA
         ra.append({"dt": dt, "loai": x.get("loai"), "kenh": x.get("kenh") or "", "ten": x.get("ten") or dt, "bot": x.get("bot") or "", "bot_bat": bool(x.get("bat")),
-                   "giu": giu, "khoa": bool(m) and not (m or {}).get("tha"), "tt": tt, "cho_nha": cho, "lau": lau, "o": x.get("o") or [],
+                   "giu": giu, "khoa": bool(m) and not (m or {}).get("tha"), "tt": tt, "cho_nha": cho, "lau": lau, "o": x.get("o") or [], "da_dn": _may_da_dn(dt) if _la_dn(dt) else [],
                    "loi": _tt["loi_chuyen"].get(dt, "")})
-    thu = {"zalo": 0, "page": 1}
-    ra.sort(key=lambda r: (thu.get(r["loai"], 2), not (r["khoa"] or r["tt"]), not r["bot_bat"], r["ten"].lower()))
+    thu = {"zalo": 0, "page": 1, "dn": 2}
+    ra.sort(key=lambda r: (thu.get(r["loai"], 3), not (r["khoa"] or r["tt"]), not r["bot_bat"], r["ten"].lower()))
     cho_tin = len(list(CHO_FANPAGE.glob("*.json"))) if CHO_FANPAGE.is_dir() else 0
     return {"ok": True, "bat": True, "may_id": toi, "may": may, "khach": _may_khach(), "muc": ra, "loi": _tt["loi"], "da_hoi": _tt["da_hoi"], "tin_cho": cho_tin}
 
@@ -1232,7 +1492,7 @@ def gan(app) -> None:
         except Exception:  # noqa: BLE001
             b = {}
         dt = str(b.get("dt") or "")
-        if not re.fullmatch(r"(zalo|zalo-kn|page|kenh):[\w\-]{1,80}", dt):
+        if not re.fullmatch(r"(zalo|zalo-kn|page|kenh|dn):[\w\-]{1,80}", dt):
             return _loi("Thiếu kết nối cần khóa.")
         try:
             return await asyncio.to_thread(dat, dt, str(b.get("may") or ""), bool(b.get("lay_luon")))

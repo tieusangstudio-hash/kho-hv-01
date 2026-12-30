@@ -115,6 +115,7 @@ details[open] summary { margin-bottom: 8px; }
 @keyframes nhay { 50% { opacity: .3; } }
 .nut-chu { border: 0; background: transparent; padding: 0; color: var(--tim); font-weight: 700; cursor: pointer; font-size: 13px; }
 :root.toi .nut-chu, :root.toi a { color: #b79bff; }
+:root.toi a.nut:not(.phu) { color: #fff; }
 .o-lenh { margin-top: 12px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; }
 .o-lenh code { display: block; padding: 14px 16px; background: var(--nen2); word-break: break-all; user-select: all; }
 .o-lenh .duoi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; }
@@ -274,12 +275,21 @@ details[open] summary { margin-bottom: 8px; }
     <div class="the">
       <div class="dau"><h2 style="margin:0">Các máy</h2><button class="nut cam" id="nutThem">Thêm máy</button></div>
       <div class="ds-may" id="cacMay"></div>
+      <div id="taoLink" style="margin-top:12px"></div>
+      <p class="mo an" id="linkChung" style="margin-top:12px"></p>
       <ul class="kiem" id="dsKiem"></ul>
+    </div>
+
+    <div class="the an" id="khungNv">
+      <h2 style="margin:0">Link cho nhân viên</h2>
+      <p class="mo" style="margin-top:8px">Gửi link này cho nhân viên, mở ra là trang đăng nhập của họ, tách riêng khỏi trang của anh/chị. <a href="/tisa-nv/" id="qlNv">Quản lý tài khoản nhân viên</a></p>
+      <div id="nvLink"></div>
+      <label class="o an" id="nvChonO">Nhân viên làm việc trên máy<select id="nvMay"></select></label>
     </div>
 
     <div class="the an" id="khungGiu">
       <div class="dau"><h2 style="margin:0">Máy nào giữ kết nối nào</h2><button class="nut phu nho an" id="nutKhoaHet">Khóa hết vào máy đang giữ</button></div>
-      <p class="mo" style="margin-top:8px">Khóa rồi thì chỉ máy đó mở nick Zalo, trả lời Fanpage đó. Đổi máy chính cũng không kéo đi, hai máy không làm nhau văng.</p>
+      <p class="mo" style="margin-top:8px">Khóa rồi thì chỉ máy đó mở nick Zalo, trả lời Fanpage, dùng kết nối đó. Đổi máy chính cũng không kéo đi, hai máy không làm nhau văng.</p>
       <div class="canh an" id="giuLuu"></div>
       <div id="giuBang"></div>
     </div>
@@ -377,6 +387,7 @@ details[open] summary { margin-bottom: 8px; }
 
   <div class="tt" id="tt" role="status"></div>
 </div>
+<script src="/static/tisa-link-may.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -399,6 +410,7 @@ details[open] summary { margin-bottom: 8px; }
   }
   function bao(chu, kieu) { var t = $("tt"); t.textContent = chu || ""; t.className = "tt" + (kieu ? " " + kieu : ""); }
   var TEN_VIEC = { dung_tram: "Dựng Trạm", ma_ghep: "Tạo dòng ghép", ghep: "Ghép máy này", dong_bo: "Đồng bộ bộ não" };
+  var L = null;               // link từng máy và link nhân viên (tisa-link-may.js)
   var S = null, hen = null, maDaHien = "", he = "mac", moMoi = false, daNhoDat = false;
   function gio(t) { if (!t) return "chưa"; return new Date(t * 1000).toLocaleString("vi-VN"); }
   function truoc(t) {
@@ -449,7 +461,7 @@ details[open] summary { margin-bottom: 8px; }
     if (!dangNhan && lucChon !== S.luc_chon) { lucChon = S.luc_chon; taiChon(); }      // lần đầu mở trang, hoặc máy khác vừa đổi lựa chọn
     veViec();
     if (!S.bat) { veBat(); return; }
-    veMay(); veGiu(); veMoi(); veNao(); veNangCao();
+    veMay(); veLink(); veGiu(); veMoi(); veNao(); veNangCao();
   }
   function veNhan(n) {
     var loi = n.gd === "loi";
@@ -531,9 +543,21 @@ details[open] summary { margin-bottom: 8px; }
   var K = null, chonMay = {}, moThem = {}, veLan = "";
   var KHOA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   function tenMay(id) { var m = ((K || {}).may || []).find(function (x) { return x.id === id; }); return m ? m.ten : "máy đã gỡ"; }
+  function chuDn(r, o) {
+    var co = (r.da_dn || []).map(tenMay);
+    if (!r.giu) return co.length ? ["", "Đang đăng nhập riêng ở " + co.join(" và ")] : ["", "Chưa đăng nhập ở máy nào"];
+    if (r.tt === "may_tat") return ["hong", o + " đang tắt nên chưa dùng được"];
+    if (r.tt === "chua_ro") return ["cho", o + " giữ, máy đó cần cập nhật TISA BOT mới báo được tình trạng"];
+    if (r.tt === "can_dn") return ["cho", "Cần đăng nhập một lần ở " + o];
+    if (r.tt === "loi") return ["hong", "Đang ở " + o + ", kết nối báo lỗi"];
+    if (r.tt === "chay") return ["tot", (r.khoa ? "Đang dùng ở " : "Chỉ đăng nhập ở ") + o];
+    if (r.tt === "moi") return ["", "Đang mở ở " + o];
+    return ["", "Đang tắt ở trang Kết nối" + (r.khoa ? ", giữ ở " + o : "")];
+  }
   function chuGiu(r) {
     var o = tenMay(r.giu);
     if (r.tt === "dang_chuyen") return ["cho", r.cho_nha ? "Đang chuyển sang " + o + ", chờ " + tenMay(r.cho_nha) + " đóng" + (r.lau ? ". Đợi hơi lâu, máy đó có thể mất mạng" : "") : "Đang chuyển sang " + o];
+    if (r.loai === "dn") return chuDn(r, o);
     if (!r.giu) return ["", r.bot ? "Bot đang tắt" : "Chưa có bot trả lời"];
     if (r.tt === "may_tat") return ["hong", o + " đang tắt nên chưa ai trả lời"];
     if (r.tt === "can_qr") return ["cho", "Cần quét QR một lần ở " + o];
@@ -544,8 +568,10 @@ details[open] summary { margin-bottom: 8px; }
   }
   function hangGiu(r) {
     var tt = chuGiu(r), chon = chonMay[r.dt] || r.giu || K.may_id, doi = r.khoa && chon !== r.giu;
+    // Kết nối đăng nhập giao cho máy còn bản cũ được: máy này nhường, máy kia vốn đã dùng lượt đăng nhập của nó. Máy chủ từ chối khi phải gửi lượt đăng nhập sang.
     var ds = K.may.map(function (m) {
-      return '<option value="' + esc(m.id) + '"' + (m.id === chon ? " selected" : "") + (m.ho_tro ? "" : " disabled") + ">" + esc(m.ten) + (m.nay ? " (máy này)" : "") + (!m.ho_tro ? ", cần cập nhật" : m.dang_bat ? "" : ", đang tắt") + "</option>";
+      var hop = m.ho_tro && (r.loai !== "dn" || m.ho_tro_dn);
+      return '<option value="' + esc(m.id) + '"' + (m.id === chon ? " selected" : "") + (hop || r.loai === "dn" ? "" : " disabled") + ">" + esc(m.ten) + (m.nay ? " (máy này)" : "") + (!hop ? ", cần cập nhật" : m.dang_bat ? "" : ", đang tắt") + "</option>";
     }).join("");
     return '<div class="giu" data-dt="' + esc(r.dt) + '"><div><div class="ten">' + esc(r.ten) + (r.bot ? "<small>" + esc(r.bot) + "</small>" : "") + "</div>" +
       '<div class="tr ' + tt[0] + '">' + esc(tt[1]) + (r.loi ? ". " + esc(r.loi) : "") + "</div></div>" +
@@ -565,11 +591,11 @@ details[open] summary { margin-bottom: 8px; }
     if (K.tin_cho) luu.push(K.tin_cho + " tin Fanpage đang chờ gửi sang máy giữ Trang, máy tự gửi lại.");
     $("giuLuu").textContent = luu.join(" "); hien("giuLuu", luu.length > 0);
     hien("nutKhoaHet", K.muc.some(function (r) { return !r.khoa && r.giu && r.tt && r.tt !== "dang_chuyen"; }));
-    var nhom = [["zalo", "Zalo cá nhân"], ["page", "Fanpage"], ["bot", "Bot khác"]].map(function (n) {
-      var ds = K.muc.filter(function (r) { return r.loai === n[0]; }), chinh = ds.filter(function (r) { return n[0] === "zalo" ? r.tt || r.khoa : r.khoa || r.tt || r.bot; }), phu = ds.filter(function (r) { return chinh.indexOf(r) < 0; });
+    var nhom = [["zalo", "Zalo cá nhân"], ["page", "Fanpage"], ["dn", "Kết nối phải đăng nhập"], ["bot", "Bot khác"]].map(function (n) {
+      var ds = K.muc.filter(function (r) { return r.loai === n[0]; }), chinh = ds.filter(function (r) { return n[0] === "zalo" ? r.tt || r.khoa : r.khoa || r.tt || r.bot || (r.da_dn || []).length; }), phu = ds.filter(function (r) { return chinh.indexOf(r) < 0; });
       if (!ds.length) return "";
-      return '<div class="giu-nhom">' + n[1] + "</div>" + (chinh.length ? '<div class="giu-ds">' + chinh.map(hangGiu).join("") + "</div>" : "") +
-        (phu.length ? '<details class="giu-them" data-them="' + n[0] + '"' + (moThem[n[0]] ? " open" : "") + "><summary>" + phu.length + (n[0] === "page" ? " Trang chưa có bot trả lời" : n[0] === "zalo" ? " nick đang tắt" : " bot chưa dùng") + '</summary><div class="giu-ds">' + phu.map(hangGiu).join("") + "</div></details>" : "");
+      return '<div class="giu-nhom">' + n[1] + "</div>" + (n[0] === "dn" ? '<p class="mo" style="margin:0 0 8px">HeyGen, SnapGen, Higgsfield và các kết nối bấm nút Đăng nhập mới dùng được. Mỗi máy đăng nhập riêng, muốn hai máy cùng dùng thì đừng khóa.</p>' : "") + (chinh.length ? '<div class="giu-ds">' + chinh.map(hangGiu).join("") + "</div>" : "") +
+        (phu.length ? '<details class="giu-them" data-them="' + n[0] + '"' + (moThem[n[0]] ? " open" : "") + "><summary>" + phu.length + (n[0] === "page" ? " Trang chưa có bot trả lời" : n[0] === "zalo" ? " nick đang tắt" : n[0] === "dn" ? " kết nối chưa đăng nhập" : " bot chưa dùng") + '</summary><div class="giu-ds">' + phu.map(hangGiu).join("") + "</div></details>" : "");
     }).join("");
     if (nhom !== veLan && !$("giuBang").contains(document.activeElement && document.activeElement.tagName === "SELECT" ? document.activeElement : null)) { veLan = nhom; $("giuBang").innerHTML = nhom; }
   }
@@ -583,8 +609,10 @@ details[open] summary { margin-bottom: 8px; }
     var dt = n.closest(".giu").getAttribute("data-dt"), r = K.muc.find(function (x) { return x.dt === dt; }), viec = n.getAttribute("data-viec");
     if (!r) return;
     var may = viec === "bo" ? "" : viec === "lay" ? r.giu : chonMay[dt] || r.giu || K.may_id;
-    if (viec === "bo" && !confirm("Bỏ khóa " + r.ten + "?\n" + (r.loai === "zalo" ? "Nick này lại đi theo máy chính, đổi máy chính là đổi máy mở nick." : "Máy nào có Trang này đều có thể trả lời."))) return;
-    if (viec === "khoa" && r.giu && may !== r.giu && !confirm("Chuyển " + r.ten + " sang " + tenMay(may) + "?\n" + tenMay(r.giu) + " đóng trước, " + tenMay(may) + " mở sau, khoảng nửa phút. Không phải quét QR lại. Tin nhắn cũ với khách vẫn nằm ở " + tenMay(r.giu) + ".")) return;
+    if (viec === "bo" && !confirm("Bỏ khóa " + r.ten + "?\n" + (r.loai === "zalo" ? "Nick này lại đi theo máy chính, đổi máy chính là đổi máy mở nick." : r.loai === "dn" ? "Máy nào đăng nhập thì máy đó dùng, máy chưa đăng nhập lại báo đỏ." : "Máy nào có Trang này đều có thể trả lời."))) return;
+    if (viec === "khoa" && r.loai === "dn") {
+      if (r.giu && may !== r.giu && !confirm("Chuyển " + r.ten + " sang " + tenMay(may) + "?\n" + ((r.da_dn || []).indexOf(may) >= 0 ? tenMay(may) + " dùng lượt đăng nhập sẵn có của nó." : tenMay(r.giu) + " gửi lượt đăng nhập sang rồi thôi dùng, không phải đăng nhập lại.") + " Việc nào cần kết nối này thì chạy ở " + tenMay(may) + ".")) return;
+    } else if (viec === "khoa" && r.giu && may !== r.giu && !confirm("Chuyển " + r.ten + " sang " + tenMay(may) + "?\n" + tenMay(r.giu) + " đóng trước, " + tenMay(may) + " mở sau, khoảng nửa phút. Không phải quét QR lại. Tin nhắn cũ với khách vẫn nằm ở " + tenMay(r.giu) + ".")) return;
     lam(n, async function () {
       try { await api("/tisa-nhieu-may/api/khoa", { dt: dt, may: may, lay_luon: viec === "lay" }); }
       catch (l) {
@@ -601,6 +629,31 @@ details[open] summary { margin-bottom: 8px; }
     bao("Đã khóa " + j.so + " kết nối vào đúng máy đang giữ." + (j.bo && j.bo.length ? " Chưa khóa được: " + j.bo.join(", ") + "." : ""), "ok");
   }); };
 
+  /* ---- link từng máy, link nhân viên ---- */
+  function linkMay(id) { return ((L || {}).may || []).find(function (x) { return x.id === id; }) || {}; }
+  function dongLink(m) {
+    var l = linkMay(m.id);
+    return l.link ? TISALink.o(l.link, l.tt, m.id === S.may_id ? "" : "/tisa-nhieu-may/mo/" + m.id) : "";
+  }
+  function veLink() {
+    if (!L) return;
+    TISALink.ve($("taoLink"), L, tai);
+    var chung = L.chung || (S.tram && !/\.workers\.dev$/.test(S.tram) ? S.tram : "");
+    hien("linkChung", !!chung && L.may.length > 1 && L.may.every(function (m) { return m.link; }));
+    $("linkChung").innerHTML = "Link chung <b>" + esc(chung.replace(/^https?:\/\//, "")) + "</b> vẫn dùng được, luôn vào máy chính.";
+    var nv = L.nv || {}, h = nv.link ? TISALink.o(nv.link, nv.tt) : "";
+    hien("khungNv", !!nv.link);
+    if ($("nvLink").getAttribute("data-k") !== h) { $("nvLink").setAttribute("data-k", h); $("nvLink").innerHTML = h; }
+    hien("nvChonO", L.may.length > 1);
+    if (document.activeElement !== $("nvMay")) $("nvMay").innerHTML = L.may.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === nv.may_id ? " selected" : "") + ">" + esc(m.ten) + (m.so_nv ? " (" + m.so_nv + " tài khoản nhân viên)" : "") + "</option>";
+    }).join("");
+  }
+  $("qlNv").onclick = function (e) { try { var q = window.top.TISADoiQuan; if (window.top !== window && q && q.moTrang) { e.preventDefault(); q.moTrang("/tisa-nv/", "dq-nhan-vien"); } } catch (x) {} };
+  $("nvMay").onchange = function () { var s = this, m = L.may.find(function (x) { return x.id === s.value; }) || {}; s.blur();
+    if (!m.so_nv && !confirm("Máy " + m.ten + " chưa có tài khoản nhân viên nào. Tài khoản nhân viên lưu riêng ở từng máy, chuyển sang thì nhân viên chưa đăng nhập được cho tới khi tạo tài khoản ở máy đó. Vẫn chuyển?")) { veLink(); return; }
+    lam(s, async function () { await TISALink.goi("/nhan-vien", { may_id: m.id }); bao("Link nhân viên giờ vào máy " + m.ten + ". Link vẫn như cũ.", "ok"); }); };
+
   /* ---- danh sách máy ---- */
   function veMay() {
     $("cacMay").innerHTML = (S.may || []).slice().sort(function (a, b) { return (vaiCua(b.id).chinh ? 1 : 0) - (vaiCua(a.id).chinh ? 1 : 0); }).map(function (m) {
@@ -609,10 +662,10 @@ details[open] summary { margin-bottom: 8px; }
       return '<div class="mot-may' + (vm.chinh ? " chinh" : "") + '"><div class="giua"><div class="ten"><span class="cham' + (!m.dang_bat ? "" : lamDo ? " lam" : " bat") + '"></span>' + esc(m.ten) +
         (nay ? ' <span class="mo">(máy này)</span>' : "") + '<span class="the-vai' + (vm.chinh ? " chu" : "") + '">' + esc(vm.ten) + "</span></div>" +
         '<div class="mo">' + esc({ mac: "Mac", windows: "Windows", linux: "Linux" }[m.he] || m.he || "") + (phu ? " · " + esc(phu) : "") + "</div>" +
-        (lamDo && m.dang_bat && pt ? '<div class="thanh"><i style="width:' + pt + '%"></i></div>' : "") + "</div>" +
+        dongLink(m) + (lamDo && m.dang_bat && pt ? '<div class="thanh"><i style="width:' + pt + '%"></i></div>' : "") + "</div>" +
         '<div class="nut-may">' +
         (!vm.chinh && m.dang_bat && !lamDo ? '<button class="nut phu nho" data-chinh="' + esc(m.id) + '">Cho làm máy chính</button>' : "") +
-        (!nay && m.dang_bat && !lamDo ? '<a class="nut phu nho" target="_top" href="' + esc(S.tram) + "/_tram/chon/" + esc(m.id) + '">Mở</a>' : "") +
+        (!nay && m.dang_bat && !lamDo ? '<a class="nut nho" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + esc(m.id) + '">Mở máy này</a>' : "") +
         (nay ? '<button class="nut phu nho" data-ten="1">Đổi tên</button>' : "") +
         (!nay && !vm.chinh ? '<button class="nut do nho" data-go="' + esc(m.id) + '">Gỡ</button>' : "") +
         "</div></div>";
@@ -825,13 +878,13 @@ details[open] summary { margin-bottom: 8px; }
     if (!S) return false;
     var m = S.moi || {}, d = S.day || {}, k = S.keo_dau || {};
     return (S.viec || {}).dang_chay || (S.bat_may || {}).dang_chay || (!S.bat && ["cho_goi", "tai", "giai_nen", "khoi_dong_lai"].indexOf((S.nhan || {}).gd) >= 0) ||
-      (S.bat && (!(S.may || []).length || moMoi || (d.tong && d.xong < d.tong) || (k.tong && !k.het) || (S.may || []).some(dangLam) || (m.goi || {}).gd === "gui" || ((K || {}).muc || []).some(function (r) { return r.tt === "dang_chuyen" || r.tt === "moi"; })));
+      (S.bat && (!(S.may || []).length || moMoi || TISALink.dangCho(L) || (d.tong && d.xong < d.tong) || (k.tong && !k.het) || (S.may || []).some(dangLam) || (m.goi || {}).gd === "gui" || ((K || {}).muc || []).some(function (r) { return r.tt === "dang_chuyen" || r.tt === "moi"; })));
   }
   async function tai() {
     clearTimeout(hen);
     if (document.hidden && S && !theVao) { hen = setTimeout(tai, 12000); return; }      // trang đang bị che: nghỉ hỏi, hiện lại là hỏi ngay
     if (await theoDoiVao()) { hen = setTimeout(tai, 2000); return; }
-    try { S = await api("/tisa-nhieu-may/api/tinh-trang"); if (S.bat) { try { K = await api("/tisa-nhieu-may/api/khoa"); } catch (e) {} } ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
+    try { S = await api("/tisa-nhieu-may/api/tinh-trang"); if (S.bat) { try { K = await api("/tisa-nhieu-may/api/khoa"); } catch (e) {} try { L = await TISALink.lay(); } catch (e) {} } ve(); if (!S.bat && !$("tenGhep").value && S.may_that) $("tenGhep").value = S.may_that; } catch (e) { bao(e.message, "loi"); }
     clearTimeout(hen);
     hen = setTimeout(tai, nhanh() ? 2500 : 12000);
   }

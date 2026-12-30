@@ -8,6 +8,21 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.177] - 2026-12-30
+### Added
+- **TISA V5.28: every machine has its own link, and connections that need a sign-in can be locked to one machine.** With several machines you no longer switch back and forth on one domain: open two links in two browser tabs and work with both machines at once. The Machines page shows which link belongs to which machine, with Copy and Open buttons.
+- One button creates the links for the whole group. With a domain on Cloudflare you get names such as may1.yourdomain.com and may2.yourdomain.com. Without a domain you get free permanent Cloudflare links. A name already used for something else is skipped, never overwritten.
+- Turning on Machines for the first time creates the links right away, and a machine added later gets its link by itself.
+- **A separate link for staff**, such as nhanvien.yourdomain.com: short, permanent, and it opens the staff sign-in page. The link stays the same when another machine serves the staff. Old links ending in /nv/ keep working.
+- Click the machine name in the top bar to open another machine in a new tab. If you are signed in here, the other machine lets you straight in. The machine name now comes first in the tab title.
+- **Lock HeyGen, SnapGen, Higgsfield and other sign-in connections to one machine.** The table of which machine holds which connection, on the Machines page, has a new group for connections that need a sign-in: pick a machine and press Lock. Only that machine uses the connection and keeps it signed in, so two machines no longer sign each other out.
+- When you change the holder, the sign-in is encrypted and sent over, so you do not sign in again. If the current holder is off, take it over and sign in once on the new machine.
+### Improved
+- A connection held by another machine shows that machine's name instead of a red error.
+- A link whose machine is off says so and never jumps to another machine.
+- The previous shared link still works and always opens the main machine.
+- Update every machine in the group to this release. A machine on an older release keeps working but cannot receive a sign-in sent to it yet.
+
 ## [0.631.176] - 2026-12-30
 ### Added
 - **TISA V5.27: Video editing is easier, with an assistant that talks you through each button.** The page now opens in **Easy** mode: only the buttons you need, a "What would you like to do today?" start screen and a 4-step panel that always shows the next step. Press **Full** at the top for every tool.

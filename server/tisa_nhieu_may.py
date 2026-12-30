@@ -1080,6 +1080,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
     import tisa_chon_dong_bo as chon
     import tisa_phien_may as phien_may
     import tisa_khoa_ket_noi as kkn
+    import tisa_link_may as link_may
     bo_nhom, dau_chon, moi_bat = chon.bo(), chon.dau_hieu(), chon.lay_moi_bat()      # (V5.13) phần người dùng bỏ tick: không gửi, không nhận, không xóa
     goi = _goi_da_nhan(db)                     # tệp đến cùng gói thêm máy mà máy chính chưa kịp gửi lên Trạm: remote -> dấu tệp
     so = {"keo": 0, "day": 0, "xoa": 0, "xung_dot": 0, "giong": 0, "loi": 0}
@@ -1111,6 +1112,8 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
                         continue                       # sổ khóa kết nối có vòng hỏi riêng (tisa_khoa_ket_noi)
                     if remote.startswith(phien_may.TIEN_TO):
                         phien_may.nhan(khoa, r, goc)
+                    elif remote == link_may.TREN_TRAM:
+                        link_may.nhan(khoa, r, goc)
                     elif remote == chon.TREN_TRAM:
                         doi_chon = chon.nhan(khoa, r, goc) or doi_chon
                     else:
@@ -2114,5 +2117,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
     tisa_them_may.gan(app, tai_may=tai_may, cap_phien=cap_phien)
     import tisa_khoa_ket_noi
     tisa_khoa_ket_noi.gan(app)
+    import tisa_link_may
+    tisa_link_may.gan(app, tai_may=tai_may, cap_phien=cap_phien)
     if dang_bat():
         bat_luong()

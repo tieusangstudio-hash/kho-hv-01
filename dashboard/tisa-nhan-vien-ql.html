@@ -234,6 +234,7 @@ input:focus { border-color: var(--nhan); }
     <button class="nut" id="them">+ Thêm nhân viên</button>
   </div>
   <div class="link"><span>Nhân viên đăng nhập tại</span><code id="duongDan"></code><button class="nut phu" id="chepLink">Chép đường dẫn</button><button class="nut" id="lamLinkCd" hidden>Tạo link cố định theo tên miền</button><p class="ghi" id="ghiLink" hidden></p></div>
+  <div id="taoLink" style="margin:-6px 0 18px"></div>
   <div class="tabs"><button class="dang" data-tab="ds">Nhân viên</button><button data-tab="duyet">Chờ duyệt <span class="dem" id="demDuyet"></span></button><button data-tab="nk">Nhật ký</button></div>
   <div class="the" data-khung="ds"><div id="bang"></div></div>
   <div class="the" data-khung="duyet" hidden><p class="sub" style="margin:0 0 12px">Câu trả lời nhân viên muốn đưa vào bộ não. Sửa lại nếu cần rồi duyệt, hoặc bỏ đi. Chưa duyệt thì bộ não không đổi.</p><div id="dsDuyet"></div></div>
@@ -350,6 +351,7 @@ input:focus { border-color: var(--nhan); }
   <div class="ls" id="ls"></div>
 </div></dialog>
 
+<script src="/static/tisa-link-may.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -370,13 +372,27 @@ input:focus { border-color: var(--nhan); }
   // Link gửi nhân viên phải là địa chỉ truy cập từ xa (Cloudflare hay tên miền riêng): link 127.0.0.1/IP nội bộ
   // chỉ mở được trên chính máy này hoặc cùng wifi, nhân viên ở nhà bấm vào không vào được.
   var LINK_NV = location.origin + "/nv/";
-  function hienLink(goc, ghi, canh) {
-    LINK_NV = goc.replace(/\/+$/, "") + "/nv/";
-    $("duongDan").textContent = LINK_NV;
+  function hienLink(goc, ghi, canh, rieng) {
+    LINK_NV = rieng ? goc : goc.replace(/\/+$/, "") + "/nv/";
+    $("duongDan").textContent = rieng ? goc.replace(/^https:\/\//, "").replace(/\/$/, "") : LINK_NV;
     var g = $("ghiLink"); g.textContent = ghi || ""; g.hidden = !ghi; g.classList.toggle("canh", !!canh);
   }
   $("chepLink").onclick = function () { navigator.clipboard.writeText(LINK_NV); this.textContent = "Đã chép"; };
+  // V5.26: địa chỉ riêng của nhân viên (nhanvien.tenmien.com) tự tạo theo tên miền, có rồi thì chỉ hiện đúng một link đó.
+  var henLink = 0;
+  async function linkRieng() {
+    clearTimeout(henLink);
+    var L; try { L = await TISALink.lay(); } catch (e) { return false; }
+    TISALink.ve($("taoLink"), L, linkRieng);
+    if (TISALink.dangCho(L)) henLink = setTimeout(linkRieng, 2500);
+    if (!L.nv.rieng) return false;
+    var khac = L.may.length > 1 && !(L.may.find(function (m) { return m.id === L.nv.may_id; }) || {}).la_nay;
+    $("lamLinkCd").hidden = true;
+    hienLink(L.nv.link, L.nv.tt === "cho" ? "Link đang mở, vào được sau một hai phút." : khac ? "Link này vào máy " + L.nv.ten_may + ". Tài khoản nhân viên lưu riêng ở từng máy: tạo tài khoản ở máy đó, hoặc đổi máy ở trang Nhiều máy." : "Link cố định, chỉ có trang của nhân viên. Mở được ở bất cứ đâu.", khac, true);
+    return true;
+  }
   (async function () {
+    if (await linkRieng()) return;
     var h = location.hostname;
     var noiBo = h === "localhost" || h === "[::1]" || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h);
     if (!noiBo) { hienLink(location.origin, ""); return; }
@@ -474,6 +490,7 @@ input:focus { border-color: var(--nhan); }
         hienLink(j.url, "Đã tạo link cố định. Đường hầm đang nối, 1-2 phút nữa nhân viên mở được. Khởi động lại TISA BOT link vẫn giữ nguyên.");
         $("lamLinkCd").textContent = "Đổi tên miền";
         bao("Xong! Link nhân viên: " + j.url + "/nv/", true);
+        if (cach === "cert") { try { await TISALink.goi("/tao", {}); hop.close(); linkRieng(); } catch (e) {} }      // có tên miền rồi thì làm luôn địa chỉ riêng cho nhân viên
         nut.textContent = "Đã tạo";
         return;
       } catch (e) { bao(e.message); }

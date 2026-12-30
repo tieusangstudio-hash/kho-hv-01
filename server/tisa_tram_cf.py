@@ -25,6 +25,7 @@ TEN_WORKER = "tram-tisa"
 TEN_D1 = "tram-tisa"
 TEN_R2 = "tram-tisa-kho"
 MA_WORKER = Path(__file__).resolve().parent.parent / "tram" / "tram-tisa.js"
+MA_CUA = MA_WORKER.with_name("cua-tisa.js")
 NGAY_TUONG_THICH = "2025-01-01"
 
 # Đường dẫn mở sẵn trang tạo token với đúng quyền cần (Cloudflare điền sẵn các quyền theo tham số permissionGroupKeys).
@@ -206,3 +207,52 @@ def dung(token: str, ten_mien: str = "", quan_tri: str = "", bao=None, api: str 
         rieng = gan_ten_mien(cf, acc, ten_mien, ten)
     b(100, "Xong")
     return {"tram": rieng or tram, "tram_workers_dev": tram, "quan_tri": quan_tri, "ten_mien": rieng, "ten_worker": ten}
+
+
+# ================================================================ cửa riêng từng máy (V5.26, tisa_link_may.py)
+def ten_mien_co(cf: CF) -> list:
+    """[{id, ten}] tên miền đang chạy trong tài khoản, để người dùng chọn. Không có quyền đọc thì coi như không có."""
+    try:
+        d = cf.goi("GET", "/zones?status=active&per_page=50")
+    except LoiCF:
+        return []
+    return [{"id": z["id"], "ten": z["name"]} for z in d.get("result") or [] if z.get("id") and z.get("name")]
+
+
+def tram_o_dau(cf: CF, tram: str) -> dict:
+    """{acc, ten, sd} của Trạm nhóm này trong tài khoản vừa đăng nhập. Đăng nhập nhầm tài khoản thì báo ngay, không dựng cửa vào chỗ trống."""
+    h = (urllib.parse.urlparse(tram).hostname or "").lower()
+    for a in cf.goi("GET", "/accounts?per_page=50").get("result") or []:
+        acc = a["id"]
+        co = {str(x.get("id") or "") for x in cf.goi("GET", f"/accounts/{acc}/workers/scripts").get("result") or []}
+        sd = _subdomain(cf, acc) if co else ""
+        ten = h.split(".")[0] if sd and h.endswith(f".{sd}.workers.dev") else ""
+        if not ten and not h.endswith(".workers.dev"):
+            for x in cf.goi("GET", f"/accounts/{acc}/workers/domains?hostname={h}").get("result") or []:
+                if x.get("hostname") == h:
+                    ten = str(x.get("service") or "")
+        if ten in co:
+            return {"acc": acc, "ten": ten, "sd": sd, "co": co}
+    raise LoiCF("Tài khoản Cloudflare vừa đăng nhập không phải tài khoản đang giữ kho của nhóm máy này. Đăng nhập đúng tài khoản rồi làm lại.")
+
+
+def dua_cua(cf: CF, acc: str, tram_ten: str, ten: str, loai: str) -> None:
+    """Đưa một cửa lên. Cửa dùng chung sổ máy (D1) với Trạm, không đụng gì tới mã hay khóa của Trạm."""
+    meta = {"main_module": "cua-tisa.js", "compatibility_date": NGAY_TUONG_THICH,
+            "bindings": [{"type": "d1", "name": "DB", "id": _d1(cf, acc, _ten_phu(tram_ten)[0])},
+                         {"type": "plain_text", "name": "CUA", "text": ten}, {"type": "plain_text", "name": "LOAI", "text": loai}]}
+    body, ct = _multipart([("metadata", "", "application/json", json.dumps(meta).encode()),
+                           ("cua-tisa.js", "cua-tisa.js", "application/javascript+module", MA_CUA.read_bytes())])
+    cf.goi("PUT", f"/accounts/{acc}/workers/scripts/{ten}", raw=body, content_type=ct)
+    cf.goi("POST", f"/accounts/{acc}/workers/scripts/{ten}/subdomain", {"enabled": True, "previews_enabled": False})
+
+
+def gan_mien_cua(cf: CF, acc: str, ten: str, zone_id: str, host: str) -> bool:
+    """Gắn tên miền con vào cửa. Trả False khi tên đó đang dùng cho việc khác (Cloudflare từ chối, bản ghi cũ giữ nguyên)."""
+    try:
+        cf.goi("PUT", f"/accounts/{acc}/workers/domains", {"environment": "production", "hostname": host, "service": ten, "zone_id": zone_id})
+        return True
+    except LoiCF as e:
+        if e.ma in (100116, 100117) or "already" in str(e).lower():
+            return False
+        raise

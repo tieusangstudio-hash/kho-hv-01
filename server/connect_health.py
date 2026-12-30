@@ -239,6 +239,12 @@ async def check_one(conn, pool=None) -> dict:
         if cau:
             _state.pop(conn["id"], None)
             return dict(rec, kind="may_khac", message=cau)
+    elif conn.get("auth") == "oauth":             # kết nối phải đăng nhập (HeyGen, SnapGen...) khóa cho máy khác: cũng không phải lỗi
+        import tisa_khoa_ket_noi
+        cau = await asyncio.to_thread(tisa_khoa_ket_noi.ly_do_khong_dung, conn)
+        if cau:
+            _state.pop(conn["id"], None)
+            return dict(rec, kind="may_khac", message=cau)
     # Connection OAuth CHƯA TỪNG có token (đăng nhập bỏ dở giữa chừng) → đỏ với lý do
     # thật, khỏi dial cho tốn công. Soi TRƯỚC nhánh connector ảo: meta-ads-graph/facebook-
     # pages cũng là oauth ảo, chưa đăng nhập mà báo xanh là nói dối.

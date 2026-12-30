@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.177] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V5.28: mỗi máy một link riêng, và khóa kết nối phải đăng nhập theo máy.** Dùng nhiều máy không còn phải đổi qua đổi lại trên một tên miền: mở hai link ở hai thẻ trình duyệt là điều khiển, giao việc cho hai máy cùng lúc. Trang Nhiều máy ghi rõ máy nào link gì, có nút Chép và nút Mở.
+- Bấm một nút là TISA BOT tự tạo link cho cả nhóm. Có tên miền trên Cloudflare thì ra kiểu may1.tenmien.com, may2.tenmien.com. Chưa có tên miền thì được link cố định miễn phí của Cloudflare. Tên nào đang dùng cho việc khác thì tự chọn tên kế bên, không ghi đè.
+- Bật Nhiều máy lần đầu là có link luôn. Thêm máy sau này, máy mới tự có link.
+- **Link riêng cho nhân viên** kiểu nhanvien.tenmien.com: ngắn, cố định, mở ra là trang đăng nhập của nhân viên. Đổi máy phục vụ nhân viên thì link vẫn giữ nguyên. Link cũ có /nv/ vẫn dùng được.
+- Bấm tên máy ở thanh trên cùng để mở máy khác ở thẻ mới. Đang đăng nhập ở máy này thì sang máy kia vào thẳng, không gõ lại mật khẩu. Tên máy hiện trước tiêu đề thẻ để khỏi nhầm.
+- **Khóa HeyGen, SnapGen, Higgsfield và các kết nối phải đăng nhập cho một máy.** Ở bảng "Máy nào giữ kết nối nào" trong trang Nhiều máy có thêm nhóm "Kết nối phải đăng nhập": chọn máy rồi bấm Khóa. Chỉ máy đó dùng và giữ đăng nhập, nên hai máy không còn làm văng nhau.
+- Đổi máy giữ thì lượt đăng nhập được mã hóa rồi gửi sang, không phải đăng nhập lại. Máy giữ đang tắt thì bấm Lấy luôn, rồi đăng nhập một lần ở máy mới.
+### Cải thiện
+- Kết nối do máy khác giữ thì thẻ ghi tên máy đang giữ, không còn báo đỏ.
+- Link của máy đang tắt sẽ báo máy đang tắt, không tự nhảy sang máy khác.
+- Link chung trước đây vẫn dùng được, luôn vào máy chính.
+- Các máy trong nhóm nên cùng lên bản này. Máy còn bản cũ vẫn chạy bình thường, nhưng chưa nhận được lượt đăng nhập gửi sang.
+
 ## [0.631.176] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V5.27: Dựng video dễ dùng hơn, có trợ lý nói chuyện chỉ từng nút.** Mở mục Dựng video là vào chế độ **Dễ dùng**: chỉ hiện nút cần thiết, hỏi "Hôm nay bạn muốn làm gì?" và có bảng 4 bước bên phải luôn chỉ việc kế tiếp. Muốn đủ công cụ như cũ thì bấm **Đầy đủ** ở đầu trang.

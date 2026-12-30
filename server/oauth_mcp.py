@@ -712,6 +712,16 @@ def _scope_bi_tu_choi(desc):
 _SCOPE_THU_LAI = 2   # tự bỏ phạm vi bị từ chối rồi mở lại trang đăng nhập tối đa ngần ấy lần, tránh vòng lặp
 
 
+def khoa_may_khac(conn_id) -> str:
+    """Câu nói rõ kết nối đang khóa cho máy nào trong Nhiều máy, "" khi máy này được đăng nhập."""
+    try:
+        import tisa_khoa_ket_noi
+        return tisa_khoa_ket_noi.chan_dang_nhap(conn_id)
+    except Exception as e:  # noqa: BLE001
+        print(f"[oauth] khóa theo máy {conn_id}: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
 async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=False):
     """Bắt đầu OAuth cho 1 connection. Trả {ok, url?} hoặc {ok:False, error}.
 
@@ -725,6 +735,9 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
     conn = _conn(conn_id)
     if not conn:
         return {"ok": False, "error": localefmt.chu("Kết nối không tồn tại", "Connection does not exist")}
+    chan = khoa_may_khac(conn_id)
+    if chan:
+        return {"ok": False, "error": chan}
     auth = (conn.get("connector") or {}).get("auth") or {}
     ent = _load().get(conn_id) or {}
     if _bo_client_cu:      # client đang lưu vừa bị máy chủ đăng nhập từ chối: đăng ký client mới
@@ -1190,13 +1203,56 @@ def _doi_xong(giay=8) -> None:
 atexit.register(_doi_xong)
 
 
+def _may_khac_giu(conn_id) -> bool:
+    """Trong Nhiều máy, lượt đăng nhập này đang khóa cho máy khác: máy này không dùng, không gia hạn. Phần khóa hỏng thì như trước nay."""
+    try:
+        import tisa_khoa_ket_noi
+        return tisa_khoa_ket_noi.ma_bi_giu(conn_id)
+    except Exception as e:  # noqa: BLE001
+        print(f"[oauth] khóa theo máy {conn_id}: {type(e).__name__}: {e}", file=sys.stderr)
+        return False
+
+
+def con_dung_duoc(conn_id, ent=None) -> bool:
+    """Có lượt đăng nhập và chưa thấy bị thu hồi. Chỉ đọc bản ghi, không gọi nhà cung cấp."""
+    ent = _load().get(conn_id) if ent is None else ent
+    if not isinstance(ent, dict) or not ent.get("access_token") or loi_gia_han(conn_id) == "het":
+        return False
+    return bool(secrets_store.decrypt(ent.get("refresh_token", ""))) or time.time() < float(ent.get("expires_at") or 0)
+
+
+_MA_KIN = ("access_token", "refresh_token")
+
+
+def lay_dang_nhap(conn_id) -> dict:
+    """Lượt đăng nhập đã giải mã để gửi sang máy khác trong Nhiều máy ({} khi không có gì dùng được). Đợi lượt gia hạn đang chạy xong đã, để
+    không gửi đi đúng mã vừa bị thay."""
+    async def lam():
+        async with _refresh_locks.setdefault(conn_id, asyncio.Lock()):
+            ent = _load().get(conn_id) or {}
+            return {**ent, **{k: secrets_store.decrypt(ent.get(k, "")) for k in _MA_KIN}} if con_dung_duoc(conn_id, ent) else {}
+    return asyncio.run_coroutine_threadsafe(lam(), _vong_rieng()).result(60)
+
+
+def dat_dang_nhap(conn_id, ma: dict) -> None:
+    """Đặt lượt đăng nhập máy khác vừa gửi sang, thay bản đang có. Từ giờ máy này gia hạn."""
+    ent = {**ma, **{k: secrets_store.encrypt(ma.get(k) or "") for k in _MA_KIN}}
+
+    async def lam():
+        async with _refresh_locks.setdefault(conn_id, asyncio.Lock()):
+            _giu(conn_id, lambda cu: ent)
+            _LOI_GIA_HAN.pop(conn_id, None)
+    asyncio.run_coroutine_threadsafe(lam(), _vong_rieng()).result(60)
+    _so_chu(conn_id, ent, True)
+
+
 async def auth_headers(conn_id, force=False, rejected=""):
     """{"Authorization": "Bearer ..."} cho connection oauth; tự refresh khi sắp hết hạn.
 
     `force` (0.400.0): the server just answered 401 to the header `rejected` (the full "Bearer ..." value). Refresh
     even though `expires_at` says the token is fresh, unless another caller already replaced that token."""
     ent = _load().get(conn_id)
-    if not ent or not ent.get("access_token"):
+    if not ent or not ent.get("access_token") or _may_khac_giu(conn_id):
         return {}
     if not force and time.time() <= float(ent.get("expires_at") or 0) - 60:
         return _bearer(ent)
@@ -1206,6 +1262,8 @@ async def auth_headers(conn_id, force=False, rejected=""):
 async def _gia_han(conn_id, ent, force, rejected):
     lock = _refresh_locks.setdefault(conn_id, asyncio.Lock())
     async with lock:
+        if _may_khac_giu(conn_id):                 # vừa bị khóa sang máy khác trong lúc xếp hàng
+            return {}
         ent = _load().get(conn_id) or ent          # someone may have refreshed while we waited
         due = time.time() > float(ent.get("expires_at") or 0) - 60
         replaced = force and _bearer(ent).get("Authorization", "") != rejected

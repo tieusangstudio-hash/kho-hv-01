@@ -577,10 +577,10 @@ def notebooklm_session_file(env: dict, home: str) -> bool:
 
 
 def _may_nay_giu(c) -> bool:
-    """Máy này có được mở nick Zalo của kết nối `c` không. Phần khóa theo máy hỏng thì cho mở như trước nay."""
+    """Máy này có được dùng kết nối `c` không (nick Zalo, kết nối phải đăng nhập). Phần khóa theo máy hỏng thì cho mở như trước nay."""
     try:
         import tisa_khoa_ket_noi
-        return tisa_khoa_ket_noi.zalo_duoc_mo(c)
+        return tisa_khoa_ket_noi.duoc_mo(c)
     except Exception as e:  # noqa: BLE001
         print(f"[mcp_store] khóa theo máy {c.get('id')}: {type(e).__name__}: {e}", file=sys.stderr)
         return True
@@ -593,7 +593,7 @@ def resolved(enabled_only=True, ca_may_khac=False):
     headers, env, perm, deny_tools, is_default, connector(dict catalog hoặc None)}.
 
     (V5.20) Nick Zalo mà máy khác trong Nhiều máy đang giữ (tisa_khoa_ket_noi) thì coi như đang tắt ở máy này: Zalo chỉ cho mỗi nick một phiên, hai
-    máy cùng mở là đá nhau văng. `ca_may_khac=True` để vẫn thấy chúng. Tên không gian công cụ tính trước khi lọc nên không đổi theo máy giữ."""
+    máy cùng mở là đá nhau văng. Kết nối phải đăng nhập (HeyGen, SnapGen, Higgsfield...) khóa cho máy khác cũng vậy. `ca_may_khac=True` để vẫn thấy chúng. Tên không gian công cụ tính trước khi lọc nên không đổi theo máy giữ."""
     d = _load()
     conns = [c for c in d["connections"] if c.get("enabled") or not enabled_only]
     counts = {}
@@ -618,7 +618,7 @@ def resolved(enabled_only=True, ca_may_khac=False):
         # giờ có mặt trong catalog. Phân biệt bằng đúng chuỗi đó, y như chỗ đặt namespace dưới.
         if con is None and c["connector_id"] != "custom":
             continue
-        may_khac = enabled_only and not ca_may_khac and c["connector_id"] == "zalo" and not _may_nay_giu(c)
+        may_khac = enabled_only and not ca_may_khac and (c["connector_id"] == "zalo" or c.get("auth") == "oauth") and not _may_nay_giu(c)
         secrets = secrets_store.decrypt_map(c.get("secrets") or {})
         headers = {}
         if con:

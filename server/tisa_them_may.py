@@ -853,6 +853,8 @@ def _lam_bat(token: str, mat_khau: str, ten_mien: str, tu_xa: bool) -> None:
                 dat("dung")
         dat("dung", 90, "Đang đặt máy này làm máy chính...")
         nm.khoi_tao(kq["tram"], kq["quan_tri"], mat_khau, them={"mk_nao": nm._ma_hoa_may(mat_khau)})
+        import tisa_link_may
+        tisa_link_may.sau_khi_bat(token, lambda pt, chu: dat("dung", 90 + pt * 0.09, chu))
         if tu_dat:
             nm._bo_token_dat()
         _bat.update(gd="xong", phan_tram=100, chu="Xong. Bộ não đang tự lên Trạm.", link="", ma="", dang_chay=False)

@@ -269,6 +269,49 @@ def _chay(binary: str, args: list, viec: str, timeout: float = 60):
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
+class TenDaDung(LoiCF):
+    """Tên miền con đang trỏ vào chỗ khác: chọn tên khác, hoặc ghi đè khi chắc chắn."""
+
+
+def tao_ham(binary: str, ten_tunnel: str) -> tuple:
+    """(id, mới hay không) của đường hầm tên `ten_tunnel`: có rồi thì dùng lại, chưa có thì tạo."""
+    ma, ra = _chay(binary, ["list", "-o", "json", "-n", ten_tunnel], "tìm tunnel cũ")
+    if ma == 0 and "[" in ra:
+        try:
+            ds = [t for t in _json.JSONDecoder().raw_decode(ra[ra.find("["):])[0] or [] if t.get("name") == ten_tunnel]
+            if ds:
+                return ds[0]["id"], False
+        except Exception:
+            pass
+    ma, ra = _chay(binary, ["create", "-o", "json", ten_tunnel], "tạo tunnel")
+    m = re.search(r'"id"\s*:\s*"([0-9a-f-]{36})"', ra) or re.search(r"\bwith id ([0-9a-f-]{36})", ra)
+    if ma != 0 or not m:
+        raise LoiCF("Cloudflare không tạo được tunnel: %s" % ra.strip()[-300:])
+    return m.group(1), True
+
+
+def tro_ten(binary: str, tid: str, host: str, ghi_de: bool = False) -> None:
+    """Trỏ tên miền con `host` về đường hầm `tid`. Tên đang dùng cho việc khác thì báo TenDaDung, không đụng vào."""
+    ma, ra = _chay(binary, ["route", "dns"] + (["--overwrite-dns"] if ghi_de else []) + [tid, host], "trỏ tên miền về máy này")
+    if ma == 0:
+        return
+    thap = ra.lower()
+    if "already exists" in thap:
+        raise TenDaDung("Tên %s đang dùng cho việc khác trên Cloudflare. Chọn tên miền con khác, hoặc tick "
+                        "\"Ghi đè\" nếu chắc chắn bỏ bản ghi cũ." % host)
+    if "zone" in thap and ("not" in thap or "invalid" in thap):
+        raise LoiCF("Tên miền %s không khớp tên miền đã chọn lúc đăng nhập Cloudflare." % host.split(".", 1)[-1])
+    raise LoiCF("Cloudflare không trỏ được tên miền: %s" % ra.strip()[-300:])
+
+
+def lay_token(binary: str, tid: str) -> str:
+    ma, ra = _chay(binary, ["token", tid], "lấy token chạy tunnel")
+    m = re.search(r"eyJ[A-Za-z0-9+/_=-]{40,}", ra)
+    if ma != 0 or not m:
+        raise LoiCF("Cloudflare không trả token chạy tunnel: %s" % ra.strip()[-200:])
+    return m.group(0)
+
+
 def cai_dat_bang_cert(binary: str, nhan: str, ten_mien: str, ghi_de: bool = False) -> dict:
     """Tạo/dùng lại tunnel, trỏ DNS, lấy token bằng cert.pem. Trả {hostname, tunnel_id, token, tunnel_moi}."""
     if not doc_cert():
@@ -280,38 +323,6 @@ def cai_dat_bang_cert(binary: str, nhan: str, ten_mien: str, ghi_de: bool = Fals
     if not re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", tm):
         raise LoiCF("Gõ tên miền gốc đã chọn lúc đăng nhập Cloudflare, vd: hocvientisa.com")
     host = "%s.%s" % (nhan, tm)
-    ten_tunnel = "tisabot-" + host.replace(".", "-")[:50]
-
-    ma, ra = _chay(binary, ["list", "-o", "json", "-n", ten_tunnel], "tìm tunnel cũ")
-    tid = ""
-    if ma == 0:
-        try:
-            ds = _json.loads(ra[ra.find("["):]) if "[" in ra else []
-            ds = [t for t in ds if t.get("name") == ten_tunnel]
-            tid = ds[0]["id"] if ds else ""
-        except Exception:
-            tid = ""
-    tunnel_moi = not tid
-    if not tid:
-        ma, ra = _chay(binary, ["create", "-o", "json", ten_tunnel], "tạo tunnel")
-        m = re.search(r'"id"\s*:\s*"([0-9a-f-]{36})"', ra) or re.search(r"\bwith id ([0-9a-f-]{36})", ra)
-        if ma != 0 or not m:
-            raise LoiCF("Cloudflare không tạo được tunnel: %s" % ra.strip()[-300:])
-        tid = m.group(1)
-
-    args = ["route", "dns"] + (["--overwrite-dns"] if ghi_de else []) + [tid, host]
-    ma, ra = _chay(binary, args, "trỏ tên miền về máy này")
-    if ma != 0:
-        thap = ra.lower()
-        if "already exists" in thap or "record with that host already exists" in thap:
-            raise LoiCF("Tên %s đang dùng cho việc khác trên Cloudflare. Chọn tên miền con khác, hoặc tick "
-                        "\"Ghi đè\" nếu chắc chắn bỏ bản ghi cũ." % host)
-        if "zone" in thap and ("not" in thap or "invalid" in thap):
-            raise LoiCF("Tên miền %s không khớp tên miền đã chọn lúc đăng nhập Cloudflare." % tm)
-        raise LoiCF("Cloudflare không trỏ được tên miền: %s" % ra.strip()[-300:])
-
-    ma, ra = _chay(binary, ["token", tid], "lấy token chạy tunnel")
-    m = re.search(r"eyJ[A-Za-z0-9+/_=-]{40,}", ra)
-    if ma != 0 or not m:
-        raise LoiCF("Cloudflare không trả token chạy tunnel: %s" % ra.strip()[-200:])
-    return {"hostname": host, "tunnel_id": tid, "token": m.group(0), "tunnel_moi": tunnel_moi}
+    tid, moi = tao_ham(binary, "tisabot-" + host.replace(".", "-")[:50])
+    tro_ten(binary, tid, host, ghi_de)
+    return {"hostname": host, "tunnel_id": tid, "token": lay_token(binary, tid), "tunnel_moi": moi}

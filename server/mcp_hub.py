@@ -1020,6 +1020,11 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
         suc_khoe = connect_health.snapshot()
     except Exception:
         suc_khoe = {}
+    try:
+        import tisa_khoa_ket_noi
+        may_khac = tisa_khoa_ket_noi.suc_khoe()
+    except Exception:
+        may_khac = {}
     # Vụ 02/09: một brain không thấy tool POS, model kết luận "nguồn chưa được gắn vào brain
     # này" rồi còn ghi điều đó vào bộ nhớ dài hạn. KHÔNG có khái niệm ấy: hub dựng tool từ
     # mcp_store.resolved() cho MỌI vault như nhau. Không thấy tool chỉ có hai lý do thật -
@@ -1038,6 +1043,9 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
         sk = suc_khoe.get(c.get("id")) or {}
         if not c.get("enabled"):
             rec["trang_thai"] = "ĐANG TẮT - bật lại ở trang Kết nối là mọi brain dùng được ngay."
+        elif c.get("id") in may_khac:
+            rec["trang_thai"] = ("MÁY KHÁC GIỮ, không phải hỏng, đừng bảo đăng nhập lại. " + may_khac[c["id"]]["message"]
+                                 + " Việc cần nguồn này thì giao cho máy đó bằng nút Máy làm ở ô chat.")
         elif c.get("id") in bo_qua:
             rec["trang_thai"] = ("KHÔNG DÒ ĐƯỢC lúc này nên tool của nguồn này đang vắng. Nói "
                                  "thẳng là nguồn đang hỏng/không nối được, bảo người dùng bấm "
@@ -3774,6 +3782,11 @@ async def validate_connection(conn_id):
     if not conn:
         return {"ok": False, "label": "", "tools": 0,
                 "error": localefmt.chu("Không tìm thấy kết nối", "Connection not found")}
+    if conn.get("auth") == "oauth":
+        import tisa_khoa_ket_noi
+        cau = await asyncio.to_thread(tisa_khoa_ket_noi.ly_do_khong_dung, conn)
+        if cau:                                    # máy khác trong Nhiều máy đang giữ lượt đăng nhập này
+            return {"ok": False, "label": "", "tools": 0, "error": cau}
     # Connector ẢO (không URL, không command, không phải internal): tool do PLUGIN phục vụ (vd
     # Meta/Facebook gọi Graph API/cookie), không có MCP server để dial. Coi là hợp lệ; đếm tool
     # theo tool_meta để hiển thị.

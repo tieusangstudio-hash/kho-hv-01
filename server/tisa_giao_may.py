@@ -235,11 +235,16 @@ def may_lam() -> dict:
     vai = n.get("vai") or {}
     chu = (vai.get("cong") or {}).get("may_id")
     ds = []
+    try:
+        import tisa_link_may as lm
+        so_link = lm.so()
+    except Exception:  # noqa: BLE001 - thiếu phần link thì menu máy vẫn mở được qua Trạm
+        lm = so_link = None
     for m in n.get("may") or []:
         giu = [k for k, v in vai.items() if (v or {}).get("may_id") == m.get("id")]
         ds.append({"id": m.get("id"), "ten": m.get("ten") or m.get("id"), "he": m.get("he") or "", "dang_bat": bool(m.get("dang_bat")),
                    "la_may_nay": m.get("id") == toi, "la_chu": m.get("id") == chu, "co_dia_chi": bool(m.get("dia_chi")),
-                   "viec_nang": "viec_nang" in giu})
+                   "viec_nang": "viec_nang" in giu, "link": lm.link_cua(m, so_link) if lm else ""})
     ds.sort(key=lambda x: (not x["la_may_nay"], not x["la_chu"], x["ten"].lower()))
     la_chu = chu == toi if chu else ("cong" in (NM._doc(NM.VAI_TT, {}) or {}).get("giu", []))
     return {"ok": True, "bat": True, "may_nay": {"id": toi, "ten": NM.ten_may(), "la_chu": bool(la_chu), "may_that": NM._ten_may_he()},

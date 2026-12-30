@@ -19,6 +19,7 @@
   var PH_GOC = null;       // chữ gợi ý gốc của ô chat
   var _choTep = 0;         // đang đợi tệp tải lên xong để gửi sang máy khác
   var LS_CHON = "tisa.mayLam.chon", LS_BIDANH = "tisa.mayLam.biDanh";
+  var DAU_TITLE = "";      // tên máy đang đặt trước tiêu đề thẻ trình duyệt
   var AN_NUT = true;       // 22/12/2026: ẩn nút chọn máy, ô chat làm trên máy đang mở
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -73,7 +74,8 @@
     ".tml-mo i{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}.tml-mo i.on{background:#22c55e}",
     ".tml-mo .tml-t{flex:1;min-width:0}.tml-mo .tml-t b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".tml-mo .tml-t small{display:block;color:var(--text3,#64748b);font-size:12px;margin-top:2px}.tml-mo .tml-ok{color:#F26A21;font-weight:800;flex:none}",
-    ".tml-mo.chon{background:rgba(242,106,33,.08)}",
+    ".tml-mo.chon{background:rgba(242,106,33,.08)}a.tml-mo{text-decoration:none;box-sizing:border-box}.tml-mo.chon[disabled]{opacity:1}.tml-ghi-mo{flex:none;font-size:12px;font-weight:650;color:#F26A21}[disabled] .tml-ghi-mo{color:var(--text3,#64748b)}",
+    ".tml-nhan .tml-mui{font-size:10px;opacity:.7;margin:0 4px 0 -2px}",
     ".tml-ghi{margin:6px 8px 4px;padding-top:8px;border-top:1px solid var(--border,rgba(23,47,114,.12));color:var(--text3,#64748b);font-size:12.5px;line-height:1.45}",
     ".tml-gan{margin:4px 0 0}.tml-gan .tml-mo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".tml-via{display:inline-flex;align-items:center;gap:5px}.tml-via svg{width:13px;height:13px}",
@@ -121,17 +123,40 @@
     if (!el) {
       el = D.createElement("a"); el.id = "tmlNhan"; el.href = "/tisa-nhieu-may/";
       el.addEventListener("click", function (e) {
-        if (W.TISADoiQuan && W.TISADoiQuan.moTrang) { e.preventDefault(); W.TISADoiQuan.moTrang("/tisa-nhieu-may/", "dq-nhieu-may"); }
+        if (e.metaKey || e.ctrlKey) return;
+        if (ST.d.may.length > 1) { e.preventDefault(); e.stopPropagation(); moCacMay(el); }
+        else if (W.TISADoiQuan && W.TISADoiQuan.moTrang) { e.preventDefault(); moQuanLy(); }
       });
       host.appendChild(el);
     }
-    var m = mayNay(), chu = !!m.la_chu;
-    var h = "<span class='tml-cham' aria-hidden='true'></span><b>" + esc(m.ten || "Máy này") + "</b><span class='tml-vai'>" + (chu ? "Máy chủ" : "Máy phụ") + "</span>";
+    var m = mayNay(), chu = !!m.la_chu, nhieu = ST.d.may.length > 1;
+    var h = "<span class='tml-cham' aria-hidden='true'></span><b>" + esc(m.ten || "Máy này") + "</b><span class='tml-vai'>" + (chu ? "Máy chủ" : "Máy phụ") + "</span>" + (nhieu ? "<span class='tml-mui' aria-hidden='true'>▾</span>" : "");
+    if (nhieu && m.ten && D.title.indexOf(m.ten + " | ") !== 0) D.title = m.ten + " | " + D.title.replace(DAU_TITLE, "");   // mở hai máy ở hai thẻ: nhìn thẻ là biết máy nào
+    DAU_TITLE = m.ten ? m.ten + " | " : "";
     if (el.getAttribute("data-k") !== h) { el.innerHTML = h; el.setAttribute("data-k", h); }
     el.className = "tml-nhan " + (chu ? "chu" : "phu");
     el.title = "Trang này đang chạy trên máy \"" + (m.ten || "") + "\"" + (m.may_that && m.may_that !== m.ten ? " (" + m.may_that + ")" : "") +
-      ", là " + (chu ? "máy chủ: tên miền trỏ về đây" : "máy phụ") + ". Ô chat làm việc trên máy này. Bấm để mở trang Nhiều máy.";
+      ", là " + (chu ? "máy chủ: tên miền trỏ về đây" : "máy phụ") + ". Ô chat làm việc trên máy này. " + (nhieu ? "Bấm để mở máy khác ở thẻ mới." : "Bấm để mở trang Nhiều máy.");
     el.setAttribute("aria-label", "Máy này: " + (m.ten || "") + ", " + (chu ? "máy chủ" : "máy phụ"));
+  }
+
+  function moQuanLy() { if (W.TISADoiQuan && W.TISADoiQuan.moTrang) W.TISADoiQuan.moTrang("/tisa-nhieu-may/", "dq-nhieu-may"); else location.href = "/tisa-nhieu-may/"; }
+  // V5.26 (chủ 29/12: "link này là vô máy 1, link này là vô máy 2"): bấm nhãn máy ra danh sách máy, mỗi máy mở ở một thẻ riêng bằng link của nó.
+  function moCacMay(nut) {
+    if (MENU) { dongMenu(); return; }
+    tai(true);
+    var m = D.createElement("div"); m.className = "tml-menu"; m.setAttribute("role", "menu");
+    m.innerHTML = "<h4>Các máy</h4>" + ST.d.may.map(function (x) {
+      var link = String(x.link || "").replace(/^https?:\/\//, ""), mo = !x.la_may_nay && x.dang_bat;
+      return "<" + (mo ? "a target='_blank' rel='noopener' href='/tisa-nhieu-may/mo/" + encodeURIComponent(x.id) + "'" : "button type='button' disabled") + " role='menuitem' class='tml-mo" + (x.la_may_nay ? " chon" : "") + "'>" +
+        "<i class='" + (x.dang_bat ? "on" : "") + "'></i><span class='tml-t'><b>" + esc(x.ten) + "</b><small>" + esc(link || (x.la_chu ? "Máy chủ" : "Máy phụ")) + "</small></span>" +
+        "<span class='tml-ghi-mo'>" + (x.la_may_nay ? "Đang mở" : x.dang_bat ? "Mở thẻ mới ↗" : "Đang tắt") + "</span></" + (mo ? "a" : "button") + ">";
+    }).join("") + "<div class='tml-gan'><button type='button' role='menuitem' class='tml-mo' data-ql='1'><span class='tml-t'><b>Quản lý nhiều máy</b></span></button></div>";
+    D.body.appendChild(m); MENU = m;
+    var r = nut.getBoundingClientRect();
+    m.style.left = Math.max(12, Math.min(r.left, innerWidth - m.offsetWidth - 12)) + "px"; m.style.top = r.bottom + 8 + "px";
+    m.addEventListener("click", function (e) { if (e.target.closest("[data-ql]")) { dongMenu(); moQuanLy(); } else if (e.target.closest("a")) setTimeout(dongMenu, 0); });
+    var dau = m.querySelector("a.tml-mo"); if (dau) dau.focus();
   }
 
   // ---------------------------------------------------------------- ngữ cảnh ô chat
@@ -250,7 +275,7 @@
     var dau = m.querySelector(".tml-mo.chon") || m.querySelector(".tml-mo:not([disabled])");
     if (dau) dau.focus();
   }
-  D.addEventListener("mousedown", function (e) { if (MENU && !MENU.contains(e.target) && !(e.target.closest && e.target.closest("#tmlPill"))) dongMenu(); }, true);
+  D.addEventListener("mousedown", function (e) { if (MENU && !MENU.contains(e.target) && !(e.target.closest && e.target.closest("#tmlPill, #tmlNhan"))) dongMenu(); }, true);
   D.addEventListener("keydown", function (e) { if (MENU && e.key === "Escape") { dongMenu(); var b = D.getElementById("tmlPill"); if (b) b.focus(); } });
 
   // ---------------------------------------------------------------- gửi việc sang máy khác
@@ -335,10 +360,9 @@
     } else {
       h += "<div class='tml-tiendo'>" + esc(r.tien_do || "Đang làm...") + "</div>";
     }
-    var quaTram = !/^(127\.|localhost|\[::1\])/.test(location.hostname);
     if (String(r.id).indexOf("tam") !== 0 && String(r.id).indexOf("loi") !== 0) {
       h += "<div class='tml-chan'>Cuộc trò chuyện này lưu trên máy " + ten + (r.ten_cong_su ? " (cộng sự " + esc(r.ten_cong_su) + ")" : "") + ". " +
-        (quaTram && r.may_id ? "<a href='/_tram/chon/" + encodeURIComponent(r.may_id) + "'>Mở máy " + ten + " để xem chi tiết</a>" : "Mở TISA BOT trên máy đó để xem chi tiết.") + "</div>";
+        (r.may_id ? "<a target='_blank' rel='noopener' href='/tisa-nhieu-may/mo/" + encodeURIComponent(r.may_id) + "'>Mở máy " + ten + " để xem chi tiết</a>" : "Mở TISA BOT trên máy đó để xem chi tiết.") + "</div>";
     }
     return h;
   }

@@ -8782,7 +8782,7 @@ async def connect_health_all():
     """Sức khoẻ mọi connection (vòng nền connect_health cập nhật) + đèn báo não (engines).
     Connection chưa check thì vắng mặt - UI hiểu là 'chưa rõ' (chấm vàng)."""
     import tisa_khoa_ket_noi
-    may_khac = await asyncio.to_thread(tisa_khoa_ket_noi.suc_khoe)      # nick Zalo máy khác trong Nhiều máy đang giữ
+    may_khac = await asyncio.to_thread(tisa_khoa_ket_noi.suc_khoe)      # kết nối máy khác trong Nhiều máy đang giữ
     return {"health": {**connect_health.snapshot(), **may_khac}, "engines": connect_health.engines_snapshot()}
 
 
@@ -9027,7 +9027,7 @@ async def connect_oauth_start(request: Request):
         # tránh mỗi lần bấm nút lại đẻ 1 connection mồ côi.
         pend = next((c for c in mcp_store.list_connections()
                      if c.get("connector_id") == data["connector_id"] and c.get("auth") == "oauth"
-                     and not oauth_mcp.status(c["id"]).get("connected")), None)
+                     and not oauth_mcp.status(c["id"]).get("connected") and not oauth_mcp.khoa_may_khac(c["id"])), None)
         if pend:
             conn_id = pend["id"]
             if fields:   # cập nhật lại client_id/secret nếu user nhập mới ở lần bấm này
@@ -9045,6 +9045,9 @@ async def connect_oauth_start(request: Request):
         request.url.scheme, request.url.netloc,
         request.headers.get("x-forwarded-proto", ""),
         request.headers.get("x-forwarded-host", "")) + "/connect/oauth/callback"
+    chan = oauth_mcp.khoa_may_khac(conn_id)       # khóa cho máy khác trong Nhiều máy: trả lời ở đây, đừng để đoạn dọn "xác" bên dưới xóa kết nối
+    if chan:
+        return {"ok": False, "id": conn_id, "error": chan}
     # `enable`: the card's Sign in button on a connection left off while it waited for a sign-in (tisa_add_mcp).
     res = await oauth_mcp.start_auth(conn_id, redirect, after={"enable": True} if data.get("enable") else None)
     # start_auth FAIL (vd Meta MCP beta allowlist từ chối DCR) mà connection chưa từng có

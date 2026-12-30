@@ -6246,6 +6246,7 @@
       if (chip.classList.contains("off")) { chip.title = window.t("cs.cn_h_off"); return; }
       const rec = h[chip.dataset.conn];
       dot.classList.remove("hok", "herr", "hunk");
+      chip.querySelectorAll(".cgiu").forEach(x => x.remove());
       if (!rec) { dot.classList.add("hunk"); chip.title = window.t("cs.cn_h_unchecked"); return; }
       let when = rec.checked_at ? " · " + window.t("cs.cn_h_checked") + " " + _lucNao(rec.checked_at) : "";
       if (rec.expiry_note) when += " · " + rec.expiry_note;   // a sign-in TISA BOT cannot renew (#1926, oauth_expiry.py)
@@ -6254,8 +6255,9 @@
         chip.title = window.t("cs.cn_h_ok", { so: rec.tools || 0 }) + when;
       } else if (rec.kind === "starting" || rec.kind === "may_khac") {
         // Still in its first start (often an npx download): not an error yet, so amber, not red.
-        // may_khac (V5.20): máy khác trong Nhiều máy đang giữ nick này, cũng không phải lỗi.
+        // may_khac (V5.20): máy khác trong Nhiều máy đang giữ kết nối này, cũng không phải lỗi. Ghi tên máy ngay trên thẻ.
         dot.classList.add("hunk");
+        if (rec.nhan_giu) chip.insertAdjacentHTML("beforeend", ' <span class="perm-chip cgiu" style="color:var(--text3)">' + esc(rec.nhan_giu) + "</span>");
         chip.title = (rec.message || window.t("cs.cn_h_unchecked")) + when;
       } else {
         dot.classList.add("herr");
