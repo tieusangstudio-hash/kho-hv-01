@@ -722,6 +722,28 @@ def khoa_may_khac(conn_id) -> str:
         return ""
 
 
+_CLIENT_BI_QUEN = re.compile(r"invalid_client|unauthorized_client|unknown client|client[ _-]?id\b.{0,120}(?:not found|unknown|not registered|does not exist|invalid)"
+                             r"|redirect[ _]ur[il].{0,300}not registered", re.I | re.S)
+
+
+async def _client_bi_quen(authorize_endpoint, client_id, redirect_uri, resource="") -> bool:
+    """Máy chủ đăng nhập còn nhận mã ứng dụng đã lưu không? Chủ báo 30/12/2026: SnapGen xoá ứng dụng lâu không dùng, trang của họ chỉ hiện
+    "Client ID ... not found" mà không báo về, nên TISA BOT cứ mở lại đúng mã chết. Hỏi thử một lần, không mang mã đăng nhập nào.
+    Chỉ trả True khi họ nói thẳng là không biết mã này; mất mạng hay trả lời lạ thì coi như còn, để không đổi mã đang tốt."""
+    q = {"response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri, "state": _secrets.token_urlsafe(12),
+         "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(_secrets.token_bytes(32)).digest()).rstrip(b"=").decode(),
+         "code_challenge_method": "S256"}
+    if resource:
+        q["resource"] = resource
+    try:
+        async with httpx.AsyncClient(timeout=8, follow_redirects=False) as client:
+            r = await client.get(authorize_endpoint, params=q, headers={"accept": "application/json, text/html"})
+    except Exception as e:      # noqa: BLE001
+        print(f"[oauth] chưa hỏi được mã ứng dụng: {type(e).__name__}", file=sys.stderr)
+        return False
+    return r.status_code in (400, 401, 403, 404) and bool(_CLIENT_BI_QUEN.search(r.text[:4000]))
+
+
 async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=False):
     """Bắt đầu OAuth cho 1 connection. Trả {ok, url?} hoặc {ok:False, error}.
 
@@ -789,6 +811,11 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
         client_secret = ""
         dcr_detail = ""      # error_description máy chủ trả về khi DCR bị từ chối (để báo minh bạch)
         dcr_mismatch = False
+        if client_id and _nguon_client == "da-luu" and md.get("registration_endpoint") and await _client_bi_quen(
+                authorize_endpoint, client_id, redirect_uri, canonical_resource(conn["url"], md.get("_prm_resource"))):
+            print(f"[oauth] {conn_id}: nơi đăng nhập đã xoá mã ứng dụng cũ, đăng ký mã mới", file=sys.stderr)
+            tisa_oauth_cimd.bo_client(may_chu, redirect_uri)
+            client_id = ""
         if not client_id and md.get("registration_endpoint"):
             try:
                 async with httpx.AsyncClient(timeout=20) as client:
