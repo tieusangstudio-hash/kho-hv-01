@@ -3645,6 +3645,8 @@
     if (nl.gui_file) chips.push(ic("paperclip") + " " + esc(window.t("ht.nl_file")));
     if (nl.tra_loi_tu_tisa) chips.push(ic("send") + " " + esc(window.t("ht.nl_tra_loi")));
     var ten = a.external_id ? (a.tien_to_ten || "") + a.external_id : "";
+    // (V5.29) Zalo cá nhân: tên chủ đặt đứng trước, tên hiển thị trên Zalo ghi nhỏ khi khác nhau.
+    if (!ten && a.ten_nick && a.ten_nick !== a.label) ten = window.t("cb.nick_zalo", { ten: a.ten_nick });
     // BRAIN hiện khi nó là thông tin MỚI, không phải lúc nào cũng hiện:
     //   - đang xem "mọi brain": mỗi thẻ phải tự nói nó thuộc về đâu;
     //   - tài khoản CHƯA gán chủ: nó hiện ở brain mặc định (#2452), và đó là thứ người dùng cần biết để gắn;
@@ -3707,7 +3709,8 @@
             ? '<button type="button" class="s-btn-ghost ht-acc-xoa">' + esc(window.t("common.delete")) + '</button>'
             // Kênh kiểu "account" (Zalo cá nhân) không xoá ở đây được: nó là một kết nối bên
             // trang Kết nối. Chỉ đường sang đó, đừng để thẻ câm.
-            : '<button type="button" class="s-btn-ghost ht-acc-ket-noi">' + ic("plug") + ' ' +
+            : '<button type="button" class="s-btn-ghost ht-acc-doi-ten">' + ic("pencil") + ' ' + esc(window.t("cs.fm_rename")) + '</button>' +
+              '<button type="button" class="s-btn-ghost ht-acc-ket-noi">' + ic("plug") + ' ' +
               esc(window.t("ht.mo_ket_noi")) + '</button>') +
         '</div>' +
       '</div>');
@@ -3733,6 +3736,15 @@
     if (nhapCu) nhapCu.onclick = function () { nhapTinCu(a, nhapCu); };
     var sua = c.querySelector(".ht-acc-sua");
     if (sua) sua.onclick = function () { moSuaTK(a); };
+    var dt = c.querySelector(".ht-acc-doi-ten");
+    if (dt) dt.onclick = async function () {
+      var moi = await window.TISAChatbots.doiTenNick(a.id, a.label || "");
+      if (!moi) return;
+      a.label = moi;
+      c.querySelector(".ht-acc-title strong").textContent = moi;
+      _dauVetTK = "";
+      taiTK(true);
+    };
     var kn = c.querySelector(".ht-acc-ket-noi");
     if (kn) kn.onclick = function () { try { window.TISANav.go("mcp"); } catch (e) {} };
     var xoa = c.querySelector(".ht-acc-xoa");

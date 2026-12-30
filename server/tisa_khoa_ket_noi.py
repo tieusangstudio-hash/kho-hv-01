@@ -636,7 +636,7 @@ def co_gi() -> dict:
         if dt in ra or (dt.startswith("zalo-kn:") and not c.get("enabled")):
             continue
         ten_bot, bat, _ = _bot_cua(c["id"])
-        ra[dt] = {"loai": "zalo", "ten": str(c.get("label") or "Zalo")[:60], "nd": c["id"], "phien": bool(_uid_home(_home(c))),
+        ra[dt] = {"loai": "zalo", "ten": str(c.get("label") or "Zalo")[:60], "ten_luc": float(c.get("label_luc") or 0), "nd": c["id"], "phien": bool(_uid_home(_home(c))),
                   "bat": bool(c.get("enabled")), "bot": ten_bot, "tt": _tinh_zalo(c, dt)}
     try:
         import channel_accounts
@@ -679,6 +679,26 @@ def dn_gi() -> dict:
             tt = "can_dn" if not co else "moi" if not r else "chay" if r.get("ok") else "can_dn" if r.get("kind") == "auth" else "loi"
         ra[dt] = {"loai": "dn", "ten": str(c.get("label") or c.get("connector_id") or "")[:60], "nd": c["id"], "dn": co, "bat": bat, "bot": "", "tt": tt}
     return ra
+
+
+def _theo_ten_moi() -> None:
+    """(V5.29) Chủ đổi tên một nick Zalo ở máy nào thì mọi máy hiện tên đó: máy nào cũng ghi vào sổ tên mình đang dùng kèm lúc đặt, tên đặt sau
+    cùng thắng. Máy còn bản cũ không ghi lúc đặt nên không bao giờ thắng."""
+    import mcp_store
+    toi, moi = _toi(), {}
+    for mid, x in (_so().get("may") or {}).items():
+        for dt, d in (((x or {}).get("co") or {}) if mid != toi else {}).items():
+            if dt.startswith("zalo") and (d or {}).get("ten") and float(d.get("ten_luc") or 0) > moi.get(dt, (0, ""))[0]:
+                moi[dt] = (float(d["ten_luc"]), str(d["ten"]))
+    doi = False
+    for c in ds_zalo() if moi else []:
+        luc, ten = moi.get(dt_zalo(c), (0, ""))
+        if luc > float(c.get("label_luc") or 0):
+            doi = mcp_store.theo_ten(c["id"], ten, luc) or doi
+    if doi:
+        import mcp_hub
+        mcp_hub.invalidate_cache()
+        nm.nhat_ky("theo_ten_zalo_may_khac", so=len(moi))
 
 
 def _co_may(x: dict) -> dict:
@@ -1238,6 +1258,10 @@ def _mot_vong() -> bool:
     except Exception as e:  # noqa: BLE001
         nm.nhat_ky("loi_bot_theo_may_chinh", loi=f"{type(e).__name__}: {e}"[:200])
         _tt["dau_bot"] = (nm.CHO_CAU_HINH / "chatbots.json.json").stat().st_mtime_ns if (nm.CHO_CAU_HINH / "chatbots.json.json").is_file() else None
+    try:
+        _theo_ten_moi()
+    except Exception as e:  # noqa: BLE001
+        nm.nhat_ky("loi_theo_ten_zalo", loi=f"{type(e).__name__}: {e}"[:200])
     _bao_tinh_hinh(gap=dang)
     return dang
 

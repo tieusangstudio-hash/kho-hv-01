@@ -6622,7 +6622,8 @@
         : esc(window.t("cs.cn_connect_head")) + " " + esc((con.name || "").toUpperCase()))
       + '<div class="conn-form">' + risk + guide
       + (again ? '<div class="mp-note">' + esc(window.t("cs.cn_qr_relogin_note")) + '</div>'
-        : '<label class="mcp-lb">' + esc(window.t("cs.cn_label_short")) + '<input class="js-input" id="qLabel"></label>')
+        : '<label class="mcp-lb">' + esc(window.t("cs.cn_label_short")) + '<input class="js-input" id="qLabel" maxlength="60"' + (generic ? "" : ' placeholder="' + esc(window.t("cs.cn_label_zalo_vd")) + '"') + '></label>'
+          + (generic ? "" : '<div class="mp-note">' + esc(window.t("cs.cn_label_zalo_note")) + '</div>'))
       + ack
       + '<button class="mp-btn primary" id="qGo"' + (warns.length ? " disabled" : "") + '>' + esc(window.t(con.risk ? "cs.cn_qr_risk" : "cs.cn_qr_show")) + '</button>'
       + '<div id="qrZone"></div></div>'
@@ -6979,8 +6980,11 @@
       } else if (act === "default") {
         await postJson("/connect/default", { id: c.id }); closeConnModal(); renderConnect(el);
       } else if (act === "rename") {
-        const v = prompt(window.t("cs.fm_new_name"), c.label || ""); if (v === null) return;
-        await postJson("/connect/update", { id: c.id, label: v.trim() }); closeConnModal(); renderConnect(el);
+        // Hộp nhập của TISA BOT, không dùng prompt(): khung nhúng và app không mở được prompt(), bấm Đổi tên là không có gì xảy ra.
+        const v = await window.TISANhap(window.t("cs.fm_new_name"), c.label || ""); if (v === null) return;
+        const r = await postJson("/connect/update", { id: c.id, label: v.trim() });
+        if (!r.ok) { note.textContent = r.error || window.t("cs.cn_error_low"); return; }
+        closeConnModal(); renderConnect(el);
       } else if (act === "perm") {
         openPermPicker(el, c, con);
       } else if (act === "deny") {

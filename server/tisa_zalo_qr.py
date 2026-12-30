@@ -583,4 +583,6 @@ def gan():
     """Thay start/status của zalo_login (main.py gọi qua tên module nên thay là ăn ngay)."""
     zl.start = start
     zl.status = status
+    import tisa_ten_zalo
+    tisa_ten_zalo.gan()
     zl._SESS_TTL = max(getattr(zl, "_SESS_TTL", 900), TONG + CHUAN_BI_TOI_DA + 300)

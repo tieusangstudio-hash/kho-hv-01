@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.178] - 2026-12-30
+### Fixed
+- **TISA V5.29: a Zalo account keeps the name you give it.** Until now a new account showed its Zalo display name even when you typed your own, so two accounts with the same Zalo name looked identical. The name you type is now kept. Leave it empty to use the Zalo name; if that name is taken, a number is added, for example "Shop Lan (2)".
+- Scanning the QR code again for an existing account with a new name now renames it.
+- Rename on the Connections page works inside the app and in embedded windows, and tells you when the name could not be saved.
+- With several machines, a rename made on one machine reaches the others, and the main machine no longer puts the old name back. Update every machine in the group to this release.
+- After a rename the Inbox shows the new name right away instead of waiting for the next message.
+### Improved
+- **Rename from the Edit bot dialog:** press the pencil next to each account. The channel card in Conversations has a Rename button too.
+- When you pick channels for a bot, the Zalo name is shown in small text under the name you gave. If two channels share a name, a hint asks you to rename one.
+- Your name for an account is only for you; customers never see it. In groups the bot still answers to the account's Zalo name.
+
 ## [0.631.177] - 2026-12-30
 ### Added
 - **TISA V5.28: every machine has its own link, and connections that need a sign-in can be locked to one machine.** With several machines you no longer switch back and forth on one domain: open two links in two browser tabs and work with both machines at once. The Machines page shows which link belongs to which machine, with Copy and Open buttons.

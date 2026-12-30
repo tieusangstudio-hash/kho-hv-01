@@ -382,6 +382,8 @@ def add_connection(connector_id, data):
         "deny_tools": data.get("deny_tools") or [],
         "is_default": not any(c.get("connector_id") == connector_id for c in d["connections"]),
     }
+    if data.get("label_luc"):           # (V5.29) lúc chủ đặt tên, để nhiều máy biết tên nào mới hơn (tisa_ten_zalo)
+        conn["label_luc"] = float(data["label_luc"])
     d["connections"].append(conn)
     _save(d)
     return conn["id"], None
@@ -395,11 +397,17 @@ def update_connection(cid, patch):
     c = _find(d, cid)
     if not c:
         return False
+    ten_cu = c.get("label")
     for k in ("label", "transport", "url", "command", "auth"):
         if patch.get(k) is not None:
             c[k] = patch[k].strip() if isinstance(patch[k], str) else patch[k]
     if patch.get("name") is not None:   # alias legacy
         c["label"] = str(patch["name"]).strip() or c["label"]
+    if c.get("connector_id") == "zalo" and c.get("label") != ten_cu:
+        if not c.get("label"):          # xóa trắng tên thì không còn gì để phân biệt: giữ tên cũ
+            c["label"] = ten_cu
+        else:
+            c["label_luc"] = time.time()
     if patch.get("perm") in mcp_catalog.PERM_RANK:
         c["perm"] = patch["perm"]
     for k in ("args", "deny_tools"):
@@ -483,6 +491,19 @@ def forget_cred_dir(conn):
 def forget_cred_dir_by_id(cid):
     """Bản gọi theo id cho endpoint 'đăng nhập lại' - giữ nguyên connection, chỉ vứt token."""
     return forget_cred_dir(_find(_load(), cid))
+
+
+@_locked
+def theo_ten(cid, ten, luc):
+    """(V5.29) Nhận tên chủ đặt ở máy khác trong Nhiều máy, kèm lúc đặt ở máy đó. True khi có đổi."""
+    d = _load()
+    c = _find(d, cid)
+    ten = str(ten or "").strip()[:60]
+    if not c or not ten or float(c.get("label_luc") or 0) >= float(luc or 0):
+        return False
+    c["label"], c["label_luc"] = ten, float(luc)
+    _save(d)
+    return True
 
 
 @_locked
@@ -785,6 +806,7 @@ def resolved(enabled_only=True, ca_may_khac=False):
                 print(f"[mcp_store] zalo push env {c['id']}: {type(e).__name__}: {e}", file=sys.stderr)
         out.append({
             "id": c["id"], "connector_id": c["connector_id"], "label": c.get("label"),
+            "ten_tu_dat": bool(c.get("label_luc")),         # chủ tự đặt tên này (tisa_ten_zalo.ten_goi)
             "slug": c.get("slug"), "namespace": ns,
             "transport": c.get("transport") or "http",
             # Connector khai url_template (server nằm trên tên miền của CHÍNH user, vd n8n tự

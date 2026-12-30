@@ -1190,7 +1190,8 @@ class Transport:
                 return
         elif nhom:
             conn = zc.ket_noi_theo_id(self.conn_id) or {}
-            tag, rep = zc.nhan_dien_goi(self.conn_id, ev, (conn.get("label") or "",))
+            ten_goi = zc.ten_goi(conn)
+            tag, rep = zc.nhan_dien_goi(self.conn_id, ev, ten_goi)
             # Issue #2372: what the person sends while their own call is still being answered is part of that call
             # ("@bot kiểm tra đơn", then "mã 985"): answered like it, together with it. Photos joined it on arrival
             # (`_gather_photo(follow=)`); a bare file keeps its own rule (`zc.remember_bare_file`).
@@ -1205,7 +1206,7 @@ class Transport:
             if self.policy is not None:
                 # Tên gọi tự suy của nick (nhãn kết nối, tên hiển thị học được) để nhận ra gọi tên trơn
                 # ("nhi mai ơi"); tin nào gọi chắc chắn thì `prepare` đặt `meta["mentioned"]`.
-                meta["aliases_auto"] = [conn.get("label") or "", (zc._ID_MINH.get(self.conn_id) or {}).get("ten") or ""]
+                meta["aliases_auto"] = [*ten_goi, (zc._ID_MINH.get(self.conn_id) or {}).get("ten") or ""]
                 meta["ts"] = float(ev.get("created_at") or time.time())
                 try:
                     pol = self.policy.prepare(text, meta)

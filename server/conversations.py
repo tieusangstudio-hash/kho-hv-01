@@ -2923,6 +2923,16 @@ def doc_trang_thai(key: str, mac_dinh: str = "") -> str:
         return mac_dinh
 
 
+def dat_ten_tai_khoan(channel: str, account_id: str, ten: str) -> int:
+    """(V5.29) Chủ vừa đổi tên một tài khoản kênh: các cuộc chat đã có hiện tên mới ngay, không chờ tin nhắn kế tiếp."""
+    with _lock:
+        db = _conn()
+        n = db.execute("UPDATE channel_accounts SET display_name=?, updated_at=? WHERE channel=? AND external_account_id=? AND display_name<>?",
+                       (_s(ten, MAX_TEN).strip(), _now(), str(channel), str(account_id), _s(ten, MAX_TEN).strip())).rowcount
+        db.commit()
+    return int(n or 0)
+
+
 def ghi_trang_thai(key: str, value: str) -> None:
     try:
         with _lock:

@@ -6093,6 +6093,16 @@ a.jv-mt-open .ic { width: 17px; height: 17px; }
   border: 1px solid var(--border); border-radius: 999px; background: var(--surface-1); font-size: 15px;
   color: var(--text); }
 .cb-tom-chip > svg, .cb-tom-chip > img, .cb-tom-chip > span:first-child { flex: none; }
+/* (V5.29) Bút chì đổi tên nick Zalo ngay cạnh tên, và dòng nhắc khi hai kênh trùng tên. */
+.cb-doi-ten { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text3); cursor: pointer; }
+.cb-doi-ten:hover, .cb-doi-ten:focus-visible { background: var(--surface-3); color: var(--accent); }
+.cb-doi-ten .ic { width: 16px; height: 16px; }
+.cb-form label.cb-tk { display: flex; margin: 0; }   /* luật `.cb-form label` ở trên ép thành khối, đẩy bút chì xuống hàng riêng */
+.cb-tk .cb-doi-ten { margin-left: auto; }
+.cb-tom-chip .cb-doi-ten { width: 28px; height: 28px; margin-right: -6px; }
+.cb-trung-ten { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2); }
+.cb-trung-ten .ic { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .cb-tom-ten { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-ag-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border);
   border-radius: 12px; background: var(--surface-1); margin-bottom: 8px; }

@@ -842,6 +842,42 @@
     } catch (e) { return ""; }
   }
 
+  // ===== Tên của nick Zalo cá nhân (V5.29) =====
+  // Chủ 30/12/2026: hai nick cùng hiện "Tiêu Sang", không biết cái nào là cái nào. Tên chủ đặt đứng trước, tên hiển thị trên Zalo ghi nhỏ
+  // bên dưới khi hai tên khác nhau, và nút bút chì đổi tên ngay tại chỗ.
+  function dongNick(a) {
+    var nick = String(a.ten_nick || "").trim();
+    return nick && nick !== String(a.label || "").trim() ? ' · ' + esc(window.t("cb.nick_zalo", { ten: nick })) : "";
+  }
+  function nutDoiTen(a, ten) {
+    if (kenhCua(a.channel).kind !== "account") return "";
+    var chu = window.t("cb.doi_ten_nick", { ten: ten });
+    return '<button type="button" class="cb-doi-ten" data-doi-ten="' + esc(a.id) + '" title="' + esc(chu) + '" aria-label="' + esc(chu) + '">' +
+      ic("pencil") + '</button>';
+  }
+  function trungTen(ds) {
+    var co = {};
+    return ds.some(function (a) {
+      var k = a.channel + " " + String(a.ten || a.label || "").trim().toLowerCase();
+      return co[k] || !(co[k] = true);
+    });
+  }
+  // Hỏi tên mới rồi lưu. Trả tên đã lưu, "" khi huỷ hoặc không lưu được (đã báo).
+  async function doiTenNick(id, tenCu) {
+    var moi = await window.TISANhap(window.t("cb.doi_ten_hoi"), tenCu || "");
+    moi = String(moi || "").trim().slice(0, 60);
+    if (!moi || moi === tenCu) return "";
+    try {
+      await api("/connect/update", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify({ id: id, label: moi }) });
+    } catch (e) { alert(window.t("cb.doi_ten_loi") + " " + e.message); return ""; }
+    var dat = function (a) { if (a.id === id) a.label = moi; };
+    _bots.forEach(function (b) { (b.accounts || []).forEach(dat); });
+    _tkRanh.forEach(dat);
+    _tkBan.forEach(dat);
+    return moi;
+  }
+
   // Danh sách tài khoản kênh để TÍCH CHỌN: tài khoản bot này đang trực (khi sửa) + tài khoản
   // chưa bot nào trực. Tài khoản đang do bot khác trực không hiện: mỗi token một poller.
   // `chinhXac`: khi vẽ LẠI giữa chừng (vừa nối thêm một kênh), `chonSan` là toàn bộ sự thật về
@@ -860,7 +896,7 @@
       return '<div class="cb-tk cb-tk-khoa" aria-disabled="true">' +
         '<span class="cb-tk-logo">' + logoKenh(a.channel, "18px") + '</span>' +
         '<span class="cb-tk-text"><b>' + esc(a.label || k.nhan) + '</b><small>' + esc(k.nhan) +
-        (a.external_id ? ' · ' + esc((k.tien_to_ten || "") + a.external_id) : "") + '</small>' +
+        (a.external_id ? ' · ' + esc((k.tien_to_ten || "") + a.external_id) : "") + dongNick(a) + '</small>' +
         '<small class="cb-tk-luu-y">' + ic("lock") + ' ' + esc(window.t("cb.tk_khoa", { bot: a.bot_name || "?" })) +
         (khac ? ' ' + esc(window.t("cb.tk_khoa_brain", { brain: tb ? tb(a.bot_brain) : a.bot_brain })) : "") + '</small>' +
         '</span></div>';
@@ -877,12 +913,12 @@
         (chon[a.id] ? " checked" : "") + ' data-k="' + esc(a.channel) + '" data-ten="' + esc(ten) + '">' +
         '<span class="cb-tk-logo">' + logoKenh(a.channel, "18px") + '</span>' +
         '<span class="cb-tk-text"><b>' + esc(ten) + '</b><small>' + esc(k.nhan) +
-        (a.external_id ? ' · ' + esc((k.tien_to_ten || "") + a.external_id) : "") + '</small>' +
+        (a.external_id ? ' · ' + esc((k.tien_to_ten || "") + a.external_id) : "") + dongNick(a) + '</small>' +
         // Kênh kiểu "account" (Zalo cá nhân) là nick của CHÍNH chủ: bot trả lời dưới tên chủ nên
         // nói thẳng ngay lúc chọn. Đọc theo `kind` do server khai, không đoán theo id kênh.
         (k.kind === "account" ? '<small class="cb-tk-luu-y">' + esc(window.t("cb.tk_ca_nhan_luu_y")) + '</small>' : "") +
-        '</span></label>';
-    }).join("") + '</div>' + khoaBox;
+        '</span>' + nutDoiTen(a, ten) + '</label>';
+    }).join("") + '</div>' + (trungTen(ds) ? '<div class="cb-trung-ten">' + ic("info") + ' <span>' + esc(window.t("cb.trung_ten")) + '</span></div>' : "") + khoaBox;
   }
 
   // Mở modal "Thêm tài khoản" của tab Tài khoản bot (chatbots.js KHÔNG tự dựng lại form dán token: xem
@@ -1777,8 +1813,9 @@
           // khác nhau đúng ở chỗ có nhóm hay không, nên chỉ nhìn logo thì không hiểu vì sao mục nhóm biến mất.
           return '<span class="cb-kenh-chip cb-tom-chip">' + logoKenh(a.channel) +
                  '<span class="cb-tom-ten">' + esc(a.ten) + '</span>' +
-                 '<span class="cb-tom-kenh">' + esc(kenhCua(a.channel).nhan) + "</span></span>";
-        }).join("") : '<span class="cb-warn">' + esc(window.t("cb.chua_chon_tk")) + '</span>') + '</div>';
+                 '<span class="cb-tom-kenh">' + esc(kenhCua(a.channel).nhan) + "</span>" + nutDoiTen(a, a.ten) + "</span>";
+        }).join("") : '<span class="cb-warn">' + esc(window.t("cb.chua_chon_tk")) + '</span>') + '</div>' +
+        (trungTen(ds) ? '<div class="cb-trung-ten">' + ic("info") + ' <span>' + esc(window.t("cb.trung_ten")) + '</span></div>' : "");
       var nut = t.querySelector(".cb-doi-tk");
       if (nut) nut.onclick = function () { veBuoc(1); };
     }
@@ -1793,6 +1830,20 @@
       loadExcChats();
     }
     noiTK();
+    // Đổi tên một nick ngay trong form (bước 1 và dòng tóm tắt ở bước 2). Vẽ lại danh sách mà giữ nguyên các ô đang tích.
+    box.addEventListener("click", async function (e) {
+      var nut = e.target.closest("[data-doi-ten]");
+      if (!nut) return;
+      e.preventDefault();               // nút nằm trong <label>: không để cú bấm tích hay bỏ tích ô chọn
+      var id = nut.dataset.doiTen, o = box.querySelector('.cb-tk-o[value="' + CSS.escape(id) + '"]');
+      var moi = await doiTenNick(id, o ? o.dataset.ten || "" : "");
+      if (!moi) return;
+      ((b && b.accounts) || []).forEach(function (a) { if (a.id === id) a.label = moi; });
+      var giu = tkDangChon().map(function (a) { return a.id; });
+      box.querySelector("#cbTkBox").innerHTML = veChonTK(b, giu, true);
+      noiTK();
+      tai(true);
+    });
 
     box.querySelector(".cb-noi-kenh").onclick = function () {
       noiKenhMoi(function (aid) {
@@ -1979,5 +2030,5 @@
     })();
   }
 
-  window.TISAChatbots = { render: render };
+  window.TISAChatbots = { render: render, doiTenNick: doiTenNick };
 })();

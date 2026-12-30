@@ -264,6 +264,11 @@ def _renew(sess, conn, own_ids):
         connect_health.forget(conn["id"])
     except Exception:       # noqa: BLE001
         pass
+    # (V5.29) Chủ bấm THÊM kết nối, gõ tên, mà nick này đã có sẵn: phiên được làm mới, và tên vừa gõ là tên chủ muốn thấy. Đăng nhập lại từ
+    # thẻ có sẵn (`target`) thì hộp thoại không hỏi tên, giữ nguyên tên cũ.
+    typed = "" if sess.get("target") else str(sess.get("label") or "").strip()[:60]
+    if typed and typed != name and mcp_store.update_connection(conn["id"], {"label": typed}):
+        name = typed
     # The sign-in folder only carried the session over: removed when the CLI has exited (`_reader`).
     sess.update(state="done", label=name[:60], conn_id=conn["id"], renewed=True, drop_home=True)
     try:
@@ -338,17 +343,23 @@ def _finish_ok(sess, obj):
         if sess.get("state") == "done":
             _bao_da_quet(own, target["id"])
         return
-    label = (obj.get("displayName") or obj.get("display_name") or obj.get("name")
-             or obj.get("ownId") or obj.get("own_id") or sess["label"] or "Zalo")
+    # (V5.29) Tên chủ gõ thắng tên hiển thị trên Zalo: hai nick của một người thường trùng tên hiển thị, lấy tên đó là không phân biệt được.
+    label = str(sess.get("label") or "").strip()[:60]
+    typed = bool(label)
+    if not typed:
+        import tisa_ten_zalo
+        label = tisa_ten_zalo.ten_chua_dung(str(obj.get("displayName") or obj.get("display_name") or obj.get("name")
+                                                or obj.get("ownId") or obj.get("own_id") or "Zalo")[:60])
     cid, err = mcp_store.add_connection("zalo", {
-        "label": str(label)[:60],
+        "label": label,
         "config": {"home_dir": sess["home"]},
+        **({"label_luc": time.time()} if typed else {}),
     })
     if err:
         sess.update(state="error", error=localefmt.chu(f"Đăng nhập được nhưng không lưu kết nối: {err}",
                                                        f"Signed in, but the connection could not be saved: {err}"))
         return
-    sess.update(state="done", label=str(label)[:60], conn_id=cid)
+    sess.update(state="done", label=label, conn_id=cid)
     _bao_da_quet(own, cid)
     try:
         import mcp_hub

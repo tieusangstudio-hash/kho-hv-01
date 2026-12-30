@@ -169,7 +169,7 @@ def _tai_khoan_thong_nhat(brain: str = "") -> list:
                     "id": a["id"], "account_key": key, "kind": "account",
                     "channel": s.id, "channel_label": s.nhan, "logo": s.logo, "mau": s.mau,
                     "label": a.get("label") or s.nhan, "external_id": "", "tien_to_ten": "",
-                    "token_set": True, "meta": {},
+                    "ten_nick": a.get("ten_nick") or "", "token_set": True, "meta": {},
                     "bot_id": b.get("id") or "", "bot_name": b.get("name") or "",
                     "bot_icon": b.get("icon") or "", "bot_enabled": bool(b.get("enabled")),
                     "bot_brain": b.get("brain") or "",

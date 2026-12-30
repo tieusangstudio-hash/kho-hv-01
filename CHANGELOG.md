@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.178] - 2026-12-30
+### Sửa lỗi
+- **Bộ TISA V5.29: nick Zalo giữ đúng tên bạn đặt.** Trước đây thêm nick mới có gõ tên riêng mà vẫn hiện tên trên Zalo, nên hai nick cùng tên trông giống hệt nhau, không biết cái nào là cái nào. Giờ tên bạn gõ luôn được giữ. Để trống thì lấy tên trên Zalo, trùng tên thì tự thêm số, ví dụ "Shop Lan (2)".
+- Quét QR lại một nick đã có mà gõ tên mới thì nick đổi sang tên mới.
+- Nút Đổi tên ở trang Kết nối chạy được trong app và khung nhúng. Lưu không được thì báo rõ, không im lặng.
+- Dùng nhiều máy: đổi tên nick ở máy nào thì các máy khác nhận theo, máy chính không ghi đè tên cũ lên nữa. Các máy trong nhóm nên cùng lên bản này.
+- Đổi tên nick xong, Hộp thư hiện tên mới ngay, không phải chờ tin nhắn kế tiếp.
+### Cải thiện
+- **Đổi tên ngay trong hộp Sửa bot:** bấm nút bút chì cạnh từng nick. Thẻ kênh trong Hội thoại cũng có nút Đổi tên.
+- Khi chọn kênh cho bot, tên trên Zalo ghi nhỏ bên dưới tên bạn đặt. Hai kênh trùng tên thì có dòng nhắc đặt lại.
+- Tên bạn đặt chỉ để bạn phân biệt, khách không thấy. Trong nhóm, bot vẫn nhận ra khi có người gọi tên trên Zalo của nick.
+
 ## [0.631.177] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V5.28: mỗi máy một link riêng, và khóa kết nối phải đăng nhập theo máy.** Dùng nhiều máy không còn phải đổi qua đổi lại trên một tên miền: mở hai link ở hai thẻ trình duyệt là điều khiển, giao việc cho hai máy cùng lúc. Trang Nhiều máy ghi rõ máy nào link gì, có nút Chép và nút Mở.

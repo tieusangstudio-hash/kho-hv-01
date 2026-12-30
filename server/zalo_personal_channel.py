@@ -149,12 +149,15 @@ def ket_noi_theo_id(conn_id: str) -> Optional[dict]:
 
 def tai_khoan() -> List[dict]:
     """Cho trang Hộp thư: mỗi tài khoản Zalo kèm cờ theo dõi và trạng thái vòng đọc."""
+    import tisa_ten_zalo
+    import zalo_login
     cfg = _cau_hinh()
     out = []
     for c in _ket_noi():
         tt = _TT.get(c["id"]) or {}
         out.append({
             "id": c["id"], "label": c.get("label") or "Zalo", "channel": KENH,
+            "ten_nick": tisa_ten_zalo.ten_nick(zalo_login.conn_home(c)),
             "theo_doi": bool(cfg.get(c["id"])),
             "lan_cuoi": tt.get("lan_cuoi") or 0, "loi": tt.get("loi") or "",
             "so_tin": int(tt.get("so_tin") or 0),
@@ -1926,6 +1929,12 @@ def _ds(v: Any) -> list:
     return list(v) if isinstance(v, (list, tuple)) else ([] if v in (None, "") else [v])
 
 
+def ten_goi(conn: dict) -> tuple:
+    """(V5.29) Tên người trong nhóm dùng để gọi nick này: tên hiển thị trên Zalo, không phải tên chủ đặt để tự phân biệt."""
+    import tisa_ten_zalo
+    return tisa_ten_zalo.ten_goi(conn)
+
+
 def nhan_dien_goi(conn_id: str, ev: dict, ten_khac=()) -> tuple:
     """(được tag, được reply) của một tin nhóm, theo nick `conn_id`.
 
@@ -2453,7 +2462,7 @@ def _giao_cho_bot(conn: dict, ev: dict) -> None:
             # Nhóm (0.172.0, only when the bot's yield minutes were set explicitly): tin TAG thẳng nick hoặc trả lời
             # tin của nick thì trả lời ngay, không chờ chủ. A bot without the setting falls through to `_chay`, and
             # `Transport.xu_ly` stays silent for the whole window as before 0.172.0.
-            tag, rep = nhan_dien_goi(cid, ev, ((ket_noi_theo_id(cid) or {}).get("label") or "",))
+            tag, rep = nhan_dien_goi(cid, ev, ten_goi(ket_noi_theo_id(cid) or {}))
             if tag or rep:
                 _chay(tb, ev)
                 return

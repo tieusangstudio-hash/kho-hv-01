@@ -209,12 +209,13 @@ def keys_of_other_brains(brain: str) -> List[str]:
     return sorted(k for k, owner in brain_owners().items() if not mine(owner))
 
 
-def _ao_cua(conn_id: str, label: str = "") -> dict:
+def _ao_cua(conn_id: str, label: str = "", ten_nick: str = "") -> dict:
     """Bản ảo của một tài khoản kênh kiểu "account" (Zalo cá nhân), cùng hình với `_public`."""
     s = channels.spec("zalo_personal")
     return {
         "id": conn_id, "channel": "zalo_personal", "label": label or (s.nhan if s else "Zalo"),
         "external_id": "", "brain": "", "meta": {}, "token_set": True, "kind": "account",
+        "ten_nick": ten_nick,          # (V5.29) tên hiển thị trên Zalo, khi khác tên chủ đặt
         "channel_label": (channels.nhan_giao_dien("zalo_personal") if s
                           else localefmt.chu("Zalo cá nhân", "Personal Zalo")), "logo": s.logo if s else "zalo",
         "ao": True,
@@ -225,11 +226,12 @@ def tai_khoan_ao() -> List[dict]:
     """Tài khoản Zalo cá nhân đang có ở trang Kết nối, dưới dạng tài khoản kênh để CHỌN cho bot."""
     try:
         import zalo_personal_channel
-        ra = [_ao_cua(str(a["id"]), a.get("label") or "") for a in zalo_personal_channel.tai_khoan()]
+        ra = [_ao_cua(str(a["id"]), a.get("label") or "", a.get("ten_nick") or "") for a in zalo_personal_channel.tai_khoan()]
         # (V5.20) Nick đang bật mà máy khác trong Nhiều máy giữ: vẫn là tài khoản của bot, chỉ là máy này không chạy nó.
         import tisa_khoa_ket_noi
         co = {a["id"] for a in ra}
-        return ra + [_ao_cua(str(c["id"]), c.get("label") or "") for c in tisa_khoa_ket_noi.ds_zalo()
+        import tisa_ten_zalo
+        return ra + [_ao_cua(str(c["id"]), c.get("label") or "", tisa_ten_zalo.ten_nick(tisa_khoa_ket_noi._home(c))) for c in tisa_khoa_ket_noi.ds_zalo()
                      if c.get("enabled") and str(c["id"]) not in co]
     except Exception:
         return []

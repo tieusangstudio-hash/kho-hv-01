@@ -214,6 +214,8 @@ def _ket_noi_gop(cu: dict, moi: dict, so: dict, dang_nhap: dict) -> tuple:
             nha = _thu_muc_phien(c)
             if nha:                             # thư mục phiên đăng nhập là của riêng từng máy: theo đường dẫn máy kia là mất phiên đang có ở đây
                 n["config"] = {**(n.get("config") or {}), "home_dir": nha}
+            if float(c.get("label_luc") or 0) > float(m.get("label_luc") or 0):     # chủ đổi tên ở máy này sau lần đặt bên máy chính
+                n["label"], n["label_luc"] = c.get("label"), c["label_luc"]
             ra[vi_tri[cid]] = n
             tt["sua"] += 1
             continue
@@ -230,6 +232,15 @@ def _ket_noi_gop(cu: dict, moi: dict, so: dict, dang_nhap: dict) -> tuple:
         ghi_so[cid] = dau
         ra.append(m)
         tt["them"] += 1
+    # (V5.29) Mã ngắn của máy chính có thể trùng một nick Zalo khác ở máy này, công cụ của hai nick thành trùng tên. Nick đi chung với máy chính
+    # giữ mã (cộng sự dùng chung gọi theo mã đó), nick còn lại thêm số. Chỉ đổi khi thư mục phiên đã ghi rõ: nơi nào còn tính thư mục đăng nhập
+    # từ mã này thì đổi mã là mất đăng nhập.
+    da_co = set()
+    for c in sorted((c for c in ra if c.get("connector_id") == "zalo"), key=lambda c: c["id"] not in ma_gui):
+        goc, i = str(c.get("slug") or ""), 2
+        while goc and c["slug"] in da_co and (c.get("config") or {}).get("home_dir"):
+            c["slug"], i = f"{goc}-{i}", i + 1
+        da_co.add(c.get("slug"))
     co_mac_dinh = set()
     for c in ra:                                # mỗi loại kết nối đúng một tài khoản mặc định, ưu tiên lựa chọn của máy này
         loai = c.get("connector_id")
