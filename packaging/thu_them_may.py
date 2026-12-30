@@ -98,7 +98,7 @@ def chinh():
     nguon = f"http://127.0.0.1:{TEP}/packaging"
 
     nen([sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "7810"], "a.log", cwd=KHO / "server", env={
-        **os.environ, "TISA_STATE_DIR": str(tt), "BRAINS_DIR": str(TAM / "a-nao"), "TISA_PORT": "7810", "TISA_NGUON_CAI": nguon,
+        **os.environ, "TISA_NAME": "tisa-may-a", "TISA_STATE_DIR": str(tt), "BRAINS_DIR": str(TAM / "a-nao"), "TISA_PORT": "7810", "TISA_NGUON_CAI": nguon,
         "TISA_KHOA_TEP": "1", "DOI_QUAN_HOME": str(TAM / "dq"), "DOI_QUAN_ENV": str(TAM / "dq/.env"), "TISA_KICH_HOAT_MAY_ID": "may-chinh-thu", "PYTHONUTF8": "1"})
     den(lambda: song(TRAM, "/_tram/api/chao"), "Trạm thử chạy", 180)
     den(lambda: song(A), "máy chính A chạy", 180)
