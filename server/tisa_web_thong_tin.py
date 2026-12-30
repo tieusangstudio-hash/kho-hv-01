@@ -298,11 +298,25 @@ def _nen_seo(M, loai: str, ma: str, url: str, cong_khai: str = "") -> None:
     threading.Thread(target=lam, daemon=True, name="tisa-web-seo").start()
 
 
-def lam_giau(M, d: dict, cong_khai: str, brain: Path) -> bool:
+_NHO_QUET = {}      # bộ não -> (lúc, danh sách hồ sơ web)
+
+
+def quet_nho(brain: Path) -> list[dict]:
+    """Như quet_ghi_chep nhưng nhớ 1 phút: trang Quản lý web tự hỏi lại mỗi 30 giây, quét cả nghìn tệp mỗi lần thì phí ổ đĩa."""
+    k = str(brain)
+    cu = _NHO_QUET.get(k)
+    if cu and time.time() - cu[0] < 60:
+        return cu[1]
+    ds = quet_ghi_chep(brain)
+    _NHO_QUET[k] = (time.time(), ds)
+    return ds
+
+
+def lam_giau(M, d: dict, cong_khai: str, brain: Path, ds: list | None = None) -> bool:
     """Gộp hồ sơ web trong bộ não vào d (tại chỗ). Trả True nếu d đổi (cần ghi). Rồi xếp việc đọc SEO nền cho thẻ nào cũ quá 10 phút."""
     doi = False
     try:
-        ds = quet_ghi_chep(brain)
+        ds = quet_ghi_chep(brain) if ds is None else ds
     except Exception:  # noqa: BLE001
         ds = []
     for b in d["bo"]:
@@ -399,6 +413,7 @@ def gan_them(app, M) -> None:
             if y is not None:
                 y["admin"] = {"email": kq["email"], "ten": kq["ten"], "doi_luc": _bay_gio()}
                 M._ghi(d)
+        M.NC.quen_mat_khau()          # đổi xong thì hết giữ khách: lượt đẩy kế tiếp đưa khách đang chờ vào CRM
         dang_chay = bool(M._cua_minh(x) and M._cong_mo(x["cong_crm"]))
         return {"ok": True, **kq, "dang_chay": dang_chay, "can_khoi_dong_lai": dang_chay}
 

@@ -34,6 +34,7 @@ from fastapi import Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 import config as cfgmod
+import tisa_web_noi_crm as NC
 
 ROOT = Path(__file__).resolve().parent.parent
 KHO = Path(cfgmod.STATE_DIR) / "tisa_web"
@@ -240,21 +241,9 @@ def _site_url(bo):
         return ""
 
 
-def _da_noi_bot(bo):
-    """CRM của bộ này có đang là CRM mà TISA BOT nối (khoá lưu ở ~/.config/tisa-crm)."""
-    th = Path(os.getenv("TISA_CRM_CONFIG_DIR") or (Path.home() / ".config" / "tisa-crm"))
-    url = "http://localhost:%s" % bo.get("cong_crm")
-    kq = {}
-    for ten, khoa in (("crm.env", "tro_ly"), ("chatbot.env", "chatbot")):
-        try:
-            s = (th / ten).read_text(encoding="utf-8")
-        except OSError:
-            kq[khoa] = False
-            continue
-        m = re.search(r"^\s*(?:CRM_URL|TISA_CRM_URL|URL)\s*=\s*\"?([^\"\n]+)", s, re.M)
-        u = (m.group(1).strip().rstrip("/") if m else "")
-        kq[khoa] = bool(u) and (u.replace("127.0.0.1", "localhost") == url or u == _site_url(bo))
-    return kq
+def _da_noi_bot(bo, dang_chay=True):
+    """CRM của bộ này có đang là CRM mà TISA BOT nối, và khoá còn dùng được không (server/tisa_web_noi_crm.py)."""
+    return NC.trang_thai(bo, _site_url(bo), dang_chay)
 
 
 def _cua_minh(bo):
@@ -290,37 +279,66 @@ def _trang_thai_bo(bo):
             if log:
                 break
     minh = _cua_minh(bo)
+    chay = minh and _cong_mo(bo["cong_crm"])
+    link = _link_crm(bo)
     return {"da_giai_nen": (crm / "package.json").is_file(), "da_cai_thu_vien": (crm / "node_modules").is_dir(),
-            "crm_chay": minh and _cong_mo(bo["cong_crm"]), "lead_chay": minh and _cong_mo(bo["cong_lead"]),
-            "dang_khoi_dong": dang_khoi, "loi": log, "noi_bot": _da_noi_bot(bo), "goc": str(g), "crm_public": str(bo.get("crm_public") or ""),
+            "crm_chay": chay, "lead_chay": minh and _cong_mo(bo["cong_lead"]),
+            "dang_khoi_dong": dang_khoi, "loi": log, "noi_bot": _da_noi_bot(bo, chay), "goc": str(g),
+            "link_mo": NC.link_mo_dau(bo, link) if chay else "", "mat_khau_mau": NC.con_mat_khau_mau(crm), "crm_public": str(bo.get("crm_public") or ""),
             "khung": _ban_khung(bo) if (crm / "package.json").is_file() else "", "khung_moi": BAN_KHUNG}
 
 
 # ---------------------------------------------------------------- việc trên đĩa
 
-def va_crm_da_cai():
-    """CRM học viên đã giải nén từ trước vẫn nhận các bản vá giao diện mới (suite/goi/va/). Chỉ sửa khi gặp đúng đoạn mã cũ,
-    nên chạy lại nhiều lần không sao; học viên đã tự sửa tệp đó thì bỏ qua, không ghi đè."""
-    try:
-        sys.path.insert(0, str(ROOT / "suite" / "goi" / "va"))
-        import crm_bang_khach
-    except Exception:  # noqa: BLE001
-        return 0
+_VA_AN_NINH = ("crm_chan_lo_tep", "crm_chan_ten_tat")      # theo đúng thứ tự áp; vá xong CRM phải chạy lại
+_VA_GIU = (*_VA_AN_NINH, "crm_so_trong")                   # cập nhật khung web phải giữ, và không coi là học viên tự sửa
+
+
+def _ban_va():
+    """Các bản vá cho mã Web CRM trong suite/goi/va/. Mỗi mô-đun có VA và ap()."""
+    d = str(ROOT / "suite" / "goi" / "va")
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    ra = []
+    for ten in ("crm_bang_khach", "crm_chan_lo_tep", "crm_chan_ten_tat", "crm_so_trong"):
+        try:
+            ra.append(__import__(ten))
+        except Exception:  # noqa: BLE001
+            pass
+    return ra
+
+
+def _va_mot_bo(crm):
+    """Vá mã của một CRM. Chỉ sửa khi gặp đúng đoạn mã cũ, nên chạy lại nhiều lần không sao; học viên đã tự sửa tệp đó thì bỏ qua,
+    không ghi đè. Bản vá an ninh cần CRM chạy lại: để dấu ở .local/can-chay-lai cho vòng nền tự làm. Trả số tệp đã vá."""
     n = 0
-    for bo in _mac_dinh(_doc())["bo"]:
-        for ten, ds in crm_bang_khach.VA:
-            f = _goc(bo) / "crm" / ten
+    for v in _ban_va():
+        for ten, ds in v.VA:
+            f = Path(crm) / ten
             try:
                 s = f.read_text(encoding="utf-8")
             except OSError:
                 continue
-            if all(s.count(cu) == 1 for cu, _ in ds):
+            if not all(s.count(cu) == 1 for cu, _ in ds) or any(moi in s for _, moi in ds):
+                continue
+            try:
+                tam = f.with_name(f.name + ".tam")
+                tam.write_bytes(v.ap(ten, s).encode("utf-8"))      # ghi thẳng byte: Windows không tự đổi kiểu xuống dòng
+                os.replace(tam, f)
+                n += 1
+            except (SystemExit, OSError):
+                continue
+            if v.__name__ in _VA_AN_NINH and (Path(crm) / ".local").is_dir():
                 try:
-                    f.write_text(crm_bang_khach.ap(ten, s), encoding="utf-8")
-                    n += 1
-                except (SystemExit, OSError):
+                    (Path(crm) / ".local" / "can-chay-lai").write_text(_bay_gio(), encoding="utf-8")
+                except OSError:
                     pass
     return n
+
+
+def va_crm_da_cai():
+    """CRM học viên đã giải nén từ trước vẫn nhận các bản vá mới (suite/goi/va/)."""
+    return sum(_va_mot_bo(_goc(bo) / "crm") for bo in _mac_dinh(_doc())["bo"])
 
 
 def _giai_nen_zip(nguon, dich):
@@ -368,6 +386,23 @@ def _khung_cu():
         return {}
 
 
+def _theo_va(con, ten, du_lieu, nguoc=False):
+    """Áp (hoặc gỡ) các bản vá cho một tệp trong khung web, để bản khung mới chép vào không làm mất bản vá."""
+    ds = [x for x in _ban_va() if x.__name__ in _VA_GIU and any(f == ten for f, _ in x.VA)]
+    if con != "crm" or not ds:
+        return du_lieu
+    try:
+        s = du_lieu.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        return du_lieu
+    for v in (reversed(ds) if nguoc else ds):
+        try:
+            s = v.go(ten, s) if nguoc else v.ap(ten, s)
+        except SystemExit:      # khung đã có sẵn chỗ sửa này thì thôi
+            continue
+    return s.encode("utf-8")
+
+
 def nang_cap_khung(bo, thu=False):
     """Chép khung mới vào bộ web. thu=True chỉ đếm, không ghi. Trả dict: them, thay, moi (đã sửa, để .moi), sao_luu."""
     import hashlib
@@ -388,7 +423,7 @@ def nang_cap_khung(bo, thu=False):
                 dich = (goc_con / ten).resolve()
                 if goc_con not in dich.parents:
                     raise ValueError("đường dẫn lạ trong gói: %s" % ten)
-                moi = z.read(info)
+                moi = _theo_va(con, ten, z.read(info))
                 if not dich.exists():
                     kq["them"].append(con + "/" + ten)
                     if not thu:
@@ -400,7 +435,7 @@ def nang_cap_khung(bo, thu=False):
                 hien = dich.read_bytes()
                 if hien == moi:
                     continue
-                if hashlib.sha256(hien).hexdigest() in (cu.get(con) or {}).get(ten, []):
+                if {hashlib.sha256(x).hexdigest() for x in (hien, _theo_va(con, ten, hien, nguoc=True))} & set((cu.get(con) or {}).get(ten, [])):
                     kq["thay"].append(con + "/" + ten)
                     if not thu:
                         bk = sao / con / ten
@@ -431,7 +466,7 @@ def _giai_nen_bo(bo):
     _giai_nen_zip(_nguon_zip("crm-source.zip"), g / "crm")
     _giai_nen_zip(_nguon_zip("lead-source.zip"), g / "lead")
     (g / "crm" / ".tisa-khung").write_text(BAN_KHUNG, encoding="utf-8")
-    va_crm_da_cai()
+    _va_mot_bo(g / "crm")
     if bo.get("cong_crm") != 3000 or bo.get("cong_lead") != 4173:
         _doi_cong(g, bo["cong_crm"], bo["cong_lead"])
 
@@ -586,7 +621,7 @@ def _ts(t):
 def _quet_hoi_thoai(d, tu_luc=None):
     """Đọc kho hội thoại (chỉ đọc). Trả (danh sách khách cần đẩy, mốc mới)."""
     import sqlite3
-    db = ROOT / "server" / "customer_conversations.sqlite3"
+    db = Path(cfgmod.STATE_DIR) / "customer_conversations.sqlite3"       # đúng chỗ conversations.py ghi (VPS để dữ liệu ở thư mục riêng)
     if not db.is_file():
         return [], d.get("moc")
     c = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=5)
@@ -653,7 +688,7 @@ async def _day_mot(cli, url, key, k, hang_zalo):
     r = await cli.post(url + "/api/chatbot-leads", json=body,
                        headers={"authorization": "Bearer " + key, "user-agent": "TISA-BOT/1.0"})
     if r.status_code >= 300:
-        raise ValueError("CRM trả HTTP %s" % r.status_code)
+        raise ValueError("Khoá nối CRM đã hết hạn. TISA BOT đang tự nối lại." if r.status_code in (401, 403) else "CRM trả HTTP %s" % r.status_code)
     # Khách Fanpage có số: vào hàng chờ kết bạn Zalo (bảng khách đăng ký tư vấn của CRM). Khách Zalo đã là liên hệ Zalo rồi.
     if hang_zalo and k["kenh"] == "facebook" and k["phone"]:
         try:
@@ -665,6 +700,32 @@ async def _day_mot(cli, url, key, k, hang_zalo):
             pass
 
 
+LOI_MAT_KHAU = "CRM đang mở công khai mà còn dùng mật khẩu mẫu 123456. Đổi mật khẩu CRM, khách đang chờ sẽ tự vào."
+
+
+def _link_crm(bo):
+    w = bo.get("web") or {}
+    return str(w.get("ten_mien") or w.get("link") or bo.get("crm_public") or "").rstrip("/")
+
+
+def _bo_theo_url(url):
+    return next((b for b in _mac_dinh(_doc())["bo"] if NC.crm_url(b) == url.replace("127.0.0.1", "localhost")), None)
+
+
+_CHO = {"luc": 0.0, "so": 0}
+
+
+def _khach_cho():
+    """Số khách để lại liên hệ mà chưa vào CRM (nhớ 60 giây)."""
+    if time.time() - _CHO["luc"] > 60:
+        try:
+            _CHO["so"] = len(_quet_hoi_thoai(_db_doc())[0])
+        except Exception:  # noqa: BLE001 - kho hội thoại đang bận thì giữ số cũ
+            pass
+        _CHO["luc"] = time.time()
+    return _CHO["so"]
+
+
 async def dong_bo_mot_luot(tu_luc=None):
     """Một lượt đẩy khách chatbot vào CRM. Trả tóm tắt."""
     url, key = _cau_hinh_crm()
@@ -674,6 +735,13 @@ async def dong_bo_mot_luot(tu_luc=None):
         return {"ok": False, "error": "Chưa nối CRM với TISA BOT (bấm Nối TISA BOT ở Web CRM)."}
     if not d.get("day_khach") and tu_luc is None:
         return {"ok": True, "tat": True}
+    bo = _bo_theo_url(url)
+    if bo and await asyncio.to_thread(NC.giu_khach, bo, _goc(bo) / "crm", _link_crm(bo)):
+        with _KHOA:
+            moi = _db_doc()
+            moi.update(loi=LOI_MAT_KHAU, lan_cuoi=_bay_gio())
+            _db_ghi(moi)
+        return {"ok": False, "giu": True, "error": LOI_MAT_KHAU}
     ds, moc = await asyncio.to_thread(_quet_hoi_thoai, d, tu_luc)
     import httpx
     da, loi = 0, ""
@@ -681,6 +749,9 @@ async def dong_bo_mot_luot(tu_luc=None):
         for k in ds:
             try:
                 await _day_mot(cli, url, key, k, d.get("hang_zalo", True))
+            except httpx.HTTPError:
+                loi = "Web CRM chưa chạy hoặc chưa trả lời. Khách vẫn được giữ, tự vào khi CRM chạy lại."
+                break
             except Exception as e:  # noqa: BLE001
                 loi = "%s" % e
                 break
@@ -699,6 +770,7 @@ async def dong_bo_mot_luot(tu_luc=None):
         moi["lan_cuoi"] = _bay_gio()
         moi["loi"] = loi
         _db_ghi(moi)
+    _CHO["luc"] = 0.0
     return {"ok": not loi, "da_day": da, "tim_thay": len(ds), "error": loi}
 
 
@@ -968,9 +1040,33 @@ def gan(app):
 
     _TU_NOI = {"chay": 0, "noi": 0}
 
+    async def _chay_lai_sau_va():
+        """Vừa vá an ninh mà CRM đang chạy thì nó vẫn là mã cũ: tắt rồi chạy lại một lần. Khoá khởi tạo cũ có thể đã lộ nên bỏ,
+        CRM tự tạo khoá mới lúc chạy. CRM đang tắt thì lần chạy sau đã là mã mới."""
+        for bo in _mac_dinh(_doc())["bo"]:
+            kin = _goc(bo) / "crm" / ".local"
+            p = _CHAY.get(bo["id"])
+            if not (kin / "can-chay-lai").is_file() or (p and p.poll() is None):
+                continue
+            chay = _cua_minh(bo) and _cong_mo(bo["cong_crm"])
+            for ten in ("bootstrap-token", "can-chay-lai"):
+                try:
+                    (kin / ten).unlink()
+                except OSError:
+                    pass
+            if chay:
+                await _api_tat(_GiaYeuCau({"bo": bo["id"], "_he_thong": True}))
+                await asyncio.sleep(2)
+                await _api_chay(_GiaYeuCau({"bo": bo["id"], "_he_thong": True}))
+                for _ in range(40):                       # chờ CRM lên rồi nối luôn trong lượt này, khỏi đợi lượt sau
+                    if await asyncio.to_thread(_cong_mo, bo["cong_crm"]):
+                        break
+                    await asyncio.sleep(1)
+
     async def _tu_noi_crm_mot_luot():
         """Web CRM mặc định tự chạy và tự nối với TISA BOT (Hỏi nhanh, Đội Quân AI, chatbot ghi khách).
         Chỉ làm khi gói web mẫu đã cài, Node đủ bản, và chủ chưa bấm Tắt. Mỗi bước thử tối đa 3 lần mỗi lần mở máy."""
+        await _chay_lai_sau_va()
         if _db_doc().get("crm_tu_noi") is False or not _goi_da_cai():
             return
         bo = _tim(_mac_dinh(_doc())["bo"], "bo1")
@@ -987,8 +1083,9 @@ def gan(app):
             return
         nb = tt.get("noi_bot") or {}
         if nb.get("tro_ly") and nb.get("chatbot"):
+            _TU_NOI["noi"] = 0
             return
-        if _TU_NOI["noi"] >= 3:
+        if _TU_NOI["noi"] >= 3 or not await asyncio.to_thread(NC.nen_tu_noi, bo, _doc()["bo"], _site_url(bo)):
             return
         _TU_NOI["noi"] += 1
         kq = await _api_noi(_GiaYeuCau({"bo": bo["id"], "_he_thong": True}))
@@ -1058,7 +1155,7 @@ def gan(app):
     async def _api_db():
         d = _db_doc()
         url, key = _cau_hinh_crm()
-        return {"ok": True, "noi": bool(url and key), "crm_url": url, "day_khach": d.get("day_khach", True), "hang_zalo": d.get("hang_zalo", True),
+        return {"ok": True, "noi": bool(url and key), "crm_url": url, "khach_cho": await asyncio.to_thread(_khach_cho), "day_khach": d.get("day_khach", True), "hang_zalo": d.get("hang_zalo", True),
                 "zalo_tu_chay": d.get("zalo_tu_chay", True), "zalo": _zalo_bat(), "so_day": d.get("so_day", 0),
                 "lan_cuoi": d.get("lan_cuoi"), "loi": d.get("loi", ""), "nhat_ky": list(reversed(d.get("nhat_ky") or []))[:15],
                 "zalo_lan_cuoi": d.get("zalo_lan_cuoi"), "zalo_ket_qua": d.get("zalo_ket_qua", "")}
@@ -1097,13 +1194,23 @@ def gan(app):
     async def _api_mau(request: Request):
         import tisa_web_thong_tin as TT
         cong_khai = _cong_khai(request)
-        with _KHOA:
-            d = _mac_dinh(_doc())
-            try:       # V3.34: tên miền, tên web, SEO thật (từ hồ sơ cộng sự Quản Trị WEB, chủ đặt tay, hoặc đọc từ chính web)
-                TT.lam_giau(sys.modules[__name__], d, cong_khai, Path(os.getenv("BRAINS_DIR") or (ROOT / "brains")) / "Brain Default")
+        nao = Path(os.getenv("BRAINS_DIR") or (ROOT / "brains")) / "Brain Default"
+
+        def doc_va_gop():
+            """Chạy ở luồng phụ, quét bộ não TRƯỚC khi giữ khoá: ổ đĩa chậm thì chỉ trang này chờ, cả TISA BOT không đứng theo."""
+            try:
+                ds = TT.quet_nho(nao)
             except Exception:  # noqa: BLE001
-                pass
-            _ghi(d)
+                ds = []
+            with _KHOA:
+                d = _mac_dinh(_doc())
+                try:       # V3.34: tên miền, tên web, SEO thật (từ hồ sơ cộng sự Quản Trị WEB, chủ đặt tay, hoặc đọc từ chính web)
+                    TT.lam_giau(sys.modules[__name__], d, cong_khai, nao, ds)
+                except Exception:  # noqa: BLE001
+                    pass
+                _ghi(d)
+            return d
+        d = await asyncio.to_thread(doc_va_gop)
         node, ban_node, du = await asyncio.to_thread(_node)
         goi = _goi_da_cai()
         bo = []
@@ -1111,15 +1218,19 @@ def gan(app):
             x = dict(b)
             x.update(await asyncio.to_thread(_trang_thai_bo, b))
             x["hien"] = TT.hien_thi(b, "bo", cong_khai)
+            x["giu_khach"] = bool(x["mat_khau_mau"] and x["link_mo"] in ("dung", "khong-ro", "dang-do"))
             bo.append(x)
         trang = []
         for t in d["trang"]:
             y = dict(t)
             y["hien"] = TT.hien_thi(t, "trang", cong_khai)
+            g = _tim(d["bo"], t.get("bo"))
+            y["co_ma"] = bool(g and (_goc(g) / t.get("thu_muc_con", "lead") / "index.html").is_file())
+            y["co_trang_ban"] = bool(g and (_goc(g) / t.get("thu_muc_con", "lead") / "ban-hang" / "index.html").is_file())
             trang.append(y)
         return {"ok": True, "node": {"co": bool(node), "ban": ban_node, "du": du},
                 "goi": {"co": bool(goi), "ban": (goi or {}).get("version") or "", "bat": bool((goi or {}).get("enabled", True))},
-                "bo": bo, "trang": trang, "cong_khai": cong_khai, "goc_tisa": str(request.base_url).rstrip("/")}
+                "bo": bo, "trang": trang, "khach_cho": await asyncio.to_thread(_khach_cho), "cong_khai": cong_khai, "goc_tisa": str(request.base_url).rstrip("/")}
 
     @app.post("/tisa-web/api/mau/cai-goi")
     async def _api_cai_goi():
@@ -1232,27 +1343,32 @@ def gan(app):
             token = (crm / ".local" / "bootstrap-token").read_text(encoding="utf-8").strip()
         except OSError:
             return JSONResponse({"ok": False, "error": "Thiếu khoá khởi tạo của CRM. Tắt rồi Chạy lại Web CRM."}, status_code=400)
-        url = "http://localhost:%s" % bo["cong_crm"]
+        url = NC.crm_url(bo)
         env = _moi_truong(node)
         env["BOOTSTRAP_TOKEN"] = token
-        for co in ("--agent-key", "--chatbot-key"):
-            r = await asyncio.to_thread(subprocess.run, [node, "scripts/sites-bootstrap.mjs", url, co], cwd=str(crm), env=env,
-                                        capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            if r.returncode != 0:
-                loi = (r.stderr or r.stdout or "").strip().splitlines()
-                return JSONResponse({"ok": False, "error": "Chưa tạo được khoá: %s" % (loi[-1][:200] if loi else "lỗi không rõ")}, status_code=400)
+
+        def lay_khoa():
+            """Khoá còn dùng được thì giữ, để các bản TISA BOT trên cùng máy không làm chết khoá của nhau; không còn mới tạo khoá mới."""
+            with NC.khoa_noi():
+                for loai, co in (("tro_ly", "--agent-key"), ("chatbot", "--chatbot-key")):
+                    k = NC.khoa_con_song(bo, loai)
+                    if k:
+                        NC.ghi_env(loai, url, k)
+                        continue
+                    r = subprocess.run([node, "scripts/sites-bootstrap.mjs", url, co], cwd=str(crm), env=env, capture_output=True, text=True,
+                                       timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    if r.returncode != 0:
+                        dong = (r.stderr or r.stdout or "").strip().splitlines()
+                        raise ValueError("Chưa tạo được khoá: %s" % (dong[-1][:200] if dong else "lỗi không rõ"))
+        try:
+            await asyncio.to_thread(lay_khoa)
+        except (ValueError, OSError, subprocess.SubprocessError) as e:      # TimeoutError của khoá chung cũng là OSError
+            return JSONResponse({"ok": False, "error": str(e)[:260]}, status_code=400)
+        NC.quen()
         ket = {"tro_ly": False, "chatbot": False}
         try:
             import mcp_hub
-            import mcp_store
-            th = Path(os.getenv("TISA_CRM_CONFIG_DIR") or (Path.home() / ".config" / "tisa-crm"))
-            kv = dict(l.strip().split("=", 1) for l in (th / "crm.env").read_text(encoding="utf-8").splitlines() if "=" in l)
-            for c in [c for c in mcp_store.list_connections() if c.get("connector") == "tisa-crm"]:
-                mcp_store.delete_connection(c["id"])
-            cid, loi = mcp_store.add_connection("tisa-crm", {"label": "CRM (%s)" % bo.get("ten", ""), "perm": "full",
-                                                             "fields": {"crm_url": kv.get("CRM_URL", url), "api_key": kv.get("CRM_AGENT_KEY", "")}})
-            if loi:
-                raise ValueError(loi)
+            cid = await asyncio.to_thread(NC.gan_ket_noi, bo, NC.doc_env("tro_ly")[1])
             mcp_hub.invalidate_cache()
             kq = await mcp_hub.validate_connection(cid)
             ket["tro_ly"] = bool(kq.get("ok"))
@@ -1270,6 +1386,8 @@ def gan(app):
             ket["chatbot"] = True
         except OSError as e:
             ket["loi_chatbot"] = str(e)[:200]
+        if ket["chatbot"] and not b.get("_he_thong"):      # chủ bấm Nối lại: đẩy luôn khách đang chờ, khỏi đợi lượt nền
+            ket["day_khach"] = await dong_bo_mot_luot()
         return {"ok": ket["tro_ly"] and ket["chatbot"], **ket}
 
     @app.get("/tisa-web/api/mau/cloudflare")
@@ -1366,6 +1484,26 @@ def gan(app):
                 _ghi(d)
             return {"ok": True, "bo": bo, "trang": trang}
         return JSONResponse({"ok": False, "error": "Thiếu loại nhân bản"}, status_code=400)
+
+    @app.post("/tisa-web/api/mau/tao-lai")
+    async def _api_tao_lai(request: Request):
+        """Trang còn trong danh sách nhưng thư mục mã nguồn đã mất: chép lại từ trang gốc của bộ. Không bao giờ đè lên thư mục đang có."""
+        b = await _than(request)
+        d = _mac_dinh(_doc())
+        t = _tim(d["trang"], b.get("id"))
+        bo = _tim(d["bo"], (t or {}).get("bo"))
+        if not t or not bo:
+            return JSONResponse({"ok": False, "error": "Không thấy trang"}, status_code=404)
+        g = _goc(bo)
+        dich = g / t.get("thu_muc_con", "lead")
+        if dich.exists():
+            return JSONResponse({"ok": False, "error": "Thư mục của trang này vẫn còn trên máy, không ghi đè."}, status_code=400)
+        nguon = next((g / x.get("thu_muc_con", "lead") for x in ([_tim(d["trang"], t.get("tu"))] if t.get("tu") else []) + d["trang"]
+                      if x and x.get("bo") == bo["id"] and x["id"] != t["id"] and (g / x.get("thu_muc_con", "lead") / "index.html").is_file()), None)
+        if not nguon:
+            return JSONResponse({"ok": False, "error": "Trang gốc cũng chưa có trên máy. Bấm Cài và chạy ở Web CRM trước."}, status_code=400)
+        await asyncio.to_thread(shutil.copytree, nguon, dich, ignore=_bo_qua_khi_chep)
+        return {"ok": True}
 
     @app.post("/tisa-web/api/mau/doi-ten")
     async def _api_doi_ten(request: Request):

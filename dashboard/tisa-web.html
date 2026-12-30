@@ -11,6 +11,7 @@
   --xanh: #16a34a; --do: #dc2626; --vang: #d97706; --bong: 0 1px 2px rgba(23,32,51,.05), 0 8px 24px -12px rgba(23,32,51,.18); }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2a3470; --nen2: #1b2450; --bong: 0 10px 30px -14px rgba(0,0,0,.6); }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--nen); color: var(--chu); font: 14.5px/1.55 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; }
@@ -21,6 +22,7 @@ a { color: inherit; }
   background: linear-gradient(135deg, color-mix(in srgb, var(--nhan) 80%, #fff), var(--nhan)); box-shadow: 0 6px 16px -6px var(--nhan); }
 .dau p { margin: 6px 0 0; color: var(--mo); max-width: 640px; }
 .hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+a.nut { text-decoration: none; }
 .nut { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 11px; border: 1px solid transparent; background: var(--nhan); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform .12s, box-shadow .15s, background .15s; }
 .nut:hover { box-shadow: 0 6px 16px -8px var(--nhan); transform: translateY(-1px); }
 .nut.phu { background: var(--the); color: var(--chu); border-color: var(--vien); }
@@ -31,14 +33,25 @@ a { color: inherit; }
 .nut.do { background: transparent; color: var(--do); border-color: color-mix(in srgb, var(--do) 40%, var(--vien)); }
 .nut:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
 .nut svg { width: 16px; height: 16px; }
-/* Ô số liệu */
-.so { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-.so div { padding: 16px 18px; border-radius: 16px; background: var(--the); border: 1px solid var(--vien); box-shadow: var(--bong); position: relative; overflow: hidden; }
-.so div::after { content: ""; position: absolute; right: -18px; top: -18px; width: 70px; height: 70px; border-radius: 50%; background: var(--mau, var(--nhan)); opacity: .1; }
-.so b { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.5px; }
-.so span { color: var(--mo); font-size: 13px; }
-.bao { display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border-radius: 14px; margin-bottom: 16px; background: color-mix(in srgb, var(--vang) 10%, var(--the)); border: 1px solid color-mix(in srgb, var(--vang) 35%, var(--vien)); font-size: 13.5px; }
-.bao b { color: var(--vang); }
+.nut.mem { background: color-mix(in srgb, var(--nhan) 11%, var(--the)); color: color-mix(in srgb, var(--nhan) 82%, var(--chu)); border-color: color-mix(in srgb, var(--nhan) 28%, var(--vien)); }
+.nut.mem:hover { background: color-mix(in srgb, var(--nhan) 18%, var(--the)); box-shadow: none; }
+/* Đầu mỗi mục: tên, một dòng tình trạng, nút */
+.muc { margin-top: 28px; }
+.muc-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.muc-dau h2 { margin: 0; font-size: 18px; }
+.muc-tt { color: var(--mo); font-size: 13px; }
+.muc-dau .hang { margin-left: auto; gap: 8px; }
+/* Cần xử lý: chỉ hiện khi có việc thật, mỗi dòng một nút sửa */
+.cxl { border: 1px solid color-mix(in srgb, var(--vang) 38%, var(--vien)); border-radius: 16px; background: color-mix(in srgb, var(--vang) 6%, var(--the)); overflow: hidden; }
+.cxl h2 { margin: 0; padding: 13px 18px 0; font-size: 15px; }
+.cxl-d { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
+.cxl-d + .cxl-d { border-top: 1px solid color-mix(in srgb, var(--vang) 20%, var(--vien)); }
+.cxl-d > i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--vang); }
+.cxl-d.nang > i { background: var(--do); box-shadow: 0 0 0 4px color-mix(in srgb, var(--do) 18%, transparent); }
+.cxl-d > div { flex: 1; min-width: 0; }
+.cxl-d b { display: block; font-size: 14px; }
+.cxl-d small { display: block; color: var(--mo); font-size: 13px; }
+.cxl-d .hang { flex: none; gap: 8px; }
 /* Bộ lọc */
 .loc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .loc button { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--vien); background: var(--the); cursor: pointer; font-weight: 600; font-size: 13px; color: var(--mo); }
@@ -68,10 +81,6 @@ a { color: inherit; }
 .chi { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--mo); }
 .chi span { display: inline-flex; align-items: center; gap: 4px; }
 .chi .xau { color: var(--do); font-weight: 700; }
-.vach { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
-.vach i { flex: 1; max-width: 10px; border-radius: 2px; background: var(--xanh); opacity: .8; }
-.vach i.l { background: var(--do); }
-.vach i.r { background: var(--vien); height: 30% !important; }
 .chan-the { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--vien); }
 .chan-the .nut { flex: 1; justify-content: center; }
 .trong { padding: 50px 20px; text-align: center; color: var(--mo); border: 2px dashed var(--vien); border-radius: 18px; background: var(--the); }
@@ -79,8 +88,8 @@ a { color: inherit; }
 /* Ngăn chi tiết */
 .man { position: fixed; inset: 0; z-index: 20; background: rgba(10,14,35,.42); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .man.mo { opacity: 1; pointer-events: auto; }
-.ngan { position: fixed; z-index: 21; top: 0; right: 0; bottom: 0; width: min(600px, 100vw); background: var(--the); box-shadow: -20px 0 50px -20px rgba(0,0,0,.4); transform: translateX(105%); transition: transform .25s ease; display: flex; flex-direction: column; }
-.ngan.mo { transform: none; }
+.ngan { position: fixed; z-index: 21; top: 0; right: 0; bottom: 0; width: min(600px, 100vw); background: var(--the); transform: translateX(105%); transition: transform .25s ease; display: flex; flex-direction: column; }
+.ngan.mo { transform: none; box-shadow: -20px 0 50px -20px rgba(0,0,0,.4); }
 .ngan-dau { padding: 18px 22px 0; border-bottom: 1px solid var(--vien); }
 .ngan-dau .hang { justify-content: space-between; flex-wrap: nowrap; }
 .ngan-dau h2 { margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -128,42 +137,29 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
 .xoay { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xoay .7s linear infinite; display: inline-block; }
 @keyframes xoay { to { transform: rotate(360deg); } }
 /* ---------- Web mẫu có sẵn: Web CRM + Lead Page/Sale Page (tisa_web_mau.py) ---------- */
-.mau-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
-.mau-dau h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
-.mau-dau h2 small { font-size: 12.5px; font-weight: 600; color: var(--mo); }
-.mau-tt { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
-.mau-tt span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--the); border: 1px solid var(--vien); color: var(--mo); font-weight: 600; }
-.mau-tt span.ok { color: var(--xanh); border-color: color-mix(in srgb, var(--xanh) 35%, var(--vien)); }
-.mau-tt span.thieu { color: var(--do); border-color: color-mix(in srgb, var(--do) 35%, var(--vien)); }
-.luoi.mau { margin-bottom: 28px; }
-.the.mau .xem { height: 118px; cursor: default; }
+.nhac { color: var(--vang); font-weight: 700; }
+.tot-chu { color: var(--xanh); font-weight: 700; }
+.the.mau .xem { height: 118px; cursor: pointer; }
+.the.mau .xem.co-anh { background-size: cover !important; background-position: top center !important; }
 .the.mau.crm .xem { background: linear-gradient(135deg, #2a1f6e, #6d45cb 60%, #9b6bff); }
 .the.mau.lead .xem { background: linear-gradient(135deg, #ff6b35, #ff9857 55%, #ffc27a); }
+.the.mau.mat .xem { background: linear-gradient(135deg, #6b7280, #9ca3af); }
 .xem .bieu { position: absolute; inset: 0; display: grid; place-items: center; }
 .xem .bieu svg { width: 46px; height: 46px; color: rgba(255,255,255,.95); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
-.nhan-mau { position: absolute; z-index: 1; top: 10px; right: 10px; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #fff; background: rgba(15,18,40,.45); backdrop-filter: blur(6px); }
 .the.mau .mota { margin: 0; color: var(--mo); font-size: 13px; }
-.the.mau .noi { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
-.the.mau .noi.co { background: color-mix(in srgb, var(--xanh) 12%, var(--the)); color: var(--xanh); }
-.the.mau .noi.chua { background: var(--nen2); color: var(--mo); }
-.the.mau .seo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 12px; background: var(--nen); min-width: 0; }
-.the.mau .seo img { flex: none; width: 76px; height: 48px; object-fit: cover; border-radius: 8px; background: var(--nen2); border: 1px solid var(--vien); }
-.the.mau .seo .seo-ch { min-width: 0; flex: 1; display: grid; gap: 1px; }
-.the.mau .seo b { font-size: 13px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.the.mau .seo small { color: var(--mo); font-size: 12px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.the.mau .seo .seo-tt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--mo); font-size: 11.5px; }
-.the.mau .seo .seo-tt button { border: 0; background: none; cursor: pointer; color: var(--nhan); font-weight: 700; padding: 0; font-size: 11.5px; }
-.the.mau .seo.loi { border-color: color-mix(in srgb, var(--vang) 45%, var(--vien)); background: color-mix(in srgb, var(--vang) 8%, var(--the)); }
-.the.mau .nhan-rieng { align-self: center; white-space: nowrap; }
-.the.mau .lk.rieng { background: color-mix(in srgb, var(--xanh) 12%, var(--the)); color: var(--xanh); font-weight: 700; }
-.the.mau .nhan-rieng { font-size: 11px; font-weight: 800; letter-spacing: .02em; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--xanh) 16%, var(--the)); color: var(--xanh); }
+.seo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 12px; background: var(--nen); min-width: 0; }
+.seo img { flex: none; width: 76px; height: 48px; object-fit: cover; border-radius: 8px; background: var(--nen2); border: 1px solid var(--vien); }
+.seo .seo-ch { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.seo b { font-size: 13px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.seo small { color: var(--mo); font-size: 12px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.seo .seo-tt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--mo); font-size: 11.5px; }
+.seo .seo-tt button { border: 0; background: none; cursor: pointer; color: var(--nhan); font-weight: 700; padding: 0; font-size: 11.5px; }
+.seo.loi { border-color: color-mix(in srgb, var(--vang) 45%, var(--vien)); background: color-mix(in srgb, var(--vang) 8%, var(--the)); }
 #hopDN, #hopWeb { width: min(480px, 94vw); }
 #hopDN .o small.canh, #hopWeb .o small.canh { color: var(--vang); }
 #hopDN .mk-dong { display: flex; gap: 8px; }
 #hopDN .mk-dong input { flex: 1; }
 #hopDN .loi, #hopWeb .loi { color: var(--do); font-size: 13px; min-height: 18px; margin: 0; }
-.the.mau .chan-the { flex-wrap: wrap; }
-.the.mau .chan-the .nut { flex: 1 1 calc(50% - 4px); }
 .tt.chay i { background: var(--vang); animation: nhay 1s ease-in-out infinite; }
 @keyframes nhay { 50% { opacity: .3; } }
 .viec-mau { display: grid; gap: 10px; }
@@ -216,31 +212,57 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
 .cf-buoc > li b { display: block; }
 .cf-buoc .duong { margin-top: 6px; }
 .cf-ghi { margin: 8px 0 0; font-size: 12.5px; color: var(--mo); line-height: 1.55; }
-.the.mau .chan-the .nut.cf-nut-the { flex: 1 1 calc(50% - 4px); background: color-mix(in srgb, var(--nhan) 10%, var(--the)); color: color-mix(in srgb, var(--nhan) 80%, var(--chu)); border-color: color-mix(in srgb, var(--nhan) 40%, var(--vien)); }
-.the.mau .chan-the .nut.cf-nut-the.cf-tu-dong { background: var(--nhan); border-color: var(--nhan); color: #fff; }
-.the.mau .chan-the .nut.cf-nut-the.cf-tu-dong:hover { filter: brightness(.95); }
-.the.mau .chan-the .nut.cf-nut-the:hover { background: color-mix(in srgb, var(--nhan) 18%, var(--the)); }
+/* ---- Hộp Quản lý: 4 thẻ, mỗi dòng một việc ---- */
+#hopMau { width: min(680px, 95vw); }
+#hopMau .hop-dau { padding-bottom: 14px; border-bottom: 0; }
+#hopMau .hop-dau h3 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#hopMau .tab { margin: 0; padding: 0 16px; border-bottom: 1px solid var(--vien); }
+#hopMau .hop-than { min-height: min(400px, 50vh); max-height: 64vh; }
+.cd { display: flex; align-items: center; gap: 14px; padding: 13px 0; }
+.cd + .cd { border-top: 1px solid var(--vien); }
+.cd > div:first-child { flex: 1; min-width: 0; }
+.cd b { display: block; font-size: 14px; }
+.cd small { display: block; color: var(--mo); font-size: 13px; overflow-wrap: anywhere; }
+.cd small a { color: var(--nhan); font-weight: 600; }
+.cd .hang { flex: none; gap: 8px; }
+.cd-seo { padding: 0 0 13px; }
+.ky-thuat { margin: 14px 0 0; color: var(--mo); font-size: 12.5px; }
 @media (max-width: 760px) {
-  .the.mau .chan-the .nut { flex: 1 1 calc(50% - 4px); min-height: 40px; }
-  .mau-dau h2 { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .dau .hang { display: grid; grid-template-columns: 1fr 1fr; }
-  .dau .hang .nut { justify-content: center; min-height: 42px; }
-  #nutThem, #nutBatDau { grid-column: 1 / -1; }
+  .dau .nut { width: 100%; justify-content: center; min-height: 44px; }
+  .muc-dau .hang { margin-left: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .muc-dau .hang .nut { justify-content: center; padding: 8px 6px; white-space: nowrap; }
+  .cxl-d { flex-wrap: wrap; }
+  .cxl-d .hang { width: 100%; padding-left: 21px; }
+  .cxl-d .hang .nut { flex: 1; justify-content: center; }
   .chan-the .nut { min-height: 40px; }
 }
 @media (max-width: 760px) {
   .khung { padding: 18px 14px 50px; }
-  .so { grid-template-columns: 1fr 1fr; }
   .loc input { margin-left: 0; width: 100%; }
   .hai { grid-template-columns: 1fr; }
-  .dau .hang { width: 100%; }
 }
 /* (V3.08) Điện thoại: nút và chip lọc đủ lớn cho ngón tay, ô nhập 16px. */
 @media (max-width: 640px) {
   .nut, .lk, button, select, summary { min-height: 44px; }
-  .the.mau .chan-the .nut { min-height: 46px; }
+  .cd:has(.nut + .nut) { flex-wrap: wrap; gap: 10px; }
+  .cd:has(.nut + .nut) > div:first-child { flex: 1 1 100%; }
+  .cd:has(.nut + .nut) .hang { width: 100%; }
+  .cd .nut + .nut, .cd .nut:has(+ .nut) { flex: 1; justify-content: center; }
+  .links .lk { min-height: 36px; }
   input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; }
-  input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+  input[type=checkbox]:not([data-db]), input[type=radio] { width: 22px; height: 22px; }
+  /* Thẻ nằm ngang: ảnh nhỏ bên trái, chữ bên phải, nút ở dưới. Đỡ phải vuốt dài. */
+  .the { display: grid; grid-template-columns: 122px minmax(0, 1fr); }
+  .the .xem, .the.mau .xem { height: auto; min-height: 104px; }
+  .the .than { padding: 12px 14px; }
+  .the .chan-the { grid-column: 1 / -1; padding: 10px 12px; }
+  .the .tt { top: 7px; left: 7px; padding: 3px 7px; font-size: 11px; gap: 5px; max-width: 108px; }
+  .the .xem .bieu, .the .xem .chu-dau { margin-top: 14px; }
+  .the h3 { font-size: 15px; }
+  .nt { display: none; }
+  .tab, #hopMau .tab { padding: 0 6px; gap: 0; }
+  .tab button { flex: 1 1 auto; padding: 10px 5px; font-size: 13px; }
+  .luoi { gap: 12px; }
   dialog { max-width: calc(100vw - 16px); width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 }
 </style>
@@ -250,37 +272,33 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   <div class="dau">
     <div>
       <h1><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i>Quản lý web</h1>
-      <p>Mọi trang web làm từ TISA BOT và đã đưa lên mạng: kiểm tra kết nối, tên miền, lấy nội dung về bộ não để tư vấn, nhận khách để lại thông tin, nhờ AI sửa.</p>
+      <p>Web CRM, trang bán hàng và các web khác của anh chị, xem và sửa ở một chỗ.</p>
     </div>
-    <div class="hang">
-      <button class="nut bat-dau" id="nutBatDau" title="Làm từng web: Lead Page, rồi Sale Page, rồi Web CRM. Mỗi trang: hiểu sản phẩm, chốt nội dung chuyển đổi, rồi mới thiết kế">▶ Bắt đầu cùng Quản Trị WEB</button>
-      <button class="nut phu" id="nutTim">🔍 Tìm web đã tạo</button>
-      <button class="nut phu" id="nutKtTat">↻ Kiểm tra tất cả</button>
-      <button class="nut" id="nutThem">+ Thêm web</button>
-    </div>
+    <button class="nut bat-dau" id="nutBatDau" title="Làm từng web: Lead Page, rồi Sale Page, rồi Web CRM. Mỗi trang: hiểu sản phẩm, chốt nội dung chuyển đổi, rồi mới thiết kế">▶ Bắt đầu cùng Quản Trị WEB</button>
   </div>
 
-  <section id="mauKhoi" hidden>
-    <div class="mau-dau">
-      <h2>Web mẫu có sẵn <small>Nối sẵn với TISA BOT: chatbot ghi khách vào CRM, lấy số điện thoại để kết bạn Zalo và nhắn chăm sóc</small></h2>
-      <div class="mau-tt" id="mauTt"></div>
-    </div>
+  <section class="cxl" id="canXuLy" aria-label="Cần xử lý" hidden></section>
+
+  <section class="muc" id="mauKhoi" hidden>
+    <div class="muc-dau"><h2>CRM và trang bán hàng</h2></div>
     <div class="luoi mau" id="mauLuoi"></div>
   </section>
 
-  <div class="so">
-    <div style="--mau:var(--chinh)"><b id="soTong">0</b><span>web đang quản lý</span></div>
-    <div style="--mau:var(--xanh)"><b id="soTot">0</b><span>đang chạy tốt</span></div>
-    <div style="--mau:var(--do)"><b id="soLoi">0</b><span>cần xem lại</span></div>
-    <div style="--mau:var(--nhan)"><b id="soKhach">0</b><span>khách để lại thông tin</span></div>
+  <section class="muc">
+  <div class="muc-dau">
+    <h2>Web khác</h2><span class="muc-tt" id="webTt"></span>
+    <div class="hang">
+      <button class="nut phu nho" id="nutKtTat">↻ Kiểm tra</button>
+      <button class="nut phu nho" id="nutTim" title="Tìm các web đã làm trong bộ não để đưa vào đây">Tìm web đã làm</button>
+      <button class="nut mem nho" id="nutThem">+ Thêm web</button>
+    </div>
   </div>
-  <div class="bao" id="baoCk" hidden><span>⚠️</span><div><b>Chưa có địa chỉ công khai.</b> Form trên web cần gửi khách về TISA BOT qua tên miền. Bật <b>Hệ thống → Cài đặt → Truy cập từ xa</b> rồi mở lại trang này.</div></div>
-
-  <div class="loc" id="loc">
+  <div class="loc" id="loc" hidden>
     <button class="on" data-l="">Tất cả</button><button data-l="tot">Đang chạy</button><button data-l="loi">Cần xem lại</button><button data-l="chua">Chưa kiểm tra</button>
     <input type="search" id="timKiem" placeholder="Tìm theo tên, link, tên miền…">
   </div>
   <div class="luoi" id="luoi"></div>
+  </section>
 </div>
 
 <div class="man" id="man"></div>
@@ -288,7 +306,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   <div class="ngan-dau">
     <div class="hang"><h2 id="nTen">Web</h2><button class="dong" id="nDong" aria-label="Đóng">×</button></div>
     <div class="tab" id="nTab">
-      <button data-t="tong" class="on">Tổng quan</button><button data-t="ket-noi">Kết nối</button><button data-t="du-lieu">Dữ liệu tư vấn</button><button data-t="khach">Khách để lại</button><button data-t="sua">Sửa web</button>
+      <button data-t="tong" class="on">Tổng quan</button><button data-t="ket-noi">Kết nối</button><button data-t="du-lieu">Dữ liệu</button><button data-t="khach">Khách để lại</button><button data-t="sua">Sửa web</button>
     </div>
   </div>
   <div class="ngan-than" id="nThan"></div>
@@ -300,7 +318,8 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   <div class="hop-chan"><button class="nut phu" onclick="this.closest('dialog').close()">Đóng</button><button class="nut" id="nutThemTim">Thêm các web đã chọn</button></div>
 </dialog>
 <dialog id="hopMau">
-  <div class="hop-dau"><h3 id="hmTen">Web mẫu</h3><button class="dong" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="hop-dau"><h3 id="hmTen">Quản lý</h3><button class="dong" onclick="this.closest('dialog').close()" aria-label="Đóng">×</button></div>
+  <div class="tab" id="hmTab" role="tablist"></div>
   <div class="hop-than" id="hmThan"></div>
 </dialog>
 <dialog id="hopCf">
@@ -320,9 +339,9 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   <div class="hop-chan"><button class="nut phu" onclick="this.closest('dialog').close()">Huỷ</button><button class="nut" id="dnOk">Đổi thông tin đăng nhập</button></div>
 </dialog>
 <dialog id="hopWeb">
-  <div class="hop-dau"><h3 id="hwTieu">🌐 Đặt tên miền và tên web</h3><button class="dong" onclick="this.closest('dialog').close()">×</button></div>
+  <div class="hop-dau"><h3 id="hwTieu">Địa chỉ và tên web</h3><button class="dong" onclick="this.closest('dialog').close()">×</button></div>
   <div class="hop-than">
-    <p style="margin:0 0 12px;color:var(--mo);font-size:13px">Thẻ chỉ hiện đúng tên miền đang chạy thật. Thường Quản Trị WEB tự cập nhật khi gắn tên miền; chỗ này để anh tự đặt hoặc sửa. Để trống tên miền để quay về địa chỉ mặc định.</p>
+    <p style="margin:0 0 12px;color:var(--mo);font-size:13px">Ghi đúng địa chỉ web đang chạy thật. Thường Quản Trị WEB tự ghi khi gắn tên miền, ở đây để anh chị tự sửa. Để trống tên miền thì quay về địa chỉ mặc định.</p>
     <div class="o"><label for="hwMien">Tên miền hoặc link web đang chạy</label><input type="text" id="hwMien" autocomplete="off" spellcheck="false" placeholder="nhadep3t.vn hoặc https://nhadep3t.vn"><small>Ví dụ: nhadep3t.vn</small></div>
     <div class="o"><label for="hwTen">Tên web (hiện trên thẻ)</label><input type="text" id="hwTen" autocomplete="off" maxlength="80"></div>
     <p class="loi" id="hwLoi" role="alert"></p>
@@ -388,8 +407,8 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   async function nap() {
     var j = await goi("/tisa-web/api/ds");
     DS = j.ds || []; CK = j.cong_khai || "";
-    $("baoCk").hidden = !!CK || !DS.length;
     ve();
+    document.dispatchEvent(new CustomEvent("tw-ds", { detail: { ds: DS, ck: CK, tt: trangThai } }));
     if (dangMo) { var w = DS.find(function (x) { return x.id === dangMo; }); if (w) veNgan(w); }
     moTheoHash();
   }
@@ -401,16 +420,17 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   }
   window.addEventListener("hashchange", function () { if (DS.length) moTheoHash(); });
   function ve() {
-    var tot = 0, loi = 0, khach = 0;
-    DS.forEach(function (w) { var t = trangThai(w); if (t.nhom === "tot") tot++; if (t.nhom === "loi") loi++; khach += w.so_khach || 0; });
-    $("soTong").textContent = DS.length; $("soTot").textContent = tot; $("soLoi").textContent = loi; $("soKhach").textContent = khach;
+    var tot = 0, loi = 0, moi = "";
+    DS.forEach(function (w) { var t = trangThai(w), l = (w.kiem_tra || {}).luc || ""; if (t.nhom === "tot") tot++; if (t.nhom === "loi") loi++; if (l > moi) moi = l; });
+    $("webTt").textContent = !DS.length ? "" : dangKtNgam ? DS.length + " web · đang kiểm tra lại…" : DS.length + " web · " + (loi ? loi + " cần xem lại" : tot === DS.length ? "đều đang chạy" : tot + " đang chạy") + (moi ? " · kiểm tra " + luc(moi) : "");
+    $("nutKtTat").hidden = !DS.length; $("loc").hidden = DS.length < 7 && !loi;
     var q = ($("timKiem").value || "").toLowerCase().trim();
     var ds = DS.filter(function (w) {
       if (LOC && trangThai(w).nhom !== LOC) return false;
       return !q || [w.ten, w.link, w.ten_mien, w.thu_muc].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     if (!DS.length) {
-      $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1"><h3>Chưa có web nào</h3><p>Bấm <b>Tìm web đã tạo</b> để TISA BOT tìm các web đã làm trong bộ não, hoặc <b>Thêm web</b> để nhập tay.<br>Muốn làm web mới: vào Hỏi nhanh, gõ <b>/ts-landing-page</b> rồi <b>/ts-dua-web-len-mang</b>.</p></div>';
+      $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1"><h3>Chưa có web nào</h3><p>Bấm <b>Tìm web đã làm</b> để TISA BOT tìm trong bộ não, hoặc <b>Thêm web</b> để nhập link.<br>Muốn làm web mới: bấm <b>Bắt đầu cùng Quản Trị WEB</b> ở trên.</p></div>';
       return;
     }
     if (!ds.length) { $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1">Không có web khớp bộ lọc.</div>'; return; }
@@ -418,29 +438,34 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       var t = trangThai(w), k = w.kiem_tra || {}, anh = anhCua(w);
       var ms = (k.muc || []).map(function (m) { return m.ms; }).filter(Boolean);
       var ssl = (k.muc || []).map(function (m) { return m.ssl_ngay; }).filter(function (x) { return x != null; });
-      var ls = (w.lich_su || []).slice(-16), toiDa = Math.max.apply(null, ls.map(function (x) { return x.ms || 0; }).concat([800]));
-      var vach = ls.length ? ls.map(function (x) { return '<i class="' + (x.ok ? "" : "l") + '" style="height:' + (x.ok ? Math.max(18, Math.round(100 * (x.ms || 0) / toiDa)) : 100) + '%" title="' + esc(luc(x.luc)) + (x.ms ? " · " + tg(x.ms) : "") + '"></i>'; }).join("") : '<i class="r"></i><i class="r"></i><i class="r"></i>';
       return '<article class="the" data-id="' + esc(w.id) + '">' +
         '<div class="xem' + (anh ? " co-anh" : "") + '" data-mo="' + esc(w.id) + '"' + (anh ? ' style="background-image:url(\'' + esc(anh).replace(/'/g, "%27") + '\')"' : "") + '>' +
           '<div class="chu-dau">' + esc((w.ten || "W").trim().charAt(0).toUpperCase()) + '</div>' +
-          '<span class="tt ' + t.lop + '"><i></i>' + t.chu + '</span>' + (w.nen_tang ? '<span class="nt">' + esc(w.nen_tang) + '</span>' : "") + '</div>' +
+          '<span class="tt ' + t.lop + '"><i></i>' + t.chu + '</span>' + (w.nen_tang && w.nen_tang !== "Khác" ? '<span class="nt">' + esc(w.nen_tang) + '</span>' : "") + '</div>' +
         '<div class="than"><h3>' + esc(w.ten) + '</h3><div class="links">' +
           (w.ten_mien ? '<a class="lk mien" href="' + esc(w.ten_mien) + '" target="_blank" rel="noopener">🔒 ' + esc(host(w.ten_mien)) + '</a>' : "") +
           (w.link ? '<a class="lk" href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(host(w.link)) + '</a>' : "") +
           (!w.link && !w.ten_mien ? '<span class="lk">Chưa có link</span>' : "") + '</div>' +
           '<div class="chi">' +
             (ms.length ? '<span title="Thời gian phản hồi">⚡ ' + tg(Math.min.apply(null, ms)) + '</span>' : "") +
-            (ssl.length ? '<span class="' + (Math.min.apply(null, ssl) < 15 ? "xau" : "") + '" title="Chứng chỉ https còn hạn">🔒 ' + Math.min.apply(null, ssl) + ' ngày</span>' : "") +
-            '<span title="Khách để lại thông tin">👥 ' + (w.so_khach || 0) + ' khách</span>' +
+            (ssl.length ? '<span class="' + (Math.min.apply(null, ssl) < 15 ? "xau" : "") + '" title="Chứng chỉ https còn hạn">🔒 còn ' + Math.min.apply(null, ssl) + ' ngày</span>' : "") +
+            (w.so_khach ? '<span title="Khách để lại thông tin">👥 ' + w.so_khach + ' khách</span>' : "") +
             ((w.du_lieu || {}).trang ? '<span title="Đã lấy nội dung trang về bộ não">🧠 đã nạp</span>' : "") +
-            (k.luc ? '<span>↻ ' + luc(k.luc) + '</span>' : "") + '</div>' +
-          '<div class="vach" title="Các lần kiểm tra gần đây">' + vach + '</div></div>' +
+            '</div></div>' +
         '<div class="chan-the">' +
           (w.ten_mien || w.link ? '<a class="nut phu nho" href="' + esc(w.ten_mien || w.link) + '" target="_blank" rel="noopener">Mở web ↗</a>' : "") +
-          '<button class="nut phu nho" data-kt="' + esc(w.id) + '">Kiểm tra</button><button class="nut nho" data-mo="' + esc(w.id) + '">Quản lý</button></div></article>';
+          '<button class="nut mem nho" data-mo="' + esc(w.id) + '">Quản lý</button></div></article>';
     }).join("");
   }
 
+  /* Lần kiểm tra cũ hơn một ngày thì "Đang chạy" không còn đáng tin: mở trang là tự kiểm lại ngầm, một lần. */
+  var dangKtNgam = false, daKtNgam = false;
+  async function kiemTraNgam() {
+    if (daKtNgam || !DS.some(function (w) { return (w.link || w.ten_mien) && (!w.kiem_tra || Date.now() - new Date(w.kiem_tra.luc).getTime() > 864e5); })) return;
+    daKtNgam = dangKtNgam = true; ve();
+    try { await goi("/tisa-web/api/kiem-tra", { tat_ca: 1 }); } catch (e) {}
+    dangKtNgam = false; nap().catch(function () {});
+  }
   async function kiemTra(id, nut) {
     var cu = nut ? nut.innerHTML : "";
     if (nut) { nut.disabled = true; nut.innerHTML = '<span class="xoay"></span>'; }
@@ -511,7 +536,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       '<div class="khoi"><h4>📊 Google Sheet</h4><p>Bảng giá, lịch học, danh sách sản phẩm trên Google Sheet. Trong Sheet: <b>Tệp → Chia sẻ → Xuất bản lên web → chọn CSV</b>, dán link vào đây.</p>' +
         '<div class="hang" style="flex-wrap:nowrap"><input type="url" id="dSheet" value="' + esc(w.sheet_csv) + '" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"><button class="nut nho" id="dSheetLuu">Lưu & lấy</button></div>' +
         (d.sheet ? '<p style="margin-top:8px">Lần gần nhất: <b>' + luc(d.sheet.luc) + '</b> · ' + d.sheet.dong + ' dòng · <code>' + esc(d.sheet.tep) + '</code></p>' : "") + '</div>' +
-      '<div class="khoi"><h4>💬 Cho Chatbot dùng dữ liệu này</h4><p>Chatbot chỉ đọc tài liệu anh cho phép. Vào <b>Chatbot → Bot</b>, mở bot đang trực khách, thêm thư mục <code>02-kien-thuc/web/' + esc(w.slug || "") + '</code> vào tài liệu được đọc.</p></div>';
+      '<div class="khoi"><h4>💬 Cho Chatbot dùng dữ liệu này</h4><p>Chatbot chỉ đọc tài liệu anh chị cho phép. Vào <b>Chatbot → Bot</b>, mở bot đang trực khách, thêm thư mục <code>02-kien-thuc/web/' + esc(w.slug || "") + '</code> vào tài liệu được đọc.</p></div>';
   }
   function veKhach(w) {
     var url = CK ? CK + "/tisa-web/thu/" + w.khoa : "";
@@ -549,7 +574,6 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   document.addEventListener("click", async function (e) {
     var t = e.target.closest("button, [data-mo]"); if (!t) return;
     if (t.dataset.mo) { moNgan(t.dataset.mo, "tong"); return; }
-    if (t.dataset.kt) { kiemTra(t.dataset.kt, t); return; }
     if (t.dataset.chep) { navigator.clipboard.writeText(t.dataset.chep); t.textContent = "Đã chép"; return; }
     if (t.dataset.t) { tabMo = t.dataset.t; veNgan(DS.find(function (x) { return x.id === dangMo; }) || null); return; }
     if (t.dataset.l !== undefined && t.parentNode.id === "loc") { LOC = t.dataset.l; [].forEach.call($("loc").querySelectorAll("button"), function (b) { b.classList.toggle("on", b === t); }); ve(); return; }
@@ -611,7 +635,8 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   $("timKiem").oninput = ve;
   // "Thêm web" mở ngăn trống: dangMo = null nhưng ngăn vẫn mở.
   var moCu = moNgan; moNgan = function (id, tab) { moCu(id, tab); if (!id) dangMo = null; };
-  nap().catch(function (e) { $("luoi").innerHTML = '<div class="trong">' + esc(e.message) + '</div>'; });
+  document.addEventListener("tw-mo", function (e) { moNgan(e.detail.id, e.detail.tab); });
+  nap().then(kiemTraNgam).catch(function (e) { $("luoi").innerHTML = '<div class="trong">' + esc(e.message) + '</div>'; });
   window.addEventListener("tisa-khung-hien", function (e) { if (!$("ngan").classList.contains("mo") && e.detail.giay > 5) nap().catch(function () {}); });
   setInterval(function () { if (!document.hidden && !$("ngan").classList.contains("mo")) nap().catch(function () {}); }, 60000);
 })();
@@ -643,8 +668,13 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   };
   function boCua(t) { return (M.bo || []).find(function (b) { return b.id === t.bo; }) || {}; }
   function linkTrang(t, cong) { return (cong ? M.cong_khai : M.goc_tisa) + "/tisa-web/trang/" + t.slug + "/"; }
-  function crmLink(b) { var u = (b.hien && b.hien.link) || b.crm_public; return u ? String(u).replace(/\/+$/, "") : "http://localhost:" + b.cong_crm; }
-  function crmChu(b) { var u = (b.hien && b.hien.link) || b.crm_public; return (u ? String(u).replace(/^https?:\/\//, "").replace(/\/+$/, "") : "localhost:" + b.cong_crm); }
+  var TAI_MAY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);     // đang xem ngay trên máy chạy TISA BOT
+  function gonLink(u) { return String(u || "").replace(/^https?:\/\//, "").replace(/\/+$/, ""); }
+  function crmMay(b) { return "http://localhost:" + b.cong_crm; }
+  function crmNgoai(b) { var u = String((b.hien && b.hien.link) || b.crm_public || "").replace(/\/+$/, ""); return /^https?:\/\/(localhost|127\.)/i.test(u) ? "" : u; }
+  /* Tên miền đang mở CRM của máy khác thì trên máy này nút Mở phải vào đúng CRM của máy này. */
+  function crmLink(b) { var n = crmNgoai(b); return n && !((b.link_mo === "may-khac" || b.link_mo === "tat") && TAI_MAY) ? n : crmMay(b); }
+  function noiDu(b) { var n = b.noi_bot || {}; return !!(n.tro_ly && n.chatbot); }
   /* V3.34: địa chỉ THẬT đang chạy (tên miền riêng nếu đã gắn), tên web và SEO lấy từ chính web đó. */
   function gioMoi(iso) { try { return new Date(iso * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
   function khoiSeo(x, loai, id) {
@@ -657,76 +687,101 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       '<div class="seo-ch"><b>' + esc(s.tieu_de_chia_se || s.tieu_de || h.host) + '</b>' + (s.mo_ta ? '<small>' + esc(s.mo_ta) + '</small>' : '<small>Chưa có mô tả (SEO). Nhờ Quản Trị WEB thêm.</small>') +
       '<span class="seo-tt">' + (s.loi ? '⚠ ' + esc(s.loi) : '✓ Đọc từ web thật' + (s.luc ? " lúc " + gioMoi(s.luc) : "")) + ' · ' + nutLm + '</span></div></div>';
   }
-  function trangMo(t) { var u = t.hien && t.hien.mien_rieng ? t.hien.link : ""; return u || linkTrang(t, !!M.cong_khai); }
-  function chuMien(x, macDinh) {
-    var h = x.hien || {};
-    return h.link && h.link.indexOf("http") === 0 && !/^https?:\/\/(localhost|127\.)/i.test(h.link) ? String(h.link).replace(/^https?:\/\//, "").replace(/\/+$/, "") : macDinh;
-  }
+  function trangMo(t) { var u = t.hien && t.hien.mien_rieng ? t.hien.link : ""; return String(u || linkTrang(t, !!M.cong_khai)).replace(/\/?$/, "/"); }
+  function trenMang(t) { return !!(t.hien && t.hien.mien_rieng); }
   function ttBo(b) {
     if (b.dang_khoi_dong) return { lop: "chay", chu: "Đang khởi động…" };
     if (b.crm_chay) return { lop: "tot", chu: "Đang chạy" };
-    if (!b.da_giai_nen) return { lop: "", chu: "Chưa cài trên máy" };
+    if (!b.da_giai_nen) return { lop: "", chu: "Chưa cài" };
     if (b.loi) return { lop: "loi", chu: "Chạy lỗi" };
     return { lop: "", chu: "Đang tắt" };
   }
   async function nap() {
     try { M = await goi("/tisa-web/api/mau"); } catch (e) { return; }
     $("mauKhoi").hidden = false;
-    ve();
+    ve(); if (QL.the !== "khach") veLaiQl();
     clearTimeout(cho);
     if ((M.bo || []).some(function (b) { return b.dang_khoi_dong; })) cho = setTimeout(nap, 4000);
   }
-  function ve() {
-    var n = M.node || {}, g = M.goi || {};
-    $("mauTt").innerHTML =
-      (g.co ? '<span class="ok">✓ Gói web mẫu ' + esc(g.ban) + '</span>' : '<span class="thieu">Chưa cài gói web mẫu <button class="nut nho" data-mau="cai-goi" style="margin-left:4px">Cài gói</button></span>') +
-      (n.du ? '<span class="ok">✓ Node.js ' + esc(n.ban) + '</span>' : '<span class="thieu" title="Web CRM cần Node.js 22.13 trở lên">⚠ Cần Node.js 22.13+ ' + (n.ban ? "(đang có " + esc(n.ban) + ")" : "") + ' · <a href="https://nodejs.org" target="_blank" rel="noopener">tải</a></span>');
-    var h = "", theTrang = {};
-    (M.trang || []).forEach(function (t) { (theTrang[t.bo] = theTrang[t.bo] || []).push(t); });
-    (M.bo || []).forEach(function (b) {
-      var t = ttBo(b), noi = b.noi_bot || {}, daNoi = noi.tro_ly && noi.chatbot;
-      h += '<article class="the mau crm">' +
-        '<div class="xem"><div class="bieu">' + IC.crm + '</div><span class="tt ' + t.lop + '"><i></i>' + t.chu + '</span><span class="nhan-mau">' + (b.mac_dinh ? "Mặc định" : "Bản sao") + '</span></div>' +
-        '<div class="than"><h3>' + esc(b.ten) + '</h3>' +
-          '<p class="mota">Quản lý khách, đơn, sale (KPI, hoa hồng), báo cáo. Khách từ Lead Page và chatbot Fanpage/Zalo tự vào đây.</p>' +
-          '<div class="links">' + (b.crm_chay || (b.hien && b.hien.mien_rieng) ? '<a class="lk mien' + (b.hien && b.hien.mien_rieng ? ' rieng' : '') + '" href="' + esc(crmLink(b)) + '/admin" target="_blank" rel="noopener">' + esc(crmChu(b)) + '/admin</a>' : '<span class="lk">' + esc(crmChu(b)) + '</span>') +
-          (b.hien && b.hien.mien_rieng ? '<span class="nhan-rieng" title="Tên miền riêng của anh">Tên miền riêng</span>' : "") +
-          '<button type="button" class="lk" data-mau="dat-web" data-loai="bo" data-id="' + esc(b.id) + '" title="Đặt hoặc sửa tên miền đang chạy thật của CRM và tên web">🌐 ' + (b.hien && b.hien.link ? "Đổi tên miền" : "Đặt tên miền") + '</button>' +
-          '<span class="noi ' + (daNoi ? "co" : "chua") + '">' + (daNoi ? "🤖 Đã nối TISA BOT" : "Chưa nối TISA BOT") + '</span></div>' +
-          khoiSeo(b, "bo", b.id) +
-          (b.admin && b.admin.email ? '<div class="chi"><span title="Tài khoản quản trị của Web CRM trên máy này">🔑 Đăng nhập: ' + esc(b.admin.email) + ' · mật khẩu do anh đặt</span></div>'
-            : b.crm_chay ? '<div class="chi"><span title="Tài khoản xem thử trên máy">🔑 admin / 123456 · đổi trước khi dùng thật</span></div>' : "") +
-          (b.loi && !b.crm_chay ? '<div class="chi"><span class="xau">Lần chạy trước bị lỗi. Bấm Quản lý → Nhờ AI sửa.</span></div>' : "") +
-        '</div><div class="chan-the">' +
-          (b.crm_chay ? '<a class="nut phu nho" href="' + esc(crmLink(b)) + '/login" target="_blank" rel="noopener">Mở CRM ↗</a><button class="nut phu nho" data-mau="tat" data-id="' + esc(b.id) + '">Tắt</button>'
-            : '<button class="nut nho" data-mau="chay" data-id="' + esc(b.id) + '"' + (b.dang_khoi_dong ? " disabled" : "") + '>' + (b.dang_khoi_dong ? '<span class="xoay"></span> Đang chạy…' : (b.da_giai_nen ? "▶ Chạy" : "Cài và chạy")) + '</button>') +
-          '<button class="nut phu nho" data-mau="doi-dn" data-id="' + esc(b.id) + '" title="Quên mật khẩu hoặc muốn đổi tài khoản admin: đặt lại email, tên và mật khẩu ở đây">🔑 Đổi đăng nhập</button>' +
-          '<button class="nut phu nho" data-mau="nb-bo" data-id="' + esc(b.id) + '">⧉ Nhân bản</button>' +
-          '<button class="nut nho" data-mau="ql-bo" data-id="' + esc(b.id) + '">Quản lý</button>' +
-          '<button class="nut nho cf-nut-the cf-tu-dong" data-mau="cf-tu-dong" data-id="' + esc(b.id) + '" title="TISA BOT tự thao tác lên Cloudflare giúp anh chị: có chat và gọi điện hướng dẫn từng bước ở góc màn hình">⚡ Kết nối tự động</button>' +
-          '<button class="nut nho cf-nut-the" data-mau="cf-mo" data-id="' + esc(b.id) + '" title="Đưa Web CRM lên mạng để chạy 24/7, không cần mở máy">☁ Cloudflare 24/7</button></div></article>';
-      (theTrang[b.id] || []).forEach(veTrang);
-    });
-    function veTrang(t) {
-      var b = boCua(t), co = b.da_giai_nen, nhan = b.crm_chay;
-      var tt = !co ? { lop: "", chu: "Chưa cài trên máy" } : nhan ? { lop: "tot", chu: "Đang nhận khách" } : { lop: "cham", chu: "CRM đang tắt" };
-      h += '<article class="the mau lead">' +
-        '<div class="xem"><div class="bieu">' + IC.lead + '</div><span class="tt ' + tt.lop + '"><i></i>' + tt.chu + '</span><span class="nhan-mau">' + (t.mac_dinh ? "Mặc định" : "Bản sao") + '</span></div>' +
-        '<div class="than"><h3>' + esc(t.ten) + '</h3>' +
-          '<p class="mota">Trang lấy số điện thoại và trang bán gói chính. Form đổ thẳng vào ' + esc(b.ten || "Web CRM") + '.</p>' +
-          '<div class="links">' + (M.cong_khai || (t.hien && t.hien.mien_rieng) ? '<a class="lk mien' + (t.hien && t.hien.mien_rieng ? ' rieng' : '') + '" href="' + esc((t.hien && t.hien.link) || linkTrang(t, true)) + '" target="_blank" rel="noopener">🌐 ' + esc(chuMien(t, linkTrang(t, true).replace(/^https?:\/\//, ""))) + '</a>' : '<span class="lk" title="Bật Truy cập từ xa để có link công khai">Chưa có link công khai</span>') +
-          (t.hien && t.hien.mien_rieng ? '<span class="nhan-rieng" title="Tên miền riêng của anh">Tên miền riêng</span>' : "") +
-          '<button type="button" class="lk" data-mau="dat-web" data-loai="trang" data-id="' + esc(t.id) + '" title="Đặt hoặc sửa tên miền đang chạy thật của trang và tên web">🌐 ' + (t.hien && t.hien.mien_rieng ? "Đổi tên miền" : "Đặt tên miền") + '</button></div>' +
-          khoiSeo(t, "trang", t.id) +
-        '</div><div class="chan-the">' +
-          (co ? '<a class="nut phu nho" href="' + esc(trangMo(t)) + '" target="_blank" rel="noopener">Mở trang ↗</a><a class="nut phu nho" href="' + esc(trangMo(t).replace(/\/?$/, "/") + 'ban-hang/') + '" target="_blank" rel="noopener">Trang bán ↗</a>'
-              : '<button class="nut nho" data-mau="chay" data-id="' + esc(b.id) + '">Cài và chạy</button>') +
-          '<button class="nut phu nho" data-mau="nb-trang" data-id="' + esc(t.id) + '">⧉ Nhân bản</button>' +
-          '<button class="nut nho" data-mau="ql-trang" data-id="' + esc(t.id) + '">Quản lý</button>' +
-          '<button class="nut nho cf-nut-the cf-tu-dong" data-mau="cf-tu-dong" data-id="' + esc(t.id) + '" title="TISA BOT tự thao tác lên Cloudflare giúp anh chị: có chat và gọi điện hướng dẫn từng bước ở góc màn hình">⚡ Kết nối tự động</button>' +
-          '<button class="nut nho cf-nut-the" data-mau="cf-mo" data-id="' + esc(t.id) + '" title="Đưa trang lên Cloudflare Pages để chạy 24/7, không cần mở máy">☁ Cloudflare 24/7</button></div></article>';
+  function ttTrang(t) {
+    var b = boCua(t), seo = (t.hien || {}).seo || {};
+    if (trenMang(t)) return seo.loi && !seo.tieu_de ? { lop: "loi", chu: "Không mở được" } : { lop: "tot", chu: "Đang chạy" };
+    if (!b.da_giai_nen) return { lop: "", chu: "Chưa cài" };
+    if (t.co_ma === false) return { lop: "loi", chu: "Mất mã nguồn" };
+    return b.crm_chay ? { lop: "tot", chu: "Đang nhận khách" } : { lop: "cham", chu: "CRM đang tắt" };
+  }
+  function nutH(hanh, id, chu, lop, them) { return '<button type="button" class="nut ' + (lop || "phu") + ' nho" data-mau="' + hanh + '" data-id="' + esc(id || "") + '"' + (them || "") + '>' + chu + '</button>'; }
+
+  /* ---------- Cần xử lý: gom mọi chỗ hỏng của CRM, trang bán hàng và web khác, mỗi dòng một nút sửa ---------- */
+  var WK = { ds: [], ck: "", tt: null };
+  document.addEventListener("tw-ds", function (e) { WK = e.detail; veCan(); });
+  function boQua(k, dat) { try { if (dat) localStorage.setItem("tw-bo-qua:" + k, "1"); return localStorage.getItem("tw-bo-qua:" + k) === "1"; } catch (e) { return false; } }
+  function dsCan() {
+    var r = [], cho = M ? M.khach_cho || 0 : 0;
+    function them(nang, tieu, mo, nut) { r.push({ nang: nang, tieu: tieu, mo: mo, nut: nut || "" }); }
+    if (M) {
+      var n = M.node || {}, g = M.goi || {}, ds = M.bo || [], daNoi = ds.some(function (b) { return b.crm_chay && noiDu(b); });
+      if (!g.co) them(1, "Chưa cài gói web mẫu", "Cần gói này để có Web CRM và trang bán hàng.", nutH("cai-goi", "", "Cài gói", "x"));
+      if (!n.du) them(1, "Cần Node.js 22.13 trở lên để chạy Web CRM", n.ban ? "Máy đang có " + esc(n.ban) + "." : "Máy chưa có Node.js.", '<a class="nut nho" href="https://nodejs.org" target="_blank" rel="noopener">Tải Node.js ↗</a>');
+      ds.forEach(function (b) {
+        var ten = esc(b.ten), khach = cho ? "<b style=\"display:inline\">" + cho + " khách đang chờ</b>" : "", ly = (b.noi_bot || {}).ly_do;
+        if (b.loi && !b.crm_chay && !b.dang_khoi_dong) them(2, ten + " chạy bị lỗi", "Khách để lại thông tin sẽ chưa vào được CRM.", nutH("chay", b.id, "Chạy lại", "x") + nutH("ai-loi", b.id, "Nhờ AI sửa"));
+        if (!b.crm_chay) return;
+        if (b.mat_khau_mau && (b.link_mo === "dung" || b.link_mo === "khong-ro")) them(2, ten + " đang mở công khai bằng mật khẩu mẫu 123456", "Ai có link cũng vào xem được khách của anh chị." + (khach ? " " + khach + ", đổi mật khẩu xong sẽ tự vào CRM." : ""), nutH("doi-dn", b.id, "Đổi mật khẩu", "x"));
+        if (!daNoi && b === (ds.filter(function (x) { return x.crm_chay; })[0])) them(1, ly === "chua" ? ten + " chưa nối với TISA BOT" : "TISA BOT mất nối với " + ten, "Khách nhắn Fanpage, Zalo chưa tự vào CRM." + (khach ? " " + khach + "." : ""), nutH("noi", b.id, ly === "chua" ? "Nối ngay" : "Nối lại", "x"));
+        if (b.link_mo === "tat") them(1, esc(gonLink(crmNgoai(b))) + " đang không mở được", "Người ở ngoài chưa vào được CRM. Trên máy này vẫn mở bình thường.", nutH("dat-web", b.id, "Sửa địa chỉ", "mem", ' data-loai="bo"'));
+        if (b.link_mo === "may-khac" && !boQua("may-khac:" + crmNgoai(b))) them(1, esc(gonLink(crmNgoai(b))) + " đang mở một CRM khác, không phải CRM trên máy này", "Khách từ chatbot ở máy này vào CRM trên máy này (localhost:" + b.cong_crm + ").", nutH("dat-web", b.id, "Sửa địa chỉ", "mem", ' data-loai="bo"') + nutH("bo-qua", "may-khac:" + crmNgoai(b), "Để vậy"));
+      });
+      (M.trang || []).forEach(function (t) {
+        if (t.co_ma !== false || !boCua(t).da_giai_nen || trenMang(t)) return;
+        them(1, "\u201c" + esc(t.ten) + "\u201d không còn mã nguồn trên máy", "Khách mở trang này chỉ thấy lỗi 404.", nutH("tao-lai", t.id, "Tạo lại từ trang gốc", "mem") + (t.mac_dinh ? "" : nutH("go-trang", t.id, "Bỏ khỏi danh sách")));
+      });
     }
-    $("mauLuoi").innerHTML = h;
+    var loi = WK.tt ? WK.ds.filter(function (w) { return WK.tt(w).nhom === "loi"; }) : [];
+    loi.slice(0, 3).forEach(function (w) { them(1, esc(w.ten) + ": " + WK.tt(w).chu.toLowerCase(), "", '<button type="button" class="nut mem nho" data-xem-web="' + esc(w.id) + '">Xem lỗi</button>'); });
+    if (loi.length > 3) them(1, "Còn " + (loi.length - 3) + " web khác cần xem lại", "Bấm lọc \u201cCần xem lại\u201d ở mục Web khác.");
+    if (WK.tt && !WK.ck && WK.ds.length) them(0, "Form trên web chưa gửi khách về TISA BOT được", "Bật Truy cập từ xa ở Hệ thống → Cài đặt để máy có địa chỉ công khai.");
+    return r.sort(function (a, b) { return b.nang - a.nang; });
+  }
+  function veCan() {
+    var ds = dsCan(), o = $("canXuLy"), h = ds.length ? '<h2>Cần xử lý</h2>' + ds.map(function (x) {
+      return '<div class="cxl-d' + (x.nang === 2 ? " nang" : "") + '"><i></i><div><b>' + x.tieu + '</b>' + (x.mo ? '<small>' + x.mo + '</small>' : "") + '</div>' + (x.nut ? '<div class="hang">' + x.nut + '</div>' : "") + '</div>';
+    }).join("") : "";
+    o.hidden = !ds.length;
+    if (o._h !== h) { o._h = h; o.innerHTML = h; }        // không vẽ lại khi không đổi, để nút đang bấm không bị thay
+  }
+
+  /* ---------- Thẻ: chỉ tên, địa chỉ, một dòng tình trạng và hai nút. Mọi việc khác nằm trong Quản lý. ---------- */
+  function bia(x, loai, tt, dungAnh) {
+    var a = dungAnh ? ((x.hien || {}).seo || {}).anh : "";
+    return '<div class="xem' + (a ? " co-anh" : "") + '" data-mau="ql-' + (loai === "crm" ? "bo" : "trang") + '" data-id="' + esc(x.id) + '"' + (a ? ' style="background-image:url(\'' + esc(a).replace(/'/g, "%27") + '\')"' : "") + '>' + (a ? "" : '<div class="bieu">' + IC[loai] + '</div>') + '<span class="tt ' + tt.lop + '"><i></i>' + tt.chu + '</span></div>';
+  }
+  function chip(u, chu) { return '<a class="lk" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(chu) + '</a>'; }
+  function nutMoCrm(b) {
+    return crmNgoai(b) || TAI_MAY ? '<a class="nut phu nho" href="' + esc(crmLink(b)) + '/login" target="_blank" rel="noopener">Mở CRM ↗</a>' : nutH("chi-tren-may", b.id, "Mở CRM ↗");
+  }
+  function ve() {
+    var h = "", theo = {};
+    (M.trang || []).forEach(function (t) { (theo[t.bo] = theo[t.bo] || []).push(t); });
+    (M.bo || []).forEach(function (b) {
+      var t = ttBo(b), n = crmNgoai(b), khac = b.link_mo === "may-khac" || b.link_mo === "tat", d = khac && TAI_MAY ? crmMay(b) : n || crmMay(b);
+      h += '<article class="the mau crm">' + bia(b, "crm", t, n && !khac) + '<div class="than"><h3>' + esc(b.ten) + '</h3>' +
+        '<div class="links">' + (b.crm_chay || n ? chip(d + "/admin", gonLink(d)) : '<span class="lk">' + esc(gonLink(d)) + '</span>') + '</div>' +
+        '<div class="chi"><span>Khách, đơn hàng, sale, báo cáo</span>' + (b.crm_chay ? (noiDu(b) ? '<span class="tot-chu">✓ Đã nối TISA BOT</span>' : '<span class="nhac">Chưa nối TISA BOT</span>') : "") +
+          (b.khung && b.khung !== b.khung_moi ? '<span class="nhac">Có bản mới ' + esc(b.khung_moi) + '</span>' : "") + '</div>' +
+        '</div><div class="chan-the">' + (b.crm_chay ? nutMoCrm(b) : nutH("chay", b.id, b.dang_khoi_dong ? '<span class="xoay"></span> Đang chạy…' : b.da_giai_nen ? "▶ Chạy" : "Cài và chạy", "x", b.dang_khoi_dong ? " disabled" : "")) +
+          nutH("ql-bo", b.id, "Quản lý", "mem") + '</div></article>';
+      (theo[b.id] || []).forEach(function (t) {
+        var s = ttTrang(t), song = t.co_ma !== false || trenMang(t), u = trangMo(t);
+        h += '<article class="the mau lead' + (song || !b.da_giai_nen ? "" : " mat") + '">' + bia(t, "lead", s, song) + '<div class="than"><h3>' + esc(t.ten) + '</h3>' +
+          '<div class="links">' + (song ? (trenMang(t) || M.cong_khai ? chip(u, gonLink(u)) : '<span class="lk">Chưa có link công khai</span>') + (t.co_trang_ban !== false || trenMang(t) ? chip(u + "ban-hang/", "Trang bán") : "") : '<span class="lk">Chưa mở được</span>') + '</div>' +
+          '<div class="chi"><span>' + (song && !b.crm_chay && !trenMang(t) ? '<span class="nhac">' + esc(b.ten || "Web CRM") + ' đang tắt, form chưa nhận khách</span>' : "Khách đăng ký vào " + esc(b.ten || "Web CRM")) + '</span></div>' +
+          '</div><div class="chan-the">' + (song ? '<a class="nut phu nho" href="' + esc(u) + '" target="_blank" rel="noopener">Mở trang ↗</a>' : b.da_giai_nen ? nutH("tao-lai", t.id, "Tạo lại trang") : nutH("chay", b.id, "Cài và chạy", "x")) +
+          nutH("ql-trang", t.id, "Quản lý", "mem") + '</div></article>';
+      });
+    });
+    var o = $("mauLuoi"); if (o._h !== h) { o._h = h; o.innerHTML = h; }
+    veCan();
   }
   function hoi(tieu, nhan, goiY, macDinh) {
     return new Promise(function (xong) {
@@ -739,43 +794,75 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     });
   }
   function viec(i, m, tieu, mo, hanh) { return '<button data-mau="' + hanh.split(":")[0] + '" data-id="' + esc(hanh.split(":")[1] || "") + '"><i style="--m:' + m + '">' + i + '</i><span><b>' + tieu + '</b><small>' + mo + '</small></span></button>'; }
-  function moQl(loai, id) {
-    var x = (loai === "bo" ? M.bo : M.trang).find(function (y) { return y.id === id; }); if (!x) return;
-    var b = loai === "bo" ? x : boCua(x), duong = loai === "bo" ? b.goc : b.goc + "/" + x.thu_muc_con;
-    $("hmTen").textContent = x.ten;
-    var h = '<div class="o"><label>Thư mục mã nguồn trên máy</label><div class="duong"><span>' + esc(duong) + '</span><button class="nut phu nho" data-chep-mau="' + esc(duong) + '">Chép</button></div></div>';
-    if (loai === "trang") {
-      h += '<div class="o"><label>Link trang</label><div class="duong"><span>' + esc(linkTrang(x, !!M.cong_khai)) + '</span><button class="nut phu nho" data-chep-mau="' + esc(linkTrang(x, !!M.cong_khai)) + '">Chép</button></div>' +
-        (M.cong_khai ? "" : '<small>Bật Hệ thống → Cài đặt → Truy cập từ xa để có link công khai cho khách.</small>') + '</div>';
-    }
-    if (loai === "bo") h += '<div class="tu-dong" id="tuDong"><h4>Tự động: chatbot → CRM → Zalo</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>';
-    if (loai === "bo") h += '<div class="tu-dong" id="chatWeb"><h4>Chat trên web: cộng sự trả lời khách</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>';
-    h += '<div class="viec-mau">';
-    if (loai === "bo" && x.khung && x.khung_moi && x.khung !== x.khung_moi) {
-      h += viec("⬆️", "#7c3aed", "Cập nhật khung web lên " + x.khung_moi, "Thêm Tin tức chuẩn SEO, trang tự sửa và menu, hỏi đáp, cảm nhận khách, đặt lịch, chat trên web, mã quảng cáo, báo Telegram. Giữ nguyên dữ liệu khách và phần giao diện đã sửa.", "khung:" + id);
-    }
-    if (loai === "bo") {
-      h += viec("🏢", "#6d45cb", "Dựng theo doanh nghiệp của tôi", "AI hỏi từng câu (tên, sản phẩm, giá, màu) rồi sửa CRM, Lead Page, Sale Page cho đúng doanh nghiệp.", "ai-dung:" + id) +
-           viec("🎨", "#ec4899", "Làm đẹp giao diện chuyên nghiệp", "AI chọn phong cách hợp ngành (8 chủ đề màu và chữ), chỉnh bố cục, ảnh, điện thoại. Giữ nguyên chữ, giá và form.", "ai-dep:" + id) +
-           viec("🔍", "#0891b2", "Soát chất lượng trước khi đăng", "Kiểm điện thoại, tốc độ, chữ mẫu còn sót, chia sẻ Zalo, độ dễ đọc. Chỉ báo cáo, chưa sửa gì.", "ai-soat:" + id) +
-           viec("📰", "#0f766e", "Viết bài tin tức chuẩn SEO", "Cộng sự chọn chủ đề khách hay tìm, viết bài, chấm điểm SEO rồi gửi vào Tin tức ở trạng thái Chờ duyệt. Anh chị duyệt mới đăng.", "ai-tin:" + id) +
-           viec("🤖", "#0ea5e9", "Nối TISA BOT với CRM này", "Tạo khoá riêng (lưu kín trên máy), cho Hỏi nhanh và Đội Quân AI đọc, ghi khách, tạo đơn chờ thanh toán.", "noi:" + id) +
-           viec("💬", "#10b981", "Nối chatbot Fanpage / Zalo vào CRM", "Chatbot tự lưu tên, số điện thoại, nhu cầu, mức tiềm năng của khách vào CRM. AI hỏi trước khi sửa kịch bản.", "ai-chatbot:" + id) +
-           viec("📲", "#22c55e", "Lấy số trong CRM, kết bạn Zalo, nhắn chăm sóc", "Cùng anh chị viết mẫu lời mời và tin chào, chạy thử với số của anh chị. Mọi tự động tắt cho tới khi duyệt.", "ai-zalo:" + id) +
-           viec("🌐", "#f59e0b", "Đưa CRM lên mạng", "Chạy 24/7 trên Cloudflare bằng tài khoản của anh chị. Có 3 cách: TISA BOT làm qua kết nối Cloudflare, TISA BOT thao tác trên web giúp, hoặc tự làm theo hướng dẫn.", "cf-mo:" + id);
+  function cd(tieu, mo, nut) { return '<div class="cd"><div><b>' + tieu + '</b>' + (mo ? '<small>' + mo + '</small>' : "") + '</div>' + (nut ? '<div class="hang">' + nut + '</div>' : "") + '</div>'; }
+  function nutMo(u, chu) { return '<a class="nut phu nho" href="' + esc(u) + '" target="_blank" rel="noopener">' + (chu || "Mở ↗") + '</a>'; }
+  function nutChep(u) { return '<button type="button" class="nut phu nho" data-chep-mau="' + esc(u) + '">Chép</button>'; }
+  function aLink(u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(gonLink(u)) + '</a>'; }
+  var QL = { loai: "bo", id: "", the: "chinh" };
+  function qlBo(b) {
+    var n = crmNgoai(b), t = ttBo(b), id = b.id, noi = noiDu(b), h = "";
+    if (QL.the === "chinh") {
+      h += cd("Tình trạng", b.crm_chay ? "Đang chạy trên máy này." : b.dang_khoi_dong ? "Đang khởi động, lần đầu mất vài phút." : t.chu + ". Khách để lại thông tin chưa vào được CRM.",
+        b.crm_chay ? nutH("tat", id, "Tắt") : nutH("chay", id, b.da_giai_nen ? "▶ Chạy" : "Cài và chạy", "x", b.dang_khoi_dong ? " disabled" : "")) +
+        cd("Địa chỉ", (n ? aLink(n) + (b.link_mo === "may-khac" ? ' <span class="nhac">đang mở CRM của máy khác</span>' : b.link_mo === "tat" ? ' <span class="nhac">đang không mở được</span>' : "") : "Chưa có tên miền, chỉ mở được trên máy này.") + (b.crm_chay ? "<br>Trên máy này: " + aLink(crmMay(b)) : ""), nutH("dat-web", id, n ? "Sửa" : "Đặt tên miền", "phu", ' data-loai="bo"')) +
+        cd("Đăng nhập quản trị", b.mat_khau_mau ? 'Tài khoản mẫu <code>admin</code>, mật khẩu <code>123456</code>. <span class="nhac">Nên đổi trước khi dùng thật.</span>' : b.admin && b.admin.email ? esc(b.admin.email) + ", mật khẩu do anh chị đặt." : "Mật khẩu riêng đã đặt.", nutH("doi-dn", id, "Đổi")) +
+        cd("Nối với TISA BOT", !b.crm_chay ? "CRM đang tắt nên chưa kiểm tra được." : noi ? '<span class="tot-chu">Đang nối.</span> Hỏi nhanh, cộng sự và chatbot đọc, ghi được CRM này.' : '<span class="nhac">Chưa nối được.</span> Khách từ chatbot chưa tự vào CRM.', b.crm_chay ? nutH("noi", id, noi ? "Nối lại" : "Nối ngay", noi ? "phu" : "x") : "") +
+        cd("Chạy 24/7", "Đưa CRM lên Cloudflare để không cần mở máy. TISA BOT làm giúp hoặc tự làm.", nutH("cf-mo", id, "Xem cách làm"));
+    } else if (QL.the === "khach") {
+      h += '<div class="tu-dong" id="tuDong"><h4>Khách từ chatbot vào CRM</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>' +
+        '<div class="tu-dong" id="chatWeb"><h4>Chat trên web</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div><div class="viec-mau">' +
+        viec("💬", "#10b981", "Dạy chatbot hỏi và lưu khách kỹ hơn", "Lưu tên, nhu cầu, mức tiềm năng vào CRM. AI hỏi trước khi sửa kịch bản chatbot.", "ai-chatbot:" + id) +
+        viec("📲", "#22c55e", "Kết bạn Zalo và nhắn chăm sóc khách trong CRM", "Cùng anh chị viết mẫu lời mời, tin chào, chạy thử với số của anh chị. Chưa duyệt thì chưa gửi gì.", "ai-zalo:" + id) + '</div>';
+    } else if (QL.the === "ai") {
+      h += '<div class="viec-mau">' + viec("🏢", "#6d45cb", "Dựng theo doanh nghiệp của tôi", "AI hỏi từng câu (tên, sản phẩm, giá, màu) rồi sửa CRM, Lead Page, Sale Page cho đúng.", "ai-dung:" + id) +
+        viec("🎨", "#ec4899", "Làm đẹp giao diện", "Chọn phong cách hợp ngành, chỉnh bố cục, ảnh, điện thoại. Giữ nguyên chữ, giá và form.", "ai-dep:" + id) +
+        viec("🔍", "#0891b2", "Soát trước khi đăng", "Kiểm điện thoại, tốc độ, chữ mẫu còn sót, ảnh chia sẻ. Chỉ báo cáo, chưa sửa gì.", "ai-soat:" + id) +
+        viec("📰", "#0f766e", "Viết bài tin tức chuẩn SEO", "Chọn chủ đề khách hay tìm, viết bài, gửi vào Tin tức chờ anh chị duyệt mới đăng.", "ai-tin:" + id) + '</div>';
     } else {
-      h += viec("✍️", "#ff6b35", "Sửa nội dung trang này", "Nhờ AI viết lại chữ, ảnh, sản phẩm, lời mời cho trang này.", "ai-sua:" + id) +
-           viec("🎨", "#ec4899", "Làm đẹp giao diện chuyên nghiệp", "AI chọn phong cách hợp ngành, chỉnh bố cục, ảnh, điện thoại. Giữ nguyên chữ, giá và form.", "ai-dep:" + id) +
-           viec("🔍", "#0891b2", "Soát chất lượng trước khi đăng", "Kiểm điện thoại, tốc độ, chữ mẫu còn sót, chia sẻ Zalo, độ dễ đọc. Chỉ báo cáo, chưa sửa gì.", "ai-soat:" + id) +
-           viec("🌐", "#f59e0b", "Gắn tên miền riêng", "Chạy 24/7 trên Cloudflare Pages, gắn được tên miền riêng, form vẫn đổ về CRM. Có 3 cách: TISA BOT làm qua kết nối Cloudflare, TISA BOT thao tác trên web giúp, hoặc tự làm.", "cf-mo:" + id);
+      var g = M.goi || {}, nd = M.node || {};
+      h += (b.khung && b.khung_moi && b.khung !== b.khung_moi ? cd("Cập nhật khung web lên " + esc(b.khung_moi), "Thêm tin tức chuẩn SEO, đặt lịch, hỏi đáp, chat trên web. Giữ nguyên dữ liệu khách và phần đã sửa.", nutH("khung", id, "Cập nhật", "x")) : "") +
+        cd("Nhân bản", "Thêm một bộ CRM và trang bán riêng cho thương hiệu khác, dữ liệu khách trống.", nutH("nb-bo", id, "Nhân bản")) +
+        cd("Tên trong danh sách", esc(b.ten), nutH("doi-ten-bo", id, "Đổi tên")) +
+        cd("Thư mục mã nguồn", esc(b.goc), nutChep(b.goc)) +
+        (b.mac_dinh ? "" : cd("Bỏ khỏi danh sách", "Thư mục trên máy giữ nguyên, không xoá gì.", nutH("go-bo", id, "Bỏ", "do"))) +
+        '<p class="ky-thuat">Khung web ' + esc(b.khung || "chưa cài") + ' · gói web mẫu ' + esc(g.ban || "chưa cài") + ' · Node.js ' + esc(nd.ban || "chưa có") + ' · cổng ' + esc(b.cong_crm) + '</p>';
     }
-    h += viec("✏️", "#64748b", "Đổi tên", "Chỉ đổi tên hiện trong danh sách.", "doi-ten-" + loai + ":" + id);
-    if (!x.mac_dinh) h += viec("🗂", "#ef4444", "Bỏ khỏi danh sách", "Thư mục trên máy giữ nguyên, không xoá gì.", "go-" + loai + ":" + id);
-    h += '</div>';
-    $("hmThan").innerHTML = h;
-    $("hopMau").showModal();
-    if (loai === "bo") { napTuDong(); napChatWeb(); }
+    return h;
   }
+  function qlTrang(t) {
+    var b = boCua(t), id = t.id, u = trangMo(t), song = t.co_ma !== false || trenMang(t), dg = b.goc + "/" + t.thu_muc_con, h = "";
+    if (QL.the === "chinh") {
+      if (!song && b.da_giai_nen) h += cd('<span class="nhac">Mất mã nguồn</span>', "Thư mục của trang không còn trên máy nên khách mở sẽ thấy lỗi 404.", nutH("tao-lai", id, "Tạo lại từ trang gốc", "x"));
+      h += cd("Trang lấy số điện thoại", song ? (trenMang(t) || M.cong_khai ? aLink(u) : "Chưa có link công khai. Bật Truy cập từ xa ở Hệ thống → Cài đặt, hoặc đưa trang lên mạng.") : "Chưa mở được.", song ? nutMo(u) + nutChep(u) : "") +
+        (song && (t.co_trang_ban !== false || trenMang(t)) ? cd("Trang bán hàng", aLink(u + "ban-hang/"), nutMo(u + "ban-hang/") + nutChep(u + "ban-hang/")) : "") +
+        cd("Tên miền", trenMang(t) ? esc(t.hien.host) : "Đang dùng địa chỉ của TISA BOT.", nutH("dat-web", id, trenMang(t) ? "Sửa" : "Đặt tên miền", "phu", ' data-loai="trang"')) +
+        cd("Khách đăng ký", "Vào " + esc(b.ten || "Web CRM") + (b.crm_chay || trenMang(t) ? "." : '. <span class="nhac">CRM đang tắt nên form chưa nhận khách.</span>'), !b.crm_chay && !trenMang(t) ? nutH("chay", b.id, b.da_giai_nen ? "▶ Chạy CRM" : "Cài và chạy", "x") : "") +
+        cd("Chạy 24/7", "Đưa trang lên Cloudflare để tắt máy khách vẫn vào được, tải nhanh hơn.", nutH("cf-mo", id, "Xem cách làm"));
+      var s = khoiSeo(t, "trang", id);
+      if (s) h += '<div class="cd"><div><b>Khi chia sẻ lên Zalo, Facebook</b></div></div><div class="cd-seo">' + s + '</div>';
+    } else if (QL.the === "ai") {
+      h += '<div class="viec-mau">' + viec("✍️", "#ff6b35", "Sửa nội dung trang", "Viết lại chữ, ảnh, sản phẩm, lời mời cho trang này.", "ai-sua:" + id) +
+        viec("🎨", "#ec4899", "Làm đẹp giao diện", "Chọn phong cách hợp ngành, chỉnh bố cục, ảnh, điện thoại. Giữ nguyên chữ, giá và form.", "ai-dep:" + id) +
+        viec("🔍", "#0891b2", "Soát trước khi đăng", "Kiểm điện thoại, tốc độ, chữ mẫu còn sót, ảnh chia sẻ. Chỉ báo cáo, chưa sửa gì.", "ai-soat:" + id) + '</div>';
+    } else {
+      h += cd("Nhân bản", "Chép thành trang mới cho sản phẩm khác, khách vẫn vào " + esc(b.ten || "Web CRM") + ".", nutH("nb-trang", id, "Nhân bản")) +
+        cd("Tên trong danh sách", esc(t.ten), nutH("doi-ten-trang", id, "Đổi tên")) + cd("Thư mục mã nguồn", esc(dg), nutChep(dg)) +
+        (t.mac_dinh ? "" : cd("Bỏ khỏi danh sách", "Thư mục trên máy giữ nguyên, không xoá gì.", nutH("go-trang", id, "Bỏ", "do")));
+    }
+    return h;
+  }
+  function moQl(loai, id, the) {
+    var x = (loai === "bo" ? M.bo : M.trang).find(function (y) { return y.id === id; }); if (!x) return;
+    QL.loai = loai; QL.id = id; QL.the = the || "chinh";
+    var tt = loai === "bo" ? ttBo(x) : ttTrang(x);
+    $("hmTen").innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.ten) + '</span><span class="pill ' + (tt.lop === "tot" ? "tot" : tt.lop === "loi" ? "loi" : "cho") + '" style="flex:none">' + tt.chu + '</span>';
+    $("hmTab").innerHTML = (loai === "bo" ? [["chinh", "Chính"], ["khach", "Khách và chat"], ["ai", "Nhờ AI làm"], ["khac", "Khác"]] : [["chinh", "Chính"], ["ai", "Nhờ AI làm"], ["khac", "Khác"]])
+      .map(function (y) { return '<button type="button" role="tab" aria-selected="' + (y[0] === QL.the) + '" class="' + (y[0] === QL.the ? "on" : "") + '" data-ql-the="' + y[0] + '">' + y[1] + '</button>'; }).join("");
+    $("hmThan").innerHTML = loai === "bo" ? qlBo(x) : qlTrang(x);
+    if (!$("hopMau").open) $("hopMau").showModal();
+    if (loai === "bo" && QL.the === "khach") { napTuDong(); napChatWeb(); }
+  }
+  function veLaiQl() { if ($("hopMau").open) moQl(QL.loai, QL.id, QL.the); }
 
   /* ---------- Đưa Web CRM / Lead Page lên Cloudflare: 3 cách ---------- */
   var CF = { id: "", loai: "bo", tt: null };
@@ -814,7 +901,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       var crm = d.b.crm_public ? String(d.b.crm_public).replace(/\/+$/, "") : "";
       return [
         ["Chuẩn bị", "Có tài khoản Cloudflare (đăng ký miễn phí ở dash.cloudflare.com). Thư mục trang nằm ở đường dẫn dưới đây, trang này chỉ là tệp tĩnh nên không cần cơ sở dữ liệu.", thu],
-        ["Nối form với CRM", "Mở tệp lead-config.js trong thư mục trang, đặt crmEndpoint là địa chỉ CRM công khai cộng thêm /api/consultation-leads" + (crm ? ", ví dụ: " + crm + "/api/consultation-leads" : ".") + " Nếu CRM chưa có địa chỉ công khai thì đưa CRM lên mạng trước (nút Đưa lên Cloudflare ở thẻ Web CRM), không thì form chưa gửi được khách.", ""],
+        ["Nối form với CRM", "Mở tệp lead-config.js trong thư mục trang, đặt crmEndpoint là địa chỉ CRM công khai cộng thêm /api/consultation-leads" + (crm ? ", ví dụ: " + crm + "/api/consultation-leads" : ".") + " Nếu CRM chưa có địa chỉ công khai thì đưa CRM lên mạng trước (Quản lý Web CRM, mục Chạy 24/7), không thì form chưa gửi được khách.", ""],
         ["Cách A: kéo thả, không cần cài gì", "Vào dash.cloudflare.com, mở Workers & Pages, bấm Create, chọn tab Pages, chọn Upload assets. Đặt tên dự án (viết thường, không dấu, ví dụ nha-dep-3t), rồi kéo cả thư mục trang vào khung và bấm Deploy. Xong Cloudflare cho link dạng ten-du-an.pages.dev.", ""],
         ["Cách B: dùng dòng lệnh (nhanh hơn từ lần sau)", "Cần Node.js. Mở Terminal, chạy lần lượt các lệnh, thay ten-du-an bằng tên dự án của anh chị. Lệnh đầu mở trình duyệt để đăng nhập, bước này phải tự làm.", "cd \"" + thu + "\""],
         ["", "", "npx wrangler login"],
@@ -839,7 +926,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       ["Build và đưa lên mạng", "Xong sẽ in ra link dạng ten.ten.workers.dev. Mở link, đăng nhập bằng email chủ và mật khẩu ở bước trên.", "npm run build"],
       ["", "", "npx wrangler deploy"],
       ["Gắn tên miền riêng (không bắt buộc)", "Vào dash.cloudflare.com, chọn Workers & Pages, chọn Worker vừa tạo, mở Settings, mục Domains & Routes, bấm Add để gắn tên miền của anh chị.", ""],
-      ["Nối lại form và chatbot", "Quay lại trang này, bấm \"Đặt link công khai\" và dán địa chỉ mới. Sau đó nhờ AI nối lại Lead Page và chatbot với địa chỉ đó, rồi gửi thử một form xem khách có vào CRM không.", ""]
+      ["Nối lại form và chatbot", "Quay lại trang này, bấm Quản lý ở thẻ, mục Địa chỉ, và dán địa chỉ mới. Sau đó nhờ AI nối lại Lead Page và chatbot với địa chỉ đó, rồi gửi thử một form xem khách có vào CRM không.", ""]
     ];
   }
   function cfVe() {
@@ -856,7 +943,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
              : '<span class="' + (n.du ? "ok" : "can") + '">' + (n.du ? "✓ Node.js " + esc(n.ban) : "⚠ Cần Node.js 22.13+") + '</span>') +
       '<span class="' + (dung.length ? "ok" : "") + '">' + (dung.length ? "✓ Đã nối Cloudflare" : khongRo ? "Chưa kiểm tra được kết nối" : "Chưa nối Cloudflare") + '</span></div>';
     if (!cai) h += '<div class="cf-canh">Web CRM chưa được cài trên máy này. Đóng hộp này, bấm <b>Cài và chạy</b> ở thẻ Web CRM trước, rồi quay lại đây.</div>';
-    if (trang && !b.crm_public) h += '<div class="cf-canh">Form của trang gửi khách về CRM, nên CRM cần có địa chỉ công khai. Anh chị có thể đưa CRM lên Cloudflare trước (nút ở thẻ Web CRM), hoặc đặt link công khai nếu đã có.</div>';
+    if (trang && !b.crm_public) h += '<div class="cf-canh">Form của trang gửi khách về CRM, nên CRM cần có địa chỉ công khai. Anh chị đưa CRM lên trước (Quản lý Web CRM, mục Chạy 24/7), hoặc đặt địa chỉ nếu CRM đã có tên miền.</div>';
 
     /* Cách 1: TISA BOT làm */
     h += '<div class="cf-cach' + (ok1 ? " goiy" : "") + '"><div class="cf-dau"><span class="cf-so">1</span><b>TISA BOT đưa lên luôn</b>' +
@@ -867,7 +954,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       var quyen = trang ? "Cloudflare Pages" : "Workers Scripts, D1 và Workers R2 Storage";
       h += '<p class="cf-ghi">' + (chiDoc.length
         ? "Đang có kết nối Cloudflare nhưng chỉ đọc hoặc chỉ là tài liệu (" + esc(chiDoc.map(function (x) { return x.ten; }).join(", ")) + "). Cần kết nối có quyền tạo " + (trang ? "dự án Pages" : "Workers, D1 và R2") + ", thường là API token có quyền Edit cho " + quyen + "."
-        : "Cách nối: vào <b>Kết nối → Kết nối</b>, thêm Cloudflare bằng MCP hoặc API token có quyền Edit cho " + quyen + ".") + '</p>';
+        : "Cách nối: vào <b>Kết nối → Ứng dụng, API</b>, thêm Cloudflare bằng MCP hoặc API token có quyền Edit cho " + quyen + ".") + '</p>';
     }
     h += '<div class="cf-hang"><button class="nut cf-nut" data-cf="tisa"' + (ok1 ? "" : " disabled") + '>🚀 Giao TISA BOT đưa lên Cloudflare</button>' +
       (dung.length || khongRo ? "" : '<button class="nut phu cf-nut" data-cf="kiem" style="flex:0 1 auto">↻ Tôi nối rồi, kiểm tra lại</button>') + '</div></div>';
@@ -962,13 +1049,13 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     var z = d.zalo || {};
     function ct(k, tieu, mo, dis) { return '<label class="cong-tac"><input type="checkbox" data-db="' + k + '"' + (d[k] ? " checked" : "") + (dis ? " disabled" : "") + '><span><b>' + tieu + '</b><small>' + mo + '</small></span></label>'; }
     var nk = (d.nhat_ky || []).map(function (x) { return '<div class="nk-dong"><span>' + esc(x.ten) + ' · ' + esc(x.kenh) + ' · ' + esc(x.lien_he) + ' · tiềm năng ' + esc(x.diem) + '/4</span><span>' + esc(new Date(x.luc).toLocaleString("vi-VN")) + '</span></div>'; }).join("");
-    o.innerHTML = '<h4>Tự động: chatbot → CRM → Zalo</h4>' +
-      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối TISA BOT với CRM này</b> bên dưới trước.</p>') +
+    o.innerHTML = '<h4>Khách từ chatbot vào CRM</h4>' +
+      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
       ct("day_khach", "Tự đẩy khách từ mọi chatbot vào CRM", "Khách nhắn Fanpage, Zalo, Zalo OA… có số điện thoại hoặc email là vào CRM ngay, kèm hội thoại gốc và mức tiềm năng.", !d.noi) +
       ct("hang_zalo", "Khách Fanpage để lại số thì xếp hàng kết bạn Zalo", "Khách Zalo đã là bạn Zalo nên không cần.", !d.noi) +
-      ct("zalo_tu_chay", "Tự chạy kết bạn và nhắn chăm sóc Zalo mỗi 10 phút", "Chỉ chạy những việc anh chị đã duyệt mẫu và bật: mời kết bạn " + (z.moi_ket_ban ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ", thêm khách từ tin nhắn Zalo " + (z.them_tu_inbox ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ". Bật bằng nút Lấy số trong CRM, kết bạn Zalo bên dưới.", !d.noi) +
-      '<div class="hang" style="margin-top:6px;justify-content:space-between"><small style="color:var(--mo)">Đã đẩy ' + (d.so_day || 0) + ' khách' + (d.lan_cuoi ? " · quét lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") + (d.loi ? ' · <b style="color:var(--do)">' + esc(d.loi) + '</b>' : "") + '</small>' +
-      (d.noi ? '<button class="nut phu nho" data-mau="db-cu">Đẩy cả khách cũ 30 ngày</button>' : "") + '</div>' +
+      ct("zalo_tu_chay", "Tự chạy kết bạn và nhắn chăm sóc Zalo mỗi 10 phút", "Chỉ chạy những việc anh chị đã duyệt mẫu và bật: mời kết bạn " + (z.moi_ket_ban ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ", thêm khách từ tin nhắn Zalo " + (z.them_tu_inbox ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ". Bật bằng mục Kết bạn Zalo bên dưới.", !d.noi) +
+      '<div class="hang" style="margin-top:6px;justify-content:space-between"><small style="color:var(--mo)">Đã đưa vào ' + (d.so_day || 0) + ' khách' + (d.khach_cho ? ' · <b class="nhac" style="display:inline">' + d.khach_cho + ' khách đang chờ</b>' : "") + (d.lan_cuoi ? " · quét lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") + (d.loi ? ' · <b style="color:var(--do)">' + esc(d.loi) + '</b>' : "") + '</small>' +
+      (d.noi ? '<button class="nut phu nho" data-mau="db-cu">Quét lại 30 ngày</button>' : "") + '</div>' +
       (nk ? '<div style="margin-top:8px">' + nk + '</div>' : "");
   }
   async function napChatWeb() {
@@ -981,9 +1068,9 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         var ten = x.name || x.ten || x.slug;
         return '<option value="' + esc(x.slug) + '" data-ten="' + esc(ten) + '"' + (x.slug === d.agent_slug ? " selected" : "") + '>' + esc(ten) + '</option>';
       }).join("") + '</select>';
-    o.innerHTML = '<h4>Chat trên web: cộng sự trả lời khách</h4>' +
-      '<p style="margin:0 0 8px;color:var(--mo);font-size:13px">Khách bấm nút chat ở góc web CRM, trang tin tức, Lead Page. Cộng sự anh chị chọn sẽ trả lời theo hồ sơ của nó (chỉ đọc tài liệu, không làm việc gì khác). Khách để lại số điện thoại hoặc email là vào <b>Data Zalo / FB / Web</b> (kênh Web), kèm hội thoại. Nhân viên có thể nhảy vào trả lời ở Quản trị CRM → Chat trên web.</p>' +
-      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối TISA BOT với CRM này</b> trước.</p>') +
+    o.innerHTML = '<h4>Chat trên web</h4>' +
+      '<p style="margin:0 0 8px;color:var(--mo);font-size:13px">Chọn cộng sự trả lời khách bấm nút chat ở góc web. Khách để lại số điện thoại hoặc email là vào CRM kèm hội thoại. Nhân viên nhảy vào trả lời được ở CRM → Chat trên web.</p>' +
+      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
       '<div class="hang" style="gap:8px;flex-wrap:wrap">' + chon +
       (d.bat ? '<button class="nut nho" data-cw="doi">Đổi cộng sự</button><button class="nut phu nho" data-cw="tat">Tắt</button>' : '<button class="nut nho" data-cw="bat"' + (d.noi ? "" : " disabled") + '>Bật</button>') + '</div>' +
       '<small style="display:block;margin-top:6px;color:var(--mo)">' + (d.bat ? '<b style="color:var(--xanh)">Đang trực</b>: ' + esc(d.agent_ten) + ' · đã trả lời ' + (d.da_tra_loi || 0) + ' lượt từ lúc mở TISA BOT' + (d.lan_cuoi ? " · kiểm tra lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") : "Đang tắt: khách vẫn nhắn được và thấy lời nhắn để lại số điện thoại.") +
@@ -1010,7 +1097,9 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   });
   function noiBo(b) { return "bộ Web CRM \"" + b.ten + "\" ở thư mục `" + b.goc + "` (CRM cổng " + b.cong_crm + ", Lead Page cổng " + b.cong_lead + ")"; }
   document.addEventListener("click", async function (e) {
-    var t = e.target.closest("[data-mau],[data-chep-mau]"); if (!t || !M) return;
+    var t = e.target.closest("[data-mau],[data-chep-mau],[data-ql-the],[data-xem-web]"); if (!t || (!M && !t.dataset.xemWeb)) return;
+    if (t.dataset.xemWeb) { document.dispatchEvent(new CustomEvent("tw-mo", { detail: { id: t.dataset.xemWeb, tab: "ket-noi" } })); return; }
+    if (t.dataset.qlThe) { moQl(QL.loai, QL.id, t.dataset.qlThe); return; }
     if (t.dataset.chepMau) { navigator.clipboard.writeText(t.dataset.chepMau); bao("Đã chép"); return; }
     var hanh = t.dataset.mau, id = t.dataset.id;
     var b = (M.bo || []).find(function (x) { return x.id === id; }), tr = (M.trang || []).find(function (x) { return x.id === id; });
@@ -1062,19 +1151,18 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         catch (er) { bao(er.message); }
         return nap();
       }
-      if (hanh === "crm-url") {
-        var u = await hoi("Link công khai của CRM", "Địa chỉ (ví dụ https://crm.ten-mien-cua-ban.com)",
-          "Điền địa chỉ đã trỏ về CRM này (trong Cloudflare: Zero Trust → Tunnels → tunnel của TISA BOT → Public hostname → Service http://localhost:" + (b ? b.cong_crm : "") + ", mục HTTP Host Header ghi localhost:" + (b ? b.cong_crm : "") + "). Để trống để dùng lại localhost. Lưu ý: CRM mặc định có tài khoản admin / 123456, hãy đổi mật khẩu trước khi cho người ngoài vào.",
-          (b && b.crm_public) || "");
-        if (u === null) return;
-        await goi("/tisa-web/api/mau/crm-public", { bo: id, url: u });
-        bao(u ? "Đã lưu link công khai của CRM" : "Đã bỏ link công khai");
-        return nap();
+      if (hanh === "bo-qua") { boQua(id, true); return veCan(); }
+      if (hanh === "chi-tren-may") { bao("CRM này chưa có tên miền nên chỉ mở được trên máy đang chạy TISA BOT. Vào Quản lý, mục Chạy 24/7."); return; }
+      if (hanh === "tao-lai") {
+        t.disabled = true; await goi("/tisa-web/api/mau/tao-lai", { id: id }); bao("Đã tạo lại trang từ trang gốc. Bấm Quản lý → Nhờ AI làm để sửa nội dung."); return nap();
       }
-      if (hanh === "cf-tu-dong") {
-        $("hopMau").close(); CF.id = id; CF.loai = tr ? "trang" : "bo";
-        var dd = cfDt(); if (!dd) return;
-        return nhoTisa(cfLenhWeb(dd), tr ? "Kết nối Cloudflare: Lead Page" : "Kết nối Cloudflare: Web CRM");
+      if (hanh === "noi") {
+        var chuCu = t.innerHTML; t.disabled = true; t.innerHTML = '<span class="xoay"></span> Đang nối…';
+        try {
+          var k = await goi("/tisa-web/api/mau/noi", { bo: id }), dk = k.day_khach || {};
+          bao("Đã nối TISA BOT với CRM." + (dk.da_day ? " " + dk.da_day + " khách đang chờ đã vào CRM." : dk.giu ? " Khách đang chờ sẽ vào sau khi đổi mật khẩu CRM." : ""));
+        } catch (er) { bao(er.message + ((er.data && er.data.loi_tro_ly) ? " (" + er.data.loi_tro_ly + ")" : "")); }
+        t.disabled = false; t.innerHTML = chuCu; return nap();
       }
       if (hanh === "cf-mo") { $("hopMau").close(); return moCf(id, tr ? "trang" : "bo"); }
       if (hanh === "ql-bo") return moQl("bo", id);
@@ -1089,17 +1177,11 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         case "ai-soat":
           var ds = tr ? bb.goc + "/" + tr.thu_muc_con : b.goc + "/lead";
           giaoWeb("Dùng skill tisa-thiet-ke-web, chỉ SOÁT (chưa sửa gì) giao diện " + (tr ? "trang Lead/Sale \"" + tr.ten + "\"" : "bộ Web CRM \"" + b.ten + "\"") + " ở thư mục `" + ds + "`: chạy soat-trang.mjs, chụp 390px, 768px, 1280px và tự xem ảnh, kiểm chữ mẫu còn sót, tốc độ, chia sẻ Zalo, độ dễ đọc. Báo cáo bằng tiếng Việt dễ hiểu: lỗi phải sửa, cảnh báo nên sửa, điều làm tốt, theo thứ tự quan trọng. Hỏi tôi trước khi sửa."); break;
-        case "noi":
-          bao("Đang nối TISA BOT với CRM…");
-          try { var k = await goi("/tisa-web/api/mau/noi", { bo: id }); bao("Đã nối: Hỏi nhanh, Đội Quân AI và chatbot đã dùng được CRM"); }
-          catch (er) { bao(er.message + ((er.data && er.data.loi_tro_ly) ? " (" + er.data.loi_tro_ly + ")" : "")); }
-          nap(); break;
         case "ai-tin": giaoWeb("Viết bài tin tức chuẩn SEO cho web CRM " + noiBo(b) + ". Đọc Bộ Não Thứ 2 (hồ sơ doanh nghiệp, sản phẩm, khách hàng) trước. Gọi crm_web_status và crm_news_list để biết chuyên mục và tránh trùng chủ đề. Gợi ý cho tôi 5 chủ đề khách hay tìm trên Google (mỗi chủ đề kèm từ khóa chính), tôi chọn rồi mới viết. Viết theo references/tin-tuc-seo.md của skill tisa-web-crm-lead, không bịa số liệu, cảm nhận hay giá. Gửi bằng crm_news_post (mặc định Chờ duyệt, chỉ đăng luôn khi tôi nói rõ), sửa tới khi điểm SEO từ 80 trở lên, rồi gửi tôi link xem thử."); break;
         case "ai-chatbot": giaoWeb("Nối chatbot vào CRM của " + noiBo(b) + " theo references/noi-chatbot-crm.md của skill tisa-web-crm-lead. TISA BOT đã có khoá và kết nối (gọi crm_chatbot_status để kiểm tra, thiếu thì gọi crm_chatbot_connect với crm_url http://localhost:" + b.cong_crm + "). Hỏi tôi muốn nối chatbot Fanpage hay Zalo nào, xin phép trước khi thêm mục Lưu khách vào CRM vào kịch bản. Chạy thử 1 khách mẫu rồi dọn sạch."); break;
         case "ai-zalo": giaoWeb("Thiết lập chăm sóc khách qua Zalo cho CRM của " + noiBo(b) + ": gọi crm_setup_status, rồi cùng tôi viết mẫu lời mời kết bạn (tối đa 150 ký tự) và mẫu tin chào, lưu bằng crm_zalo_settings. Mọi tự động giữ TẮT cho tới khi tôi duyệt từng mục. Nói rõ rủi ro Zalo cá nhân bị hạn chế nếu gửi nhiều. Chạy thử bằng số Zalo của chính tôi trước khi bật cho khách."); break;
-        case "ai-mang": giaoWeb("Đưa " + noiBo(b) + " lên mạng theo references/xuat-ban-va-ket-noi.md của skill tisa-web-crm-lead: kiểm tra trước khi có dữ liệu thật (đổi mật khẩu admin, bỏ chữ mẫu và giả định), dùng tài khoản Cloudflare của tôi, trước khi đăng chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi, hỏi tôi trước khi đăng hay tốn tiền. Xong thì nối lại form và chatbot với địa chỉ thật, gửi thử một lần."); break;
+        case "ai-loi": giaoWeb(noiBo(b) + " chạy bị lỗi. Đọc nhật ký ở crm/.local/tisa-chay.log và crm/.local/demo.log, tìm nguyên nhân, nói tôi nghe bằng lời dễ hiểu rồi sửa. Không xoá dữ liệu trong crm/.local, không giải nén đè lên mã đang có. Sửa xong chạy lại và mở thử trang đăng nhập.", "Quản Trị WEB: sửa lỗi Web CRM"); break;
         case "ai-sua": giaoWeb("Sửa trang Lead/Sale \"" + tr.ten + "\" ở thư mục `" + bb.goc + "/" + tr.thu_muc_con + "` (TISA BOT đang phát trang này ở " + linkTrang(tr, !!M.cong_khai) + "). Giữ nguyên form và tệp lead-config.js. Hỏi tôi muốn sửa gì, viết theo references/cong-thuc-chuyen-doi.md của skill tisa-web-crm-lead, không bịa cảm nhận khách hay số liệu. Sửa xong dùng skill tisa-thiet-ke-web để soát (soat-trang.mjs) và mở trang kiểm tra trên máy tính và điện thoại."); break;
-        case "ai-mien": giaoWeb("Đưa trang Lead/Sale \"" + tr.ten + "\" ở thư mục `" + bb.goc + "/" + tr.thu_muc_con + "` lên Cloudflare Pages và gắn tên miền riêng của tôi (/ts-dua-web-len-mang). Trước khi đưa lên, chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi. Form phải gửi về CRM: dùng địa chỉ " + (M.cong_khai || "[cần bật Truy cập từ xa]") + "/tisa-web/crm-form/" + bb.id + " cho crmEndpoint. Hỏi tôi tên miền, chỉ tôi từng bản ghi DNS, gửi thử form một lần rồi báo."); break;
         case "doi-ten-bo": case "doi-ten-trang":
           var x = hanh === "doi-ten-bo" ? b : tr, moi = await hoi("Đổi tên", "Tên mới", "", x.ten);
           if (moi) { await goi("/tisa-web/api/mau/doi-ten", { loai: hanh === "doi-ten-bo" ? "bo" : "trang", id: id, ten: moi }); nap(); }
