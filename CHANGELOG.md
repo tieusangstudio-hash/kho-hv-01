@@ -8,7 +8,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 ## [0.900.9] - 2026-12-30
 ### Thêm mới
-- **Bộ TISA V6.09: nối Google Drive chỉ cần đăng nhập Gmail.** Menu Kết nối, mục **Google Drive**, bấm **Cài Google Drive giúp tôi**: TISA BOT tải ứng dụng từ Google, mở trình cài, bạn chỉ đăng nhập Gmail. Đăng nhập xong là trang tự nối, không phải tạo Client ID ở Google Cloud. Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng kết nối này.
+- **Bộ TISA V6.09: nối Google Drive chỉ cần đăng nhập Gmail.** Menu Kết nối, mục **Google Drive**, bấm **Cài Google Drive giúp tôi**: TISA BOT tải ứng dụng từ Google, mở trình cài, bạn chỉ đăng nhập Gmail. Đăng nhập xong là trang tự nối, không phải tạo Client ID ở Google Cloud. Bấm **Nhờ Đạt nối giúp** thì Đạt cũng đi đường này. Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng kết nối này.
 - **Tự sao lưu mỗi đêm bằng một nút.** Nối xong, trang hỏi có bật tự sao lưu lúc 12 giờ đêm không. Bấm Bật là làm luôn bản đầu, sau đó mỗi đêm chỉ thêm phần mới. Giờ tự đổi được trong Sao lưu dữ liệu.
 - **Máy hỏng thì lấy lại trên máy mới:** cài TISA BOT, đăng nhập Google Drive đúng Gmail cũ, vào Sao lưu dữ liệu bấm **Tìm bản sao lưu**, chọn ngày rồi bấm Khôi phục.
 - **Thêm VPS vào nhóm máy bằng một lệnh.** Trang Nhiều máy (máy vào bằng tài khoản tisaagent.com thì ở trang Tài khoản TISA), bấm Thêm máy, chọn VPS, chép lệnh dán vào VPS Ubuntu hoặc Debian. VPS tự cài, tự nhận cộng sự, kỹ năng, trí nhớ, khóa API. Bấm Cho làm máy chính là VPS trả lời khách cả khi máy tính tắt.

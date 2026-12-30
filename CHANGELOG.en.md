@@ -10,7 +10,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 
 ## [0.900.9] - 2026-12-30
 ### Added
-- **TISA V6.09: connect Google Drive by just signing in to Gmail.** In the Connections menu, open **Google Drive** and press the install button: TISA BOT downloads the app from Google and opens the installer, you only sign in to Gmail. The page connects itself afterwards, no Google Cloud Client ID needed. File store, Backup, Drive library and Video studio share this connection.
+- **TISA V6.09: connect Google Drive by just signing in to Gmail.** In the Connections menu, open **Google Drive** and press the install button: TISA BOT downloads the app from Google and opens the installer, you only sign in to Gmail. The page connects itself afterwards, no Google Cloud Client ID needed. The assistant Đạt now uses this route too. File store, Backup, Drive library and Video studio share this connection.
 - **Nightly backup with one button.** After connecting, the page offers automatic backup at midnight. Turning it on makes the first backup right away, later nights only add what changed. You can change the time in Backup.
 - **Recover on a new computer:** install TISA BOT, sign in to Google Drive with the same Gmail, open Backup, press **Find backups**, pick a date and restore.
 - **Add a VPS to your machines with one command.** Open Multiple machines (or the TISA account page if you sign in with tisaagent.com), press Add machine, choose VPS and paste the command on an Ubuntu or Debian VPS. It installs itself and receives your agents, skills, memory and API keys. Make it the main machine and it keeps answering customers while your computer is off.

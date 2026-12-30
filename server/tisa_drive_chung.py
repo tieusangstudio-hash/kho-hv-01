@@ -435,6 +435,13 @@ def ung_dung(viec: str) -> dict:
         raise D.LoiDrive("LOI: " + str(e))
 
 
+def cai_app_toi_dau() -> dict:
+    """Cho cộng sự: máy này cài được ứng dụng Google Drive không, đã cài chưa, đang tải tới đâu."""
+    dm = _ung_dung()
+    v = dict(dm._viec) if dm else {}
+    return {"duoc": dm is not None, "da_cai": bool(dm and dm.co_app()), "dang_lam": v.get("chu", "") if v.get("buoc") else "", "loi": v.get("loi", "")}
+
+
 def noi_theo(duong: str) -> bool:
     """Chủ vừa nối thư mục Google Drive ở trang khác (Tài khoản TISA): dùng luôn cho cả TISA BOT, khỏi nối lần hai. Đã nối rồi, hoặc chủ đã bấm Ngắt, thì thôi."""
     if _doc().get("cach") or da_noi():
@@ -666,13 +673,14 @@ def loi_dat() -> str:
         "",
         "CÁC BƯỚC (bước nào đã xong thì bỏ qua):",
         "1. tisa_drive_do op=trang_thai. \"da_noi\": true thì nhảy thẳng tới bước 5. Có \"app_san\" (ứng dụng Google Drive đã đăng nhập trên máy) thì gọi op=dung_app rồi tới bước 5, khỏi cần khóa.",
-        "2. Có \"co_oauth_client\": true thì nhảy tới bước 4. Chưa có thì lấy khóa: mở https://console.cloud.google.com bằng đúng trình duyệt anh đã chọn. Chưa đăng nhập Google thì dùng wait_user, nói anh đăng nhập ngay trong trang đó, xong em làm tiếp. Google hỏi đồng ý điều khoản lần đầu thì cũng nhờ anh bấm.",
+        "2. Có \"co_oauth_client\": true thì nhảy tới bước 4. Chưa có khóa mà \"cai_app\".\"duoc\" là true (Windows, Mac) thì đi đường DỄ: gọi op=cai_app. TISA BOT tải ứng dụng Google Drive từ Google rồi mở trình cài, đã cài thì mở ứng dụng lên. Nhờ anh bấm theo trình cài rồi đăng nhập Gmail trong cửa sổ Google Drive. Cứ 20 đến 30 giây gọi op=trang_thai một lần, thấy \"app_san\" thì op=dung_app rồi tới bước 5.",
+        "   Chỉ lấy khóa khi máy không cài được ứng dụng (Linux, trình cài lỗi hai lần) hoặc anh muốn dùng tài khoản khác với tài khoản trong ứng dụng: mở https://console.cloud.google.com bằng đúng trình duyệt anh đã chọn. Chưa đăng nhập Google thì dùng wait_user, nói anh đăng nhập ngay trong trang đó, xong em làm tiếp. Google hỏi đồng ý điều khoản lần đầu thì cũng nhờ anh bấm.",
         "   Dùng project TISA BOT sẵn có hoặc tạo mới. Bật Google Drive API: https://console.cloud.google.com/apis/library/drive.googleapis.com . Google Auth Platform: loại External, tên TISA BOT, email của chính anh, rồi bấm Publish app (để quyền không hết hạn sau 7 ngày).",
         "3. Tạo OAuth client ID loại \"Desktop app\". Cất Client ID và Client secret bằng tisa_browser_do op=luu_keychain ten=drive-client truong=client_id, rồi truong=client_secret (giá trị đi thẳng từ trang vào kho khóa, KHÔNG đọc ra, KHÔNG chép vào chat).",
         "4. tisa_drive_do op=dang_nhap, mở địa chỉ trả về trong trình duyệt đã chọn, wait_user để anh chọn tài khoản và bấm Cho phép (Google báo \"chưa được xác minh\" thì bấm Nâng cao rồi Tiếp tục; có ô quyền thì tick hết). Kiểm bằng op=dang_nhap_xem; hết giờ thì gọi lại op=dang_nhap.",
         "5. tisa_drive_do op=kiem_noi: máy tự tạo thư mục \"TISA BOT\" trên Drive, ghi thử, đọc lại, đặt sẵn chỗ cho Sao lưu và Kho tư liệu. Trả \"DAT\" là xong; trả lỗi thì sửa đúng lỗi đó rồi gọi lại.",
         "",
-        "BÁO TIẾN ĐỘ: mỗi khi sang giai đoạn mới viết MỘT dòng mở đầu đúng dạng \"Bước N/4: <việc đang làm>\" theo 4 giai đoạn: 1 Xem máy có sẵn gì; 2 Lấy khóa Google; 3 Anh đăng nhập, bấm Cho phép; 4 Kiểm tra và đặt chỗ. Xong viết dòng \"ĐÃ NỐI XONG\" kèm tài khoản Google và một câu anh dùng được gì ngay.",
+        "BÁO TIẾN ĐỘ: mỗi khi sang giai đoạn mới viết MỘT dòng mở đầu đúng dạng \"Bước N/4: <việc đang làm>\" theo 4 giai đoạn: 1 Xem máy có sẵn gì; 2 Chuẩn bị Google Drive (cài ứng dụng hoặc lấy khóa); 3 Anh đăng nhập Google; 4 Kiểm tra và đặt chỗ. Xong viết dòng \"ĐÃ NỐI XONG\" kèm tài khoản Google và một câu anh dùng được gì ngay.",
         "LUẬT: KHÔNG đọc hay chép Client secret, mật khẩu, mã xác thực ra chat. Chỉ dừng nhờ anh ở: đăng nhập, mật khẩu, mã xác thực, CAPTCHA, đồng ý điều khoản, bấm Cho phép. Không tạo tài khoản thanh toán, không nhập thẻ. Không xóa gì trên Drive.",
     ])
 
