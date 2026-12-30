@@ -127,7 +127,9 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
   function coDrive(d) { return laApp(d) ? !!d.da_noi : (d.ket_noi || {}).buoc === "da_ket_noi" && !!(d.cau_hinh.thu_muc || {}).id; }
   function veTuTaiKhoan(d) {
     var x = d.tu_tai_khoan || {};
-    return x.co ? '<div class="bao ok"><b>Máy này đã tự sao lưu ở trang Tài khoản TISA</b>, mỗi ngày lúc ' + esc(x.gio || "00:00") + ". Trang này để ai muốn giữ thêm một bản tệp .zip đọc được trong Google Drive.</div>" : "";
+    if (!x.co) return "";
+    if (x.noi) return '<div class="bao ok"><b>Máy này đã tự sao lưu ở trang Tài khoản TISA</b>, mỗi ngày lúc ' + esc(x.gio || "00:00") + ". Trang này để ai muốn giữ thêm một bản tệp .zip đọc được trong Google Drive.</div>";
+    return '<div class="bao canh"><b>Bản sao lưu đang chỉ nằm trên máy này.</b> Nối Google Drive một lần ở trang Tài khoản TISA là đủ, khôi phục được cả bộ não lẫn các kết nối. Các bước bên dưới chỉ dành cho ai muốn giữ thêm một bản tệp .zip.<div style="margin-top:10px"><a class="nut nho" style="display:inline-block;text-decoration:none" href="/tisa-tai-khoan/">Nối ở Tài khoản TISA</a></div></div>';
   }
   function buocApp(so, tt, ten, chu, them) {
     return '<div class="b-app ' + tt + '"><i>' + (tt === "xong" ? "✓" : so) + "</i><div><b>" + ten + "</b><p>" + chu + "</p>" + (them || "") + "</div></div>";

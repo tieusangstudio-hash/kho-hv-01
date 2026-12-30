@@ -998,11 +998,14 @@ def trang_thai() -> dict:
 
 
 def _tu_tai_khoan() -> dict:
-    """Bản tisaagent.com đã tự sao lưu ở trang Tài khoản TISA thì nói cho người dùng biết, khỏi làm hai lần."""
+    """Bản tisaagent.com sao lưu ở trang Tài khoản TISA: nói cho người dùng biết đã nối hay chưa, khỏi làm hai lần. `noi`: bản sao lưu đã nằm ngoài máy này."""
     try:
         import tisa_he
         import tisa_tai_khoan as tk
-        return {"co": True, "gio": tk.gio_cat()} if tisa_he.moi() and tk.da_noi() else {}
+        if not (tisa_he.moi() and tk.da_noi()):
+            return {}
+        import tisa_kho_nao
+        return {"co": True, "gio": tk.gio_cat(), "noi": tisa_kho_nao.kho()["loai"] != "may"}
     except Exception:  # noqa: BLE001 - bản không có tài khoản tisaagent.com
         return {}
 

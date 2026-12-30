@@ -12,12 +12,14 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Added
 - **TISA V6.09: back up to Google Drive by signing in to Gmail, nothing else.** Open Data backup, press Install for me, sign in to Gmail, pick a time and press Connect and back up now. No more Client ID from Google Cloud. TISA BOT creates the folder, makes the first backup, then adds only what is new every night at midnight. You can change the time and the folder name.
 - If a machine breaks, install TISA BOT on a new one, sign in to the same Gmail, press Find backups and then Restore. Backups from every machine are listed with their dates.
-- **Add a VPS to your machines with one command.** On the Machines page press Add a machine, choose VPS, and paste the command into an Ubuntu or Debian VPS. It installs itself and receives your co-workers, skills, memory and API keys. Press Make this the main machine and the VPS keeps answering customers while your computer is off.
+- **Add a VPS to your machines with one command.** On the Machines page (or the TISA account page if you sign in with tisaagent.com) press Add a machine, choose VPS, and paste the command into an Ubuntu or Debian VPS. It installs itself and receives your co-workers, skills, memory and API keys. Press Make this the main machine and the VPS keeps answering customers while your computer is off.
 ### Improved
 - Machines that already back up with a Client ID keep working as before. The backup page has a button to switch: Google tightens the old way from 1 February 2027, so switch before then. Existing backups can still be restored.
 - If some backup files were deleted from Drive, the next run makes a fresh full backup instead of leaving a gap.
 - When the disk is nearly full, TISA BOT waits for Google Drive to upload before writing more.
-- Every TISA BOT edition now shares one version number, which is why it jumps from V5.29 to V6.09. Your data and sign-ins stay as they are.
+- Every TISA BOT edition now shares one version number, so machines on V5.29 go straight to V6.09. Your data and sign-ins stay as they are.
+### Security
+- On a VPS, Linux or Mac machine that receives its setup from the main machine, the files holding passwords and connection keys can now be read only by the account that runs TISA BOT. Machines set up earlier fix themselves at the next start.
 
 ## [0.631.178] - 2026-12-30
 ### Fixed

@@ -756,6 +756,8 @@ def nhan(file: Path, mat_khau: str, bao=None) -> dict:
                     mode = (m.external_attr >> 16) & 0o777
                     if mode & 0o111 and os.name != "nt":
                         os.chmod(dich, mode | 0o600)            # giữ quyền chạy của tập lệnh (zip không tự giữ khi giải nén)
+                    elif dau_goi != "bo-nao" and os.name != "nt":
+                        os.chmod(dich, 0o600)                   # mật khẩu, khóa kết nối, hội thoại: chỉ tài khoản chạy TISA BOT đọc được
                 except OSError:
                     khong_ghi.append(m.filename)                # Windows: tên không hợp lệ hoặc đường dẫn quá dài; một tệp lỗi không làm hỏng cả gói
                     continue
@@ -1069,6 +1071,18 @@ def _bo_env_cu(cu: dict) -> None:
             os.environ.pop(k, None)
 
 
+def _siet_env() -> None:
+    """Tệp .env giữ mật khẩu và khóa API. Máy nhận cài đặt từ máy khác trước V6.09 để người khác trên cùng máy (VPS) đọc được."""
+    if os.name == "nt":
+        return
+    for p in (ROOT / ".env", DQ_ENV):
+        try:
+            if p.is_file() and p.stat().st_mode & 0o077:
+                os.chmod(p, 0o600)
+        except OSError:
+            pass
+
+
 def ap_dung_khi_khoi_dong() -> None:
     """Gọi ở dòng đầu main.py: áp dụng gói đang chờ (nếu có), rồi LUÔN kiểm lại chế độ cách ly của máy mới."""
     env_cu = _doc_env()
@@ -1076,6 +1090,7 @@ def ap_dung_khi_khoi_dong() -> None:
         _ap_dung_goi()
     finally:
         _bo_env_cu(env_cu)
+        _siet_env()
         try:
             ap_cach_ly()
         except Exception as e:  # noqa: BLE001 - lỗi cách ly chỉ ghi nhật ký, không chặn máy chủ

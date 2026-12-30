@@ -10,12 +10,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Thêm mới
 - **Bộ TISA V6.09: sao lưu lên Google Drive chỉ cần đăng nhập Gmail.** Mở Sao lưu dữ liệu, bấm Cài giúp tôi, đăng nhập Gmail, chọn giờ rồi bấm Nối và sao lưu ngay. Không còn phải tạo Client ID ở Google Cloud. TISA BOT tự tạo thư mục, làm bản đầu, sau đó mỗi đêm lúc 12 giờ chỉ thêm phần mới. Giờ và tên thư mục tự đổi được.
 - Máy hỏng thì cài TISA BOT lên máy mới, đăng nhập đúng Gmail đó, bấm Tìm bản sao lưu rồi Khôi phục. Bản sao lưu của mọi máy hiện thành danh sách có ngày giờ.
-- **Thêm VPS vào nhóm máy bằng một lệnh.** Trang Nhiều máy, bấm Thêm máy, chọn VPS, chép lệnh dán vào VPS Ubuntu hoặc Debian. VPS tự cài, tự nhận cộng sự, kỹ năng, trí nhớ, khóa API. Bấm Cho làm máy chính là VPS trả lời khách cả khi máy tính tắt.
+- **Thêm VPS vào nhóm máy bằng một lệnh.** Trang Nhiều máy (máy vào bằng tài khoản tisaagent.com thì ở trang Tài khoản TISA), bấm Thêm máy, chọn VPS, chép lệnh dán vào VPS Ubuntu hoặc Debian. VPS tự cài, tự nhận cộng sự, kỹ năng, trí nhớ, khóa API. Bấm Cho làm máy chính là VPS trả lời khách cả khi máy tính tắt.
 ### Cải thiện
 - Máy đang sao lưu bằng Client ID vẫn chạy như cũ. Trang Sao lưu có nút Đổi sang cách mới: Google siết cách cũ từ 01/02/2027 nên bạn nên đổi trước ngày đó. Bản đã lưu vẫn khôi phục được.
 - Lỡ xóa bớt gói sao lưu trên Drive thì lần sau TISA BOT tự làm lại gói gốc, không để bản sao bị thiếu.
 - Ổ đĩa sắp đầy thì chờ Google Drive đưa bớt lên mạng rồi mới ghi tiếp.
-- Từ bản này mọi bản TISA BOT dùng chung một số phiên bản, nên số nhảy từ V5.29 lên V6.09. Dữ liệu và đăng nhập giữ nguyên.
+- Từ bản này mọi bản TISA BOT dùng chung một số phiên bản, nên máy đang ở V5.29 lên thẳng V6.09. Dữ liệu và đăng nhập giữ nguyên.
+### Bảo mật
+- VPS, máy Linux hay Mac nhận cài đặt từ máy chính: tệp mật khẩu và khóa kết nối nay chỉ tài khoản chạy TISA BOT đọc được. Máy đã cài từ trước tự sửa ở lần khởi động tới.
 
 ## [0.631.178] - 2026-12-30
 ### Sửa lỗi
