@@ -87,6 +87,8 @@ def _http(method: str, url: str, headers: dict | None = None, data: bytes | None
 
 
 class Drive:
+    la_app = False          # True ở lớp con DriveMay (tisa_drive_chung.py): nối bằng ứng dụng Google Drive trên máy, không qua API
+
     def __init__(self, khoa: dict | None = None):
         self._k = khoa
         self._tok = ""
@@ -156,6 +158,12 @@ class Drive:
             tok = d.get("nextPageToken") or ""
             if not tok or len(out) >= toi_da:
                 return out[:toi_da]
+
+    def gioi_thieu(self) -> dict:
+        """{"email", "trong"}: tài khoản Google đang nối và chỗ còn trống (None = không giới hạn hoặc không rõ)."""
+        j = self._json("GET", API + "/about", params={"fields": "user(emailAddress,displayName),storageQuota(limit,usage)"})
+        u, s = j.get("user") or {}, j.get("storageQuota") or {}
+        return {"email": u.get("emailAddress") or u.get("displayName") or "", "trong": max(0, int(s["limit"]) - int(s.get("usage") or 0)) if s.get("limit") else None}
 
     def thong_tin(self, ma: str) -> dict:
         return self._json("GET", API + "/files/" + urllib.parse.quote(ma), params={"fields": "id,name,mimeType,size,md5Checksum,webViewLink,webContentLink,parents", "supportsAllDrives": "true"})
@@ -421,13 +429,21 @@ def dang_nhap_bat_dau(client_id: str = "", client_secret: str = "", chuyen_huong
                     d = {}
                 if st == 200 and d.get("refresh_token"):
                     ok = kc.luu(DICH_VU, json.dumps({"client_id": client_id, "client_secret": client_secret, "refresh_token": d["refresh_token"]}))
+                if ok:
+                    try:
+                        import tisa_drive_chung
+                        tisa_drive_chung.dung_api()         # từ đây mọi phần của TISA BOT đi bằng tài khoản vừa đăng nhập
+                    except Exception:  # noqa: BLE001
+                        pass
                 _dn["ket_qua"] = "ok" if ok else "that_bai"
             else:
                 _dn["ket_qua"] = "that_bai"
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(("<h3>%s</h3>" % ("Xong. Anh quay lại TISA BOT." if ok else "Chưa nối được, quay lại TISA BOT xem lý do.")).encode())
+            self.wfile.write(("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>TISA BOT</title>"
+                              "<body style='font:17px/1.6 system-ui;display:grid;place-items:center;min-height:90vh;text-align:center;color:#151d33'><div><h2>%s</h2><p>%s</p></div>"
+                              % (("Đã nối Google Drive", "Đóng trang này và quay lại TISA BOT.") if ok else ("Chưa nối được", "Quay lại TISA BOT, bấm Đăng nhập Google để thử lại."))).encode())
 
     sv = HTTPServer(("127.0.0.1", chuyen_huong_cong), H)
     port = sv.server_port
@@ -491,6 +507,7 @@ def _tom(d: dict) -> str:
 
 def thuc_hien(a: dict, turn) -> str:
     op = str(a.get("op") or "trang_thai").lower()
+    import tisa_drive_chung as C
     import tisa_mo_khoa as MK
     ok, kenh, ly = MK.kiem_kenh(turn)
     if not ok:
@@ -502,7 +519,18 @@ def thuc_hien(a: dict, turn) -> str:
             return "TU_CHOI: Thao tác Drive này chỉ làm khi chính anh nhắn từ dashboard TISA BOT hoặc Zalo của anh (việc nền do anh giao chỉ được tải lên, liệt kê, kiểm, lấy link). %s" % ly
     try:
         if op == "trang_thai":
-            return _tom({"da_dang_nhap": da_dang_nhap(), "co_oauth_client": _kc().co(DICH_VU_CLIENT), "nhat_ky": TEP_NK.name})
+            r = C.nhanh()
+            return _tom({"da_noi": r["da_noi"], "cach": r["cach"], "tai_khoan": C.tai_khoan()["email"] if r["da_noi"] else "", "loi": C.tai_khoan()["loi"] if r["da_noi"] else "",
+                         "da_kiem": r["da_kiem"], "app_san": [x["email"] or x["goc"] for x in r["app"]], "co_oauth_client": r["co_khoa"], "nhat_ky": TEP_NK.name,
+                         "ghi_chu": "Một kết nối dùng chung cho cả TISA BOT, xem ở trang Google Drive trên menu."})
+        if op == "dung_app":
+            x = C.dung_app()
+            _nk(kenh, op, "ok")
+            return "Đã nối bằng ứng dụng Google Drive trên máy (%s). Gọi tiếp op=kiem_noi." % (x["email"] or "không đọc được tên tài khoản")
+        if op == "kiem_noi":
+            r = C.kiem_noi()
+            _nk(kenh, op, "ok")
+            return _tom({"ket_qua": "DAT", "tai_khoan": r["email"], "cach": r["cach"], "thu_muc": "TISA BOT", "link": r["link"], "dat_san_cho": r["dat_san"]})
         if op == "dang_nhap":
             k = _duyet(a, "dang_nhap", "Cho TISA BOT quyền đọc và ghi Google Drive của anh (OAuth, khóa cất trong Keychain)")
             if k:
@@ -512,22 +540,22 @@ def thuc_hien(a: dict, turn) -> str:
             return ("Mở địa chỉ này trong trình duyệt anh đã chọn (dùng tisa_browser_do op=hoi_mo rồi để anh bấm Cho phép; gặp Touch ID/mã khóa thì op=cho_nguoi_that): %s\n"
                     "Xong gọi tisa_drive_do op=dang_nhap_xem. Khóa tự vào Keychain, không hiện ra đây." % r["url"])
         if op == "dang_nhap_xem":
-            return {"ok": "Đã nối Google Drive (khóa nằm trong Keychain).", "cho": "Đang chờ anh bấm Cho phép trên trang Google.", "that_bai": "Chưa nối được: Google không trả mã hoặc mã sai. Gọi op=dang_nhap làm lại.",
+            return {"ok": "Đã đăng nhập Google Drive. Gọi tiếp op=kiem_noi để kiểm thật và đặt sẵn chỗ.", "cho": "Đang chờ anh bấm Cho phép trên trang Google.", "that_bai": "Chưa nối được: Google không trả mã hoặc mã sai. Gọi op=dang_nhap làm lại.",
                     "het_gio": "Hết giờ chờ. Gọi op=dang_nhap làm lại.", "chua_bat_dau": "Chưa bắt đầu đăng nhập."}.get(dang_nhap_trang_thai(), dang_nhap_trang_thai())
         if op in ("thu_muc_kho", "dong_bo_kho"):
             import tisa_kho_drive as KD       # Kho tư liệu nối Drive (V3.34): thư mục chủ đã chọn trong trang Kho tư liệu
             if op == "thu_muc_kho":
                 c = KD.cau_hinh()
-                return _tom({"da_dang_nhap": da_dang_nhap(), "thu_muc_lam_viec": c.get("lam_viec"), "thu_muc_nhan_ket_qua": c.get("ket_qua"),
+                return _tom({"da_dang_nhap": C.da_noi(), "thu_muc_lam_viec": c.get("lam_viec"), "thu_muc_nhan_ket_qua": c.get("ket_qua"),
                              "tu_dong_chep_ve": bool(c.get("tu_ve")), "tu_dong_tai_len": bool(c.get("tu_len")),
                              "ghi_chu": "Tải kết quả lên thư mục nhận kết quả bằng tai_len/tai_thu_muc với cha=<id thư mục>. Tư liệu từ thư mục làm việc đã được chép về Kho tư liệu trên máy (ngăn 12), đọc ở đó."})
-            if not da_dang_nhap():
-                return "CHUA_DANG_NHAP: Chưa nối Google Drive. Chủ nối ở trang Kho tư liệu (nút Kết nối Drive) hoặc làm theo dq-ho-tro-ket-noi."
+            if not C.da_noi():
+                return "CHUA_DANG_NHAP: Chưa nối Google Drive. Chủ nối một lần ở trang Google Drive trên menu (nhóm Kết nối), hoặc làm theo dq-ho-tro-ket-noi."
             viec = str(a.get("viec") or "ve").lower()
             KD.yeu_cau(viec)
             _nk(kenh, op, "ok", viec)
             return "Đã gửi lệnh đồng bộ (%s). Cầu nối Đội Quân AI chạy trong vài giây; xem kết quả ở trang Kho tư liệu." % ("chép từ Drive về kho" if viec == "ve" else "tải kết quả lên Drive")
-        d = Drive()
+        d = C.mo()
         if op == "liet_ke":
             ds = d.liet_ke(str(a.get("thu_muc") or "root"), str(a.get("truy_van") or ""), int(a.get("toi_da") or 200))
             _nk(kenh, op, "ok", "%d mục" % len(ds))
@@ -571,7 +599,7 @@ def thuc_hien(a: dict, turn) -> str:
             r = d.chia_se(str(a.get("ma") or ""), str(a.get("vai_tro") or "reader"), loai, str(a.get("email") or ""))
             _nk(kenh, op, "ok", loai)
             return _tom(r)
-        return "LOI: op của tisa_drive_do: trang_thai, dang_nhap, dang_nhap_xem, liet_ke, doi_ten, tao_thu_muc, tai_len, tai_thu_muc, kiem, lay_link, chia_se, thu_muc_kho, dong_bo_kho."
+        return "LOI: op của tisa_drive_do: trang_thai, dung_app, dang_nhap, dang_nhap_xem, kiem_noi, liet_ke, doi_ten, tao_thu_muc, tai_len, tai_thu_muc, kiem, lay_link, chia_se, thu_muc_kho, dong_bo_kho."
     except LoiDrive as e:
         _nk(kenh, op, "lỗi", str(e)[:100])
         return str(e)
@@ -592,7 +620,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
         return await asyncio.to_thread(thuc_hien, args or {}, turn)
 
     add("tisa_drive_do",
-        "Làm việc với Google Drive của anh BẰNG API (nhanh, không bấm giao diện): op=trang_thai; op=dang_nhap / dang_nhap_xem (nối Drive một lần, khóa cất vào Keychain); "
+        "Làm việc với Google Drive của anh BẰNG API (nhanh, không bấm giao diện): op=trang_thai (nối chưa, tài khoản nào); op=dung_app (dùng ứng dụng Google Drive đã đăng nhập trên máy); op=dang_nhap / dang_nhap_xem (đăng nhập Google một lần, khóa cất vào Keychain); op=kiem_noi (ghi thử, đọc lại, đặt sẵn thư mục; trả DAT là nối xong); "
         "op=liet_ke thu_muc [truy_van]; op=doi_ten thu_muc mau=<regex> thay=<chuỗi> [chay=true] (mặc định chỉ XEM TRƯỚC, chạy thật cần anh duyệt, có tệp hoàn tác); "
         "op=tao_thu_muc ten [cha]; op=tai_len duong_dan [cha] [ten] (tệp lớn, resumable, tự tiếp tục, kiểm dung lượng + md5); op=tai_thu_muc duong_dan [cha]; "
         "op=kiem thu_muc [duong_dan] (đếm tệp và dung lượng); op=lay_link ma; op=chia_se ma [vai_tro] [loai=anyone|user] [email] (cần anh duyệt). KHÔNG có thao tác xóa. "

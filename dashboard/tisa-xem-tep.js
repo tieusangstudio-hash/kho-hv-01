@@ -229,6 +229,17 @@
     zip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>'
   };
 
+  /* (V5.30) Tệp đã chuyển lên Google Drive cho nhẹ máy (trang Kho tệp): khung xem báo rõ và đưa nút mở bản trên Drive thay cho ô trống. */
+  function soatDrive(t, el) {
+    if (!t || t.ngoai) return;
+    fetch(t.url, { credentials: "same-origin", headers: { Range: "bytes=0-0" } }).then(function (r) { return r.status === 404 ? r.json() : null; }).then(function (j) {
+      var san = el.querySelector(".xt-san"); if (!j || !j.tren_drive || !st || st.ds[st.i] !== t || !san || !/^https:\/\//.test(j.tren_drive)) return;
+      var cu = san.querySelector("img,video,audio,iframe,.xt-van,.xt-khac"), d = document.createElement("div"); d.className = "xt-khac";
+      d.innerHTML = "<b>" + esc(t.name) + '</b><span>Tệp này đã chuyển lên Google Drive cho nhẹ máy.</span><div class="xt-hang"><a class="xt-nut xt-chinh" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(j.tren_drive) + '">Mở trên Drive</a></div>';
+      if (cu) cu.replaceWith(d); else san.appendChild(d);
+    }).catch(function () {});
+  }
+
   /* ---------------------------------------------------------------- cửa sổ xem */
   var st = null;   // {ds, i, el, ten}
   function dong() { dongSheet(); if (st && st.el) { st.el.remove(); document.removeEventListener("keydown", phim, true); document.documentElement.style.overflow = st.cu; } st = null; }
@@ -267,6 +278,7 @@
       '<div class="xt-chan"><button class="xt-nut xt-chinh" data-xt-a="tai">' + IC.tai + '<span>Lưu ' + loaiTu + '</span></button>' +
       (nZip > 1 ? '<button class="xt-nut" data-xt-a="zip">' + IC.zip + '<span>Tải tất cả (' + nZip + ')</span></button>' : '') +
       '<button class="xt-nut xt-it" data-xt-a="them" aria-label="Thêm tuỳ chọn">⋯</button></div>';
+    soatDrive(t, el);
     var on = el.querySelector(".xt-tn.on"); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
     if (t.kind === "chu") {
       fetch(t.url, { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (tx) { var p = el.querySelector(".xt-van"); if (p && st && st.ds[st.i] === t) p.textContent = tx.length > 400000 ? tx.slice(0, 400000) + "\n\n… (còn nữa, tải về để xem đủ)" : tx; })

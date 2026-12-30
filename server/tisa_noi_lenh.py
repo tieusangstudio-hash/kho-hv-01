@@ -453,10 +453,11 @@ _KHONG_GIAO = re.compile(r"^(?:mở|vào|vô|bấm|nhấn|chọn|đóng|tắt|qu
 # Chỉ nhận tên dịch vụ có trong danh sách, để "kết nối wifi", "nối hai clip" không bị hiểu nhầm.
 # (21/12) Gmail, Lịch, Drive, Docs, Sheets, Tasks đều đi thẻ "Google Workspace" bản chính chủ: một lần đăng nhập có cả 9 dịch vụ (trang Personal mode
 # của Google tự bật API, khỏi màn hình đồng ý). Thẻ Gmail/Lịch/Tasks cũ là bản Developer Preview phải ghi danh chương trình thử nghiệm, đã ẩn với kết nối mới.
-_DICH_VU = [(r"gmail|g\s*mail|hộp\s+thư\s+google|(?:google\s+)?(?:calendar|lịch(?:\s+google)?)", "Google Workspace"),
+_DICH_VU = [(r"(?:google\s+)?drive|gu\s*gồ\s+đrai|đrai", "Google Drive"),       # (30/12) Drive nối ở một chỗ riêng, cả TISA BOT dùng chung
+            (r"gmail|g\s*mail|hộp\s+thư\s+google|(?:google\s+)?(?:calendar|lịch(?:\s+google)?)", "Google Workspace"),
             (r"google\s+ads|quảng\s+cáo\s+google", "Google Ads"), (r"(?:google\s+)?analytics|ga\s*4", "Google Analytics"),
             (r"(?:google\s+)?search\s+console", "Google Search Console"),
-            (r"google\s+drive|drive|google\s+docs|docs|google\s+workspace|workspace|google|(?:google\s+)?(?:sheets?|trang\s+tính)|google\s+slides?|danh\s+bạ\s+google", "Google Workspace"), (r"google\s+maps?|bản\s+đồ\s+google", "Google Maps"),
+            (r"google\s+docs|docs|google\s+workspace|workspace|google|(?:google\s+)?(?:sheets?|trang\s+tính)|google\s+slides?|danh\s+bạ\s+google", "Google Workspace"), (r"google\s+maps?|bản\s+đồ\s+google", "Google Maps"),
             (r"google\s+tasks?", "Google Workspace"), (r"google\s+keep|keep", "Google Keep"), (r"notebook\s*lm|notebook", "Google NotebookLM"),
             (r"cloudflare|cờ\s*lao\s*phe", "Cloudflare (đăng nhập web)"), (r"zalo(?:\s+cá\s+nhân)?", "Zalo"), (r"zalo\s+oa|zalo\s+official", "Zalo OA"),
             (r"botcake", "Botcake"), (r"composio", "Composio"), (r"asana", "Asana"), (r"substack", "Substack"),

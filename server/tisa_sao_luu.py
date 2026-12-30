@@ -174,6 +174,8 @@ def _da_theo_doi() -> set:
 
 
 def _bo_tep(ten: str) -> bool:
+    if ten == "drive-tai-len-dang-do.json":     # sổ phiên tải lên của riêng máy này, đổi theo từng lần sao lưu: chép nó thì lần nào cũng thành "có thay đổi"
+        return True
     return ten == ".DS_Store" or ten.endswith(DUOI_BO) or ".truoc-" in ten or ten.startswith("~$")
 
 
@@ -351,7 +353,8 @@ def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict)
 # ---------------------------------------------------------------- Drive
 def _drive():
     import tisa_drive as D
-    return D, D.Drive()
+    import tisa_drive_chung as C
+    return D, C.mo()            # Drive đang nối chung cho cả TISA BOT (trang Google Drive)
 
 
 def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
@@ -364,6 +367,8 @@ def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
     ten = "Chuoi-" + time.strftime("%Y%m%d-%H%M")
     f = d.tao_thu_muc(ten, goc["id"])
     try:
+        if d.la_app:
+            raise ValueError("ứng dụng Google Drive không có cổng này, bỏ qua tệp ghi chú")
         d._goi("POST", D.UPLOAD + "/files", params={"uploadType": "multipart", "supportsAllDrives": "true"},
                headers={"Content-Type": "multipart/related; boundary=tisa"},
                data=("--tisa\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
@@ -410,22 +415,26 @@ def sao_luu(lam_lai_goc: bool = False, ly_do: str = "tay") -> dict:
         phan = _dong_goi(doi, ds, tam, ten_goc, mo_ta)
         D, d = _drive()
         tong = max(1, sum(p.stat().st_size for p in phan))
-        da = 0
+        da = cho_len = 0
         for i, p in enumerate(phan):
             _buoc("Tải lên Drive phần %d/%d" % (i + 1, len(phan)), 50 + 48 * da / tong)
             size = p.stat().st_size
 
             def tien(n, _t=None, _da=da):
                 _buoc("Tải lên Drive phần %d/%d" % (i + 1, len(phan)), 50 + 48 * (_da + n) / tong)
-            d.tai_len(str(p), ch["id_drive"], p.name, tien_do=tien)
+            r = d.tai_len(str(p), ch["id_drive"], p.name, tien_do=tien, **({"ghi_de": True} if d.la_app else {}))
+            cho_len += 1 if r.get("da_len") is False else 0
             da += size
+            if d.la_app:
+                p.unlink(missing_ok=True)           # ứng dụng Drive giữ thêm một bản trên máy: bỏ bản tạm ngay để khỏi đầy ổ
         ch["goi"] = so
         ch["cap_nhat"] = time.time()
         t["chuoi"] = ch
         _ghi(DIR / "chi-muc.json", {"chuoi": ch["ma"], "goi": so, "tep": {k: v[:2] for k, v in ds.items()}})
-        t.update(lan_cuoi=time.time(), lan_cuoi_ok=time.time(), loi="")
+        t.update(lan_cuoi=time.time(), lan_cuoi_ok=time.time(),
+                 loi="Bản sao đã nằm trong thư mục Google Drive nhưng ứng dụng chưa đưa lên xong %d gói. Để máy mở và kiểm tra mạng, ứng dụng tự đưa nốt." % cho_len if cho_len else "")
         t["lich_su"].append({"luc": time.time(), "loai": mo_ta["loai"], "goi": so, "so_tep": len(doi), "so_xoa": len(xoa),
-                             "dung_luong": tong, "so_phan": len(phan), "ly_do": ly_do, "loi_doc": len(mo_ta.get("loi_doc") or [])})
+                             "dung_luong": tong, "so_phan": len(phan), "ly_do": ly_do, "loi_doc": len(mo_ta.get("loi_doc") or []), "cho_len": cho_len})
         _ghi_tt(t)
         _buoc("Xong", 100)
         return {"ok": True, "goi": so, "so_tep": len(doi), "dung_luong": tong, "so_phan": len(phan)}

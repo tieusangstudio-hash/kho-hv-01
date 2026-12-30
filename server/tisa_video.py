@@ -1645,12 +1645,14 @@ def _quet_nguon_chay(nid: str) -> None:
             dich = kho.goc_nguon(g, n)
             dich.mkdir(parents=True, exist_ok=True)
             bao("Đang tải từ Google Drive")
-            if n.get("la_tep"):
+            if kho.tai_drive_da_noi(n["fid"], dich, bao) is not None:
+                pass                                    # lấy bằng Google Drive đã nối: thư mục riêng cũng được, khỏi bật chia sẻ
+            elif n.get("la_tep"):
                 _tai_tep_drive(n["fid"], dich)
             else:
                 kho.tai_thu_muc_drive(n["fid"], dich, bao)
             if not any(dich.rglob("*")):
-                raise ValueError("Không tải được tệp nào. Kiểm tra link đã chia sẻ \"Bất kỳ ai có đường liên kết\" chưa.")
+                raise ValueError("Không tải được tệp nào. Nối Google Drive (menu Kết nối, mục Google Drive) để lấy thư mục riêng, hoặc bật chia sẻ \"Bất kỳ ai có đường liên kết\".")
         so = kho.quet_nguon(g, nid, tham_do, _anh_nho, bao)
         kho.cap_nhat_nguon(g, nid, dang=False, so=so, quet_luc=_iso(), buoc="")
     except Exception as e:  # noqa: BLE001

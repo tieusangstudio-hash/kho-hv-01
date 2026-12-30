@@ -54,6 +54,8 @@
     "vt-tro-ly": net("M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5zM19 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"),
     // 3 cấp giao việc và các trang Đội Quân AI trên thanh menu (09/11/2026).
     "tisa-can-anh": nen("M12 3.5 2.8 19.5h18.4z") + net("M12 3.5 2.8 19.5h18.4z") + net("M12 10v4.2M12 16.9h.01"),
+    "tisa-kho-tep": nen("M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z") + net("M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10.2 11.2l4 2.4-4 2.4z"),
+    "tisa-drive": nen("M8.8 4h6.4L22 15.8 18.8 21H5.2L2 15.8z") + net("M8.8 4h6.4L22 15.8 18.8 21H5.2L2 15.8zM8.8 4l6.6 11.8H22M15.2 4 8.6 15.8 5.2 21M2 15.8h6.6"),
     "tisa-giam-sat": oNen(3, 4, 18, 16, 3) + o(3, 4, 18, 16, 3) + net("M6.5 9l1.2 1.2L10 7.8M13 9h5M6.5 15l1.2 1.2 2.3-2.4M13 15h5"),
     "tisa-dang-lam": tronNen(12, 12, 9) + tron(12, 12, 9) + net("M12 7v5l3.2 2"),
     "tisa-hoi-nhanh": nen("M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 4v-4H5a2 2 0 0 1-2-2z") + net("M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 4v-4H5a2 2 0 0 1-2-2z") + net("M7 10h4M7 13h2") + nen("M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z") + net("M19 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"),
@@ -108,7 +110,7 @@
     "tien-do/bang": "dq-ket-qua", "tien-do/lich": "dq-ket-qua", "tien-do": "dq-du-an", "ket-qua": "dq-ket-qua", "ban-lam-viec": "dq-du-an",
     "nap-kien-thuc": "dq-nap-kien-thuc", "kho": "dq-kho" };
   // Trang riêng của TISA mở trong cùng khung (không phải trang của bảng).
-  var TRANG_RIENG = [["dq-giam-sat", "tisa-giam-sat", "Giám sát", "/tisa-giam-sat/"], ["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
+  var TRANG_RIENG = [["dq-drive", "tisa-drive", "Google Drive", "/tisa-drive/"], ["dq-kho-tep", "tisa-kho-tep", "Kho tệp", "/tisa-kho-tep/"], ["dq-giam-sat", "tisa-giam-sat", "Giám sát", "/tisa-giam-sat/"], ["dq-nhan-vien", "tisa-tai-khoan", "Tài khoản nhân viên", "/tisa-nv/"], ["dq-web", "tisa-web", "Quản lý web", "/tisa-web/"],
     ["dq-chuyen-may", "tisa-chuyen-may", "Chuyển máy chủ", "/tisa-chuyen-may/"], ["dq-nhieu-may", "tisa-nhieu-may", "Nhiều máy", "/tisa-nhieu-may/"], ["dq-quang-cao", "tisa-quang-cao", "Quảng Cáo", "/tisa-quang-cao/"], ["dq-hoi-nhom", "tisa-hoi-nhom", "Hội nhóm", "/tisa-hoi-nhom/"], ["dq-video", "tisa-video", "Dựng video", "/tisa-video/"], ["dq-cuoc-hop", "tisa-cuoc-hop", "Cuộc họp", "/tisa-cuoc-hop/"], ["dq-coach", "tisa-coach", "Coach 1:1", "/tisa-coach/"],
     ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"], ["dq-kich-hoat", "tisa-tai-khoan", "Kích hoạt", "/tisa-kich-hoat/"],
     ["dq-tai-khoan", "tisa-tai-khoan", "Tài khoản TISA", "/tisa-tai-khoan/"], ["dq-ban-thu", "tisa-nhieu-may", "Bản thử", "/tisa-ban-thu/"]];

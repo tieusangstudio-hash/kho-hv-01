@@ -1336,6 +1336,7 @@
   "proj.add_doc": "Add document",
   "proj.mode_link": "Paste a link",
   "proj.tab_learned": "Learned",
+  "proj.tab_made": "Made",
   "proj.learned_hint": "TISA BOT notes these while working in this project. You can edit, delete or add.",
   "proj.learned_info": "This is the context TISA BOT picks up while working in the project: facts, settled decisions, terms. Every chat turn in the project loads it (about 2000 characters, your own notes first), so you do not explain things again in a new chat. It differs from Instructions: those are rules you write, and TISA BOT changes them only when you say so. A note you write or edit here becomes yours and is not replaced when the list is full. Switching off new memories for the brain also stops TISA BOT from adding notes here.",
   "proj.learned_empty": "Nothing yet. Just chat and drop documents into the chat, TISA BOT will note things as it goes.",

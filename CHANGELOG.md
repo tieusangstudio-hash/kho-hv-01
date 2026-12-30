@@ -6,6 +6,20 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.179] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V5.30: Google Drive nối một chỗ, và Kho tệp để xem lại mọi thứ cộng sự đã làm.** Menu Kết nối có mục **Google Drive**. Nối ở đó một lần là Kho tệp, Sao lưu dữ liệu, Kho tư liệu, Dựng video và cộng sự trong ô chat cùng dùng, không phải nối riêng từng phần.
+- **Nối thật nhanh:** máy đã cài ứng dụng Google Drive thì bấm một nút là xong, không cần đăng nhập lại, không cần khoá. Chưa có gì thì bấm **Nhờ Đạt nối giúp**: Đạt làm từng bước, bạn chỉ đăng nhập Google và bấm Cho phép. Đạt dừng giữa chừng thì TISA BOT tự nhắc làm tiếp, tới khi ghi thử và đọc lại được trên Drive mới báo xong.
+- **Kho tệp** (menu Đội Quân AI): xem lại toàn bộ tệp của mọi ô chat theo ngày, theo tháng, theo cộng sự. Ngồi ngay máy chạy TISA BOT thì bấm vào là mở tệp trên máy luôn, khỏi tải về. Trong ngăn của từng cộng sự có thẻ **Đã làm ra**.
+- **Dọn cho nhẹ máy:** thấy rõ tệp dựng dở, tệp tạm, bản cũ đang chiếm bao nhiêu và dọn bằng một nút. Bạn chọn bỏ vào Thùng rác (còn lấy lại được) hoặc xoá hẳn.
+- **Đưa lên Drive rồi xoá ở máy:** tick từng việc, chọn cả ngày, hoặc để TISA BOT tự chọn việc cũ. Tệp lên đủ và khớp mới xoá ở máy. Vẫn thấy trong Kho tệp và lấy về được. Muốn làm tự động thì tự bật, mặc định đang tắt.
+### Sửa lỗi
+- Sao lưu lên Drive không còn gửi thêm gói mới khi dữ liệu không đổi.
+### Cải thiện
+- Ai đã nối Google Drive từ trước thì giữ nguyên kết nối, thư mục và lịch sao lưu, không phải làm lại.
+- Dùng nhiều máy: tệp bạn tự tay dọn hoặc đưa lên Drive ở một máy thì máy kia cũng bỏ theo, không tự chép ngược về. Các máy trong nhóm nên cùng lên bản này.
+- Nhân viên không mở được trang Google Drive và Kho tệp, chỉ chủ dùng.
+
 ## [0.631.178] - 2026-12-30
 ### Sửa lỗi
 - **Bộ TISA V5.29: nick Zalo giữ đúng tên bạn đặt.** Trước đây thêm nick mới có gõ tên riêng mà vẫn hiện tên trên Zalo, nên hai nick cùng tên trông giống hệt nhau, không biết cái nào là cái nào. Giờ tên bạn gõ luôn được giữ. Để trống thì lấy tên trên Zalo, trùng tên thì tự thêm số, ví dụ "Shop Lan (2)".

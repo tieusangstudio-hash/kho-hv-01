@@ -8,6 +8,20 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.179] - 2026-12-30
+### Added
+- **TISA V5.30: connect Google Drive in one place, and a Files page with everything your teammates have made.** The Connections menu now has a **Google Drive** page. Connect once there and the Files page, Backup, the asset library, Video and teammates in chat all use it; no more separate connections.
+- **Quick to connect:** if the Google Drive app is already on the machine, one button does it, with no sign-in and no key. Otherwise press **Ask Đạt to connect it**: Đạt does every step and you only sign in to Google and press Allow. If Đạt stops halfway, TISA BOT reminds it to go on, and it is only reported as done after a test file has been written to Drive and read back.
+- **Files page** (AI Team menu): browse the files of every chat by day, month or teammate. When you sit at the machine running TISA BOT, a click opens the file right on that machine. Each teammate also has a **Made** tab.
+- **Free up space:** see how much half-finished renders, temporary files and old versions take, and clean them up with one button. You choose the trash (can be restored) or permanent deletion.
+- **Move to Drive, then delete locally:** tick jobs, pick a whole day, or let TISA BOT pick old ones. A file is only deleted after its copy on Drive has been verified. It stays listed in the Files page and can be brought back. Automatic moving is off until you turn it on.
+### Fixed
+- Backup to Drive no longer uploads another package when nothing has changed.
+### Improved
+- If Google Drive was already connected, your connection, folders and backup schedule stay as they are.
+- With several machines, files you clean up or move to Drive on one machine are removed on the others too, instead of being copied back. Update every machine in the group to this release.
+- Staff accounts cannot open the Google Drive and Files pages; they are for the owner only.
+
 ## [0.631.178] - 2026-12-30
 ### Fixed
 - **TISA V5.29: a Zalo account keeps the name you give it.** Until now a new account showed its Zalo display name even when you typed your own, so two accounts with the same Zalo name looked identical. The name you type is now kept. Leave it empty to use the Zalo name; if that name is taken, a number is added, for example "Shop Lan (2)".

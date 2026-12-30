@@ -413,6 +413,9 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       "/tisa-tai-khoan/", "/tisa-tai-khoan/ve", "/tisa-tai-khoan/xong", "/tisa-tai-khoan/vao",
                       # Bản thử trên cùng máy (V5.08) hỏi bản chính bằng mã riêng; đường này tự kiểm mã và máy gọi.
                       "/tisa-ban-thu/quyen",
+                      # Xác nhận "đang ngồi ngay máy này" để bấm tệp là mở trên máy (V5.30): chỉ nhận từ chính máy, kèm mã một lần
+                      # do máy chủ vừa mở ra trên màn hình (tisa_mo_tep.py).
+                      "/tisa-mo-tep/may-nay/xac-nhan",
                       # /whatsapp/webhook: Meta calls it with no cookie. GET is the setup
                       # handshake (verify token), POST must carry a valid X-Hub-Signature-256
                       # under a known app secret, checked in the route itself.
@@ -13784,7 +13787,7 @@ def _csp_neu_chay_script(resp, media_type: str):
     return resp
 
 
-def raw_file_response(brain: str, path: str, dl: bool = False):
+def raw_file_response(brain: str, path: str, dl: bool = False, mo_trang: bool = False):
     """Lõi thuần của /files/raw (route handler KHÔNG được gọi nhau như hàm thường, xem
     test_handler_khong_goi_truc_tiep). Trả file inline, hoặc ép tải khi dl=True."""
     try:
@@ -13794,6 +13797,15 @@ def raw_file_response(brain: str, path: str, dl: bool = False):
         except Exception:  # noqa: BLE001
             f = None
         if f is None:
+            # (V5.30) tệp đã chuyển lên Google Drive cho nhẹ máy (Kho tệp): đưa thẳng tới bản trên Drive, đừng dò tệp trùng tên ở chỗ khác.
+            try:
+                import tisa_kho_tep
+                _dr = tisa_kho_tep.link_drive(str(Path(_brain_root(brain)).resolve()), path)
+            except Exception:  # noqa: BLE001
+                _dr = ""
+            if _dr:
+                return JSONResponse({"error": localefmt.chu("Tệp này đã chuyển lên Google Drive", "This file has been moved to Google Drive"), "tren_drive": _dr}, status_code=404) \
+                    if not mo_trang else RedirectResponse(_dr, status_code=302)
             f = _safe_serve_path(brain, path)
     except ValueError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
@@ -13812,12 +13824,12 @@ def raw_file_response(brain: str, path: str, dl: bool = False):
 
 
 @app.get("/files/raw")
-async def files_raw(brain: str = Query("brain"), path: str = Query(...), dl: int = Query(0)):
+async def files_raw(request: Request, brain: str = Query("brain"), path: str = Query(...), dl: int = Query(0)):
     """Phục vụ file THÔ để XEM INLINE trong trình duyệt: ảnh hiện trong <img>, pdf mở thẳng trên
     tab, mọi file khác có URL tĩnh để mở/tải. Khác /files/download (luôn ép tải về): mặc định
     inline; truyền dl=1 để ép tải. Cùng rào chống traversal (_safe_serve_path).
     26/11/2026: chạy ở luồng phụ. Tệp không thấy thì tisa_tim_tep quét thư mục (tới 4 giây); trên luồng chính, mọi ô chat đứng theo."""
-    return await asyncio.to_thread(raw_file_response, brain, path, bool(dl))
+    return await asyncio.to_thread(raw_file_response, brain, path, bool(dl), request.headers.get("sec-fetch-dest") == "document")
 
 
 _LOCAL_OPEN_MSG = {
@@ -41178,6 +41190,21 @@ try:
     tisa_don_dep.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_don_dep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: Google Drive, một kết nối dùng chung cho mọi phần (server/tisa_drive_chung.py, trang /tisa-drive/) ----
+try:
+    import tisa_drive_chung
+    tisa_drive_chung.gan(app)
+except Exception as e:  # noqa: BLE001
+    print(f"[tisa_drive_chung] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+# ---- Bộ TISA: Kho tệp, xem lại và dọn mọi thứ cộng sự đã làm ra, đưa lên Drive cho nhẹ máy (server/tisa_kho_tep.py, V5.30) ----
+try:
+    import tisa_kho_tep
+    tisa_kho_tep.gan(app, nao_ui=_brain_ui_value)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_kho_tep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: bảng Giám sát mọi việc, duyệt và ra lệnh trên từng dòng, tự nhắc việc kẹt (server/tisa_giam_sat.py, V5.16) ----

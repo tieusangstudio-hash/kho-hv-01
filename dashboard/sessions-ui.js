@@ -891,7 +891,9 @@
     // bày thêm một ô hướng dẫn ở đây là hai chỗ nói cùng một việc.
     // 2026-11-16 (owner): an assistant also has a Learned tab, what it learnt while working. Opened from the Cộng sự
     // page it stays there on both scopes: the lessons belong to the assistant, whichever documents scope is showing.
-    if (laHocTroLy()) return [tabDocs, { k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: soBaiHoc() }];
+    // V5.30: "Đã làm ra" = mọi tệp cộng sự này đã tạo, trang Kho tệp ở bản gọn. Chỉ admin mở được trang đó.
+    if (laHocTroLy()) return [tabDocs].concat(window.TISA_NV ? [] : [{ k: "lamra", ico: "folder-open", nhan: pdT("proj.tab_made"), n: 0 }],
+      [{ k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: soBaiHoc() }]);
     if (pdLaCuoc() || pdLaAgent()) return [tabDocs];
     // 2026-11-13: what TISA BOT learnt about the project while working in it. Right after the instructions: both are
     // context that rides on every turn, one written by the owner and one mostly by TISA BOT.
@@ -1051,7 +1053,7 @@
     if (!pdEl) return;
     var host = pdEl.querySelector(".pd-scope");
     if (!host) return;
-    if (!pdCongSu || !(pdLaAgent() || pdLaCuoc()) || projTab === "learned") { host.hidden = true; host.innerHTML = ""; return; }
+    if (!pdCongSu || !(pdLaAgent() || pdLaCuoc()) || projTab === "learned" || projTab === "lamra") { host.hidden = true; host.innerHTML = ""; return; }
     host.hidden = false;
     var coCuoc = !!currentId();
     var nut = function (pv, ico, nhan, phu, n, tat) {
@@ -1111,7 +1113,7 @@
   function showProjTab(tab) {
     xaLuuHuongDan();              // rời tab cũng là rời ô nhập
     // "links" was its own tab before 2026-11-13; it is the documents tab now.
-    projTab = (tab === "files" || tab === "links") ? "files" : tab === "learned" ? "learned"
+    projTab = (tab === "files" || tab === "links") ? "files" : tab === "learned" ? "learned" : tab === "lamra" ? "lamra"
             : (pdCheDo === "cuoc" ? "files" : "instr");
     pdFormFile = false;
     veDrawer();
@@ -1139,6 +1141,12 @@
     veThanhPhamVi();          // after the tab bar: it settles projTab, and the Learned tab hides the switch
     veNutGhimPhien();
     var body = pdEl.querySelector(".pd-body");
+    body.classList.toggle("pd-khung", projTab === "lamra");
+    if (projTab === "lamra") {
+      var u = "/tisa-kho-tep/?gon=1&cs=" + encodeURIComponent(slugHoc()), k0 = body.querySelector("iframe.pd-lamra");
+      if (!k0 || k0.getAttribute("src") !== u) body.innerHTML = '<iframe class="pd-lamra" src="' + esc(u) + '" title="' + esc(pdT("proj.tab_made")) + '"></iframe>';
+      return;
+    }
     if (projTab === "learned" && laHocTroLy()) { body.innerHTML = paneHocTroLy(); wireHocTroLy(); return; }
     if (p.dangTai) { body.innerHTML = '<div class="pd-empty pg-loading">' + esc(pdT("proj.loading")) + "…</div>"; return; }
     if (p.loi) { body.innerHTML = '<div class="pd-empty">' + esc(pdT(pdK("err_load"))) + "</div>"; return; }

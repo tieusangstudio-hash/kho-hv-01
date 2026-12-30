@@ -1555,7 +1555,7 @@
     var laMay = loai === "thu_muc";
     S.hopTen = ""; moHop("<div class=\"ngh\"><div class=\"tl-dau\"><h3>" + (laMay ? "📁 Nối thư mục B-roll trên máy" : "🔗 Nối thư mục Google Drive") + "</h3><p>" +
       (laMay ? "TISA BOT được quyền <b>đọc</b> tư liệu trong thư mục này để AI tự chèn B-roll. Không sửa, không xoá, không chép tệp gốc. Thêm tệp mới vào thư mục rồi bấm ↻ là kho cập nhật."
-        : "Dán link thư mục (hoặc một tệp) trên Google Drive. Nhớ bật chia sẻ <b>Bất kỳ ai có đường liên kết</b>. TISA BOT tải tư liệu về kho trên máy để dựng nhanh.") + "</p></div>" +
+        : "Dán link thư mục (hoặc một tệp) trên Google Drive, TISA BOT tải tư liệu về kho trên máy để dựng nhanh. Đã nối ở mục <b>Google Drive</b> trên menu thì thư mục riêng cũng lấy được. Chưa nối thì bật chia sẻ <b>Bất kỳ ai có đường liên kết</b>.") + "</p></div>" +
       (laMay ? "<div class=\"ngh-chon\"><button class=\"tv-nut chinh\" id=\"ngChon\">📂 Chọn thư mục…</button><span>hoặc dán đường dẫn:</span></div>" +
         "<input class=\"tv-o-chu\" id=\"ngDuong\" placeholder=\"/Users/ten/Movies/B-roll\">"
         : "<input class=\"tv-o-chu\" id=\"ngLink\" placeholder=\"https://drive.google.com/drive/folders/…\">") +

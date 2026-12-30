@@ -128,7 +128,7 @@
     // đứng thành một tầng riêng ngang hàng với Bộ não là thừa một bậc. Hai mục dồn xuống
     // "Bộ não" và đứng đầu nhóm, vì đó là hai trang được mở nhiều nhất.
     { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-hoi-nhom", "dq-video", "dq-cuoc-hop", "dq-coach"] },
-    { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "teams", "dq-doi-ngu"] },     // V4.39 (chủ 10/12): Team nằm ngay dưới Kết quả
+    { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "dq-kho-tep", "teams", "dq-doi-ngu"] },     // V4.39 (chủ 10/12): Team nằm ngay dưới Kết quả. V5.30: thêm Kho tệp
     { id: "bo_nao", get label() { return t("nav.group.bo_nao"); },      icon: GICON.bo_nao,      ids: ["home", "dq-ho-so", "files", "learn", "dq-nap-kien-thuc", "dq-kho"] },
     // 0.61.0: Chatbot gộp vào trang Hội thoại (tab thứ ba); id "chatbots" giữ làm bí danh
     // (lệnh nói "mở chatbot", bookmark cũ) và được navigateTo đổi hướng sang tab đó.
@@ -137,7 +137,7 @@
     // page (old links, voice commands) but is hidden from the rail, see RAIL_AN.
     { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "browser"] },
     { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["dq-giam-sat", "tasks", "webhooks"] },     // V5.16 (chủ 28/12): bảng Giám sát nằm trong nhóm Việc cho gọn
-    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-web", "mcp", "packs", "channels", "logins"] },
+    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-drive", "dq-web", "mcp", "packs", "channels", "logins"] },     // (30/12) Google Drive: một chỗ nối cho mọi phần
     { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-tai-khoan", "dq-sao-luu", "dq-nhan-vien", "dq-chuyen-may", "dq-ban-thu", "dq-kich-hoat"], foot: true },
   ];
   // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và

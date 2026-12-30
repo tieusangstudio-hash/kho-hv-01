@@ -1295,7 +1295,9 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
         so["con_lai"] = True
     # tệp đã xóa ở máy này. Chặn xóa hàng loạt: thư mục bộ não tạm vắng (ổ ngoài rút ra, đổi đường dẫn) trông giống "xóa hết".
     mat = [k for k in goc if k not in dia_theo_local and not k.startswith(TIEN_TO_CAU_HINH) and chon.di(k, bo_nhom)]
-    if mat and (not dia_theo_local or (len(mat) > 50 and len(mat) > len(goc) * 0.2)):
+    # (V5.30) tệp chủ vừa tự tay dọn hoặc đưa lên Drive ở trang Kho tệp thì không tính là "tạm vắng".
+    la = [k for k in mat if not _chu_da_don(k)] if len(mat) > 50 else mat
+    if mat and (not dia_theo_local or (len(la) > 50 and len(la) > len(goc) * 0.2)):
         nhat_ky("chan_xoa_hang_loat", so=len(mat), con=len(dia_theo_local))
         so["chan_xoa"] = len(mat)
         mat = []
@@ -1318,6 +1320,14 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
     _ghi(CHI_MUC, chi_muc)
     _tt["dong_bo"] = {**so, "luc": time.time()}
     return so
+
+
+def _chu_da_don(remote: str) -> bool:
+    try:
+        import tisa_kho_tep
+        return tisa_kho_tep.da_chu_y(remote)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _thu_tu_gui(remote: str, size: int) -> tuple:
