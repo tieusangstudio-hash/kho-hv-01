@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.17] - 2026-12-30
+### Security
+- **TISA V6.17: a security fix for the Web CRM, please update now.** Anyone who opens the Web CRM to the internet on their own domain needs this release, because a stranger could previously download the CRM data file. After updating, TISA BOT patches and restarts the CRM on that computer by itself. No data is lost.
+- If the CRM is open to the internet with the sample password, the website management page asks you to change it. New customers wait in TISA BOT and are added to the CRM once the password is changed.
+### Improved
+- **A tidier website management page.** One card per website, with everything that needs attention in a single **Cần xử lý** box and a button for each item. Status lights now tell the truth: whether the CRM is running, whether the connection still works, and whether the domain opens the CRM on this computer or on another one.
+### Fixed
+- **The Web CRM reconnects by itself after losing its connection.** Customers from Zalo and Facebook who were waiting are added to the CRM once it is back.
+- Opening the website management page no longer freezes TISA BOT for a few seconds on computers with many notes.
+- The website report in the CRM no longer shows "NaNp NaNs" before the first visit.
+
 ## [0.900.16] - 2026-12-30
 ### Improved
 - **TISA V6.16: a shorter left menu with no duplicates.** Items that do the same job are now one item with tabs at the top. **Kho tệp** holds what the team has made, the document library and the brain files. **Tài khoản** holds sign-in and the other account pages. **Nhiều máy** also holds moving the main machine and the test copy. No feature was removed and old links still open.

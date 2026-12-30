@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.17] - 2026-12-30
+### Bảo mật
+- **Bộ TISA V6.17: vá bảo mật cho Web CRM, nên cập nhật ngay.** Ai đang mở Web CRM ra internet bằng tên miền riêng cần bản này, vì trước đây người lạ có thể tải được tệp dữ liệu của CRM. Cập nhật xong, TISA BOT tự vá và tự mở lại CRM trên máy, không mất dữ liệu.
+- CRM đang mở ra internet mà còn dùng mật khẩu mẫu thì trang Quản lý web nhắc đổi. Khách mới tạm nằm chờ ở TISA BOT, đổi xong mới đưa vào CRM.
+### Cải thiện
+- **Trang Quản lý web gọn lại.** Mỗi web một thẻ, việc cần làm gom vào ô **Cần xử lý** kèm nút bấm luôn. Đèn trạng thái báo đúng: CRM có đang chạy không, kết nối còn dùng được không, tên miền đang mở CRM trên máy này hay của máy khác.
+### Sửa lỗi
+- **Web CRM bị mất kết nối thì tự nối lại.** Khách từ Zalo, Facebook đang chờ được đưa vào CRM sau khi nối xong, không phải nhập tay.
+- Mở trang Quản lý web không còn làm TISA BOT đứng vài giây trên máy có nhiều ghi chép.
+- Báo cáo website trong CRM không còn hiện "NaNp NaNs" khi chưa có lượt truy cập.
+
 ## [0.900.16] - 2026-12-30
 ### Cải thiện
 - **Bộ TISA V6.16: menu bên trái gọn lại, hết mục trùng.** Các mục cùng việc gộp thành một, bấm vào có thẻ ở trên cùng để chuyển qua lại. **Kho tệp** gồm Đội đã làm ra, Kho tư liệu, Tệp tin bộ não. **Tài khoản** gồm Đăng nhập và các trang tài khoản khác. **Nhiều máy** gồm cả Chuyển máy chủ và Bản thử. Không tính năng nào bị bỏ, đường dẫn cũ vẫn mở được.
