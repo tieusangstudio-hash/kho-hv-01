@@ -226,6 +226,7 @@ import resonance_api           # TISA BOT Resonance MVP: API thẻ mục tiêu v
 import agent_presence          # Auto registry in step with the assistant files (pack reinstall, 2026-11-11)
 import limit_learner          # học hạn mức từ chính lỗi nhà cung cấp trả về
 import limit_resume           # tự chạy lại lượt chat khi gói thuê bao mở lại hạn mức
+import chuyen_goi             # V5.31: hết lượt giữa chừng thì gói kế tiếp làm tiếp, không đứng yên
 import turn_ledger            # chat turns in flight, on disk: a restart cuts them, the next process runs them again
 import quota_scheduler        # sổ cái TPM dùng chung (Việc 6)
 import model_limits           # hạn mức GỢI Ý theo provider, để khai quota profile cho canary
@@ -4347,12 +4348,18 @@ def _plan_account_apply(engine, provider: str, mcfg=None) -> str:
     return aid
 
 
-def _note_pin_limit(engine_hint: str, reset_epoch: float = 0.0, now: float = None, account: str = None) -> None:
+def _note_pin_limit(engine_hint: str, reset_epoch: float = 0.0, now: float = None, account: str = None,
+                    model: str = "") -> None:
+    """`model` (V5.31): the refusal was ONE model's own limit ("You've hit your Opus limit", often days away). The account
+    still runs every other model, so it rests an hour at most: turns move to the next account now, and once an hour one
+    quick refusal finds out whether it is back, instead of the whole account being out for a week."""
     prov = _LIMIT_ENGINE_PROVIDER.get(str(engine_hint or ""))
     if not prov:
         return
     now = time.time() if now is None else now
     until = float(reset_epoch) if reset_epoch and reset_epoch > now else now + PIN_LIMIT_DEFAULT_S
+    if model:
+        until = min(until, now + PIN_LIMIT_DEFAULT_S)
     # 0.353.0: the account that ran out rests; while another account of the same plan can run, the plan is not
     # out of quota and nothing is pinned away from it. `account` is the account the failing turn ran on; without
     # it the last account any turn picked stands in (another chat may have picked a different one since).
@@ -4372,6 +4379,37 @@ def _note_pin_limit(engine_hint: str, reset_epoch: float = 0.0, now: float = Non
     _PIN_LIMITED[prov] = card_until
 
 
+def _plan_account_changed(provider: str) -> None:
+    """The owner moved a plan card to another account by hand, or signed one in (V5.31, 30/12/2026): chats that stopped on
+    this plan's quota go on right away on the account chosen, instead of standing until the old account's reset.
+    A student switched to Claude account 2 by hand and "nothing happened": the stopped turn was still waiting for
+    account 1. Runs on the server's loop; never raises."""
+    engine_name = next((e for e, p in _LIMIT_ENGINE_PROVIDER.items() if p == provider), "")
+    try:
+        loop = asyncio.get_running_loop()       # the endpoints run on the server's loop already
+    except RuntimeError:
+        loop = _MAIN_LOOP[0]                    # a sign-in finished on a worker thread
+    if not engine_name or loop is None:
+        return
+
+    async def _di():
+        try:
+            m = cfgmod.read_settings().get("model") or {}
+            if not plan_accounts.usable(m, provider):
+                return
+            for sid in limit_resume.REGISTRY.dang_cho(engine_name):
+                if _CHAT_RUNTIME.get_job(sid):
+                    continue
+                print(f"[routing] {sid[:12]}: chủ vừa chuyển tài khoản {provider}, chạy tiếp lượt đang chờ", file=sys.stderr)
+                await limit_resume.REGISTRY.run_now(sid)
+        except Exception as e:  # noqa: BLE001
+            print(f"[routing] resume after switch {provider}: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        asyncio.run_coroutine_threadsafe(_di(), loop)
+    except Exception as e:  # noqa: BLE001
+        print(f"[routing] resume after switch {provider}: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 def _plan_main_signed_in(provider: str) -> None:
     """Account 1 of a plan card just finished signing in (0.420.2). The owner may have signed in as ANOTHER account
     after the old one ran out, so the old account's rest and the plan's out-of-quota mark go. Signing in the same
@@ -4383,6 +4421,7 @@ def _plan_main_signed_in(provider: str) -> None:
     _PIN_LIMITED.pop(provider, None)
     _SIGNED_OUT.pop(provider, None)        # 2026-11-12: a fresh sign-in lifts the signed-out mark at once
     _SIGNED_OUT_TOLD.pop(provider, None)   # and the next loss is worth telling the owner again
+    _plan_account_changed(provider)
     # 2026-12-03: Claude Code signed in takes back the top it stood aside from; any other card that can now run lets a
     # Claude Code that cannot step down.
     _routing_main_fix(signed_in=(provider == "anthropic-cli"))
@@ -7739,6 +7778,7 @@ def _plan_login_ok(provider: str, account_id: str) -> dict:
         plan_accounts.add(cfg["model"], provider, account_id, p.get("label", ""))
         model_routing.clear_rest(provider, account_id)
         cfgmod.write_settings(cfg)
+    _plan_account_changed(provider)
     return {"ok": True, "connected": True, "account_id": account_id}
 
 
@@ -9319,6 +9359,7 @@ def _routing_view(mcfg, providers) -> dict:
 @app.post("/settings")
 async def settings_set(section: str = Form(...), data: str = Form("{}")):
     cfg = cfgmod.read_settings()
+    _goi_vua_doi = ""        # V5.31: plan card whose first account the owner just changed by hand
     try:
         patch = json.loads(data)
     except json.JSONDecodeError:
@@ -9524,7 +9565,15 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
                 # A plan card's accounts carry no key: order, label and on/off only. Removing one deletes its login
                 # folder; account 1 (the machine's own login) stays (0.353.0). Every plan card takes this, also one
                 # that holds no extra account on this machine (Antigravity off Linux), so account 1 can be named.
+                _truoc = [a["id"] for a in plan_accounts.accounts(m, pid) if a["enabled"]]
                 plan_accounts.save(m, pid, pa["items"], removed=pa.get("removed"))
+                _sau = [a["id"] for a in plan_accounts.accounts(m, pid) if a["enabled"]]
+                if _sau and _sau[:1] != _truoc[:1]:
+                    # V5.31: another account on top (dragged up, or the one above switched off) is a choice made by hand,
+                    # like the usage panel's: its own out-of-quota mark goes, it is tried, and stopped chats go on.
+                    model_routing.clear_rest(pid, _sau[0])
+                    _clear_pin_limit(pid, lift_lock=False)
+                    _goi_vua_doi = pid
             if kf and isinstance(pa.get("items"), list):
                 items = []
                 cur = {a["id"]: a for a in model_routing.accounts(m, pid, kf)}
@@ -9764,6 +9813,8 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
         return JSONResponse({"ok": False, "error": localefmt.chu("section không hợp lệ", "invalid section")}, status_code=400)
 
     cfgmod.write_settings(cfg)
+    if _goi_vua_doi:
+        _plan_account_changed(_goi_vua_doi)      # V5.31: saved first, then the stopped chats read the new order
     _only_switches = bool(patch) and set(patch) <= {claude_update.SETTING_KEY, codex_update.SETTING_KEY}
     if section == "model" and not _only_switches:
         # 2026-12-03: a saved order, a new key or a new auth mode can leave MAIN on a Claude Code that is not signed in.
@@ -24729,6 +24780,7 @@ async def _chat_socket(ws):
             self.said = ""          # streamed text, first 2000 characters
             self.can_hold = False   # armed by _do_turn when another route may take over
             self._held = None       # frames held back after an error while nothing was put out yet
+            self.dung_o_loi = False # V5.31: the last thing the engine did was fail (nothing came after the error)
 
         def untouched(self) -> bool:
             """Nothing the owner could lose: no tool ran and no word was written (a streamed out-of-quota sentence
@@ -24756,6 +24808,10 @@ async def _chat_socket(ws):
             t = o.get("type")
             real = ((t == "tool_call" and o.get("tool") not in _REROUTE_QUIET_TOOLS)
                     or (t == "stream" and str(o.get("content") or "").strip()))
+            if real:
+                self.dung_o_loi = False
+            elif t == "error":
+                self.dung_o_loi = True
             if t == "tool_call" and real:
                 self.acted = True
             elif t == "stream":
@@ -24765,7 +24821,8 @@ async def _chat_socket(ws):
                     self._held.append(o)
                     return
                 await self.flush()      # the engine went on after all: show everything, in order
-            elif self.can_hold and t == "error" and self.untouched():
+            elif self.can_hold and t == "error" and (self.untouched() or o.get("limit")):
+                # V5.31: an out-of-quota notice waits too when tools already ran: another account may go on from here.
                 self._held = [o]
                 return
             await _CHAT_RUNTIME.publish(voice_turn_protocol.frame(o))
@@ -24773,7 +24830,8 @@ async def _chat_socket(ws):
     try:
         async def _do_turn(conv_sid, user_message, brain, turn_tag, runtime_trace=None,
                            has_attachments=False, resume_attempt=0, user_mid=0, user_text=None,
-                           _task_skills=None, _turn_token=None, _route=None, _tried=(), _hops_left=0, effort=""):
+                           _task_skills=None, _turn_token=None, _route=None, _tried=(), _hops_left=0, effort="",
+                           _ban_giao=""):
             # `effort`: a level for THIS turn only, over the card's own (TISA BOT Gate: the outside AI asked for it).
             # `_route`, `_tried`, `_hops_left` (0.354.0): run_turn reruns the turn on the next route after a quota error
             # that came before any output (_chat_next_route); `_hops_left` 0 means this run may not hand over.
@@ -24835,6 +24893,10 @@ async def _chat_socket(ws):
             # Lượt này vấp "hết lượt gói thuê bao"? Bốn nhánh engine thuê bao ghi vào đây qua
             # `_limit_frame`; cuối lượt đọc ra để lưu câu báo và hẹn tự chạy lại.
             _limit_state = {}
+            # V5.31: what this run does (tools with results, text), for the account that goes on when the plan runs out
+            # halfway, and the message the engine reads: the person's own plus what the earlier run already did.
+            _so_lam = chuyen_goi.SoLuot()
+            _tin_engine = (user_message + chuyen_goi.khoi(_ban_giao)) if isinstance(user_message, str) else user_message
             _turn_t0 = time.time()   # 20/11/2026: a refusal older than this turn goes once the turn answers
             _turn_acc = {}     # 0.355.0: provider -> plan account THIS turn runs on (the one that rests on a quota error)
 
@@ -24850,7 +24912,10 @@ async def _chat_socket(ws):
                     # A chat pinned to this plan runs on the main model until it resets (0.285.0).
                     _acc_ran = _turn_acc.get(_LIMIT_ENGINE_PROVIDER.get(lim.engine or engine_hint, ""))
                     _own_reset = float(lim.reset_epoch or 0)
-                    _note_pin_limit(lim.engine or engine_hint, _own_reset, account=_acc_ran)
+                    _note_pin_limit(lim.engine or engine_hint, _own_reset, account=_acc_ran, model=lim.model)
+                    if lim.model:      # one model's own limit: the ring goes back within the hour, as the account does
+                        _own_reset = min(_own_reset or time.time() + PIN_LIMIT_DEFAULT_S,
+                                         time.time() + PIN_LIMIT_DEFAULT_S)
                     # V4.72: the wait, the notice and the auto-resume follow the card's FIRST account back, not the
                     # reset of the account that just ran out (02:30 vs 05:00: everything waited for 05:00).
                     lim, noi = _card_limit(lim, noi, raw, engine_hint, _acc_ran)
@@ -25200,7 +25265,7 @@ async def _chat_socket(ws):
                     kcli.session_id = _k_mach or None
                     # Mạch mới thì mồi lại bằng transcript đã lưu, y như Codex/Gemini: không có
                     # bước này là mở mạch mới = mất sạch ngữ cảnh cuộc đang nói dở.
-                    _k_cur = _cli_do_sau_khac(kcli, grok_cli, reasoning, user_message)
+                    _k_cur = _cli_do_sau_khac(kcli, grok_cli, reasoning, _tin_engine)
                     _k_sk = await _turn_skills(_sub_plan)   # 2026-11-27: skills that fit, at the head of the turn
                     if _k_sk and isinstance(_k_cur, str):
                         _k_cur = _k_sk + "\n\n" + _k_cur
@@ -25217,6 +25282,7 @@ async def _chat_socket(ws):
                         provider="grok-cli", model=actual_model or "")
                     _k_loi = False
                     async for ev in kcli.query(_k_prompt):
+                        _so_lam.note(ev)
                         et = ev.get("type")
                         if et == "tool_call":
                             await ws.send_text(json.dumps({
@@ -25314,7 +25380,7 @@ async def _chat_socket(ws):
                     acli.session_id = _a_thread or None
                     acli.stream_turns = True
                     acli.warm_key = conv_sid     # the process stays for the next turn (warm_pool)
-                    _a_cur = _cli_do_sau_khac(acli, antigravity_cli, reasoning, user_message)
+                    _a_cur = _cli_do_sau_khac(acli, antigravity_cli, reasoning, _tin_engine)
                     _a_sk = await _turn_skills(_sub_plan)   # 2026-11-27: skills that fit, at the head of the turn
                     if _a_sk and isinstance(_a_cur, str):
                         _a_cur = _a_sk + "\n\n" + _a_cur
@@ -25346,6 +25412,7 @@ async def _chat_socket(ws):
                          {"role": "user", "content": acli.resume_prompt if _a_thread else _a_prompt}],
                         provider="antigravity-cli", model=actual_model or "")
                     async for ev in acli.query(_a_prompt):
+                        _so_lam.note(ev)
                         et = ev.get("type")
                         if et == "session":
                             # The stream path says whether a warm process served the turn and, if not, why.
@@ -25494,7 +25561,7 @@ async def _chat_socket(ws):
                         "Codex CLI is not installed in the container. The ChatGPT subscription is EXPERIMENTAL - "
                         "use Claude Code or OpenRouter for stability (change it on the Models page).")}))
                 else:
-                    _codex_current = _codex_do_sau(ccli, reasoning, user_message)
+                    _codex_current = _codex_do_sau(ccli, reasoning, _tin_engine)
                     # 2026-11-27: skills that fit, at the head of the turn. Not in the instructions: those live on the
                     # Codex thread from its first turn, so a suggestion there would outlive the turn it was for.
                     _codex_sk = await _turn_skills(_sub_plan)
@@ -25532,6 +25599,7 @@ async def _chat_socket(ws):
                         )
                         dang_chay = set()   # id các bước Codex đã báo bắt đầu, chưa báo xong
                         async for ev in ccli.query(prompt):
+                            _so_lam.note(ev)
                             et = ev["type"]
                             if et == "session":
                                 _note_warm({"warm": ev.get("warm"), "cold": ev.get("cold")})
@@ -25891,8 +25959,8 @@ async def _chat_socket(ws):
                         # owner's routing overlays, as their router did).
                         _api_sk = await _turn_skills(_phase8_plan if not _persona else None, overlays=kind == "api")
                         or_messages.append({"role": "user", "content": (
-                            _api_sk + "\n\n" + user_message if _api_sk and isinstance(user_message, str)
-                            else user_message)})
+                            _api_sk + "\n\n" + _tin_engine if _api_sk and isinstance(_tin_engine, str)
+                            else _tin_engine)})
                         # Vòng gửi có TỰ CHỮA: nếu nhà cung cấp nói request quá hạn mức,
                         # học lấy con số thật rồi co ngữ cảnh lại và chạy tiếp, thay vì ném
                         # lỗi thô ra cho người dùng. Chỉ thử lại MỘT lần: lần hai mà vẫn
@@ -25924,6 +25992,7 @@ async def _chat_socket(ws):
                                 for_bot=_inbox_discussion(_row0),   # the inbox panel's discussion keeps its limits
                             )
                             async for ev in gen:
+                                _so_lam.note(ev)
                                 if ev["type"] == "meta":
                                     actual_model = ev.get("model") or actual_model
                                     _CONTEXT_RUNTIME.set_route(runtime_trace, prov, actual_model)
@@ -26100,7 +26169,7 @@ async def _chat_socket(ws):
                 _cli_sid = None
                 _cost = None
                 if _stable_sp:
-                    _cli_prompt = _cli_do_sau(cli, reasoning, user_message)
+                    _cli_prompt = _cli_do_sau(cli, reasoning, _tin_engine)
                     _hdr = _turn_facts_header(brain, conv_sid or "", _lang_qd.lang, first=not cli.session_id)
                     _cli_prompt, sysprompt = _with_turn_context(cli, _sub_plan, _cli_prompt, sysprompt)   # #1329
                     _cc_sk = await _turn_skills(_sub_plan)   # 2026-11-27: skills that fit, every turn of a thread
@@ -26109,7 +26178,7 @@ async def _chat_socket(ws):
                     if _hdr and isinstance(_cli_prompt, str):
                         _cli_prompt = _hdr + "\n" + _cli_prompt
                 else:
-                    _cli_prompt = _gio_luot_noi_mach(cli, _cli_do_sau(cli, reasoning, user_message), _lang_qd.lang)
+                    _cli_prompt = _gio_luot_noi_mach(cli, _cli_do_sau(cli, reasoning, _tin_engine), _lang_qd.lang)
                 _cli_fast(cli)
                 _cli_chrome(cli, owner=not _inbox_discussion(_row0))   # a customer's words ride in that one
                 if not cli.session_id:
@@ -26152,6 +26221,7 @@ async def _chat_socket(ws):
                     last_request_input = 0
                     await asyncio.to_thread(store.clear_last_context_input_tokens, conv_sid, "claude-code")
                     async for event in claude_warm.query(cli, prompt, conv_sid):
+                        _so_lam.note(event)
                         etype = event["type"]
                         if etype == "request_context":
                             last_request_input = event.get("input_tokens", 0)
@@ -26320,6 +26390,30 @@ async def _chat_socket(ws):
                     _out = _RerouteText("")
                     _out.reroute = _nxt
                     return _out
+            # V5.31 (30/12/2026, học viên báo hết gói Claude 1 không sang gói 2, việc đứng im): hết lượt SAU khi đã gọi công cụ
+            # hoặc đã viết chữ. Trước đây lượt dừng luôn, hẹn tới giờ gói 1 mở lại dù gói 2 còn lượt. Nay tài khoản kế tiếp nhận
+            # sổ những việc đã làm và làm tiếp phần còn lại (chuyen_goi.py, cùng cách Team từ V4.91).
+            _phan_dang_do = ""
+            if _limit_state.get("quota") and chuyen_goi.bat() and _so_lam.co_viec and ws.dung_o_loi:
+                _phan_dang_do = chuyen_goi.da_lam(_so_lam, _ban_giao)
+                if _hops_left > 0:
+                    _nxt = _chat_next_route(mcfg, prov, api_key if kind == "api" else "", _tried,
+                                            failed_account=_turn_acc.get(prov), reason="quota")
+                    if _nxt:
+                        ws.drop()
+                        chuyen_goi.ban_giao(conv_sid)
+                        _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "routing.handover",
+                                                              {"from": prov, "to": _nxt["route"][0]})
+                        print(f"[routing] {conv_sid[:12]}: {prov} hết lượt giữa chừng, bàn giao cho "
+                              f"{_nxt['route'][0]} làm tiếp", file=sys.stderr)
+                        _nxt["ban_giao"] = _phan_dang_do
+                        _nxt["status"] += localefmt.chu(" Làm tiếp phần đang dở, không làm lại từ đầu.",
+                                                        " Carrying on from where it stopped, not starting over.")
+                        _out = _RerouteText("")
+                        _out.reroute = _nxt
+                        return _out
+            if _limit_state.get("quota"):
+                chuyen_goi.ban_giao(conv_sid)      # the run at the reset must not send or post twice either
             await ws.flush()
             # Vấp hạn mức gói thuê bao mà KHÔNG có câu trả lời nào: lưu câu báo vào kho phiên
             # (để F5 còn thấy, đi thẳng vào kho chứ không qua _persist_turn: một câu báo lỗi
@@ -26331,9 +26425,9 @@ async def _chat_socket(ws):
                 _auto_pref = bool((_cfg_all.get("dashboard") or {}).get("auto_resume", True))
                 _item = limit_resume.REGISTRY.schedule(
                     conv_sid, float(getattr(_lim, "reset_epoch", 0) or 0),
-                    lambda attempt, _n=_noi: _start_resumed_turn(
+                    lambda attempt, _n=_noi, _bg=(_phan_dang_do or _ban_giao): _start_resumed_turn(
                         conv_sid, user_message, brain, attempt, _n,
-                        user_mid=user_mid, user_text=user_text),
+                        user_mid=user_mid, user_text=user_text, ban_giao=_bg),
                     engine=getattr(_lim, "engine", ""), notice=_noi,
                     scope=getattr(_lim, "scope", ""), attempt=int(resume_attempt or 0),
                     auto_default=_auto_pref)
@@ -26405,8 +26499,9 @@ async def _chat_socket(ws):
                         _half = (_last.get("content") or "") if _last.get("role") == "assistant" else ""
                         _item = limit_resume.REGISTRY.schedule(
                             conv_sid, 0,
-                            lambda attempt, _n=_half: _start_resumed_turn(
-                                conv_sid, user_message, brain, attempt, _n, user_mid=user_mid, user_text=user_text),
+                            lambda attempt, _n=_half, _bg=(_phan_dang_do or _ban_giao): _start_resumed_turn(
+                                conv_sid, user_message, brain, attempt, _n, user_mid=user_mid, user_text=user_text,
+                                ban_giao=_bg),
                             engine=_NHA_SANG_ENGINE.get(prov, prov),
                             attempt=int(resume_attempt or 0), auto_default=False, partial=True)
                         await ws.send_text(json.dumps({"type": "resume", "state": "off", **_item.payload()}))
@@ -26523,7 +26618,7 @@ async def _chat_socket(ws):
 
         async def run_turn(conv_sid, user_message, brain, turn_tag, runtime_trace=None,
                            has_attachments=False, resume_attempt=0, goc_chat="", user_mid=0,
-                           user_text=None, effort=""):
+                           user_text=None, effort="", ban_giao=""):
             _trace_token = context_runtime.bind_trace(runtime_trace)
             # Dashboard = the owner's own surface (signed-in session): no platform sender id.
             # A1: kèm phiên, id tin và agent của phiên (host phân giải) để tool tisa_goal biết ĐÚNG lượt nào gọi.
@@ -26576,11 +26671,16 @@ async def _chat_socket(ws):
             # Local import: tests exec run_turn from its source in a namespace without this module's globals.
             from improvement_task_skill_turn import TaskSkillTurn as _TaskSkillTurn
             _task_skills = _TaskSkillTurn()
+            # V5.31: `ban_giao` = what a run of this same message did before its plan ran out. A new message starts clean.
+            import chuyen_goi as _chuyen_goi_mod
+            if not ban_giao:
+                _chuyen_goi_mod.bat_dau_luot(conv_sid)
             try:
                 final_text = await _do_turn(
                     conv_sid, user_message, brain, turn_tag, runtime_trace, has_attachments,
                     resume_attempt=resume_attempt, user_mid=user_mid, user_text=user_text,
                     _task_skills=_task_skills, _turn_token=_luot_token, _hops_left=3, effort=effort,
+                    _ban_giao=ban_giao,
                 )
                 # 0.354.0: the route ran out of quota before writing anything -> same turn again on the next route,
                 # with one line saying why (spec 6.4). _do_turn stops handing over after 3 hops.
@@ -26588,6 +26688,7 @@ async def _chat_socket(ws):
                 while getattr(final_text, "reroute", None):
                     _hop += 1
                     _nxt = final_text.reroute
+                    ban_giao = _nxt.get("ban_giao") or ban_giao
                     _engine_outcome_reset(conv_sid)
                     _task_skills.close()                    # one task-skill scope per engine run
                     _task_skills = _TaskSkillTurn()
@@ -26598,6 +26699,7 @@ async def _chat_socket(ws):
                         resume_attempt=resume_attempt, user_mid=user_mid, user_text=user_text,
                         _task_skills=_task_skills, _turn_token=_luot_token,
                         _route=_nxt["route"], _tried=_nxt["tried"], _hops_left=3 - _hop, effort=effort,
+                        _ban_giao=ban_giao,
                     )
                 _resonance_after_turn(conv_sid, brain, user_mid, _t0_luot, runtime_trace)
                 # A long turn (a render the engine waited for, a background job's follow-up) rings the bell when done.
@@ -27227,7 +27329,7 @@ async def _chat_socket(ws):
             )
 
         async def _start_resumed_turn(conv_sid, user_message, brain, attempt, notice,
-                                      user_mid=0, user_text=None):
+                                      user_mid=0, user_text=None, ban_giao=""):
             """Chạy lại một lượt đã vấp hạn mức gói thuê bao (limit_resume gọi tới, khi tới mốc
             reset hoặc khi người dùng bấm "Chạy lại ngay").
 
@@ -27252,7 +27354,8 @@ async def _chat_socket(ws):
             try:
                 task = asyncio.create_task(run_turn(
                     conv_sid, user_message, brain, turn_tag, runtime_trace, False,
-                    resume_attempt=int(attempt or 0), user_mid=user_mid, user_text=user_text))
+                    resume_attempt=int(attempt or 0), user_mid=user_mid, user_text=user_text,
+                    ban_giao=ban_giao))
             finally:
                 _self_started.reset(_self_turn)
             _CHAT_RUNTIME.register_job(
@@ -30518,7 +30621,18 @@ def _card_limit(lim, noi: str, raw: str, engine_hint: str, account: str = None):
     try:
         own = float(getattr(lim, "reset_epoch", 0) or 0)
         eng = getattr(lim, "engine", "") or engine_hint
+        if plan_accounts.same_reset(eng):
+            # V5.31: signing in "account 2" while the browser is still on account 1 saves the same account twice.
+            noi += localefmt.chu(
+                " Lưu ý: các tài khoản của gói này báo mở lại cùng một lúc, có thể là CÙNG một tài khoản được đăng nhập "
+                "hai lần. Nếu đúng vậy, vào Models đăng nhập lại tài khoản 2 bằng email khác.",
+                " Note: the accounts of this plan all reopen at the same moment, so they may be the SAME account signed "
+                "in twice. If so, sign account 2 in again with the other email on the Models page.")
+        if getattr(lim, "model", "") and not plan_accounts.ready_now(eng):
+            return lim, noi        # one model's own limit: its real reset, not the hour the account rests
         back = plan_accounts.card_back_at(eng, own, account=account)
+        if back and back <= time.time() + 60 and plan_accounts.ready_now(eng):
+            back = time.time() + 60      # V5.31: another account can run right now: a minute, not account 1's reset
         if not back or (own and back >= own) or back <= time.time():
             return lim, noi
         import dataclasses
@@ -31574,8 +31688,29 @@ def _tg_quota_out(out: str, prov: str, kind: str, api_key: str, mcfg, account: s
         _note_api_limit(mcfg, prov, api_key, out)
     elif hint:
         _note_pin_limit(getattr(lim, "engine", "") or hint, float(getattr(lim, "reset_epoch", 0) or 0),
-                        account=account)
+                        account=account, model=getattr(lim, "model", "") or "")
     return True
+
+
+def _tg_quota_answer(out, prov: str, bot=None):
+    """A channel turn whose ANSWER is only the plan's out-of-quota sentence, returned as the error string it is (V5.31).
+    Claude Code prints "You've hit your limit · resets 3pm" as its answer, so on Telegram and Zalo the owner got that
+    English line and the turn never moved to Claude account 2 (the loop below only looks at error strings). A customer
+    bot without the quota switch keeps its answer as is: its own gate already holds that sentence back."""
+    if not isinstance(out, dict) or out.get("files") or (bot and not chatbot_store.quota_fallback_on(bot)):
+        return out
+    hint = _NHA_SANG_ENGINE.get(prov, "")
+    txt = str(out.get("text") or "").strip()
+    if not hint or not _het_luot_ap_dao(txt) or not _subscription_limit_event(txt, hint)[0]:
+        return out
+    return "⚠ " + txt
+
+
+def _so_kenh(sess, ev) -> None:
+    """The notebook of a channel turn: what the engine did, for the account that goes on when the plan runs out (V5.31)."""
+    so = (sess or {}).get("so_luot")
+    if so is not None:
+        so.note(ev)
 
 
 def _tg_signin_out(out: str, prov: str, account: str = None) -> bool:
@@ -31610,6 +31745,13 @@ def _tg_signin_card(prov: str, kind: str, api_key) -> str:
     through to the Claude Code branch of `_tg_answer_engine`, so a "Not logged in" from that turn is Claude Code's and
     must never reach the chat as an answer."""
     return "anthropic-cli" if kind == "api" and not api_key else prov
+
+
+def _tg_quota_said(out, prov: str) -> bool:
+    """Whether a channel turn's error string is about plan quota, in the provider's words or already translated."""
+    hint = _NHA_SANG_ENGINE.get(prov, "")
+    raw = str(out or "").lstrip("⚠ ").strip()
+    return bool(hint) and bool(_subscription_limit_event(raw, hint)[0] or raw.startswith("Hết lượt "))
 
 
 def _tg_turn_account(sess, prov: str):
@@ -31767,11 +31909,14 @@ async def _tg_answer(text, meta=None, progress=None, channel="telegram", bot=Non
                 _hop_acted[0] = True
             if progress:
                 await progress(s)
+        sess["so_luot"] = chuyen_goi.SoLuot()
+        _ban_giao_kenh = ""
         out = await _tg_answer_engine(
             text, meta, _hop_progress, chat_id=chat_id, sess=sess, brain=brain,
             mcfg=mcfg, prov=prov, kind=kind, api_key=api_key, api_model=api_model,
             store=store, conv_sid=conv_sid, channel=channel, bot=bot, agent=agent, read_only=read_only)
-        out = _tg_signin_answer(out, _tg_signin_card(prov, kind, api_key), bot=bot, acted=_hop_acted[0])
+        out = _tg_quota_answer(_tg_signin_answer(out, _tg_signin_card(prov, kind, api_key), bot=bot,
+                                                 acted=_hop_acted[0]), prov, bot=bot)
         # 0.354.0 (spec 6.4): out of quota before any tool ran -> the same message again on the next route, with
         # one progress line saying why. A customer bot hops on quota only when the owner switched that on for it
         # (issue #1996, `quota_fallback`): same bot record, so its Agent and access level go along; a tool call already
@@ -31780,8 +31925,15 @@ async def _tg_answer(text, meta=None, progress=None, channel="telegram", bot=Non
         # cannot answer anyone until the owner signs in again, and `_chat_provider_bot` sends the bot's next turns to
         # the main route anyway once the card is marked. The customer never sees the routing line.
         _tried = []
-        while isinstance(out, str) and not _hop_acted[0] and len(_tried) < REROUTE_MAX_HOPS:
+        while isinstance(out, str) and len(_tried) < REROUTE_MAX_HOPS:
             _acc = _tg_turn_account(sess, prov)
+            if _hop_acted[0]:
+                # V5.31: tools already ran. The owner's own channel goes on on the next account with the list of what was
+                # done, as on the web chat; a customer bot still stops here, so a customer never gets a message twice.
+                if bot or not chuyen_goi.bat() or not sess["so_luot"].co_gi or not (
+                        _het_luot_ap_dao(out.lstrip("⚠ ")) or _tg_quota_said(out, prov)):
+                    break
+                _ban_giao_kenh = chuyen_goi.da_lam(sess["so_luot"], _ban_giao_kenh)
             if (not bot or chatbot_store.quota_fallback_on(bot)) and _tg_quota_out(out, prov, kind, api_key, mcfg,
                                                                                   account=_acc):
                 _why = "quota"
@@ -31803,11 +31955,17 @@ async def _tg_answer(text, meta=None, progress=None, channel="telegram", bot=Non
                     await progress("↻ " + _nxt["status"])
                 except Exception:  # noqa: BLE001
                     pass
+            _hop_acted[0] = False
+            sess["so_luot"] = chuyen_goi.SoLuot()
             out = await _tg_answer_engine(
-                text, meta, _hop_progress, chat_id=chat_id, sess=sess, brain=brain, mcfg=mcfg,
+                text + chuyen_goi.khoi(_ban_giao_kenh), meta, _hop_progress, chat_id=chat_id, sess=sess, brain=brain, mcfg=mcfg,
                 prov=prov, kind=kind, api_key=api_key, api_model=api_model,
                 store=store, conv_sid=conv_sid, channel=channel, bot=bot, agent=agent, read_only=read_only)
-            out = _tg_signin_answer(out, _tg_signin_card(prov, kind, api_key), bot=bot, acted=_hop_acted[0])
+            out = _tg_quota_answer(_tg_signin_answer(out, _tg_signin_card(prov, kind, api_key), bot=bot,
+                                                     acted=_hop_acted[0]), prov, bot=bot)
+        if not bot and isinstance(out, str) and _het_luot_ap_dao(out.lstrip("⚠ ")):
+            # No account left: the owner reads when it comes back, in their language, not the CLI's English line.
+            out = "⚠ " + (_subscription_limit_message(out, _NHA_SANG_ENGINE.get(prov, "")) or out.lstrip("⚠ "))
         if not bot and isinstance(out, str) and _signin_lost_text(_tg_signin_card(prov, kind, api_key), out):
             # No route took the turn: the owner reads what happened and what to do, as on the web chat, not the CLI's
             # own sentence about `claude auth login` on a machine they may not have a terminal on.
@@ -32673,7 +32831,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
                             channel="telegram", bot=None, agent=None, read_only=False):
     """Lõi 4 nhánh engine của một lượt Telegram. Trả dict khi có câu trả lời thật,
     trả CHUỖI khi là thông báo lỗi (vỏ `_tg_answer` dựa vào đó để biết lượt nào đáng lưu)."""
-    sess["last"] = text
+    sess["last"] = chuyen_goi.bo_khoi(text)      # /retry sends the person's words, not the handover block
     sess["sent"] = set()    # lượt mới → reset dedupe (endpoint /telegram/send-file add vào đây)
     # Bàn với Agent (channel "inbox"): a customer's messages ride in this turn in front of the owner's words, so the
     # turn only reads, on every engine: the hub at `suggest` (no file write, no outside action, no terminal, no job
@@ -32969,6 +33127,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         _turn = turn_lead_in.TurnText()   # issue #2255: `final` joins every text of the turn, lead-ins too
         t0, written = time.time(), []   # #2220: files the turn made go out with the reply, as for Codex and Claude
         async for ev in kcli.query(_hoi):
+            _so_kenh(sess, ev)
             et = ev.get("type")
             if et == "tool_call":
                 _turn.step()
@@ -33032,6 +33191,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         _turn = turn_lead_in.TurnText()   # issue #2255: `final` joins every text of the turn, lead-ins too
         t0, written = time.time(), []   # #2220: files the turn made go out with the reply, as for Codex and Claude
         async for ev in acli.query(_hoi):
+            _so_kenh(sess, ev)
             et = ev.get("type")
             if et == "tool_call":
                 _turn.step()
@@ -33138,6 +33298,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
                 provider="codex", model=actual_model,
             )
             async for ev in ccli.query(prompt):
+                _so_kenh(sess, ev)
                 et = ev.get("type")
                 if et in ("tool_call", "item"):
                     if et == "tool_call":
@@ -33361,6 +33522,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             # A command Claude Code leaves running in a Telegram turn is adopted and reported back (tien_trinh_nen).
             claude_warm.mark_background(cli, getattr(cli, "tag", ""))
             async for ev in claude_warm.cold_query(cli, prompt):   # 07/11/2026: a lost thread by exit code too
+                _so_kenh(sess, ev)
                 et = ev["type"]
                 if et == "final":
                     out = ev.get("content") or out
@@ -37695,7 +37857,8 @@ def _step_quota_next(provider: str, eng, text: str) -> dict:
         return {}
     ran = getattr(eng, "account_id", None)
     ran = ran if isinstance(ran, str) and ran else plan_accounts.MAIN
-    _note_pin_limit(_NHA_SANG_ENGINE[prov], reset, account=ran)
+    _rieng = limit_learner.parse_subscription_limit(text, engine_hint=_NHA_SANG_ENGINE[prov])
+    _note_pin_limit(_NHA_SANG_ENGINE[prov], reset, account=ran, model=getattr(_rieng, "model", "") or "")
     try:
         m = cfgmod.read_settings().get("model") or {}
         if not (plan_accounts.in_use(prov) and plan_accounts.has_extra(m, prov)):
@@ -37822,8 +37985,9 @@ class _PlanRotation:
     Before, a step always ran on account 1 of the card and stopped the whole run with "the plan is out of quota" while
     the card's next account still had quota. Now the account that ran out rests, and when the step had not written or
     called anything yet it runs again at once on the next account of the same card. A step that already called a tool
-    or wrote real text is never run twice: its error comes out as before and the account still rests, so running the
-    workflow again lands on the next account. The provider never changes, so the limits of a gated run stay in place.
+    or wrote real text used to stop there. Since V5.31 the next account takes over what is left (chuyen_goi: the list of
+    what was done goes with the prompt, as in Team steps since V4.91), so a long workflow no longer stands still while
+    account 2 has quota. The provider never changes, so the limits of a gated run stay in place.
 
     Reads and writes of attributes go to the wrapped engine, so callers use it as the engine it holds."""
 
@@ -37844,12 +38008,18 @@ class _PlanRotation:
     async def query(self, prompt):
         eng, prov = object.__getattribute__(self, "_engine"), self._provider
         hops = 0
+        prompt_goc, truoc = prompt, ""        # V5.31: what the earlier accounts did, for the one that goes on
         while True:
+            so = chuyen_goi.SoLuot()
             thread = getattr(eng, "session_id", None)
             held, written, live, nxt = [], "", False, None
             stream = eng.query(prompt)
             async for ev in stream:
                 t = (ev or {}).get("type")
+                so.note(ev)
+                if t == "text" and live and self._is_limit(str(ev.get("content") or "")):
+                    held.append(ev)      # the refusal after real work: shown only when no account goes on
+                    continue
                 if t == "text" and not live:
                     held.append(ev)
                     written += str(ev.get("content") or "")
@@ -37859,9 +38029,17 @@ class _PlanRotation:
                     raw = str(ev.get("content") or "")
                     if self._is_limit(raw, whole=(t == "error" or bool(ev.get("is_error")))):
                         nxt = await asyncio.to_thread(_step_quota_next, prov, eng, raw)
-                        if nxt and not live and hops < REROUTE_MAX_HOPS:
+                        if nxt and hops < REROUTE_MAX_HOPS and (
+                                not live or (chuyen_goi.bat() and so.co_viec and isinstance(prompt_goc, str))):
+                            if live:
+                                truoc = chuyen_goi.da_lam(so, truoc)
+                                prompt = prompt_goc + chuyen_goi.khoi(truoc, f"{_route_name(prov)} hết lượt")
                             break
                         nxt = None
+                if live and held:
+                    for h in held:
+                        yield h
+                    held = []
                 if not live:
                     live = True
                     for h in held:
@@ -37881,8 +38059,8 @@ class _PlanRotation:
             if hasattr(eng, "session_id"):
                 eng.session_id = thread      # the refused run's thread belongs to the account that ran out
             await asyncio.to_thread(plan_accounts.use, eng, prov, nxt["id"])
-            print(f"[plan accounts] workflow step: {prov} account out of quota, running again on {nxt['id']}",
-                  file=sys.stderr)
+            print(f"[plan accounts] workflow step: {prov} account out of quota, "
+                  f"{'handing over to' if live else 'running again on'} {nxt['id']}", file=sys.stderr)
 
 
 def _wf_claude_trong(eng):
@@ -42320,6 +42498,8 @@ async def plan_limits_use(provider: str = Form(...), account: str = Form(...)):
     cfgmod.write_settings(cfg)
     model_routing.clear_rest(pid, aid)
     _clear_pin_limit(pid, lift_lock=False)
+    if pid in plan_accounts.KIND:
+        _plan_account_changed(pid)
     return {"ok": True, "provider": pid, "account": aid}
 
 

@@ -733,6 +733,23 @@ def _seconds(num: str, unit: str) -> float:
     return n
 
 
+def _la_cau_het_luot(text: str) -> bool:
+    try:
+        import limit_learner
+        return limit_learner.parse_subscription_limit(text) is not None
+    except Exception:  # noqa: BLE001 - the detector must never break the routing
+        return False
+
+
+def _han_muc_mot_model(text: str) -> bool:
+    try:
+        import limit_learner
+        lim = limit_learner.parse_subscription_limit(text)
+        return bool(lim and lim.model)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def cooldown_for(error) -> float:
     """Seconds to rest a link after `error`, 0 when the error says nothing about the link itself
     (a bad prompt, a tool failing). Retry-After / "try again in" wins when the provider states it."""
@@ -742,6 +759,10 @@ def cooldown_for(error) -> float:
         m = rx.search(text)
         if m:
             return min(COOLDOWN_MAX_S, max(1.0, _seconds(m.group(1), m.group(2) or "s")))
+    # V5.31: the plan's own "out of quota" sentences ("You've hit your limit", "You've hit your Opus limit", "You're out of
+    # usage credits") carry none of the quota words below, so without a reset time the account never rested.
+    if _la_cau_het_luot(text):
+        return COOLDOWN_QUOTA_S
     if re.search(r"\b(401|403|404)\b", low) or any(k in low for k in (
             "not found", "does not exist", "no access", "permission", "unauthorized", "forbidden",
             "invalid api key", "invalid_api_key", "model_not_found", "mất đăng nhập", "not logged in")):
@@ -907,6 +928,10 @@ class _FallbackChain:
     @staticmethod
     def _rest(e, error) -> None:
         reset = _note_plan_limit(e, error)
+        if reset > time.time() + 3600 and _han_muc_mot_model(error):
+            # V5.31: "You've hit your Opus limit · resets Jan 3": one model's own limit, the account still runs the others.
+            # An hour at most, as after a chat turn (main._note_pin_limit), not the days until that model is back.
+            reset = time.time() + 3600
         key, secs = _cool_key(e), cooldown_for(error)
         acc0, plan0 = getattr(e, "account_id", ""), getattr(e, "account_provider", None)
         if reset > time.time() and isinstance(plan0, str) and plan0 and isinstance(acc0, str) and acc0:
@@ -965,6 +990,10 @@ class _FallbackChain:
         last_ran_engine = None
         primary_err = ""
         object.__setattr__(self, "_last_run", {})
+        # V5.31: a link that ran out of quota after calling tools hands the rest of the job over (chuyen_goi, same block
+        # as Team V4.91) instead of stopping the chain; `truoc` is what the earlier links already did.
+        import chuyen_goi
+        prompt_goc, truoc = prompt, ""
         for e in self._order():
             try:
                 if plan_ban.paused(self._link_spec(e)[0]):
@@ -980,10 +1009,12 @@ class _FallbackChain:
                 last_ran_engine = e
                 got_final, got_error, acted = False, None, False
                 lock_src = ""     # the engine's own error, the only text that may say the account was locked
+                so = chuyen_goi.SoLuot()
                 async for ev in _query_retrying_hub(e, prompt, self._name(e)):
                     t = (ev or {}).get("type")
                     if t == "tool_call":
                         acted = True
+                    so.note(ev)
                     if t == "error":
                         got_error = ev.get("content") or f"{self._name(e)} trả error"
                         lock_src = str(got_error)
@@ -1048,6 +1079,16 @@ class _FallbackChain:
                 _score_link(e, fail)
                 self._rest(e, fail)
                 self._ban(e, lock_src)
+                if (acted and isinstance(prompt_goc, str) and chuyen_goi.bat() and so.co_gi
+                        and _la_cau_het_luot(lock_src or fail)
+                        and any(x is not e and not _resting(x, time.monotonic()) and x.is_available()
+                                and not plan_ban.paused(self._link_spec(x)[0]) for x in engines)):
+                    truoc = chuyen_goi.da_lam(so, truoc)
+                    prompt = prompt_goc + chuyen_goi.khoi(truoc, f"{self._name(e)} hết lượt")
+                    print(f"[aux router] {self._name(e)} hết lượt SAU khi đã gọi công cụ - bàn giao phần còn lại cho mắt "
+                          "xích kế tiếp.", file=sys.stderr)
+                    dau = dau or str(fail)
+                    continue
                 if acted:
                     # 0.350.0 (spec 2.7): this link already called a tool before it broke. Running the prompt again on
                     # another engine could send the message or post the article twice, so the chain stops here and

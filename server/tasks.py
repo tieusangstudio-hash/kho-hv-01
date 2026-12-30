@@ -2097,12 +2097,26 @@ that one; never build on a file marked rejected, waiting for cleanup or already 
             if moi > ts and (not moc_nha or moi < moc_nha):
                 moc_nha = moi
                 hit = limit_learner.SubscriptionLimit(engine=hit.engine, source=hit.source, reset_epoch=moi,
-                                                      reset_text="", scope=hit.scope)
+                                                      reset_text="", scope=hit.scope,
+                                                      model=getattr(hit, "model", "") or "")
         except Exception as e:  # noqa: BLE001 - mốc của nhà cung cấp, như trước
             print(f"[kanban] mốc mở lại: {type(e).__name__}: {e}", file=sys.stderr)
         biet_moc = moc_nha > ts
         moc = (moc_nha + LIMIT_GRACE_SECONDS) if biet_moc else (ts + LIMIT_UNKNOWN_WAIT_SECONDS)
         ten = _ten_goi_het_luot(str(getattr(hit, "engine", "") or ""))
+        # V5.31 (30/12/2026): tài khoản khác của gói còn lượt NGAY BÂY GIỜ thì chạy lại liền, không nằm chờ giờ mở lại của tài
+        # khoản vừa hết (học viên báo việc đứng im dù gói Claude 2 còn). Có tính vào số lần thử, để không quay vòng mãi.
+        try:
+            import plan_accounts
+            san = plan_accounts.ready_now(str(getattr(hit, "engine", "") or ""), now=ts)
+        except Exception as e:  # noqa: BLE001 - không biết thì chờ như cũ
+            san = ""
+            print(f"[kanban] tài khoản còn lượt: {type(e).__name__}: {e}", file=sys.stderr)
+        if san and int((self.store.get_task(tid) or {}).get("attempts") or 0) < int(
+                (self.store.get_task(tid) or {}).get("max_attempts") or 0):
+            ly_do = f"Một tài khoản {ten} hết lượt giữa chừng. Đang chuyển sang tài khoản còn lượt của gói này để làm tiếp."
+            print(f"[kanban] {tid}: {ly_do} ({san})", file=sys.stderr)
+            return self.store.block(tid, worker_id, "limit", ly_do, transient=True, not_before=ts + 5, keep_attempt=False)
         # Giờ theo múi giờ NGƯỜI DÙNG (localefmt), không phải giờ máy chủ: VPS/Docker thường
         # chạy UTC, in "03:15" cho một mốc 10:15 ở Việt Nam là người dùng đợi sai giờ.
         try:
