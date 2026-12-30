@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.16] - 2026-12-30
+### Cải thiện
+- **Bộ TISA V6.16: menu bên trái gọn lại, hết mục trùng.** Các mục cùng việc gộp thành một, bấm vào có thẻ ở trên cùng để chuyển qua lại. **Kho tệp** gồm Đội đã làm ra, Kho tư liệu, Tệp tin bộ não. **Tài khoản** gồm Đăng nhập và các trang tài khoản khác. **Nhiều máy** gồm cả Chuyển máy chủ và Bản thử. Không tính năng nào bị bỏ, đường dẫn cũ vẫn mở được.
+- **Mỗi mục nằm đúng nhóm.** Quản lý web lên khu dùng hằng ngày. TISA Store sang nhóm Năng lực. Webhook, token sang nhóm Kết nối. Mục Kết nối trong nhóm Kết nối đổi tên thành **Ứng dụng, API**. Bảng Hệ thống còn sáu mục.
+- Bỏ các nút lặp trong trang Ứng dụng, API và trang Cài đặt, vì menu đã có sẵn.
+
 ## [0.900.15] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V6.15: đăng nhập một lần, mọi máy và VPS cùng dùng, không máy nào làm máy khác văng.** Trang **Nhiều máy** có khu **Dùng chung cho mọi máy**: bấm **Dùng chung tất cả** một lần là HeyGen, SnapGen, Higgsfield, Google, Meta và các khóa API đã nối dùng được ở mọi máy trong nhóm. Trước đây hai máy tự gia hạn riêng nên dịch vụ hủy cả hai lượt đăng nhập. Giờ mỗi lần chỉ một máy gia hạn rồi chia cho cả nhóm.

@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.16] - 2026-12-30
+### Improved
+- **TISA V6.16: a shorter left menu with no duplicates.** Items that do the same job are now one item with tabs at the top. **Kho tệp** holds what the team has made, the document library and the brain files. **Tài khoản** holds sign-in and the other account pages. **Nhiều máy** also holds moving the main machine and the test copy. No feature was removed and old links still open.
+- **Every item sits in the right group.** Website management moved up to the everyday area, TISA Store to Capabilities, Webhooks and tokens to Connections. The Connections item is now called **Apps, API**. The System menu is down to six items.
+- Repeated shortcuts inside the Apps, API page and the Settings page are gone, since the menu already has them.
+
 ## [0.900.15] - 2026-12-30
 ### Added
 - **TISA V6.15: sign in once and every computer and VPS can use it, without signing each other out.** The **Nhiều máy** (Multiple computers) page has a new area, **Dùng chung cho mọi máy** (Shared by every computer). Press **Dùng chung tất cả** (Share all) once and your HeyGen, SnapGen, Higgsfield, Google, Meta and API key connections work on every computer in the group. Before, two computers renewed the same sign-in separately, so the service cancelled both. Now one computer renews at a time and passes the result to the others.
