@@ -110,7 +110,7 @@
     if (opt.body) { o.body = JSON.stringify(opt.body); o.headers["content-type"] = "application/json"; }
     return fetch(API + duong, o).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lỗi " + r.status }; });
-    }).catch(function () { return { ok: false, error: "Không kết nối được TISA BOT." }; });
+    }).catch(function () { return { ok: false, mat: true, error: "Không kết nối được TISA BOT. Xem TISA BOT còn chạy không rồi thử lại." }; });
   }
   var tbHen = 0;
   function bao(msg, loi) {
@@ -143,7 +143,7 @@
   // ------------------------------------------------------------ lưu
   function trangThaiLuu(s) { $("#ttLuu").textContent = s; }
   function luuSau() { S.daLuu = false; trangThaiLuu("Chưa lưu"); clearTimeout(S.hen); S.hen = setTimeout(luu, 1200); }
-  function goiLuu() { return { du_an: { ten: S.da.ten, media: S.da.media, khoi: S.da.khoi, ti_le: S.da.ti_le || "9:16", mat: S.da.mat || null, ket: S.da.ket || null, mau: S.da.mau || null, dep: S.da.dep || null } }; }
+  function goiLuu() { return { du_an: { ten: S.da.ten, media: S.da.media, khoi: S.da.khoi, ti_le: S.da.ti_le || "9:16", mat: S.da.mat || null, ket: S.da.ket || null, mau: S.da.mau || null, dep: S.da.dep || null, thiet_lap: S.da.thiet_lap || {} } }; }
 
   // ------------------------------------------------------------ tỷ lệ khung, cỡ khung xem
   function apTiLe() {
@@ -266,6 +266,7 @@
     return dem;
   }
   function hopChuyen() {
+    S.hopTen = "chuyen";
     if (!S.da) return;
     var n = S.da.khoi.filter(function (k) { return LOAI[k.lan] === "video"; }).length;
     moHop("<h3>✨ Hiệu ứng chuyển cảnh</h3><p>Đặt hiệu ứng ở chỗ cắt giữa các đoạn video (" + Math.max(0, n - 1) + " chỗ) và lúc B-roll xuất hiện. Muốn đổi riêng một chỗ: bấm khối đó, chọn <b>Chuyển cảnh vào</b> ở khung Thuộc tính.</p>" +
@@ -453,6 +454,7 @@
     return true;
   }
   function hopMau() {
+    S.hopTen = "mau";
     if (!S.da) return;
     var m0 = JSON.stringify([S.da.mau || null, S.da.dep || null]);
     function o() { return S.da.mau || {}; } function dp() { return S.da.dep || {}; }
@@ -542,7 +544,8 @@
       nutLichSu(); $("#tenDuAn").value = S.da.ten || "";
       try { localStorage.setItem("tisa.video.da", S.da.id); } catch (e) {}
       history.replaceState(null, "", location.pathname + location.search + "#da=" + S.da.id);
-      trangThaiLuu(""); xoaPhanTu(); daDoi(); vuaKhung(); veThuVien(); veTTDa();
+      trangThaiLuu(""); xoaPhanTu(); daDoi(); clearTimeout(S.hen); S.daLuu = true; trangThaiLuu(""); vuaKhung(); veThuVien(); veTTDa(); veTTXuat();
+      S.brCanh = []; S.brChuDe = ""; S.gopY = []; S.nhieu = {};      // đề xuất, góp ý là của dự án vừa rời
       if (S.da.cong_tac && S.da.cong_tac.trang_thai === "can_sua") bao("Video này được trả về cần sửa. Bấm 📤 Gửi duyệt lại để xem nhận xét của chủ.");
       S.da.media.forEach(function (m) { if (!m.dai && m.loai !== "anh") doDai(m); });
       return true;
@@ -932,7 +935,7 @@
     hops = [];
     THU_TU_VE.forEach(function (lan) {
       S.da.khoi.filter(function (k) { return k.lan === lan && dangHien(k, S.t); }).sort(function (a, b) { return a.bd - b.bd; }).forEach(function (k) {
-        var h = veKhoi(ctx, k, 1, S.t); hops.push({ k: k, h: h });
+        var h = veKhoi(ctx, k, 1, !S.phat && k.id === S.chon && !k.tu ? Math.max(S.t, k.bd + Math.min(1, k.dai / 2)) : S.t); hops.push({ k: k, h: h });
       });
     });
     vhDon();
@@ -1045,8 +1048,16 @@
   }
 
   // ------------------------------------------------------------ timeline
+  // S.gon: chế độ Dễ dùng (video-huong-dan.js bật). Chỉ hiện làn Video và làn đang có nội dung.
+  function lanHien() {
+    if (!S.gon || !S.da) return LAN;
+    var co = { video: 1 }; S.da.khoi.forEach(function (k) { co[k.lan] = 1; });
+    return LAN.filter(function (l) { return co[l.id]; });
+  }
   function veTenLan() {
-    $("#tlTen").innerHTML = LAN.map(function (l) { return "<div><i style=\"background:" + MAU_LAN[l.loai] + "\"></i>" + l.ten + "</div>"; }).join("");
+    var ds = lanHien(), khoa = ds.map(function (l) { return l.id; }).join(), o = $("#tlTen");
+    if (o.dataset.khoa === khoa) return; o.dataset.khoa = khoa;
+    o.innerHTML = ds.map(function (l) { return "<div><i style=\"background:" + MAU_LAN[l.loai] + "\"></i>" + l.ten + "</div>"; }).join("");
   }
   function buocThuoc() { var ds = [0.5, 1, 2, 5, 10, 15, 30, 60, 120]; for (var i = 0; i < ds.length; i++) if (ds[i] * S.pxs >= 64) return ds[i]; return 300; }
   function veTimeline() {
@@ -1059,7 +1070,8 @@
       if (b * S.pxs >= 120) for (var j = 1; j < 4; j++) h.push("<span class=\"nho\" style=\"left:" + ((t + b * j / 4) * S.pxs) + "px\"></span>");
     }
     $("#tlThuoc").innerHTML = h.join("");
-    $("#tlLans").innerHTML = LAN.map(function (l) {
+    veTenLan();
+    $("#tlLans").innerHTML = lanHien().map(function (l) {
       return "<div class=\"tl-lan\" data-lan=\"" + l.id + "\">" + S.da.khoi.filter(function (k) { return k.lan === l.id; }).map(htmlKhoi).join("") + "</div>";
     }).join("");
     veKim();
@@ -1263,10 +1275,20 @@
     return k;
   }
   // nguồn: "kieu:<id>" | "st:<emoji>" | "m:<media id>"
+  // Chữ mới khi chưa biết mặt người nói ở đâu: đặt ngang ngực (vùng ít khi trúng mặt), né chữ khác đang hiện cùng lúc
+  function choChu(k) {
+    if (S.da.mat || !S.da.khoi.some(function (v) { return LOAI[v.lan] === "video"; })) return;
+    var cho = [0.64, 0.54, 0.12, 0.84, 0.44];
+    for (var i = 0; i < cho.length; i++) {
+      var dung = S.da.khoi.some(function (v) { return LOAI[v.lan] === "chu" && v.id !== k.id && v.bd < k.bd + k.dai && k.bd < v.bd + v.dai && Math.abs((v.y == null ? 0.5 : v.y) - cho[i]) < 0.09; });
+      if (!dung) { k.y = cho[i]; return; }
+    }
+    k.y = cho[0];
+  }
   function themTuThuVien(nguon, lan, bd) {
     if (!S.da) return;
     var p = nguon.indexOf(":"), loai = nguon.slice(0, p), gt = nguon.slice(p + 1), k = null;
-    if (bd == null) bd = S.t;
+    bd = r3(bd == null ? S.t : bd);
     if (loai === "ghep") return themGhep(gt, bd);
     if (loai === "pd") return hopPhuDe(gt);
     if (loai === "sx") return themSfx(gt, lan && LOAI[lan] === "am" ? lan : "", bd);
@@ -1277,7 +1299,7 @@
     if (loai === "cn") return themChuNeon(gt, lan && LOAI[lan] === "chu" ? lan : "", bd);
     if (loai === "kieu") {
       if (!lan || LOAI[lan] !== "chu") lan = lanTrong("chu", bd, 3);
-      k = khoiChu(gt, lan, bd); datKieu(k, gt);
+      k = khoiChu(gt, lan, bd); datKieu(k, gt); choChu(k);
     } else if (loai === "st") {
       k = { id: idMoi(), lan: "hinh", bd: bd, dai: 3, sticker: gt, x: 0.5, y: 0.45, rong: 0.22, xoay: 0, hieu_ung: "" };
     } else if (loai === "m") {
@@ -1292,6 +1314,8 @@
       k = khoiMedia(m, lan, bd);
     }
     if (!k) return;
+    if (LOAI[k.lan] === "hinh" && !m && S.da.mat) { var mt = S.da.mat; if (Math.abs(k.y - mt.y) < mt.h / 2 + 0.07) { k.y = r3(mt.y - mt.h / 2 > 0.3 ? mt.y - mt.h / 2 - 0.09 : Math.min(0.88, mt.y + mt.h / 2 + 0.1)); } }      // sticker mới: đặt cạnh mặt, không đè lên mặt
+    if (k.chu != null && !k.pd) tranhMat(k);
     truocSua(); S.da.khoi.push(k); S.chon = k.id; daDoi();
     if (LOAI[k.lan] === "video" && arguments.length < 3) tua(k.bd);
   }
@@ -1312,11 +1336,11 @@
   function nhanDoi() { var k = khoi(S.chon); if (!k) return; truocSua(); var n = JSON.parse(JSON.stringify(k)); n.id = idMoi(); n.bd = k.bd + k.dai; S.da.khoi.push(n); S.chon = n.id; daDoi(); }
   function tach() {
     var k = khoi(S.chon);
-    if (!k) { var ds = S.da.khoi.filter(function (x) { return dangHien(x, S.t) && x.lan === "video"; }); k = ds[ds.length - 1]; }
-    if (!k || !(S.t > k.bd + 0.05 && S.t < k.bd + k.dai - 0.05)) return bao("Đặt kim vào giữa một khối rồi bấm Tách.");
+    if (!k || !dangHien(k, S.t)) { var ds = S.da.khoi.filter(function (x) { return dangHien(x, S.t) && x.lan === "video"; }); k = ds[ds.length - 1] || k; }      // khối đang chọn không nằm ở kim: tách đoạn video ngay chỗ kim
+    if (!k || !(S.t > k.bd + 0.05 && S.t < k.bd + k.dai - 0.05)) return bao("Đặt vạch cam vào giữa một đoạn rồi bấm Tách.");
     truocSua();
-    var n = JSON.parse(JSON.stringify(k)), cat = S.t - k.bd;
-    n.id = idMoi(); n.bd = S.t; n.dai = k.dai - cat; if (n.cat != null && LOAI[k.lan] !== "chu" && LOAI[k.lan] !== "hinh") n.cat = k.cat + cat * (k.toc || 1);
+    var n = JSON.parse(JSON.stringify(k)), cat = r3(S.t - k.bd);
+    n.id = idMoi(); n.bd = r3(k.bd + cat); n.dai = r3(k.dai - cat); if (n.cat != null && LOAI[k.lan] !== "chu" && LOAI[k.lan] !== "hinh") n.cat = k.cat + cat * (k.toc || 1);
     if (k.tu && k.tu.length) {     // phụ đề: chia từ theo mốc nói
       var truoc = k.tu.filter(function (w) { return w.a < cat; }), sau = k.tu.filter(function (w) { return w.a >= cat; });
       k.tu = truoc; k.chu = truoc.map(function (w) { return w.w; }).join(" ");
@@ -1529,7 +1553,7 @@
   }
   function hopNguon(loai) {
     var laMay = loai === "thu_muc";
-    moHop("<div class=\"ngh\"><div class=\"tl-dau\"><h3>" + (laMay ? "📁 Nối thư mục B-roll trên máy" : "🔗 Nối thư mục Google Drive") + "</h3><p>" +
+    S.hopTen = ""; moHop("<div class=\"ngh\"><div class=\"tl-dau\"><h3>" + (laMay ? "📁 Nối thư mục B-roll trên máy" : "🔗 Nối thư mục Google Drive") + "</h3><p>" +
       (laMay ? "TISA BOT được quyền <b>đọc</b> tư liệu trong thư mục này để AI tự chèn B-roll. Không sửa, không xoá, không chép tệp gốc. Thêm tệp mới vào thư mục rồi bấm ↻ là kho cập nhật."
         : "Dán link thư mục (hoặc một tệp) trên Google Drive. Nhớ bật chia sẻ <b>Bất kỳ ai có đường liên kết</b>. TISA BOT tải tư liệu về kho trên máy để dựng nhanh.") + "</p></div>" +
       (laMay ? "<div class=\"ngh-chon\"><button class=\"tv-nut chinh\" id=\"ngChon\">📂 Chọn thư mục…</button><span>hoặc dán đường dẫn:</span></div>" +
@@ -1592,6 +1616,7 @@
   }
   function thieuCho(ids) { return S.cc ? ids.filter(function (i) { return S.cc.thieu.indexOf(i) >= 0; }) : []; }
   function hopCongCu(viec, tiep) {
+    S.hopTen = "cong_cu";
     var r = S.cc || { ds: [], thieu: [] };
     var can = r.ds.filter(function (x) { return x.bat_buoc && !x.co; });
     var hang = r.ds.map(function (x) {
@@ -1751,7 +1776,8 @@
     tv.addEventListener("dragstart", function (e) { var t = e.target.closest("[data-nguon]"); if (!t) return; e.dataTransfer.setData("text/plain", "tisa:" + t.dataset.nguon); e.dataTransfer.effectAllowed = "copy"; });
     tv.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("Files") >= 0) e.preventDefault(); });
     tv.addEventListener("drop", function (e) { if (e.dataTransfer.files.length) { e.preventDefault(); taiTep(e.dataTransfer.files); } });
-    $("#tepVao").addEventListener("change", function () { taiTep(this.files); this.value = ""; });
+    $("#tepVao").addEventListener("change", function () { var f = S.sauTai, p = taiTep(this.files); S.sauTai = null; this.value = ""; if (f && p) p.then(f); });
+    $("#tepVao").addEventListener("cancel", function () { S.sauTai = null; });
     var khung = $("#khung");
     khung.addEventListener("dragover", function (e) { e.preventDefault(); khung.classList.add("keo-tha"); });
     khung.addEventListener("dragleave", function () { khung.classList.remove("keo-tha"); });
@@ -1763,30 +1789,42 @@
   }
 
   // ------------------------------------------------------------ tải tệp lên
+  // Tải nhiều tệp cùng lúc: tệp nào xong trước cũng chờ để vào timeline đúng thứ tự đã chọn. Đang tải mà mở dự án khác thì tệp ở lại dự án cũ.
   function taiTep(files) {
     if (!S.da) return;
-    Array.prototype.slice.call(files || []).forEach(function (f) {
-      var x = { ten: f.name, pt: 0 }; S.dangTai.push(x);
+    var g = giuDuAn(), hang = Promise.resolve(), ds = Array.prototype.slice.call(files || []);
+    ds.forEach(function (f) {
+      var x = { ten: f.name, pt: 0, da: g.id }; S.dangTai.push(x);
       if (S.tab === "chu" || S.tab === "sticker") { S.tab = /^audio\//.test(f.type) ? "am" : "media"; document.querySelectorAll("#tabTrai button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === S.tab); }); }
       veThuVien();
-      var fd = new FormData(); fd.append("tep", f, f.name);
-      var xhr = new XMLHttpRequest(); xhr.open("POST", API + "/du-an/" + S.da.id + "/tai-len");
-      xhr.upload.onprogress = function (e) { if (e.lengthComputable) { x.pt = Math.round(e.loaded / e.total * 100); veThuVien(); } };
-      xhr.onload = function () {
+      var tai = taiMot(g.id, f, function (pt) { x.pt = pt; veThuVien(); }).then(function (m) {
         S.dangTai = S.dangTai.filter(function (y) { return y !== x; });
-        var r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) { r = { error: "Máy chủ trả lỗi " + xhr.status }; }
-        if (!r.ok) { veThuVien(); return bao((r.error || "Tải lên lỗi") + " (" + f.name + ")", true); }
-        var m = r.media; S.da.media.push(m);
-        var dat = function () {
+        return m;
+      }, function (e) { S.dangTai = S.dangTai.filter(function (y) { return y !== x; }); veThuVien(); bao(e.message + " (" + f.name + ")", true); return null; });
+      hang = hang.then(function () { return tai; }).then(function (m) {
+        if (!m) return;
+        if (!g.con()) { veThuVien(); bao("Đã tải " + f.name + " vào dự án trước đó. Mở lại dự án đó, xem ở thẻ Video."); return; }
+        if (!media(m.id)) S.da.media.push(m);
+        return new Promise(function (ok) { if (!m.dai && m.loai !== "anh") doDai(m, ok); else ok(); }).then(function () {
+          if (!g.con()) return;
           truocSua();
           if (m.loai === "am") S.da.khoi.push(khoiMedia(m, lanTrong("am", 0, m.dai || 5), 0));
           else S.da.khoi.push(khoiMedia(m, "video", cuoiLan("video")));
           daDoi(); veThuVien(); if (tongDai() > S.pxs && S.da.khoi.length < 4) vuaKhung();
-        };
-        if (!m.dai && m.loai !== "anh") doDai(m, dat); else dat();
-        bao("Đã tải " + f.name);
-      };
-      xhr.onerror = function () { S.dangTai = S.dangTai.filter(function (y) { return y !== x; }); veThuVien(); bao("Mất kết nối khi tải " + f.name, true); };
+          bao("Đã tải " + f.name);
+          if (S.khiTai) S.khiTai(m);
+        });
+      });
+    });
+    return hang;
+  }
+  function taiMot(daId, f, tienDo) {
+    return new Promise(function (ok, hong) {
+      var fd = new FormData(); fd.append("tep", f, f.name);
+      var xhr = new XMLHttpRequest(); xhr.open("POST", API + "/du-an/" + daId + "/tai-len");
+      xhr.upload.onprogress = function (e) { if (e.lengthComputable) tienDo(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = function () { var r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) { r = { error: "Máy chủ trả lỗi " + xhr.status }; } if (r.ok) ok(r.media); else hong(new Error(r.error || "Tải lên lỗi")); };
+      xhr.onerror = function () { hong(new Error("Mất kết nối khi tải")); };
       xhr.send(fd);
     });
   }
@@ -1817,6 +1855,7 @@
   }
   function veThuocTinh() {
     var el = $("#thuocTinh"), k = khoi(S.chon);
+    if (!k && S.gon && S.veDe) { S.veDe(el); return; }
     if (!k) {
       var coVid = (S.da && S.da.khoi || []).some(function (x) { return x.lan === "video"; });
       var coAi = (S.da && S.da.khoi || []).some(function (x) { return x.pd || x.gr || x.cn; });
@@ -1889,6 +1928,7 @@
     h += "<hr class=\"tt\"><div class=\"tt-hai\">" + oSo("Bắt đầu (giây)", "bd", k.bd, 0.1, 0) + oSo("Độ dài (giây)", "dai", k.dai, 0.1, 0.1) + "</div>";
     h += "<div class=\"tt-hang\"><button class=\"tv-nut nho\" data-lam=\"tach\">✂ Tách tại kim</button><button class=\"tv-nut nho\" data-lam=\"nhan\">⧉ Nhân đôi</button><button class=\"tv-nut nho nguy\" data-lam=\"xoa\">🗑 Xoá</button></div>";
     el.innerHTML = h;
+    if (S.gon && S.rutGon) S.rutGon(el, k);
   }
   // ---- Đợt 3: bảng thuộc tính của khối graphic (bộ phong cách, mẫu, chữ từng ô, màu, font)
   function htmlGraphicTT(k) {
@@ -2064,7 +2104,7 @@
       else if (b.dataset.lam === "tai_video") $("#tepVao").click();
       else if (b.dataset.lam === "xuat") $("#btnXuat").click();
       else if (b.dataset.lam === "tab_kho") { var tk = document.querySelector("#tabTrai button[data-tab='kho']"); if (tk) tk.click(); }
-      else if (b.dataset.lam === "mo_tl") hopThietLap();
+      else if (b.dataset.lam === "mo_tl") { if (S.gon) hopGon(); else hopThietLap(); }
       else if (b.dataset.lam === "mo_nb") hopNhanBan();
       else if (b.dataset.lam === "tab_cn") { var tb = document.querySelector("#tabTrai button[data-tab='cn']"); if (tb) tb.click(); }
       else if (b.dataset.lam === "cn_sfx") { var kc = khoi(S.chon); if (kc && kc.cn) sfxChuNeon(kc); }
@@ -2133,7 +2173,7 @@
     var ds = cau.map(function (c, i) {
       var bd = c[0].a, kt = c[c.length - 1].b + 0.15, sau = cau[i + 1];
       if (sau) kt = sau[0].a - kt < 0.35 ? sau[0].a : Math.min(kt, sau[0].a);
-      var k = { id: idMoi(), lan: "chu3", bd: r3(bd), dai: r3(Math.max(0.25, kt - bd)), chu: c.map(function (w) { return w.w; }).join(" "), pd: 1,
+      var k = { id: idMoi(), lan: "chu3", bd: r3(bd), dai: r3(sau ? Math.min(Math.max(0.25, kt - bd), Math.max(0.05, sau[0].a - bd)) : Math.max(0.25, kt - bd)), chu: c.map(function (w) { return w.w; }).join(" "), pd: 1,
         tu: c.map(function (w) { var x = { w: w.w, a: r3(w.a - bd), b: r3(w.b - bd) }; if (nhan[chuanTu(w.w)]) x.n = 1; return x; }),
         kieu: "phu_de", x: 0.5, y: 0.7, can: "center", hieu_ung: "", rong: 0.84, nen: "", vien: "", bong: false, nhan: "", mau_nhan: "#ffd43b" };
       KHOA_PD.forEach(function (c2) { if (b[c2] !== undefined && (cfg.mau || ["x", "y", "can", "kieu", "rong"].indexOf(c2) < 0)) k[c2] = b[c2]; });
@@ -2146,13 +2186,16 @@
   }
   function ngheMot(m, bao, lamLai) {
     if (S.loi[m.id] && !lamLai) return Promise.resolve();
-    return api("/du-an/" + S.da.id + "/nghe", { body: { media: m.id, lam_lai: !!lamLai } }).then(function (r) {
+    var g = giuDuAn(), hut = 0;
+    return api("/du-an/" + g.id + "/nghe", { body: { media: m.id, lam_lai: !!lamLai } }).then(function (r) {
       if (!r.ok) { var e = new Error(r.error || "Không nghe được lời nói."); e.r = r; throw e; }
       if (r.tu) { S.loi[m.id] = r.tu; return; }
       return new Promise(function (ok, hong) {
         (function hoi() {
-          api("/du-an/" + S.da.id + "/viec/" + r.viec).then(function (t) {
-            if (!t.ok) return hong(new Error(t.error));
+          api("/du-an/" + g.id + "/viec/" + r.viec).then(function (t) {
+            if (!g.con()) return hong(new Error(DA_DOI));
+            if (!t.ok) return ++hut < 6 && t.mat ? setTimeout(hoi, 2500) : hong(new Error(t.error));      // rớt mạng một nhịp thì hỏi lại
+            hut = 0;
             if (t.trang_thai === "dang_chay") { if (bao) bao(t.buoc + " · " + t.giay + " giây"); return setTimeout(hoi, 1500); }
             if (t.trang_thai === "xong") { S.loi[m.id] = t.tu; return ok(); }
             hong(new Error(t.loi || "Không nghe được lời nói."));
@@ -2243,6 +2286,7 @@
     KIEU_PD["r_" + idMoi()] = b; luuPdRieng(); bao("Đã lưu kiểu phụ đề \"" + b.ten + "\". Chọn lại trong hộp Phụ đề tự động.");
   }
   function hopPhuDe(idKieu) {
+    S.hopTen = "phu_de";
     if (!S.da) return;
     var cu = S.da.khoi.filter(function (k) { return k.pd; })[0];
     idKieu = KIEU_PD[idKieu] ? idKieu : (S.pdKieu || "vang_noi");
@@ -2263,10 +2307,11 @@
     };
     $("#pdSo").oninput = function () { $("#pdSoHien").textContent = this.value; };
     $("#pdChay").onclick = function chay() {
-      var b = $("#pdChay"); b.disabled = true; b.textContent = "Đang làm…";
+      var b = $("#pdChay"), ma = S.hopSo; b.disabled = true; b.textContent = "Đang làm…";
       var kieu = $("#hop").querySelector("input[name=pdKieu]:checked").value, so = +$("#pdSo").value, y = +$("#hop").querySelector("input[name=pdY]:checked").value;
       var tt = $("#pdTT"); tt.innerHTML = "<p style=\"margin-top:10px\" id=\"pdBuoc\">Đang nghe lời nói…</p>";
       ngheHet(function (st) { var e = $("#pdBuoc"); if (e) e.textContent = st; }, $("#pdLai").checked).then(function () {
+        if (ma !== S.hopSo) return;
         truocSua(); var n = taoPhuDe({ kieu: kieu, soTu: so, y: y }); S.pdKieu = kieu; S.chon = ""; daDoi(); dongHop();
         bao(n ? "Đã tạo " + n + " dòng phụ đề. Bấm Phát để xem." : "Không nghe thấy lời nói nào trong video.", !n);
       }).catch(function (e) {
@@ -2342,6 +2387,7 @@
     if (xepLai) taoPhuDe({ mau: mauPd, soTu: soTu || 3 });
   }
   function hopCatLang() {
+    S.hopTen = "cat_lang";
     if (!S.da) return;
     var o = S.catCfg || { nguong: -35, toi_thieu: 0.4, chua: 0.08, dem: true };
     function truot(id, nhan, gt, min, max, buoc, donVi) { return "<div class=\"tv-nhom\" style=\"margin-top:10px\">" + nhan + ": <b id=\"" + id + "H\">" + gt + donVi + "</b></div><input type=\"range\" id=\"" + id + "\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + buoc + "\" value=\"" + gt + "\" data-dv=\"" + donVi + "\" style=\"width:100%\">"; }
@@ -2353,13 +2399,15 @@
     ["clNguong", "clToi", "clChua"].forEach(function (id) { $("#" + id).oninput = function () { $("#" + id + "H").textContent = this.value + this.dataset.dv; $("#clCat").hidden = true; }; });
     var cuts = [];
     $("#clTim").onclick = function () {
-      var b = this; b.disabled = true; b.textContent = "Đang tìm…"; $("#clCat").hidden = true;
+      var b = this, ma = S.hopSo; b.disabled = true; b.textContent = "Đang tìm…"; $("#clCat").hidden = true;
       o = { nguong: +$("#clNguong").value, toi_thieu: +$("#clToi").value, chua: +$("#clChua").value, dem: $("#clDem").checked }; S.catCfg = o;
       $("#clKq").innerHTML = "<p style=\"margin-top:10px\" id=\"clBuoc\">Đang dò…</p>";
       (o.dem ? ngheHet(function (st) { var e = $("#clBuoc"); if (e) e.textContent = st; }) : Promise.resolve()).catch(function (e) {
+        if (ma !== S.hopSo) throw e;
         if (e.r && e.r.chua_co_bo_nghe) { o.dem = false; $("#clDem").checked = false; bao("Chưa có bộ nghe nên chỉ cắt khoảng lặng, chưa cắt được tiếng đệm.", true); return; }
         throw e;
-      }).then(function () { return timCat(o); }).then(function (ds) {
+      }).then(function () { return ma === S.hopSo ? timCat(o) : []; }).then(function (ds) {
+        if (ma !== S.hopSo) return;
         cuts = ds; b.disabled = false; b.textContent = "Tìm lại";
         if (!ds.length) { $("#clKq").innerHTML = "<p style=\"margin-top:10px\">Không thấy chỗ lặng nào đủ dài. Thử giảm \"Chỉ cắt chỗ lặng dài từ\" hoặc tăng độ nhạy.</p>"; $("#clTong").textContent = ""; return; }
         $("#clKq").innerHTML = "<div class=\"tv-ds-cat\">" + ds.map(function (c, i) {
@@ -2369,12 +2417,13 @@
         $("#clKq").onchange = tinh;
         $("#clKq").onclick = function (e) { var x = e.target.closest("[data-xem]"); if (x) { e.preventDefault(); tua(Math.max(0, +x.dataset.xem - 0.6)); phat(); setTimeout(dungPhat, 1800); } };
         tinh();
-      }).catch(function (e) { b.disabled = false; b.textContent = "Thử lại"; $("#clKq").innerHTML = "<div class=\"loi\" style=\"margin-top:10px\">" + esc(e.message || e) + "</div>"; });
+      }).catch(function (e) { if (ma !== S.hopSo) return; b.disabled = false; b.textContent = "Thử lại"; $("#clKq").innerHTML = "<div class=\"loi\" style=\"margin-top:10px\">" + esc(e.message || e) + "</div>"; });
     };
     $("#clCat").onclick = function () {
       var chon = cuts.filter(function (c, i) { return $("#clKq").querySelector("input[data-i='" + i + "']").checked; });
-      var coPd = S.da.khoi.some(function (k) { return k.pd; });
+      var coPd = S.da.khoi.some(function (k) { return k.pd; }), ma = S.hopSo; this.disabled = true;
       (coPd ? ngheHet() : Promise.resolve()).catch(function () {}).then(function () {
+        if (ma !== S.hopSo) return;
         truocSua(); var truoc = tongDai(); catKhoang(chon); S.chon = ""; S.t = 0; daDoi(); vuaKhung(); dongHop();
         bao("Đã cắt " + chon.length + " chỗ, video ngắn đi " + (truoc - tongDai()).toFixed(1) + " giây. Bấm Hoàn tác nếu muốn lấy lại.");
       });
@@ -2475,6 +2524,7 @@
     }, Promise.resolve()).then(function () { return dem; });
   }
   function hopAiLamGiup() {
+    S.hopTen = "lam_nhanh";
     if (!S.da) return;
     var mauChon = S.mauEdit || "nang_dong";
     moHop("<h3>✨ AI làm giúp</h3><p>Chọn mẫu edit. TISA BOT nghe lời nói, cắt khoảng lặng và tiếng đệm, làm phụ đề, rồi AI đọc lời thoại để đặt hook, tiêu đề, từ khoá nổi bật, zoom nhấn nhịp và hiệu ứng âm. " +
@@ -2498,16 +2548,16 @@
         e.className = tt; e.querySelector("i").textContent = tt === "xong" ? "✓" : tt === "loi" ? "!" : tt === "bo" ? "–" : "…"; if (ghi != null) e.querySelector("small").textContent = ghi;
       }
       if (!o.cat) buoc("cat", "bo", "bỏ qua"); if (!o.pd) buoc("pd", "bo", "bỏ qua"); if (!o.ai) buoc("ai", "bo", S.ai ? "bỏ qua" : "máy chưa nối AI");
-      var chup = anh(), ghiChu = "";
-      var p = (o.pd || o.ai || o.cat || o.zoom) ? (buoc("nghe", "dang"), ngheHet(function (st) { buoc("nghe", "dang", st); }).then(function () { buoc("nghe", "xong", tuTrenTimeline().length + " từ"); })) : Promise.resolve();
-      if (o.cat) p = p.then(function () { buoc("cat", "dang"); return timCat({ nguong: mau.lang, toi_thieu: mau.toi_thieu, chua: mau.chua, dem: true }); }).then(function (cuts) {
+      var chup = anh(), ghiChu = "", kv = khoaViec($("#meDong"), chup, function () { hopAiLamGiup(); });
+      var p = (o.pd || o.ai || o.cat || o.zoom) ? (buoc("nghe", "dang"), ngheHet(function (st) { if (kv.con()) buoc("nghe", "dang", st); }).then(function () { kv.chac(); buoc("nghe", "xong", tuTrenTimeline().length + " từ"); })) : Promise.resolve();
+      if (o.cat) p = p.then(function () { buoc("cat", "dang"); return timCat({ nguong: mau.lang, toi_thieu: mau.toi_thieu, chua: mau.chua, dem: true }); }).then(kv.chac).then(function (cuts) {
         var truoc = tongDai(); catKhoang(cuts); buoc("cat", "xong", cuts.length ? cuts.length + " chỗ, ngắn đi " + (truoc - tongDai()).toFixed(1) + " giây" : "không có chỗ đáng cắt");
       });
       if (o.pd) p = p.then(function () { buoc("pd", "dang"); var n = taoPhuDe({ kieu: mau.pd, y: 0.7 }); S.pdKieu = mau.pd; buoc("pd", "xong", n + " dòng"); });
       p.then(function () {
         if (!o.ai) return null;
         buoc("ai", "dang", "thường 1 đến 3 phút, đừng đóng trang");
-        return api("/du-an/" + S.da.id + "/ai-lam-giup", { body: { mau: o.mau, mo_ta: o.mo_ta, loi: cauLoi(), tong: tongDai() } }).then(function (r) {
+        return api("/du-an/" + S.da.id + "/ai-lam-giup", { body: { mau: o.mau, mo_ta: o.mo_ta, loi: cauLoi(), tong: tongDai() } }).then(kv.chac).then(function (r) {
           if (!r.ok) { buoc("ai", "loi", r.error || "AI lỗi, vẫn làm phần còn lại"); return null; }
           buoc("ai", "xong"); return r.ke_hoach;
         });
@@ -2517,12 +2567,13 @@
           ghiChu = kh && kh.ghi_chu || "";
           buoc("ap", "xong", [d.chu ? d.chu + " chữ" : "", d.zoom ? d.zoom + " lần zoom" : "", d.sfx ? d.sfx + " hiệu ứng âm" : "", d.kw ? d.kw + " từ khoá" : ""].filter(Boolean).join(", ") || "xong");
         });
-      }).then(function () {
-        truocSua(chup); chuanHoa(S.da); S.chon = ""; S.t = 0; daDoi(); vuaKhung();
+      }).then(kv.chac).then(function () {
+        kv.xong(); truocSua(chup); chuanHoa(S.da); S.chon = ""; S.t = 0; daDoi(); vuaKhung();
         b.disabled = false; b.textContent = "Xem kết quả"; b.onclick = function () { dongHop(); phat(); };
         if (ghiChu) $("#meBuoc").insertAdjacentHTML("beforeend", "<p style=\"margin-top:10px\"><b>AI nhận xét:</b> " + esc(ghiChu) + "</p>");
       }).catch(function (e) {
-        apAnh(chup);
+        if (!kv.con()) return;
+        kv.xong(); apAnh(chup);
         b.disabled = false; b.textContent = "Thử lại";
         if (e.r && e.r.chua_co_bo_nghe) { $("#meBuoc").innerHTML = htmlCaiNghe(e.r); ganCaiNghe(function () { $("#meBuoc").innerHTML = "<p style=\"margin-top:10px;color:var(--la)\">Đã có bộ nghe. Bấm Làm giúp.</p>"; }); return; }
         $("#meBuoc").insertAdjacentHTML("beforeend", "<div class=\"loi\" style=\"margin-top:10px\">" + esc(e.message || e) + "</div>");
@@ -2609,7 +2660,77 @@
     return "<div class=\"tl-tone-kq\"><span>Tone thương hiệu" + (t.ai ? " (AI đã phân tích)" : " (máy đo)") + ":</span>" + t.bang.map(function (c) { return "<i title=\"" + esc(c) + "\" style=\"background:" + esc(c) + "\"></i>"; }).join("") +
       "<button type=\"button\" class=\"tv-nut nho\" data-tl-tone-ap>Dùng lại</button>" + (t.ghi ? "<small>" + esc(t.ghi) + "</small>" : "") + "</div>";
   }
+  // ---- Bản đơn giản của AI tự edit: 3 câu hỏi, phần còn lại lấy theo loại video hoặc theo thiết lập đã lưu
+  var GON_LOAI = { kien_thuc: ["🎓", "Chia sẻ kiến thức"], ban_hang: ["🛒", "Bán hàng, chốt đơn"], review: ["⭐", "Review sản phẩm"], bds: ["🏠", "Bất động sản"], case_study: ["🏆", "Kết quả khách hàng"], ke_chuyen: ["💬", "Kể chuyện"], su_kien: ["🎉", "Sự kiện"], tin_nhanh: ["📰", "Tin nhanh"] };
+  var GON_CTA = ["Nhắn tin để được tư vấn", "Bình luận để nhận tài liệu", "Bấm link bên dưới", "Theo dõi kênh"];
+  function hopGon() {
+    S.hopTen = "gon";
+    if (!S.da) return;
+    if (!S.da.khoi.some(function (k) { return LOAI[k.lan] === "video"; })) return bao("Đưa video quay vào trước, rồi AI mới dựng được.", true);
+    var P = window.TISAPhongCach, tl = tlHienTai(), luuMau = (S.kho && S.kho.thiet_lap) || [], tuChon = !!(S.da.thiet_lap && S.da.thiet_lap.pc), het = false;
+    if (!S.kho) taiKho();
+    function loaiCua(id) { return LOAI_VIDEO.filter(function (x) { return x.id === id; })[0] || LOAI_VIDEO[0]; }
+    if (!P || !P.bo(tl.pc) || tl.pc === RM_PC) tl.pc = loaiCua(tl.loai_video).pc;
+    function doc() { if ($("#gonMoTa")) { tl.mo_ta = $("#gonMoTa").value.trim(); tl.cta = $("#gonCta").value.trim(); } }
+    function dsKieu() {
+      var goiY = loaiCua(tl.loai_video).pc, ds = P ? P.ds().slice() : [];
+      ds.sort(function (a, b) { return (b.id === goiY) - (a.id === goiY); });
+      if (het) return ds;
+      var i = ds.map(function (x) { return x.id; }).indexOf(tl.pc); if (i > 5) ds.splice(5, 0, ds.splice(i, 1)[0]);
+      return ds.slice(0, 6);
+    }
+    function ve() {
+      var goiY = loaiCua(tl.loai_video).pc;
+      moHop("<div class=\"tl gon\"><h3>✨ AI dựng video giúp bạn</h3><p>Trả lời 3 câu là đủ. AI cắt chỗ thừa, làm phụ đề, đặt chữ, zoom, nhạc, rồi đưa bảng ý tưởng cho bạn duyệt trước khi dựng.</p>" +
+        (luuMau.length ? "<div class=\"tl-luu\"><span>Mẫu đã lưu:</span>" + luuMau.slice(0, 6).map(function (x) { return "<button class=\"tv-nut nho\" data-gon-mau=\"" + x.id + "\">" + esc(x.ten) + "</button>"; }).join("") + "</div>" : "") +
+        "<h4><i>1</i> Video này thuộc loại nào?</h4><div class=\"gon-loai\">" + LOAI_VIDEO.map(function (x) { var g = GON_LOAI[x.id] || ["🎬", x.ten]; return "<button data-gon-loai=\"" + x.id + "\" class=\"" + (tl.loai_video === x.id ? "on" : "") + "\"><i>" + g[0] + "</i>" + esc(g[1]) + "</button>"; }).join("") + "</div>" +
+        "<h4><i>2</i> Thích kiểu nhìn nào?</h4><div class=\"gon-kieu\">" + (tl.mau_nb ? "<button class=\"on\" data-gon-nb><img src=\"/tisa-video/nhan-ban/" + esc(tl.mau_nb) + "/bang.jpg\" alt=\"\"><span>🧬 " + esc(tl.mau_nb_ten || "Mẫu của bạn") + "</span></button>" : "") +
+        dsKieu().map(function (x) { return "<button data-gon-pc=\"" + esc(x.id) + "\" class=\"" + (!tl.mau_nb && x.id === tl.pc ? "on" : "") + "\" title=\"" + esc(x.mo_ta) + "\"><canvas width=\"300\" height=\"200\"></canvas><span>" + esc(x.ten.replace(/^TISA\s+/, "")) + "</span>" + (x.id === goiY ? "<em>Hợp nhất</em>" : "") + "</button>"; }).join("") + "</div>" +
+        (P && P.ds().length > 6 ? "<button class=\"tv-nut nho nhe\" id=\"gonHet\">" + (het ? "Thu gọn" : "Xem tất cả " + P.ds().length + " kiểu") + "</button>" : "") +
+        "<h4><i>3</i> Video nói về gì, muốn người xem làm gì?</h4><textarea id=\"gonMoTa\" rows=\"2\" placeholder=\"VD: 3 cách dùng AI để trả lời khách nhanh hơn, cho chủ shop online\">" + esc(tl.mo_ta || tl.chu_de || "") + "</textarea>" +
+        "<input type=\"text\" id=\"gonCta\" value=\"" + esc(tl.cta || "") + "\" placeholder=\"Câu kêu gọi ở cuối video (bỏ trống cũng được)\"><div class=\"gon-goi\">" + GON_CTA.map(function (x) { return "<button data-gon-cta=\"" + esc(x) + "\">" + esc(x) + "</button>"; }).join("") + "</div>" +
+        "<div class=\"gon-bat\">" + [["pd", "Phụ đề chạy theo lời"], ["nhac", "Nhạc nền nhỏ"], ["cat", "Bỏ chỗ im lặng, ừm à"], ["hook_dau", "Đưa câu hay nhất lên đầu"]].map(function (x) { return "<label><input type=\"checkbox\" data-gon-bat=\"" + x[0] + "\"" + (tl[x[0]] ? " checked" : "") + "> " + x[1] + "</label>"; }).join("") + "</div>" +
+        (S.ai ? "" : "<p class=\"tl-ghi\"><b>Máy chưa đăng nhập AI:</b> vẫn dựng được, chữ lấy từ lời nói trong video. Muốn AI nghĩ ý tưởng thì vào trang Models của TISA BOT đăng nhập.</p>") +
+        "<div class=\"hang\"><button class=\"tv-nut nhe\" id=\"gonDu\">Tuỳ chỉnh chi tiết</button><span class=\"gian\"></span><button class=\"tv-nut nhe\" id=\"gonDong\">Đóng</button><button class=\"tv-nut chinh to\" id=\"gonChay\">✨ Bắt đầu, AI làm giúp</button></div></div>");
+      gan(); setTimeout(veXem, 20);
+    }
+    function veXem() {
+      if (!P) return;
+      $("#hop").querySelectorAll("[data-gon-pc]").forEach(function (b) {
+        var cv2 = b.querySelector("canvas"), bp = P.bo(b.dataset.gonPc), m = P.timMau(b.dataset.gonPc, "hook") || P.timMau(b.dataset.gonPc, "tu_khoa") || (bp && bp.mau_graphic[0]); if (!cv2 || !m) return;
+        var k = P.khoiMoi(b.dataset.gonPc, m.ma, "chu1", 0, function () { return "x"; }, { truong: {} }); if (!k) return;
+        k.gr.bo = "hook"; delete k.gr.full; k.y = 0.5; k.rong = 1.05;
+        k.gr.truong = { nhan: "BẠN CÓ BIẾT", tieu_de: "Chỉ 3 bước", nhan_manh: "ra đơn mỗi ngày" };      // cùng một câu cho mọi kiểu để dễ so
+        var c = cv2.getContext("2d"), sc = cv2.width / 1080, g = c.createLinearGradient(0, 0, 0, cv2.height); g.addColorStop(0, "#5d6473"); g.addColorStop(1, "#2a2e38");
+        c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = g; c.fillRect(0, 0, cv2.width, cv2.height); c.setTransform(sc, 0, 0, sc, 0, -(1920 * sc - cv2.height) / 2);
+        try { P.ve(c, k, null, 1080, 1920); } catch (e) { /* mẫu lỗi vẽ: để nền trơn */ }
+      });
+    }
+    function gan() {
+      var hop = $("#hop");
+      hop.onclick = function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.gonLoai) { doc(); var l = loaiCua(b.dataset.gonLoai); tl.loai_video = l.id; tl.mau = l.mau; if (!tuChon) tl.pc = l.pc; ve(); return; }
+        if (b.dataset.gonPc) { doc(); tuChon = true; tl.pc = b.dataset.gonPc; TL_NB.forEach(function (k) { delete tl[k]; }); hop.querySelectorAll(".gon-kieu button").forEach(function (x) { x.classList.toggle("on", x === b); }); return; }
+        if (b.dataset.gonCta) { $("#gonCta").value = b.dataset.gonCta; return; }
+        if (b.dataset.gonMau) { var x = luuMau.filter(function (y) { return y.id === b.dataset.gonMau; })[0]; if (x) { doc(); var mt = tl.mo_ta, ct = tl.cta; tl = Object.assign({}, TL_MD, x.tl); if (mt) tl.mo_ta = mt; if (ct) tl.cta = ct; if (tl.mau_nb) tl.mau_nb_ten = x.ten.replace(/^🧬\s*/, ""); tuChon = true; if (!P.bo(tl.pc) || tl.pc === RM_PC) tl.pc = loaiCua(tl.loai_video).pc; ve(); bao("Đã lấy mẫu \"" + x.ten + "\"."); } return; }
+        if (b.id === "gonHet") { doc(); het = !het; ve(); return; }
+        if (b.id === "gonDong") return dongHop();
+        if (b.id === "gonDu") { doc(); ghiLai(); hopThietLap(); return; }
+        if (b.id === "gonChay") { doc(); ghiLai(); chay(); }
+      };
+      hop.querySelectorAll("[data-gon-bat]").forEach(function (o) { o.onchange = function () { var k = o.dataset.gonBat; tl[k] = k === "nhac" ? (o.checked ? "tu_dong" : "") : o.checked; }; });
+    }
+    function ghiLai() { var p = P && P.bo(tl.pc); if (p) tl.pc_ten = p.ten; S.da.thiet_lap = tl; if (tl.pc && tl.pc !== RM_PC) S.pc = tl.pc; daDoi(); }
+    function chay() {
+      S.hopTen = "gon";
+      moHop("<div class=\"tl gon dang-chay\"><h3>✨ AI đang dựng video</h3><p>Video 1 phút thường mất 2 đến 5 phút. Cứ để hộp này mở, muốn ngừng thì bấm Dừng.</p><div id=\"tlBuoc\"></div><div class=\"hang\"><span class=\"gian\"></span><button class=\"tv-nut nhe\" id=\"tlDong\">Đóng</button><button class=\"tv-nut chinh to\" id=\"tlChay\">Đang làm…</button></div></div>");
+      $("#tlDong").onclick = dongHop; chayTuDong(tl, $("#tlChay"), hopGon);
+    }
+    ve();
+  }
   function hopThietLap() {
+    S.hopTen = "thiet_lap";
     if (!S.da) return;
     S.toneTam = null;
     S.tlBr = brCfg(tlHienTai().br_ai);
@@ -2621,7 +2742,7 @@
     }
     function chk(k, nhan, goiY) { return "<label class=\"tl-chk\"><input type=\"checkbox\" data-tl=\"" + k + "\"" + (tl[k] ? " checked" : "") + "><span>" + nhan + (goiY ? "<small>" + goiY + "</small>" : "") + "</span></label>"; }
     function chon(k, ds) { return "<select data-tl=\"" + k + "\">" + ds.map(function (x) { return "<option value=\"" + esc(x[0]) + "\"" + (String(tl[k] || "") === String(x[0]) ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>"; }
-    var h = "<div class=\"tl\"><div class=\"tl-dau\"><h3>⚙ Thiết lập edit · AI làm tự động</h3><p>Điền một lần, chọn phong cách, rồi bấm <b>AI làm tự động</b>. AI nghe lời nói, cắt khoảng lặng, làm phụ đề, đề xuất bảng ý tưởng (graphic, B-roll, nhạc, hiệu ứng âm) để bạn duyệt trước khi dựng. Mọi thứ sửa lại được, Hoàn tác một lần là về như cũ.</p>" +
+    var h = "<div class=\"tl\"><div class=\"tl-dau\"><h3>⚙ Thiết lập edit · AI làm tự động</h3><button class=\"tv-nut nho tl-gon-mo\" data-tl-gon>← Bản đơn giản, 3 câu hỏi</button><p>Điền một lần, chọn phong cách, rồi bấm <b>AI làm tự động</b>. AI nghe lời nói, cắt khoảng lặng, làm phụ đề, đề xuất bảng ý tưởng (graphic, B-roll, nhạc, hiệu ứng âm) để bạn duyệt trước khi dựng. Mọi thứ sửa lại được, Hoàn tác một lần là về như cũ.</p>" +
       (tl.mau_nb ? "<div class=\"tl-nb\"><img src=\"/tisa-video/nhan-ban/" + esc(tl.mau_nb) + "/bang.jpg\" alt=\"\"><span>🧬 Đang edit theo mẫu nhân bản <b>" + esc(tl.mau_nb_ten || "") + "</b>: chữ hiệu ứng, màu và vị trí phụ đề, nhịp cắt lấy từ video mẫu.</span><button class=\"tv-nut nho\" data-tl-bo-nb>Bỏ mẫu</button></div>" : "") +
       (luu.length ? "<div class=\"tl-luu\"><span>Mẫu đã lưu:</span>" + luu.map(function (x) { return "<button class=\"tv-nut nho\" data-tl-mo=\"" + x.id + "\">" + esc(x.ten) + "</button><button class=\"tl-x\" data-tl-xoa=\"" + x.id + "\" title=\"Xoá mẫu này\">×</button>"; }).join("") + "</div>" : "") + "</div>";
     h += "<div class=\"tl-luoi\"><section><h4><i>1</i> Loại video</h4><div class=\"tl-loai\">" + LOAI_VIDEO.map(function (x) {
@@ -2713,6 +2834,7 @@
       });
     }
     hop.onclick = function (e) {
+      if (e.target.closest("[data-tl-gon]")) { luuDa(); hopGon(); return; }
       var bnn = e.target.closest("[data-tl-bonao]"); if (bnn) { goiYBoNao(bnn); return; }
       if (e.target.closest("[data-tl-tone]")) { tepTone.click(); return; }
       if (e.target.closest("[data-tl-tone-ap]")) { var tt = S.toneTam || tlHienTai().tone_th; if (tt && tt.mau) datMau(tt.mau); return; }
@@ -3020,20 +3142,21 @@
     });
   }
 
-  function chayTuDong(tl, nut) {
+  function chayTuDong(tl, nut, quayLai) {
+    var bang = $("#hop .tl"); if (bang) bang.classList.add("dang-chay");
     var mau = MAU_EDIT[tl.mau] || MAU_EDIT.nang_dong; mau.id = tl.mau || "nang_dong"; S.mauEdit = mau.id;
     var BUOC = [["nghe", "Nghe lời nói"], ["cat", "Cắt khoảng lặng, tiếng đệm"], ["pd", "Làm phụ đề"], ["ai", "AI lên ý tưởng (graphic, B-roll, nhạc)"], ["duyet", "Bạn duyệt bảng ý tưởng"], ["ap", "Dựng lên timeline"]];
     $("#tlBuoc").innerHTML = "<div class=\"tv-buoc\">" + BUOC.map(function (x) { return "<div data-b=\"" + x[0] + "\"><i>○</i><span>" + x[1] + "</span><small></small></div>"; }).join("") + "</div>";
-    $("#tlBuoc").scrollIntoView({ block: "start", behavior: "smooth" });
+    $("#hop").scrollTop = 0;
     function buoc(id, tt, ghi) {
       var e = $("#tlBuoc").querySelector("[data-b='" + id + "']"); if (!e) return;
       e.className = tt; e.querySelector("i").textContent = tt === "xong" ? "✓" : tt === "loi" ? "!" : tt === "bo" ? "–" : "…"; if (ghi != null) e.querySelector("small").textContent = ghi;
     }
     nut.disabled = true; nut.textContent = "Đang làm…";
     if (!tl.cat) buoc("cat", "bo", "bỏ qua"); if (!tl.pd) buoc("pd", "bo", "bỏ qua");
-    var chup = anh(), kh = null, coLoi = tuTrenTimeline;
-    var p = (buoc("nghe", "dang"), ngheHet(function (st) { buoc("nghe", "dang", st); }).then(function () { buoc("nghe", "xong", tuTrenTimeline().length + " từ"); }));
-    if (tl.cat) p = p.then(function () { buoc("cat", "dang"); return timCat({ nguong: mau.lang, toi_thieu: mau.toi_thieu, chua: mau.chua, dem: true }); }).then(function (cuts) {
+    var chup = anh(), kh = null, kv = khoaViec($("#tlDong"), chup, function () { (quayLai || hopThietLap)(); });
+    var p = (buoc("nghe", "dang"), ngheHet(function (st) { if (kv.con()) buoc("nghe", "dang", st); }).then(function () { kv.chac(); buoc("nghe", "xong", tuTrenTimeline().length + " từ"); }));
+    if (tl.cat) p = p.then(function () { buoc("cat", "dang"); return timCat({ nguong: mau.lang, toi_thieu: mau.toi_thieu, chua: mau.chua, dem: true }); }).then(kv.chac).then(function (cuts) {
       var truoc = tongDai(); catKhoang(cuts); buoc("cat", "xong", cuts.length ? cuts.length + " chỗ, ngắn đi " + (truoc - tongDai()).toFixed(1) + " giây" : "không có chỗ đáng cắt");
     });
     if (tl.pd) p = p.then(function () {
@@ -3047,7 +3170,7 @@
       if (!S.ai) { buoc("ai", "bo", "máy chưa nối AI: dựng theo thiết lập"); return keHoachDuPhong(tl); }
       buoc("ai", "dang", "thường 1 đến 3 phút, đừng đóng trang");
       var mt = [tl.mo_ta, tl.chu_de && "Chủ đề: " + tl.chu_de].filter(Boolean).join(". ");
-      return api("/du-an/" + S.da.id + "/ai-lam-giup", { body: { mau: mau.id, mo_ta: mt, loi: cauLoi(), tong: tongDai(), thiet_lap: tl } }).then(function (r) {
+      return api("/du-an/" + S.da.id + "/ai-lam-giup", { body: { mau: mau.id, mo_ta: mt, loi: cauLoi(), tong: tongDai(), thiet_lap: tl } }).then(kv.chac).then(function (r) {
         if (!r.ok) { buoc("ai", "loi", (r.error || "AI lỗi") + ", dùng bản dựng theo thiết lập"); return keHoachDuPhong(tl); }
         var k2 = r.ke_hoach || {};
         if (tl.graphic !== false && (k2.graphic || []).length < 2) {     // AI gần như không đặt graphic: mới lấp bằng ý tưởng dựng từ lời nói
@@ -3064,19 +3187,20 @@
         k2.tu_khoa = (k2.tu_khoa || []).concat(String(tl.tu_khoa || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean));
         buoc("ai", "xong", ((k2.nhip || []).length ? k2.nhip.length + " nhịp ý, " : "") + ((k2.graphic || []).length) + " graphic" + (k2.da_soat ? ", đã qua tổng biên tập soát" : "")); return k2;
       });
-    }).then(function (k3) {
-      kh = k3 || {};
+    }).then(kv.chac).then(function (k3) {
+      kh = k3 || {}; S.hopKhoa = "Bảng ý tưởng đang chờ bạn. Bấm \"Duyệt và dựng\" để dựng, hoặc bấm Dừng để bỏ.";
       var ds = yTuong(kh, tl);
       buoc("duyet", "dang", ds.length + " ý tưởng");
       $("#tlBuoc").insertAdjacentHTML("beforeend", htmlYTuong(ds) + (kh.ghi_chu ? "<p class=\"tl-ghi\"><b>Ghi chú:</b> " + esc(kh.ghi_chu) + "</p>" : ""));
-      $("#tlBuoc").querySelector(".tl-yt").scrollIntoView({ block: "start", behavior: "smooth" });
+      $("#tlBuoc").querySelector(".tl-yt").scrollIntoView({ block: "nearest", behavior: "smooth" });
       $("#tlBuoc").onchange = function (e) { var c = e.target.closest("[data-yt]"); if (c) ds[+c.dataset.yt].chon = c.checked; };
       nut.disabled = false; nut.textContent = "✓ Duyệt và dựng";
       return new Promise(function (ok) { nut.onclick = function () { ok(ds); }; });
     }).then(function (ds) {
-      nut.disabled = true; nut.textContent = "Đang dựng…"; buoc("duyet", "xong"); buoc("ap", "dang");
-      return (S.da.mat ? Promise.resolve() : timMat(true).catch(function () {})).then(function () { return apYTuong(ds, kh, tl, mau); });
-    }).then(function (d) {
+      kv.chac(); S.hopKhoa = "Đang dựng lên timeline, chờ một chút."; nut.disabled = true; nut.textContent = "Đang dựng…"; buoc("duyet", "xong"); buoc("ap", "dang");
+      return (S.da.mat ? Promise.resolve() : timMat(true).catch(function () {})).then(function () { kv.chac(); return apYTuong(ds, kh, tl, mau); });
+    }).then(kv.chac).then(function (d) {
+      kv.xong();
       var nm = tranhMatTatCa(true); if (nm) d.tranh = nm;
       if (!S.da.mat) $("#tlBuoc").insertAdjacentHTML("beforeend", "<p class=\"tl-ghi\"><b>Lưu ý:</b> máy chưa tìm được vùng mặt (chưa cài bộ nhận diện khuôn mặt hoặc video không rõ mặt), chữ và graphic được đặt theo vị trí người nói ở giữa khung. Bấm ⚙ Cài đặt → Nhận diện khuôn mặt rồi dựng lại để AI né mặt chính xác.</p>");
       buoc("ap", "xong", [d.sua ? "sửa " + d.sua + " chỗ phụ đề nghe sai" : "", d.graphic ? d.graphic + " graphic" : "", d.broll ? d.broll + " B-roll" : "", d.nhac ? "nhạc nền" : "", d.sfx ? d.sfx + " hiệu ứng âm" : "", d.zoom ? d.zoom + " zoom" : "", d.tranh ? d.tranh + " chữ dời khỏi mặt" : ""].filter(Boolean).join(", ") || "xong");
@@ -3087,14 +3211,18 @@
       }
       if (tl.mau_tu_dong) mauTuDong(true);
       daDoi(); vuaKhung();
-      nut.disabled = false; nut.textContent = "▶ Xem kết quả"; nut.onclick = function () { dongHop(); phat(); };
+      nut.disabled = false; nut.textContent = "▶ Xem kết quả"; nut.onclick = function () { dongHop(); S.t = 0; phat(); };
+      if (bang && bang.classList.contains("gon")) { bang.classList.add("da-xong"); bang.querySelector("h3").textContent = "✓ Video đã dựng xong"; }
+      if (S.gon) $("#tlBuoc").insertAdjacentHTML("afterbegin", "<p class=\"x-xong\">✓ Dựng xong rồi. Bấm <b>Xem kết quả</b>. Chỗ nào chưa ưng thì bấm <b>Góp ý để AI sửa</b>, ưng rồi thì bấm <b>Xuất video</b>.</p>");
       var ng = document.createElement("button"); ng.className = "tv-nut"; ng.textContent = "💬 Góp ý để AI sửa"; ng.onclick = function () { dongHop(); hopGopY(); }; nut.parentNode.insertBefore(ng, nut);
       bao("Đã dựng xong. Bấm từng graphic để sửa chữ, màu. Không ưng: Hoàn tác một lần.");
       if (tl.hook_dau) {
         var nh = document.createElement("button"); nh.className = "tv-nut"; nh.textContent = "🪝 Đang tìm hook…"; nh.disabled = true;
         nut.parentNode.insertBefore(nh, nut);
-        var loiH = cauLoi();
-        api("/du-an/" + S.da.id + "/hook", { body: { loi: loiH, tong: tongDai(), chu_de: tl.chu_de || "" } }).then(function (r) {
+        var loiH = cauLoi(), gh = giuDuAn(), banH = S.ban;
+        api("/du-an/" + gh.id + "/hook", { body: { loi: loiH, tong: tongDai(), chu_de: tl.chu_de || "" } }).then(function (r) {
+          if (!gh.con()) return;
+          if (S.ban !== banH) { nh.textContent = "🪝 Tối ưu hook"; nh.disabled = false; nh.onclick = function () { dongHop(); hopHook(); }; return; }      // đã sửa video trong lúc chờ: mốc giây cũ không còn đúng
           var h0 = r.ok && r.hook && r.hook.filter(function (h) { return h.bd >= 4; })[0];      // hook nằm sẵn ở đầu thì không chép lặp lên đầu nữa
           if (h0) { apHook(h0, false); buoc("ap", "xong", "đã đưa hook \"" + h0.tieu_de + "\" lên đầu"); nh.textContent = "🪝 Chọn hook khác"; }
           else nh.textContent = "🪝 Tối ưu hook";
@@ -3107,11 +3235,12 @@
         nut.parentNode.insertBefore(nb, nut);
       }
     }).catch(function (e) {
-      apAnh(chup); nut.disabled = false; nut.textContent = "Thử lại"; nut.onclick = function () { chayTuDong(docTL(), nut); };
+      if (!kv.con()) return;
+      if (!kv.da) { kv.xong(); apAnh(chup); }
+      nut.disabled = false; nut.textContent = "Thử lại"; nut.onclick = function () { chayTuDong(quayLai ? tl : docTL(), nut, quayLai); };
       if (e && e.r && e.r.chua_co_bo_nghe) { $("#tlBuoc").innerHTML = htmlCaiNghe(e.r); ganCaiNghe(function () { $("#tlBuoc").innerHTML = "<p style=\"margin-top:10px;color:var(--la)\">Đã có bộ nghe. Bấm AI làm tự động.</p>"; }); return; }
       $("#tlBuoc").insertAdjacentHTML("beforeend", "<div class=\"loi\" style=\"margin-top:10px\">" + esc((e && e.message) || e) + "</div>");
     });
-    void coLoi;
   }
 
   // ------------------------------------------------------------ V4.12: Nhân bản mẫu edit từ video
@@ -3139,6 +3268,7 @@
     return h + "</div></div>";
   }
   function hopNhanBan(chonId) {
+    S.hopTen = "nhan_ban";
     if (!S.da) return;
     var ds = [], chon = null, dangViec = null;
     moHop("<div class=\"nb\"><div class=\"tl-dau\"><h3>🧬 Nhân bản mẫu edit từ video</h3><p>Dán link video có phong cách edit bạn thích (Facebook, TikTok, YouTube, Instagram) hoặc tải video lên. " +
@@ -3214,8 +3344,8 @@
     S.da.thiet_lap = Object.assign({}, TL_MD, m.tl, giu, { mau_nb_ten: m.ten });
     if (cu.mo_ta && cu.mo_ta.indexOf("Edit theo mẫu") !== 0) S.da.thiet_lap.mo_ta = cu.mo_ta + "\n" + (m.tl.mo_ta || "");
     if (m.tl.pc) S.pc = m.tl.pc;
-    daDoi(); dongHop(); hopThietLap();
-    bao("Đã áp mẫu \"" + m.ten + "\". Điền chủ đề rồi bấm ✨ AI làm tự động.");
+    daDoi(); dongHop(); if (S.gon) hopGon(); else hopThietLap();
+    bao("Đã áp mẫu \"" + m.ten + "\". Điền chủ đề rồi bấm " + (S.gon ? "Bắt đầu." : "✨ AI làm tự động."));
   }
 
   // ------------------------------------------------------------ hộp thoại
@@ -3295,9 +3425,10 @@
     };
   }
   function hopBrollAi(tuy) {
+    S.hopTen = "broll";
     if (!S.da) return;
     tuy = tuy || {};
-    var canh = S.brCanh || [], tt = S.brTT || null, dangTao = false;
+    var canh = S.brCanh || [], tt = S.brTT || null, dangTao = false, g = giuDuAn();
     var cfg = S.brCfg || brCfg((S.da.thiet_lap || {}).br_ai); S.brCfg = cfg;
     function tenTc(id) { var x = ((tt && tt.tham_chieu) || []).filter(function (y) { return y.id === id; })[0]; return x; }
     function ngan(t) { return gio(t).replace(/\.\d$/, ""); }
@@ -3381,7 +3512,7 @@
     function goiY() {
       luuO();
       var nut = $("#brGoiY"), tt1 = $("#brTT1");
-      nut.disabled = true;
+      var ma = S.hopSo; nut.disabled = true;
       function bao1(s) { tt1.innerHTML = "<div class=\"cc-dang\"><span class=\"ng-quay\"></span>" + esc(s) + "</div>"; }
       var co = cauLoi().length ? Promise.resolve() : (bao1("Đang nghe lời nói của video…"), ngheHet(function (st) { bao1("Nghe lời nói: " + st); }));
       co.then(function () {
@@ -3389,9 +3520,10 @@
         bao1("AI đang đọc " + loi.length + " câu thoại và chọn cảnh…");
         return api("/du-an/" + S.da.id + "/broll-ai/goi-y", { body: { loi: loi, tong: tongDai(), so: S.brSo || cfg.so || 5, chu_de: S.brChuDe || "", phong_cach: cfg.pc, tc: cfg.tc } });
       }).then(function (r) {
+        if (ma !== S.hopSo) return;
         if (!r.ok) throw new Error(r.error || "AI chưa đề xuất được.");
         canh = r.canh.map(function (c) { c.loai = cfg.loai; if (cfg.dung_lai !== false && c.kho && c.kho[0] && c.kho[0].diem >= 3) { c.loai = "kho"; c.kho_id = c.kho[0].id; } c.tc = (c.tc || []).filter(function (id) { return cfg.tc.indexOf(id) >= 0; }); return c; }); S.brCanh = canh; ve();
-      }).catch(function (e) { nut.disabled = false; tt1.innerHTML = "<div class=\"loi\">" + esc(e.message || String(e)) + "</div>"; });
+      }).catch(function (e) { if (ma !== S.hopSo) return; nut.disabled = false; tt1.innerHTML = "<div class=\"loi\">" + esc(e.message || String(e)) + "</div>"; });
     }
     function tao() {
       luuO();
@@ -3417,21 +3549,24 @@
       dangTao = true; chon.forEach(function (c) { c.tt = { trang_thai: "cho" }; }); ve();
       api("/broll-ai/tao", { body: { ti_le: S.da.ti_le || "9:16", phong_cach: cfg.pc, du_an: S.da.ten || "", canh: chon.map(function (c) { return { id: c.id, ten: c.ten, prompt: c.prompt, chuyen_dong: c.chuyen_dong || "", the: c.the, loai: c.loai, dai: c.dai, tc: c.tc || [], cau: c.cau || "", ghi_chu: c.ghi_chu || c.ten }; }) } }).then(function (r) {
         if (!r.ok) { dangTao = false; chon.forEach(function (c) { c.tt = { trang_thai: "loi", loi: r.error }; }); return ve(); }
+        var hut = 0;
         (function cho() {
           setTimeout(function () {
             api("/broll-ai/viec/" + r.viec).then(function (v) {
-              if (!v.ok) { dangTao = false; return ve(); }
+              if (!v.ok) { if (v.mat && (hut = (hut || 0) + 1) < 10) return cho(); dangTao = false; if ($("#hop .br") && g.con()) ve(); return bao("Mất dấu việc tạo B-roll. Ảnh, video đã tạo nằm trong Kho tư liệu.", true); }
+              hut = 0;
               var hua = Promise.resolve();
               chon.forEach(function (c) {
                 var o = v.canh[c.id]; if (!o) return;
                 var cu = c.tt || {}; c.tt = o;
                 if (o.trang_thai === "xong" && o.muc && cu.trang_thai !== "xong") {
-                  hua = hua.then(function () { return taiKho(true); }).then(function () { return themBroll(o.muc.id, c.bd, c.dai, false, "mo"); }).then(function (kb) { if (kb && cfg.bo_cuc && cfg.bo_cuc !== "day") { kb.bo_cuc = cfg.bo_cuc; daDoi(); } });
+                  hua = hua.then(function () { return taiKho(true); }).then(function () { if (!g.con()) return null; return themBroll(o.muc.id, c.bd, c.dai, false, "mo"); }).then(function (kb) { if (kb && cfg.bo_cuc && cfg.bo_cuc !== "day") { kb.bo_cuc = cfg.bo_cuc; daDoi(); } });
                 }
               });
               hua.then(function () {
-                if (!v.xong) { if ($("#hop .br")) { luuO(); ve(); } return cho(); }
-                dangTao = false; if ($("#hop .br")) { luuO(); ve(); }
+                if (!v.xong) { if (g.con() && $("#hop .br")) { luuO(); ve(); } return cho(); }
+                dangTao = false; if (!g.con()) { bao("B-roll AI đã tạo xong, nằm trong Kho tư liệu. Mở lại dự án cũ rồi kéo vào làn B-roll."); taiKho(true); return; }
+                if ($("#hop .br")) { luuO(); ve(); }
                 var ok = chon.filter(function (c) { return c.tt && c.tt.trang_thai === "xong"; }).length;
                 bao(ok ? "Đã tạo và chèn " + ok + " B-roll vào timeline." : "Chưa tạo được B-roll nào.", !ok);
                 taiKho(true);
@@ -3486,6 +3621,7 @@
     bao(chiTieuDe ? "Đã thêm tiêu đề hook ở đầu video." : "Đã đưa đoạn hook " + D.toFixed(1) + " giây lên đầu video, phần sau lùi lại. Không ưng: Hoàn tác.");
   }
   function hopHook(tuy) {
+    S.hopTen = "hook";
     if (!S.da) return;
     tuy = tuy || {};
     var ds = [], chuDe = (S.da.thiet_lap || {}).chu_de || "";
@@ -3510,18 +3646,21 @@
     }
     function tim() {
       chuDe = ($("#hkChuDe") || {}).value || chuDe;
-      var nut = $("#hkTim"); nut.disabled = true;
+      var nut = $("#hkTim"), ma = S.hopSo; nut.disabled = true;
       function tt(s) { var e = $("#hkTT"); if (e) e.innerHTML = "<p class=\"hk-cho\"><span class=\"ng-quay\"></span>" + esc(s) + "</p>"; }
       tt("Đang nghe lời nói…");
       return ngheHet(tt).then(function () {
+        if (ma !== S.hopSo) return null;
         var loi = cauLoi(); if (!loi.length) throw new Error("Chưa nghe được lời nói trong video.");
         tt("AI đang đọc " + loi.length + " câu, chọn đoạn hay nhất…");
         return api("/du-an/" + S.da.id + "/hook", { body: { loi: loi, tong: tongDai(), chu_de: chuDe } });
       }).then(function (r) {
+        if (ma !== S.hopSo) return;
         if (!r.ok) throw new Error(r.error || "AI chưa chọn được hook.");
         ds = r.hook || []; ve();
         if (tuy.tuDong && ds[0]) { tuy.tuDong = false; dongHop(); apHook(ds[0], false); }
       }).catch(function (e) {
+        if (ma !== S.hopSo) return;
         if (e && e.r && e.r.chua_co_bo_nghe) { $("#hkTT").innerHTML = htmlCaiNghe(e.r); ganCaiNghe(tim); nut.disabled = false; return; }
         $("#hkTT").innerHTML = "<div class=\"loi\">" + esc((e && e.message) || e) + "</div>"; nut.disabled = false;
       });
@@ -3553,8 +3692,9 @@
     return { ten: v.tieu_de, du_an: { khoi: tmp.khoi, ti_le: tmp.ti_le, thiet_lap: tmp.thiet_lap } };
   }
   function hopCatZoom() {
+    S.hopTen = "zoom";
     if (!S.da) return;
-    var Z = S.zoom || (S.zoom = { cfg: { dai: "45-90", ti_le: "9:16", pd: (S.da.thiet_lap || {}).pd_kieu || "vang_noi", hook: true, td_hook: true, td_tren: true, pc: (S.da.thiet_lap || {}).pc || "" }, ds: [], mid: "", chuDe: "" });
+    var kho = S.zooms || (S.zooms = {}), Z = kho[S.da.id] || (kho[S.da.id] = { cfg: { dai: "45-90", ti_le: "9:16", pd: (S.da.thiet_lap || {}).pd_kieu || "vang_noi", hook: true, td_hook: true, td_tren: true, pc: (S.da.thiet_lap || {}).pc || "" }, ds: [], mid: "", chuDe: "" });
     var cfg = Z.cfg, dangChay = false, P = window.TISAPhongCach;
     function vids() { return (S.da.media || []).filter(function (m) { return m.loai === "video" && m.co_am !== false; }).sort(function (a, b) { return (b.dai || 0) - (a.dai || 0); }); }
     if (!Z.mid || !media(Z.mid)) Z.mid = (vids()[0] || {}).id || "";
@@ -3643,13 +3783,14 @@
         $("#zcTaiTT").textContent = "Đang tạo dự án cho buổi Zoom…";
         api("/du-an", { body: { ten: "🎥 Buổi Zoom · " + f.name.replace(/\.[^.]+$/, "").slice(0, 80) } }).then(function (r) {
           if (!r.ok) { $("#zcTaiTT").textContent = r.error || "Không tạo được dự án"; return; }
-          return moDuAn(r.du_an.id).then(function () { ve(); dat(); });
+          return moDuAn(r.du_an.id).then(function () { S.hopTen = "zoom"; Z.ds = []; kho[r.du_an.id] = Z; ve(); dat(); });
         });
       } else dat();
     }
     function chia() {
       var m = media(Z.mid); if (!m || dangChay) return;
-      dangChay = true; $("#zcChia").disabled = true;
+      dangChay = true; $("#zcChia").disabled = true; var g = giuDuAn();
+      S.hopKhoa = "Đang nghe và tách buổi Zoom, để hộp này mở. Muốn thoát thì bấm Đóng: phần đã nghe được giữ lại.";
       function tt(s) { var e = $("#zcTT"); if (e) e.innerHTML = "<p class=\"hk-cho\"><span class=\"ng-quay\"></span>" + esc(s) + "</p>"; }
       tt("Đang nghe lời nói…");
       luu().then(function () { return ngheMot(m, function (s) { tt("Nghe lời nói: " + s); }); }).then(function () {
@@ -3657,14 +3798,14 @@
         var cau = nhomTu(ws, 18, 8).map(function (c) { return { bd: r3(c[0].a), kt: r3(c[c.length - 1].b), chu: c.map(function (w) { return w.w; }).join(" ") }; });
         var d = ZOOM_DAI.filter(function (x) { return x[0] === cfg.dai; })[0] || ZOOM_DAI[1];
         tt("AI đang đọc " + cau.length + " câu (" + gioDai(m.dai) + "), tách chủ đề… buổi dài có thể mất vài phút.");
-        return api("/du-an/" + S.da.id + "/zoom/chia", { body: { loi: cau, chu_de: Z.chuDe, dai_min: d[1], dai_max: d[2] } });
+        return api("/du-an/" + g.id + "/zoom/chia", { body: { loi: cau, chu_de: Z.chuDe, dai_min: d[1], dai_max: d[2] } });
       }).then(function (r) {
-        dangChay = false;
+        dangChay = false; S.hopKhoa = null;
         if (!r.ok) throw new Error(r.error || "AI chưa tách được.");
-        Z.ds = r.video || []; ve();
+        Z.ds = r.video || []; if (!g.con() || !$("#zcTT")) return bao("Buổi Zoom đã tách xong " + Z.ds.length + " video. Mở lại dự án đó, bấm Cắt buổi Zoom để xem."); ve();
         $("#zcKq").textContent = "AI tách được " + Z.ds.length + " video. Bỏ chọn video không ưng, sửa tiêu đề, rồi bấm Tạo.";
       }).catch(function (e) {
-        dangChay = false; var nut = $("#zcChia"); if (nut) nut.disabled = false;
+        dangChay = false; if (!$("#zcTT") || !g.con()) return; S.hopKhoa = null; var nut = $("#zcChia"); if (nut) nut.disabled = false;
         if (e && e.r && e.r.chua_co_bo_nghe) { $("#zcTT").innerHTML = htmlCaiNghe(e.r); ganCaiNghe(chia); return; }
         var el = $("#zcTT"); if (el) el.innerHTML = "<div class=\"loi\">" + esc((e && e.message) || e) + "</div>";
       });
@@ -3678,7 +3819,7 @@
       }).catch(function (e) { return { ok: false, error: (e && e.message) || String(e) }; }).then(function (r) {
         if (!r.ok) { nut.disabled = false; nut.textContent = "Thử lại"; return bao(r.error || "Chưa tạo được.", true); }
         var n = 0; (r.du_an || []).forEach(function (x, i) { if (x.id && ds[i]) { ds[i].da = x.id; n++; } });
-        ve(); $("#zcKq").textContent = "Đã tạo " + n + " dự án video ngắn. Bấm Mở dự án để xem, xuất, hoặc AI tự edit thêm.";
+        if ($("#zcTT")) { ve(); $("#zcKq").textContent = "Đã tạo " + n + " dự án video ngắn. Bấm Mở dự án để xem, xuất, hoặc AI tự edit thêm."; }
         bao("Đã tạo " + n + " video ngắn từ buổi Zoom. Xem ở danh sách Dự án.");
       });
     }
@@ -3699,6 +3840,7 @@
     return ra;
   }
   function hopCatGot() {
+    S.hopTen = "cat_got";
     if (!S.da) return;
     var ws = [], bo = {}, nhom = [], muc = S.cgMuc || "vua", xem = null;
     function dungXem() { if (xem) { clearInterval(xem); xem = null; dungPhat(); } }
@@ -3759,20 +3901,23 @@
       };
     }
     function chay() {
-      var nut = $("#cgChay"); nut.disabled = true;
+      var nut = $("#cgChay"), ma = S.hopSo; nut.disabled = true;
       function tt(s) { var e = $("#cgTT"); if (e) e.innerHTML = "<p class=\"hk-cho\"><span class=\"ng-quay\"></span>" + esc(s) + "</p>"; }
       tt("Đang nghe lời nói…");
       ngheHet(tt).then(function () {
+        if (ma !== S.hopSo) return null;
         ws = tuTrenTimeline(); if (!ws.length) throw new Error("Chưa nghe được lời nói trong video.");
         tt("AI đang đọc " + ws.length + " từ, tìm chỗ vấp, lặp, ừm ờ…");
         return api("/du-an/" + S.da.id + "/cat-got", { body: { tu: ws.map(function (w) { return w.w; }), muc: muc } });
       }).then(function (r) {
+        if (ma !== S.hopSo) return;
         var ghi = "";
-        if (r.ok) nhom = r.cat || [];
+        if (r.ok) { nhom = r.cat || []; if (!nhom.length) ghi = "<p class=\"cg-ghi\">✓ Lời nói đã gọn, AI không thấy chỗ nào cần cắt. Muốn cắt thêm thì chọn mức Mạnh rồi bấm AI đọc lại, hoặc tự bấm vào từ muốn bỏ.</p>"; }
         else { nhom = catGotNhanh(ws); ghi = "<p class=\"cg-ghi\">" + esc(r.error || "AI chưa đọc được") + ". Đang dùng cách lọc nhanh trên máy (chỉ ừm ờ và lặp từ).</p>"; }
         bo = {}; nhom.forEach(function (n) { for (var i = n.tu; i <= n.den; i++) bo[i] = 1; });
         ve(ghi);
       }).catch(function (e) {
+        if (ma !== S.hopSo) return;
         if (e && e.r && e.r.chua_co_bo_nghe) { $("#cgTT").innerHTML = htmlCaiNghe(e.r); ganCaiNghe(chay); nut.disabled = false; return; }
         $("#cgTT").innerHTML = "<div class=\"loi\">" + esc((e && e.message) || e) + "</div>"; nut.disabled = false;
       });
@@ -3831,6 +3976,7 @@
     return ghi;
   }
   function hopGopY() {
+    S.hopTen = "gop_y";
     if (!S.da) return;
     var lichSu = S.gopY || (S.gopY = []);
     var GOI_Y = ["Tiêu đề hook to hơn, nổi hơn", "Bớt zoom, chỉ zoom chỗ quan trọng", "Phụ đề chữ to hơn, màu vàng", "Thêm lời kêu gọi theo dõi cuối video", "Nhạc nền nhỏ lại", "Chữ đừng che mặt, dời xuống dưới", "Kết video mờ dần cho mượt", "Bỏ bớt graphic, gọn hơn"];
@@ -3847,7 +3993,7 @@
     }
     function sua() {
       var gop = $("#gyChu").value.trim(); if (!gop) return $("#gyChu").focus();
-      var nut = $("#gySua"); nut.disabled = true; nut.textContent = "AI đang sửa…";
+      var nut = $("#gySua"), g = giuDuAn(); nut.disabled = true; nut.textContent = "AI đang sửa…"; S.hopKhoa = "AI đang sửa theo góp ý, chờ một chút.";
       $("#gyTT").innerHTML = "<p class=\"hk-cho\"><span class=\"ng-quay\"></span>AI đang đọc bản dựng và góp ý của bạn…</p>";
       var ds = S.da.khoi.filter(function (k) { return !k.pd; }).map(function (k) { var o = moTaKhoi(k); return { id: k.id, loai: o.loai, mo_ta: o.mo_ta, bd: k.bd, dai: k.dai }; });
       var pd = S.da.khoi.filter(function (k) { return k.pd; });
@@ -3855,8 +4001,9 @@
       if (S.da.ket) ds.push({ id: "ket", loai: "kết video", mo_ta: S.da.ket.kieu, bd: tongDai(), dai: 0 });
       api("/du-an/" + S.da.id + "/ai-sua", { body: { gop_y: gop, khoi: ds, loi: cauLoi(), tong: tongDai(),
         kieu_pd: Object.keys(KIEU_PD).map(function (id) { return id + " (" + KIEU_PD[id].ten + ")"; }).join(", "), kieu_ket: KET.map(function (x) { return x[0]; }).filter(Boolean).join("|") } }).then(function (r) {
+        S.hopKhoa = null; if (!g.con()) return;
         if (!r.ok) { nut.disabled = false; nut.textContent = "✏️ AI chỉnh sửa"; $("#gyTT").innerHTML = "<div class=\"loi\">" + esc(r.error || "AI chưa sửa được.") + "</div>"; return; }
-        truocSua(); var ghi = apThaoTac(r.thao_tac || []); chuanHoa(S.da); daDoi(); 
+        truocSua(); var ghi = apThaoTac(r.thao_tac || []); chuanHoa(S.da); daDoi();
         lichSu.push({ gop: gop, tl: r.tra_loi || ("Đã sửa " + ghi.length + " chỗ."), ghi: ghi });
         ve("<div class=\"gy-xong\">✓ Đã sửa " + ghi.length + " chỗ. Bấm ▶ xem lại; chưa ưng thì góp ý tiếp, hoặc <button class=\"tv-nut nho nhe\" id=\"gyHoan\">↶ Hoàn tác lần sửa này</button></div>");
         var h = $("#gyHoan"); if (h) h.onclick = function () { hoanTac(); lichSu.pop(); ve("<p class=\"cg-ghi\">Đã hoàn tác lần sửa vừa rồi.</p>"); };
@@ -3865,9 +4012,31 @@
     ve();
   }
 
-  function moHop(html, dong) { $("#hop").classList.remove("rong", "ben"); $("#nenHop").classList.remove("ben"); $("#hop").innerHTML = html; $("#nenHop").hidden = false; S.hop = dong || null; }
-  function dongHop() { $("#nenHop").hidden = true; $("#hop").innerHTML = ""; var f = S.hop; S.hop = null; if (f) f(); }
-  $("#nenHop").addEventListener("pointerdown", function (e) { if (e.target === this) dongHop(); });
+  // S.hopSo đổi mỗi lần mở hoặc đóng hộp: việc chờ AI trả lời xong mà số đã khác thì bỏ, không bật hộp cũ lên lại.
+  function moHop(html, dong) {
+    S.hopSo = (S.hopSo || 0) + 1; S.hopKhoa = null;
+    $("#hop").onclick = $("#hop").oninput = $("#hop").onchange = null;
+    $("#hop").classList.remove("rong", "ben"); $("#nenHop").classList.remove("ben"); var cuon = S.hopTen && S.hopTen === S.hopMo ? $("#hop").scrollTop : 0;      // vẽ lại cùng một hộp thì giữ chỗ đang cuộn
+    $("#hop").innerHTML = html; $("#nenHop").hidden = false; S.hop = dong || null; $("#hop").scrollTop = cuon; S.hopMo = S.hopTen;
+    if (S.khiMoHop) S.khiMoHop(S.hopTen || "");
+  }
+  function dongHop() { S.hopSo = (S.hopSo || 0) + 1; S.hopKhoa = null; S.hopTen = S.hopMo = ""; $("#nenHop").hidden = true; $("#hop").innerHTML = ""; var f = S.hop; S.hop = null; if (f) f(); if (S.khiDongHop) S.khiDongHop(); }
+  // Người dùng muốn đóng (bấm ra ngoài, Esc). Đang chạy việc lâu thì không đóng, chỉ nhắc.
+  function xinDong() { if (S.hopKhoa) { bao(S.hopKhoa, true); return false; } dongHop(); return true; }
+  $("#nenHop").addEventListener("pointerdown", function (e) { if (e.target === this) xinDong(); });
+  // Việc chạy lâu gắn với đúng dự án lúc bấm: dự án đã đổi thì dừng, không ghi sang dự án khác.
+  var DA_DOI = "__tisa_dung__";
+  // Khoá hộp trong lúc AI làm: nút Đóng thành nút Dừng, bấm Dừng thì trả video về như trước lúc chạy.
+  function khoaViec(nutDong, chup, khiDung) {
+    var g = giuDuAn(), v = { dung: false, da: false }, chu = nutDong ? nutDong.textContent : "", lam = nutDong ? nutDong.onclick : null;
+    S.hopKhoa = "Đang làm dở. Muốn ngừng thì bấm nút Dừng, video trở về như trước lúc chạy.";
+    if (nutDong) { nutDong.textContent = "■ Dừng"; nutDong.onclick = function () { v.dung = true; v.xong(); if (g.con()) apAnh(chup); bao("Đã dừng, video trở về như trước lúc chạy."); if (khiDung) khiDung(); }; }
+    v.xong = function () { if (v.da) return; v.da = true; S.hopKhoa = null; if (nutDong) { nutDong.textContent = chu; nutDong.onclick = lam; } };
+    v.chac = function (x) { if (v.dung) throw new Error(DA_DOI); g.chac(); return x; };
+    v.con = function () { return !v.dung && g.con(); };
+    return v;
+  }
+  function giuDuAn() { var id = S.da && S.da.id; return { id: id, con: function () { return !!S.da && S.da.id === id; }, chac: function () { if (!S.da || S.da.id !== id) throw new Error(DA_DOI); } }; }
 
   // ------------------------------------------------------------ Cộng sự: dự án tổng, gửi duyệt, chủ duyệt
   // Nhân viên (cộng sự) tạo "dự án tổng" và các video con trong đó → xuất → Gửi duyệt. Chủ mở mục Chờ duyệt, xem video,
@@ -3887,6 +4056,7 @@
   }
   function taiTong() { return api("/du-an-tong").then(function (r) { if (r.ok) { S.tong = r.ds || []; S.toi = r.toi || S.toi; veTTDa(); } return r; }); }
   function hopDuAn(loc) {
+    S.hopTen = "du_an";
     api("/du-an").then(function (r) {
       var ds = r.du_an || [], tong = r.tong || [], toi = r.toi || { admin: true };
       S.tong = tong; S.toi = toi; loc = (typeof loc === "string" && loc) || S.locDa || "tat"; S.locDa = loc;
@@ -3919,7 +4089,7 @@
     });
   }
   function hopTong(t) {
-    t = t || {};
+    t = t || {}; S.hopTen = "";
     moHop("<h3>📁 " + (t.id ? "Sửa dự án tổng" : "Dự án tổng mới") + "</h3><p>Một dự án tổng chứa nhiều video con, ví dụ cả chuỗi video của một chiến dịch. Ghi rõ yêu cầu để cộng sự làm đúng ý.</p>" +
       "<label class=\"tl-o\"><span>Tên</span><input id=\"csTen\" type=\"text\" value=\"" + esc(t.ten || "") + "\" placeholder=\"VD: Chiến dịch Tết 2027\"></label>" +
       "<label class=\"tl-o\"><span>Yêu cầu, ghi chú cho cộng sự</span><textarea id=\"csMoTa\" rows=\"4\" placeholder=\"VD: 5 video 30 giây, phong cách TISA Vàng, cuối video mời nhắn tin\">" + esc(t.mo_ta || "") + "</textarea></label>" +
@@ -3951,6 +4121,7 @@
     return false;
   }
   function hopCongTac() {
+    S.hopTen = "gui_duyet";
     if (!S.da) return;
     var c = S.da.cong_tac || {}, tt = c.trang_thai || "dang_lam", la = !S.toi || S.toi.admin, xuat = S.daXuat || [];
     var ls = (c.lich_su || []).slice().reverse().map(function (x) { return "<div class=\"gy-mot\"><b>" + esc(x.ai || "") + "</b> · " + esc(x.viec || "") + " <small style=\"display:inline\">" + esc(ngayNgan(x.luc)) + "</small>" + (x.ghi ? "<br><span style=\"white-space:pre-wrap\">" + esc(x.ghi) + "</span>" : "") + "</div>"; }).join("");
@@ -4010,7 +4181,7 @@
   function hopAi() {
     if (!S.da) return;
     var co = S.da.media.some(function (m) { return m.loai !== "am"; });
-    moHop("<h3>✨ AI dựng nháp</h3><p>Mô tả video bạn muốn (sản phẩm, thông điệp, khách hàng, lời kêu gọi). AI chọn đoạn cắt từ các video đã tải và viết chữ lên màn hình, bạn sửa tay tiếp. " +
+    S.hopTen = ""; moHop("<h3>✨ AI dựng nháp</h3><p>Mô tả video bạn muốn (sản phẩm, thông điệp, khách hàng, lời kêu gọi). AI chọn đoạn cắt từ các video đã tải và viết chữ lên màn hình, bạn sửa tay tiếp. " +
       "Đợt này AI chỉ biết tên và độ dài tệp, chưa xem được hình và nghe lời nói.</p>" +
       (co ? "" : "<div class=\"loi\">Tải ít nhất một video hoặc ảnh trước đã.</div>") +
       "<textarea id=\"aiMoTa\" placeholder=\"Ví dụ: Video giới thiệu khoá học nấu ăn online cho mẹ bỉm, hook đánh vào việc không có thời gian, cuối video mời nhắn tin nhận ưu đãi.\"></textarea>" +
@@ -4144,15 +4315,66 @@
   function htmlKet(chon) {
     return "<div class=\"ket-ds\">" + KET.map(function (x) { return "<button type=\"button\" data-ket=\"" + x[0] + "\" class=\"" + ((chon || "") === x[0] ? "on" : "") + "\" title=\"" + esc(x[2]) + "\"><i class=\"ket-i ket-" + (x[0] || "thang") + "\"></i><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></button>"; }).join("") + "</div>";
   }
+  // S.xuat = {da, viec, pt, tt, giay, file, loi}: lần xuất đang chạy sống ngoài hộp thoại, đóng hộp hay mở dự án khác vẫn theo dõi tới xong.
+  var CO_XUAT = { "9:16": [[1080, 1920], [720, 1280]], "16:9": [[1920, 1080], [1280, 720]], "1:1": [[1080, 1080], [720, 720]], "4:5": [[1080, 1350], [720, 900]] };
+  function theoDoiXuat(x) {
+    var hut = 0;
+    (function hoi() {
+      if (S.xuat !== x || x.huy) return;
+      api("/du-an/" + x.da + "/xuat/" + x.viec).then(function (t) {
+        if (S.xuat !== x || x.huy) return;
+        if (!t.ok) {
+          if (t.mat && ++hut < 40) { x.chu = "Mất kết nối, đang thử lại…"; veTTXuat(); return setTimeout(hoi, 3000); }
+          x.tt = "loi"; x.loi = t.error; return veTTXuat();
+        }
+        hut = 0; x.chu = ""; x.tt = t.trang_thai; x.pt = t.phan_tram; x.giay = t.giay; x.file = t.file; x.loi = t.loi;
+        if (t.trang_thai === "dang_chay") { veTTXuat(); return setTimeout(hoi, 1000); }
+        if (t.trang_thai === "xong") {
+          if (S.da && S.da.id === x.da) S.daXuat = [{ file: t.file, luc: "vừa xong", mb: "" }].concat((S.daXuat || []).filter(function (y) { return y.file !== t.file; }));
+          if (!$("#xTT")) bao("Video \"" + x.ten + "\" đã xuất xong. Bấm Xuất video để xem và tải về.");
+        } else if (!$("#xTT") && t.trang_thai !== "da_huy") bao("Xuất video bị lỗi. Bấm Xuất video để xem.", true);
+        veTTXuat();
+      });
+    })();
+  }
+  function xuatDangChay() { var x = S.xuat; return !!(x && S.da && x.da === S.da.id && (x.tt === "dang_chay" || x.tt === "ve")); }
+  function veTTXuat() {
+    var nx = $("#btnXuat"), x = S.xuat, day = x && S.da && x.da === S.da.id;
+    if (nx) nx.textContent = day && (x.tt === "dang_chay" || x.tt === "ve") ? "Đang xuất " + (x.pt || 0) + "%" : "Xuất video";
+    var o = $("#xTT"), b = $("#xChay"); if (!o || !b) return;
+    if (!day) return;
+    var chay = x.tt === "dang_chay" || x.tt === "ve";
+    $("#hop").querySelectorAll("input[name=xCao], [data-ket]").forEach(function (e) { e.disabled = chay; });
+    if (chay) {
+      if (!$("#xThanh")) o.innerHTML = "<div class=\"tv-tien-do\"><i id=\"xThanh\"></i></div><p id=\"xChu\"></p>";
+      $("#xThanh").style.width = (x.pt || 0) + "%";
+      $("#xChu").textContent = x.chu || "Đang dựng " + (x.pt || 0) + "% · " + (x.giay || 0) + " giây. Đóng hộp này vẫn chạy tiếp, cứ làm việc khác.";
+      b.classList.remove("chinh"); b.textContent = "Huỷ xuất"; b.disabled = x.tt === "ve";
+      b.onclick = function () { x.huy = true; x.tt = "da_huy"; api("/du-an/" + x.da + "/xuat/" + x.viec + "/huy", { body: {} }); S.xuat = null; veTTXuat(); dongHop(); bao("Đã huỷ xuất video."); };
+      return;
+    }
+    b.disabled = false; b.classList.add("chinh");
+    if (x.tt === "xong") {
+      if (o.dataset.f === x.file) return; o.dataset.f = x.file;
+      var u = API + "/du-an/" + x.da + "/tai-ve/" + encodeURIComponent(x.file);
+      o.innerHTML = "<p class=\"x-xong\">✓ Xong sau " + (x.giay || 0) + " giây. Bấm <b>Tải về máy</b> để lưu video.</p><video controls playsinline src=\"" + u + "\"></video><p><button class=\"tv-nut nho nhe\" id=\"xLai\">Xuất lại bản mới</button></p>";
+      b.textContent = "⬇ Tải về máy"; b.onclick = function () { location.href = u + "?tai=1"; };
+      $("#xLai").onclick = function () { S.xuat = null; hopXuat(); };
+      return;
+    }
+    if (x.tt === "loi" || x.tt === "da_huy") { o.innerHTML = "<div class=\"loi\">" + esc(x.loi || "Lần xuất trước đã dừng.") + "</div>"; b.textContent = "Thử lại"; b.onclick = function () { S.xuat = null; hopXuat(); }; }
+  }
   function hopXuat() {
+    S.hopTen = "xuat";
     if (!S.da) return;
     dungPhat();
     if (!tongDai()) return bao("Timeline còn trống: tải video lên trước.", true);
-    var daXuat = (S.daXuat || []).map(function (x) { return "<div><div class=\"ten\">" + esc(x.file) + "<small>" + x.luc + " · " + x.mb + " MB</small></div><a class=\"tv-nut nho\" href=\"" + API + "/du-an/" + S.da.id + "/tai-ve/" + encodeURIComponent(x.file) + "?tai=1\">Tải về</a></div>"; }).join("");
-    var khongFF = S.ff === false;
-    moHop("<h3>Xuất video</h3><p>Video dọc 9:16, dài " + gio(tongDai()) + ". TISA BOT dựng bằng ffmpeg trên máy này, bạn cứ làm việc khác trong lúc chờ.</p>" +
+    var daXuat = (S.daXuat || []).map(function (x) { return "<div><div class=\"ten\">" + esc(x.file) + "<small>" + x.luc + (x.mb ? " · " + x.mb + " MB" : "") + "</small></div><a class=\"tv-nut nho\" href=\"" + API + "/du-an/" + S.da.id + "/tai-ve/" + encodeURIComponent(x.file) + "?tai=1\">Tải về</a></div>"; }).join("");
+    var khongFF = S.ff === false, tl = S.da.ti_le || "9:16", co = CO_XUAT[tl] || CO_XUAT["9:16"];
+    var huong = { "9:16": "Video dọc 9:16", "16:9": "Video ngang 16:9", "1:1": "Video vuông 1:1", "4:5": "Video dọc 4:5" }[tl] || "Video " + tl;
+    moHop("<h3>Xuất video</h3><p>" + huong + ", dài " + gio(tongDai()) + ". TISA BOT dựng ngay trên máy này, bạn cứ làm việc khác trong lúc chờ.</p>" +
       (khongFF ? "<div class=\"loi\" id=\"ffLoi\">Máy chưa có bộ xuất video (ffmpeg).</div><div class=\"hang\"><button class=\"tv-nut\" id=\"btnCaiFF\">⚡ Cài đặt ngay</button></div>" : "") +
-      "<div class=\"tv-o\" style=\"margin-top:6px\"><label><input type=\"radio\" name=\"xCao\" value=\"1920\" checked> 1080×1920 (Full HD)</label><label><input type=\"radio\" name=\"xCao\" value=\"1280\"> 720×1280 (nhẹ, nhanh)</label></div>" +
+      "<div class=\"tv-o\" style=\"margin-top:6px\"><label><input type=\"radio\" name=\"xCao\" value=\"1920\" checked> " + co[0].join("×") + " (nét nhất)</label><label><input type=\"radio\" name=\"xCao\" value=\"1280\"> " + co[1].join("×") + " (nhẹ, nhanh)</label></div>" +
       "<div class=\"tv-nhom\" style=\"margin-top:12px\">Kết video <small style=\"color:var(--mo);font-weight:400\">· không kết ngang, hình và âm thanh khép lại mượt</small></div>" + htmlKet((S.da.ket || {}).kieu) +
       "<div id=\"xTT\"></div>" +
       "<div class=\"hang\"><button class=\"tv-nut nhe\" id=\"xDong\">Đóng</button><button class=\"tv-nut chinh\" id=\"xChay\"" + (khongFF ? " disabled" : "") + ">Bắt đầu xuất</button></div>" +
@@ -4162,41 +4384,23 @@
     var cai = $("#btnCaiFF");
     if (cai) cai.onclick = function () { kiemCongCu(false).then(function () { hopCongCu("xuất video", hopXuat); }); };
     $("#xChay").onclick = function () {
-      var b = this; b.disabled = true; b.textContent = "Đang chuẩn bị…";
+      var b = this, g = giuDuAn(); b.disabled = true; b.textContent = "Đang chuẩn bị…";
       var cao = (document.querySelector("input[name=xCao]:checked") || {}).value || "1920";
-      $("#xTT").innerHTML = "<div class=\"tv-tien-do\"><i id=\"xThanh\"></i></div><p id=\"xChu\">Đang vẽ chữ và hình…</p>";
-      veLopXuat(cao, function (i, n, so) { $("#xThanh").style.width = Math.round(i / n * 100) + "%"; $("#xChu").textContent = "Đang vẽ chữ và hình… " + so + " ảnh"; }).then(function (l) {
-        $("#xThanh").style.width = "0%"; $("#xChu").textContent = "Đang gửi lớp chữ (" + l.anh.length + " ảnh)…";
-        return guiXuat({ du_an: goiLuu().du_an, cao: cao, khung: l.khung }, l.anh, function (f) { $("#xThanh").style.width = Math.round(f * 100) + "%"; });
+      var x = S.xuat = { da: g.id, ten: S.da.ten || "", tt: "ve", pt: 0, chu: "Đang vẽ chữ và hình…" };
+      S.hopKhoa = "Đang vẽ chữ để xuất, chờ vài giây rồi hãy đóng.";
+      function tien(pt, chu) { x.pt = pt; if (chu) x.chu = chu; veTTXuat(); }
+      veTTXuat();
+      veLopXuat(cao, function (i, n, so) { tien(Math.round(i / n * 100), "Đang vẽ chữ và hình… " + so + " ảnh"); }).then(function (l) {
+        tien(0, "Đang gửi lớp chữ (" + l.anh.length + " ảnh)…");
+        return guiXuat({ du_an: goiLuu().du_an, cao: cao, khung: l.khung }, l.anh, function (f) { tien(Math.round(f * 100)); });
       }).then(function (r) {
-        if (!r.ok) { b.disabled = false; b.textContent = "Thử lại"; $("#xTT").innerHTML = "<div class=\"loi\">" + esc(r.error || "Không xuất được") + "</div>"; if (r.ffmpeg === false) S.ff = false; return; }
-        S.daLuu = true; trangThaiLuu("Đã lưu");
-        b.textContent = "Huỷ xuất"; b.disabled = false; b.classList.remove("chinh");
-        var viec = r.viec, dung = false;
-        b.onclick = function () { dung = true; api("/du-an/" + S.da.id + "/xuat/" + viec + "/huy", { body: {} }); dongHop(); bao("Đã huỷ xuất video."); };
-        S.hop = function () { if (!dung) bao("Video vẫn đang xuất ở nền. Mở lại \"Xuất video\" để xem."); dung = true; };
-        (function hoi() {
-          if (dung) return;
-          api("/du-an/" + S.da.id + "/xuat/" + viec).then(function (t) {
-            if (dung) return;
-            if (!t.ok) { $("#xTT").innerHTML = "<div class=\"loi\">" + esc(t.error) + "</div>"; return; }
-            if (t.trang_thai === "dang_chay") {
-              $("#xThanh").style.width = t.phan_tram + "%"; $("#xChu").textContent = "Đang dựng " + t.phan_tram + "% · " + t.giay + " giây";
-              return setTimeout(hoi, 1000);
-            }
-            if (t.trang_thai === "xong") {
-              var u = API + "/du-an/" + S.da.id + "/tai-ve/" + encodeURIComponent(t.file);
-              S.daXuat = [{ file: t.file, luc: "vừa xong", mb: "" }].concat(S.daXuat || []);
-              $("#xTT").innerHTML = "<p style=\"margin-top:10px;color:var(--la)\">Xong sau " + t.giay + " giây.</p><video controls src=\"" + u + "\"></video>";
-              b.textContent = "Tải về máy"; b.classList.add("chinh"); b.onclick = function () { location.href = u + "?tai=1"; };
-              S.hop = null; return;
-            }
-            b.textContent = "Thử lại"; b.classList.add("chinh"); b.onclick = function () { dongHop(); hopXuat(); };
-            $("#xTT").innerHTML = "<div class=\"loi\">" + esc(t.loi || "Xuất lỗi") + "</div>";
-          });
-        })();
-      });
+        S.hopKhoa = null;
+        if (!r.ok) { x.tt = "loi"; x.loi = r.error || "Không xuất được"; if (r.ffmpeg === false) S.ff = false; return veTTXuat(); }
+        if (g.con()) { S.daLuu = true; trangThaiLuu("Đã lưu"); }
+        x.viec = r.viec; x.tt = "dang_chay"; x.pt = 0; x.chu = ""; veTTXuat(); theoDoiXuat(x);
+      }).catch(function (e) { S.hopKhoa = null; x.tt = "loi"; x.loi = (e && e.message) || String(e); veTTXuat(); });
     };
+    veTTXuat();
   }
 
   // ------------------------------------------------------------ phím tắt
@@ -4204,7 +4408,7 @@
     var t = e.target, go = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     var cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (cmd && k === "s") { e.preventDefault(); luu(); return; }
-    if (!$("#nenHop").hidden) { if (e.key === "Escape") dongHop(); return; }
+    if (!$("#nenHop").hidden) { if (e.key === "Escape") xinDong(); return; }
     if (go && t.type !== "range" && t.type !== "checkbox") return;
     if (cmd && k === "z") { e.preventDefault(); if (e.shiftKey) lamLai(); else hoanTac(); return; }
     if (cmd && k === "y") { e.preventDefault(); lamLai(); return; }
@@ -4240,7 +4444,7 @@
     $("#btnToi1").onclick = function () { tua(S.t + 1); };
     $("#btnHoanTac").onclick = hoanTac; $("#btnLamLai").onclick = lamLai;
     $("#btnLuu").onclick = function () { luu().then(function () { if (S.daLuu) bao("Đã lưu."); }); };
-    $("#btnXuat").onclick = hopXuat; if ($("#btnGuiDuyet")) $("#btnGuiDuyet").onclick = hopCongTac; if ($("#daTT")) $("#daTT").onclick = hopCongTac; taiTong(); $("#btnAi").onclick = hopAiLamGiup; $("#btnThietLap").onclick = hopThietLap; $("#btnNhanBan").onclick = function () { hopNhanBan(); };
+    $("#btnXuat").onclick = hopXuat; if ($("#btnGuiDuyet")) $("#btnGuiDuyet").onclick = hopCongTac; if ($("#daTT")) $("#daTT").onclick = hopCongTac; taiTong(); $("#btnAi").onclick = hopAiLamGiup; $("#btnThietLap").onclick = function () { if (S.gon) hopGon(); else hopThietLap(); }; $("#btnNhanBan").onclick = function () { hopNhanBan(); };
     if (window.TISAChuNeon) window.TISAChuNeon.khiNap(function () { veLai(); if (S.tab === "cn") window.TISAChuNeon.veXem($("#thuVien")); }); $("#btnDuAn").onclick = hopDuAn;
     $("#btnPhuDe").onclick = function () { hopPhuDe(); }; $("#btnCatLang").onclick = hopCatLang;
     $("#btnTach").onclick = tach; $("#btnNhan").onclick = nhanDoi; $("#btnXoaKhoi").onclick = xoaChon;
@@ -4275,6 +4479,11 @@
     requestAnimationFrame(vong);
     khoiDong();
   }
-  window.TISAVideo = { S: S, luu: luu, tua: tua, them: themTuThuVien, veKhoi: veKhoi, doan: doanVideo, catKhoang: catKhoang, taoPhuDe: taoPhuDe, veLopXuat: veLopXuat, tuTrenTimeline: tuTrenTimeline };
+  window.TISAVideo = {
+    api: api, bao: bao, esc: esc, gio: gio, media: media, khoi: khoi, LOAI: LOAI, TI_LE: TI_LE, tongDai: tongDai, phat: phat, dungPhat: dungPhat, hoanTac: hoanTac, lamLai: lamLai, tach: tach, xoaChon: xoaChon,
+    moHop: moHop, dongHop: dongHop, xinDong: xinDong, taiTep: taiTep, moDuAn: moDuAn, taoDuAn: taoDuAn, doiTiLe: doiTiLe, veTimeline: veTimeline, veThuocTinh: veThuocTinh, vuaKhung: vuaKhung, chon: chon, xuatDangChay: xuatDangChay,
+    hop: { gon: hopGon, thiet_lap: hopThietLap, lam_nhanh: hopAiLamGiup, gop_y: hopGopY, zoom: hopCatZoom, nhan_ban: hopNhanBan, phu_de: hopPhuDe, chuyen: hopChuyen, mau: hopMau, cat_got: hopCatGot, cat_lang: hopCatLang, hook: hopHook, broll: hopBrollAi,
+      xuat: hopXuat, gui_duyet: hopCongTac, du_an: hopDuAn, cong_cu: function () { kiemCongCu(false).then(function () { hopCongCu(); }); } },
+    S: S, luu: luu, tua: tua, them: themTuThuVien, veKhoi: veKhoi, doan: doanVideo, catKhoang: catKhoang, taoPhuDe: taoPhuDe, veLopXuat: veLopXuat, tuTrenTimeline: tuTrenTimeline };
   batDau();
 })();

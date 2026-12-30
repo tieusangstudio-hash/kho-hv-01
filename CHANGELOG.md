@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.176] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V5.27: Dựng video dễ dùng hơn, có trợ lý nói chuyện chỉ từng nút.** Mở mục Dựng video là vào chế độ **Dễ dùng**: chỉ hiện nút cần thiết, hỏi "Hôm nay bạn muốn làm gì?" và có bảng 4 bước bên phải luôn chỉ việc kế tiếp. Muốn đủ công cụ như cũ thì bấm **Đầy đủ** ở đầu trang.
+- **Hỏi trợ lý:** bấm 🎧 rồi gõ hoặc nói, ví dụ "thêm nhạc thế nào", "mở phụ đề". Trợ lý trả lời bằng tiếng, kèm nút mở đúng công cụ, không tự xoá, không tự tiêu credit.
+- **Giọng ChatGPT cho trợ lý:** máy đã nối ChatGPT thì trợ lý nói bằng giọng ChatGPT, chọn 1 trong 9 giọng ở ô Giọng nói. Chưa nối hoặc hết lượt thì tự dùng giọng Hoài My.
+- **Chỉ tôi từng bước:** 8 bài, nút cần bấm tự sáng lên, có nút "Bấm hộ tôi". Mỗi hộp công cụ có thêm phần **Cách dùng**, trang hướng dẫn có mục Bắt đầu nhanh.
+- **AI dựng giúp** chỉ còn 3 câu hỏi, có hình xem trước từng kiểu.
+### Sửa lỗi
+- Đổi sang video khác hoặc đóng hộp lúc AI đang làm thì kết quả không còn bị ghi nhầm vào video khác.
+- Tải nhiều tệp cùng lúc vào đúng thứ tự đã chọn. Tải lại trang không mất thiết lập, mở lại hộp xuất vẫn thấy phần trăm đang chạy.
+- Nút Tách bấm là ăn, phụ đề không chồng nhau, chữ mới không đè lên mặt người nói.
+- Danh sách "Đã xuất trước đây" chỉ hiện video đã xuất xong, không còn tải nhầm tệp đang ghi dở. Mở Dựng video ở hai trang cùng lúc không còn báo lỗi khi kiểm tra công cụ.
+- AI lỗi, hết giờ hoặc chưa đăng nhập thì báo rõ lý do, không còn báo chung chung là không tách được đoạn nào.
+- Màn hình điện thoại không còn bị cắt mất nút, tên kiểu dựng đọc rõ ở giao diện sáng.
+
 ## [0.631.174] - 2026-12-29
 ### Sửa lỗi
 - **Bộ TISA V5.25: dùng nhiều máy, đổi máy chính không còn làm mất đăng nhập Zalo.** Trước đây chuyển một nick Zalo sang máy khác rồi đổi máy chính hoặc khởi động lại, máy mới có thể báo phải quét lại mã dù nick vẫn còn đăng nhập. Giờ mỗi máy giữ đúng chỗ lưu đăng nhập của mình.

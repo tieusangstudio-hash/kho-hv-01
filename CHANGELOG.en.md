@@ -8,6 +8,21 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.176] - 2026-12-30
+### Added
+- **TISA V5.27: Video editing is easier, with an assistant that talks you through each button.** The page now opens in **Easy** mode: only the buttons you need, a "What would you like to do today?" start screen and a 4-step panel that always shows the next step. Press **Full** at the top for every tool.
+- **Ask the assistant:** press 🎧, then type or speak. It answers aloud with buttons that open the right tool. It never deletes anything and never spends credits by itself.
+- **ChatGPT voice:** if ChatGPT is connected, the assistant speaks with a ChatGPT voice; pick one of 9 in the Voice box. Without ChatGPT, or when its quota runs out, it uses the Hoai My voice.
+- **Show me step by step:** 8 lessons that light up the button to press, with "Press it for me". Every tool window has a **How to use** section, and the guide has a quick start.
+- **AI edit** now asks only 3 questions and shows a preview of each style.
+### Fixed
+- Switching projects or closing a window while the AI is working no longer writes the result into another video.
+- Several files uploaded together keep their order. Reloading keeps your settings, and reopening the export window still shows the progress.
+- Split always works, subtitles no longer overlap, and new text no longer covers the speaker's face.
+- The list of earlier exports shows finished videos only, never a file that is still being written. Opening the editor in two tabs at once no longer fails while checking the tools.
+- When the AI fails, times out or is not signed in, the message now says why.
+- Buttons are no longer cut off on phones, and style names are readable in the light theme.
+
 ## [0.631.174] - 2026-12-29
 ### Fixed
 - **TISA V5.25: with several machines, changing the main machine no longer loses a Zalo sign-in.** After moving a Zalo account to another machine and then changing the main machine or restarting, the new machine could ask for the QR code again although the account was still signed in. Each machine now keeps its own sign-in folder.

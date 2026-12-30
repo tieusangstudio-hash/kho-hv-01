@@ -51,6 +51,8 @@
   .hd .ck { list-style: none; padding: 0; columns: 2; column-gap: 20px; }
   .hd .ck li { break-inside: avoid; padding-left: 26px; position: relative; }
   .hd .ck li::before { content: "☐"; position: absolute; left: 4px; color: var(--nhan); font-weight: 700; }
+  .hd .lam-thu { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hd .lam-thu .tv-nut { padding: 10px 13px; font-size: 13.5px; }
   .hd .x { color: #f0506e; font-weight: 700; }
   .hd .v { color: #12b886; font-weight: 700; }
   @media (max-width: 860px) { .hd { grid-template-columns: 1fr; } .hd-muc-luc { position: static; flex-direction: row; flex-wrap: wrap; } .hd-muc-luc b { width: 100%; } .hd .chon { grid-template-columns: 1fr; } .hd .ck { columns: 1; } }
@@ -70,6 +72,7 @@
 <div class="hd">
   <nav class="hd-muc-luc">
     <b>Mục lục</b>
+    <a href="#nhanh">★ Bắt đầu nhanh</a>
     <a href="#tong-quan">1. Chọn đúng công cụ</a>
     <a href="#chuan-bi">2. Chuẩn bị một lần</a>
     <a href="#kho">3. Kho thương hiệu</a>
@@ -87,9 +90,27 @@
   <main class="hd-than">
     <div class="hd-bia">
       <h1>Làm video tự động trong TISA BOT, đẹp và đúng ý ngay từ lần đầu</h1>
-      <p>Trang này dành cho cộng sự được giao quản lý phần dựng video. Đọc một lượt (khoảng 15 phút), làm theo phần <b>Chuẩn bị một lần</b>, sau đó mỗi video chỉ cần đi theo đúng quy trình. AI làm phần nặng; việc của bạn là chọn đúng nguyên liệu, duyệt từng bước và góp ý cụ thể.</p>
-      <span class="the">Áp dụng cho TISA BOT từ V5.18 · Trình dựng video + TISA Studio</span>
+      <p>Trang này dành cho cộng sự được giao quản lý phần dựng video. Mới dùng lần đầu thì chỉ cần đọc phần <b>Bắt đầu nhanh</b>. Muốn làm chủ mọi tính năng thì đọc hết một lượt (khoảng 15 phút), làm theo phần <b>Chuẩn bị một lần</b>, sau đó mỗi video chỉ cần đi theo đúng quy trình. AI làm phần nặng; việc của bạn là chọn đúng nguyên liệu, duyệt từng bước và góp ý cụ thể.</p>
+      <span class="the">Áp dụng cho TISA BOT từ V5.27 · Trình dựng video + TISA Studio</span>
     </div>
+
+    <section id="nhanh">
+      <h2><span class="so">★</span>Bắt đầu nhanh: 4 bước là có video</h2>
+      <p class="phu">Trình dựng video mở lên ở chế độ <b>Dễ dùng</b>, chỉ hiện nút cần thiết. Cột bên phải luôn cho biết đang ở bước mấy và bấm gì tiếp.</p>
+      <ol class="buoc">
+        <li><b>Đưa video vào</b>Bấm <span class="nut">Tôi đã quay video</span> ở màn hình đầu, hoặc kéo tệp thả vào trang.</li>
+        <li><b>AI dựng giúp</b>Trả lời 3 câu: video thuộc loại nào, thích kiểu nhìn nào, nói về gì. Bấm <span class="nut">✨ Bắt đầu, AI làm giúp</span>, chờ bảng ý tưởng, bỏ ý không thích rồi bấm <span class="nut">Duyệt và dựng</span>.</li>
+        <li><b>Xem lại, sửa chỗ chưa ưng</b>Bấm thẳng vào chữ trên video để sửa. Hoặc bấm <span class="nut">🗣 Góp ý AI sửa</span> rồi nói chỗ cần sửa.</li>
+        <li><b>Xuất video</b>Bấm <span class="nut">Xuất video</span>, xong bấm <span class="nut">⬇ Tải về máy</span> là đăng được.</li>
+      </ol>
+      <h3>Làm thử ngay, trang chỉ từng nút</h3>
+      <p>Bấm một bài. Trình dựng mở ra, nút cần bấm sáng lên, bấm xong tự sang bước kế. Mệt thì bấm <b>Bấm hộ tôi</b>.</p>
+      <p class="lam-thu"><a class="tv-nut" href="/tisa-video/?chi=dau_tien">✨ Video đầu tiên cùng AI</a> <a class="tv-nut" href="/tisa-video/?chi=phu_de">💬 Thêm phụ đề</a> <a class="tv-nut" href="/tisa-video/?chi=cat_tach">✂ Cắt bỏ đoạn thừa</a> <a class="tv-nut" href="/tisa-video/?chi=chu_nhac">🎵 Thêm chữ và nhạc</a> <a class="tv-nut" href="/tisa-video/?chi=gop_y">🗣 Nhờ AI sửa</a> <a class="tv-nut" href="/tisa-video/?chi=zoom">🎥 Cắt buổi Zoom</a> <a class="tv-nut" href="/tisa-video/?chi=xuat">⬇ Xuất video</a> <a class="tv-nut" href="/tisa-video/?chi=man_hinh">👀 Làm quen màn hình</a></p>
+      <h3>Hỏi trợ lý bằng giọng nói</h3>
+      <p>Nút <span class="nut">🎧 Hỏi trợ lý</span> ở đầu trang. Bấm micro rồi nói, ví dụ "thêm nhạc nền thế nào", "chữ che mặt thì làm sao", hoặc ra lệnh "mở phụ đề", "phát video", "hoàn tác". Trợ lý trả lời bằng tiếng, kèm nút mở đúng công cụ. Trợ lý chỉ hướng dẫn và mở công cụ, không tự xoá, không tự tiêu credit.</p>
+      <p>Máy đã nối ChatGPT ở trang Models thì trợ lý nói bằng giọng ChatGPT. Muốn đổi giọng, chọn ở ô <span class="nut">Giọng nói</span> trong khung trợ lý. Chưa nối hoặc hết lượt thì trợ lý tự dùng giọng Hoài My.</p>
+      <div class="luu-y"><b>Hai chế độ màn hình:</b> <span class="nut">Dễ dùng</span> cho người mới, cần nút khác thì bấm <span class="nut">⋯ Tất cả công cụ</span>. <span class="nut">Đầy đủ</span> hiện hết công cụ ở cột trái. Các mục bên dưới nói tới nút ở cột trái là nói theo chế độ Đầy đủ. Trong mỗi hộp công cụ đều có <span class="nut">❓ Cách dùng</span>.</div>
+    </section>
 
     <section id="tong-quan">
       <h2><span class="so">1</span>Chọn đúng công cụ</h2>
@@ -107,7 +128,7 @@
       <p class="phu">Làm kỹ phần này thì video nào cũng đồng bộ thương hiệu, không phải chọn lại từ đầu.</p>
       <div class="bang"><table>
         <tr><th style="width:34%">Việc</th><th>Làm ở đâu, làm thế nào</th></tr>
-        <tr><td><b>Cài đủ công cụ dựng</b></td><td>Trình dựng video, nút <span class="nut">🧰</span> trên cùng. Mục nào báo "Thiếu" thì bấm <span class="nut">Cài đặt ngay</span>. Cần đủ ffmpeg (xuất video) và bộ nghe lời nói (phụ đề, cắt khoảng lặng).</td></tr>
+        <tr><td><b>Cài đủ công cụ dựng</b></td><td>Trình dựng video, nút bánh răng <span class="nut">⚙</span> ở góc trên bên phải. Mục nào báo "Thiếu" thì bấm <span class="nut">Cài đặt ngay</span>. Cần đủ ffmpeg (xuất video) và bộ nghe lời nói (phụ đề, cắt khoảng lặng).</td></tr>
         <tr><td><b>Kho thương hiệu: KOL/KOC và sản phẩm</b></td><td>TISA Studio, trang đầu, mục <span class="nut">📚 Kho thương hiệu</span>. Xem chi tiết ở <a href="#kho">mục 3</a>. Đây là việc quan trọng nhất cho video quảng cáo.</td></tr>
         <tr><td><b>Màu thương hiệu</b></td><td>Trình dựng, <span class="nut">✨ AI tự edit</span>, mục màu sắc, tải logo hoặc ảnh nhận diện lên để AI tách bộ màu. Lưu lại thành mẫu.</td></tr>
         <tr><td><b>Mẫu edit chuẩn của công ty</b></td><td>Trong <span class="nut">✨ AI tự edit</span>: chọn phong cách graphic, font, màu, kiểu phụ đề, nhạc, B-roll, rồi bấm <b>Lưu thành mẫu của tôi</b> (ví dụ "Reels kiến thức", "Video bán hàng"). Lần sau chỉ chọn mẫu.</td></tr>
@@ -252,7 +273,7 @@
       <h2><span class="so">11</span>Lỗi thường gặp và cách xử lý</h2>
       <div class="bang"><table>
         <tr><th style="width:34%">Hiện tượng</th><th>Cách xử lý</th></tr>
-        <tr><td>Không làm được phụ đề, không xuất được</td><td>Bấm <span class="nut">🧰</span>, cài mục đang báo "Thiếu". Cài xong tải lại trang.</td></tr>
+        <tr><td>Không làm được phụ đề, không xuất được</td><td>Bấm <span class="nut">⚙</span>, cài mục đang báo "Thiếu". Cài xong tải lại trang.</td></tr>
         <tr><td>Nhân vật mỗi cảnh một khuôn mặt</td><td>Chưa có ảnh tham chiếu, hoặc cảnh chưa gắn nhân vật. Chọn gương mặt từ kho, bấm tên nhân vật ở từng cảnh để gắn, tạo lại ảnh cảnh đó.</td></tr>
         <tr><td>SnapGen báo lỗi hoặc hết credit</td><td>Kiểm tra khoá và credit trong tài khoản SnapGen. Có thể chuyển sang chế độ Google Flow ở bước Ý tưởng, mục 5.</td></tr>
         <tr><td>Studio báo "Cần anh/chị làm trên cửa sổ Flow"</td><td>Mở cửa sổ Chrome của TISA BOT, tự đăng nhập Google hoặc giải CAPTCHA, rồi bấm <span class="nut">Tôi làm xong rồi</span>. AI làm tiếp.</td></tr>

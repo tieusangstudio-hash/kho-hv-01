@@ -163,7 +163,7 @@ hr.tt { border: 0; border-top: 1px solid var(--vien); margin: 14px 0; }
 .tv-ds-da small { color: var(--mo); display: block; }
 .tv-o { display: flex; gap: 8px; flex-wrap: wrap; }
 .tv-o label { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--vien); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
-.tv-thong-bao { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2f39; border: 1px solid var(--vien); border-radius: 10px; padding: 10px 16px; z-index: 60; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); max-width: 80vw; }
+.tv-thong-bao { position: fixed; left: 50%; top: 64px; pointer-events: none; transform: translateX(-50%); background: #2b2f39; border: 1px solid var(--vien); border-radius: 10px; padding: 10px 16px; z-index: 60; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); max-width: 80vw; }
 .tv-thong-bao.loi { border-color: #a33; color: #ffb3b3; }
 a.tv-nut { text-decoration: none; color: inherit; display: inline-block; }
 .tt-dong > label.tt-mau { justify-content: flex-start; color: var(--chu); font-size: 13px; }
@@ -740,7 +740,7 @@ a.tv-nut { text-decoration: none; color: inherit; display: inline-block; }
 .pd-the.on { border-color: var(--nhan); box-shadow: 0 0 0 1px var(--nhan); }
 .pd-the input { display: none; }
 .pd-the canvas { width: 100%; height: auto; display: block; }
-.pd-the span { font-size: 12px; padding: 6px 8px; background: rgba(0,0,0,.35); }
+.pd-the span { font-size: 12px; color: #fff; padding: 6px 8px; background: rgba(0,0,0,.35); }
 .pd-the i { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
 .tv-hop .tv-chon, #hop .tv-chon { position: static; }
 .br-mang { margin-top: 6px; }

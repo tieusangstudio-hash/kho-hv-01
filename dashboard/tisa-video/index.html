@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
 <script>(function(){try{var m=localStorage.getItem("tisa.theme"),L=m==="light";if(m==="auto"){var p=/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(localStorage.getItem("tisa.theme.schedule")||"")||[0,6,0,18,0],a=p[1]*60+ +p[2],b=p[3]*60+ +p[4],d=new Date(),n=d.getHours()*60+d.getMinutes();L=a!==b&&(a<b?n>=a&&n<b:n>=a||n<b);}if(L)document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
 <link rel="stylesheet" href="/tisa-video/tai-nguyen/video.css">
+<link rel="stylesheet" href="/tisa-video/tai-nguyen/video-huong-dan.css">
 </head>
 <body>
 <div class="tv" id="tv">
@@ -18,7 +19,13 @@
       <input class="tv-ten" id="tenDuAn" maxlength="120" spellcheck="false" aria-label="Tên dự án">
       <span class="tv-tt-luu" id="ttLuu"></span>
     </div>
-    <div class="tv-dau-giua"></div>
+    <div class="tv-dau-giua">
+      <div class="cd-chon" id="cheDo" role="group" aria-label="Kiểu màn hình">
+        <button data-cd="de" title="Chỉ hiện nút hay dùng, có bảng 4 bước chỉ việc">Dễ dùng</button>
+        <button data-cd="du" title="Hiện hết công cụ, dành cho người đã quen">Đầy đủ</button>
+      </div>
+      <button class="tv-nut cd-tl" id="btnTroLy" title="Gõ hoặc nói, trợ lý chỉ cách làm và mở đúng công cụ">🎧 <span>Hỏi trợ lý</span></button>
+    </div>
     <div class="tv-dau-phai">
       <button class="tv-nut nhe cc banh-rang" id="btnCongCu" title="Cài đặt: công cụ edit (ffmpeg, tải video, nghe lời nói)" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="tv-nut nhe cc" id="btnGiaoDien" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện sáng tối"><span class="gd-toi">🌙</span><span class="gd-sang">☀️</span></button>
@@ -50,6 +57,7 @@
   </nav>
 
   <main class="tv-than">
+    <div class="bd-man" id="manBatDau" hidden></div>
     <aside class="tv-trai">
       <nav class="tv-tab" id="tabTrai">
         <button data-tab="chu" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Chữ</span></button>
@@ -143,6 +151,10 @@
 <script src="/tisa-video/tai-nguyen/video-chu-neon.js"></script>
 <script src="/tisa-video/tai-nguyen/video-phong-cach.js"></script>
 <script src="/tisa-video/tai-nguyen/video.js"></script>
+<script src="/tisa-video/tai-nguyen/tro-ly-du-lieu.js"></script>
+<script src="/tisa-video/tai-nguyen/video-huong-dan.js"></script>
+<script src="/static/tisa-giong-chatgpt.js?v=2"></script>
+<script src="/tisa-video/tai-nguyen/video-tro-ly.js"></script>
 <script src="/tisa-video/tai-nguyen/giao-dien.js"></script>
 </body>
 </html>

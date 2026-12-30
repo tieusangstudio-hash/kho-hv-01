@@ -126,6 +126,17 @@ _ff_cache: Dict[str, Any] = {}
 
 
 _PIP = {"dang": 0}
+_khoa_goi = threading.Lock()
+
+
+def _quen_goi() -> None:
+    """Cho Python nhìn lại các gói vừa cài. Hai trang hỏi cùng lúc thì hàm của Python tự vấp (KeyError), nên làm lần lượt và bỏ qua lỗi đó."""
+    import importlib
+    with _khoa_goi:
+        try:
+            importlib.invalidate_caches()
+        except (KeyError, RuntimeError):
+            pass
 
 
 def _ffmpeg_goi() -> List[str]:
@@ -134,9 +145,8 @@ def _ffmpeg_goi() -> List[str]:
     if _PIP["dang"]:
         return []
     try:
-        import importlib
         import importlib.util
-        importlib.invalidate_caches()
+        _quen_goi()
         sp = importlib.util.find_spec("imageio_ffmpeg")
         thu = Path(sp.origin).parent / "binaries" if sp and sp.origin else None
         return [str(x) for x in sorted(thu.glob("ffmpeg-*"), reverse=True)] if thu and thu.is_dir() else []
@@ -223,9 +233,8 @@ def cai_ffmpeg_nen() -> None:
             if e:
                 _cai["loi"] = e
             else:
-                import importlib
                 import site
-                importlib.invalidate_caches()
+                _quen_goi()
                 try:
                     for d in site.getsitepackages():
                         if d not in sys.path:
@@ -255,9 +264,8 @@ _cc: Dict[str, Any] = {"dang": False, "buoc": "", "loi": "", "xong": []}
 
 
 def _co_goi(mod: str) -> bool:
-    import importlib
     import importlib.util
-    importlib.invalidate_caches()
+    _quen_goi()
     try:
         return importlib.util.find_spec(mod) is not None
     except Exception:  # noqa: BLE001
@@ -1247,6 +1255,17 @@ def tach_hai_buoc(args: List[str], tep_am: Path) -> tuple:
     return a1, a2
 
 
+def _dua_ra(tam: Path, ra: Path) -> None:
+    """Đổi chỗ tệp vừa dựng xong. Windows: phần mềm diệt virus hay giữ tệp mới vài giây, chờ rồi thử lại."""
+    for i in range(20):
+        try:
+            return os.replace(tam, ra)
+        except PermissionError:
+            if i == 19:
+                raise
+            time.sleep(0.5)
+
+
 def bat_dau_xuat(d: dict, khung: List[dict], anh: Dict[int, bytes], cao: int) -> str:
     """khung: [{"i": số ảnh, "d": giây}] nối nhau từ giây 0; anh: số ảnh -> bytes PNG (trình duyệt vẽ)."""
     ff = tim_ffmpeg()
@@ -1263,7 +1282,8 @@ def bat_dau_xuat(d: dict, khung: List[dict], anh: Dict[int, bytes], cao: int) ->
     lop = ghi_lop(thu_tam, khung, anh)
     ten = re.sub(r"[^A-Za-z0-9-]+", "-", _khong_dau(d.get("ten") or "video")).strip("-")[:40] or "video"
     ra = t / "xuat" / ("%s-%s.mp4" % (ten, time.strftime("%Y%m%d-%H%M%S")))
-    args, tong = dung_lenh(d, lop, thu_tam, ra, ff, cao)
+    ra_tam = thu_tam / ra.name      # ghi vào chỗ tạm, xong hẳn mới đưa ra: danh sách đã xuất không bao giờ có tệp dở
+    args, tong = dung_lenh(d, lop, thu_tam, ra_tam, ff, cao)
     v = {"id": job, "du_an": d["id"], "trang_thai": "dang_chay", "phan_tram": 0, "loi": "", "file": "", "bat_dau": time.time(),
          "tong": tong, "proc": None}
     with _khoa:
@@ -1313,12 +1333,12 @@ def bat_dau_xuat(d: dict, khung: List[dict], anh: Dict[int, bytes], cao: int) ->
             p.wait()
             tl.join(timeout=5)
             if v["trang_thai"] == "da_huy":
-                ra.unlink(missing_ok=True)
+                pass
             elif v.get("qua_gio"):
-                ra.unlink(missing_ok=True)
                 v.update(trang_thai="loi", loi="ffmpeg dựng quá độ dài video nên đã dừng. Bấm Thử lại.")
                 print("[tisa_video] xuất quá giờ:\n" + "\n".join(nhat[-30:]), file=sys.stderr, flush=True)
-            elif p.returncode == 0 and ra.is_file():
+            elif p.returncode == 0 and ra_tam.is_file():
+                _dua_ra(ra_tam, ra)
                 v.update(trang_thai="xong", phan_tram=100, file=ra.name)
             else:
                 v.update(trang_thai="loi", loi="ffmpeg báo lỗi: " + " | ".join(nhat[-6:])[-900:])
@@ -1889,9 +1909,11 @@ def _nap_kho_chay() -> None:
 
 def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitable[str]]] = None,
         nghe: Optional[Callable[..., Awaitable[dict]]] = None,
-        xem_anh: Optional[Callable[..., Awaitable[dict]]] = None) -> None:
+        xem_anh: Optional[Callable[..., Awaitable[dict]]] = None,
+        nhanh: Optional[Callable[..., Awaitable[str]]] = None) -> None:
     """chu(request): người gọi là chủ máy (đăng nhập TISA BOT, token API, hoặc nhân viên được cổng phân quyền cho qua).
-    nghe(bytes, tên_tệp): bộ nghe chung của TISA BOT (ra chữ), dự phòng cho phụ đề khi không có bộ nghe mốc từng từ."""
+    nghe(bytes, tên_tệp): bộ nghe chung của TISA BOT (ra chữ), dự phòng cho phụ đề khi không có bộ nghe mốc từng từ.
+    nhanh(hệ thống, câu hỏi): bộ não nhẹ, cho trợ lý hỏi đáp trả lời nhanh; không có thì trợ lý dùng ask."""
     _NGHE["chu"] = nghe
     try:      # lần quét nguồn B-roll dang dở khi TISA BOT tắt: cho quét lại được
         for _n in kho.doc_nguon(goc()):
@@ -2865,7 +2887,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
               "tiêu đề hook trên màn hình (tối đa 8 chữ), 1 câu tóm tắt, chấm điểm hấp dẫn 1-10. Chỉ lấy đoạn thật sự có giá trị. "
               "Chỉ trả JSON: {\"video\": [{\"bd\": số, \"kt\": số, \"tieu_de\": \"...\", \"hook_bd\": số, \"hook_kt\": số, "
               "\"hook_cau\": \"lời thoại câu hook\", \"hook_tieu_de\": \"...\", \"nhan_manh\": \"1-3 chữ\", \"tom_tat\": \"...\", \"diem\": số}]}") % (dmin, dmax)
-        sem = asyncio.Semaphore(3)
+        sem, hong = asyncio.Semaphore(3), []
 
         async def mot(ds: list) -> list:
             dong = "\n".join("[%.1f-%.1f] %s" % (_so(c.get("bd")), _so(c.get("kt")), _chu(c.get("chu"), 300)) for c in ds)
@@ -2874,8 +2896,15 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             async with sem:
                 try:
                     tl = await asyncio.wait_for(ask(he, hoi), timeout=300)
-                except Exception:  # noqa: BLE001
+                except asyncio.TimeoutError:
+                    hong.append("AI trả lời quá lâu, thử lại sau.")
                     return []
+                except Exception as e:  # noqa: BLE001
+                    hong.append("AI chưa trả lời được: %s" % _loi_ai(e))
+                    return []
+            if tach_json(tl) is None:
+                hong.append("AI trả lời không đúng mẫu, bấm lại lần nữa.")
+                return []
             a0, a1 = _so(ds[0].get("bd")), _so(ds[-1].get("kt"))
             ra = []
             for x in ((tach_json(tl) or {}).get("video") or [])[:40]:
@@ -2902,7 +2931,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 continue
             sach.append(v)
         if not sach:
-            return loi("AI chưa tách được đoạn nào. Thử lại, hoặc nới độ dài mỗi video.")
+            return loi(hong[0] if hong else "AI chưa tách được đoạn nào. Thử lại, hoặc nới độ dài mỗi video.")
         return tra({"ok": True, "video": sach[:80], "so_khuc": len(khuc)})
 
     @app.post("/tisa-video/api/du-an/{da_id}/zoom/tao")
@@ -2969,15 +2998,22 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
               "Chỉ trả JSON: {\"cat\": [{\"tu\": số i đầu, \"den\": số i cuối (tính cả), \"loai\": \"dem|lap|noi_lai|thua\", \"ly_do\": \"ngắn gọn\"}]}"
               ) % ({"nhe": "Mức NHẸ: chỉ cắt tiếng đệm và lặp từ rõ ràng. ",
                     "manh": "Mức MẠNH: cắt cả câu lặp ý, câu dẫn dắt thừa, nhưng vẫn giữ trọn ý. "}.get(muc, "Mức VỪA: tiếng đệm, lặp từ, câu nói lại. "))
-        sem = asyncio.Semaphore(3)
+        sem, hong = asyncio.Semaphore(3), []
 
         async def mot(i0: int, i1: int) -> list:
             hoi = " ".join("[%d]%s" % (i, tu[i]) for i in range(i0, i1))
             async with sem:
                 try:
                     tl = await asyncio.wait_for(ask(he, hoi), timeout=300)
-                except Exception:  # noqa: BLE001
+                except asyncio.TimeoutError:
+                    hong.append("AI trả lời quá lâu, thử lại sau.")
                     return []
+                except Exception as e:  # noqa: BLE001
+                    hong.append("AI chưa trả lời được: %s" % _loi_ai(e))
+                    return []
+            if tach_json(tl) is None:
+                hong.append("AI trả lời không đúng mẫu, bấm lại lần nữa.")
+                return []
             ra = []
             for x in ((tach_json(tl) or {}).get("cat") or [])[:400]:
                 if not isinstance(x, dict):
@@ -2992,6 +3028,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
 
         khuc = [(i, min(len(tu), i + 1200)) for i in range(0, len(tu), 1200)]
         kq = await asyncio.gather(*(mot(a, z) for a, z in khuc))
+        if hong and len(hong) >= len(khuc):
+            return loi(hong[0])
         cat = sorted((c for k in kq for c in k), key=lambda c: c["tu"])
         sach = []
         for c in cat:
@@ -3577,6 +3615,18 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return tra({"ok": True, "dang": True})
         threading.Thread(target=_nap_kho_chay, daemon=True).start()
         return tra({"ok": True, "dang": True})
+
+    # Trợ lý dựng video: gõ hoặc nói, trả lời cách dùng kèm nút mở đúng công cụ
+    try:
+        import tisa_video_tro_ly
+        tisa_video_tro_ly.gan(app, chu=chu, ask=ask, nhanh=nhanh, cam=cam, loi=loi, tra=tra, doc_json=doc_json, tach_json=tach_json, loi_ai=_loi_ai)
+    except Exception as e:  # noqa: BLE001
+        print("[tisa_video] Trợ lý không bật được: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    try:
+        import tisa_giong_chatgpt            # trợ lý nói bằng giọng ChatGPT của gói ChatGPT đã nối; chưa nối thì trang dùng giọng Hoài My
+        tisa_giong_chatgpt.gan(app, "/tisa-video/api")
+    except Exception as e:  # noqa: BLE001
+        print("[tisa_video] Giọng ChatGPT không bật được: %s: %s" % (type(e).__name__, e), file=sys.stderr)
 
     # TISA Studio: tạo video hoàn chỉnh từ ý tưởng (quy trình FlowKit, chạy bằng SnapGen hoặc Flow tự làm)
     try:

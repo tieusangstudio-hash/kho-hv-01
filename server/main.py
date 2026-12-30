@@ -40895,7 +40895,9 @@ except Exception as e:      # noqa: BLE001
 # ---- Dựng video (server/tisa_video.py, V5.18): trình dựng phim kiểu CapCut ở /tisa-video/, AI tự edit, Studio tạo video ----
 try:
     import tisa_video
-    tisa_video.gan(app, chu=_coach_chu, ask=_coach_ask, nghe=_stt_nghe, xem_anh=_coach_xem_anh)
+    # nhanh: bộ não nhẹ cho trợ lý hỏi đáp (định nghĩa ở khối Cuộc họp bên dưới, lúc gọi mới tìm tới)
+    tisa_video.gan(app, chu=_coach_chu, ask=_coach_ask, nghe=_stt_nghe, xem_anh=_coach_xem_anh,
+                   nhanh=lambda he, hoi: _hop_nhanh_ask(he, hoi))
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_video] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 

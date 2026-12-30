@@ -1,5 +1,6 @@
 /* tisa-giong-chatgpt.js (23/12/2026): đọc một câu thành tiếng bằng giọng ChatGPT của gói ChatGPT đã nối. Máy chủ: server/tisa_giong_chatgpt.py.
    var M = window.TISAGiongChatGPT("/tisa-hoi-nhom/api/noi/giong");
+   M.goc: đường máy chủ, đổi được. M.giong: giọng riêng của trang này, để trống thì theo giọng đang chọn chung.
    M.moKhoa()  gọi trong lúc người dùng bấm nút: trình duyệt chỉ cho phát tiếng sau một cú bấm.
    M.mo()      nối trước cho khỏi chờ. M.doc(chu) trả "xong" | "chan" (trình duyệt chặn tiếng) | "hong" | "ngung". M.im() ngắt lời. M.dong() cúp.
    Không dùng micro: gửi đi một luồng im lặng, ChatGPT chỉ đọc câu được đưa. */
@@ -18,7 +19,7 @@
     return ra.map(function (x) { return x.trim(); }).filter(Boolean);
   }
   window.TISAGiongChatGPT = function (goc) {
-    var M = { hong: "", nghiDen: 0, dangDoc: false }, g = null, loa = null, ac = null, luot = 0;
+    var M = { hong: "", nghiDen: 0, dangDoc: false, goc: goc, giong: "" }, g = null, loa = null, ac = null, luot = 0;
     M.moKhoa = function () {
       if (!loa) { loa = new Audio(); loa.autoplay = true; loa.muted = true; loa.setAttribute("playsinline", ""); }
       if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -55,7 +56,7 @@
         pc.createOffer().then(function (o2) { return pc.setLocalDescription(o2); }).then(function () {
           return new Promise(function (y) { if (pc.iceGatheringState === "complete") return y(); setTimeout(y, 700); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") y(); }; });
         }).then(function () {
-          return fetch(goc + "/song", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, signal: x.huy.signal, body: JSON.stringify({ sdp: pc.localDescription.sdp, giong: giong || "" }) });
+          return fetch(M.goc + "/song", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, signal: x.huy.signal, body: JSON.stringify({ sdp: pc.localDescription.sdp, giong: giong || M.giong || "" }) });
         }).then(function (r) {
           if (!r.ok || !r.body) return r.json().catch(function () { return {}; }).then(function (j) { x.ly = j.error || ""; M.hong = x.ly; M.nghiDen = Date.now() + 60000; bo(x); });
           var rd = r.body.getReader(), gm = new TextDecoder(), dem = "";
@@ -89,7 +90,7 @@
         return Promise.resolve(loa.paused ? loa.play() : null).then(function () {
           if (lan !== luot) return "ngung";
           loa.muted = false; x.xong = x.chu = 0; var t0 = Date.now(), dau = 0, cuoi = 0;
-          return fetch(goc + "/doc", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: x.id, chu: chu }) }).then(function (r) { return r.json(); }).then(function (j) {
+          return fetch(M.goc + "/doc", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: x.id, chu: chu }) }).then(function (r) { return r.json(); }).then(function (j) {
             if (!j.ok) { bo(x); return "hong"; }
             return (function canh() {
               if (lan !== luot) return "ngung";
