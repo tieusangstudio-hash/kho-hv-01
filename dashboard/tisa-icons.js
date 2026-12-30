@@ -55,6 +55,8 @@
     "vt-tro-ly": net("M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5zM19 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"),
     // 3 cấp giao việc và các trang Đội Quân AI trên thanh menu (09/11/2026).
     "tisa-can-anh": nen("M12 3.5 2.8 19.5h18.4z") + net("M12 3.5 2.8 19.5h18.4z") + net("M12 10v4.2M12 16.9h.01"),
+    // Team (nhóm chat): hai khung trò chuyện, khác hình người của Đội ngũ.
+    "tisa-nhom-chat": nen("M3 6.5a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H8l-3 3v-3a2 2 0 0 1-2-2z") + net("M3 6.5a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H8l-3 3v-3a2 2 0 0 1-2-2zM18.5 9H19a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.5L16 17.5h-4a2 2 0 0 1-1.6-.8"),
     "tisa-kho-tep": nen("M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z") + net("M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10.2 11.2l4 2.4-4 2.4z"),
     "tisa-drive": nen("M8.8 4h6.4L22 15.8 18.8 21H5.2L2 15.8z") + net("M8.8 4h6.4L22 15.8 18.8 21H5.2L2 15.8zM8.8 4l6.6 11.8H22M15.2 4 8.6 15.8 5.2 21M2 15.8h6.6"),
     "tisa-giam-sat": oNen(3, 4, 18, 16, 3) + o(3, 4, 18, 16, 3) + net("M6.5 9l1.2 1.2L10 7.8M13 9h5M6.5 15l1.2 1.2 2.3-2.4M13 15h5"),
@@ -87,7 +89,7 @@
 
   // Icon từng trang trên thanh bên và đầu trang.
   window.TISA_VIEW_ICONS = {
-    home: "tisa-do-thi", chat: "tisa-hoi-nhanh", workspace: "tisa-chuyen-gia", teams: "tisa-team", conversations: "tisa-truc-khach", chatbots: "tisa-truc-khach",
+    home: "tisa-do-thi", chat: "tisa-hoi-nhanh", workspace: "tisa-chuyen-gia", teams: "tisa-nhom-chat", conversations: "tisa-truc-khach", chatbots: "tisa-truc-khach",
     skills: "tisa-ky-nang", plugins: "tisa-cong-cu", terminal: "tisa-terminal", files: "tisa-tep", learn: "tisa-tu-hoc",
     tasks: "tisa-danh-sach", webhooks: "tisa-webhook", mcp: "tisa-cam", packs: "tisa-kho", channels: "tisa-kenh", logins: "tisa-cookie",
     models: "tisa-model", settings: "tisa-cai-dat", share: "tisa-chia-se", account: "tisa-tai-khoan",
@@ -116,7 +118,7 @@
     ["dq-ho-so", "tisa-ho-so", "Hồ sơ của anh", "/tisa-ho-so/"], ["dq-sao-luu", "tisa-sao-luu", "Sao lưu dữ liệu", "/tisa-sao-luu/"], ["dq-kich-hoat", "tisa-tai-khoan", "Kích hoạt", "/tisa-kich-hoat/"],
     ["dq-tai-khoan", "tisa-tai-khoan", "Tài khoản TISA", "/tisa-tai-khoan/"], ["dq-ban-thu", "tisa-nhieu-may", "Bản thử", "/tisa-ban-thu/"]];
   // Dòng chữ nhỏ dưới 3 cấp giao việc và Chatbot ở khối trên cùng thanh menu.
-  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài hội nhóm Facebook", "dq-video": "Cắt ghép, phụ đề, AI edit", "dq-cuoc-hop": "Ghi âm, tóm tắt cuộc họp", "dq-coach": "Học theo sơ đồ mục tiêu" };
+  window.TISA_RAIL_PHU = { chat: "Hỏi gì cũng được", workspace: "Đúng người, đúng nghề", "dq-du-an": "Tâm chia việc cả đội", conversations: "Trực khách 24/7", "dq-quang-cao": "Facebook, TikTok, Google", "dq-hoi-nhom": "Đăng bài nhóm Facebook", "dq-video": "Cắt ghép, phụ đề, AI edit", "dq-web": "Trang bán hàng, web CRM", "dq-cuoc-hop": "Ghi âm, tóm tắt cuộc họp", "dq-coach": "Học theo sơ đồ mục tiêu" };
   // Mục "Kích hoạt" chỉ hiện trên máy chủ cấp mã (máy của chủ). Máy học viên không bao giờ thấy.
   try { window.TISA_KH_CHU = localStorage.getItem("tisa-kh-chu") === "1"; } catch (e) { window.TISA_KH_CHU = false; }
   // Mục "Tài khoản TISA" chỉ hiện với máy vào bằng tài khoản tisaagent.com; máy kích hoạt theo cách cũ không thấy gì mới.

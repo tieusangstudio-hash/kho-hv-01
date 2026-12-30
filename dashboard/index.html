@@ -103,7 +103,7 @@
 <link rel="stylesheet" href="/static/tisa-tong-mau.css?v=1">
 <style id="tisa-an">.rail-foot .rf-star,.sn-ho{display:none!important}</style>
 <link rel="stylesheet" href="/static/tisa-dang-nhap.css?v=5-v509">
-<link rel="stylesheet" href="/static/tisa-giao-dien.css?v=13-v518">
+<link rel="stylesheet" href="/static/tisa-giao-dien.css?v=14-v616">
 <link rel="stylesheet" href="/static/tisa-mat-moi.css?v=14">
 <link rel="stylesheet" href="/static/tisa-dien-thoai.css?v=6">
 <script src="/static/tisa-dien-thoai.js?v=9" defer></script>
@@ -796,7 +796,7 @@
     <div class="rail-nav">
             <div class="tisa-ghim">
         <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['chat', 'workspace'].includes(it.id))" :key="it.id">
-          <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
+          <button class="rail-item" :class="{ active: $store.nav.dang(it) }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl"><span x-text="($store.nav.i18nTick, it.label)"></span><small class="rail-phu" x-show="window.TISA_RAIL_PHU && TISA_RAIL_PHU[it.id]" x-text="(window.TISA_RAIL_PHU || {})[it.id]"></small></span>
           </button>
         </template>
@@ -804,7 +804,7 @@
       <div class="tisa-khung-giao" id="tisaKhungGiao">
       <div class="tisa-ghim tkg-dau">
         <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['dq-du-an'].includes(it.id))" :key="it.id">
-          <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
+          <button class="rail-item" :class="{ active: $store.nav.dang(it) }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl"><span x-text="($store.nav.i18nTick, it.label)"></span><small class="rail-phu" x-show="window.TISA_RAIL_PHU && TISA_RAIL_PHU[it.id]" x-text="(window.TISA_RAIL_PHU || {})[it.id]"></small></span>
           </button>
         </template>
@@ -812,21 +812,21 @@
         <button type="button" class="tkg-thanh" id="tkgThanh" aria-expanded="true" aria-controls="tkgDs" onclick="window.TISAKhungGiao && TISAKhungGiao.thuGon()" title="Thu gọn / mở các mục Đội Quân AI"><span>Đội Quân AI</span><i class="tkg-chev" aria-hidden="true"></i></button>
         <div class="tkg-ds" id="tkgDs">
           <template x-for="it in ($store.nav.groups.find(g => g.id === 'doi_quan') || { items: [] }).items" :key="it.id">
-            <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
+            <button class="rail-item" :class="{ active: $store.nav.dang(it) }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
               <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl" x-text="($store.nav.i18nTick, it.label)"></span>
             </button>
           </template>
         </div>
       </div>
       <div class="tisa-ghim tisa-ghim-duoi">
-        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao', 'dq-hoi-nhom', 'dq-video', 'dq-cuoc-hop', 'dq-coach'].includes(it.id))" :key="it.id">
-          <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
+        <template x-for="it in ($store.nav.groups.find(g => g.ghim) || { items: [] }).items.filter(it => ['conversations', 'dq-quang-cao', 'dq-hoi-nhom', 'dq-video', 'dq-web', 'dq-cuoc-hop', 'dq-coach'].includes(it.id))" :key="it.id">
+          <button class="rail-item" :class="{ active: $store.nav.dang(it) }" @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl"><span x-text="($store.nav.i18nTick, it.label)"></span><small class="rail-phu" x-show="window.TISA_RAIL_PHU && TISA_RAIL_PHU[it.id]" x-text="(window.TISA_RAIL_PHU || {})[it.id]"></small></span>
           </button>
         </template>
       </div>
       <template x-for="g in $store.nav.groups.filter(g => !g.foot && !g.ghim && g.id !== 'doi_quan')" :key="g.label">
-        <div class="rail-group" :data-grp="g.id" :class="{ foot: g.foot, solo: g.solo, open: $store.nav.isOpen(g.label), 'has-active': g.items.some(it => it.id === $store.nav.active) }">
+        <div class="rail-group" :data-grp="g.id" :class="{ foot: g.foot, solo: g.solo, open: $store.nav.isOpen(g.label), 'has-active': g.items.some(it => $store.nav.dang(it)) }">
           <button class="rail-grp-lbl" x-show="!g.solo" @click="$store.nav.toggleGroup(g.label)" :title="g.label">
             <span class="rail-grp-ico" x-html="g.icon"></span>
             <span class="grp-name" x-text="g.label"></span>
@@ -839,7 +839,7 @@
                  0.480.0) có khoá cố định nên giữ nguyên chữ vẽ lúc từ điển chưa về: rail hiện `page.chat.label`
                  sau khi cập nhật (khách báo 05/11/2026). Đọc i18nTick ở đây để mọi mục tự vẽ lại khi đổi chữ. -->
             <template x-for="it in g.items" :key="it.id">
-              <button class="rail-item" :class="{ active: $store.nav.active === it.id }"
+              <button class="rail-item" :class="{ active: $store.nav.dang(it) }"
                       @click="$store.nav.go(it.id)" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
                 <span class="rail-ico" x-html="it.icon"></span>
                 <span class="rail-lbl" x-text="($store.nav.i18nTick, it.label)"></span>
@@ -855,7 +855,7 @@
     <div class="tisa-chan" x-data="{ mo: false }" @click.outside="mo = false" @keydown.escape.window="mo = false">
       <div class="tisa-he-thong" :class="{ mo: mo }">
         <template x-for="it in ($store.nav.groups.find(g => g.foot) || { items: [] }).items" :key="it.id">
-          <button class="rail-item" :class="{ active: $store.nav.active === it.id }" @click="$store.nav.go(it.id); mo = false" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
+          <button class="rail-item" :class="{ active: $store.nav.dang(it) }" @click="$store.nav.go(it.id); mo = false" :title="($store.nav.i18nTick, it.label)" :data-page="it.id">
             <span class="rail-ico" x-html="it.icon"></span><span class="rail-lbl" x-text="($store.nav.i18nTick, it.label)"></span>
           </button>
         </template>
@@ -865,7 +865,7 @@
         </div>
       </div>
       <div class="tisa-chan-hang">
-        <button class="tisa-chan-nut" :class="{ dang: mo || ($store.nav.groups.find(g => g.foot) || { items: [] }).items.some(it => it.id === $store.nav.active) }" @click="mo = !mo" :title="($store.nav.i18nTick, t('nav.group.he_thong'))">
+        <button class="tisa-chan-nut" :class="{ dang: mo || ($store.nav.groups.find(g => g.foot) || { items: [] }).items.some(it => $store.nav.dang(it)) }" @click="mo = !mo" :title="($store.nav.i18nTick, t('nav.group.he_thong'))">
           <span class="rail-ico" x-html="ic('tisa-he-thong')"></span><span class="rail-lbl" x-text="($store.nav.i18nTick, t('nav.group.he_thong'))"></span>
         </button>
         <button class="rail-collapse-btn" @click="$store.nav.toggleCollapsed()" :title="($store.nav.i18nTick, $store.nav.collapsed ? t('rail.expand') : t('rail.collapse'))" x-html="$store.nav.collapseIcon"></button>
@@ -1292,7 +1292,8 @@
   <!-- Start-up screen logic (2026-11-09): right after the dictionary, before the page modules. -->
   <script src="/static/boot-splash.js?v=1"></script>
   <script src="/static/vendor/lucide-icons.js?v=20"></script>
-  <script src="/static/tisa-icons.js?v=9-v530"></script>
+  <script src="/static/tisa-icons.js?v=10-v616"></script>
+  <script src="/static/tisa-menu-gop.js?v=1"></script>
   <script src="/static/icons.js?v=3"></script>
   <script src="/static/info-tip.js?v=2"></script>
   <!-- Timezone picker shared by the first-run setup and Settings (tz-picker.js, 0.443.0). -->
@@ -1468,7 +1469,7 @@
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4-v494"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=228-v613"></script>
+  <script src="/static/console.js?v=229-v616"></script>
   <script src="/static/mobile-chat.js?v=17-v494"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
@@ -1499,7 +1500,7 @@
 <script src="/static/tisa-tro-ly-noi.js?v=16"></script>
 <script src="/static/tisa-drive-noi.js?v=1"></script>
 <script src="/static/tisa-tu-noi.js?v=1"></script>
-<script src="/static/tisa-doi-quan.js?v=12-v530"></script>
+<script src="/static/tisa-doi-quan.js?v=13-v616"></script>
 <script src="/static/tisa-coach-cai-dat.js?v=1"></script>
 <script src="/static/tisa-giao-dien.js?v=6"></script>
 <script src="/static/tisa-xem-tep.js?v=16"></script>

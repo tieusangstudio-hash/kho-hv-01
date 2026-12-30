@@ -21340,7 +21340,7 @@ async def _update_core():
     now = lambda: _dt.datetime.now().isoformat(timespec="seconds")
     if os.getenv("TISA_BAN_THU") == "1":     # bộ cập nhật dừng và bật dịch vụ của máy: bản thử không được chạm tới
         return JSONResponse({"ok": False, "error": localefmt.chu(
-            "Đây là bản thử. Mở bản chính, vào Hệ thống, mục Bản thử, bấm Lấy bản mới nhất.",
+            "Đây là bản thử. Mở bản chính, vào Hệ thống, mục Nhiều máy, thẻ Bản thử, bấm Lấy bản mới nhất.",
             "This is the trial copy. Open the main TISA BOT, System, Trial copy, then press Get the latest version.")}, status_code=400)
 
     st = _read_update_state()

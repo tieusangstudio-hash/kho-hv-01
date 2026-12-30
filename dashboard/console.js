@@ -127,18 +127,19 @@
     // NHÌN vào chính bộ não (đồ thị là khoang não, trò chuyện là nói với bộ não đó), nên
     // đứng thành một tầng riêng ngang hàng với Bộ não là thừa một bậc. Hai mục dồn xuống
     // "Bộ não" và đứng đầu nhóm, vì đó là hai trang được mở nhiều nhất.
-    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-hoi-nhom", "dq-video", "dq-cuoc-hop", "dq-coach"] },
-    { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "dq-kho-tep", "teams", "dq-doi-ngu"] },     // V4.39 (chủ 10/12): Team nằm ngay dưới Kết quả. V5.30: thêm Kho tệp
-    { id: "bo_nao", get label() { return t("nav.group.bo_nao"); },      icon: GICON.bo_nao,      ids: ["home", "dq-ho-so", "files", "learn", "dq-nap-kien-thuc", "dq-kho"] },
+    { id: "ghim", ghim: true, label: "ghim", ids: ["chat", "workspace", "dq-du-an", "conversations", "dq-quang-cao", "dq-hoi-nhom", "dq-video", "dq-web", "dq-cuoc-hop", "dq-coach"] },
+    // V6.16 (chủ 30/12: menu hết trùng): ba chỗ chứa tệp, các mục tài khoản, các mục về máy gộp thành một mục có thẻ (tisa-menu-gop.js).
+    { id: "doi_quan", label: "Đội Quân AI", icon: ic("tisa-doi-quan"), ids: ["dq-ket-qua", "dq-kho-tep", "dq-kho", "files", "teams", "dq-doi-ngu"] },     // V4.39 (chủ 10/12): Team nằm ngay dưới Kết quả. V5.30: thêm Kho tệp
+    { id: "bo_nao", get label() { return t("nav.group.bo_nao"); },      icon: GICON.bo_nao,      ids: ["home", "dq-ho-so", "dq-nap-kien-thuc", "learn"] },
     // 0.61.0: Chatbot gộp vào trang Hội thoại (tab thứ ba); id "chatbots" giữ làm bí danh
     // (lệnh nói "mở chatbot", bookmark cũ) và được navigateTo đổi hướng sang tab đó.
     // 0.347.0: the "Code" group is gone (owner, 27/10/2026): every chat now works in a folder and
     // can code, so a separate Coding area is redundant. Terminal lives here; Coding stays a real
     // page (old links, voice commands) but is hidden from the rail, see RAIL_AN.
-    { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: [ "skills", "plugins", "terminal", "browser"] },
-    { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["dq-giam-sat", "tasks", "webhooks"] },     // V5.16 (chủ 28/12): bảng Giám sát nằm trong nhóm Việc cho gọn
-    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-drive", "dq-web", "mcp", "packs", "channels", "logins"] },     // (30/12) Google Drive: một chỗ nối cho mọi phần
-    { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "share", "account", "dq-tai-khoan", "dq-sao-luu", "dq-nhan-vien", "dq-chuyen-may", "dq-ban-thu", "dq-kich-hoat"], foot: true },
+    { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: ["skills", "plugins", "packs", "browser", "terminal"] },
+    { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["dq-giam-sat", "tasks"] },     // V5.16 (chủ 28/12): bảng Giám sát nằm trong nhóm Việc cho gọn
+    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["mcp", "dq-drive", "channels", "logins", "webhooks"] },     // (30/12) Google Drive: một chỗ nối cho mọi phần
+    { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "account", "dq-nhan-vien", "dq-tai-khoan", "dq-kich-hoat", "dq-nhieu-may", "dq-chuyen-may", "dq-ban-thu", "dq-sao-luu", "share"], foot: true },
   ];
   // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và
   // Hỏi chuyên gia của nhân viên mở trang hỏi đáp /nv/ ngay trong khung giao diện chính (AI chỉ đọc bộ não).
@@ -7344,13 +7345,7 @@
       // only while the TISA BOT Gate package is installed.
       + '<div class="prov-list" id="mcpGate"></div>'
       + '<div class="mp-empty" id="connNone" hidden>' + esc(window.t("cs.cn_conn_search_none")) + '</div></div>'
-      // Lối đi tiếp, đặt ngay dưới danh sách. Không có nó thì tab này là ngõ cụt với
-      // người chưa đấu gì: họ nhìn một ô trống mà không biết bước kế tiếp ở đâu.
-      + '<div class="conn-guide" style="border:1px dashed var(--border);border-radius:12px;'
-      + 'padding:14px 16px;margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px">'
-      + '<span style="flex:1;min-width:240px">' + esc(window.t("cs.cn_more_services")) + '</span>'
-      + '<button class="mp-btn" id="mcpDiSanCo">' + esc(window.t("cs.cn_tab_sanco")) + '</button>'
-      + '<button class="mp-btn primary" id="mcpDiKho">TISA Store</button></div>'
+      // (V6.16) Khung "Muốn nối thêm dịch vụ?" ở đây đã bỏ: hai nút của nó trùng đúng hai thẻ Kết nối sẵn có, TISA Store ở đầu trang.
       + '<details class="cview-section amb-details" id="ambWrap"><summary><h3 style="display:inline">◆ ' + esc(window.t("cs.cn_amb_head")) + ' <span style="opacity:.5">' + esc(window.t("cs.cn_amb_hint")) + '</span></h3></summary>'
       + '<div class="gcard-meta" style="max-width:740px;margin-top:10px">' + esc(window.t("cs.cn_amb_desc_a")) + ' <code>codex mcp</code>' + esc(window.t("cs.cn_amb_desc_b")) + '</div>'
       + '<div class="prov-list" id="mcpAmbient" style="margin-top:12px"><div class="mp-empty">' + esc(window.t("cs.cn_amb_click")) + '</div></div>'
@@ -7398,8 +7393,6 @@
     el.querySelectorAll("#catGrid [data-th-open]").forEach(b => b.onclick = () => {
       if (window.TISAMessenger && window.TISAMessenger.openThreadsForm) window.TISAMessenger.openThreadsForm();
     });
-    const nutSanCo = document.getElementById("mcpDiSanCo");
-    if (nutSanCo) nutSanCo.onclick = () => doiTab("sanco");
     // Từ banner mồ côi sang thẳng gói cần cài, ô tìm điền sẵn id connector. Thả người dùng vào
     // một kho ba chục mục rồi bảo tự tìm cái vừa biến mất là bắt họ làm việc của mình.
     el.querySelectorAll("[data-dikem]").forEach(b => b.onclick = async () => {
@@ -7422,12 +7415,6 @@
           VIEW_META.mcp ? VIEW_META.mcp.label : window.t("page.mcp.label"), b.dataset.mocoi);
       }
     });
-    const nutKho = document.getElementById("mcpDiKho");
-    if (nutKho) nutKho.onclick = () => {
-      if (window.TISAPacks && window.TISAPacks.moKho) {
-        window.TISAPacks.moKho("connector", "mcp", VIEW_META.mcp ? VIEW_META.mcp.label : window.t("page.mcp.label"));
-      }
-    };
     document.getElementById("mcpStrict").onchange = (e) => postJson("/mcp/strict", { strict: e.target.checked });
     // Gỡ một dịch vụ có sẵn. Luồng hỏi lại nằm trong `TISAPacks.goApp` chứ không viết lại ở
     // đây: dấu × trên thẻ và nút Gỡ trong kho là CÙNG một hành động, nên phải hỏi y hệt nhau -
@@ -9828,10 +9815,6 @@
             <div><span>Workspace</span><b>${esc(s.workspace_name || "TISA BOT")}</b></div>
             <div><span>Telegram</span><b>${esc(telegram.enabled ? t("settings.on") : t("settings.off"))}</b></div>
           </div>
-          <div class="settings-links">
-            <button data-settings-go="models"><span>◈</span><b>${esc(t("page.models.label"))}</b><small>${esc(t("settings.link_models_sub"))}</small></button>
-            <button data-settings-go="channels"><span>${ic("send")}</span><b>${esc(t("page.channels.label"))}</b><small>${esc(t("settings.link_channels_sub"))}</small></button>
-          </div>
         </div>
       </details>
 
@@ -10563,7 +10546,8 @@
       unread: {},
       canXuLy: 0,      // V5.16: số việc chờ quyết và đang kẹt trên bảng Giám sát (tisa-giam-sat-dem.js), hiện cạnh mục Giám sát
       groupUnread(g) { return !!(g && g.items && g.items.some(it => this.unread[it.id])); },
-      get groups() { void this.i18nTick; return railGroups(); },
+      get groups() { void this.i18nTick; const g = railGroups(); return window.TISAMenuGop ? window.TISAMenuGop.gom(g) : g; },
+      dang(it) { return window.TISAMenuGop ? window.TISAMenuGop.laMuc(it, this.active) : it.id === this.active; },   // mục gộp sáng khi đang ở bất kỳ thẻ nào của nó
       get meta() { void this.i18nTick; return VIEW_META[this.active] || VIEW_META.home; },
       isOpen(label) { return this.openGroup === label; },
       toggleGroup(label) { this.openGroup = (this.openGroup === label) ? null : label; },   // 1 nhóm mở 1 lúc; bấm lại để đóng

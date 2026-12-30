@@ -1804,7 +1804,7 @@
     if (!X("c7_html")) return "";
     var w = X("c7_web");
     if (ADMIN || CFG.thu_hv) return w ? '<p class="goi-y">Trang đã đưa lên Quản lý web của học viên: <b>' + esc(w.url || w.duong) + "</b></p>" : "";
-    return '<div class="web-dang"><b>🌐 Đưa lên Quản lý web của TISA BOT</b><p class="goi-y" style="margin:4px 0 8px">Trang chạy ngay trên TISA BOT của anh/chị, khách để lại thông tin được gom vào mục <b>Quản lý web</b> (Kết nối → Quản lý web) và hiện ở chặng 10. Sau khóa học anh/chị dùng tiếp đúng chỗ đó để sửa trang, xem khách.</p>' +
+    return '<div class="web-dang"><b>🌐 Đưa lên Quản lý web của TISA BOT</b><p class="goi-y" style="margin:4px 0 8px">Trang chạy ngay trên TISA BOT của anh/chị, khách để lại thông tin được gom vào mục <b>Quản lý web</b> (menu bên trái) và hiện ở chặng 10. Sau khóa học anh/chị dùng tiếp đúng chỗ đó để sửa trang, xem khách.</p>' +
       '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="dang-web"' + (sua ? "" : " disabled") + ">" + (w ? "🔄 Cập nhật trang trên Quản lý web" : "🚀 Đưa trang lên Quản lý web") + "</button>" + (AP.dang === "dang-web" ? '<span class="dang-cho">Đang đưa lên…</span>' : "") +
       '<button class="ca-btn vien" data-c45="mo-web">Mở Quản lý web</button>' + (w ? '<a class="ca-btn vien" href="' + esc(w.duong) + '" target="_blank" rel="noopener">Xem trang</a>' : "") + "</div>" +
       (w ? '<p class="goi-y" style="margin:8px 0 0">Link: <b>' + esc(w.url || (location.origin + w.duong)) + "</b>" + (w.url ? "" : " (chỉ mở được trên máy này; bật Truy cập từ xa để có link công khai)") + "</p>" : "") + "</div>";
@@ -3075,7 +3075,7 @@
     if (!c) return '<p class="goi-y kh-cho">⏳ Chọn và chỉnh bảng CRM ở bước 4 trước, bước này tự mở.</p>';
     // 1. Web CRM của TISA BOT
     h += '<div class="crm-ap"><h4>🌐 Web CRM nối với TISA BOT</h4>';
-    if (ADMIN) h += '<p class="goi-y">Web CRM nằm trên TISA BOT của học viên (mục Kết nối, Quản lý web, Web mẫu có sẵn).</p>';
+    if (ADMIN) h += '<p class="goi-y">Web CRM nằm trên TISA BOT của học viên (menu bên trái, Quản lý web, Web mẫu có sẵn).</p>';
     else if (!CRM_WEB) { taiCRMWeb(); h += '<p class="goi-y">Đang kiểm tra Web CRM trên máy…</p>'; }
     else if (!CRM_WEB.bo.length) h += '<p class="goi-y">Máy này chưa cài Web CRM. Mở TISA BOT, mục <b>Quản lý web</b>, phần <b>Web mẫu có sẵn</b> để cài Web CRM (nối sẵn chatbot ghi khách vào CRM), rồi quay lại đây. Chưa dùng Web CRM thì dùng bảng tính bên dưới.</p>';
     else h += CRM_WEB.bo.map(function (b) { var l = crmLink(b);

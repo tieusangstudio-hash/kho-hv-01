@@ -90,7 +90,7 @@ Máy còn chạy bằng kiểu đăng nhập cũ thì thẻ hiện nút **Chuy�
 
 ## Trang Tệp tin báo lỗi ở "Đang tải..."
 
-Nếu vào **Tệp tin** (nhóm **Bộ não**) mà chỗ danh sách file báo lỗi thay vì lên danh sách, thường do máy chủ đang chạy bản cũ chưa có endpoint Tệp tin (lỗi 404). Bản thân giao diện sẽ nhắc: hãy **khởi động lại server** (Windows: `stop-tisa.bat` rồi `start-tisa.vbs`) rồi **tải lại trang** bằng Ctrl+Shift+R.
+Nếu vào **Tệp tin** (mục **Kho tệp**, thẻ **Tệp tin bộ não**) mà chỗ danh sách file báo lỗi thay vì lên danh sách, thường do máy chủ đang chạy bản cũ chưa có endpoint Tệp tin (lỗi 404). Bản thân giao diện sẽ nhắc: hãy **khởi động lại server** (Windows: `stop-tisa.bat` rồi `start-tisa.vbs`) rồi **tải lại trang** bằng Ctrl+Shift+R.
 
 Nếu hiện dòng báo phiên đăng nhập hết hạn (lỗi 401), chỉ cần tải lại trang và đăng nhập lại. Hướng dẫn dùng Tệp tin đầy đủ ở [Quản lý tệp tin](05-quan-ly-tep-tin.md).
 

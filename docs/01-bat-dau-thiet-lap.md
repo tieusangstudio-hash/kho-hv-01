@@ -90,7 +90,7 @@ Mở **Cài đặt** (nhóm **Hệ thống** trên rail). Trang có năm tab: **
 
 ### Tab Chung: Hệ thống
 
-Phụ đề: "Trạng thái hiện tại và lối tắt tới các nhóm chuyên sâu". Gồm bốn ô trạng thái:
+Phụ đề: "Trạng thái hiện tại". Gồm bốn ô trạng thái:
 
 | Ô | Cho biết |
 |---|---|
@@ -98,8 +98,6 @@ Phụ đề: "Trạng thái hiện tại và lối tắt tới các nhóm chuyê
 | **Model** | Model chính đang dùng, hoặc "Mặc định" |
 | **Workspace** | Tên không gian làm việc hiện tại |
 | **Telegram** | "Đang bật" hoặc "Đang tắt" (xem [Kênh Telegram](11-telegram.md)) |
-
-Bên dưới có hai lối tắt: **Models** và **Kênh**.
 
 ### Tab Chung: Giao diện & Brain
 

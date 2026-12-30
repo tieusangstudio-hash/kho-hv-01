@@ -162,6 +162,15 @@ html:root .rail .rail-sys .graph-stats { color: #d7dbf5; }
 .tisa-dq-khung[hidden] { display: none; }
 .tisa-dq-khung iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
 .tisa-dq-khung iframe[hidden] { display: none; }
+/* (V6.16) Dải thẻ của mục gộp trên menu (tisa-menu-gop.js): nằm dưới thanh trên cùng, nội dung trang lùi xuống đúng một dải. */
+.tisa-the-gop { --cao: 46px; position: fixed; top: var(--topbar-h); right: 0; left: var(--rail-w); z-index: 46; height: 46px; box-sizing: border-box; display: flex; align-items: stretch; gap: 4px; padding: 0 22px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--border); }
+.tisa-the-gop::-webkit-scrollbar { display: none; }
+.tisa-the-gop[hidden] { display: none; }
+.tisa-the-gop button { flex: 0 0 auto; padding: 2px 12px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text2); font: 600 14px var(--font-ui); white-space: nowrap; cursor: pointer; }
+.tisa-the-gop button:hover { color: var(--text); }
+.tisa-the-gop button.dang { color: var(--text); font-weight: 700; border-bottom-color: var(--tisa-nhan, #ff6b35); }
+.tisa-the-gop button:focus-visible { outline: 2px solid var(--tisa-nhan, #ff6b35); outline-offset: -3px; border-radius: 8px; }
+body.co-the-gop .tisa-dq-khung, body.co-the-gop .cview { top: calc(var(--topbar-h) + 46px); }
 .tisa-nut-doi-quan.dang { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 8px 18px -8px color-mix(in srgb, var(--tisa-nhan, #ff6b35) 80%, transparent); }
 
 /* ---------- Giao diện thương hiệu (tisa-giao-dien.js) ---------- */
@@ -191,7 +200,12 @@ html:root .rail .rail-sys .graph-stats { color: #d7dbf5; }
 .tgd-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); cursor: pointer; }
 .tgd-hue::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); cursor: pointer; }
 .tgd-nut { margin-top: 14px; }
-@media (max-width: 860px) { .tisa-dq-khung { left: 0; } }
+@media (max-width: 860px) {
+  .tisa-dq-khung, .tisa-the-gop { left: 0; }
+  .tisa-the-gop { padding: 0 10px; }
+  body.kb-open .tisa-the-gop { display: none; }
+  body.co-the-gop.kb-open .cview, body.co-the-gop.kb-open .tisa-dq-khung { top: calc(var(--vv-top, 0px) + var(--topbar-h)); }
+}
 
 /* ---------- 3 cấp giao việc và Chatbot ở khối trên cùng (09/11/2026) ---------- */
 .tisa-ghim .rail-item { align-items: center; justify-content: flex-start; text-align: left; }
@@ -273,6 +287,7 @@ html:root .tisa-chan-nut.dang { background: rgba(255, 255, 255, 0.22); color: #f
 .tisa-ghim .rail-item[data-page="workspace"] { --gc1: #0ea5e9; --gc2: #38bdf8; }
 .tisa-ghim .rail-item[data-page="dq-du-an"] { --gc1: #8b5cf6; --gc2: #d946ef; }
 .tisa-ghim .rail-item[data-page="conversations"] { --gc1: #10b981; --gc2: #34d399; }
+.tisa-ghim .rail-item[data-page="dq-web"] { --gc1: #0891b2; --gc2: #22d3ee; }
 
 html:root .rail .rail-group[data-grp] { margin: 2px 0; border-radius: 14px; transition: background .15s; }
 html:root .rail .rail-group[data-grp] > .rail-grp-lbl {
@@ -312,6 +327,8 @@ html:root .rail.collapsed .tisa-ghim .rail-item .rail-ico { width: 34px; height:
 .tisa-he-thong .rail-item[data-page="share"] { --mc: #059669; --mc2: #34d399; }
 .tisa-he-thong .rail-item[data-page="account"] { --mc: #ea580c; --mc2: #fb923c; }
 .tisa-he-thong .rail-item[data-page="dq-nhan-vien"] { --mc: #db2777; --mc2: #f472b6; }
+.tisa-he-thong .rail-item[data-page="dq-nhieu-may"], .tisa-he-thong .rail-item[data-page="dq-chuyen-may"], .tisa-he-thong .rail-item[data-page="dq-ban-thu"] { --mc: #4f46e5; --mc2: #818cf8; }
+.tisa-he-thong .rail-item[data-page="dq-sao-luu"] { --mc: #0891b2; --mc2: #22d3ee; }
 html:root .tisa-he-thong .rail-item { gap: 11px; padding: 6px 8px; }
 html:root .tisa-he-thong .rail-item .rail-ico {
   display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px;

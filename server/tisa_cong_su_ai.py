@@ -361,7 +361,7 @@ async def goi_api(method: str, duong: str, than=None, tep=None, cho=None) -> str
         return await xuat_tu_dong(method, m_x.group(1), than)
     tok = await asyncio.to_thread(token_phien)
     if not tok:
-        return ("LOI: tài khoản Cộng sự AI đang bị khoá hoặc đã xoá (Hệ thống > Tài khoản nhân viên). Nhờ anh mở khoá.")
+        return ("LOI: tài khoản Cộng sự AI đang bị khoá hoặc đã xoá (Hệ thống > Tài khoản, thẻ Tài khoản nhân viên). Nhờ anh mở khoá.")
     import httpx
     url = "http://127.0.0.1:%s%s" % (os.getenv("TISA_PORT", "7777"), duong)
     try:

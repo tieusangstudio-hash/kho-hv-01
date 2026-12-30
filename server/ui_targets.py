@@ -33,6 +33,8 @@ ALIASES = {
     "cai dat": "settings", "setting": "settings", "thiet lap": "settings",
     "mo hinh": "models", "model": "models", "bo nao": "models", "engine": "models",
     "ket noi": "mcp", "nguon": "mcp", "connect": "mcp", "nguon du lieu": "mcp",
+    # V6.16: nhãn trên thanh bên là "Ứng dụng, API" và "Webhook, token".
+    "ung dung api": "mcp", "ung dung": "mcp", "mcp api": "mcp", "webhook token": "webhooks",
     "goi": "packs", "kho": "packs", "store": "packs", "pack": "packs", "tisa store": "packs",
     "kenh": "channels", "telegram": "channels", "zalo": "channels",
     "muc dung": "usage", "token": "usage", "chi phi": "usage",

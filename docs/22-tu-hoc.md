@@ -267,7 +267,7 @@ Mỗi mục có mốc giờ, loại (`learn` hoặc `curator`), lý do chạy (`
 
 Chưa có gì thì khối hiện "Chưa có nhật ký học.".
 
-Nhật ký này là file markdown thường, mở được ở trang **Tệp tin** (nhóm **Bộ não**) nếu bạn muốn đọc đầy đủ thay vì 10 mục cuối.
+Nhật ký này là file markdown thường, mở được ở trang **Tệp tin** (mục **Kho tệp**, thẻ **Tệp tin bộ não**) nếu bạn muốn đọc đầy đủ thay vì 10 mục cuối.
 
 ## Đồng bộ brain với GitHub
 

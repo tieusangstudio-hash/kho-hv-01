@@ -35,7 +35,7 @@ Cách chỉnh biến môi trường xem [Cấu hình .env](16-cau-hinh-env.md).
 ## Mở ở đâu trong TISA BOT
 
 1. Mở dashboard TISA BOT (mặc định ở cổng 7777).
-2. Trên rail điều hướng bên trái, mở nhóm **Bộ não** rồi bấm mục **Tệp tin**.
+2. Trên rail điều hướng bên trái, bấm mục **Kho tệp** (khối **Đội Quân AI**) rồi chọn thẻ **Tệp tin bộ não**.
 3. Trang hiện ô tìm kiếm ở trên cùng, dưới đó là thanh công cụ, dưới nữa là danh sách file/thư mục. Lần đầu vào, TISA BOT hiển thị thư mục gốc của brain đang chọn.
 
 Nếu danh sách báo lỗi kiểu "Máy chủ TISA BOT chưa có chức năng Tệp tin", hãy khởi động lại server (chạy `stop-tisa.bat` rồi `start-tisa.vbs`) và tải lại trang. Xem thêm [Khắc phục sự cố & FAQ](17-khac-phuc-su-co.md).

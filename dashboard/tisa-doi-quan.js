@@ -1,6 +1,6 @@
 /* tisa-doi-quan.js - các trang của Đội Quân AI (/doiquanagent) mở ngay trong khung TISA BOT.
    Thanh menu TISA BOT là menu duy nhất: "Giao dự án" ở khối trên cùng, nhóm "Đội Quân AI" (Văn phòng, Tiến độ, Kết quả,
-   Đội ngũ, Cài đặt đội), "Nạp kiến thức" và "Kho tư liệu" trong nhóm Bộ não. Mỗi mục là một `launch` (tisa-icons.js)
+   Đội ngũ, Cài đặt đội), "Nạp kiến thức" trong nhóm Bộ não, "Kho tư liệu" là một thẻ của mục Kho tệp (tisa-menu-gop.js). Mỗi mục là một `launch` (tisa-icons.js)
    gọi TISADoiQuan.mo(trang, mục). Bảng giữ nguyên trạng thái khi qua lại các trang khác; menu riêng của bảng bị ẩn
    (tisa-doi-quan-nhung.js). Bảng báo lại khi tự chuyển trang để menu tô đúng mục, và nhờ mở chat Cộng Sự khi cần. */
 (function () {
@@ -126,7 +126,7 @@
     s.active = muc;
     // Mở thẳng bằng đường dẫn thì nhóm chứa mục chưa bung: bung đúng nhóm đó.
     try {
-      var g = (s.groups || []).filter(function (x) { return !x.ghim && x.items.some(function (it) { return it.id === muc; }); })[0];
+      var g = (s.groups || []).filter(function (x) { return !x.ghim && x.items.some(function (it) { return it.id === muc || (it.gop || []).indexOf(muc) >= 0; }); })[0];
       if (g) s.openGroup = g.label;
     } catch (e) {}
   }
