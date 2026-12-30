@@ -305,7 +305,7 @@ details[open] summary { margin-bottom: 8px; }
             <button class="nut cam" id="nutLayLenh">Tiếp tục</button></div></li>
         <li class="b" data-b="2"><span class="stt">2</span><h3>Máy mới là máy gì?</h3>
           <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button><button data-he="vps">VPS<small>Máy chủ thuê, chạy 24/7</small></button></div>
-            <div id="vpsCan" class="an"><p>Để VPS trả lời khách khi máy tính tắt. Thuê gói <b>Ubuntu 24.04</b>, RAM từ <b>2 GB</b> (nên 4 GB), ổ trống từ 8 GB. Nơi thuê gửi cho anh/chị một địa chỉ dạng <b>103.12.34.56</b> và mật khẩu root.</p><button class="nut cam nho" data-tiep="3">Đã có VPS, bước tiếp</button></div></div></li>
+            <div id="vpsCan" class="an"><p>VPS trả lời khách cả khi máy tính tắt. TISA BOT chỉ cách thuê từng nút một. Thuê xong, điền địa chỉ và mật khẩu VPS là máy tự cài hết, không phải dán lệnh.</p><div class="hang"><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a><button class="nut phu" data-tiep="3">Tôi tự dán lệnh</button></div></div></div></li>
         <li class="b" data-b="3"><span class="stt">3</span><h3>Chép lệnh ở máy này</h3>
           <div class="than"><div class="chuoi"><button class="nut cam" id="nutChepMoi">Chép lệnh</button><span class="mo" id="moiHan"></span></div>
             <details><summary class="mo">Xem lệnh</summary><div class="o-lenh"><code id="lenhMoi">Đang lấy lệnh...</code></div></details></div></li>
@@ -699,7 +699,7 @@ details[open] summary { margin-bottom: 8px; }
     win: { mo: '<div class="chuoi">Bấm phím ' + PHIM("⊞ Windows") + '</div><div class="chuoi">Gõ chữ ' + PHIM("PowerShell") + " rồi bấm " + PHIM("Enter") + "</div><p>Một cửa sổ màu xanh hoặc đen có chữ hiện ra là đúng.</p>",
       dan: '<p>Nhấp <b>chuột phải</b> vào trong cửa sổ đó để dán.</p><div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
       ten: "Windows PowerShell", dau: "PS C:\\Users\\may-moi>", hoi: "Windows hỏi có cho phép thay đổi máy không thì bấm <b>Yes</b> (Có)." },
-    vps: { mo: '<p>Ngay trên máy này, mở ' + PHIM("PowerShell") + " (Windows) hoặc " + PHIM("Terminal") + ' (Mac), gõ dòng dưới, thay số bằng địa chỉ VPS của anh/chị, rồi bấm ' + PHIM("Enter") + '</p><div class="o-lenh"><code>ssh root@103.12.34.56</code></div>' +
+    vps: { mo: '<p>Ngay trên máy này, mở ' + PHIM("PowerShell") + " (Windows) hoặc " + PHIM("Terminal") + ' (Mac), gõ dòng dưới, thay số bằng địa chỉ VPS của anh/chị, rồi bấm ' + PHIM("Enter") + '</p><div class="o-lenh"><code>ssh root@103.12.34.56</code></div><p>Báo <b>Connection refused</b> là VPS dùng cổng khác. VPS của BKNS dùng cổng 26266: <code>ssh -p 26266 root@103.12.34.56</code></p>' +
         "<p>Máy hỏi <b>yes/no</b> thì gõ " + PHIM("yes") + ". Hỏi <b>password</b> thì dán mật khẩu root rồi bấm " + PHIM("Enter") + '. Lúc nhập mật khẩu màn hình không hiện chữ nào, vậy là đúng.</p><p class="mo">Cách khác: ở trang quản lý VPS bấm nút Console hoặc VNC.</p>',
       dan: '<p>Bấm vào cửa sổ đó, dán lệnh vừa chép (Windows: nhấp <b>chuột phải</b>, Mac: ' + PHIM("⌘ Command") + " + " + PHIM("V") + ')</p><div class="chuoi">Bấm ' + PHIM("Enter") + "</div>",
       ten: "VPS", dau: "root@vps:~#", hoi: "Đừng tắt máy này trong lúc VPS nhận cài đặt." }

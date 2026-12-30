@@ -20,6 +20,7 @@ chinh() {
   X=$'\033[0;36m'; L=$'\033[0;32m'; V=$'\033[0;33m'; D=$'\033[0;31m'; N=$'\033[0m'
   [ -t 1 ] || { X=""; L=""; V=""; D=""; N=""; }
   export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+  umask 022        # VPS siết sẵn umask 077 thì Claude, Node cài ra chỉ root đọc được, TISA BOT không chạy nổi
 
   [ "$(uname -s)" = "Linux" ] || chet "Lệnh này dành cho VPS chạy Linux. Máy Mac, máy Windows: ở máy chính chọn đúng loại máy rồi chép lệnh khác."
   if [ "$(id -u)" != 0 ]; then

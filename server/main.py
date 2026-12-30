@@ -408,6 +408,8 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # /hub/mcp: Claude CLI/Codex gọi bằng Bearer hub_token riêng (không có cookie).
                       # /connect/oauth/callback: browser redirect từ provider OAuth về.
                       "/hub/mcp", "/connect/oauth/callback",
+                      # Lệnh cài VPS lấy ở tisaagent.com quay về máy này: chỉ nhận khi đúng số xác nhận máy vừa phát (tisa_cai_vps.nhan_lenh).
+                      "/tisa-cai-vps/ve", "/tisa-cai-vps/nhan",
                       # Tài khoản tisaagent.com (V5.07): trang hướng dẫn nối máy (không có dữ liệu), và đường vào dành cho người ngồi
                       # trước chính máy này. Mỗi đường tự kiểm trong tisa_tai_khoan.gan; phần /api/ vẫn đòi phiên.
                       "/tisa-tai-khoan/", "/tisa-tai-khoan/ve", "/tisa-tai-khoan/xong", "/tisa-tai-khoan/vao",
@@ -41353,6 +41355,14 @@ try:
     tisa_nhieu_may.gan(app, tai_may=_on_this_machine, cap_phien=_phien_nhieu_may)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhieu_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: "Cài VPS giúp tôi", TISA BOT tự vào VPS vừa thuê và cài hết (server/tisa_cai_vps.py, trang /tisa-cai-vps/, V6.10) ----
+try:
+    import tisa_cai_vps
+    tisa_cai_vps.gan(app, chu=_coach_chu, tai_may=_on_this_machine)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_cai_vps] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: đăng nhập tài khoản tisaagent.com, máy chính, địa chỉ riêng, két dự phòng (server/tisa_tai_khoan.py) ----

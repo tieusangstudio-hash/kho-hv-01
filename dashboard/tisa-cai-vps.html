@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cài VPS giúp tôi</title>
+<style>
+/* Trang Cài VPS giúp tôi (/tisa-cai-vps/), server/tisa_cai_vps.py làm phần việc. Dùng chung cho hai bản: he = 1 (Nhiều máy), he = 2 (tisaagent.com).
+   Chủ dặn 30/12/2026: chỉ cách thuê đúng gói của chủ từng nút một, thuê xong thì TISA BOT tự làm hết. Kiểu chữ, màu, thẻ bước theo trang Nhiều máy. */
+:root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; --vang: #b45309; }
+:root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font: 15px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 26px 24px 60px; }
+h1 { margin: 4px 0 0; font-size: 26px; text-wrap: balance; }
+h3 { margin: 0; font-size: 17px; }
+p { margin: 6px 0; max-width: 66ch; }
+.mo { color: var(--mo); font-size: 14px; }
+.an { display: none !important; }
+a { color: var(--tim); }
+:root.toi a:not(.nut), :root.toi .nut-chu { color: #b79bff; }
+.nut-chu { border: 0; background: transparent; padding: 0; color: var(--tim); font-weight: 700; cursor: pointer; }
+.hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.nut { padding: 11px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--nhan), #ff3d7f); color: #fff; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nut.lon { font-size: 16.5px; padding: 14px 26px; }
+.nut:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tim) 55%, transparent); outline-offset: 2px; }
+.canh { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--nhan) 45%, var(--vien)); background: color-mix(in srgb, var(--nhan) 9%, var(--the)); margin-top: 12px; }
+.loi { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--do) 45%, var(--vien)); background: color-mix(in srgb, var(--do) 8%, var(--the)); margin-top: 12px; }
+
+.cac-buoc { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+.b { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px; border: 1px solid var(--vien); border-radius: 16px; background: var(--nen); color: var(--mo); }
+.b.nay { border: 2px solid var(--nhan); padding: 15px; background: var(--the); color: var(--chu); }
+.b.xong { color: var(--chu); }
+.b .stt { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--nen2); color: var(--mo); }
+.b.nay .stt { background: var(--nhan); color: #fff; }
+.b.xong .stt { background: var(--xanh); color: #fff; font-size: 0; }
+.b.xong .stt::before { content: "✓"; font-size: 18px; }
+:root.toi .b.nay .stt { color: #1a0d06; } :root.toi .b.xong .stt { color: #06281c; }
+.b .dau { min-height: 38px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.b .than { grid-column: 2; display: none; }
+.b.nay .than { display: block; }
+
+.goi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: baseline; padding: 14px 16px; border-radius: 14px; background: var(--nen2); margin-top: 12px; }
+.goi b { font-size: 17px; }
+.goi .gia { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+.goi .mo { grid-column: 1 / -1; }
+
+.xem { margin-top: 16px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; background: var(--the); }
+.xem .chu { padding: 14px 16px; border-bottom: 1px solid var(--vien); min-height: 118px; }
+.xem .chu b.so { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ff4d1f; color: #fff; font-size: 13px; margin: 0 2px; }
+.xem .chu ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.xem .anh { display: block; width: 100%; background: #fff; max-height: 560px; object-fit: contain; object-position: top; }
+.xem .chan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--vien); }
+.xem .dem { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+label.o { display: flex; flex-direction: column; gap: 5px; font-weight: 700; margin-top: 14px; }
+label.o small { font-weight: 500; color: var(--mo); font-size: 13.5px; }
+.nhap { width: 100%; max-width: 460px; padding: 12px 13px; border: 1px solid var(--vien); border-radius: 11px; background: var(--nen); font-weight: 600; }
+.nhap:focus { border-color: var(--tim); }
+.nhap.sai { border-color: var(--do); }
+.o-mk { display: flex; gap: 8px; max-width: 460px; }
+.o-mk .nut { padding: 10px 14px; }
+details { margin-top: 14px; }
+summary { cursor: pointer; font-weight: 700; }
+
+.thanh { height: 12px; border-radius: 8px; background: var(--nen2); overflow: hidden; margin-top: 14px; }
+.thanh i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--tim), var(--nhan)); transition: width .5s; }
+.tien { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
+.tien b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.viec-ds { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: v; }
+.viec-ds li { counter-increment: v; padding-left: 34px; position: relative; }
+.viec-ds li::before { content: counter(v); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--nen2); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+@media (max-width: 640px) { .wrap { padding: 18px 14px 50px; } .b { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; padding: 12px; } .b.nay { padding: 11px; } .b .stt { width: 30px; height: 30px; font-size: 15px; } .b .dau { min-height: 30px; } .b .than { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .thanh i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="mo" id="veLai" href="/tisa-nhieu-may/">Về trang Nhiều máy</a>
+  <h1>Cài VPS giúp tôi</h1>
+  <p class="mo">VPS là máy tính thuê theo tháng, bật suốt ngày đêm. Có VPS thì TISA BOT vẫn trả lời khách khi anh/chị tắt máy tính. Anh/chị thuê VPS, còn cài đặt thì TISA BOT tự làm.</p>
+  <div class="canh an" id="chuaSan"></div>
+
+  <ol class="cac-buoc" id="buoc">
+    <li class="b" data-b="1"><span class="stt">1</span>
+      <div class="dau"><h3>Thuê VPS</h3><button class="nut-chu an" data-ve="1">Xem lại cách thuê</button></div>
+      <div class="than">
+        <div class="goi"><b>VPS MMO6 của BKNS</b><span class="gia">275.000 đ/tháng</span><span class="mo">4 CPU, 8 GB RAM, 60 GB ổ cứng, đặt ở Việt Nam. Đã gồm thuế, giá xem ngày 30/12/2026. Thầy Tiêu Sang đang thuê đúng gói này.</span></div>
+        <div class="hang"><a class="nut" href="https://my.bkns.net/cart/cheap-vps/" target="_blank" rel="noopener noreferrer">Mở trang thuê</a><button class="nut phu" id="nhoDat">Nhờ Đạt bấm giúp</button><button class="nut phu" data-toi="2">Tôi có VPS rồi</button></div>
+        <div class="xem" aria-live="polite"><div class="chu" id="xChu"></div><img class="anh" id="xAnh" alt=""><div class="chan"><button class="nut phu" id="xTruoc">Lùi lại</button><span class="dem" id="xDem"></span><button class="nut" id="xSau">Hình tiếp theo</button></div></div>
+        <p class="mo">Thông tin trong hình là mẫu. Thuê nơi khác cũng được, miễn là VPS chạy Ubuntu 24.04, RAM từ 2 GB.</p>
+      </div></li>
+
+    <li class="b" data-b="2"><span class="stt">2</span>
+      <div class="dau"><h3>Điền địa chỉ và mật khẩu VPS</h3></div>
+      <div class="than">
+        <p>Lấy ở trang quản lý VPS của BKNS, hoặc trong email nơi thuê gửi.</p>
+        <label class="o" for="ip">Địa chỉ IP<input class="nhap" id="ip" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="103.12.34.56"><small>Có thể dán cả email vào đây, TISA BOT tự tách.</small></label>
+        <label class="o" for="mk">Mật khẩu root của VPS</label>
+        <div class="o-mk" style="margin-top:5px"><input class="nhap" id="mk" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button class="nut phu" id="hienMk" type="button" aria-pressed="false">Hiện</button></div>
+        <p class="mo">Mật khẩu chỉ dùng một lần để vào VPS cài đặt. TISA BOT không lưu lại và không gửi cho ai.</p>
+        <details id="them"><summary>Nơi thuê có ghi cổng hoặc tên đăng nhập khác</summary>
+          <label class="o" for="cong">Cổng SSH<input class="nhap" id="cong" type="text" inputmode="numeric" autocomplete="off" placeholder="Để trống, TISA BOT tự dò"></label>
+          <label class="o" for="ten">Tên đăng nhập<input class="nhap" id="ten" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="root"></label></details>
+        <div class="loi an" id="loi2" role="alert"></div>
+        <div class="hang"><button class="nut lon" id="cai">Cài VPS giúp tôi</button></div>
+        <div class="canh an" id="choLenh"><b>Bấm Đồng ý, cài VPS ở trang tisaagent.com vừa mở.</b><p>Trang đó hỏi lại mật khẩu tài khoản để chắc là anh/chị. Xong thì TISA BOT tự cài tiếp, không cần quay lại bấm gì.</p>
+          <details><summary>Trang không tự quay về</summary><label class="o" for="lenh">Dán dòng lệnh cài vào đây<input class="nhap" id="lenh" type="text" autocomplete="off" spellcheck="false" placeholder="curl ... TM-..."></label><div class="hang"><button class="nut" id="dungLenh">Dùng lệnh này</button></div></details></div>
+      </div></li>
+
+    <li class="b" data-b="3"><span class="stt">3</span>
+      <div class="dau"><h3>Ngồi chờ, TISA BOT tự cài</h3></div>
+      <div class="than">
+        <div class="tien"><b id="pt">0%</b><span id="chuViec" aria-live="polite"></span></div>
+        <div class="thanh" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ cài VPS" id="thanh"><i></i></div>
+        <p class="mo" id="ttVps"></p>
+        <p class="mo" id="nhac">Thường xong trong 5 đến 15 phút. Đóng trang này cũng được, nhưng đừng tắt máy tính tới khi xong.</p>
+        <div class="loi an" id="loi3" role="alert"></div>
+        <div class="hang an" id="nut3"></div>
+      </div></li>
+
+    <li class="b" data-b="4"><span class="stt">4</span>
+      <div class="dau"><h3>Mở VPS và gắn AI</h3></div>
+      <div class="than" id="than4"></div></li>
+  </ol>
+</div>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hien(id, co) { $(id).classList.toggle("an", !co); }
+  (function () {
+    var cha = null;
+    try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
+    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    theo();
+    if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+  async function api(viec, body) {
+    var o = { credentials: "same-origin" };
+    if (body) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
+    var r = await fetch("/tisa-cai-vps/api/" + viec, o), j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || j.ok === false) { var l = new Error(j.loi || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "TISA BOT chưa trả lời, thử lại sau ít phút.")); l.ma = j.ma_loi || ""; throw l; }
+    return j;
+  }
+
+  /* ---- 1. chỉ cách thuê, từng hình ---- */
+  function so(n) { return '<b class="so">' + n + "</b>"; }
+  var KHO = "/static/tisa-cai-vps/", DS_VPS = "https://my.bkns.net/clientarea/services/cheap-vps/";
+  var HINH = [
+    ["1-chon-goi", "Chọn gói VPS MMO6", ["Bấm mũi tên " + so(1) + " tới khi thấy <b>VPS MMO6</b>.", "Bấm " + so(2) + " <b>Đăng ký dịch vụ</b> ngay dưới gói đó."]],
+    ["2-tuy-chon", "Đổi hệ điều hành sang Ubuntu 24", [so(1) + " Để <b>01 tháng</b>.", so(2) + " Gõ một cái tên bất kỳ, ví dụ <b>vps.tenshop.vn</b>. Chưa có tên miền cũng gõ được.", so(3) + " Bấm vào ô hệ điều hành, chọn <b>Ubuntu-24-x64</b>. BKNS để sẵn Almalinux, quên đổi thì không cài được."]],
+    ["3-tiep-tuc", "Các ô khác để nguyên", ["Bấm " + so(4) + " <b>Tiếp tục</b>."]],
+    ["4-thanh-toan", "Xem lại tiền, chọn cách trả", ["Tổng phải là <b>275.000 đ</b> cho 1 tháng.", so(1) + " Dễ nhất là để <b>Quét QR Code chuyển khoản</b>."]],
+    ["5-hoan-tat", "Điền thông tin rồi bấm Hoàn tất", [so(1) + " Chưa có tài khoản BKNS thì để ở <b>Chưa đăng ký</b>, điền các ô có dấu *. Có rồi thì chọn <b>Tôi đã đăng ký</b>.", so(2) + " Đọc thỏa thuận rồi tích vào ô. " + so(3) + " Bấm <b>Hoàn tất</b>.", "Mật khẩu ở trang này là của tài khoản BKNS, không phải của VPS."]],
+    ["", "Trả tiền", ["BKNS hiện hóa đơn. Bấm vào <b>số hóa đơn</b> (bắt đầu bằng BKNS), mã QR hiện ra.", "Mở app ngân hàng, quét mã, giữ nguyên nội dung chuyển khoản.", "Vài phút sau hóa đơn đổi thành <b>Đã thanh toán</b>."]],
+    ["6-danh-sach", "Mở VPS vừa thuê", ['Bấm vào đây: <a href="' + DS_VPS + '" target="_blank" rel="noopener noreferrer">danh sách VPS của tôi ở BKNS</a>.', "Thấy chữ <b>Hoạt động</b> thì bấm " + so(1) + " tên gói <b>VPS MMO6</b>."]],
+    ["7-thong-tin", "Lấy địa chỉ và mật khẩu", ["Trạng thái đang <b>Bật</b> là dùng được. VPS mới tạo mất khoảng 3 phút.", "Chép " + so(1) + " <b>địa chỉ IP</b>, bấm " + so(2) + " để chép <b>mật khẩu</b>, rồi sang bước 2 dán vào."]]
+  ], ky = 0;
+  function veHinh(k) {
+    ky = Math.max(0, Math.min(HINH.length - 1, k));
+    var h = HINH[ky], cuoi = ky === HINH.length - 1;
+    $("xChu").innerHTML = "<h3>" + h[1] + "</h3><ol>" + h[2].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+    $("xAnh").classList.toggle("an", !h[0]);
+    if (h[0]) { $("xAnh").src = KHO + h[0] + ".webp"; $("xAnh").alt = "Trang BKNS: " + h[1]; }
+    $("xDem").textContent = (ky + 1) + " / " + HINH.length;
+    $("xTruoc").disabled = !ky; $("xSau").textContent = cuoi ? "Tôi có đủ rồi, sang bước 2" : "Hình tiếp theo";
+    var n = HINH[ky + 1]; if (n && n[0]) new Image().src = KHO + n[0] + ".webp";
+  }
+  $("xTruoc").onclick = function () { veHinh(ky - 1); };
+  $("xSau").onclick = function () { if (ky === HINH.length - 1) sang(2); else veHinh(ky + 1); };
+  $("nhoDat").onclick = function () {
+    var t = "Giúp anh thuê VPS ở BKNS để chạy TISA BOT 24/7. Đọc dq-dau-noi-cong-cu/references/82-thue-vps-bkns.md rồi làm theo.\n" +
+      "Mở https://my.bkns.net/cart/cheap-vps/, chọn gói VPS MMO6, chu kỳ 01 tháng, hệ điều hành Ubuntu-24-x64 (BKNS để sẵn Almalinux-9, phải đổi), các ô khác để nguyên, bấm Tiếp tục tới trang Thông tin đơn hàng.\n" +
+      "Dừng ở đó cho anh tự đăng nhập hoặc đăng ký, điền giấy tờ, tích thỏa thuận, bấm Hoàn tất và trả tiền. Không đọc, không chép mật khẩu VPS ra chat: anh tự điền ở trang Cài VPS giúp tôi.";
+    try {
+      if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: t, tieu_de: "Thuê VPS ở BKNS" }, location.origin);
+      else if (window.TISANhoAI) window.TISANhoAI(t, "Thuê VPS ở BKNS");
+      else { this.disabled = true; this.textContent = "Mở trang này trong TISA BOT để nhờ Đạt"; }
+    } catch (e) {}
+  };
+
+  /* ---- 2. địa chỉ, mật khẩu. Dán cả email thì tự tách ngay trong trình duyệt ---- */
+  function tach(t) {
+    t = String(t || "").replace(/\u00a0/g, " ");
+    var ra = {}, m;
+    var ips = (t.match(/(?:\d{1,3}\.){3}\d{1,3}/g) || []).filter(function (x) { return x.split(".").every(function (n) { return n < 256; }) && !/^(0|10|127|169\.254|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(x) && !/^255\./.test(x); });
+    if (ips[0]) ra.ip = ips[0];
+    if ((m = t.match(/(?:cổng|port)[^\d\n]{0,14}(\d{2,5})\b/i)) || (ra.ip && (m = t.match(new RegExp(ra.ip.replace(/\./g, "\\.") + "\\s*:\\s*(\\d{2,5})\\b")))) || (m = t.match(/\s-p\s*(\d{2,5})\b/))) ra.cong = m[1];
+    if ((m = t.match(/(?:mật khẩu|password|passwd|pass)(?:\s+(?:root|vps|ssh|máy chủ))*\s*(?:là\s*[:=：]?|[:=：]|\n|\t)\s*(\S+)/i))) ra.mk = m[1];
+    if ((m = t.match(/(?:tên đăng nhập|user ?name|user|tài khoản|login)\s*(?:là|:|=|：|\n|\t)\s*([a-z_][\w-]*)(?![\w@.])/i))) ra.ten = m[1];
+    return ra;
+  }
+  window.TISATachVps = tach;
+  $("ip").addEventListener("paste", function (e) {
+    var t = (e.clipboardData || window.clipboardData).getData("text"), r = tach(t);
+    if (!r.ip || !/\s|:/.test(t.trim())) return;
+    e.preventDefault(); loi2(""); $("ip").value = r.ip;
+    if (r.mk) $("mk").value = r.mk;
+    if (r.cong && r.cong !== "22") { $("cong").value = r.cong; $("them").open = true; }
+    if (r.ten && r.ten !== "root") { $("ten").value = r.ten; $("them").open = true; }
+    $(r.mk ? "cai" : "mk").focus();
+  });
+  $("hienMk").onclick = function () { var h = $("mk").type === "password"; $("mk").type = h ? "text" : "password"; this.textContent = h ? "Ẩn" : "Hiện"; this.setAttribute("aria-pressed", h); };
+  ["ip", "mk", "cong", "ten"].forEach(function (k) { $(k).addEventListener("keydown", function (e) { if (e.key === "Enter") $("cai").click(); }); $(k).addEventListener("input", function () { loi2(""); }); });
+
+  var S = {}, B = 1, NHAP = null, dangGui = false, choMa = false, hen = 0, boQuaXong = false, daVe4 = "";
+  function sang(k) {
+    B = k;
+    document.querySelectorAll("#buoc > .b").forEach(function (n) { var x = Number(n.getAttribute("data-b")); n.classList.toggle("nay", x === k); n.classList.toggle("xong", x < k); });
+    document.querySelector('[data-ve="1"]').classList.toggle("an", k !== 2);
+    var n = document.querySelector('#buoc > [data-b="' + k + '"]'); if (n && k > 1) n.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }
+  document.querySelectorAll("[data-toi]").forEach(function (n) { n.onclick = function () { sang(Number(n.getAttribute("data-toi"))); $("ip").focus(); }; });
+  document.querySelectorAll("[data-ve]").forEach(function (n) { n.onclick = function () { sang(1); }; });
+  function loi2(chu, o) { $("loi2").textContent = chu || ""; hien("loi2", !!chu); ["ip", "mk", "cong"].forEach(function (k) { $(k).classList.toggle("sai", k === o); }); if (o) { if (o === "cong") $("them").open = true; $(o).focus(); } }
+  var O_LOI = { dia_chi: "ip", cong: "cong", mat_khau: "mk", doi_mat_khau: "mk" };
+
+  async function cai(them) {
+    if (dangGui) return;
+    if (!NHAP) return sang(2);
+    dangGui = true; $("cai").disabled = true; loi2("");
+    try {
+      boQuaXong = false;
+      S = await api("cai", Object.assign({}, NHAP, them || {}));
+      choMa = false; hien("choLenh", false); sang(3); ve(); theo(600);
+    } catch (e) {
+      if (e.ma === "lenh" && !(them || {}).lenh) { dangGui = false; $("cai").disabled = false; return layLenh(); }
+      if (e.ma === "ban") { sang(3); theo(300); }
+      else { sang(2); loi2(e.message, O_LOI[e.ma]); }
+    }
+    dangGui = false; $("cai").disabled = false;
+  }
+  /* Hệ mới: lệnh cài do tisaagent.com cấp. Cửa sổ phải mở ngay trong cú bấm, nên mở trước rồi mới hỏi địa chỉ. */
+  async function layLenh(cua) {
+    try {
+      var j = await api("xin-lenh", {});
+      if (cua) cua.location.href = j.link; else window.open(j.link, "_blank");
+      choMa = true; hien("choLenh", true); theo(1500);
+    } catch (e) { if (cua) cua.close(); loi2(e.message); }
+  }
+  $("cai").onclick = function () {
+    var ip = $("ip").value.trim(), mk = $("mk").value;
+    if (!ip) return loi2("Điền địa chỉ IP của VPS.", "ip");
+    if (!mk) return loi2("Điền mật khẩu root của VPS.", "mk");
+    NHAP = { dia_chi: ip, mat_khau: mk, cong: $("cong").value.trim(), ten: $("ten").value.trim() };
+    if (S.he === 2 && !S.co_lenh) { var c = window.open("", "_blank"); loi2(""); return layLenh(c); }
+    cai();
+  };
+  $("dungLenh").onclick = function () { cai({ lenh: $("lenh").value.trim() }); };
+
+  /* ---- 3. tiến độ ---- */
+  function nut3(ds) {
+    var o = $("nut3"); o.replaceChildren(); hien("nut3", ds.length > 0);
+    ds.forEach(function (d, i) { var n = document.createElement(d[2] ? "a" : "button"); n.className = "nut" + (i ? " phu" : ""); n.textContent = d[0]; if (d[2]) n.href = d[2]; else n.onclick = d[1]; o.append(n); });
+  }
+  function lai(them) { return function () { if (NHAP) cai(them); else { sang(2); loi2("Điền lại mật khẩu VPS để làm tiếp. TISA BOT không lưu mật khẩu.", "mk"); } }; }
+  function doiMk() { sang(2); loi2((S.viec || {}).loi, O_LOI[(S.viec || {}).ma_loi]); }
+  function veLoi(v) {
+    var m = v.ma_loi;
+    $("loi3").textContent = v.loi; hien("loi3", true); hien("nhac", false);
+    if (O_LOI[m]) return nut3([["Sửa lại rồi cài tiếp", doiMk]]);
+    if (m === "khoa_doi") return nut3([["Đúng, tôi vừa cài lại VPS", lai({ khoa_doi: true })], ["Không, dừng lại", function () { sang(2); }]]);
+    if (m === "da_co") return nut3([["Sang bước 4", function () { boQuaXong = false; sang(4); ve4(true); }]]);
+    if (m === "het_lenh" || m === "lenh") return nut3([["Lấy lệnh mới, cài tiếp", S.he === 2 ? function () { if (!NHAP) return lai()(); sang(2); layLenh(window.open("", "_blank")); } : lai({ lam_lai: true })]]);
+    if (m === "chua_bat") return nut3([["Mở trang Nhiều máy", null, "/tisa-nhieu-may/"]]);
+    nut3([[m === "he_dieu_hanh" || m === "cau_hinh" || m === "huy" ? "Thử lại" : "Làm tiếp", lai()], ["Cài lại từ đầu", lai({ lam_lai: true })]]);
+  }
+  function ve() {
+    var v = S.viec || {}, kho = Number(v.phan_tram || 0);
+    $("veLai").href = S.he === 2 ? "/tisa-tai-khoan/" : "/tisa-nhieu-may/"; $("veLai").textContent = S.he === 2 ? "Về trang Tài khoản TISA" : "Về trang Nhiều máy";
+    hien("chuaSan", !S.san);
+    if (!S.san) $("chuaSan").innerHTML = S.he === 2 ? 'Máy này chưa nối tài khoản tisaagent.com nên chưa cài VPS được. <a href="/tisa-tai-khoan/">Nối tài khoản trước</a>, rồi quay lại đây.' : 'Máy này chưa bật Nhiều máy nên chưa cài VPS được. <a href="/tisa-nhieu-may/">Bật Nhiều máy trước</a>, rồi quay lại đây.';
+    $("cai").disabled = !S.san || dangGui;
+    if (choMa && S.co_lenh && NHAP && !v.dang_chay) return cai();
+    if (v.dang_chay && B < 3) sang(3);
+    if (B === 3 || v.dang_chay) {
+      $("pt").textContent = kho + "%"; $("chuViec").textContent = v.chu || ""; $("thanh").firstElementChild.style.width = kho + "%"; $("thanh").setAttribute("aria-valuenow", kho);
+      $("ttVps").textContent = [v.dia_chi, v.he, v.ram ? "RAM " + (Math.round(v.ram / 102.4) / 10).toLocaleString("vi-VN") + " GB" : ""].filter(Boolean).join(", ");
+      if (v.dang_chay) { hien("loi3", false); hien("nhac", true); nut3([]); }
+      else if (v.gd === "loi") veLoi(v);
+    }
+    if (v.gd === "xong" && !boQuaXong && B !== 4) sang(4);
+    if (B === 4) ve4();
+  }
+  function ve4(coSan) {
+    var m = S.vps || {}, khoa = [S.he, m.id, m.dang_bat, coSan].join();
+    if (khoa === daVe4) return;
+    daVe4 = khoa; NHAP = null; $("mk").value = "";
+    $("than4").innerHTML = (S.he === 2
+      ? '<p><b>VPS đã cài xong.</b> Để TISA BOT trên máy tính này mở thêm khoảng 15 phút, VPS đang lấy bộ não thẳng từ máy này.</p><ol class="viec-ds"><li>Gắn AI để VPS trả lời được khách. Đã dán khóa API trên máy tính rồi thì VPS dùng chung, bỏ qua việc này.</li><li>Ở trang Tài khoản TISA, dòng VPS ghi <b>Máy chính</b> là VPS đang trực. Từ đó tắt máy tính vẫn có TISA BOT trả lời khách.</li></ol><div class="hang"><a class="nut" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" href="/tisa-tai-khoan/">Xem các máy</a></div>'
+      : '<p><b>VPS đã cài xong</b> và đã nhận cộng sự, kỹ năng, bộ não từ máy này.</p><ol class="viec-ds"><li>Bấm <b>Mở VPS</b>. TISA BOT của VPS hiện ra y như trên máy này.</li><li>Trong đó vào <b>Hệ thống</b>, <b>Models</b>, đăng nhập hoặc dán khóa API của Claude hay ChatGPT. Làm một lần.</li><li>Chat thử một câu. Trả lời được thì về trang Nhiều máy, bấm <b>Cho làm máy chính</b> ở dòng VPS. Từ đó tắt máy tính vẫn có TISA BOT trả lời khách.</li></ol><div class="hang">' + (m.id ? '<a class="nut" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + esc(m.id) + '">Mở VPS</a>' : "") + '<a class="nut' + (m.id ? " phu" : "") + '" href="/tisa-nhieu-may/">Về trang Nhiều máy</a></div>') +
+      '<p class="mo" style="margin-top:16px">Nhớ gia hạn VPS trước ngày hết hạn. VPS hết hạn là TISA BOT trên đó dừng.</p><button class="nut-chu" id="vpsKhac">Cài thêm VPS khác</button>';
+    $("vpsKhac").onclick = function () { boQuaXong = true; daVe4 = ""; $("ip").value = ""; sang(1); veHinh(0); };
+  }
+
+  /* ---- hỏi tình trạng ---- */
+  function theo(ms) { clearTimeout(hen); hen = setTimeout(nap, ms); }
+  async function nap() {
+    try { S = await api("tinh-trang"); ve(); $("chuaSan").classList.remove("loi"); }
+    catch (e) { if (B < 3) { $("chuaSan").textContent = e.message; hien("chuaSan", true); } }
+    if ((S.viec || {}).dang_chay || choMa) theo(1500); else if (!S.san || (B === 4 && S.he === 1 && !(S.vps || {}).id)) theo(4000);
+  }
+  veHinh(0); sang(1);
+  nap().then(function () { var v = S.viec || {}; if (v.gd !== "loi" || v.dang_chay || Date.now() / 1000 - (v.luc || 0) > 7200) return; sang(v.ma_loi === "da_co" ? 4 : 3); ve(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !dangGui) theo(50); });
+})();
+</script>
+</body>
+</html>
