@@ -14,6 +14,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Cải thiện
 - Máy đang sao lưu bằng Client ID vẫn chạy như cũ. Trang Sao lưu có nút Đổi sang cách mới: Google siết cách cũ từ 01/02/2027 nên bạn nên đổi trước ngày đó. Bản đã lưu vẫn khôi phục được.
 - Lỡ xóa bớt gói sao lưu trên Drive thì lần sau TISA BOT tự làm lại gói gốc, không để bản sao bị thiếu.
+- Thư mục trí nhớ tên `Memory` hay `memory` nay được hiểu là một. Gắn thêm VPS không làm trí nhớ trên máy tính bị xóa hay nằm hai nơi.
 - Ổ đĩa sắp đầy thì chờ Google Drive đưa bớt lên mạng rồi mới ghi tiếp.
 - Từ bản này mọi bản TISA BOT dùng chung một số phiên bản, nên máy đang ở V5.29 lên thẳng V6.09. Dữ liệu và đăng nhập giữ nguyên.
 ### Bảo mật

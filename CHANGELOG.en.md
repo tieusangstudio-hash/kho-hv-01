@@ -16,6 +16,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Improved
 - Machines that already back up with a Client ID keep working as before. The backup page has a button to switch: Google tightens the old way from 1 February 2027, so switch before then. Existing backups can still be restored.
 - If some backup files were deleted from Drive, the next run makes a fresh full backup instead of leaving a gap.
+- A memory folder named `Memory` or `memory` is now treated as the same one. Adding a VPS no longer deletes memories on your computer or keeps them in two places.
 - When the disk is nearly full, TISA BOT waits for Google Drive to upload before writing more.
 - Every TISA BOT edition now shares one version number, so machines on V5.29 go straight to V6.09. Your data and sign-ins stay as they are.
 ### Security
