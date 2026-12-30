@@ -148,16 +148,17 @@ def chinh():
         dung("127.0.0.1:7777" in ps and "0.0.0.0:7777" not in ps and "tisa:600" in ps, "không mở cổng ra Internet, tệp mật khẩu chỉ chủ đọc được", ps)
         subprocess.run("sudo chmod -R a+rX /opt/TISABot/brains && sudo setfacl -R -m u:$USER:rwX -d -m u:$USER:rwX /opt/TISABot/brains 2>/dev/null || sudo chmod -R a+rwX /opt/TISABot/brains", shell=True)
     nb = NHA_B / "brains/Brain Default"
-    dung((nb / "Memory/tri-nho-thu.md").is_file() and len(list((nb / "skills/ky-nang-thu").rglob("tệp số *.md"))) == 120, "vừa vào đã có đủ trí nhớ, kỹ năng, không phải đợi")
-    den(lambda: (nb / "Memory/tri-nho-thu.md").read_text(encoding="utf-8") == "trí nhớ của máy chính" and (nb / "skills/ky-nang-thu/SKILL.md").exists(), "bộ não đã về máy mới")
+    MB = "memory" if LIN else "Memory"          # Linux: TISA BOT dồn Memory vào memory, hai tên là một thư mục
+    dung((nb / MB / "tri-nho-thu.md").is_file() and len(list((nb / "skills/ky-nang-thu").rglob("tệp số *.md"))) == 120, "vừa vào đã có đủ trí nhớ, kỹ năng, không phải đợi")
+    den(lambda: (nb / MB / "tri-nho-thu.md").read_text(encoding="utf-8") == "trí nhớ của máy chính" and (nb / "skills/ky-nang-thu/SKILL.md").exists(), "bộ não đã về máy mới")
     den(lambda: any(m["he"] == ("windows" if WIN else "linux" if LIN else "mac") and not m["ban"].startswith("Đang") for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["dang_bat"] and m["id"] != a.goi("/tisa-nhieu-may/api/tinh-trang")["may_id"]), "máy A thấy máy mới đã xong")
-    (nb / "Memory/viet-o-may-moi.md").write_text("từ máy mới", encoding="utf-8")
+    (nb / MB / "viet-o-may-moi.md").write_text("từ máy mới", encoding="utf-8")
 
     def ve():
         for k in (b, a):
             k.goi("/tisa-nhieu-may/api/dong-bo", {})
         time.sleep(2)
-        return (nao / "Memory/viet-o-may-moi.md").exists()
+        return any((nao / x / "viet-o-may-moi.md").exists() for x in ("Memory", "memory"))
     den(ve, "ghi ở máy mới thì về máy A", 90)
     dung(not list((nb / "04-ket-qua").glob("2026-12/bài số *.md")), "kết quả bỏ chọn không sang máy mới")
     a.goi("/tisa-nhieu-may/api/chon", {"bo": []})

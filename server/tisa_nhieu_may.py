@@ -774,9 +774,53 @@ def _ten_win(phan: str) -> str:
     return t or "_"
 
 
+_phan_hoa: dict = {}
+
+
+def _phan_hoa_thuong() -> bool:
+    """Ổ chứa bộ não coi `Memory` và `memory` là hai thư mục khác nhau: có ở Linux (VPS), không ở Mac và Windows."""
+    k = str(BRAINS_DIR)
+    if k not in _phan_hoa:
+        try:
+            d = next((x for x in BRAINS_DIR.iterdir() if x.name.swapcase() != x.name), None)
+            if d is None:
+                return False
+            kia = BRAINS_DIR / d.name.swapcase()
+            _phan_hoa[k] = not (kia.exists() and kia.samefile(d))
+        except OSError:
+            return False
+    return _phan_hoa[k]
+
+
+def _memory_thuong(rel: str) -> str:
+    """`Não/Memory/x` -> `Não/memory/x`, tệp khác trả chuỗi rỗng. TISA BOT chỉ đọc trí nhớ ở `memory`, và ở Linux nó tự dồn `Memory` vào đó
+    (main._gop_memory_lac_chu_hoa). Nếu đồng bộ không biết hai tên là một thì tưởng người dùng vừa xoá trí nhớ, xoá luôn ở máy Mac."""
+    p = rel.split("/")
+    return "/".join([p[0], "memory", *p[2:]]) if len(p) > 2 and p[1] == "Memory" else ""
+
+
+def ten_chung(rel: str, nguoc: dict, goc) -> str:
+    """Tên trong bản chung của một tệp trên máy này. `nguoc`: tên trên máy -> tên chung."""
+    if rel in nguoc:
+        return nguoc[rel]
+    c = _memory_thuong(rel) if rel not in goc else ""
+    return c if c and c in goc and not _phan_hoa_thuong() else rel
+
+
+def nhan_ten(remote: str, local: str, dia: dict, goc) -> None:
+    """Tệp trí nhớ đã nằm sẵn ở máy này dưới tên chữ thường: đó chính là tệp `remote`, không phải tệp mới."""
+    if remote not in dia and local in dia and local not in goc and _memory_thuong(remote) == local:
+        dia[remote] = dia.pop(local)
+
+
 def _local_cua(remote: str, ten_map: dict) -> str:
     if remote in ten_map:
         return ten_map[remote]
+    c = _memory_thuong(remote)
+    if c and _phan_hoa_thuong():
+        nao = BRAINS_DIR / remote.split("/")[0]
+        if (nao / "memory").is_dir() or not (nao / "Memory").is_dir():
+            return c
     if os.name == "nt" or sys.platform == "win32":
         return "/".join(_ten_win(x) for x in remote.split("/"))
     return remote
@@ -1099,7 +1143,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
     dia_theo_local = {}
     nguoc = {v: k for k, v in ten_map.items()}
     for rel, x in dia.items():
-        r0 = nguoc.get(rel, rel)
+        r0 = ten_chung(rel, nguoc, goc)
         if chon.di(r0, bo_nhom):
             dia_theo_local[r0] = (rel, x)
     if moi_bat:
@@ -1144,6 +1188,7 @@ def _dong_bo(chi_keo: bool, bao) -> dict:
             local_rel = _local_cua(remote, ten_map)
             if local_rel != remote:
                 ten_map[remote] = local_rel
+                nhan_ten(remote, local_rel, dia_theo_local, goc)
             p = BRAINS_DIR / local_rel
             co = dia_theo_local.get(remote)
             try:

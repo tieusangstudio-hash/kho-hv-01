@@ -597,12 +597,13 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
             break
     dia, nguoc = {}, {v: k for k, v in ten_map.items()}
     for rel, x in nm.quet_nao().items():
-        dia[nguoc.get(rel, rel)] = (rel, x)
+        dia[nm.ten_chung(rel, nguoc, goc)] = (rel, x)
     can, so = [], {"keo": 0, "day": 0, "xoa": 0, "xung_dot": 0, "giong": 0, "loi": 0, "cat": 0}
     lan_dau = not db.get("da_cat")
     con_giu = set()
     if lan_dau:                                    # tệp đến cùng gói: nhớ dấu, để biết tệp nào máy chính chưa kịp gửi lên Trạm và tệp nào đã bị sửa ở đây
         tu_goi = set(nm._doc(TU_GOI, []) or [])
+        tu_goi |= {nm._memory_thuong(x) for x in tu_goi}     # Linux: TISA BOT vừa dồn Memory vào memory lúc khởi động
         for remote, (rel, x) in dia.items():
             if rel in tu_goi:
                 con_giu.add(rel)
