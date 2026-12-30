@@ -1090,11 +1090,13 @@ class SessionPool:
         # (request chưa đi): lỗi giữa chừng có thể chỉ là server chậm. Dấu gắn với spec hash nên đổi
         # token/cấu hình là thử lại ngay, và `list_tools` thành công thì xoá dấu.
         key, h = spec.get("key") or _spec_hash(spec), _spec_hash(spec)
+        import tisa_tu_noi
         down = self._down.get(key)
-        if down and down[1] == h and time.time() - down[0] < _DOWN_TTL:
+        # (V6.13) Nguồn đang rớt mà có việc cần: nối lại tại chỗ rồi chạy tiếp, người dùng không phải bấm gì.
+        if down and down[1] == h and time.time() - down[0] < _DOWN_TTL and not await tisa_tu_noi.cuu(key):
             return (f"ERROR: nguồn {spec.get('label') or key} vừa không khởi động được "
-                    f"({down[2]}). TISA BOT tạm ngừng gọi nguồn này {_DOWN_TTL} giây, đừng gọi lại "
-                    "liên tục: báo người dùng bấm Kiểm tra ở trang Kết nối.")
+                    f"({down[2]}). TISA BOT tạm ngừng gọi nguồn này {_DOWN_TTL} giây, đừng gọi lại liên tục."
+                    + (tisa_tu_noi.cau_cho_ai(key) or " Báo người dùng bấm Kiểm tra ở trang Kết nối."))
         started = [False]
 
         async def _op(s):
@@ -1105,14 +1107,33 @@ class SessionPool:
             started[0] = True
             return await s.call_tool(tool, args)
 
-        try:
+        async def _goi():
             res = await self._with_oauth(spec, lambda sp: self._retry(sp, _op, idempotent=False, ban=True))
             self._down.pop(key, None)
             return res
+
+        try:
+            return await _goi()
         except Exception as e:
-            if not started[0]:
-                self._down[key] = (time.time(), h, f"{type(e).__name__}: {str(e)[-300:]}")
-            return f"ERROR: gọi tool lỗi: {type(e).__name__}: {e}"
+            loi = e
+        # Chỉ chạy lại khi chắc yêu cầu CHƯA được nhận: chưa mở được phiên, không nối tới máy chủ, hoặc bị từ chối 401 trước khi làm gì.
+        if not started[0]:
+            self._down[key] = (time.time(), h, f"{type(loi).__name__}: {str(loi)[-300:]}")
+        if not started[0] or self._pre_send_error(loi) or self._is_401(loi):
+            tisa_tu_noi.bao_van(key, f"{type(loi).__name__}: {loi}")
+            if await tisa_tu_noi.cuu(key):
+                try:
+                    return await _goi()
+                except Exception as e:
+                    loi = e
+            return f"ERROR: gọi tool lỗi: {type(loi).__name__}: {loi}" + tisa_tu_noi.cau_cho_ai(key)
+        dut = ""
+        if isinstance(loi, (httpx.NetworkError, httpx.RemoteProtocolError, ConnectionError, EOFError)):
+            # Đứt giữa chừng: nối lại cho lần sau, nhưng KHÔNG tự gửi lại việc này, máy chủ có thể đã làm rồi.
+            tisa_tu_noi.bao_van(key, f"{type(loi).__name__}: {loi}")
+            dut = (" Đường nối đứt lúc đang làm nên chưa chắc việc này đã xong hay chưa: xem lại kết quả ở nguồn trước, đừng gọi lại ngay kẻo làm hai lần. "
+                   "TISA BOT đang tự nối lại, anh không phải bấm gì.")
+        return f"ERROR: gọi tool lỗi: {type(loi).__name__}: {loi}" + dut
 
 
 pool = SessionPool()

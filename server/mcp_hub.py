@@ -1022,6 +1022,7 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
         suc_khoe = connect_health.snapshot()
     except Exception:
         suc_khoe = {}
+    import tisa_tu_noi
     try:
         import tisa_khoa_ket_noi
         may_khac = tisa_khoa_ket_noi.suc_khoe()
@@ -1050,10 +1051,11 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
                                  + " Việc cần nguồn này thì giao cho máy đó bằng nút Máy làm ở ô chat.")
         elif c.get("id") in bo_qua:
             rec["trang_thai"] = ("KHÔNG DÒ ĐƯỢC lúc này nên tool của nguồn này đang vắng. Nói "
-                                 "thẳng là nguồn đang hỏng/không nối được, bảo người dùng bấm "
-                                 "Kiểm tra ở trang Kết nối. " + (sk.get("message") or ""))
+                                 "thẳng là nguồn đang hỏng/không nối được."
+                                 + (tisa_tu_noi.cau_cho_ai(c.get("id")) or " Bảo người dùng bấm Kiểm tra ở trang Kết nối.")
+                                 + " " + (sk.get("message") or ""))
         elif sk:
-            rec["trang_thai"] = "ổn" if sk.get("ok") else f"lỗi: {sk.get('message') or sk.get('kind')}"
+            rec["trang_thai"] = "ổn" if sk.get("ok") else (f"lỗi: {sk.get('message') or sk.get('kind')}" + tisa_tu_noi.cau_cho_ai(c.get("id")))
         # Tool bị mức quyền GIẤU khỏi danh sách. Không kể ra thì model tưởng nguồn này không
         # làm được việc đó và đi đường vòng (vụ Lịch mức Chỉ đọc: create_event biến mất, model
         # loay hoay tìm tool tạo sự kiện rồi kết luận sai là kết nối hỏng).
@@ -2805,6 +2807,13 @@ def invalidate_cache():
             npx_cache.start_reset(c["id"])    # the connection changed: its failed starts no longer count
     except Exception:
         pass
+
+
+def lam_moi_bang_cong_cu() -> None:
+    """(V6.13) Một nguồn vừa nối lại được (tisa_tu_noi): dựng lại bảng công cụ ở lượt chat sau. Khác `invalidate_cache`: không đóng phiên nào."""
+    global _cache_epoch
+    _cache_epoch += 1
+    _cache.clear()
 
 
 def _single_socket_unchanged() -> set:

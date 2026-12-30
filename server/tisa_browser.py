@@ -1171,7 +1171,7 @@ async def _cho_dan_va_cho(gia_tri: str, mo_ta: str, them: str = "", host: str = 
 # Kết quả chỉ gồm chữ nhãn (tên hộp, ô, nút, thông báo), KHÔNG BAO GIỜ gồm giá trị trong các ô nhập.
 _ui_cho: dict = {}
 HIEU_LUC_UI = 25
-LENH_UI = ("mo_the", "chon_o", "bam", "xem")
+LENH_UI = ("mo_the", "chon_o", "bam", "xem", "noi_lai")
 
 
 def ui_dang_cho() -> dict:
@@ -1202,10 +1202,18 @@ def ui_xong(uid: str, ok: bool, ket_qua: str = "") -> dict:
 async def _ui_tisa(a: dict) -> str:
     lenh = str(a.get("lenh") or "").strip().lower()
     if lenh not in LENH_UI:
-        return "LOI: ui_tisa cần lenh=" + "|".join(LENH_UI) + " (mo_the ten=<tên thẻ kết nối> [dich_vu] [truong]; chon_o truong=<nhãn ô>; bam nhan=<chữ trên nút>; xem)."
+        return "LOI: ui_tisa cần lenh=" + "|".join(LENH_UI) + " (mo_the ten=<tên thẻ kết nối> [dich_vu] [truong]; chon_o truong=<nhãn ô>; bam nhan=<chữ trên nút>; xem; noi_lai ma=<mã kết nối bị văng>)."
     args = {k: str(a.get(k) or "")[:120] for k in ("ten", "truong", "nhan", "dich_vu")}
     if lenh == "mo_the" and not args["ten"]:
         return "LOI: mo_the cần ten=<tên thẻ, ví dụ NotebookLM, Composio, Meta>."
+    if lenh == "noi_lai":                         # (V6.13) mở mã QR hoặc ô thay khóa của ĐÚNG kết nối đang có, ở bất kỳ trang nào
+        import tisa_tu_noi
+        h = tisa_tu_noi.huong_dan(str(a.get("ma") or "").strip())
+        if not h:
+            return "LOI: ma=%s không có trong danh sách đang cần nối lại. Kiểm bằng op=noi_lai ma=<mã> lenh=kiem." % str(a.get("ma") or "")[:40]
+        if h["nut"]["kieu"] == "dang_nhap":
+            return "LOI: kết nối này đăng nhập bằng trang web: dùng op=noi_lai ma=%s." % h["id"]
+        args.update({"ma": h["id"], "kieu": h["nut"]["kieu"]})
     if lenh == "bam" and not args["nhan"]:
         return "LOI: bam cần nhan=<chữ trên nút>."
     uid = uuid.uuid4().hex[:8]
@@ -2512,6 +2520,18 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
         return await _hoi_mo(a)
     if op == "status":
         return json.dumps(await asyncio.to_thread(trang_thai), ensure_ascii=False)
+    if op == "noi_lai":          # (V6.13) nối lại một kết nối đã có mà bị văng: lấy đúng trang đăng nhập của nó rồi mở như một trang thường
+        import tisa_tu_noi
+        ma = str(a.get("ma") or "").strip()
+        if not ma:
+            return "LOI: thiếu ma (mã kết nối ghi trong lời nhờ)."
+        if str(a.get("lenh") or "").strip().lower() == "kiem":
+            r = await tisa_tu_noi.kiem(ma)
+            return ("DAT: %s (%d công cụ)" % (r["cau"], r["cong_cu"])) if r["ok"] else "CHUA_DAT: " + r["cau"]
+        r = await tisa_tu_noi.trang_dang_nhap(ma)
+        if not r["ok"]:
+            return "LOI: " + r["loi"]
+        op, a = "open", {"url": r["url"], "_noi_lai": True}
     if op == "tong_ket_live":
         import tisa_truc_live as TL
         url_ht = ""
@@ -2566,8 +2586,14 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
                     await _di_toi_tab(t, url)
             else:
                 await asyncio.sleep(1.5)
-            _ghi_nk({"op": "open", "ket_qua": "ok", "mo_ta": url[:140], "host": urllib.parse.urlparse(url).netloc})
-            return await nhin()
+            _ghi_nk({"op": "open", "ket_qua": "ok", "mo_ta": (url.split("?")[0] if a.get("_noi_lai") else url)[:140], "host": urllib.parse.urlparse(url).netloc})
+            r = await nhin()
+            for _ in range(8):                  # (V6.13) trình duyệt vừa bật hoặc máy đang nặng: trang chưa kịp hiện, nhìn ngay là tưởng trang trống
+                if "| about:blank\n" not in r[:400]:
+                    break
+                await asyncio.sleep(1.0)
+                r = await nhin()
+            return r
         if op == "look":
             return await nhin(bool(a.get("chi_tiet")))
         if op == "tim":
@@ -3238,7 +3264,7 @@ _MO_TA_NHIN = ("Trình duyệt riêng của TISA BOT trên máy anh (anh đăng 
                "chữ và danh sách nút, ô nhập đánh số [n]; chi_tiet=true thêm toạ độ, đường dẫn); TIẾT KIỆM TOKEN (V3.45): gặp BIỂU MẪU (từ 2 ô trở lên) thì op=bieu_mau: đọc MỌI ô kèm nhãn, hướng dẫn, bắt buộc, đang có gì, chọn trong danh sách nào, lỗi trang báo; đọc hiểu xong mới điền; biết cần nút/ô nào thì op=tim chu=\"Đăng\" [vai_tro=button] (tìm cả phần chưa cuộn tới, chỉ trả vài dòng [n], rẻ hơn look nhiều); sau click/press công cụ đã tóm tắt trang đổi gì, chỉ look lại khi thật cần; op=screenshot chụp màn hình; op=tabs liệt kê tab; op=status; op=profiles liệt kê các trình duyệt (mỗi cái đăng nhập tài khoản riêng, ví dụ Facebook 1, Facebook 2); chọn cái cần dùng bằng trinh_duyet=<tên hoặc số>. TRỰC LIVE (V4.73): op=doc_live [cho=15] [cu_phap=\"chốt|c \"] [da_tra_loi=\"12,15\"] đọc bình luận MỚI trên trang live đang mở (TikTok live, video live Facebook, khung chat YouTube), chờ tối đa cho giây, đã phân loại (chốt đơn, xin nhắn riêng, hỏi, chê, chào, rác), đánh số #, tự ghi sổ ca; gọi lặp lại để trực, chỉ trả bình luận chưa đọc; op=tong_ket_live tóm tắt ca (chốt đơn kèm SĐT, câu chưa trả lời) ra tệp .md. Dùng khi việc không có MCP hay API và phải thao tác trên "
                "web. Làm theo kỹ năng dq-trinh-duyet. Agent không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán.")
 _MO_TA_LAM = ("Điều khiển trình duyệt TISA như người thật. KHI ANH NÓI \"mở Google Chrome hồ sơ X\": gọi MỘT lệnh op=mo_chrome ho_so=<tên> [url=...] (ho_so đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO)): nó mở ĐÚNG hồ sơ Chrome thật của anh, chọn làm trình duyệt đang dùng, chọn tab đó, cấp Toàn quyền 2 giờ sau khi anh duyệt; KHÔNG dùng doi_trinh_duyet sang trình duyệt riêng của TISA và KHÔNG mở Chrome mới. op=dien_bieu_mau cac_o=[{id,text}|{id,value}|{id,chon}] điền nhiều ô MỘT lượt, tự đọc lại từng ô (✓ = đúng rồi, KHÔNG điền lại; không tự bấm gửi); op=click id=n (hoặc x,y); op=type id=n text=... (tự bỏ qua nếu ô đã đúng, tự đọc lại sau khi gõ; ô đã có chữ khác thì phải kèm sua=true ly_do; xoa=false để gõ nối thêm); op=press key=Enter|Tab|Escape...; "
-              "op=scroll huong=down|up px=600; op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA BOT: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA BOT; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
+              "op=scroll huong=down|up px=600; op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA BOT: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=noi_lai ma=<mã kết nối> (nối lại một kết nối ĐÃ CÓ bị văng: tự mở đúng trang đăng nhập của nó; thêm lenh=kiem để kiểm đã nối được chưa); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA BOT; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
               "op=tao_trinh_duyet ten=<tên> (tạo trình duyệt riêng cho MỘT tài khoản mạng xã hội, ví dụ \"TikTok - Shop A\"); op=chay_ngam bat=true|false [trinh_duyet=<tên>] (bật chạy ngầm SAU KHI anh đã đăng nhập; cần anh thao tác thì tắt trước); "
               "op=gui_live text=... [tra_loi_cho=\"<số #>\"] (gửi MỘT bình luận vào ô bình luận của trang live đang mở: tự tìm ô, gõ, Enter, giãn cách, trần gửi, xin duyệt đúng câu đó theo mức tự động; TikTok tối đa 150 ký tự, YouTube 200; YouTube phải mở khung chat riêng live_chat?is_popout=1&v=...); op=luu_keychain tu_tab tu_id ten=<tên mục> [truong=<khóa JSON>] (cất khóa API/token từ trang nền tảng thẳng vào Keychain, giá trị không hiện ra; cần anh duyệt); op=dan_ma tu_tab=<mã tab nguồn> tu_id=<số ô nguồn> id=<số ô đích> (chép mã API, token từ trang nền tảng sang ô của TISA BOT mà em không nhìn thấy giá trị; chỉ dán vào trang TISA BOT); op=back|forward|reload|new_tab url|switch_tab tab|close_tab. Mọi lần bấm phải sau một lần look (số n chỉ đúng cho lần look gần nhất). Việc đăng, gửi, xóa, đổi bảo mật trả CAN_DUYET: "
               "xin anh duyệt rồi gọi lại với duyet_id. CHĂM KÊNH MẠNG XÃ HỘI (Facebook, TikTok, YouTube, Messenger): trả lời bình luận, tin nhắn, đăng bài như một nhân sự: đọc và phân loại "
@@ -3272,7 +3298,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
         a = args or {}
         op = str(a.get("op") or "").lower()
         if op in ("open", "look", "screenshot", "tabs", "status", "profiles", "tim", "bieu_mau", "doc_live", "tong_ket_live", ""):
-            return "LOI: op của tisa_browser_do: dien_bieu_mau, click, type, press, scroll, select, upload, gui_live, dan_ma, wait, wait_user, hoi_mo, dan_vao_tisa, ui_tisa, doi_trinh_duyet, mo_chrome, tao_trinh_duyet, chay_ngam, luu_keychain, back, forward, reload, new_tab, switch_tab, close_tab. Đọc live: tisa_browser_look op=doc_live."
+            return "LOI: op của tisa_browser_do: dien_bieu_mau, click, type, press, scroll, select, upload, gui_live, dan_ma, wait, wait_user, hoi_mo, dan_vao_tisa, ui_tisa, noi_lai, doi_trinh_duyet, mo_chrome, tao_trinh_duyet, chay_ngam, luu_keychain, back, forward, reload, new_tab, switch_tab, close_tab. Đọc live: tisa_browser_look op=doc_live."
         ban = _ban_tay() if op in ("click", "type", "press", "select", "upload", "dien_bieu_mau", "back", "forward", "reload", "close_tab", "scroll") else ""
         return ban or await thuc_hien(op, dict(a, _ai=True))
 
@@ -3292,7 +3318,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
          "sua": {"type": "boolean", "description": "true = cố ý thay nội dung ô đã có chữ (chỉ khi anh bảo sửa hoặc đã tra ra giá trị cũ sai), kèm ly_do"}, "x": {"type": "integer"}, "y": {"type": "integer"},
          "text": {"type": "string"}, "key": {"type": "string"}, "value": {"type": "string"}, "path": {"type": "string"}, "url": {"type": "string"},
          "huong": {"type": "string"}, "px": {"type": "integer"}, "ms": {"type": "integer"}, "giay": {"type": "integer"}, "ho_so": {"type": "string", "description": "op=mo_chrome: tên hồ sơ Chrome THẬT của anh (đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO), hoặc tên hồ sơ, email)"}, "xac_nhan": {"type": "boolean", "description": "switch_tab: true = anh đã xác nhận tab này đúng hồ sơ Chrome đã chọn"}, "hien": {"type": "boolean", "description": "switch_tab: true = lật tab đó lên màn hình cho anh xem; mặc định false = chỉ đổi tab AI làm việc, không đổi tab anh đang xem"}, "tab": {"type": "string"}, "bat": {"type": "boolean", "description": "chay_ngam: true = bật chạy ngầm, false = tắt"},
-         "ly_do": {"type": "string"}, "lenh": {"type": "string", "description": "ui_tisa: mo_the | chon_o | bam | xem"}, "ten": {"type": "string"}, "truong": {"type": "string"}, "nhan": {"type": "string"}, "dich_vu": {"type": "string"}, "kieu": {"type": "string", "description": "dan_vao_tisa: phien_trinh_duyet = lấy phiên đăng nhập của trình duyệt đã chọn"}, "mien": {"type": "string", "description": "phien_trinh_duyet: tên miền, ví dụ google.com"}, "trang": {"type": "array", "items": {"type": "object"}, "description": "hoi_mo: các web đề xuất cho anh chọn, mỗi mục {ten, url, mo_ta}"}, "duyet_id": {"type": "string"}, "tra_loi_cho": {"type": "string", "description": "gui_live: các số # bình luận câu này trả lời (từ op=doc_live), cách nhau dấu phẩy"}, "xoa": {"type": "boolean"}, "tu_tab": {"type": "string"}, "tu_id": {"type": "integer"},
+         "ly_do": {"type": "string"}, "lenh": {"type": "string", "description": "ui_tisa: mo_the | chon_o | bam | xem | noi_lai (kèm ma); op noi_lai: kiem"}, "ma": {"type": "string", "description": "noi_lai: mã kết nối bị văng"}, "ten": {"type": "string"}, "truong": {"type": "string"}, "nhan": {"type": "string"}, "dich_vu": {"type": "string"}, "kieu": {"type": "string", "description": "dan_vao_tisa: phien_trinh_duyet = lấy phiên đăng nhập của trình duyệt đã chọn"}, "mien": {"type": "string", "description": "phien_trinh_duyet: tên miền, ví dụ google.com"}, "trang": {"type": "array", "items": {"type": "object"}, "description": "hoi_mo: các web đề xuất cho anh chọn, mỗi mục {ten, url, mo_ta}"}, "duyet_id": {"type": "string"}, "tra_loi_cho": {"type": "string", "description": "gui_live: các số # bình luận câu này trả lời (từ op=doc_live), cách nhau dấu phẩy"}, "xoa": {"type": "boolean"}, "tu_tab": {"type": "string"}, "tu_id": {"type": "integer"},
          "trinh_duyet": {"type": "string", "description": "BỎ TRỐNG: dùng trình duyệt anh đã chọn. Khác với cái đã chọn thì bị KHOA_TRINH_DUYET (đổi bằng op=doi_trinh_duyet, anh phải duyệt)"}, "tu_trinh_duyet": {"type": "string", "description": "dan_ma: trình duyệt chứa trang nguồn"}},
         ["op"], _lam, effect="write")
 

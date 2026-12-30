@@ -229,8 +229,22 @@ def _oauth_facts(oauth_mcp, conn_id) -> tuple:
     return True, list(oauth_mcp.scope_report(conn_id).get("missing") or [])
 
 
+_CHU_MAT_DN = "Nhà cung cấp đã hủy lượt đăng nhập này. Bấm Kết nối lại để đăng nhập."
+_EN[_CHU_MAT_DN] = "The provider ended this sign-in. Click Reconnect to sign in again."
+
+
 async def check_one(conn, pool=None) -> dict:
-    """Ping MỘT connection, cập nhật _state và trả bản ghi kết quả."""
+    """Ping MỘT connection, cập nhật _state, báo cho phần tự nối lại (tisa_tu_noi) và trả bản ghi kết quả."""
+    import tisa_tu_noi
+    rec = await _check_one(conn, pool)
+    if rec.get("ok") and await tisa_tu_noi.mat_dang_nhap(conn):      # máy chủ công cụ trả lời nhưng lượt đăng nhập đã chết: đèn xanh là nói dối
+        rec = dict(rec, ok=False, kind="auth", message=_CHU_MAT_DN)
+        _state[conn["id"]] = rec
+    tisa_tu_noi.nghe(conn, rec)
+    return rec
+
+
+async def _check_one(conn, pool=None) -> dict:
     pool = pool or mcp_client.pool
     rec = {"ok": False, "kind": "", "message": "", "checked_at": time.time(), "tools": 0}
     if conn.get("connector_id") == "zalo":        # (V5.20) nick này máy khác trong Nhiều máy đang giữ: không mở, không phải lỗi
@@ -266,7 +280,7 @@ async def check_one(conn, pool=None) -> dict:
             # token nên ping bên dưới vẫn xanh, chỉ tool thật mới chết. Không soi ở đây thì
             # trang Kết nối nói dối là mọi thứ ổn (vụ Lịch thiếu calendar.events.freebusy).
             if missing:
-                rec.update(kind="auth",
+                rec.update(kind="auth", thieu_quyen=True,
                            message="Thiếu quyền: " + ", ".join(oauth_mcp.short_scopes(missing))
                                    + " - bấm Kết nối lại và tick đủ mọi ô quyền. Google không"
                                    " hiện ô tick nào (quyền cũ đã cấp) thì gỡ TISA BOT tại"
@@ -366,12 +380,15 @@ async def sweep(pool=None) -> int:
 def snapshot() -> dict:
     """Trạng thái hiện có cho GET /connect/health. Connection chưa check thì vắng mặt
     (UI hiểu là 'chưa rõ' - chấm vàng)."""
-    return {cid: _hien(rec) for cid, rec in _state.items()}
+    import tisa_tu_noi
+    return {cid: {**_hien(rec), **tisa_tu_noi.cho_the(cid)} for cid, rec in _state.items()}
 
 
 def forget(conn_id) -> None:
     """Xoá trạng thái khi connection bị xoá (khỏi hiện ma)."""
     _state.pop(conn_id, None)
+    import tisa_tu_noi
+    tisa_tu_noi.quen(conn_id)
 
 
 def _key_sig(conn) -> str:
@@ -404,6 +421,8 @@ async def note_key_check(conn_id, res) -> dict | None:
     rec = {"ok": False, "kind": "auth", "message": msg, "message_en": msg, "checked_at": time.time(),
            "tools": int(res.get("tools") or 0), "key_failed": _key_sig(conn)}
     _state[conn_id] = rec
+    import tisa_tu_noi
+    tisa_tu_noi.nghe(conn, rec)
     return _hien(rec)
 
 
@@ -815,6 +834,8 @@ def start() -> None:
     _main_loop = asyncio.get_running_loop()
     if _task is None or _task.done():
         _task = asyncio.create_task(_loop())
+    import tisa_tu_noi
+    tisa_tu_noi.bat_dau()
 
 
 # ─────────────── Smoke test after a restart or an update ───────────────
@@ -911,7 +932,9 @@ async def startup_smoke(version: str = "", pool=None, retry_after: float | None 
               + ", ".join(f"{f['label']} ({f['kind']})" for f in failed)
               + (" (same as the last notice, not sent again)" if already else ""), file=sys.stderr)
         notify = on_connections_down or on_engine_down
-        if notify and not already:
+        import tisa_tu_noi
+        # (V6.13) Phần tự nối lại đang chạy thì nó thử tiếp và chỉ báo khi chắc là cần người: báo ở đây là bắt chủ bấm oan.
+        if notify and not already and not tisa_tu_noi.dang_chay():
             import localefmt
             ban = f" (bản {version})" if version else ""
             ver = f" (version {version})" if version else ""

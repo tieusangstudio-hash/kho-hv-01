@@ -1395,6 +1395,11 @@
       if (lenh === "chon_o") return await uiChonO(a);
       if (lenh === "bam") return await uiBam(a);
       if (lenh === "xem") return { ok: true, kq: xemUi() };
+      if (lenh === "noi_lai") {                              // (V6.13) mở mã QR hoặc ô thay khóa của đúng kết nối bị văng
+        var nl = W.TISANoiLai ? await W.TISANoiLai(a.ma, a.kieu, W.TISATuNoi && W.TISATuNoi.hoi) : null;
+        if (!nl || !nl.ok) return { ok: false, kq: "Chưa mở được: " + ((nl && nl.loi) || "trang chưa sẵn sàng") };
+        await ngu(1500); return { ok: true, kq: "Đã mở chỗ nối lại.\n" + xemUi() };
+      }
       return { ok: false, kq: "Lệnh không biết: " + lenh };
     } catch (e) { return { ok: false, kq: "Lỗi giao diện: " + (e && e.message || e) }; }
   }

@@ -823,7 +823,7 @@ def resolved(enabled_only=True, ca_may_khac=False):
             "secrets": secrets if (con or {}).get("internal") else {},
             "config": c.get("config") or {},
             "perm": c.get("perm") or "full", "deny_tools": c.get("deny_tools") or [],
-            "is_default": bool(c.get("is_default")), "auth": c.get("auth"), "connector": con,
+            "is_default": bool(c.get("is_default")), "auth": c.get("auth"), "connector": con, "enabled": bool(c.get("enabled")),
         })
     return out
 
