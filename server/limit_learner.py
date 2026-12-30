@@ -280,12 +280,22 @@ class SubscriptionLimit:
     reset_epoch: float = 0.0   # mốc reset (epoch giây). 0 = nhà cung cấp không nói.
     reset_text: str = ""       # nguyên văn phần nói về lúc reset, để hiện lại cho người dùng
     scope: str = ""            # "5 giờ" | "tuần" | "" (không rõ cửa sổ nào)
+    model: str = ""            # V5.31: "Opus" khi chỉ riêng model đó hết lượt; "" = cả gói
 
 
 # Claude Code in ra dạng máy đọc được: "Claude AI usage limit reached|1730000000"
 _CLAUDE_EPOCH_RE = re.compile(r"usage\s+limit\s+reached\s*\|\s*(\d{9,})", re.I)
 # Và các dạng chữ. Mỗi mẫu kèm cửa sổ mà nó nói tới (nếu câu đó có nói).
 _SUB_PATTERNS: tuple[tuple[str, str, str, re.Pattern], ...] = (
+    # V5.31 (30/12/2026, học viên báo hết gói Claude 1 không tự sang gói 2): các câu Claude Code 2.1.358 in ra mà mẫu ở
+    # trên không khớp, nên câu tiếng Anh hiện ra như câu trả lời, không tài khoản nào được cho nghỉ và không ai đổi gói.
+    # - Hạn mức riêng từng model: "You've hit your Opus limit · resets ...", cùng kiểu với Sonnet, Fable. Tên model mới
+    #   sau này nhận theo chữ hoa đầu + mốc "· resets" ngay sau. "fast limit" không phải hết lượt (lượt vẫn chạy, chỉ
+    #   chậm lại) nên đứng ngoài.
+    ("claude_model", "claude-code", "",
+     re.compile(r"(?i:you've\s+(?:hit|reached)\s+your\s+)(?P<model>(?i:(?:claude\s+)?(?:opus|sonnet|haiku|fable)"
+                r"(?:\s+\d+(?:\.\d+)?)?)|(?!Fast\b)[A-Z][A-Za-z]{2,14}(?:\s+\d+(?:\.\d+)?)?(?=\s+limit\s*·))"
+                r"(?i:\s+(?:weekly\s+|usage\s+)?limit\b)")),
     ("claude_weekly", "claude-code", "tuần",
      re.compile(r"(weekly|per\s+week)\s+limit\s+reached|reached\s+your\s+weekly\s+limit", re.I)),
     ("claude_5h", "claude-code", "5 giờ",
@@ -331,6 +341,14 @@ _SUB_PATTERNS: tuple[tuple[str, str, str, re.Pattern], ...] = (
     # named, so the hint decides.
     ("sub_spend", "", "",
      re.compile(r"(?:hit|reached)\s+your\s+monthly\s+spend\s+limit|cc_cli_limit_message", re.I)),
+    # - "You're out of usage credits · resets 3pm": tên mới của "extra usage".
+    ("sub_credits", "", "",
+     re.compile(r"you're\s+out\s+of\s+usage\s+credits", re.I)),
+    # - Gói Team/Enterprise: "You've hit your org's monthly usage limit", "... org's monthly spend limit",
+    #   "... channel's monthly spend limit".
+    ("sub_org", "", "",
+     re.compile(r"(?:hit|reached)\s+your\s+(?:org(?:anization)?|channel)'s\s+(?:monthly\s+|weekly\s+|daily\s+)?"
+                r"(?:usage|spend)\s+limit", re.I)),
     # Gemini CLI. Câu chữ lấy từ chính bundle @google/gemini-cli và từ lỗi backend Google trả
     # về ("Quota exceeded for quota metric...", RESOURCE_EXHAUSTED). Gói đăng nhập Google có
     # hạn mức theo NGÀY, nên nói được "hết lượt hôm nay" là đúng chuyện đang xảy ra.
@@ -544,7 +562,8 @@ def parse_subscription_limit(text: str, engine_hint: str = "",
             epoch = 0.0
 
     for name, engine, scope, pattern in _SUB_PATTERNS:
-        if not pattern.search(raw):
+        hit = pattern.search(raw)
+        if not hit:
             continue
         if epoch <= 0:
             delta = _reset_seconds(raw)
@@ -558,6 +577,7 @@ def parse_subscription_limit(text: str, engine_hint: str = "",
             reset_epoch=epoch if epoch > ts else 0.0,
             reset_text=(note.group(1).strip() if note else ""),
             scope=scope,
+            model=(str(hit.group("model") or "").strip() if "model" in pattern.groupindex else ""),
         )
     # Dạng máy đọc được của Claude Code có thể tới mà không kèm câu chữ nào khớp mẫu trên.
     if epoch > 0:

@@ -150,6 +150,13 @@ class LimitResumeRegistry:
         await item.runner(item.attempt + 1)
         return item
 
+    def dang_cho(self, engine: str, now: Optional[float] = None, tre: float = 6 * 3600) -> list[str]:
+        """Phiên có lượt đang dừng chờ gói `engine` mở lại, để chạy tiếp ngay khi chủ chuyển sang tài khoản còn lượt
+        (V5.31). Không tính mục người dùng đã tắt tự chạy, mục đã hết số lần thử, và mục dừng quá `tre` giây."""
+        ts = time.time() if now is None else float(now)
+        return [sid for sid, it in list(self._items.items())
+                if it.engine == engine and it.reason not in ("off", "max_attempts") and ts - it.created <= tre]
+
     # ---- đọc ----
     def get(self, session_id: str) -> Optional[PendingResume]:
         return self._items.get(session_id)

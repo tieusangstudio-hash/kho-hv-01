@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.631.180] - 2026-12-30
+### Fixed
+- **TISA V5.31: when Claude account 1 runs out, account 2 takes over and carries on.** A limit on one model (Opus, Sonnet, Fable) or running out of usage credits was not recognised before: the notice showed up as if it were the answer and nothing switched. It is now recognised and the account changes at once.
+- **Running out halfway no longer stops the job.** Work that had already started used to stop and wait for account 1 to reopen even when account 2 had quota left. Account 2 now gets the list of what was done and finishes the rest. Account 2 knows which messages and posts already went out so it does not send them again, and an identical repeat through a TISA BOT connection is blocked. This covers chat, workflows, background work, the task board and the owner's messaging channels.
+- **Switching to account 2 by hand makes stopped work go on right away**, from the usage panel and from the Models page. Before, account 2 was selected but the stopped work kept waiting for account 1.
+- When only one model has run out, that account rests for an hour at most, so the plan's other models are not blocked for days.
+### Improved
+- When both accounts of a plan reopen at the same moment, TISA BOT points out that they may be one account signed in twice. For two real plans, sign account 2 in with a different email.
+- On the owner's Telegram and Zalo, the out-of-quota notice now comes in your language with the time the plan reopens.
+- Customer chatbots work as before: if quota runs out halfway through a reply they stop, so a customer never gets a message twice.
+
 ## [0.631.179] - 2026-12-30
 ### Added
 - **TISA V5.30: connect Google Drive in one place, and a Files page with everything your teammates have made.** The Connections menu now has a **Google Drive** page. Connect once there and the Files page, Backup, the asset library, Video and teammates in chat all use it; no more separate connections.

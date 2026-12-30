@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.631.180] - 2026-12-30
+### Sửa lỗi
+- **Bộ TISA V5.31: hết gói Claude 1 thì tự sang gói 2 và làm tiếp, không đứng yên nữa.** Trước đây hết lượt riêng của một model (Opus, Sonnet, Fable) hoặc hết usage credits thì TISA BOT không nhận ra, câu báo tiếng Anh hiện ra như câu trả lời và không ai đổi gói. Giờ nhận ra và đổi ngay.
+- **Hết lượt giữa chừng thì gói 2 làm tiếp phần còn lại.** Trước đây việc đã làm dở là dừng, chờ tới giờ gói 1 mở lại dù gói 2 còn lượt. Giờ gói 2 nhận danh sách những việc đã làm rồi làm nốt. Gói 2 biết tin nhắn, bài đăng nào đã gửi để không gửi lại; gọi lại y hệt qua kết nối của TISA BOT thì bị chặn. Áp dụng cho ô chat, quy trình, việc nền, bảng việc và kênh nhắn tin của chủ.
+- **Tự tay chuyển sang gói 2 thì việc đang dừng chạy tiếp ngay**, ở cả bảng hạn mức lẫn trang Models. Trước đây chọn được gói 2 nhưng việc đang dừng vẫn chờ gói 1.
+- Hết lượt riêng một model thì tài khoản đó chỉ tạm nghỉ tối đa một giờ, các model khác của gói không bị khoá cả tuần theo.
+### Cải thiện
+- Hai tài khoản của một gói cùng báo mở lại một lúc thì TISA BOT nhắc: có thể đó là một tài khoản được đăng nhập hai lần. Muốn có hai gói thật, tài khoản 2 phải đăng nhập bằng email khác.
+- Telegram, Zalo của chủ báo hết lượt bằng tiếng Việt kèm giờ mở lại, thay cho câu tiếng Anh.
+- Chatbot trả lời khách giữ cách cũ: đang làm dở mà hết lượt thì dừng, để khách không nhận tin hai lần.
+
 ## [0.631.179] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V5.30: Google Drive nối một chỗ, và Kho tệp để xem lại mọi thứ cộng sự đã làm.** Menu Kết nối có mục **Google Drive**. Nối ở đó một lần là Kho tệp, Sao lưu dữ liệu, Kho tư liệu, Dựng video và cộng sự trong ô chat cùng dùng, không phải nối riêng từng phần.
