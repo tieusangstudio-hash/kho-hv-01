@@ -1188,6 +1188,7 @@
   function ketNoiTheoTen(ten) {
     var k = nfc(ten).replace(/\s+/g, " ").trim();
     if (k === "google drive" && W.TISADriveNoi) { W.TISADriveNoi.mo(); return Promise.resolve(ten); }      // (30/12) Drive nối ở trang riêng, dùng chung cho mọi phần
+    if (k === "vps") { if (W.TISADoiQuan) W.TISADoiQuan.moTrang("/tisa-cai-vps/", "dq-nhieu-may"); else location.href = "/tisa-cai-vps/"; return Promise.resolve(ten); }
     try { W.Alpine.store("nav").go("mcp"); } catch (x) { location.hash = "#p=mcp"; }
     var n = 0;
     return new Promise(function (xong) {

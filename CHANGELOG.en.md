@@ -8,6 +8,17 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.10] - 2026-12-30
+### Added
+- **TISA V6.10: set up a VPS without pasting any command.** The new **Set up my VPS** page shows how to rent the server button by button, with pictures. Then enter the VPS address and password and TISA BOT signs in, installs everything and shows the progress. Open it from Multiple machines (Add machine, VPS), or from the TISA account page if you sign in with tisaagent.com.
+- A wrong address, wrong password, wrong operating system or an undersized VPS is explained in plain words and takes you back to the field to fix.
+- Saying "connect VPS" opens the page too. The connection helper can pick the plan and operating system for you; you sign in, accept the terms and pay.
+### Improved
+- A VPS with strict security defaults no longer ends up installed but unable to run Claude.
+- Providers that use their own SSH port (BKNS uses 26266) are detected automatically. The paste-a-command steps now show the right command for BKNS as well.
+### Security
+- The VPS password is used once for the installation. TISA BOT never stores it and never sends it to tisaagent.com.
+
 ## [0.900.9] - 2026-12-30
 ### Added
 - **TISA V6.09: connect Google Drive by just signing in to Gmail.** In the Connections menu, open **Google Drive** and press the install button: TISA BOT downloads the app from Google and opens the installer, you only sign in to Gmail. The page connects itself afterwards, no Google Cloud Client ID needed. The assistant Đạt now uses this route too. File store, Backup, Drive library and Video studio share this connection.

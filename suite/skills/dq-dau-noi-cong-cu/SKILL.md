@@ -62,6 +62,7 @@ TISA BOT tự ghi vào bộ nhớ của cộng sự và nạp lại ở lần sa
 | `50-zalo-telegram.md` | Zalo OA, ZNS, Zalo MCP, Telegram bot |
 | `60-thanh-toan.md` | SePay, PayOS, Stripe, webhook |
 | `70-cloudflare-deploy-web.md` | Cloudflare: API token, Wrangler, Workers, Pages, D1/KV/R2, tên miền, đưa web lên Cloudflare, Cloudflare MCP |
+| `82-thue-vps-bkns.md` | Thuê VPS BKNS từng nút, rồi để trang Cài VPS giúp tôi (`/tisa-cai-vps/`) tự cài TISA BOT lên đó |
 | `90-thang-go-roi.md` | Thang gỡ rối chung và cách tự nghiên cứu |
 | `kinh-nghiem-da-lam.md` | Điều đã học khi làm thật (nạp dần) |
 Thiếu file nào thì dùng `so-tay-15-cong-cu.md` và tài liệu chính thức, đừng dừng.

@@ -463,7 +463,8 @@ _DICH_VU = [(r"(?:google\s+)?drive|gu\s*gồ\s+đrai|đrai", "Google Drive"),   
             (r"botcake", "Botcake"), (r"composio", "Composio"), (r"asana", "Asana"), (r"substack", "Substack"),
             (r"meta\s+ads|quảng\s+cáo\s+(?:facebook|meta)|facebook\s+ads", "Meta Ads"),
             (r"fan\s*page|trang\s+facebook|facebook|messenger|meta|instagram|threads", "Kết nối Meta"),
-            (r"tik\s*tok", "TikTok"), (r"telegram", "Telegram"), (r"hey\s*gen", "HeyGen"), (r"canva", "Canva"), (r"github", "GitHub")]
+            (r"tik\s*tok", "TikTok"), (r"telegram", "Telegram"), (r"hey\s*gen", "HeyGen"), (r"canva", "Canva"), (r"github", "GitHub"),
+            (r"(?:cái\s+)?(?:vps|vê\s*pê\s*(?:ét|ét\s*xì|s))", "VPS")]       # mở trang Cài VPS giúp tôi
 _KET_NOI = re.compile(r"(?:hãy\s+)?(?:kết\s+nối|đấu\s+nối|nối|liên\s+kết|cài\s+đặt\s+kết\s+nối|cài\s+kết\s+nối)\s+(?:(?:giúp|giùm|dùm|cho)\s+anh\s+)?(?:với\s+)?(?:cái\s+|tài\s+khoản\s+)?"
                       r"(.{2,40}?)(?:\s+(?:vô|vào|với)\s+tisa(?:\s*bot)?)?(?:\s+(?:giúp|giùm|dùm|cho)\s+anh)?(?:\s+(?:đi|nhé|nha|với|luôn))*", re.I)
 

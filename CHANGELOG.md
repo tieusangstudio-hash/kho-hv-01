@@ -6,6 +6,17 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.10] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V6.10: cài VPS không cần dán lệnh.** Trang mới **Cài VPS giúp tôi** chỉ cách thuê gói VPS từng nút một, có hình. Thuê xong, điền địa chỉ và mật khẩu VPS là TISA BOT tự vào, tự cài, hiện phần trăm cho tới khi xong. Mở ở trang Nhiều máy (bấm Thêm máy, chọn VPS), máy vào bằng tài khoản tisaagent.com thì ở trang Tài khoản TISA.
+- Điền sai địa chỉ, sai mật khẩu, chọn nhầm hệ điều hành hay VPS yếu quá, trang nói rõ sai chỗ nào và đưa về đúng ô cần sửa.
+- Nói "kết nối VPS" cũng mở được trang này. Bấm **Nhờ Đạt bấm giúp** thì Đạt chọn gói và hệ điều hành hộ, anh/chị chỉ đăng nhập, đồng ý thỏa thuận và trả tiền.
+### Cải thiện
+- VPS có thiết lập bảo mật chặt không còn bị cài xong mà không chạy được Claude.
+- Nơi thuê dùng cổng riêng để vào VPS (BKNS là 26266) thì TISA BOT tự dò. Cách tự dán lệnh cũng ghi rõ câu lệnh cho BKNS.
+### Bảo mật
+- Mật khẩu VPS chỉ dùng một lần để vào cài. TISA BOT không lưu lại, không gửi về tisaagent.com hay Học Viện.
+
 ## [0.900.9] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V6.09: nối Google Drive chỉ cần đăng nhập Gmail.** Menu Kết nối, mục **Google Drive**, bấm **Cài Google Drive giúp tôi**: TISA BOT tải ứng dụng từ Google, mở trình cài, bạn chỉ đăng nhập Gmail. Đăng nhập xong là trang tự nối, không phải tạo Client ID ở Google Cloud. Bấm **Nhờ Đạt nối giúp** thì Đạt cũng đi đường này. Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng kết nối này.

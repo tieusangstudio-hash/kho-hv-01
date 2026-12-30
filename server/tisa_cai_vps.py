@@ -629,7 +629,7 @@ VE = """<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewpor
 <h1 id="h" style="font-size:24px">Đang nhận lệnh cài...</h1><p id="p"></p><a id="a" href="/tisa-cai-vps/" style="color:#6d28d9;font-weight:700">Mở trang Cài VPS</a></main><script>
 (function(){var m=location.hash.slice(1).split("."),h=document.getElementById("h"),p=document.getElementById("p");history.replaceState(null,"",location.pathname);
 fetch("/tisa-cai-vps/nhan",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({n:m[0]||"",ma:m[1]||""})}).then(function(r){return r.json()}).then(function(j){
-h.textContent=j.ok?"Đã nhận lệnh cài":"Chưa nhận được lệnh cài";p.textContent=j.ok?"Quay lại cửa sổ TISA BOT, bấm Bắt đầu cài. Đóng thẻ này được rồi.":"Quay lại trang Cài VPS trong TISA BOT, bấm Lấy lệnh ở tisaagent.com lần nữa."}).catch(function(){h.textContent="Chưa nhận được lệnh cài"})})();
+h.textContent=j.ok?"Đã nhận lệnh cài":"Chưa nhận được lệnh cài";p.textContent=j.ok?"Quay lại cửa sổ TISA BOT, máy đang tự cài tiếp. Đóng thẻ này được rồi.":"Quay lại trang Cài VPS trong TISA BOT, bấm Cài VPS giúp tôi lần nữa."}).catch(function(){h.textContent="Chưa nhận được lệnh cài"})})();
 </script></body></html>"""
 
 
