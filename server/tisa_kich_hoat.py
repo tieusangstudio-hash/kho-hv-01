@@ -69,12 +69,89 @@ _DOI_MAY = [0.0]   # lúc may.json đổi lần cuối: cổng bỏ bộ nhớ �
 
 
 def _ghi(p: Path, d) -> None:
+    """Ghi chắc: xuống hẳn ổ đĩa rồi mới thay tệp cũ (mất điện không để lại tệp rỗng). Trên Windows tệp cũ có thể đang bị phần mềm
+    diệt virus hay luồng khác giữ trong chớp mắt, nên thử lại vài lần."""
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, p)
-    if p.name == "may.json":
+    tmp = p.with_name("%s.%d-%d.tmp" % (p.name, os.getpid(), threading.get_ident()))
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(json.dumps(d, ensure_ascii=False, indent=1))
+            f.flush()
+            os.fsync(f.fileno())
+        for lan in range(10):
+            try:
+                os.replace(tmp, p)
+                break
+            except PermissionError:
+                if lan == 9:
+                    raise
+                time.sleep(0.05)
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
+# ---- trạng thái máy học viên (may.json): điền một lần là nhớ mãi (V6.18)
+# Trước đây đọc tệp hỏng một lần (tệp đang bị giữ, máy tắt đột ngột để lại tệp rỗng) thì coi như chưa điền, rồi lần kiểm tra 10 phút
+# ghi đè luôn tệp trống: học viên phải điền lại. Nay giữ bản nhớ trong lúc chạy và hai bản sao, hỏng bản nào lấy lại từ bản kia.
+_khoa_may = threading.RLock()
+_may_nho: dict = {"tep": "", "d": None}
+
+
+def _doc_tep_may(p: Path) -> Optional[dict]:
+    """Nội dung tệp, hoặc None nếu không có, không đọc được hay đã hỏng."""
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _ban_sao_may() -> list:
+    """Hai bản sao: cạnh tệp chính, và trong thư mục người dùng (còn nguyên khi cài lại hay đổi thư mục TISA BOT)."""
+    ra = [THU_MUC / "may.sao.json"]
+    try:
+        ra.append(Path.home() / ".tisa" / ("kich-hoat-%s.json" % may_id()[:16]))
+    except (OSError, RuntimeError):
+        pass
+    return ra
+
+
+def _da_mo(s) -> bool:
+    """Trạng thái đáng giữ: đã điền xong, đã nhập mã, đang chờ gửi, hoặc đang bị Admin khoá."""
+    return isinstance(s, dict) and bool(s.get("token") or s.get("ma_ky") or s.get("cho_gui") or s.get("khoa"))
+
+
+def _chep_ban_sao(s: dict) -> None:
+    if not _da_mo(s):
+        if s.get("cho_duyet"):          # máy chủ bảo chờ duyệt: bản sao "đang chờ gửi" cũ không còn đúng
+            for p in _ban_sao_may():
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+        return
+    if s.get("may_id") != may_id():
+        return
+    for p in _ban_sao_may():
+        try:
+            if _doc_tep_may(p) != s:
+                _ghi(p, s)
+                os.chmod(p, 0o600)
+        except OSError:
+            pass
+
+
+def _ghi_may(s: dict) -> None:
+    with _khoa_may:
+        _may_nho.update(tep=str(TEP_MAY), d=json.loads(json.dumps(s)))
         _DOI_MAY[0] = time.time()
+        try:
+            _ghi(TEP_MAY, s)
+        finally:
+            _chep_ban_sao(s)
 
 
 def _bam(s: str) -> str:
@@ -257,6 +334,10 @@ def phien_ban() -> str:
 _may_id_cache = ""
 
 
+def _bam_may(goc: str) -> str:
+    return hashlib.sha256(("tisa-may|" + goc).encode()).hexdigest()[:32]
+
+
 def may_id() -> str:
     global _may_id_cache
     if os.getenv("TISA_KICH_HOAT_MAY_ID"):
@@ -278,7 +359,8 @@ def may_id() -> str:
             except OSError:
                 goc = ""
         elif sys.platform == "darwin":
-            out = subprocess.run(["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True, timeout=5).stdout
+            lenh = "/usr/sbin/ioreg" if Path("/usr/sbin/ioreg").exists() else "ioreg"   # TISA BOT chạy nền có khi không có /usr/sbin trong PATH
+            out = subprocess.run([lenh, "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True, timeout=5).stdout
             m = re.search(r'IOPlatformUUID"\s*=\s*"([^"]+)"', out)
             goc = m.group(1) if m else ""
         elif os.name == "nt":
@@ -293,9 +375,13 @@ def may_id() -> str:
                     break
     except Exception:  # noqa: BLE001
         goc = ""
-    if not goc:
-        goc = "node-%x" % uuid.getnode()
-    _may_id_cache = hashlib.sha256(("tisa-may|" + goc).encode()).hexdigest()[:32]
+    phu = _bam_may("node-%x" % uuid.getnode())
+    ma = _bam_may(goc) if goc else phu
+    # Máy đã điền bằng mã tính theo cách kia (lần đó không đọc được mã máy chính): vẫn là máy này, giữ mã cũ để khỏi phải điền lại.
+    cu = str((_doc_tep_may(TEP_MAY) or _doc_tep_may(THU_MUC / "may.sao.json") or {}).get("may_id") or "")
+    if cu and cu != ma and (cu == phu or not goc):
+        ma = cu
+    _may_id_cache = ma
     return _may_id_cache
 
 
@@ -369,7 +455,33 @@ def mc() -> dict:
 
 
 def trang_thai_may() -> dict:
-    return _doc(TEP_MAY, {}) or {}
+    with _khoa_may:
+        d = _doc_tep_may(TEP_MAY)
+        nho = _may_nho["d"] if _may_nho["tep"] == str(TEP_MAY) else None
+        # Khôi phục sao lưu hay chuyển máy có thể chép tệp của máy khác đè lên: tệp đó không tính, tìm bản sao của máy này.
+        la = bool(d and d.get("may_id") and d["may_id"] != may_id())
+        if d and not la and (_da_mo(d) or (d.get("cho_duyet") and not _da_mo(nho))):
+            _may_nho.update(tep=str(TEP_MAY), d=d)
+            return json.loads(json.dumps(d))
+        # Tệp chính không đọc được, bị xoá hoặc bị ghi trống: lấy bản nhớ, rồi tới bản sao của đúng máy này.
+        cuu = nho if _da_mo(nho) and nho.get("may_id", may_id()) == may_id() else None
+        if cuu is None:
+            for p in _ban_sao_may():
+                x = _doc_tep_may(p)
+                if _da_mo(x) and x.get("may_id") == may_id():
+                    cuu = x
+                    break
+        if cuu is None:
+            return json.loads(json.dumps(d if d is not None else nho or {}))
+        _may_nho.update(tep=str(TEP_MAY), d=cuu)
+        # Tệp đang bị phần mềm khác giữ thì vài giây sau mới ghi lại, để từng lượt mở trang không phải chờ.
+        if time.monotonic() >= _may_nho.get("ghi_lai", 0):
+            try:
+                if _doc_tep_may(TEP_MAY) != cuu:
+                    _ghi(TEP_MAY, cuu)
+            except OSError:
+                _may_nho["ghi_lai"] = time.monotonic() + 5
+        return json.loads(json.dumps(cuu))
 
 
 def _tai_khoan():
@@ -691,6 +803,44 @@ def hub_nhap_ma(b: dict) -> dict:
             cd = dict(cd)
             cd["xoa"] = 1
             _luu(c, cd)
+    return {"ok": True, "kich_hoat": True, "token": tk, "hv": {"id": r["id"], "ten": r["ten"]}}
+
+
+def hub_nhan_lai(b: dict) -> dict:
+    """Máy đang có trong danh sách mà mất dấu kích hoạt: cấp lại theo mã máy. Máy đó có dòng nào đang bị khoá thì không cấp.
+    Windows cài bằng bản ghost có thể trùng mã máy với máy người khác, nên phải khớp thêm tên máy. Không trả SĐT, email."""
+    may = str(b.get("may_id") or "")
+    if not re.fullmatch(r"[0-9a-f]{32}", may):
+        return {"ok": True, "kich_hoat": False}
+    tm = re.sub(r"[^\w .\-]", "", str(b.get("may_ten") or ""))[:60]
+    ma_rieng = str(b.get("he") or "") in ("darwin", "docker")      # mã máy ở hai loại này không bao giờ trùng nhau
+    gon = lambda t: re.sub(r"\.(local|lan|home)$", "", str(t or "").strip().lower())   # noqa: E731
+    with _khoa_ghi, _db() as c:
+        ds = [dict(x) for x in c.execute("SELECT * FROM hv WHERE xoa=0 AND (may_id=? OR may2_id=?)", (may, may)).fetchall()]
+        h = _bam(b.get("token")) if b.get("token") else ""
+        if h and not ds:
+            # Máy còn giữ đúng dấu và đúng tên máy, chỉ khác mã máy: vẫn là máy đó, đổi sang mã mới, không tính là máy thứ hai.
+            for r in [dict(x) for x in c.execute("SELECT * FROM hv WHERE xoa=0 AND (token_hash=? OR token2_hash=?)", (h, h)).fetchall()]:
+                o = ("may_id", "may_ten") if r.get("token_hash") == h else ("may2_id", "may2_ten")
+                if gon(r.get(o[1])) and gon(r.get(o[1])) == gon(tm):
+                    r[o[0]] = may
+                    ds.append(r)
+        if any(r["trang_thai"] == "khoa" for r in ds):
+            return {"ok": True, "kich_hoat": False}
+        ds = [r for r in ds if r["trang_thai"] == "dang_dung" and
+              ((r.get("may_id") == may and r.get("token_hash") and (ma_rieng or gon(r.get("may_ten")) == gon(tm))) or
+               (r.get("may2_id") == may and r.get("token2_hash") and (ma_rieng or gon(r.get("may2_ten")) == gon(tm))))]
+        if not ds:
+            return {"ok": True, "kich_hoat": False}
+        may_2 = lambda r: not (r.get("may_id") == may and r.get("token_hash"))   # noqa: E731
+        r = max(ds, key=lambda r: float((r.get("may2_cuoi") if may_2(r) else r.get("lan_cuoi")) or 0))
+        tk = secrets.token_urlsafe(32)
+        if may_2(r):
+            r.update(token2_hash=_bam(tk), may2_ten=tm or r.get("may2_ten"), may2_cuoi=time.time())
+        else:
+            r.update(token_hash=_bam(tk), may_ten=tm or r.get("may_ten"), lan_cuoi=time.time(),
+                     phien_ban=str(b.get("phien_ban") or r.get("phien_ban") or "")[:20])
+        _luu(c, r)
     return {"ok": True, "kich_hoat": True, "token": tk, "hv": {"id": r["id"], "ten": r["ten"]}}
 
 
@@ -1112,7 +1262,33 @@ def _luu_kich_hoat(j: dict, thong_tin: dict) -> None:
     s.update(token=j["token"], may_id=may_id(), hv_id=(j.get("hv") or {}).get("id"), ten=(j.get("hv") or {}).get("ten"),
              kich_hoat_luc=time.time(), khoa=False, ly_do="", kiem_tra_luc=time.time(), thong_tin=thong_tin)
     s.pop("cho_duyet", None)
-    _ghi(TEP_MAY, s)
+    _ghi_may(s)
+
+
+_nhan_lai_luc = [0.0]
+
+
+def _he_may() -> str:
+    return "docker" if Path("/.dockerenv").exists() or os.getenv("TISA_KICH_HOAT_MA_TEP") else sys.platform
+
+
+def nhan_lai() -> dict:
+    """Máy này đã điền thông tin từ trước mà mất dấu trên máy (cài lại, xoá nhầm thư mục): hỏi máy chủ theo mã máy, còn trong danh sách
+    đang dùng thì mở lại luôn, không bắt điền lần nữa. Máy mới, máy bị khoá hay máy chủ tắt thì không đổi gì."""
+    if la_may_chu() or da_kich_hoat():
+        return {"ok": True, "da_kich_hoat": True}
+    s = trang_thai_may()
+    # Dấu còn đó nhưng ghi mã máy khác: máy Mac bản cũ chạy nền không đọc được mã máy nên lấy số ngẫu nhiên, đổi sau mỗi lần khởi động
+    # (có khi còn bị báo oan "đã chuyển sang máy khác"). Gửi kèm dấu cũ để máy chủ nhận ra.
+    doi_ma = bool(s.get("token")) and s.get("may_id") != may_id()
+    if (s.get("khoa") and not doi_ma) or s.get("cho_duyet") or s.get("cho_gui") or time.time() - _nhan_lai_luc[0] < 20:
+        return {"ok": True, "da_kich_hoat": False}
+    _nhan_lai_luc[0] = time.time()
+    j = _goi_may_chu("/tisa-kich-hoat/hub/nhan-lai", {"may_id": may_id(), "may_ten": ten_may(), "phien_ban": phien_ban(), "he": _he_may(),
+                                                             "token": s["token"] if doi_ma else ""}, timeout=6)
+    if j.get("ok") and j.get("kich_hoat") and j.get("token") and not da_kich_hoat():
+        _luu_kich_hoat(j, s.get("thong_tin") or {})
+    return {"ok": True, "da_kich_hoat": da_kich_hoat()}
 
 
 def dang_ky(b: dict) -> dict:
@@ -1129,19 +1305,19 @@ def dang_ky(b: dict) -> dict:
         s = trang_thai_may()
         s.pop("cho_gui", None)
         s["cho_duyet"] = dict(tt, luc=time.time())
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
         return {"ok": True, "kich_hoat": False, "cho_duyet": True, "zalo": cau_hinh()["zalo"]}
     if j.get("mat_ket_noi") and may_da_dung():
         # Máy đã cài từ trước, máy chủ đang tắt/mất mạng: cho dùng tiếp, giữ thông tin, vòng nền tự gửi lại.
         s = trang_thai_may()
         s.update(cho_gui=dict(tt, luc=time.time(), mo=True), may_id=may_id(), thong_tin=tt)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
         return {"ok": True, "kich_hoat": True, "ten": tt["ten"], "tam": True}
     if j.get("mat_ket_noi"):
         # Máy mới cài, máy chủ đang tắt: giữ thông tin, hiện màn nhắn Zalo lấy mã. Vòng nền tự gửi thông tin về sau.
         s = trang_thai_may()
         s.update(cho_gui=dict(tt, luc=time.time(), mo=False), cho_duyet=dict(tt, luc=time.time()))
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
         return {"ok": True, "kich_hoat": False, "cho_duyet": True, "zalo": cau_hinh()["zalo"]}
     return j
 
@@ -1159,12 +1335,12 @@ def _gui_lai() -> None:
         _luu_kich_hoat(j, tt)
         s = trang_thai_may()
         s.pop("cho_gui", None)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
     elif j.get("ok"):
         s = trang_thai_may()
         s.pop("cho_gui", None)
         s["cho_duyet"] = dict(tt, luc=time.time())
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
 
 
 def nhap_ma(b: dict) -> dict:
@@ -1179,7 +1355,7 @@ def nhap_ma(b: dict) -> dict:
         s = trang_thai_may()
         for k in ("ma_ky", "cho_gui", "cho_duyet"):
             s.pop(k, None)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
         return {"ok": True, "kich_hoat": True, "ten": (j.get("hv") or {}).get("ten")}
     if j.get("mat_ket_noi"):
         if not ky:
@@ -1191,7 +1367,7 @@ def nhap_ma(b: dict) -> dict:
         tt = s.get("cho_duyet") or s.get("thong_tin") or {}
         s.update(ma_ky=ky, ma_ky_luc=time.time(), may_id=may_id(), khoa=False, ly_do="", thong_tin=tt)
         s.pop("cho_duyet", None)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
         return {"ok": True, "kich_hoat": True, "ten": tt.get("ten") or "", "tam": True}
     return j
 
@@ -1208,27 +1384,30 @@ def _bao_ma_ky() -> None:
         s = trang_thai_may()
         for k in ("ma_ky", "cho_gui"):
             s.pop(k, None)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
     elif j.get("khoa") or j.get("go"):
         s = trang_thai_may()
         s.update(khoa=True, ly_do=str(j.get("error") or ""))
         s.pop("ma_ky", None)
-        _ghi(TEP_MAY, s)
+        _ghi_may(s)
     # lỗi khác (vd máy chủ dự phòng chưa có khoá): giữ nguyên, không bao giờ khoá oan
 
 
 def kiem_tra() -> dict:
     s = trang_thai_may()
-    if not s.get("token"):
+    if not s.get("token") or s.get("may_id") != may_id():   # dấu của máy khác: nhan_lai() lo, hỏi ở đây chỉ bị khoá oan
         return {"ok": True, "trang_thai": "chua"}
-    j = _goi_may_chu("/tisa-kich-hoat/hub/kiem-tra", {"token": s["token"], "may_id": may_id(), "phien_ban": phien_ban()})
-    s = trang_thai_may()
-    s["kiem_tra_luc"] = time.time()
-    if j.get("trang_thai") == "khoa":
-        s.update(khoa=True, ly_do=str(j.get("ly_do") or ""))
-    elif j.get("trang_thai") == "ok":
-        s.update(khoa=False, ly_do="")
-    _ghi(TEP_MAY, s)   # mất kết nối / không rõ: giữ nguyên, không bao giờ khoá oan
+    tk = s["token"]
+    j = _goi_may_chu("/tisa-kich-hoat/hub/kiem-tra", {"token": tk, "may_id": may_id(), "phien_ban": phien_ban()})
+    if j.get("trang_thai") in ("khoa", "ok"):   # mất kết nối / không rõ: giữ nguyên, không bao giờ khoá oan
+        khoa = j["trang_thai"] == "khoa"
+        ly_do = str(j.get("ly_do") or "") if khoa else ""
+        with _khoa_may:
+            s = trang_thai_may()
+            # Chỉ ghi khi có đổi thật (trước đây ghi lại tệp mỗi 10 phút), và chỉ cho đúng lượt vừa hỏi.
+            if s.get("token") == tk and (bool(s.get("khoa")) != khoa or str(s.get("ly_do") or "") != ly_do):
+                s.update(khoa=khoa, ly_do=ly_do, kiem_tra_luc=time.time())
+                _ghi_may(s)
     return j
 
 
@@ -1248,8 +1427,15 @@ def _lay_github() -> None:
 
 
 def _vong_nen() -> None:
+    try:
+        if not la_may_chu() and cau_hinh()["bat"]:
+            _chep_ban_sao(trang_thai_may())   # máy đã điền từ bản cũ: có ngay bản sao
+            nhan_lai()
+    except Exception:  # noqa: BLE001
+        pass
     time.sleep(20)
     lan_gh = lan_kt = lan_gl = 0.0
+    lan_nl = time.time()
     while True:
         try:
             now = time.time()
@@ -1266,6 +1452,9 @@ def _vong_nen() -> None:
                         _bao_ma_ky()
                     else:
                         _gui_lai()
+                if now - lan_nl > 600 and not da_kich_hoat():   # lúc bật máy chưa có mạng: thử nhận lại lần nữa
+                    lan_nl = now
+                    nhan_lai()
                 # Hỏi máy chủ mỗi 10 phút và ngay khi khởi động: Admin khoá/mở có hiệu lực nhanh.
                 # Mất kết nối thì kiem_tra() giữ nguyên trạng thái, không khoá oan.
                 if s.get("token") and now - lan_kt > 600:
@@ -1600,6 +1789,7 @@ def gan(app, **deps) -> None:
                "thu": bool(os.getenv("TISA_KICH_HOAT_MAY_CHU")),   # đang trỏ sang máy chủ cấp mã để thử
                "may": {"ten": s.get("ten"), "kich_hoat_luc": s.get("kich_hoat_luc"), "khoa": bool(s.get("khoa")) or _tai_khoan() is False,
                        "ly_do": s.get("ly_do") or _ly_do_tai_khoan(), "cho_duyet": s.get("cho_duyet"), "co_token": bool(s.get("token")),
+                       "dien_san": s.get("thong_tin") or None,   # đã điền trên máy khác rồi chuyển sang: điền sẵn, chỉ việc bấm Xác nhận
                        "dung_may": s.get("may_id") == may_id() if s.get("token") else None}}
         if la_may_chu():
             d = mc()
@@ -1621,6 +1811,12 @@ def gan(app, **deps) -> None:
         if not chu(request):
             return loi("Cần đăng nhập.", 401)
         return JSONResponse(await chay(nhap_ma, await doc(request)))
+
+    @app.post("/tisa-kich-hoat/api/nhan-lai")
+    async def _nl(request: Request):
+        if not chu(request):
+            return loi("Cần đăng nhập.", 401)
+        return JSONResponse(await chay(nhan_lai))
 
     @app.post("/tisa-kich-hoat/api/kiem-tra")
     async def _kt(request: Request):
@@ -1856,6 +2052,16 @@ def gan(app, **deps) -> None:
         if _han_che("ma|" + ip_cua(request), 12):
             return loi("Nhập sai quá nhiều lần, vui lòng đợi 15 phút.", 429)
         j = await chay(hub_nhap_ma, await doc(request))
+        j["dia_chi"] = dia_chi_cho_hoc_vien()
+        return JSONResponse(j)
+
+    @app.post("/tisa-kich-hoat/hub/nhan-lai")
+    async def _h_nl(request: Request):
+        if not la_may_chu():
+            return loi("Không phải máy chủ cấp mã.", 404)
+        if _han_che("nl|" + ip_cua(request), 30):
+            return loi("Quá nhiều lần.", 429)
+        j = await chay(hub_nhan_lai, await doc(request))
         j["dia_chi"] = dia_chi_cho_hoc_vien()
         return JSONResponse(j)
 

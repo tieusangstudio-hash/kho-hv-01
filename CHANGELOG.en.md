@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.18] - 2026-12-30
+### Fixed
+- **TISA V6.18: student details only need to be entered once.** Some Windows computers asked for the details again after they had been confirmed. TISA BOT now remembers them, even after a sudden shutdown, a reinstall or a restored backup on the same computer.
+### Improved
+- If a confirmed computer loses its details, TISA BOT gets them back by itself once it is online.
+
 ## [0.900.17] - 2026-12-30
 ### Security
 - **TISA V6.17: a security fix for the Web CRM, please update now.** Anyone who opens the Web CRM to the internet on their own domain needs this release, because a stranger could previously download the CRM data file. After updating, TISA BOT patches and restarts the CRM on that computer by itself. No data is lost.

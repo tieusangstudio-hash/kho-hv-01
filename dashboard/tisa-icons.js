@@ -175,13 +175,18 @@
       .then(function (r) { if (r.ok) return r.json().then(function (j) { videoCo(j && j.ok); }); if (r.status === 404) videoCo(false); })
       .catch(function () { /* bỏ qua */ });
     // Máy học viên đang mở TISA BOT mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
-    setInterval(function () {
-      if (window.TISA_KH_CHU || document.hidden) return;
+    // Hỏi lại lần hai sau 4 giây rồi mới chuyển: một lần đọc trục trặc không được đẩy học viên ra màn điền thông tin.
+    function hoiKhoa(lan) {
       fetch("/tisa-kich-hoat/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { if (j && j.ok && !j.may_chu && j.da_kich_hoat === false) location.href = "/tisa-kich-hoat/?tiep=" + encodeURIComponent(location.pathname); })
+        .then(function (j) {
+          if (!j || !j.ok || j.may_chu || j.da_kich_hoat !== false) return;
+          if (lan < 2) return setTimeout(function () { hoiKhoa(lan + 1); }, 4000);
+          location.href = "/tisa-kich-hoat/?tiep=" + encodeURIComponent(location.pathname);
+        })
         .catch(function () { /* bỏ qua */ });
-    }, 60000);
+    }
+    setInterval(function () { if (!window.TISA_KH_CHU && !document.hidden) hoiKhoa(1); }, 60000);
   }
   window.TISA_DQ_TRANG = {};
   DQ.forEach(function (x) { window.TISA_DQ_TRANG[x[0]] = x[3]; });

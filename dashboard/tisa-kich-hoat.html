@@ -664,10 +664,18 @@
     try { sessionStorage.setItem("tisa-kh-cho", "1"); } catch (e) { /* bỏ qua */ }
     if (m.khoa && m.co_token) { $("#k-ly-do").textContent = (m.ly_do ? m.ly_do + " " : "") + "Vui lòng nhắn Admin để được hỗ trợ."; return hien("m-khoa"); }
     if (m.cho_duyet) { $("#z-ten").textContent = m.cho_duyet.ten || "anh/chị"; return hien("m-zalo"); }
+    // Máy đã điền từ trước mà mất dấu: hỏi lại máy chủ một lần, nhận ra máy này thì vào luôn, không bắt điền lần nữa.
+    if (!DA_HOI) {
+      DA_HOI = true;
+      var dangCho = setTimeout(function () { dangCho = 0; veHocVien(); }, 1500);   // mạng chậm thì vẫn hiện tờ khai, có trả lời thì vào sau
+      return api("nhan-lai", {}).then(function (j) { if (j.da_kich_hoat) return diTiep(); if (dangCho) { clearTimeout(dangCho); veHocVien(); } });
+    }
+    if (m.dien_san) dienSan(m.dien_san);
     // Máy mới cài: hỏi có tài khoản tisaagent.com hay có mã, đừng đưa thẳng tờ khai. Máy đã dùng từ trước thì tờ khai như cũ.
     hien(TT.tai_khoan && !TT.may_cu && !CHON_MA ? "m-chon" : "m-dien");
   }
-  var CHON_MA = false;
+  var CHON_MA = false, DA_HOI = false;
+  function dienSan(c) { ["ten", "sdt", "email", "khoa", "nghe", "nguon"].forEach(function (k) { var o = $("#f-dien [name=" + k + "]"); if (o && !o.value && c[k]) o.value = c[k]; }); }
   $("#chon-ma").onclick = function () { CHON_MA = true; hien("m-dien"); };
   function xong(ten) {
     $("#x-ten").textContent = ten || ""; hien("m-xong");
@@ -714,6 +722,8 @@
     if (!$("#m-zalo").classList.contains("an") && c && c.sdt) api("dang-ky", c).then(function (j) { if (j.ok && j.kich_hoat) xong(j.ten); });
     // Màn tạm dừng: Admin mở lại thì tự vào, không cần bấm.
     if (!$("#m-khoa").classList.contains("an")) api("kiem-tra", {}).then(function (j) { if (j.da_kich_hoat) diTiep(); });
+    // Đang ở tờ khai mà máy nhận ra là đã điền rồi (vd vừa có mạng lại): tự vào.
+    if (!$("#m-dien").classList.contains("an") || !$("#m-chon").classList.contains("an")) api("trang-thai").then(function (j) { if (j.da_kich_hoat) diTiep(); });
   }, 30000);
 
   // ===================== MÁY CHỦ =====================

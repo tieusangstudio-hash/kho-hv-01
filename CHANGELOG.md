@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.18] - 2026-12-30
+### Sửa lỗi
+- **Bộ TISA V6.18: thông tin học viên chỉ cần điền một lần.** Trước đây có máy Windows bị hỏi lại thông tin dù đã xác nhận rồi. Nay TISA BOT tự nhớ, kể cả khi máy tắt đột ngột, cài lại hay khôi phục bản sao lưu trên cùng máy.
+### Cải thiện
+- Máy đã xác nhận mà mất thông tin thì TISA BOT tự lấy lại khi có mạng, anh/chị vào dùng luôn.
+
 ## [0.900.17] - 2026-12-30
 ### Bảo mật
 - **Bộ TISA V6.17: vá bảo mật cho Web CRM, nên cập nhật ngay.** Ai đang mở Web CRM ra internet bằng tên miền riêng cần bản này, vì trước đây người lạ có thể tải được tệp dữ liệu của CRM. Cập nhật xong, TISA BOT tự vá và tự mở lại CRM trên máy, không mất dữ liệu.

@@ -71,6 +71,9 @@ server/connector-home/
 server/connector-files/
 server/connector-cred/
 server/purge-trash/
+# Kích hoạt học viên và tài khoản TISA của từng máy (V6.18): không lên kho, không bị `git clean` hay `git stash -u` cuốn mất.
+server/kich_hoat/
+server/tai-khoan/
 # Sign-in folders of extra plan accounts (plan_accounts.py): Codex auth.json, Grok and Claude logins, and the Google
 # token file of an extra Antigravity account. install.sh points TISA_STATE_DIR at server/, so they sit in the checkout.
 server/accounts/

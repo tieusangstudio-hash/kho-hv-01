@@ -94,8 +94,10 @@ def doc() -> dict:
     with _khoa:
         try:
             mt = TEP.stat().st_mtime_ns
-        except OSError:
+        except FileNotFoundError:
             return {}
+        except OSError:                       # tệp đang bị phần mềm khác giữ: dùng bản nhớ, đừng coi như chưa đăng nhập
+            return json.loads(json.dumps(_cache["d"]))
         if mt != _cache["mt"]:
             try:
                 d = json.loads(TEP.read_text(encoding="utf-8"))
