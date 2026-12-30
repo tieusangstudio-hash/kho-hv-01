@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.13] - 2026-12-30
+### Sửa lỗi
+- Việc có kết quả vốn ngắn, như một slogan hay một tiêu đề, nay nộp lên bảng được. Câu báo "Đã xong" mà không kèm kết quả vẫn bị từ chối.
+
 ## [0.900.12] - 2026-12-30
 ### Thêm mới
 - **Bộ TISA V6.12: Giao dự án thấy rõ kết quả từng người và kết quả cuối cùng.** Mở một việc, cột bên trái chọn **Kết quả cuối cùng** hoặc từng cộng sự, bên phải hiện đúng phần đó. Việc có nhiều bài thì mỗi bài một thẻ gồm ảnh, giờ đăng, nội dung và nút Chép.

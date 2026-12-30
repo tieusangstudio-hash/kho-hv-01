@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.13] - 2026-12-30
+### Fixed
+- A job whose result is short by nature, such as a slogan or a headline, can now be handed in on the board. A bare "done" with no result is still refused.
+
 ## [0.900.12] - 2026-12-30
 ### Added
 - **TISA V6.12: Assign a project now shows each partner's result and the final result.** Open a job, pick **Final result** or a partner on the left, and the right side shows only that part. A job with several posts gets one card per post with its picture, time, text and a Copy button.

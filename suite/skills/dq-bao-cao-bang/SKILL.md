@@ -23,7 +23,7 @@ Chủ nhắn hỏi trong khung Trao đổi của việc (sự kiện `tin-nhan` 
 `"{{PY}}" "$B" tra-loi MSG_ID --from <mã của mình> --text-file tra-loi.md` (thêm `--chua-xong` nếu còn làm tiếp).
 
 Quy tắc:
-- Báo `run` khi bắt đầu, báo tiến độ khi xong mỗi bước lớn, nộp kết quả bằng **nội dung đầy đủ hoặc tệp thật**. Bảng từ chối `done` và `duyet` nếu phần đó không có nội dung, tệp hay link nào. Viết 30 bài thì `--out-file` là tệp đủ 30 bài, không phải câu "đã viết 30 bài". Phần chỉ là thao tác thì thêm `--khong-san-pham` và viết rõ đã làm gì, kiểm lại thế nào.
+- Báo `run` khi bắt đầu, báo tiến độ khi xong mỗi bước lớn, nộp kết quả bằng **nội dung đầy đủ hoặc tệp thật**. Bảng từ chối `done` và `duyet` nếu phần đó không có nội dung, tệp hay link nào. Viết 30 bài thì `--out-file` là tệp đủ 30 bài, không phải câu "đã viết 30 bài". Kết quả vốn chỉ ngắn (một slogan, một tiêu đề, một câu chào) thì vẫn nộp bằng `--out-file` và thêm `--ngan`. Phần chỉ là thao tác thì thêm `--khong-san-pham` và viết rõ đã làm gì, kiểm lại thế nào.
 - Ảnh: lưu vào thư mục kết quả của việc (`tai-nguyen/`) rồi `anh JOB tep --phan N` để anh xem ngay ở phần của mình.
 - Video, âm thanh, Word, PDF, slide, Excel, CSV: xem mục **BÀN GIAO KẾT QUẢ** bên dưới. Không được báo xong khi tệp chưa lên bảng.
 - Không đổi phần của người khác. Không gọi `xong` cho cả việc: đó là việc của Tâm.

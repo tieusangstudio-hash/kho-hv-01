@@ -266,6 +266,8 @@ def _cap_nhat_tep(job_id):
 # Báo "xong" mà không có sản phẩm thì chủ bấm vào chỉ thấy một câu. Từ V5.29 một phần chỉ đóng được khi có nội dung thật,
 # hoặc có tệp, hoặc có link; tệp ghi thẳng cho người làm ra nó chứ không để bảng đoán.
 KQ_TOI_THIEU = 80
+# Câu báo xong đứng một mình thì không phải là kết quả ngắn.
+BAO_SUONG = re.compile(r'^\W*(?:dạ\W+)?(?:em\s+)?(?:(?:đã|vừa)\s+(?:xong|viết|làm|hoàn|tạo|gửi|thiết kế|dựng|soạn|lập|chuẩn bị|đăng|nộp|chốt|kiểm|tìm|duyệt)|xong|hoàn thành|hoàn tất|done)\b', re.I)
 TEP_CHU_GUI = ('chu-gui', 'tin-nhan')
 TEN_TEP = re.compile(r"[^\s\"'`()\[\]<>|*,;]+\.(?:mp4|mov|m4v|webm|mp3|m4a|wav|pdf|docx?|xlsx?|csv|pptx?|png|jpe?g|webp|gif|svg|zip|html?|md|txt)\b", re.I)
 DANG_LAM = ('run', 'recv', 'that', 'sua')
@@ -401,6 +403,7 @@ def _loi_chua_nop(job, n):
             '  1) Nội dung thật (bài viết, bảng, báo cáo đầy đủ): phan %s %s --state done --out-file <tệp .md có nội dung>\n'
             '  2) Tệp làm ra (Excel, Word, PDF, ảnh, video): phan %s %s --state done --tep "<đường dẫn>" [--tep "<tệp khác>"] --out "<1 đến 3 câu: tệp gì, dùng thế nào>"\n'
             '  3) Link đã làm (bài đăng, trang web, Google Drive): link %s --phan %s --title "..." --url https://...\n'
+            'Kết quả vốn chỉ ngắn vậy (một slogan, một tiêu đề, một câu chào): vẫn dùng --out-file như mục 1 và thêm --ngan.\n'
             'Việc chỉ là thao tác, không ra sản phẩm (đã gửi tin, đã bật cài đặt): thêm --khong-san-pham và ghi trong --out đã làm gì, bằng chứng nào.\n'
             'Làm không được thì dùng --state err --append "lý do", đừng báo xong.') % (n, job, n, job, n, job, n)
 
@@ -445,6 +448,7 @@ def _chuan_bi_nop(a, b):
         b['state'] = 'given'
     dong = b.get('state') in ('done', 'duyet')
     chu = b['out'] if 'out' in b else str(phan.get('out') or '')
+    ngan = bool(a.ngan and _chu_that(chu) >= 2 and not BAO_SUONG.match(_nfc(chu)))
     tep, nhac, nhac_nho = [], [], []
     if d:
         tep = [_dong_tep(_dua_vao(f, d), d) for f in a.tep or []]
@@ -457,7 +461,7 @@ def _chuan_bi_nop(a, b):
         die('việc chưa có thư mục kết quả trên máy này nên chưa gắn tệp được')
     if dong and d:
         moi = _tep_moi_lam(j, phan, d)
-        if _chu_that(chu) < KQ_TOI_THIEU:
+        if _chu_that(chu) < KQ_TOI_THIEU and not ngan:
             nguon, day = _ban_day_du(moi, d)
             if day:
                 if _chu_that(chu):
@@ -480,7 +484,7 @@ def _chuan_bi_nop(a, b):
         # Người làm báo một câu bằng --append: đó là tóm tắt, không phải kết quả.
         co_link = '://' in chu + str(b.get('append') or '') or any(int(L.get('phan') or 0) == a.n for L in j.get('links') or [])
         co_tep = bool(tep or nhac_nho or phan.get('tep'))
-        if _chu_that(chu) < KQ_TOI_THIEU and not co_tep and not co_link:
+        if _chu_that(chu) < KQ_TOI_THIEU and not co_tep and not co_link and not ngan:
             if not (a.khong_san_pham and _chu_that(chu + ' ' + str(b.get('append') or '')) >= 20):
                 die(_loi_chua_nop(a.job, a.n))
     return nhac
@@ -2285,7 +2289,7 @@ def main():
     s = sp.add_parser('phan'); s.add_argument('job'); s.add_argument('n', type=int)
     s.add_argument('--state'); s.add_argument('--agent'); s.add_argument('--viec'); s.add_argument('--pct', type=int)
     s.add_argument('--out'); s.add_argument('--out-file'); s.add_argument('--append'); s.add_argument('--claude-prompt-file')
-    s.add_argument('--tep', action='append'); s.add_argument('--khong-san-pham', action='store_true'); s.set_defaults(f=cmd_phan)
+    s.add_argument('--tep', action='append'); s.add_argument('--khong-san-pham', action='store_true'); s.add_argument('--ngan', action='store_true'); s.set_defaults(f=cmd_phan)
     s = sp.add_parser('kho'); s.add_argument('--loai'); s.add_argument('--tim'); s.add_argument('--gioi-han', type=int, default=80); s.set_defaults(f=cmd_kho)
     s = sp.add_parser('kho-tai'); s.add_argument('dir'); s.add_argument('--loai'); s.add_argument('--tim'); s.add_argument('--id'); s.set_defaults(f=cmd_kho_tai)
     s = sp.add_parser('dong-bo'); s.set_defaults(f=cmd_dong_bo)

@@ -27,7 +27,7 @@ B="{{BANG}}"
 ```
 
 **Chủ mở việc ra là thấy hai thứ: Kết quả cuối cùng, rồi Kết quả từng người.** Bảng không nhận lệnh báo xong suông (chủ 30/12/2026: "bấm vô xem thì không thấy giao kết quả"):
-- `--state done` hoặc `duyet` phải kèm nội dung thật (`--out-file`) hoặc tệp (`--tep`, `anh`, `ban-giao`, `link` có `--phan N`). Bị từ chối thì nộp bản đã làm, không lách bằng một câu "đã xong". Phần chỉ là thao tác, không ra nội dung hay tệp (ví dụ bật một công tắc): thêm `--khong-san-pham` và viết `--out` nói rõ đã làm gì, kiểm lại thế nào.
+- `--state done` hoặc `duyet` phải kèm nội dung thật (`--out-file`) hoặc tệp (`--tep`, `anh`, `ban-giao`, `link` có `--phan N`). Bị từ chối thì nộp bản đã làm, không lách bằng một câu "đã xong". Kết quả vốn chỉ ngắn (một slogan, một tiêu đề): `--out-file` kèm `--ngan`. Phần chỉ là thao tác, không ra nội dung hay tệp (ví dụ bật một công tắc): thêm `--khong-san-pham` và viết `--out` nói rõ đã làm gì, kiểm lại thế nào.
 - `--out-file` nộp **bản đầy đủ** (đủ 30 bài thì nộp đủ 30 bài), không nộp bản tóm tắt. Bảng chứa được khoảng 30.000 chữ cái mỗi phần; dài hơn nữa thì kèm tệp bằng `--tep`.
 - `--append` lúc nộp là **một câu tóm tắt** cho chủ đọc lướt. Lúc đang làm thì `--append` là tiến độ.
 - `xong` bị từ chối khi còn phần chưa làm mà làm được ngay: làm nốt rồi mới chốt.
