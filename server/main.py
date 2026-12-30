@@ -18847,8 +18847,8 @@ async def _webhook_send(chat_id, text, viec=None, web="", brain="", dedup=""):
 
 webhook_feature = webhook_lazy.register(app, dict(
     state_dir=lambda: cfgmod.STATE_DIR,
-    run_task=lambda brain, text, level: reminders_feature._run_task(
-        brain, text, level, intro=__import__("webhook_triggers").TASK_INTRO),
+    run_task=lambda brain, text, level, spec=None: reminders_feature._run_task(
+        brain, text, level, intro=__import__("webhook_triggers").TASK_INTRO, run_spec=spec),
     run_workflow=_webhook_run_workflow,
     send=_webhook_send,
     base_url=lambda request: web_security.external_base(

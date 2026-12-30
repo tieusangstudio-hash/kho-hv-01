@@ -86,8 +86,8 @@
     ket_noi: ic("tisa-ket-noi"),
     he_thong: ic("tisa-he-thong"),
   };
-  // Icon nút thu/mở sidebar: kiểu "panel sidebar". Tĩnh, không xoay.
-  const COLLAPSE_ICON = ic("tisa-thu-gon");
+  // Icon nút thu/mở sidebar: mũi tên chỉ hướng menu sẽ đi. Đang mở thì chỉ trái (thu vào), đã thu nhỏ thì chỉ phải (mở ra).
+  const COLLAPSE_ICON = ic("tisa-thu-gon"), EXPAND_ICON = ic("tisa-mo-rong");
 
   // Ba icon trạng thái dùng dày đặc trong file này (~80 chỗ). Khai sẵn thành
   // hằng cho câu ngắn và khỏi lặp lời gọi dài. ic() trả về chuỗi nên đây chỉ là
@@ -10525,7 +10525,7 @@
       items: RAIL_ITEMS,
       openGroup: groupLabelOf("home"),   // accordion 2 tầng: nhóm đang mở (mặc định nhóm chứa trang đầu)
       collapsed: (() => { try { return localStorage.getItem("tisa_rail_collapsed") === "1"; } catch (e) { return false; } })(),
-      collapseIcon: COLLAPSE_ICON,
+      get collapseIcon() { return this.collapsed && this.rong ? EXPAND_ICON : COLLAPSE_ICON; },
       rong: window.innerWidth > 860,   // V2.78: thu gọn chỉ khi màn hình rộng
       // Alpine không biết từ điển i18n đổi (nó là object thuần), nên phải có một biến
       // ĐẾM phản ứng để đá vào getter. Thiếu nó thì đổi ngôn ngữ xong rail vẫn chữ cũ

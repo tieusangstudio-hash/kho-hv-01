@@ -8,6 +8,21 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.12] - 2026-12-30
+### Added
+- **TISA V6.12: Assign a project now shows each partner's result and the final result.** Open a job, pick **Final result** or a partner on the left, and the right side shows only that part. A job with several posts gets one card per post with its picture, time, text and a Copy button.
+- **Speak a job and the text is corrected before it is sent.** The microphone in the Assign box, the message box of each partner and the Ask for changes box now corrects Vietnamese spelling like the chat box does. While you speak you see the sound wave, a timer, **Done** and a button to drop what you just said. When many words were corrected, the text waits for you to read it first.
+### Improved
+- The **Assign to Tâm** box is simpler and no longer shows quick suggestions.
+- The **Team jobs** panel has three tabs: Needs you, In progress, Done. Jobs older than 7 days fold away at the bottom.
+- Jobs given on the board run on Claude Sonnet 5.6 at high effort instead of the auxiliary model. The writing is more careful and uses more of your Claude quota. Machines without Claude keep their current model.
+- When the microphone hears no words, the reason shows right under the box: too quiet, stopped too early, or the browser has not allowed the microphone.
+### Fixed
+- A partner cannot mark a part as done without handing in text, a file or a link, so a finished job no longer opens empty.
+- Pictures stay with the partner who made them.
+- Answering a partner's question makes the team carry on with the job, not just reply.
+- When the side menu is collapsed its arrow now points right to open it.
+
 ## [0.900.11] - 2026-12-30
 ### Fixed
 - **TISA V6.11: connecting SnapGen no longer stops at "Client ID ... not found".** When a sign-in server has removed an app registration that was idle for a while, TISA BOT registers again before opening the sign-in page. Working connections are left alone and do not need a new sign-in.

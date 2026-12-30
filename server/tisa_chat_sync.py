@@ -118,16 +118,28 @@ class ChatSync:
         phan = ("Phần %d: %s (người làm: %s, trạng thái: %s)\nKết quả phần này (rút gọn): %s" % (n, ph.get("viec") or "", ph.get("agent") or "", ph.get("state") or "",
                 str(ph.get("out") or "")[:1200])) if ph else "Cả việc (không riêng phần nào)"
         py, bang = '"%s"' % self.py, '"%s"' % self.bang
+        cho_chu, so = "", str(max(n, 1))
+        if ph and (ph.get("state") == "owner" or (ph.get("agent") == "chu" and ph.get("state") not in ("given", "done", "skip", "stop"))):
+            # V5.29: chủ trả lời ngay trong phần đội đang hỏi thì phải đóng phần đó và làm tiếp, không chỉ đáp lại một câu.
+            cho_chu = ("- PHẦN NÀY ĐANG CHỜ CHỦ, nên tin trên thường là CÂU TRẢ LỜI cho điều đội đang hỏi. Đủ ý thì làm ngay, theo thứ tự: "
+                       "(1) ghi lại: %s %s phan %s %d --state done --append \"Anh trả lời: <ý chính>\"%s; "
+                       "(2) `lay %s`, làm tiếp phần đang chờ câu này, và sửa rồi nộp lại mọi phần đã làm mà câu trả lời làm thay đổi; "
+                       "(3) cập nhật bản cuối rồi chốt lại. Còn thiếu ý thì giữ nguyên phần này, hỏi đúng ý còn thiếu.\n"
+                       % (py, bang, jid, max(n, 1), "" if ph.get("agent") == "chu" else " --khong-san-pham (hoặc kèm --out-file nếu phần này có sản phẩm)", jid))
+        if ph and ph.get("agent") == "chu":
+            so = "<số phần của người làm>"     # phần của chủ không có gì để làm lại
         return ("[CHỦ NHẮN TRONG KHUNG TRAO ĐỔI CỦA MỘT VIỆC TRÊN BẢNG]\n"
                 "Việc: %s (mã %s, trạng thái %s). Thư mục việc: %s\n%s\nTrao đổi gần đây:\n%s\n\nTin của chủ: %s\n\n"
                 "CÁCH XỬ LÝ:\n"
                 "- Là CÂU HỎI: trả lời ngắn, rõ, tiếng Việt, xưng em gọi anh.\n"
-                "- Là LỆNH (làm đi, dùng X, quét đi, đổi, thêm, viết lại...): LÀM NGAY. Trước hết đặt phần về đang làm: %s %s phan %s %d --state run --append \"đang làm theo lệnh của anh\". "
-                "Rồi làm thật bằng công cụ và kỹ năng có sẵn; xong ghi kết quả: %s %s phan %s %d --state done --out-file <tệp kết quả> (hoặc --state duyet nếu cần anh duyệt). "
-                "Phần là Cả việc thì chạy `lay %s` rồi chọn đúng phần cần làm lại. Chỉ trả lời SAU KHI đã bắt đầu làm, không trả lời \"em làm ngay\" rồi để đó.\n"
+                "%s"
+                "- Là LỆNH (làm đi, dùng X, quét đi, đổi, thêm, viết lại...): LÀM NGAY. Trước hết đặt phần về đang làm: %s %s phan %s %s --state run --append \"đang làm theo lệnh của anh\". "
+                "Rồi làm thật bằng công cụ và kỹ năng có sẵn; xong ghi kết quả: %s %s phan %s %s --state done --out-file <tệp kết quả> (hoặc --state duyet nếu cần anh duyệt). "
+                "Tệp kết quả là bản đầy đủ để anh đọc và dùng được, không phải câu báo đã làm; tệp Excel, Word, ảnh thì thêm --tep. "
+                "Phần là Cả việc thì chạy `lay %s` rồi chọn đúng phần cần làm lại. Sửa xong phần nào thì cập nhật luôn bản cuối KET-QUA.md trong thư mục việc và chốt lại: %s %s xong %s --status cho-duyet --out-file <đường dẫn KET-QUA.md>. Chỉ trả lời SAU KHI đã bắt đầu làm, không trả lời \"em làm ngay\" rồi để đó.\n"
                 "- Không bật quảng cáo, không đăng bài, không nhắn khách, không chi tiền khi chủ chưa nói rõ đồng ý.\n"
                 "- Việc phải thao tác trên web hoặc màn hình máy: tự làm bằng trình duyệt và điều khiển máy của TISA BOT (không xóa tệp); chỉ nhờ anh ở bước đăng nhập, mật khẩu, mã xác thực, bấm Cho phép.\n"
-                % (job.get("title") or "", jid, job.get("status") or "", job.get("folder") or "", phan, tc, text, py, bang, jid, max(n, 1), py, bang, jid, max(n, 1), jid))
+                % (job.get("title") or "", jid, job.get("status") or "", job.get("folder") or "", phan, tc, text, cho_chu, py, bang, jid, so, py, bang, jid, so, jid, py, bang, jid))
 
     def _text(self, m):
         text = str(m.get("text") or "").strip()

@@ -27,6 +27,22 @@ function same(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+// Nội dung một phần tối đa (ký tự). Bản đầy đủ luôn có trong tệp của phần (bang.py gắn vào p.tep).
+const MAX_KQ = 30000;
+/* V5.29: tệp của MỘT phần do người làm phần đó nộp ([{n, s, t}], n = đường dẫn trong thư mục của việc). */
+const tepSach = (L) => (Array.isArray(L) ? L : []).filter((f) => f && f.n).map((f) => ({ n: String(f.n).slice(0, 300), s: Number(f.s) || 0, t: Number(f.t) || 0 })).slice(0, 40);
+/* V5.29: đăng lại kế hoạch thì phần trùng người, trùng việc giữ nguyên kết quả đã nộp. Trước đây mọi phần về trắng, mất hết. */
+const GIU_PHAN = ['state', 'pct', 'out', 'tomTat', 'lyDo', 'tep', 'nguon', 'log', 'approved', 'approvedAt', 'batDau', 'xongLuc', 'note', 'claudePrompt'];
+function giuKetQua(cu, moi) {
+  const kh = (p) => String(p.agent || '') + '|' + chuanDoan(p.viec);
+  const co = (cu || []).filter((p) => p && (String(p.out || '').trim() || (p.tep || []).length || /^(done|duyet|given|owner|err|skip)$/.test(p.state || '')));
+  return moi.map((p) => {
+    if (String(p.out || '').trim() || (p.state && p.state !== 'wait')) return p;
+    const c = co.find((x) => kh(x) === kh(p)); if (!c) return p;
+    const g = {}; GIU_PHAN.forEach((k) => { if (c[k] !== undefined) g[k] = c[k]; });
+    return { ...p, ...g };
+  });
+}
 const chuanDoan = (s) => String(s || '').toLowerCase().replace(/[\s*_`#>\-\u2022]+/g, ' ').trim();
 // Bỏ dòng lặp trong cùng một phần; bỏ dòng chép lại từ phần trước chỉ khi đó là phần lặt vặt, không phải tổng hợp.
 // Phần tổng hợp (Tâm, hay việc "tổng hợp") vốn phải nhắc lại ý các phần trước: V3.73 xóa hết các dòng đó nên kết quả chỉ còn
@@ -55,8 +71,8 @@ function lamSachKetQua(text, plan, k, tong) {
   };
   let r = loc(khac.size > 0);
   if (r.bo && r.bo * 2 > r.dai) r = loc(false);
-  if (!r.kq && goc) return goc.slice(0, 12000);
-  return r.kq.slice(0, 12000);
+  if (!r.kq && goc) return goc.slice(0, MAX_KQ);
+  return r.kq.slice(0, MAX_KQ);
 }
 
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), {
@@ -230,7 +246,7 @@ async function status(env) {
 }
 
 /* ---------------- Claude trong trang: chuyển tiếp tới Claude API ---------------- */
-const MODELS = new Set(['claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']);
+const MODELS = new Set(['claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-haiku-5-5']);
 const AI_URL = 'https://api.anthropic.com/v1/messages';
 function aiCode(status, msg) {
   msg = String(msg || '').toLowerCase();
@@ -394,7 +410,11 @@ async function apiV1(req, env, path, url) {
     });
     return d ? json({ ok: true }) : err(404, 'không có việc này');
   }
-  if (path === '/api/v1/kit' && req.method === 'GET') { const K = mergeKit(await kitDoc(env)); return json({ doanh_nghiep: bizInfo(K), doi: roster(K) }); }
+  if (path === '/api/v1/kit' && req.method === 'GET') {
+    const K = mergeKit(await kitDoc(env)), A = await getDoc(env, 'settings', 'agents'), T = (A && A.data && A.data.tam) || {};
+    // ai_viec: AI chủ đã LƯU cho Tâm trên bảng, để trống thì TISA BOT dùng mặc định (server/tisa_ai_viec_bang.py)
+    return json({ doanh_nghiep: bizInfo(K), doi: roster(K), ai_viec: T.model ? { model: T.model, effort: T.effort || '' } : null });
+  }
   m = path.match(/^\/api\/v1\/job\/([\w-]+)(?:\/(plan|part|link|patch|done))?$/);
   if (!m) return err(404, 'không có đường này');
   const id = m[1], op = m[2] || '';
@@ -414,6 +434,7 @@ async function apiV1(req, env, path, url) {
     const n = { ...r, updated: t };
     if (op === 'plan') {
       n.plan = (Array.isArray(b.plan) ? b.plan : []).slice(0, 12).map((p, i) => ({ agent: 'tam', state: 'wait', pct: 0, out: '', duyet: false, deps: [], ...p, n: Number(p.n) || i + 1 }));
+      n.plan = giuKetQua(r.plan, n.plan);
       if (b.summary !== undefined) n.summary = String(b.summary).slice(0, 600);
       n.status = b.status || 'dang-chay';
     } else if (op === 'part') {
@@ -421,22 +442,35 @@ async function apiV1(req, env, path, url) {
       const plan = Array.isArray(n.plan) ? n.plan.map((x) => ({ ...x })) : [];
       let p = plan.find((x) => Number(x.n) === k);
       if (!p) { p = { n: k, agent: b.agent || 'tam', viec: b.viec || '', state: 'wait', pct: 0, out: '', deps: [], duyet: false }; plan.push(p); plan.sort((a, c) => a.n - c.n); }
+      const truoc = p.state;
       ['agent', 'viec', 'mo_ta', 'dau_ra', 'state', 'duyet', 'deps', 'note'].forEach((f) => { if (b[f] !== undefined) p[f] = b[f]; });
       if (b.pct !== undefined) p.pct = Math.max(0, Math.min(100, Number(b.pct) || 0));
       if (b.out !== undefined) p.out = lamSachKetQua(b.out, plan, k, n.summary);
       if (b.claudePrompt !== undefined) p.claudePrompt = String(b.claudePrompt).slice(0, 8000);
+      if (b.tep !== undefined) p.tep = tepSach(b.tep);
+      if (Array.isArray(b.themTep)) { const moi = tepSach(b.themTep), ten = new Set(moi.map((f) => f.n)); p.tep = tepSach(moi.concat((p.tep || []).filter((f) => !ten.has(f.n)))); }
+      if (b.nguon !== undefined) p.nguon = String(b.nguon).slice(0, 300);
+      if (b.tomTat !== undefined) p.tomTat = String(b.tomTat).slice(0, 600);
+      if (b.state === 'run' && truoc !== 'run') { p.batDau = t; p.xongLuc = ''; }
       if (b.append) {
-        const dong = String(b.append).trim().slice(0, 300);
+        const dong = String(b.append).trim().slice(0, 600);
         if (['wait', 'recv', 'run', 'that', 'sua'].includes(p.state)) {
           p.log = (Array.isArray(p.log) ? p.log : []).filter((x) => x.text !== dong).concat([{ t, text: dong }]).slice(-8);
-        } else if (!String(p.out || '').includes(dong)) p.out = (String(p.out || '') + '\n' + dong).trim().slice(-12000);
+        } else {
+          // Câu báo lúc đóng phần KHÔNG phải kết quả: xong thì là tóm tắt, kẹt hay chờ chủ thì là lý do. Chỉ dùng làm nội dung khi phần còn trống.
+          if (p.state === 'owner' || p.state === 'err' || p.state === 'skip') p.lyDo = dong; else p.tomTat = dong;
+          if (!String(p.out || '').trim()) p.out = dong;
+        }
       }
-      if (p.state === 'done' || p.state === 'duyet') { p.pct = 100; p.log = []; }
+      if ((p.state === 'done' || p.state === 'duyet') && truoc !== p.state) p.xongLuc = t;
+      if (p.state === 'done' || p.state === 'duyet' || p.state === 'given' || p.state === 'run') p.lyDo = '';
+      if (p.state === 'done' || p.state === 'duyet' || p.state === 'given') { p.pct = 100; p.log = []; }
       n.plan = plan;
       if (n.status === 'hang-doi' || n.status === 'can-sua') n.status = 'dang-chay';
     } else if (op === 'link') {
       const L = { title: String(b.title || 'Kết quả').slice(0, 160), url: String(b.url || ''), kind: String(b.kind || 'file') };
       if (b.file) L.file = String(b.file).slice(0, 300);
+      if (Number(b.phan)) L.phan = Number(b.phan);
       if (!/^(https:\/\/|\/_blob\/)/.test(L.url)) return undefined;
       n.links = (Array.isArray(n.links) ? n.links : []).filter((x) => x.url !== L.url).concat([L]).slice(-40);
     } else if (op === 'patch') {
@@ -445,6 +479,7 @@ async function apiV1(req, env, path, url) {
     } else if (op === 'done') {
       n.status = b.status || 'cho-duyet';
       if (b.summary !== undefined) n.summary = String(b.summary).slice(0, 800);
+      if (b.ketQua && typeof b.ketQua === 'object') n.ketQua = { out: String(b.ketQua.out || '').slice(0, 40000), tep: tepSach(b.ketQua.tep), nguon: String(b.ketQua.nguon || '').slice(0, 300), luc: t };
       if (Array.isArray(b.insights)) n.insights = b.insights.slice(0, 6);
       n.realPass = 'xong'; n.finished = t;
     }

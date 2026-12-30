@@ -108,7 +108,10 @@ def out(o):
 
 def read_text(args):
     if getattr(args, 'out_file', None):
-        return Path(args.out_file).read_text(encoding='utf-8')
+        try:
+            return Path(args.out_file).expanduser().read_text(encoding='utf-8')
+        except OSError:
+            die('không đọc được tệp kết quả %s. Tạo tệp đó xong rồi chạy lại lệnh, chưa có gì được nộp.' % args.out_file)
     return args.out
 
 
@@ -163,7 +166,8 @@ def _gom_ket_qua(job, base, d):
     except Exception:
         doc = job
     chu = ' '.join([str(doc.get('title') or ''), str(doc.get('task') or ''), str(doc.get('summary') or '')] +
-                   [str(p.get('viec') or '') + ' ' + str(p.get('out') or '') for p in (doc.get('plan') or [])])
+                   [' '.join(str(p.get(k) or '') for k in ('viec', 'out', 'tomTat')) for p in (doc.get('plan') or [])] +
+                   [str((doc.get('ketQua') or {}).get('out') or '')])
     chu = _khong_dau_gom(chu)
     for noi in GOM_NOI:
         goc = base / noi
@@ -182,9 +186,11 @@ def _gom_ket_qua(job, base, d):
                 khoa = str(p.resolve())
                 if tt.get(khoa) not in (None, job.get('id')):
                     continue
-                # Chỉ nhận tệp có tên (hoặc tên thư mục chứa nó) trùng ít nhất 2 từ với việc này: tránh gắn nhầm thành phẩm của việc khác làm cùng lúc.
-                tu = set(w for w in re.split(r'[^a-z0-9]+', _khong_dau_gom(p.stem + ' ' + (rel.parts[-2] if len(rel.parts) > 1 else ''))) if len(w) >= 4 and not w.isdigit())
-                if sum(1 for w in tu if w in chu) < 2:
+                # Chỉ nhận tệp mà việc này GỌI ĐÚNG TÊN (tên tệp hoặc tên thư mục của dự án). Trước đây trùng 2 từ bất kỳ là nhận,
+                # nên video và ảnh của việc khác bị gắn nhầm vào đây, người xem mở kết quả của Hoa lại thấy video của việc khác.
+                ten, goc_ten = _khong_dau_gom(p.name), _khong_dau_gom(p.stem)
+                thu = [_khong_dau_gom(x) for x in rel.parts[:-1] if len(x) >= 12]
+                if not (ten in chu or (len(goc_ten) >= 10 and goc_ten in chu) or any(x in chu for x in thu)):
                     continue
                 dich.mkdir(parents=True, exist_ok=True)
                 dp = dich / p.name
@@ -211,34 +217,192 @@ def _gom_ket_qua(job, base, d):
     return xong
 
 
-def _cap_nhat_tep(job_id):
-    """Ghi danh sách tệp trong thư mục kết quả của việc lên bảng (r.tep) để bảng hiện nút Mở file."""
+def _thu_muc_viec(job_id):
+    """(việc, gốc bộ não, thư mục kết quả của việc) hoặc (việc, None, None) khi chưa có thư mục trên máy này."""
     j = board('GET', '/api/v1/job/' + job_id)
     folder = str(j.get('folder') or '').strip('/')
     k = board('GET', '/api/v1/kit')
     root = ((k.get('doanh_nghiep') or {}).get('bo_nao') or '').strip()
     if not folder or not root:
-        return 0
+        return j, None, None
     base = Path(root).expanduser().resolve()
     d = (base / folder).resolve()
     if (d != base and base not in d.parents) or not d.is_dir():
+        return j, None, None
+    return j, base, d
+
+
+def _tep_trong(d):
+    """Mọi tệp trong thư mục của việc, mới nhất trước: [{n, s, t}] với n là đường dẫn trong thư mục đó."""
+    rows = []
+    for p in sorted(d.rglob('*')):
+        rel = p.relative_to(d)
+        if len(rel.parts) > 3 or p.name in TEP_BO_QUA or any(x.startswith('.') for x in rel.parts) or not p.is_file():
+            continue
+        st = p.stat()
+        rows.append({'n': rel.as_posix(), 's': st.st_size, 't': int(st.st_mtime)})
+        if len(rows) >= 400:
+            break
+    rows.sort(key=lambda r: -r['t'])
+    return rows
+
+
+def _cap_nhat_tep(job_id):
+    """Ghi danh sách tệp trong thư mục kết quả của việc lên bảng (r.tep) để bảng hiện nút Mở file."""
+    j, base, d = _thu_muc_viec(job_id)
+    if not d:
         return 0
     try:
         _gom_ket_qua(j, base, d)
     except Exception:
         pass
-    rows = []
-    for p in sorted(d.rglob('*')):
-        rel = p.relative_to(d)
-        if len(rel.parts) > 3 or not p.is_file() or p.name in TEP_BO_QUA or any(x.startswith('.') for x in rel.parts):
-            continue
-        st = p.stat()
-        rows.append({'n': rel.as_posix(), 's': st.st_size, 't': int(st.st_mtime)})
-        if len(rows) >= 80:
-            break
+    rows = _tep_trong(d)
     rows.sort(key=lambda r: (len(r['n'].split('/')), -r['t']))
-    board('PATCH', '/api/db/results/' + urllib.parse.quote(job_id), {'tep': rows[:40]})
-    return len(rows[:40])
+    board('PATCH', '/api/db/results/' + urllib.parse.quote(job_id), {'tep': rows[:60]})
+    return len(rows[:60])
+
+
+# ---------------- Nộp kết quả của từng phần (V5.29) ----------------
+# Báo "xong" mà không có sản phẩm thì chủ bấm vào chỉ thấy một câu. Từ V5.29 một phần chỉ đóng được khi có nội dung thật,
+# hoặc có tệp, hoặc có link; tệp ghi thẳng cho người làm ra nó chứ không để bảng đoán.
+KQ_TOI_THIEU = 80
+TEP_CHU_GUI = ('chu-gui', 'tin-nhan')
+TEN_TEP = re.compile(r"[^\s\"'`()\[\]<>|*,;]+\.(?:mp4|mov|m4v|webm|mp3|m4a|wav|pdf|docx?|xlsx?|csv|pptx?|png|jpe?g|webp|gif|svg|zip|html?|md|txt)\b", re.I)
+DANG_LAM = ('run', 'recv', 'that', 'sua')
+DA_DUNG = ('done', 'given', 'skip', 'stop')
+
+
+def _chu_that(t):
+    """Số chữ cái có nghĩa: bỏ ký hiệu trang trí, khoảng trắng thừa."""
+    return len(re.sub(r'\s+', ' ', re.sub(r'[*_`#>|\-=~]+', ' ', str(t or ''))).strip())
+
+
+def _phan(j, n):
+    return next((p for p in (j.get('plan') or []) if int(p.get('n') or 0) == int(n or 0)), None)
+
+
+def _phan_dang_lam(j):
+    """Phần duy nhất đang làm (để ảnh, link, tệp không ghi số phần vẫn về đúng người); nhiều phần cùng chạy thì không đoán."""
+    L = [p for p in (j.get('plan') or []) if p.get('state') in DANG_LAM]
+    return int(L[0]['n']) if len(L) == 1 else 0
+
+
+def _dua_vao(p, d):
+    """Đưa một tệp trên máy vào thư mục của việc (đã nằm sẵn trong đó thì giữ nguyên chỗ). Trả đường dẫn trong thư mục việc."""
+    p = Path(p).expanduser()
+    try:
+        return p.resolve().relative_to(d).as_posix()
+    except ValueError:
+        pass
+    dich = d / GOM_THU_MUC
+    dich.mkdir(parents=True, exist_ok=True)
+    dp = dich / p.name
+    if dp.exists() and not os.path.samefile(p, dp) and (p.stat().st_size, int(p.stat().st_mtime)) != (dp.stat().st_size, int(dp.stat().st_mtime)):
+        dp = dich / ('%s-%s%s' % (p.stem, time.strftime('%H%M%S'), p.suffix))   # trùng tên nhưng khác tệp: giữ cả hai
+    if not dp.exists():
+        try:
+            os.link(p, dp)
+        except OSError:
+            import shutil
+            shutil.copy2(p, dp)
+    return dp.relative_to(d).as_posix()
+
+
+def _tim_tep(ten, base, d):
+    """Tìm tệp được nhắc tên trong kết quả: đường dẫn đầy đủ, trong bộ não, trong thư mục việc, rồi các nơi hay lưu thành phẩm."""
+    ten = str(ten).strip().rstrip('.')
+    for p in (Path(ten).expanduser(), base / ten, d / ten):
+        try:
+            p = p.resolve()
+            if p.is_file() and (p.is_relative_to(base) or p.is_relative_to(d)):
+                return p
+        except (OSError, ValueError):
+            continue
+    nho = Path(ten).name.lower()
+    for goc in (d,) + tuple(base / x for x in GOM_NOI):
+        if goc.is_dir():
+            for p in goc.rglob('*'):
+                if (p.name.lower() == nho or p.name.lower().endswith(' ' + nho)) and p.is_file():
+                    return p
+    return None
+
+
+def _dong_tep(rel, d):
+    st = (d / rel).stat()
+    return {'n': rel, 's': st.st_size, 't': int(st.st_mtime)}
+
+
+def _tep_nhac_ten(chu, base, d, tu=0):
+    """Các tệp mà bản kết quả gọi đúng tên và có thật trên máy, cùng các tên không tìm thấy. Tệp ngoài thư mục việc chỉ nhận khi là
+    thành phẩm (không phải ghi chú .md của bộ não) và mới làm từ lúc giao việc (không phải logo, ảnh cũ được nhắc tới)."""
+    co, thieu = [], []
+    for ten in dict.fromkeys(m.group(0) for m in TEN_TEP.finditer(str(chu or ''))):
+        if '//' in ten:
+            continue
+        p = _tim_tep(ten, base, d)
+        duoi = Path(ten).suffix.lower().lstrip('.')
+        if p and not p.is_relative_to(d) and (duoi not in GOM_DUOI | {'html', 'gif', 'svg'} or p.stat().st_mtime < tu):
+            continue
+        if p:
+            co.append(_dong_tep(_dua_vao(p, d), d))
+        elif duoi in GOM_DUOI:
+            thieu.append(ten)
+        if len(co) >= 30:
+            break
+    return co, thieu
+
+
+def _tep_moi_lam(j, phan, d):
+    """Tệp mới xuất hiện trong thư mục của việc từ lúc phần này bắt đầu, chưa thuộc phần nào khác, không phải tệp chủ gửi.
+    Có phần khác cùng chạy thì không đoán (tệp có thể của người kia)."""
+    t0 = _ts(phan.get('batDau')) or max([_ts(p.get('xongLuc')) for p in (j.get('plan') or [])] + [_ts(j.get('created'))])
+    if not t0 or [p for p in (j.get('plan') or []) if p.get('state') in DANG_LAM and p.get('n') != phan.get('n')]:
+        return []
+    cua = {f.get('n') for p in (j.get('plan') or []) if p.get('n') != phan.get('n') for f in (p.get('tep') or [])}
+    cua |= {p.get('nguon') for p in (j.get('plan') or []) if p.get('n') != phan.get('n')}
+    return [f for f in _tep_trong(d) if f['t'] >= t0 - 2 and f['n'] not in cua and not any(x in f['n'].split('/') for x in TEP_CHU_GUI)]
+
+
+def _la_chu(f):
+    return f['n'].lower().endswith(('.md', '.txt'))
+
+
+TEN_NOI_BO = re.compile(r'^(?:\d+[-_. ]+)?(?:(?:plan|loi-nho|ghi-chu|nhat-ky|phan-cong|readme|cau-hoi-(?:cho|gui)?-?(?:chu|anh)|hoi-(?:chu|anh)|can-(?:chu|anh))\b.*|(?:tra-loi|ket-qua|log|nhap|tam)(?:[-_ ]*\d+)?\.\w+)$', re.I)
+
+
+def _chu_kem(f, d, chu):
+    """Tệp chữ khác làm cùng lúc (viết 3 kịch bản thành 3 tệp .md): cũng là kết quả của người đó, trừ ghi chú nội bộ và bản đã nộp làm nội dung."""
+    if TEN_NOI_BO.match(Path(f['n']).name) or f['s'] < 200:
+        return False
+    try:
+        t = (d / f['n']).read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError):
+        return False
+    return t.strip()[:400] not in chu
+
+
+def _ban_day_du(moi, d):
+    """Bản chữ dài nhất vừa viết trong lúc làm phần này: dùng làm nội dung khi người làm chỉ báo một câu."""
+    hay = ('', '')
+    for f in moi:
+        if _la_chu(f) and f['s'] < 400000:
+            try:
+                t = (d / f['n']).read_text(encoding='utf-8')
+            except (OSError, UnicodeDecodeError):
+                continue
+            if _chu_that(t) > max(KQ_TOI_THIEU, _chu_that(hay[1])):
+                hay = (f['n'], t)
+    return hay
+
+
+def _loi_chua_nop(job, n):
+    return ('phần %s CHƯA có kết quả nên chưa đóng được. Chủ mở phần này ra sẽ chỉ thấy một câu báo xong.\n'
+            'Nộp một trong ba thứ rồi chạy lại:\n'
+            '  1) Nội dung thật (bài viết, bảng, báo cáo đầy đủ): phan %s %s --state done --out-file <tệp .md có nội dung>\n'
+            '  2) Tệp làm ra (Excel, Word, PDF, ảnh, video): phan %s %s --state done --tep "<đường dẫn>" [--tep "<tệp khác>"] --out "<1 đến 3 câu: tệp gì, dùng thế nào>"\n'
+            '  3) Link đã làm (bài đăng, trang web, Google Drive): link %s --phan %s --title "..." --url https://...\n'
+            'Việc chỉ là thao tác, không ra sản phẩm (đã gửi tin, đã bật cài đặt): thêm --khong-san-pham và ghi trong --out đã làm gì, bằng chứng nào.\n'
+            'Làm không được thì dùng --state err --append "lý do", đừng báo xong.') % (n, job, n, job, n, job, n)
 
 
 def cmd_phan(a):
@@ -255,45 +419,92 @@ def cmd_phan(a):
         b['append'] = a.append
     if a.claude_prompt_file:
         b['claudePrompt'] = Path(a.claude_prompt_file).read_text(encoding='utf-8')
+    for f in a.tep or []:
+        if not Path(f).expanduser().is_file():
+            die('không thấy tệp ' + f)
+    nhac = _chuan_bi_nop(a, b) if b.get('state') in ('done', 'duyet') or a.tep else []
     kq = board('POST', '/api/v1/job/%s/part' % a.job, b)
-    if b.get('state') in ('done', 'duyet'):
+    if b.get('state') in ('done', 'duyet', 'given'):
         try:
             _cap_nhat_tep(a.job)
         except Exception:
             pass
+    if nhac and isinstance(kq, dict):
+        kq = dict(kq, nhac=nhac)
     out(kq)
+
+
+def _chuan_bi_nop(a, b):
+    """Trước khi đóng một phần: gắn đúng tệp cho người làm, lấy bản đầy đủ làm nội dung, chặn báo xong tay không."""
+    j, base, d = _thu_muc_viec(a.job)
+    phan = _phan(j, a.n) or {'n': a.n}
+    if phan.get('agent') == 'chu' and b.get('state') == 'done':
+        # Phần của chủ: câu trả lời chính là kết quả, ngắn cũng được.
+        if not str(b.get('append') or b.get('out') or '').strip():
+            die('ghi lại câu trả lời của chủ: thêm --append "Anh trả lời: ..."')
+        b['state'] = 'given'
+    dong = b.get('state') in ('done', 'duyet')
+    chu = b['out'] if 'out' in b else str(phan.get('out') or '')
+    tep, nhac, nhac_nho = [], [], []
+    if d:
+        tep = [_dong_tep(_dua_vao(f, d), d) for f in a.tep or []]
+        if a.out_file:
+            try:
+                b['nguon'] = Path(a.out_file).expanduser().resolve().relative_to(d).as_posix()
+            except ValueError:
+                pass
+    elif a.tep:
+        die('việc chưa có thư mục kết quả trên máy này nên chưa gắn tệp được')
+    if dong and d:
+        moi = _tep_moi_lam(j, phan, d)
+        if _chu_that(chu) < KQ_TOI_THIEU:
+            nguon, day = _ban_day_du(moi, d)
+            if day:
+                if _chu_that(chu):
+                    b.setdefault('tomTat', chu.strip()[:600])
+                b['out'], b['nguon'] = day, nguon
+                chu = day
+        co, thieu = _tep_nhac_ten(chu + '\n' + str(b.get('append') or ''), base, d, _ts(j.get('created')) - 180)
+        # Nhắc tên tệp của người khác (bài viết ghi "Ảnh: bai-1.png" của Họa) không phải là mình làm ra; muốn nhận thì dùng --tep.
+        # Người kiểm duyệt, người chốt chỉ gom lại nên không tính là chủ của tệp.
+        cua_ai = {f.get('n') for p in (j.get('plan') or []) if p.get('n') != a.n and p.get('agent') not in ('tam', 'liem', 'chu') for f in (p.get('tep') or [])}
+        nhac_nho = [f for f in co if f['n'] in cua_ai]
+        tep += [f for f in co if f['n'] not in cua_ai] + [f for f in moi if not _la_chu(f) or (f['n'] != b.get('nguon') and _chu_kem(f, d, chu))]
+        if thieu:
+            nhac.append('Kết quả nhắc tới tệp chưa thấy trên máy: %s. Có tệp thật thì gắn bằng: ban-giao %s "<đường dẫn>" --phan %s' % (', '.join(thieu[:6]), a.job, a.n))
+    bo = {b.get('nguon') or phan.get('nguon')}
+    tep = [f for f in {f['n']: f for f in tep}.values() if f['n'] not in bo]
+    if tep:
+        b['themTep'] = tep
+    if dong:
+        # Người làm báo một câu bằng --append: đó là tóm tắt, không phải kết quả.
+        co_link = '://' in chu + str(b.get('append') or '') or any(int(L.get('phan') or 0) == a.n for L in j.get('links') or [])
+        co_tep = bool(tep or nhac_nho or phan.get('tep'))
+        if _chu_that(chu) < KQ_TOI_THIEU and not co_tep and not co_link:
+            if not (a.khong_san_pham and _chu_that(chu + ' ' + str(b.get('append') or '')) >= 20):
+                die(_loi_chua_nop(a.job, a.n))
+    return nhac
 
 
 def cmd_ban_giao(a):
     """Đưa tệp thành phẩm (video, ảnh, âm thanh, Word, PDF, slide, Excel) vào thư mục của việc để anh bấm Xem, Tải về trên bảng."""
-    j = board('GET', '/api/v1/job/' + a.job)
-    folder = str(j.get('folder') or '').strip('/')
-    k = board('GET', '/api/v1/kit')
-    root = ((k.get('doanh_nghiep') or {}).get('bo_nao') or '').strip()
-    if not folder or not root:
-        die('việc chưa có thư mục kết quả')
-    base = Path(root).expanduser().resolve()
-    d = (base / folder).resolve()
-    if base not in d.parents or not d.is_dir():
+    j, base, d = _thu_muc_viec(a.job)
+    if not d or d == base:
         die('thư mục kết quả của việc chưa có trên máy')
-    dich = d / GOM_THU_MUC
-    dich.mkdir(parents=True, exist_ok=True)
+    n = a.phan or _phan_dang_lam(j)
     got, loi = [], []
     for t in a.tep:
         p = Path(t).expanduser()
         if not p.is_file():
             loi.append('không thấy tệp ' + str(t))
             continue
-        dp = dich / p.name
-        if not dp.exists():
-            try:
-                os.link(p, dp)
-            except OSError:
-                import shutil
-                shutil.copy2(p, dp)
-        got.append(GOM_THU_MUC + '/' + p.name)
-    n = _cap_nhat_tep(a.job)
-    out({'ok': not loi or bool(got), 'da_ban_giao': got, 'loi': loi, 'so_tep_tren_bang': n})
+        got.append(_dua_vao(p, d))
+    if got and n:
+        board('POST', '/api/v1/job/%s/part' % a.job, {'n': n, 'themTep': [_dong_tep(x, d) for x in got]})
+    so = _cap_nhat_tep(a.job)
+    if got and not n:
+        loi.append('chưa biết tệp của phần nào: chạy lại kèm --phan N để tệp hiện đúng chỗ người làm')
+    out({'ok': bool(got) or not loi, 'da_ban_giao': got, 'phan': n or None, 'loi': loi, 'so_tep_tren_bang': so})
 
 
 def _ten_gon(s, n=60):
@@ -336,8 +547,12 @@ def cmd_anh(a):
     q = urllib.parse.urlencode({'type': ctype, 'name': f.name})
     up = board('POST', '/api/assets?' + q, raw=f.read_bytes(), ctype=ctype, timeout=180)
     kind = 'image' if ctype.startswith('image/') else ('video' if ctype.startswith('video/') else 'file')
-    board('POST', '/api/v1/job/%s/link' % a.job, {'title': a.title or f.stem, 'url': up['url'], 'kind': kind, 'file': f.name})
-    out({'ok': True, 'url': up['url'], 'id': up['id'], 'kind': kind})
+    n = a.phan or _phan_dang_lam(board('GET', '/api/v1/job/' + a.job))
+    L = {'title': a.title or f.stem, 'url': up['url'], 'kind': kind, 'file': f.name}
+    if n:
+        L['phan'] = n
+    board('POST', '/api/v1/job/%s/link' % a.job, L)
+    out({'ok': True, 'url': up['url'], 'id': up['id'], 'kind': kind, 'phan': n or None})
 
 
 def _download(bid, dest):
@@ -388,36 +603,82 @@ def cmd_tai_het(a):
 
 
 def cmd_link(a):
-    out(board('POST', '/api/v1/job/%s/link' % a.job, {'title': a.title, 'url': a.url, 'kind': a.kind}))
+    n = a.phan or _phan_dang_lam(board('GET', '/api/v1/job/' + a.job))
+    L = {'title': a.title, 'url': a.url, 'kind': a.kind}
+    if n:
+        L['phan'] = n
+    out(board('POST', '/api/v1/job/%s/link' % a.job, L))
+
+
+def _con_lam_duoc(plan):
+    """Các phần chưa xong mà KHÔNG phải chờ ai: đang làm dở, hoặc chưa làm trong khi mọi phần phải chờ đều đã xong.
+    Phần đứng sau một phần kẹt, chờ chủ hay chờ duyệt thì không tính (chưa tới lượt)."""
+    ts = {int(p.get('n') or 0): p for p in plan or []}
+    L = []
+    for p in plan or []:
+        if p.get('state') in DANG_LAM:
+            L.append(p)
+        elif p.get('state') in (None, '', 'wait') and p.get('agent') != 'chu':
+            cho = [ts[int(x)] for x in (p.get('deps') or []) if str(x).isdigit() and int(x) in ts]
+            if all(q.get('state') in DA_DUNG for q in cho):
+                L.append(p)
+    return L
 
 
 def cmd_xong(a):
+    j, base, d = _thu_muc_viec(a.job)
+    plan = j.get('plan') or []
     b = {'status': a.status}
     if a.summary:
         b['summary'] = a.summary
+    if a.status in ('xong', 'cho-duyet'):
+        do = _con_lam_duoc(plan)
+        if do:
+            die('chưa chốt được, còn phần làm dở: %s.\nLàm nốt rồi đóng từng phần (done, duyet, owner, err hoặc skip), sau đó gọi lại xong. '
+                'Đã làm xong mà quên đóng phần thì đóng bằng: phan %s N --state done --out-file <kết quả>.' % (
+                    '; '.join('phần %s %s (%s)' % (p.get('n'), str(p.get('viec') or '')[:60], p.get('state') or 'wait') for p in do[:8]), a.job))
+        ts = {int(p.get('n') or 0): p for p in plan}
+        for p in plan:            # tới lượt phần của chủ mà quên chuyển trạng thái: hiện ra cho chủ thấy
+            if p.get('agent') == 'chu' and p.get('state') in (None, '', 'wait') and all(ts[int(x)].get('state') in DA_DUNG for x in (p.get('deps') or []) if str(x).isdigit() and int(x) in ts):
+                board('POST', '/api/v1/job/%s/part' % a.job, {'n': p['n'], 'state': 'owner'})
+                p['state'] = 'owner'
+        ket = [p for p in plan if p.get('state') not in DA_DUNG]
+        if a.status == 'xong' and ket:
+            b['status'] = 'cho-duyet'   # còn phần chờ duyệt, chờ chủ hay bị kẹt thì chưa phải là xong
+        t = read_text(a)
+        cuoi = {'out': t} if t is not None else None
+        # Mọi phần đã có kết quả mà chưa gom: phải có bản cuối cùng để chủ mở ra là dùng được ngay.
+        co_nd = [p for p in plan if p.get('state') in ('done', 'duyet') and (p.get('out') or p.get('tep'))]
+        du = plan and all(p.get('state') in DA_DUNG + ('duyet',) for p in plan)
+        cu = j.get('ketQua') or {}
+        cu_roi = not cu.get('out') or any(str(p.get('xongLuc') or '') > str(cu.get('luc') or '') for p in co_nd)   # chưa có, hoặc có phần làm lại sau đó
+        if cuoi is None and du and len(co_nd) > 1 and cu_roi:
+            gom = [p for p in co_nd if p.get('agent') == 'tam' and _chu_that(p.get('out')) >= 200]
+            if gom:
+                cuoi = {'out': gom[-1]['out'], 'nguon': gom[-1].get('nguon') or ''}
+            else:
+                die('thiếu KẾT QUẢ CUỐI CÙNG. Chủ mở việc ra cần thấy ngay một bản dùng được, không phải tự ghép từ %d phần.\n'
+                    'Viết tệp KET-QUA.md trong thư mục của việc: mở đầu một câu trả lời đúng điều chủ giao, rồi tới nội dung hoàn chỉnh '
+                    '(bài đã duyệt, bảng, link, danh sách tệp), cuối cùng là việc chủ cần làm nếu có.\n'
+                    'Rồi chạy: xong %s --status %s --out-file KET-QUA.md [--tep "<tệp thành phẩm>"] --summary "..."' % (len(co_nd), a.job, a.status))
+        if cuoi is not None:
+            tep = []
+            if d:
+                tep = [_dong_tep(_dua_vao(f, d), d) for f in a.tep or [] if Path(f).expanduser().is_file()]
+                tep += _tep_nhac_ten(cuoi['out'], base, d, _ts(j.get('created')) - 180)[0]
+                if a.out_file:
+                    try:
+                        cuoi['nguon'] = Path(a.out_file).expanduser().resolve().relative_to(d).as_posix()
+                    except ValueError:
+                        pass
+            cuoi['tep'] = [f for f in {f['n']: f for f in tep}.values() if f['n'] != cuoi.get('nguon')]
+            b['ketQua'] = cuoi
     kq = board('POST', '/api/v1/job/%s/done' % a.job, b)
     try:
         _cap_nhat_tep(a.job)
     except Exception:
         pass
-    try:
-        _dong_phan_treo(a.job, a.status)
-    except Exception:
-        pass
     out(kq)
-
-
-def _dong_phan_treo(job_id, status):
-    """Việc đã báo xong mà còn phần kẹt ở "đang làm" (nhân sự làm xong nhưng quên đóng phần) thì bảng hiện "Xong" cùng lúc với
-    "1/2 phần, 65%" và "Chưa có nội dung". Đóng các phần đó lại: báo xong hẳn thì đóng mọi phần đang làm; báo chờ duyệt thì chỉ đóng
-    phần đã đạt 100%. Phần chờ chủ làm, chờ duyệt hoặc lỗi giữ nguyên."""
-    d = board('GET', '/api/db/results/' + urllib.parse.quote(job_id))
-    for p in d.get('plan') or []:
-        if p.get('state') != 'run':
-            continue
-        if status != 'xong' and int(p.get('pct') or 0) < 100:
-            continue
-        board('POST', '/api/v1/job/%s/part' % job_id, {'n': p.get('n'), 'state': 'done', 'pct': 100})
 
 
 def cmd_doi(a):
@@ -428,13 +689,26 @@ def cmd_hang_doi(a):
     out(board('GET', '/api/v1/queue'))
 
 
+def ai_viec():
+    """AI chủ đã lưu cho Tâm trên bảng. Trống thì TISA BOT dùng mặc định của việc từ bảng (Sonnet 5.6, mức cao)."""
+    try:
+        a = board('GET', '/api/v1/kit').get('ai_viec')
+        return {'model': str(a.get('model') or ''), 'effort': str(a.get('effort') or '')} if isinstance(a, dict) and a.get('model') else {}
+    except Exception:
+        return {}
+
+
 def send_to_tisa(job):
     if not (C.get('TISA_HOOK_ID') and C.get('TISA_HOOK_TOKEN')):
         raise RuntimeError('chưa có TISA_HOOK_ID / TISA_HOOK_TOKEN')
     url = C['TISA_URL'].rstrip('/') + '/hooks/' + C['TISA_HOOK_ID']
     lan = 'sua' if job.get('status') == 'can-sua' else 'duyet' if job.get('status') == 'da-duyet' else 'moi'
     body = {'loai': 'viec-tu-bang', 'lan': lan, 'job_id': job['id'], 'tieu_de': job.get('title', ''), 'yeu_cau': job.get('task', ''),
-            'ngay': job.get('date', ''), 'gio': job.get('time', ''), 'thu_muc': job.get('folder', ''), 'bang': C['BOARD_URL']}
+            'ngay': job.get('date', ''), 'gio': job.get('time', ''), 'thu_muc': job.get('folder', ''), 'bang': C['BOARD_URL'], 'ai': ai_viec()}
+    # V5.29: nhắc luật nộp ngay trong sự kiện, để bộ não nào còn bản hướng dẫn cũ cũng nộp đủ.
+    body['cach_nop'] = ('Chủ mở việc ra phải thấy kết quả thật. Mỗi phần: phan JOB N --state done --out-file <bản đầy đủ>.md [--tep tệp] --append "một câu tóm tắt"; '
+                        'ảnh, tệp, link gắn đúng người bằng --phan N. Chốt việc: xong JOB --status cho-duyet --out-file KET-QUA.md --summary "..." '
+                        '(KET-QUA.md là bản cuối dùng được ngay, gộp từ các phần). Lệnh bị từ chối thì đọc lý do rồi nộp bổ sung, không bỏ qua.')
     if re.match(r'^[a-z0-9][a-z0-9-]{0,59}$', str(job.get('congTy') or '')):
         # V4.06: việc của một công ty trong bộ não. `lay JOB` trả đội hình và hồ sơ đã lọc theo công ty này.
         tm = 'cong-ty/%s' % job['congTy']
@@ -502,7 +776,7 @@ def send_msg_to_tisa(m):
                      'tai_ve': PYQ + ' "%s" tai %s "<duong-dan>/%s"' % (BANG, f.get('id'), f.get('name'))} for f in (m.get('files') or [])],
             'tai_het_tep': (PYQ + ' "%s" tai-het - "<thu-muc>" --msg %s' % (BANG, m['id'])) if (m.get('files') or m.get('images')) else '',
             'kieu': m.get('kind', 'hoi'), 'tin': m.get('text', ''), 'viec': m.get('job', {}), 'phan_viec': m.get('phan'),
-            'tro_chuyen_truoc': m.get('thread', []), 'nguoi': m.get('nguoi'), 'chu': m.get('chu'), 'bang': C['BOARD_URL']}
+            'tro_chuyen_truoc': m.get('thread', []), 'nguoi': m.get('nguoi'), 'chu': m.get('chu'), 'bang': C['BOARD_URL'], 'ai': ai_viec()}
     return post_hook(body, 'tin:%s:%s' % (m['id'], m.get('lan') or 0))
 
 
@@ -1540,8 +1814,8 @@ def giam_sat_ket():
         if r.get('demo') or r.get('status') not in RUN_ST:
             continue
         con = [p for p in (r.get('plan') or []) if p.get('state') not in P_XONG]
-        if not con and r.get('plan'):
-            continue
+        if r.get('plan') and not [p for p in con if p.get('state') == 'err'] and not _con_lam_duoc(r.get('plan')):
+            continue          # xong hết, hoặc chỉ còn phần chờ chủ nộp, chờ duyệt: đội không làm thêm được gì, đừng tự gọi lại
         moc = r.get('updated') or r.get('created') or ''
         t = _ts(moc)
         if not t or now - t < KET_PHUT * 60 or (r.get('ket') or {}).get('moc') == moc:
@@ -2010,7 +2284,8 @@ def main():
     s = sp.add_parser('ke-hoach'); s.add_argument('job'); s.add_argument('file'); s.set_defaults(f=cmd_ke_hoach)
     s = sp.add_parser('phan'); s.add_argument('job'); s.add_argument('n', type=int)
     s.add_argument('--state'); s.add_argument('--agent'); s.add_argument('--viec'); s.add_argument('--pct', type=int)
-    s.add_argument('--out'); s.add_argument('--out-file'); s.add_argument('--append'); s.add_argument('--claude-prompt-file'); s.set_defaults(f=cmd_phan)
+    s.add_argument('--out'); s.add_argument('--out-file'); s.add_argument('--append'); s.add_argument('--claude-prompt-file')
+    s.add_argument('--tep', action='append'); s.add_argument('--khong-san-pham', action='store_true'); s.set_defaults(f=cmd_phan)
     s = sp.add_parser('kho'); s.add_argument('--loai'); s.add_argument('--tim'); s.add_argument('--gioi-han', type=int, default=80); s.set_defaults(f=cmd_kho)
     s = sp.add_parser('kho-tai'); s.add_argument('dir'); s.add_argument('--loai'); s.add_argument('--tim'); s.add_argument('--id'); s.set_defaults(f=cmd_kho_tai)
     s = sp.add_parser('dong-bo'); s.set_defaults(f=cmd_dong_bo)
@@ -2020,14 +2295,15 @@ def main():
     s = sp.add_parser('boc-tach'); s.add_argument('job'); s.add_argument('--tom-tat'); s.add_argument('--tep', action='append'); s.set_defaults(f=cmd_boc_tach)
     s = sp.add_parser('kho-sua'); s.add_argument('id'); s.add_argument('--loai'); s.add_argument('--mo-ta'); s.add_argument('--the'); s.add_argument('--chuyen', action='store_true'); s.set_defaults(f=cmd_kho_sua)
     s = sp.add_parser('ky-nang'); s.add_argument('agent'); s.add_argument('--ten', required=True); s.add_argument('--mo-ta'); s.add_argument('--duong-dan'); s.add_argument('--nguon'); s.set_defaults(f=cmd_ky_nang)
-    s = sp.add_parser('anh'); s.add_argument('job'); s.add_argument('file'); s.add_argument('--title'); s.set_defaults(f=cmd_anh)
-    s = sp.add_parser('ban-giao'); s.add_argument('job'); s.add_argument('tep', nargs='+'); s.set_defaults(f=cmd_ban_giao)
+    s = sp.add_parser('anh'); s.add_argument('job'); s.add_argument('file'); s.add_argument('--title'); s.add_argument('--phan', type=int); s.set_defaults(f=cmd_anh)
+    s = sp.add_parser('ban-giao'); s.add_argument('job'); s.add_argument('tep', nargs='+'); s.add_argument('--phan', type=int); s.set_defaults(f=cmd_ban_giao)
     s = sp.add_parser('drive'); s.add_argument('job'); s.add_argument('file'); s.set_defaults(f=cmd_drive)
     s = sp.add_parser('tai'); s.add_argument('id'); s.add_argument('dest'); s.set_defaults(f=cmd_tai)
     s = sp.add_parser('tai-het'); s.add_argument('job'); s.add_argument('dir'); s.add_argument('--msg'); s.set_defaults(f=cmd_tai_het)
     s = sp.add_parser('link'); s.add_argument('job'); s.add_argument('--title', required=True); s.add_argument('--url', required=True)
-    s.add_argument('--kind', default='doc'); s.set_defaults(f=cmd_link)
-    s = sp.add_parser('xong'); s.add_argument('job'); s.add_argument('--status', default='cho-duyet'); s.add_argument('--summary'); s.set_defaults(f=cmd_xong)
+    s.add_argument('--kind', default='doc'); s.add_argument('--phan', type=int); s.set_defaults(f=cmd_link)
+    s = sp.add_parser('xong'); s.add_argument('job'); s.add_argument('--status', default='cho-duyet'); s.add_argument('--summary')
+    s.add_argument('--out'); s.add_argument('--out-file'); s.add_argument('--tep', action='append'); s.set_defaults(f=cmd_xong)
     s = sp.add_parser('hang-doi'); s.set_defaults(f=cmd_hang_doi)
     s = sp.add_parser('tra-loi'); s.add_argument('msg'); s.add_argument('--from', dest='from_'); s.add_argument('--text'); s.add_argument('--text-file')
     s.add_argument('--chua-xong', action='store_true'); s.add_argument('--claude-prompt-file'); s.set_defaults(f=cmd_tra_loi)

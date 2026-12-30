@@ -30,6 +30,7 @@ import webhook_actions
 import webhook_auth
 import webhook_rules
 import webhook_secrets
+import tisa_ai_viec_bang
 import webhook_store
 
 WORKER_MAX = 4                 # events running at once in this process (one per hook: spec §11)
@@ -702,7 +703,9 @@ class WebhookWorker:
             if hook.get("target") == "workflow":
                 result, error, needs_input = await self.deps.run_workflow(brain, hook.get("workflow", ""), prompt, level)
             else:
-                result, error = await self.deps.run_task(brain, prompt, level)
+                # Việc chủ giao trên Bảng giao việc chạy bằng AI chọn cho nó, webhook khác giữ model phụ như cũ.
+                spec = await asyncio.to_thread(tisa_ai_viec_bang.chon, hook, body)
+                result, error = await self.deps.run_task(brain, prompt, level, **({"spec": spec} if spec else {}))
         except Exception as e:
             error = f"{type(e).__name__}: {e}"
         if error and not result:

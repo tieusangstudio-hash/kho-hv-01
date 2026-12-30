@@ -6,6 +6,21 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.12] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V6.12: Giao dự án thấy rõ kết quả từng người và kết quả cuối cùng.** Mở một việc, cột bên trái chọn **Kết quả cuối cùng** hoặc từng cộng sự, bên phải hiện đúng phần đó. Việc có nhiều bài thì mỗi bài một thẻ gồm ảnh, giờ đăng, nội dung và nút Chép.
+- **Nói để giao việc, chữ được sửa trước khi gửi.** Micro ở khung Giao việc, ô nhắn từng cộng sự và ô Yêu cầu sửa lại nay sửa chính tả tiếng Việt như ô chat. Lúc nói có sóng âm, đồng hồ, nút **Xong** và **Bỏ đoạn vừa nói**. Sửa nhiều chỗ thì máy giữ lại cho anh/chị đọc rồi mới gửi.
+### Cải thiện
+- Khung **Giao việc cho Tâm Tổng Quản** gọn hơn, bỏ phần gợi ý nhanh.
+- Khung **Việc của đội** chỉ còn ba thẻ: Cần anh, Đang làm, Đã xong. Việc cũ hơn 7 ngày gập xuống dưới.
+- Việc giao từ bảng chạy bằng Claude Sonnet 5.6 mức cao, trước đây chạy bằng model phụ. Bài viết kỹ hơn và tốn hạn mức Claude hơn. Máy không dùng Claude thì giữ như cũ.
+- Micro không nghe ra chữ thì nói rõ lý do ngay dưới ô: tiếng nhỏ quá, dừng sớm quá hay trình duyệt chưa cho dùng micro.
+### Sửa lỗi
+- Cộng sự báo xong mà không nộp nội dung, tệp hay link thì bảng không nhận, nên không còn việc ghi Đã xong mà bấm vào thì trống.
+- Ảnh nằm đúng phần của người làm, không còn nhảy sang phần của người viết bài.
+- Trả lời câu cộng sự đang hỏi thì cả đội làm tiếp luôn, không chỉ đáp lại một câu.
+- Thanh menu thu nhỏ thì mũi tên chỉ sang phải để mở ra, trước đây vẫn chỉ sang trái.
+
 ## [0.900.11] - 2026-12-30
 ### Sửa lỗi
 - **Bộ TISA V6.11: bấm Kết nối SnapGen không còn gặp trang báo "Client ID ... not found".** Nơi đăng nhập xóa mã ứng dụng lâu không dùng thì TISA BOT tự xin mã mới rồi mới mở trang đăng nhập. Kết nối đang chạy tốt không bị đụng tới, không phải đăng nhập lại.

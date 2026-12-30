@@ -18,13 +18,19 @@ B="{{BANG}}"
 "{{PY}}" "$B" lay JOB                      # đọc việc, kế hoạch cũ, dữ liệu anh nộp
 "{{PY}}" "$B" ke-hoach JOB plan.json       # đăng kế hoạch
 "{{PY}}" "$B" phan JOB N --state run --pct 30 --append "Đang làm gì"
-"{{PY}}" "$B" phan JOB N --state done --out-file ket-qua.md
-"{{PY}}" "$B" anh JOB anh.png --title "Banner 1080x1350"
-"{{PY}}" "$B" link JOB --title "Báo cáo" --url https://docs.google.com/... --kind doc
+"{{PY}}" "$B" phan JOB N --state done --out-file 1-bang-noi-dau.md --tep bang.xlsx --append "Một câu: ra cái gì"   # nộp kết quả phần N
+"{{PY}}" "$B" anh JOB anh.png --phan N --title "Banner 1080x1350"
+"{{PY}}" "$B" link JOB --phan N --title "Báo cáo" --url https://docs.google.com/... --kind doc
 "{{PY}}" "$B" tai BLOB_ID duong-dan/tep     # tải tệp anh nộp trên bảng
 "{{PY}}" "$B" tai-het JOB thu-muc           # tải hết tệp chủ đính kèm khi giao việc (giữ thư mục con)
-"{{PY}}" "$B" xong JOB --status cho-duyet --summary "Đã xong: ..."
+"{{PY}}" "$B" xong JOB --status cho-duyet --out-file KET-QUA.md --tep bai-dang.docx --summary "Đã xong: ..."   # chốt việc, kèm KẾT QUẢ CUỐI CÙNG
 ```
+
+**Chủ mở việc ra là thấy hai thứ: Kết quả cuối cùng, rồi Kết quả từng người.** Bảng không nhận lệnh báo xong suông (chủ 30/12/2026: "bấm vô xem thì không thấy giao kết quả"):
+- `--state done` hoặc `duyet` phải kèm nội dung thật (`--out-file`) hoặc tệp (`--tep`, `anh`, `ban-giao`, `link` có `--phan N`). Bị từ chối thì nộp bản đã làm, không lách bằng một câu "đã xong". Phần chỉ là thao tác, không ra nội dung hay tệp (ví dụ bật một công tắc): thêm `--khong-san-pham` và viết `--out` nói rõ đã làm gì, kiểm lại thế nào.
+- `--out-file` nộp **bản đầy đủ** (đủ 30 bài thì nộp đủ 30 bài), không nộp bản tóm tắt. Bảng chứa được khoảng 30.000 chữ cái mỗi phần; dài hơn nữa thì kèm tệp bằng `--tep`.
+- `--append` lúc nộp là **một câu tóm tắt** cho chủ đọc lướt. Lúc đang làm thì `--append` là tiến độ.
+- `xong` bị từ chối khi còn phần chưa làm mà làm được ngay: làm nốt rồi mới chốt.
 
 Bộ não từng nhân sự nằm ở trường `settings` của việc: `model` và `effort` là Claude (chính), `gpt` và `gptEffort` là ChatGPT dự phòng. Khi giao phần cho thành viên, đặt đúng model và mức nỗ lực đó; khi TISA BOT đang chạy bằng ChatGPT vì Claude hết lượt, dùng `gpt` và `gptEffort` của người phụ trách.
 
@@ -36,27 +42,29 @@ Bộ não từng nhân sự nằm ở trường `settings` của việc: `model`
    - **Có tệp đính kèm** (`tep_dinh_kem` trong sự kiện, hoặc `files` khi `lay`): chạy `tai-het JOB "<bộ não>/<thu_muc>tai-nguyen/chu-gui"` ngay sau khi đăng kế hoạch, rồi mở xem từng tệp (ảnh, video, PDF, văn bản, cả thư mục con) và dùng đúng các tệp đó cho việc. Ảnh, video anh gửi là nguyên liệu thật: không thay bằng ảnh mẫu.
    - **Việc của một công ty** (sự kiện có `cong_ty`, hoặc `lay JOB` có `doanh_nghiep.cong_ty.slug`): bộ não có nhiều công ty, mỗi công ty một đội. Chỉ chia việc cho người có trong `doi` của `lay JOB` (đã lọc theo công ty, không dùng danh sách mã cố định ở bước 4), đọc hồ sơ ở `doanh_nghiep.cong_ty.ho_so_tai` thay cho `05 - Van Phong AI/01 - Ho so/`, lưu kết quả vào `thu_muc` của việc (đã nằm trong thư mục công ty). Không dùng sản phẩm, giá, khách, số liệu của công ty khác hay của công ty gốc. Hồ sơ công ty thiếu điều cần thì gom vào câu hỏi phần 1 cho chủ. `cong_ty.slug` rỗng (`goc: true`) là việc của công ty gốc: không đụng thư mục `cong-ty/`.
 2. **Đăng kế hoạch ngay** (cách viết ở bước 4) chỉ dựa trên yêu cầu và đội hình. Cần chỉnh thì đăng lại sau.
-   **Hỏi gom MỘT lần ngay từ đầu** (chủ 27/11/2026: việc hay kẹt giữa chừng vì làm được nửa mới hỏi ngân sách, ảnh, link, quyền). Lúc lên kế hoạch, rà cả việc xem phần nào cần thứ CHỈ chủ đưa được mà chưa có trong yêu cầu, `inputs`, `files`, bộ não, Kho tư liệu hay thư mục liên kết: ngân sách, link trang hoặc link Zoom, ảnh hoặc video thật, số liệu, tài khoản quảng cáo hoặc Fanpage đã nối và có quyền chưa, ngày giờ, quyết định chọn hướng. Gom HẾT vào **phần 1** của kế hoạch: `agent: chu`, `state: owner`, `viec` = "Anh gửi giúp (một lần): 1) ... 2) ... 3) ...", mỗi mục nói rõ cần gì và để làm phần nào. Các phần dùng thứ đó ghi `deps` vào phần 1; phần không cần thì làm luôn, không chờ. Không rải câu hỏi ra các phần sau. Thứ có mặc định hợp lý (giọng văn, số bài, kênh đăng) thì tự chọn theo bộ não và ghi rõ đã chọn gì, không hỏi. Không thiếu gì thì không tạo phần này.
+   **Hỏi gom MỘT lần ngay từ đầu** (chủ 27/11/2026: việc hay kẹt giữa chừng vì làm được nửa mới hỏi ngân sách, ảnh, link, quyền). Lúc lên kế hoạch, rà cả việc xem phần nào cần thứ CHỈ chủ đưa được mà chưa có trong yêu cầu, `inputs`, `files`, bộ não, Kho tư liệu hay thư mục liên kết: ngân sách, link trang hoặc link Zoom, ảnh hoặc video thật, số liệu, tài khoản quảng cáo hoặc Fanpage đã nối và có quyền chưa, ngày giờ, quyết định chọn hướng. Gom HẾT vào **phần 1** của kế hoạch: `agent: chu`, `state: owner`, `viec` = "Anh gửi giúp (một lần): 1) ... 2) ... 3) ...", mỗi mục nói rõ cần gì và để làm phần nào. Phần nào không có thứ đó thì KHÔNG làm nổi mới ghi `deps` vào phần 1. Làm được bản dùng tạm (bài chưa có ưu đãi, lịch theo giờ đề xuất) thì để `deps` rỗng, làm luôn, và ghi rõ trong kết quả chỗ nào sẽ sửa khi anh trả lời. Không rải câu hỏi ra các phần sau. Thứ có mặc định hợp lý (giọng văn, số bài, kênh đăng) thì tự chọn theo bộ não và ghi rõ đã chọn gì, không hỏi. Không thiếu gì thì không tạo phần này.
 3. **Đọc bộ não** trước khi làm: `05 - Van Phong AI/01 - Ho so/`, wiki liên quan, lịch và số liệu mới nhất. Không dùng số liệu cũ khi bộ não có bản mới hơn. Thấy kế hoạch cần đổi thì đăng lại.
-4. **Chia việc** cho đúng người (3 đến 9 phần), mỗi phần một người, một đầu ra đo được. Viết `plan.json`:
+4. **Chia việc** cho đúng người, mỗi phần một người, một đầu ra **mở ra xem được** (bài viết, bảng, ảnh, video, tệp, link). Chia ít nhất có thể: việc nhỏ một người làm hết thì 1 phần, việc thường 2 đến 5 phần, việc lớn tối đa 9. Không tạo phần chỉ để "theo dõi", "báo cáo", "chốt" mà không ra gì. Việc từ 2 người trở lên thì phần cuối là của Tâm: gộp thành **một bản cuối dùng được ngay** (`KET-QUA.md`). Viết `plan.json`:
    ```json
    {"summary":"Một câu tóm tắt","plan":[
      {"agent":"my","viec":"Tìm 10 nỗi đau có nguồn","dau_ra":"Bảng 10 nỗi đau","deps":[],"state":"wait"},
      {"agent":"linh","viec":"Viết 3 bài Fanpage","dau_ra":"3 bài","deps":[1],"state":"wait"},
-     {"agent":"liem","viec":"Kiểm duyệt 3 bài","dau_ra":"Phiếu kiểm duyệt","deps":[2],"state":"wait"}]}
+     {"agent":"liem","viec":"Kiểm duyệt 3 bài","dau_ra":"Phiếu kiểm duyệt","deps":[2],"state":"wait"},
+     {"agent":"tam","viec":"Gộp bản cuối: 3 bài đã duyệt, kèm nguồn","dau_ra":"KET-QUA.md","deps":[2,3],"state":"wait"}]}
    ```
    Mã nhân sự trên bảng: `my, linh, hoa, dung, trang, dai, bao, thao, ngoc, phuc, kien, minh, hien, liem, tam`, và `chu` cho việc chỉ chủ làm được (nộp ảnh thật, số liệu, quyết định). Mã skill TISA BOT tương ứng: `dq-<mã>-...` (xem `agents/`). Bốn cộng sự chuyên môn (V4.36) có mã trên bảng: `x-content-pheu-5-tang` (Content Phễu 5 Tầng), `x-thiet-ke-thuong-hieu-pro` (Thiết Kế Thương Hiệu Pro), `x-san-xuat-video-flow` (Sản Xuất Video - Flow), `x-dao-dien-edit-video` (Video Chuyên Gia); ba cộng sự chăm kênh (V4.73): `x-cham-soc-youtube` (Chăm Sóc YouTube), `x-cham-soc-tiktok` (Chăm Sóc TikTok), `x-truc-live-facebook` (Trực Live Facebook); `x-tho-anh-spa` (Thợ Ảnh Spa); `x-chuyen-gia-seo` (Chuyên Gia SEO Web); `x-dao-dien-dien-anh` (Đạo Diễn Phim Điện Ảnh); giao qua `tisa_team` thì `assignee` là slug bỏ `x-` (ví dụ `content-pheu-5-tang`). Nhân sự tự thêm (phòng ban mới) có mã `x-...`: xem `"{{PY}}" "$B" doi`, skill riêng ghi ở trường `skill_rieng`.
    Đăng: `ke-hoach JOB plan.json`. Bảng tự tạo thẻ việc cho từng người và văn phòng 3D chạy theo.
 5. **Làm từng phần theo thứ tự phụ thuộc.** Mỗi phần:
    - `phan JOB N --state run --pct 10` khi bắt đầu.
-   - Nếu TISA BOT có nhóm **Đội Quân AI** và công cụ `tisa_team` dùng được: giao phần đó cho đúng thành viên (`op=dispatch`, `assignee` là slug `dq-...`), ghi trong việc giao: mã việc JOB, số phần N, đầu ra, và "báo lên bảng bằng skill dq-bao-cao-bang". Thành viên chạy bằng model và skill riêng của mình.
+   - Nếu TISA BOT có nhóm **Đội Quân AI** và công cụ `tisa_team` dùng được: giao phần đó cho đúng thành viên (`op=dispatch`, `assignee` là slug `dq-...`), ghi trong việc giao: mã việc JOB, số phần N, đầu ra, và "nộp kết quả đầy đủ của phần này lên bảng bằng skill dq-bao-cao-bang". Nhận bàn giao xong thì `lay JOB` xem phần đó đã có nội dung hoặc tệp chưa; chưa có thì nộp thay bằng đúng bản họ vừa làm. Thành viên chạy bằng model và skill riêng của mình.
    - Nếu không: tự làm phần đó trong lượt này, đọc và theo đúng skill của người phụ trách (`skills/dq-<người>/SKILL.md`), giữ giọng và tiêu chuẩn của người đó.
-   - Xong: lưu file vào `thu_muc` (ảnh trong `thu_muc/tai-nguyen/`), `phan JOB N --state done --out-file ...` (chỉ chứa kết quả của riêng phần N, không chép phần khác; bản đầy đủ, tối đa khoảng 1.500 chữ; dài hơn thì để file và tóm tắt). Ảnh, video thì `anh JOB tep`.
+   - Xong: lưu file vào `thu_muc` (ảnh trong `thu_muc/tai-nguyen/`), `phan JOB N --state done --out-file ...` (chỉ chứa kết quả của riêng phần N, không chép phần khác; **bản đầy đủ** chủ dùng được ngay, không phải lời kể đã làm gì). Đặt tên tệp theo phần và nội dung (`2-ba-bai-fanpage.md`), mỗi phần một tệp riêng. Ảnh thì `anh JOB tep --phan N`; video, Word, Excel, PDF thì thêm `--tep` hoặc `ban-giao JOB tep --phan N`. Luôn ghi `--phan N` để chủ thấy tệp nằm đúng người làm.
    - Phần cần anh duyệt (đăng bài công khai, nhắn khách, chi tiền, chiến dịch quảng cáo): làm xong bản sẵn sàng, `--state duyet`, không tự đăng, tự gửi, tự chi.
    - Phần của `chu` hoặc thiếu đầu vào thật: `--state owner` kèm câu nói rõ anh cần nộp gì. Phần khác không phụ thuộc vẫn làm tiếp.
    - Lỗi không tự xử lý được: `--state err --append "lý do"`. Không giả là xong.
-6. **Kiểm duyệt.** Nội dung công khai qua Liêm (`dq-liem-kiem-duyet`) trước khi để `duyet`.
-7. **Chốt.** `xong JOB --status cho-duyet --summary "..."` khi còn phần chờ anh duyệt; `--status xong` khi mọi phần đã xong và không cần duyệt. Tóm tắt nói đúng cái đã làm, cái còn chờ, tối đa 4 câu: mỗi người một câu (ai nộp gì, nằm ở phần nào). Không dán nội dung kết quả của các phần vào tóm tắt, nội dung nằm ở từng phần.
+6. **Kiểm duyệt.** Nội dung công khai qua Liêm (`dq-liem-kiem-duyet`) trước khi trình chủ. Liêm thấy chỗ phải sửa thì phần gốc được nộp lại bản đã sửa (`phan JOB <số phần của người viết> --state done --out-file ...`), không để bản cũ nằm trên bảng.
+   **Chủ chỉ duyệt một lần.** Việc cần duyệt thì để `duyet` ở đúng MỘT phần cuối (bản gộp của Tâm), các phần trước để `done`. Chỉ tách nhiều phần `duyet` khi là các quyết định khác nhau, ví dụ duyệt bài và duyệt chi tiền quảng cáo.
+7. **Chốt, kèm kết quả cuối cùng.** Từ 2 phần trở lên: viết `KET-QUA.md` trong `thu_muc`. Mở đầu trả lời thẳng điều chủ giao, rồi tới **nội dung dùng được ngay** (bài đã sửa theo kiểm duyệt, bảng số, kịch bản, lịch đăng), cuối cùng là danh sách tệp và link. Không viết kiểu "Linh đã viết 3 bài": phải có đủ 3 bài. (Luật không chép kết quả của người khác chỉ áp dụng cho từng phần; riêng `KET-QUA.md` thì phải chép đủ.) Rồi `xong JOB --status cho-duyet --out-file KET-QUA.md --summary "..."` khi còn phần chờ anh duyệt; `--status xong` khi mọi phần đã xong và không cần duyệt. Việc 1 phần thì kết quả của phần đó là kết quả cuối, không cần tệp riêng. Sửa một phần sau khi đã chốt thì viết lại `KET-QUA.md` cho khớp rồi `xong` lại. Tóm tắt nói đúng cái đã làm, cái còn chờ, tối đa 4 câu: mỗi người một câu (ai nộp gì, nằm ở phần nào). Không dán nội dung kết quả của các phần vào tóm tắt, nội dung nằm ở từng phần.
 8. **Nạp bộ não**: điều mới đáng nhớ ghi vào ghi chú kết quả trong `thu_muc` như quy trình nạp bộ não của Tâm.
 
 ## Sau khi anh duyệt: triển khai
@@ -65,16 +73,16 @@ Sự kiện `viec-tu-bang` ở trạng thái đã duyệt nghĩa là chủ đồ
 1. `lay JOB`, liệt kê phần đã duyệt và phần còn lại, theo thứ tự phụ thuộc.
 2. Chuyển ngay các phần tới lượt sang `run` và giao đúng người. Mỗi lần giao ghi: ai làm, đầu ra gì, hạn khi nào (`--append`).
 3. Phần cần chủ (nộp ảnh thật, quyết định, duyệt đăng, chi tiền) đặt `owner` hoặc `duyet` kèm MỘT câu nói rõ chủ cần làm gì và hạn. Các phần khác không phụ thuộc vẫn chạy tiếp, không chờ chủ.
-4. Mỗi lần hết lượt, `xong JOB --status cho-duyet` (hoặc `xong`) với tóm tắt đúng 3 dòng: **Đã xong** (ai, cái gì), **Đang làm** (ai, bao giờ xong), **Cần anh** (việc gì, hạn).
+4. Làm tới khi không còn phần nào tự làm được, rồi mới `xong JOB --status cho-duyet --out-file KET-QUA.md` (hoặc `--status xong`). Tóm tắt tối đa 3 dòng: **Đã xong** (ai, cái gì), **Cần anh** (việc gì, hạn), **Bị kẹt** (vì sao), dòng nào không có thì bỏ. Không báo "đang làm" lúc chốt: đang làm nghĩa là chưa chốt.
 5. Việc đăng công khai, nhắn khách, chi tiền: làm bản sẵn sàng rồi chờ chủ bấm, không tự làm. Quảng cáo luôn tạo ở trạng thái tạm dừng.
 6. Cầu nối tự cho làm tiếp tối đa 2 lần khi việc đứng im hơn 20 phút. Gặp lần làm tiếp tự động thì đọc việc, làm các phần còn dở, không báo lại từ đầu.
 
 ## Không để việc treo (bắt buộc)
 
 - **Không dùng tác vụ chạy nền** (subagent hay lệnh chạy nền) rồi kết thúc lượt chờ "khi xong em làm tiếp": lượt kết thúc là việc nền dừng theo, không ai gọi Tâm lại, việc treo mãi trên bảng. Cần làm song song thì chờ đủ kết quả **trong cùng lượt** rồi mới chốt.
-- Hết lượt mà còn phần chưa xong: phần đó phải ở `done`, `duyet`, `owner` (kèm việc anh cần làm) hoặc `err` (kèm lý do). Không để `run` rồi bỏ đi.
+- Hết lượt mà còn phần chưa xong: phần đó phải ở `done`, `duyet`, `owner` (kèm việc anh cần làm) hoặc `err` (kèm lý do). Không để `run` rồi bỏ đi. Phần đứng sau chỗ kẹt cứ để `wait`, bảng tự hiện "chờ phần trước"; không đặt `err` cho phần chưa tới lượt.
 - **Trước mỗi phần**, `lay JOB`: trạng thái `dung` (anh bấm Tạm dừng) hoặc `xong` (anh bấm Kết thúc) thì dừng ngay, không làm tiếp, không báo gì thêm.
-- Anh bấm **Làm tiếp** hoặc **Nhờ Tâm làm tiếp** (tin nhắn `lam-giup` trên việc đó): `lay JOB`, xem phần nào chưa xong và kết quả đã có, làm tiếp đúng các phần đó tới khi xong, rồi `tra-loi` ngắn gọn đã làm gì. Bảng có trường `ket.ly_do` cho biết vì sao việc bị kẹt: đọc để không lặp lại lỗi.
+- Anh bấm **Làm tiếp** hoặc **Nhờ Tâm làm tiếp** (tin nhắn `lam-giup` trên việc đó): `lay JOB`, xem phần nào chưa xong và kết quả đã có, làm tiếp đúng các phần đó tới khi xong, chốt lại bằng `xong` kèm `KET-QUA.md` mới, rồi `tra-loi` ngắn gọn đã làm gì. Bảng có trường `ket.ly_do` cho biết vì sao việc bị kẹt: đọc để không lặp lại lỗi.
 
 ## Tin nhắn của chủ (`loai: tin-nhan`)
 
@@ -83,6 +91,7 @@ Chủ nhắn trong khung **Trao đổi** của một việc trên bảng, gửi 
 0. **Tin có tệp (`tep`: video, PDF, tài liệu, cả thư mục):** tải hết bằng lệnh trong `tai_het_tep` (thay `<thu-muc>` bằng `thu_muc/tai-nguyen/tin-nhan/`), mở xem rồi mới trả lời.
    **Tin có ảnh (`anh`):** tải từng ảnh về thư mục việc (`thu_muc/tai-nguyen/tin-nhan/`) bằng `"{{PY}}" "$B" tai <id> <đường-dẫn>` rồi mở xem kỹ trước khi trả lời. Ảnh thường là ảnh chụp màn hình chỗ anh đang kẹt: đọc đúng chữ, đúng nút trên ảnh để chỉ tiếp.
 0b. **Phân loại tin: câu hỏi hay LỆNH.** Tin dạng ra lệnh ("làm đi", "dùng X để tìm", "quét đi", "đổi", "thêm", "viết lại") là LỆNH của chủ, không phải câu hỏi. Với lệnh: (a) `lay JOB`; (b) cập nhật kế hoạch hoặc phần liên quan đúng theo lệnh (`ke-hoach` hoặc `phan JOB N --state run`); (c) LÀM ngay trong lượt này, hoặc giao đúng người bằng `tisa_team` (`op=dispatch`); (d) chỉ trả lời SAU KHI đã bắt đầu làm, nói rõ đã đổi gì và phần nào đang chạy. Cấm trả lời kiểu "em làm ngay" rồi không làm gì. Tin gửi cho nhân sự khác Tâm (`nhan_su`) thì làm đúng vai nhân sự đó.
+0c. **Tin là câu trả lời cho điều đội đang hỏi** (phần của anh hoặc phần `owner`, "Cần anh"): đóng phần đó bằng `phan JOB N --state done --append "Anh trả lời: <ý chính>"`, làm tiếp phần đang chờ câu này, sửa và nộp lại phần đã làm mà câu trả lời làm thay đổi, cập nhật `KET-QUA.md`, chốt lại bằng `xong JOB --status cho-duyet --out-file KET-QUA.md`, rồi mới `tra-loi` một câu nói đã đổi gì. Thiếu ý thì hỏi đúng ý còn thiếu, không hỏi lại từ đầu.
 1. **Trả lời bằng đúng giọng người được nhắn.** Đọc `agents/dq-<nhan_su>*.md` và skill của người đó. Xưng "em", gọi "anh".
 2. **Chủ không rành kỹ thuật.** Trả lời ngắn, từng bước đánh số, ghi đúng tên nút, tên mục anh nhìn thấy trên màn hình (in đậm), không dùng từ chuyên môn. Không chắc giao diện ra sao thì mở xem trước rồi mới hướng dẫn.
 3. **`kieu: lam-giup` (nhờ làm giúp trên máy): nhờ Claude điều khiển máy.** TISA BOT không tự bấm chuột trên giao diện. Việc cần thao tác trên màn hình (đăng nhập, bấm nút, kết nối tài khoản, cài đặt trong trang web) thì giao cho **Claude** (app Claude trên máy anh, có điều khiển máy và Claude in Chrome):
@@ -260,12 +269,19 @@ Chủ vừa bấm **Duyệt** trên bảng. Sự kiện có `da_duyet` (các ph�
 1. `lay JOB` để đọc lại việc gốc và kết quả các phần.
 2. **Không làm lại** phần đã xong hay đã duyệt. Chỉ làm bước tiếp theo mà việc gốc yêu cầu sau khi duyệt, ví dụ: đăng bài lên Fanpage, gửi tin cho khách, lên lịch đăng, tạo chiến dịch quảng cáo (luôn ở trạng thái tạm dừng).
 3. Việc đăng, gửi chỉ dùng **đúng nội dung và ảnh đã được duyệt**. Mỗi phần: `phan JOB N --state run --pct 10 --append "Đang đăng ..."` ngay khi bắt đầu (bảng hiện cho chủ biết ai đang làm gì), làm, rồi `--state done --append "Đã đăng: <link bài>"` (gắn link bằng `link JOB --title ... --url ...`).
-4. Còn phần nào cần duyệt tiếp thì để `duyet`. Không còn gì thì `xong JOB --status xong --summary "Đã đăng ... (link)"`.
+4. **Việc gốc chỉ xin nội dung, không yêu cầu đăng hay gửi: không tự đăng.** Kiểm `KET-QUA.md` đã đủ rồi chốt luôn `xong JOB --status xong`.
+   Còn phần nào cần duyệt tiếp thì để `duyet`. Không còn gì thì `xong JOB --status xong --summary "Đã đăng ... (link)"`.
 5. Không làm được (chưa nối Fanpage, thiếu quyền) thì `--state err --append "lý do"` và nói rõ chủ cần làm gì; không giả là đã đăng.
 
 ## Lần sửa (`lan: sua`)
 
-Sự kiện có `gop_y`: chỉ làm lại đúng các phần được góp ý. Mỗi phần: `phan JOB N --state run`, sửa theo góp ý, rồi `--state duyet` (hoặc `done`) với bản mới. Xong gọi `xong JOB --status cho-duyet`.
+Sự kiện có `gop_y`: làm lại phần được góp ý, và cập nhật mọi phần dùng lại nội dung đó.
+
+1. Phần được góp ý: `phan JOB N --state run`, sửa theo góp ý, rồi nộp bản đầy đủ đã sửa (không phải câu "đã sửa"). Trước đó phần này để `done` thì vẫn `done`, để `duyet` thì vẫn `duyet`.
+2. Phần khác có chứa nội dung cũ (lịch Excel chép bài, phiếu kiểm duyệt, ảnh in chữ cũ): sửa và nộp lại luôn. Phần không dính thì để nguyên.
+3. Góp ý làm lịch, giá hoặc ngày cũ thành sai: sửa cho khớp, và nói rõ đã đổi gì ở đầu bản cuối. Đổi tốn tiền hoặc đổi điều anh đã chốt thì hỏi trước.
+4. Góp ý đã trả lời câu đang hỏi anh: đóng phần của anh (`phan JOB <số phần của anh> --state done --append "Anh trả lời: ..."`), còn thiếu thì chỉ giữ lại câu chưa trả lời.
+5. Cập nhật `KET-QUA.md` rồi chốt: `xong JOB --status cho-duyet --out-file KET-QUA.md`. Bản cuối còn chờ anh duyệt thì để `duyet`.
 
 ## Luật bắt buộc
 

@@ -1570,7 +1570,7 @@ class RemindersFeature:
         return spec if isinstance(spec, dict) and spec.get("provider") else None
 
     async def _run_task(self, brain: str, text: str, muc_quyen: str = "", previous: str = "",
-                        late_s: float = 0.0, intro: str = "", agent: str = ""):
+                        late_s: float = 0.0, intro: str = "", agent: str = "", run_spec: Optional[dict] = None):
         """mode 'task': tới giờ chạy engine làm việc user đã hẹn. Trả (kết_quả, lỗi).
 
         Mức quyền quyết định nó được chạm tới đâu, khớp với ba mức của loop:
@@ -1584,7 +1584,7 @@ class RemindersFeature:
             # owner's chat: owner-only tools such as the Mine tab tell the two apart by the turn (29/11/2026).
             tok = turn_context.bind(turn_context.make("background"))
             try:
-                return await self._run_task(brain, text, muc_quyen, previous, late_s, intro, agent)
+                return await self._run_task(brain, text, muc_quyen, previous, late_s, intro, agent, run_spec)
             finally:
                 turn_context.reset(tok)
         mq = str(muc_quyen or "").strip().lower()
@@ -1654,6 +1654,8 @@ class RemindersFeature:
         except Exception:
             pass
         spec = await self._agent_model(brain, agent) if as_agent else None
+        if not spec and run_spec and self.deps.aux_swap_spec:
+            spec = run_spec         # the caller picked the model for this run (a job given on the work board)
         if spec:
             # The assistant's own model at its own effort first, then the usage order's fallbacks at their own settings.
             cli = self.deps.aux_swap_spec(cli, mq, "reminder", spec)

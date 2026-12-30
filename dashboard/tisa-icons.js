@@ -34,6 +34,7 @@
     "tisa-chia-se": nen("M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5z") + net("M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"),
     "tisa-tai-khoan": oNen(3, 5, 18, 14, 3) + o(3, 5, 18, 14, 3) + tron(8.5, 11, 2) + net("M5.5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14.5 10h4M14.5 14h4"),
     "tisa-thu-gon": o(3, 4, 18, 16, 3) + oNen(3, 4, 7, 16, 3) + net("M10 4v16M17 9l-3 3 3 3"),
+    "tisa-mo-rong": o(3, 4, 18, 16, 3) + oNen(3, 4, 7, 16, 3) + net("M10 4v16M14 9l3 3-3 3"),
     "tisa-doi-quan": nen("M12 3 4 7v5c0 4.5 3.2 8 8 9.5 4.8-1.5 8-5 8-9.5V7z") + net("M12 3 4 7v5c0 4.5 3.2 8 8 9.5 4.8-1.5 8-5 8-9.5V7z") + tron(12, 10, 2.2) + net("M8.5 16c.7-1.7 2-2.5 3.5-2.5s2.8.8 3.5 2.5"),
     // Vai trò của từng cộng sự, dùng trong ảnh đại diện (tisa-avatar.js).
     "vt-vuong-mien": net("M4 18h16M5 15 4 7l5 4 3-6 3 6 5-4-1 8z"),
