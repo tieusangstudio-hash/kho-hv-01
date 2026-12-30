@@ -960,6 +960,13 @@ def _email_from_id_token(idt):
         return ""
 
 
+def _so_giay(x) -> float:
+    try:
+        return float(x or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 async def handle_callback(state, code, error="", error_description=""):
     p = _pending.pop(state or "", None)
     if not p:
@@ -1058,6 +1065,9 @@ async def handle_callback(state, code, error="", error_description=""):
                # xanh nhưng thiếu quyền" mà không phải chờ một tool cụ thể chết. Không phải bí
                # mật (chỉ là danh sách phạm vi) nên lưu thẳng, khỏi mã hoá.
                scopes=str(tk.get("scope") or ""),
+               # (V6.13) để tự nối lại: mở lại đúng trang đăng nhập với đúng địa chỉ quay về đã dùng được, và nhận ra lượt đăng nhập Google chỉ sống
+               # 7 ngày (ứng dụng còn ở chế độ Testing).
+               quay_ve=p["redirect_uri"], quay_ve_ban=_toi(), dang_nhap_luc=time.time(), rt_song=_so_giay(tk.get("refresh_token_expires_in")),
                expires_at=time.time() + float(tk.get("expires_in") or (5184000 if is_meta else 3600)))
     ent = _giu(p["conn_id"], lambda cu: ent)
     _LOI_GIA_HAN.pop(p["conn_id"], None)
@@ -1076,6 +1086,13 @@ _LOI_TAM = ("temporarily_unavailable", "server_error", "slow_down", "internal_er
 
 def loi_gia_han(conn_id) -> str:
     return str((_LOI_GIA_HAN.get(conn_id) or {}).get("kieu") or "")
+
+
+def thu_lai_ngay(conn_id, ca_thu_hoi=False) -> None:
+    """(V6.13) tisa_tu_noi sắp thử nối lại: bỏ quãng nghỉ sau lần gia hạn hỏng. Nhà cung cấp đã báo thu hồi thì chỉ hỏi lại khi `ca_thu_hoi`."""
+    e = _LOI_GIA_HAN.get(conn_id)
+    if e and (e.get("kieu") == "tam" or (ca_thu_hoi and e.get("kieu") == "het")):
+        e["luc"] = 0.0
 
 
 def _ghi_loi(conn_id, kieu, dau="") -> None:

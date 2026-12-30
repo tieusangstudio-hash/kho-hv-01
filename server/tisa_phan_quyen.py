@@ -268,7 +268,7 @@ QUY_TAC = [(m, set(pt.split("|")), re.compile(d + r"\Z"), can) for m, pt, d, can
 # Không bao giờ cấp cho nhân viên, dù mức gì. Kiểm trước QUY_TAC.
 CHI_ADMIN = re.compile(
     r"/(auth|tisa-nv|backup|update|restore|claude|runtime|plan-accounts|oauth|terminal|logins|account|provider|models"
-    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-mo-tep/may-nay|brains/(delete|new|import|export|default)"
+    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-mo-tep/may-nay|brains/(delete|new|import|export|default)"
     r"|kanban/(run|task/retry|task/grant|task/followup|task/answer|orchestration|purge|clear|stop)|loops/(run-now|toggle)"
     r"|reminders/(run-now|scripts)|chatbots/[^/]+/delete|chatbots/verify-token|channels/accounts/.+|settings/.+)(/.*)?\Z")
 
@@ -824,7 +824,7 @@ def _chen_khung(html, nv):
 # Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
 # cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não, số dư và tài khoản gói AI, nhật ký và cập nhật các CLI (V5.21).
 NC_CHAN = re.compile(
-    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-mo-tep/may-nay|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
+    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-mo-tep/may-nay|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
     r"|oauth|provider|plan-limits/(account|use)|codex/logs|cli|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
 # Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
 # V5.21: thêm các kênh (cho phép một chat lạ thành chat của chủ ở /telegram/allow, /zalo-bot/allow là quyền admin), gói AI, truy cập từ xa.

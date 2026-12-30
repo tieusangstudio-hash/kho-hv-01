@@ -6253,6 +6253,11 @@
       if (rec.ok) {
         dot.classList.add("hok");
         chip.title = window.t("cs.cn_h_ok", { so: rec.tools || 0 }) + when;
+      } else if (rec.tu_noi === "dang") {
+        // (V6.13) Vừa bị văng, TISA BOT đang tự nối lại (tisa_tu_noi.py): vàng, chưa cần ai bấm. Đỏ chỉ khi thật sự cần người.
+        dot.classList.add("hunk");
+        chip.insertAdjacentHTML("beforeend", ' <span class="perm-chip cgiu" style="color:var(--text3)">' + esc(window.t("cs.cn_h_auto")) + "</span>");
+        chip.title = window.t("cs.cn_h_auto_note") + (rec.message ? " (" + rec.message + ")" : "") + when;
       } else if (rec.kind === "starting" || rec.kind === "may_khac") {
         // Still in its first start (often an npx download): not an error yet, so amber, not red.
         // may_khac (V5.20): máy khác trong Nhiều máy đang giữ kết nối này, cũng không phải lỗi. Ghi tên máy ngay trên thẻ.
@@ -6271,7 +6276,7 @@
       // A link connection the owner added and that answers 401 gets Sign in, also while it is off: chat leaves it off
       // until the first sign-in (tisa_add_mcp), and an expired chat link must not strand it there.
       const own = (c.connector_id || "custom") === "custom" && !!c.url && rec && !rec.ok && rec.kind === "auth";
-      if (!rec || !(c.enabled || own) || !((!rec.ok && rec.kind === "auth") || rec.expires_soon)) return;
+      if (!rec || rec.tu_noi === "dang" || !(c.enabled || own) || !((!rec.ok && rec.kind === "auth") || rec.expires_soon)) return;
       const chip = el.querySelector('.conn-chip[data-conn="' + c.id + '"]');
       if (!chip) return;
       const fix = document.createElement("button");
@@ -6328,6 +6333,27 @@
     }
     openReKey(el, c, con, ctx);
   }
+  // (V6.13) Thẻ "cần anh nối lại" (tisa-tu-noi.js) mở đúng chỗ nối lại của một kết nối từ BẤT KỲ trang nào. `kieu`: dang_nhap | qr | khoa.
+  // Gọi ngay trong cú bấm: cửa sổ đăng nhập phải mở trước mọi await, không thì trình duyệt chặn. `xong()` chạy khi biểu mẫu báo đã nối được.
+  window.TISANoiLai = async function (id, kieu, xong) {
+    const w = kieu === "dang_nhap" ? window.open("", "_blank") : null;
+    const el = document.createElement("div");
+    el.__xong = () => { if (xong) xong(); };
+    if (kieu === "dang_nhap") {
+      let r = null;
+      try { r = await postJson("/connect/oauth/start", { id: id }); } catch (e) { r = null; }
+      if (!r || !r.ok || !r.url) { if (w) w.close(); return { ok: false, loi: (r && r.error) || window.t("cs.cn_error_low") }; }
+      if (w) w.location = r.url;
+      oauthDanLink(r, el.__xong);
+      return { ok: true, url: r.url, chan: !w };      // chan: trình duyệt chặn cửa sổ mới, thẻ phải tự hiện đường dẫn
+    }
+    let d = null;
+    try { d = await (await fetch("/connect/catalog")).json(); } catch (e) { d = null; }
+    const c = ((d && d.connections) || []).find(x => x.id === id);
+    if (!c) return { ok: false, loi: window.t("cs.cn_load_err") };
+    reconnectAccount(el, c, ((d && d.catalog) || []).find(x => x.id === c.connector_id));
+    return { ok: true };
+  };
   // Donors for a form that changes THIS account's key: every other account of the family.
   function otherAccounts(ctx, c) {
     return ctx ? { conns: (ctx.conns || []).filter(x => x.id !== c.id), byId: ctx.byId } : null;
@@ -7208,6 +7234,7 @@
   let _mcpTab = "danoi";
 
   async function renderConnect(el) {
+    if (el.__xong) { el.__xong(); return; }      // form mở từ thẻ nối lại (TISANoiLai), không có trang Kết nối nào để vẽ
     el.innerHTML = `<div class="pg-loading pg-page">${esc(t("common.loading"))}</div>`;
     let d;
     try { d = await (await fetch("/connect/catalog")).json(); } catch (e) { el.innerHTML = placeholder("mcp", window.t("cs.cn_load_err")); return; }

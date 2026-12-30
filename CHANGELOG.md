@@ -7,7 +7,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
 ## [0.900.13] - 2026-12-30
+### Thêm mới
+- **Bộ TISA V6.13: kết nối bị văng thì TISA BOT tự nối lại.** Áp dụng cho MCP, API đã nối dùng được: rớt mạng, máy vừa ngủ dậy, dịch vụ khởi động lại, phiên hết hạn đều tự nối lại ở nền, anh/chị không phải bấm. Đang chat mà gọi trúng kết nối vừa rớt thì nối lại rồi chạy tiếp.
+- **Không tự nối được mới nhờ tới anh/chị.** Khi dịch vụ đã hủy đăng nhập, khóa bị từ chối hoặc Zalo đăng xuất, một thẻ hiện ở góc phải trên: nói rõ vì sao, có nút mở đúng chỗ, từng bước và nút **Nhờ Đạt nối giúp**. Kết nối cũ giữ nguyên, trợ lý đang dùng không phải gắn lại.
 ### Sửa lỗi
+- Đèn kết nối không còn xanh khi lượt đăng nhập Google hay Facebook đã hết hiệu lực.
 - Việc có kết quả vốn ngắn, như một slogan hay một tiêu đề, nay nộp lên bảng được. Câu báo "Đã xong" mà không kèm kết quả vẫn bị từ chối.
 
 ## [0.900.12] - 2026-12-30

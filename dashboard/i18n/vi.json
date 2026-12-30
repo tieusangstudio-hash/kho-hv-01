@@ -3144,6 +3144,8 @@
   "cs.cn_auth_none": "Không cần key",
   "cs.cn_menu_perm": "Đổi quyền",
   "cs.cn_h_off": "Đang tắt tạm",
+  "cs.cn_h_auto": "Đang tự nối lại",
+  "cs.cn_h_auto_note": "Vừa bị văng, TISA BOT đang tự nối lại, anh không phải bấm gì",
   "cs.cn_h_unchecked": "Chưa kiểm tra - vòng check nền sẽ tự chạy",
   "cs.cn_h_checked": "kiểm tra",
   "cs.cn_h_ok": "Hoạt động bình thường ({so} công cụ)",

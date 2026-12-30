@@ -41348,6 +41348,14 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_browser] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: kết nối bị văng thì tự nối lại, không được mới nhờ người (server/tisa_tu_noi.py) ----
+try:
+    import tisa_tu_noi
+    tisa_tu_noi.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_tu_noi] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: Khung trình duyệt cạnh ô chat, xem trực tiếp và tự bấm gõ (server/tisa_khung_trinh_duyet.py, V3.43) ----
 try:
     import tisa_khung_trinh_duyet

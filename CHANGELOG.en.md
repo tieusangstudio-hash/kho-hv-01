@@ -9,7 +9,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
 ## [0.900.13] - 2026-12-30
+### Added
+- **TISA V6.13: TISA BOT reconnects dropped connections by itself.** This covers MCP and API connections that were already working: a network drop, a computer waking from sleep, a service restart or an expired session is reconnected in the background with nothing to press. If a chat reaches a connection that just dropped, it reconnects and carries on.
+- **You are asked only when it cannot reconnect alone.** When the service ended the sign-in, refused the key or logged Zalo out, a card appears at the top right: it says why, has a button that opens the right place, shows each step and offers **Nhờ Đạt nối giúp** (ask Đạt to reconnect). The existing connection is kept, so assistants using it need no change.
 ### Fixed
+- The connection light no longer stays green after a Google or Facebook sign-in has ended.
 - A job whose result is short by nature, such as a slogan or a headline, can now be handed in on the board. A bare "done" with no result is still refused.
 
 ## [0.900.12] - 2026-12-30

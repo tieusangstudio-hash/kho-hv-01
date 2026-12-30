@@ -23,6 +23,17 @@ Nguyên tắc: (1) đổi MỘT thứ mỗi lần; (2) đọc nguyên văn thôn
     - Biến môi trường có xuống dòng/khoảng trắng thừa (lỗi `Leading or trailing whitespace`).
     - Cấu hình JSON sai cú pháp; mục `url` thiếu `type`; cần thoát hẳn client rồi mở lại (Claude Desktop).
 
+## Kết nối đang dùng tốt rồi bị văng
+TISA BOT tự nối lại ngầm (mạng rớt, máy ngủ dậy, dịch vụ khởi động lại, phiên một giờ hết hạn, chương trình phụ tắt). Chỉ khi không tự nối được mới hiện thẻ ở góc phải trên màn hình. Lúc đó, theo lý do ghi trên thẻ:
+| Lý do | Làm gì |
+|---|---|
+| Lượt đăng nhập cũ đã bị hủy | `tisa_browser_do op=noi_lai ma=<mã>`, đăng nhập đúng tài khoản cũ, bấm Cho phép |
+| Thiếu quyền | Như trên, tick đủ các ô quyền |
+| Phiên quét mã đã đăng xuất (Zalo) | `op=ui_tisa lenh=noi_lai ma=<mã>`, nhờ anh quét mã. Mỗi tài khoản Zalo chỉ giữ một phiên web: đừng mở chat.zalo.me bằng tài khoản đó |
+| Khóa bị từ chối | Tạo khóa mới ở trang dịch vụ, `op=ui_tisa lenh=noi_lai ma=<mã>` rồi `op=dan_vao_tisa` |
+| Google cứ 7 ngày lại văng | Google Cloud, Google Auth Platform, Audience, Publish app (đang Testing), rồi nối lại một lần |
+Kiểm: `op=noi_lai ma=<mã> lenh=kiem` trả về "DAT". Không thêm kết nối mới thay cho kết nối cũ: bot và cộng sự gắn theo mã.
+
 ## Công cụ chẩn đoán nhanh
 - MCP: `claude mcp list` (trạng thái), `/mcp`, `claude --debug-file /tmp/x.log`, log `~/Library/Logs/Claude/mcp*.log`, Inspector `--cli ... --method initialize`/`tools/list` (mã thoát 3 chưa xác thực, 4 không tới server, 5 tool lỗi, 11 429). Xem `10-mcp-chung.md`.
 - Hạ tầng: `curl -I https://...`, `dig ten-mien +short`, `curl -v` để xem mã trạng thái/tiêu đề; `wrangler whoami`, `WRANGLER_LOG=debug`.
