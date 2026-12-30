@@ -87,9 +87,9 @@ Sau khi có số mẫu, hỏi lần lượt **Câu 2 → Câu 7**. Mỗi tin: nh
 > • B-roll **tự động** · Nhạc **có** · Cuối video: **"Inbox ngay để nhận ưu đãi"**
 > 👉 Anh/chị **gửi video** vào đây (kéo thả vào khung chat, hoặc dán link Google Drive). Em xem xong gửi **bản đề xuất** (cắt gì, graphic gì, chỗ nào chèn hình) để anh/chị **DUYỆT** trước khi dựng. Muốn đổi ý nào thì gõ luôn, vd "đổi khung ngang".
 
-Nhánh **b** (HeyGen): thay dòng 👉 bằng 6 ý hỏi trong `heygen.md` mục 1. Nhánh **c** hỏi thêm thứ tự clip, nhánh **d** xin video mẫu (theo các file tham khảo ở Bước 4).
+Nhánh **b** (HeyGen): đọc luật avatar (`heygen.md` mục 0), rồi thay dòng 👉 bằng 6 ý hỏi ở mục 1. Người dùng đã nói dùng hình nào, avatar nào thì ghi ngay vào tin chốt ("Avatar: **hình số 1 anh/chị vừa gửi**") và làm đúng cái đó. Nhánh **c** hỏi thêm thứ tự clip, nhánh **d** xin video mẫu (theo các file tham khảo ở Bước 4).
 
-Hiểu cách trả lời: chữ/số đứng riêng (`a`, `2`), gộp (`a2`, `a 2 1 4 1`), câu thường ("tự quay", "dọc", "không nhạc"), **ok** (mặc định câu đó), **ok hết** (mặc định mọi câu còn lại). Không hiểu → hỏi lại đúng câu đó, đưa ví dụ cách gõ.
+Hiểu cách trả lời: chữ/số đứng riêng (`a`, `2`), gộp (`a2`, `a 2 1 4 1`), câu thường ("tự quay", "dọc", "không nhạc"), **ok** (mặc định câu đó), **ok hết** (mặc định mọi câu còn lại; riêng avatar HeyGen không có mặc định, phải hỏi). Không hiểu → hỏi lại đúng câu đó, đưa ví dụ cách gõ.
 
 ## Bước 4 — Giao cho mẫu và lõi
 1. Tìm thư mục mẫu: `GOC/tisa-edit-XX-*` (XX = số 2 chữ số). Đọc `SKILL.md` và `phong-cach.json` của mẫu đó.

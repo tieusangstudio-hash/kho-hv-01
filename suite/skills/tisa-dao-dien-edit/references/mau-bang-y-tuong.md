@@ -18,6 +18,7 @@ Một bản đề xuất có **3 phần**: **A. Đề xuất edit**, **B. Kịch
 - **Mạch video:** [VẤN ĐỀ] → [HỨA HẸN] → [3 BƯỚC] → [CHỐT] → [CTA]
 - **Hình:** [n] graphic ([liệt kê 4–6 kiểu]) · [n] B-roll ([nguồn]) · [n] lần đổi bố cục · SFX đi kèm từng graphic
 - **Âm thanh:** nhạc [tên bài, không khí] · [n] hiệu ứng âm thanh
+- **Avatar (khi dùng HeyGen):** [HÌNH số 1 / VIDEO số 3 / tấm hình vừa gửi] + gửi kèm ảnh `nguon/avatar-da-chon.jpg`
 - **Chi phí:** [0 đồng] hoặc [HeyGen ~x phút / Veo x clip, xem số credit trong tài khoản trước khi tạo]
 - **Thời gian dựng dự kiến:** ~[x] phút
 

@@ -6,7 +6,7 @@ Bốn quy trình edit được gom thành **2 câu hỏi**. Người dùng chỉ
 | Chọn | Nghĩa | Làm tiếp |
 |---|---|---|
 | **a** | Tôi tự quay | Nhận video (kéo thả hoặc link Drive) |
-| **b** | Tạo bằng HeyGen (avatar) | Hỏi 6 ý theo [heygen.md](heygen.md), duyệt kịch bản trước khi tạo |
+| **b** | Tạo bằng HeyGen (avatar) | Hỏi 6 ý theo [heygen.md](heygen.md), dùng đúng tấm hình/avatar người dùng chọn (mục 0), duyệt ảnh avatar và kịch bản trước khi tạo |
 | **c** | Nhiều clip cần ghép thành một | Dạng clip ghép trong [4 dạng video](4-dang-video.md) |
 | **d** | Muốn edit giống một video mẫu | Học phong cách theo [hoc-phong-cach.md](hoc-phong-cach.md) |
 

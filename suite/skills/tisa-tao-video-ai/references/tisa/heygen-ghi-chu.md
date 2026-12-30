@@ -8,17 +8,26 @@ Dùng khi người dùng chọn **"Video gốc: tạo bằng HeyGen"**. HeyGen t
 
 ---
 
-## 1. Hỏi gom một lần (mỗi câu có sẵn đề xuất, người dùng chỉ cần gõ số)
+## 0. LUẬT AVATAR: làm đúng cái người dùng chọn
+1. Lời người dùng nói sau cùng là cao nhất, cao hơn mặc định và avatar đã lưu. Dặn dùng **hình** thì dùng Photo Avatar (`photo_avatar`) hoặc làm thẳng từ tấm hình; dặn dùng **video** thì mới dùng Digital Twin (`digital_twin`). Không tự đổi qua lại.
+2. HeyGen hay có hai look **trùng tên**, một HÌNH một VIDEO, trong cùng nhân vật: chọn theo id và loại, không theo tên.
+3. "Tấm hình số 1": hình đầu tiên trong lần gửi gần nhất, hoặc số 1 trên bảng em vừa gửi. Không rõ thì gửi ảnh có đánh số và hỏi.
+4. Gửi ảnh avatar sẽ dùng cho người dùng xem trước khi tạo. Không làm được thì dừng, nói lý do, không lặng lẽ thay bằng avatar khác.
+5. Video về thì so với ảnh đã chọn, khác là báo ngay.
 
-> Anh/chị trả lời giúp em 6 ý (gõ "mặc định" là em dùng phần ✅):
+---
+
+## 1. Hỏi gom một lần (câu 1 phải do người dùng chọn, các câu sau có sẵn đề xuất)
+
+> Anh/chị trả lời giúp em 6 ý (câu 2 đến 6 gõ "mặc định" là em dùng phần ✅):
 >
-> **1. Avatar dùng ai?**
-> a) ✅ **Digital Twin của chính anh/chị** (bản sao từ video quay thật, giống nhất) · b) **Photo Avatar** từ 1 tấm ảnh · c) Avatar có sẵn của HeyGen. Gửi tên avatar (look) hoặc ảnh chụp màn hình.
+> **1. Avatar dùng cái nào?** (em làm đúng cái anh/chị chọn)
+> a) **Tấm hình**: gửi hình vào đây, hoặc nói rõ hình nào trong HeyGen (cảnh nhân vật AI thì là ảnh neo đã chọn) · b) **Bản nhân bản từ video quay** (Digital Twin) · c) Avatar có sẵn của HeyGen. Gửi tên avatar (look) hoặc ảnh chụp màn hình.
 >
 > **2. Kịch bản:** a) Anh/chị có sẵn, dán vào đây · b) ✅ Em viết từ ý chính anh/chị đưa (30–60 giây, câu ngắn, dễ đọc)
 >
 > **3. Giọng đọc:**
-> a) ✅ **Giọng nhân bản của chính anh/chị** (đi cùng Digital Twin là tự nhiên nhất)
+> a) ✅ **Giọng nhân bản của chính anh/chị** (dùng được cho cả tấm hình lẫn bản video)
 > b) Giọng tiếng Việt có sẵn trên HeyGen: **Lan** (nữ, ấm, thân thiện) · **Trang** (nữ, tươi sáng) · **Minh** (nam, tươi, năng lượng) · **Quang** (nam, trầm, chắc)
 > c) **Tự gửi file giọng đọc** (ghi âm, hoặc giọng AI khác). HeyGen chỉ nhép môi theo file, giữ nguyên giọng.
 >
@@ -91,6 +100,6 @@ HeyGen hiện có 4 đời avatar. "V3" là **Avatar III**, "V6" là **Avatar 6*
 | Video về bị mờ | Kiểm lại đã chọn 1080p (gói miễn phí có thể giới hạn 720p) |
 | Không chọn được Avatar 6/V | Avatar đó chưa hỗ trợ, hoặc gói tài khoản chưa có; dùng đời thấp hơn |
 
-**Lưu lại sau lần đầu** (vào `presets/` hoặc hồ sơ thương hiệu): avatar, giọng, tốc độ, đời avatar, nền. Lần sau không hỏi lại.
+**Lưu lại sau lần đầu** (vào `presets/` hoặc hồ sơ thương hiệu): avatar (id + HÌNH hay VIDEO, không chỉ ghi tên), giọng, tốc độ, đời avatar, nền. Lần sau dùng lại, nhưng người dùng nhắc hình mới, avatar mới thì dùng cái mới và lưu lại.
 
 *Nguồn đối chiếu (09/12/2026): tài liệu HeyGen cho nhà phát triển (Voice in avatar videos, Generate avatar video, Endpoint version comparison, Avatar 6), trung tâm trợ giúp HeyGen (Avatar & Voice FAQ, Using Voices in the AI Studio), và danh sách giọng tiếng Việt lấy trực tiếp từ HeyGen.*
