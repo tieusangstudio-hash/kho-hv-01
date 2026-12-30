@@ -332,6 +332,44 @@ _ENGINE_PROVIDER = {"claude-code": "anthropic-cli", "codex": "openai-oauth", "gr
                     "antigravity-cli": "antigravity-cli"}
 
 
+def ready_now(provider: str, now: float = None, m: dict = None) -> str:
+    """Id of the account the card can run on RIGHT NOW after one of its accounts was refused for quota, "" when none
+    (V5.31). Only true with proof on both sides: at least one account is resting (the refused one) and another one is
+    switched on, signed in and not resting. Waiting work reads it: a background job that ran out on account 1 used to
+    wait for account 1's reset, hours or days away, while account 2 had quota."""
+    prov = _ENGINE_PROVIDER.get(str(provider or ""), str(provider or ""))
+    try:
+        if not in_use(prov):
+            return ""
+        m = m if m is not None else (cfgmod.read_settings().get("model") or {})
+        if not has_extra(m, prov):
+            return ""
+        now = time.time() if now is None else float(now)
+        if not any(model_routing.resting_until(prov, a["id"], now) for a in accounts(m, prov)):
+            return ""
+        u = usable(m, prov, now)
+        return u[0]["id"] if u else ""
+    except Exception as e:  # noqa: BLE001 - unknown: wait as before
+        print(f"[plan accounts] ready now {prov}: {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
+def same_reset(provider: str, now: float = None, m: dict = None) -> bool:
+    """Every switched-on account of the card is resting and they all come back within two minutes of each other
+    (V5.31). Two different Claude accounts almost never do; one Claude account signed in twice always does."""
+    prov = _ENGINE_PROVIDER.get(str(provider or ""), str(provider or ""))
+    try:
+        if not in_use(prov):
+            return False
+        m = m if m is not None else (cfgmod.read_settings().get("model") or {})
+        now = time.time() if now is None else float(now)
+        t = [model_routing.resting_until(prov, a["id"], now) for a in accounts(m, prov)
+             if a["enabled"] and signed_in(prov, a["id"])]
+        return len(t) > 1 and all(t) and max(t) - min(t) <= 120
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def card_back_at(provider: str, reset_epoch: float = 0.0, account: str = None, now: float = None, m: dict = None) -> float:
     """When the CARD can run again after one of its accounts was refused for quota (V4.72, owner's report 16/12/2026).
 
@@ -665,6 +703,10 @@ def _claude_use(engine, folder) -> None:
             own = getattr(engine, "claude_account_token", "") or ""
             if own:
                 env["CLAUDE_CODE_OAUTH_TOKEN"] = own
+            elif os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+                # V5.31: the SDK lays these variables OVER the server's own environment, so a token set for the whole
+                # machine came back and ran this account on account 1's plan. An empty value hides it.
+                env["CLAUDE_CODE_OAUTH_TOKEN"] = ""
             o.env = env
         return o
 

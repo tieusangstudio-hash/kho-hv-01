@@ -39,6 +39,7 @@ import localefmt
 import mcp_catalog
 import mcp_client
 import mcp_store
+import chuyen_goi
 import once_ledger
 import turn_ledger
 import scout
@@ -578,7 +579,8 @@ def _guard(ent, fn, mode):
             turn_ledger.mark_acted(str((turn_context.current() or {}).get("session_id") or ""))
             # 0.238.0: a Kanban job that runs again must not send, post or order twice (once_ledger.py).
             # Outside a background job this calls straight through.
-            result = await once_ledger.run(fn, args, _send)
+            # V5.31: the same for a chat turn that ran out of quota halfway and goes on on the next account (chuyen_goi).
+            result = await chuyen_goi.mot_lan(fn, args, lambda a: once_ledger.run(fn, a, _send))
             # Issues #1846, #1851: what this call delivered to a chat is not sent there again by the end of the turn.
             delivery_ledger.note_call(args, result)
         _audit_append({"ts": datetime.now().isoformat(timespec="seconds"), "conn_id": conn["id"],
@@ -629,7 +631,7 @@ def _outside_plugin_call(fn, call):
         turn_ledger.mark_acted(str((turn_context.current() or {}).get("session_id") or ""))
         if once_ledger.current_job().startswith("team:"):
             return await once_ledger.run(fn, args, call)
-        return await call(args)
+        return await chuyen_goi.mot_lan(fn, args, call)
     return _run
 
 

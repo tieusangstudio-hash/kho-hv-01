@@ -20,9 +20,20 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - If some backup packages were deleted on Drive, the next run makes a new full package.
 - Backing up through the Google Drive app no longer needs free space for the whole backup. When the disk is nearly full it waits for Google Drive to upload before writing more.
 - Memory folders named `Memory` and `memory` are now treated as one, so adding a VPS never removes or splits memory.
-- All TISA BOT editions now share one version number, so V5.30 goes straight to V6.09. Data and sign-ins stay as they are.
+- All TISA BOT editions now share one version number, so V5.31 goes straight to V6.09. Data and sign-ins stay as they are.
 ### Security
 - On a VPS, Linux or Mac machine that receives its setup from the main machine, the files holding passwords and connection keys can now be read only by the account that runs TISA BOT. Machines set up earlier fix themselves at the next start.
+
+## [0.631.180] - 2026-12-30
+### Fixed
+- **TISA V5.31: when Claude account 1 runs out, account 2 takes over and carries on.** A limit on one model (Opus, Sonnet, Fable) or running out of usage credits was not recognised before: the notice showed up as if it were the answer and nothing switched. It is now recognised and the account changes at once.
+- **Running out halfway no longer stops the job.** Work that had already started used to stop and wait for account 1 to reopen even when account 2 had quota left. Account 2 now gets the list of what was done and finishes the rest. Account 2 knows which messages and posts already went out so it does not send them again, and an identical repeat through a TISA BOT connection is blocked. This covers chat, workflows, background work, the task board and the owner's messaging channels.
+- **Switching to account 2 by hand makes stopped work go on right away**, from the usage panel and from the Models page. Before, account 2 was selected but the stopped work kept waiting for account 1.
+- When only one model has run out, that account rests for an hour at most, so the plan's other models are not blocked for days.
+### Improved
+- When both accounts of a plan reopen at the same moment, TISA BOT points out that they may be one account signed in twice. For two real plans, sign account 2 in with a different email.
+- On the owner's Telegram and Zalo, the out-of-quota notice now comes in your language with the time the plan reopens.
+- Customer chatbots work as before: if quota runs out halfway through a reply they stop, so a customer never gets a message twice.
 
 ## [0.631.179] - 2026-12-30
 ### Added

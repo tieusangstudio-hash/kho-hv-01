@@ -1523,6 +1523,13 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception:  # noqa: BLE001 - never stop a turn over this
         pass
     try:
+        # V5.31: Claude Code nói "gói từ chối" bằng một câu chữ chưa có mẫu -> câu chuẩn (chuyen_goi.chuan_hoa).
+        # Nằm dưới hai phần bọc theo sau, cùng lý do.
+        import chuyen_goi
+        chuyen_goi.cai_vao_claude_sdk()
+    except Exception:  # noqa: BLE001 - never stop a turn over this
+        pass
+    try:
         _cai_dem_cache()
     except Exception:  # noqa: BLE001 - a counter must never stop a turn
         pass

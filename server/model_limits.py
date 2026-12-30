@@ -172,7 +172,9 @@ def subscription_blocked_hint(limit, configured_providers=(), now=None) -> str:
     engine = getattr(limit, "engine", "") or ""
     label = SUBSCRIPTION_LABEL.get(engine, "gói thuê bao đang dùng")
     scope = getattr(limit, "scope", "") or ""
-    parts = [f"Hết lượt {label}" + (f" trong cửa sổ {scope}." if scope else ".")]
+    rieng = str(getattr(limit, "model", "") or "")
+    parts = [f"Hết lượt {label}" + (f" riêng cho model {rieng}, các model khác của gói vẫn chạy." if rieng
+                                    else f" trong cửa sổ {scope}." if scope else ".")]
     if getattr(limit, "source", "") == "codex_credits":
         # Không phải cửa sổ giờ: credit của WORKSPACE hết, chờ không tự hồi. Lối ra thật là nạp credit hoặc
         # đăng nhập lại ChatGPT chọn workspace Personal (hay tài khoản khác) ở trang Models.
