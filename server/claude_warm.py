@@ -98,6 +98,16 @@ class ClaudeHandle(warm_pool.Handle):
             cli._on_stderr(line)
 
 
+async def _interrupt(client) -> None:
+    """31/12/2026: tell Claude Code to drop what it is doing before its pipe is closed. Closing alone let the running tool
+    go on until the SDK's 5 second grace ran out, so Stop (and the message waiting behind it) took 6 seconds, and
+    cli.cancel_all came too late: the turn had already left the list it interrupts from."""
+    try:
+        await asyncio.wait_for(client.interrupt(), 1.5)
+    except Exception:  # noqa: BLE001 - the close below ends the process anyway
+        pass
+
+
 def ineligible_reason(cli) -> str:
     """Why this engine never uses a warm process, "" when it may. Only the owner's dashboard chat engine does: SDK
     engine, no allowlist (background lanes), no trial profile."""
@@ -600,6 +610,7 @@ async def _query(cli, prompt, key: str, allow_warm: bool, fresh: bool = False,
     auth_race = False
     mcp_broken = False         # 2026-12-17: `init` showed a TISA BOT MCP server not connected (claude_mcp_check)
     clean = False              # the turn reached its ResultMessage: the client is in a known state
+    cut = False                # the turn was cancelled mid-way (Stop, "do this one now")
     linger = False             # the turn ended while Claude Code's background tasks still run: keep them alive
     sysprompt_text = cli.system_prompt if not cli.system_prompt_raw else None
     try:
@@ -739,6 +750,9 @@ async def _query(cli, prompt, key: str, allow_warm: bool, fresh: bool = False,
     except _WarmStartFailed:
         clean = linger = False
         raise
+    except (asyncio.CancelledError, GeneratorExit):
+        cut = True
+        raise
     except Exception as e:
         linger = False
         clean = False
@@ -756,6 +770,8 @@ async def _query(cli, prompt, key: str, allow_warm: bool, fresh: bool = False,
         yield claude_exit_reason.rewrite({"type": "error", "content": eng.loi_de_hieu(e, tran_init, chan_doan)},
                                          cli._stderr_tail)
     finally:
+        if cut and handle is not None and handle.client is not None:
+            await _interrupt(handle.client)
         if not giu:
             clean = False      # closed below (or kept alive only while its background tasks run)
         if handle is not None and handle.client is not None:

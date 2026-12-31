@@ -523,10 +523,13 @@
   }
 
   // Nút Dừng của khung chat (stopCurrent): lượt bị cắt giữa chừng, mục tiêu tạm dừng chứ không mất.
-  function tamDungVi(sid) {
+  // `boTin`: tin vừa gửi chỉ là câu bảo dừng (31/12/2026), gopBoSung đã lỡ ghép nó vào mục tiêu: gỡ ra, để lần chạy tiếp
+  // không đọc thấy "dừng lại" trong mục tiêu.
+  function tamDungVi(sid, boTin) {
     var a = chatApi();
     var g = mucTieuCua(sid === undefined ? sidHienTai() : sid);
     if (!g || g.state !== "running") return;
+    if (boTin && g.moi && g.them && g.them.length) { g.them = g.them.slice(0, -1); g.moi = false; }
     kho().tamDung(g);
     if (a && a.dangChay(g.sid)) g.catNgang = true;
     else { g.tiepNgay = true; g.xongLuot = false; }

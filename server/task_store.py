@@ -1415,6 +1415,17 @@ class TaskStore:
             out = [self._task_from_row(r, [x["id"] for x in deps.get(str(r["id"]), [])]) for r in rows]
         return {"rows": out, "deps": deps}
 
+    def running_rows(self) -> list:
+        """The jobs of every brain that are running right now, Kanban and team. The "running now" box of the header
+        (tisa_giam_sat.py) asks every few seconds, so this reads those rows only."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT * FROM tasks WHERE status IN ('running','team_running') OR (status='team_blocked' AND "
+                "block_kind='acceptance_checking') ORDER BY updated_at DESC LIMIT 200").fetchall()
+            since = {r["task_id"]: r["tu"] for r in self._db.execute(
+                "SELECT task_id, MAX(started_at) AS tu FROM task_runs WHERE status='running' GROUP BY task_id")} if rows else {}
+            return [{**self._task_from_row(r, []), "run_since": float(since.get(r["id"]) or 0)} for r in rows]
+
     def _owner_run_sql(self, brain_root: str) -> tuple[str, list]:
         since = self._owner_run_since()
         with self._lock:

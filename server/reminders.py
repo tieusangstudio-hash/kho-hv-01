@@ -576,6 +576,7 @@ class RemindersFeature:
         # Nhắc mode task/script đang chạy NỀN (id) + các task asyncio đang sống, để tick sau
         # không bắn lại cùng một nhắc và để tắt máy chủ đợi được chúng.
         self._dang_chay: set = set()
+        self._chay_tu: dict = {}        # rid -> lúc lượt đang chạy bắt đầu (ô Đang chạy)
         self._viec_nen: set = set()
         # Ids the owner stopped mid-run (POST /reminders/stop): _fire ends that run quietly.
         self._stopped: set = set()
@@ -1079,6 +1080,7 @@ class RemindersFeature:
     def _chay_nen(self, brain: str, rem: dict) -> None:
         rid = rem.get("id")
         self._dang_chay.add(rid)
+        self._chay_tu[rid] = time.time()
 
         async def _run():
             try:
@@ -1087,6 +1089,7 @@ class RemindersFeature:
                 print(f"[reminders] nhắc {rid} chạy nền lỗi: {type(e).__name__}: {e}", file=sys.stderr)
             finally:
                 self._dang_chay.discard(rid)
+                self._chay_tu.pop(rid, None)
 
         t = asyncio.get_running_loop().create_task(_run())
         self._viec_nen.add(t)

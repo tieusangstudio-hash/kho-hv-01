@@ -26,27 +26,37 @@ MAX_CHARS = 8000
 _CURRENT: contextvars.ContextVar[str] = contextvars.ContextVar("tisa_steer_sid", default="")
 
 
-def note_for(texts: List[str], goal: bool = False) -> str:
+def note_for(texts: List[str], goal: bool = False, dap_ngay: bool = False) -> str:
     """The text a running turn reads: the owner's own words, fenced, and what to do with them. Model prompt: Vietnamese.
 
-    `goal`: the turn is a round of a /goal (2026-11-16), so the message joins the goal instead of standing apart."""
+    `goal`: the turn is a round of a /goal (2026-11-16), so the message joins the goal instead of standing apart.
+    `dap_ngay` (31/12/2026): the page can show an answer given mid-way as its own message (tisa_viec_chen.LocDap)."""
     if not texts:
         return ""
     body = "\n\n".join(f"<<<\n{t}\n>>>" for t in texts)
     goal_line = ("Đây là lời bổ sung cho mục tiêu đang theo đuổi (khối [MỤC TIÊU:] của lượt này): gộp nó vào điều "
                  "kiện mục tiêu, làm tiếp mục tiêu theo hướng đã chỉnh, và khi báo dòng TISA_GOAL thì tính cả phần "
                  "bổ sung này.\n") if goal else ""
-    return ("\n\n[TISA BOT] Người dùng vừa gửi thêm "
-            + ("một tin" if len(texts) == 1 else f"{len(texts)} tin")
-            + " trong lúc bạn đang làm. Đây là lời của chính họ:\n" + body + "\n" + goal_line +
+    dau = ("\n\n[TISA BOT] Người dùng vừa gửi thêm "
+           + ("một tin" if len(texts) == 1 else f"{len(texts)} tin")
+           + " trong lúc bạn đang làm. Đây là lời của chính họ:\n" + body + "\n" + goal_line)
+    if dap_ngay:
+        from tisa_viec_chen import LOI_DAN
+        return dau + LOI_DAN
+    return (dau +
             "Nếu đó là sửa hướng hay bổ sung cho việc đang làm, áp dụng ngay từ bước kế tiếp. Nếu là một việc mới, "
             "độc lập, hãy nhận luôn: làm song song (giao việc nền hoặc sub-agent nếu có) hoặc làm ngay sau phần đang dở, "
             "rồi trả lời cả hai trong câu trả lời cuối. Đừng bỏ qua tin này.\n")
 
 
-def followup_prompt(texts: List[str]) -> str:
-    """The message of the turn that runs the leftovers after a turn ended. Model prompt: Vietnamese."""
+def followup_prompt(texts: List[str], nhuong: bool = False) -> str:
+    """The message of the turn that runs the leftovers after a turn ended. Model prompt: Vietnamese.
+
+    `nhuong` (31/12/2026): the owner cut the running turn short so this message goes first ("do this one now")."""
     body = "\n\n".join(texts)
+    if nhuong:
+        return ("[TISA BOT] Người dùng dừng việc bạn đang làm dở để bạn làm tin dưới đây trước. Làm tin này ngay, đừng tự quay lại việc cũ. "
+                "Làm xong thì nhắc một câu việc trước còn dở tới đâu, để họ nhắn làm tiếp nếu cần:\n\n" + body)
     if len(texts) == 1:
         return ("[TISA BOT] Tin dưới đây người dùng gửi trong lúc lượt trước còn đang chạy; lượt trước đã xong. "
                 "Giờ làm theo tin này:\n\n" + body)
@@ -68,6 +78,8 @@ class SteerInbox:
         self._sinks: Dict[str, Callable[[List[str]], None]] = {}
         # Per-turn: who hears which held messages the turn read (2026-12-06, the inbox agent panel's own stream).
         self._watchers: Dict[str, Callable[[List[int]], None]] = {}
+        # Turns whose page shows a mid-way answer as its own message (31/12/2026, the dashboard chat).
+        self._dap: set = set()
 
     # -- one turn's lifetime --
     def open(self, sid: str, tag: str = "") -> contextvars.Token:
@@ -77,6 +89,12 @@ class SteerInbox:
             if tag:
                 self._tags[tag] = sid
         return _CURRENT.set(sid)
+
+    def dap_ngay(self, sid: str) -> None:
+        """The turn of `sid` may answer a held message mid-way inside a [DAP_NGAY] block (tisa_viec_chen)."""
+        with self._lock:
+            if sid in self._live:
+                self._dap.add(sid)
 
     def attach_tag(self, sid: str, tag: str) -> None:
         """Name the engine tag of the turn of `sid` once the engine is built (a Team step, 18/11/2026): the Claude Code
@@ -100,6 +118,7 @@ class SteerInbox:
             self._live.pop(sid, None)
             self._sinks.pop(sid, None)
             self._watchers.pop(sid, None)
+            self._dap.discard(sid)
             if tag:
                 self._tags.pop(tag, None)
             for t in [t for t, s in self._tags.items() if s == sid]:
@@ -150,10 +169,12 @@ class SteerInbox:
             return bool(self._live.get(sid))
 
     # -- the owner sends --
-    def put(self, sid: str, text: str, goal: bool = False) -> Optional[dict]:
+    def put(self, sid: str, text: str, goal: bool = False, nhe: bool = False) -> Optional[dict]:
         """Hold one message for the running turn of `sid`. None when no turn is running or too many are waiting.
 
-        `goal`: typed while a /goal runs; the turn reads it as part of the goal and it never becomes its own turn."""
+        `goal`: typed while a /goal runs; the turn reads it as part of the goal and it never becomes its own turn.
+        `nhe` (31/12/2026): a note for the turn's knowledge (a question already answered on the side), not a message to
+        act on: nobody is told it was read, and `close` hands it back marked so it never starts a turn."""
         text = str(text or "").strip()[:MAX_CHARS]
         if not text:
             return None
@@ -166,6 +187,8 @@ class SteerInbox:
             item = {"id": next(self._ids), "text": text, "at": self._clock()}
             if goal:
                 item["goal"] = True
+            if nhe:
+                item["nhe"] = True
             q.append(item)
             return dict(item)
 
@@ -178,21 +201,22 @@ class SteerInbox:
     def take(self, sid: str) -> List[dict]:
         with self._lock:
             items = self._pending.pop(sid, [])
-            sink = self._sinks.get(sid) if items else None
-            watcher = self._watchers.get(sid) if items else None
+            that = [i for i in items if not i.get("nhe")]      # messages; notes are only read
+            sink = self._sinks.get(sid) if that else None
+            watcher = self._watchers.get(sid) if that else None
         if sink is not None:
             try:
-                sink([i["text"] for i in items])
+                sink([i["text"] for i in that])
             except Exception:
                 pass
         if watcher is not None:
             try:
-                watcher([i["id"] for i in items])
+                watcher([i["id"] for i in that])
             except Exception:
                 pass
-        if items and self.on_read:
+        if that and self.on_read:
             try:
-                self.on_read(sid, [i["id"] for i in items])
+                self.on_read(sid, [i["id"] for i in that])
             except Exception:
                 pass
         return items
@@ -200,8 +224,19 @@ class SteerInbox:
     def take_note(self, sid: str) -> str:
         if not sid:
             return ""
-        items = self.take(sid)
-        return note_for([i["text"] for i in items], goal=any(i.get("goal") for i in items))
+        return self.note_of(sid, self.take(sid))
+
+    def note_of(self, sid: str, items: List[dict]) -> str:
+        """The text for what `take` returned: the notes first, then the owner's messages."""
+        nhe = [i["text"] for i in items if i.get("nhe")]
+        that = [i for i in items if not i.get("nhe")]
+        with self._lock:
+            dap = sid in self._dap
+        ra = note_for([i["text"] for i in that], goal=any(i.get("goal") for i in that), dap_ngay=dap)
+        if nhe:
+            from tisa_viec_chen import khoi_ghi_chu
+            ra = "\n\n" + khoi_ghi_chu(nhe) + "\n" + ra
+        return ra
 
     def take_note_current(self) -> str:
         """For the API engines' tool loops: the note for the chat turn running in this context, "" outside one."""

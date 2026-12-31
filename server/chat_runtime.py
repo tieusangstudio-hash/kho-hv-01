@@ -66,6 +66,33 @@ class ChatJob:
     # per session once the job is gone.
     started: float = field(default_factory=time.time)
     stopped: bool = False
+    # 31/12/2026: cut short so a waiting message runs first ("do this one now"). Not `stopped`: that message must run.
+    nhuong: bool = False
+    im: bool = False        # stopped by a message that gets its own reply: no "Stopped this turn." line
+    viec: str = ""          # the owner's words this turn answers
+    # What the turn has done lately, for an answer given on the side while it works (tisa_viec_chen.nhat_ky).
+    buoc: deque = field(default_factory=lambda: deque(maxlen=14))   # (epoch, "tool: detail")
+    ke_hoach: list = field(default_factory=list)                    # [{"text", "status"}], see turn_plan.py
+
+
+def _ghi_buoc(job: ChatJob, event: dict) -> None:
+    """Keep the step and the plan of a tool call on the job. Reads what the frame already carries; never raises."""
+    try:
+        chi_tiet = " ".join(str(event.get("detail") or "").split())[:160]
+        ten = str(event.get("tool") or "")[:60]
+        op = event.get("plan")
+        if not isinstance(op, dict):
+            job.buoc.append((job.last, f"{ten}: {chi_tiet}" if chi_tiet else ten))
+        elif op.get("op") == "set":
+            job.ke_hoach = [dict(x) for x in op.get("items") or [] if isinstance(x, dict)][:30]
+        elif op.get("op") == "add":
+            job.ke_hoach = (job.ke_hoach + [{"text": str(op.get("text") or ""), "status": "pending"}])[:30]
+        elif op.get("op") == "update":
+            i = int(str(op.get("id") or "0").strip("# ") or 0) - 1
+            if 0 <= i < len(job.ke_hoach):
+                job.ke_hoach[i].update({k: op[k] for k in ("status", "text") if op.get(k)})
+    except Exception:  # noqa: BLE001 - a progress note must never break a turn
+        pass
 
 
 class ChatRuntime:
@@ -174,11 +201,15 @@ class ChatRuntime:
         if job and job.task is task:
             self._jobs.pop(session_id, None)
 
-    def cancel_session(self, session_id: str) -> Optional[str]:
+    def cancel_session(self, session_id: str, nhuong: bool = False) -> Optional[str]:
+        """`nhuong`: the turn makes way for a message waiting behind it, which then runs (see ChatJob.nhuong)."""
         job = self.get_job(session_id)
         if not job:
             return None
-        job.stopped = True
+        if nhuong:
+            job.nhuong = True
+        else:
+            job.stopped = True
         if not job.task.done():
             job.task.cancel()
         return job.tag
@@ -218,6 +249,7 @@ class ChatRuntime:
             kind = event.get("type")
             if kind == "tool_call":
                 job.tool, job.tool_at = str(event.get("tool") or "")[:80], job.last
+                _ghi_buoc(job, event)
             if kind == "stream":
                 job.text += str(event.get("content") or "")
             elif kind == "response":

@@ -6,6 +6,19 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.29] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.29: đang làm việc 1 mà anh/chị nhắn tin 2 thì việc 1 vẫn chạy, tin 2 vẫn được trả lời.** Hỏi "tới đâu rồi", hỏi thêm một câu thì TISA BOT trả lời riêng ngay trong lúc làm, đỡ tốn lượt của gói. Nhắn thêm yêu cầu cho việc 1 thì TISA BOT ghi nhận và làm theo luôn, không phải làm lại từ đầu.
+- **Nhắn "dừng lại" là dừng.** Nhắn "dừng lại, làm poster trước đi" thì TISA BOT dừng việc cũ và làm việc mới. Phần đã xong vẫn giữ, nhắn "làm tiếp" để làm nốt.
+- **Ô "Đang chạy" cạnh chuông thông báo:** thấy mọi việc TISA BOT đang làm ở khung chat, việc nền, Giao dự án, Team, nhắc hẹn, việc định kỳ. Bấm Mở để vào đúng chỗ, bấm Tắt hai lần để dừng một việc, hoặc Tắt hết. Không có việc nào chạy thì ô tự ẩn.
+### Cải thiện
+- Bấm nút dừng thì việc dừng nhanh hơn, trước đây có lúc phải chờ khoảng 6 giây.
+- Trang Giám sát có thêm nút dừng cho lượt đang trả lời, nhắc hẹn, việc định kỳ và việc từ webhook.
+- Hàng nút dưới ô chat dịu màu lại: chung một nền nhẹ, màu chỉ còn ở biểu tượng nhỏ và ở nút đang bật.
+### Sửa lỗi
+- Nút "Dừng việc đang làm, làm tin này ngay" trước đây bấm vào thì việc cũ dừng mà tin mới có khi không được làm. Nay bấm là làm ngay tin mới.
+- Tạm dừng một dự án thì AI dừng thật. Trước đây bảng ghi đã dừng nhưng AI vẫn chạy tiếp và vẫn tốn lượt.
+
 ## [0.900.28] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.28: khung Trình duyệt làm lại, đăng nhập và cho AI làm việc ngay trong khung.** Mở khung ra là thấy các trang hay dùng, bấm một cái là vào đăng nhập. Tài khoản nào đã đăng nhập thì hiện sẵn ở dưới. Thanh địa chỉ, nhiều tab, nút quay lại dùng như trình duyệt thường.

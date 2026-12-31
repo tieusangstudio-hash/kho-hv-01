@@ -8,6 +8,19 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.29] - 2026-12-31
+### Added
+- **TISA V6.29: send message 2 while job 1 is running: job 1 keeps going and message 2 still gets an answer.** Ask "how far along are you?" or any quick question and TISA BOT answers on the side while it works, using much less of your plan. Add a request to job 1 and it is taken into the job without starting over.
+- **Write "stop" and it stops.** Write "stop, do the poster first" and TISA BOT drops the old job and starts the new one. Finished parts are kept; write "continue" to finish the rest.
+- **The "running" button next to the notification bell:** every job TISA BOT is doing in chats, background jobs, Projects, Team, reminders and recurring jobs. Open takes you to the job, Stop (click twice) ends one job, Stop all ends everything. The button hides when nothing is running.
+### Improved
+- The stop button works faster; it used to take up to about 6 seconds.
+- The Monitor page can now stop chat replies, reminders, recurring jobs and webhook jobs.
+- The buttons under the chat box are calmer: one light background for all, with colour only on the small icons and on what is switched on.
+### Fixed
+- "Stop the current job and do this now" used to stop the old job but sometimes dropped the new message. It now starts the new message right away.
+- Pausing a project really stops the AI. The board used to say paused while the AI kept working and kept using your plan.
+
 ## [0.900.28] - 2026-12-31
 ### Added
 - **TISA V6.28: the Browser panel is rebuilt; sign in and let AI work right inside it.** The panel opens on the sites you use most, one click takes you to sign in. Accounts already signed in are listed below. The address bar, tabs and back button work like any browser.

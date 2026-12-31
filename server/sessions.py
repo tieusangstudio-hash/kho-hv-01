@@ -3036,6 +3036,13 @@ class SessionStore:
         sess = self.get_session(session_id)
         if not sess or (sess.get("title") or "").strip():
             return None
+        if str(first_user_message or "").startswith("[TISA BOT]") or len(str(first_user_message or "").split()) <= 3:
+            # 31/12/2026: the first turn was cut short, so the first answer belongs to a later message: one that waited
+            # behind it, wrapped in a note for the model (steer_inbox.followup_prompt), or just "go on". The chat is named
+            # after what the owner typed first.
+            row = self._read("SELECT content FROM messages WHERE session_id = ? AND role = 'user' ORDER BY ts, id LIMIT 1",
+                             (session_id,))
+            first_user_message = (dict(row[0]).get("content") if row else "") or first_user_message
         title = title_from_message(first_user_message)
         if not title:
             return None

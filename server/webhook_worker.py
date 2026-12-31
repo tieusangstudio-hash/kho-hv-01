@@ -46,6 +46,21 @@ DIGEST_TRIES = 10
 INCIDENT_REPEAT_S = 6 * 3600.0             # errors_only: the same open incident is told again at most this often
 
 
+# AI runs of webhook events going on right now, for the monitor board and its "running now" box (31/12/2026): event id ->
+# {task, at, hook, name, brain, job_id}. `job_id` is the project of the work board when that is where the event came from.
+AI_DANG: dict = {}
+
+
+def dung_ai(eid: str) -> bool:
+    """The owner stops one AI run. The delivery ends as `cancelled`: no retry, no notice. False = nothing was running."""
+    v = AI_DANG.get(str(eid or ""))
+    if not v or v["task"].done():
+        return False
+    v["dung"] = True
+    v["task"].cancel()
+    return True
+
+
 def _rank(level: str) -> int:
     return ("suggest", "auto", "full").index(level) if level in ("suggest", "auto", "full") else 2
 
@@ -571,7 +586,7 @@ class WebhookWorker:
                 # A failed AI run may already have called tools (a timeout mid-turn at level full): it counts as maybe
                 # acted, so deleting the event never gives the order back for a second run.
                 await self._branch_finish(st, eid, fence, aid, status, detail, {}, result,
-                                          maybe_acted=True if status == "failed" else None)
+                                          maybe_acted=True if status in ("failed", "cancelled") else None)
                 return
             try:
                 if a["kind"] == "http":
@@ -699,15 +714,32 @@ class WebhookWorker:
         prompt = event_prompt(hook, payload_text(body, ct, compact=True), base["received_at"], fields,
                               ids={"event": base["event_id"], "delivery": b.get("delivery_id", "")})
         result, error, needs_input = "", "", False
-        try:
+
+        async def _chay() -> tuple:
             if hook.get("target") == "workflow":
-                result, error, needs_input = await self.deps.run_workflow(brain, hook.get("workflow", ""), prompt, level)
-            else:
-                # Việc chủ giao trên Bảng giao việc chạy bằng AI chọn cho nó, webhook khác giữ model phụ như cũ.
-                spec = await asyncio.to_thread(tisa_ai_viec_bang.chon, hook, body)
-                result, error = await self.deps.run_task(brain, prompt, level, **({"spec": spec} if spec else {}))
+                return await self.deps.run_workflow(brain, hook.get("workflow", ""), prompt, level)
+            # Việc chủ giao trên Bảng giao việc chạy bằng AI chọn cho nó, webhook khác giữ model phụ như cũ.
+            spec = await asyncio.to_thread(tisa_ai_viec_bang.chon, hook, body)
+            return (*await self.deps.run_task(brain, prompt, level, **({"spec": spec} if spec else {})), False)
+
+        eid = str(base["event_id"])
+        try:
+            d = json.loads(body or b"{}")
+            d = d if isinstance(d, dict) else {}
+        except (ValueError, UnicodeDecodeError):
+            d = {}
+        dang = AI_DANG[eid] = {"task": asyncio.get_running_loop().create_task(_chay()), "at": time.time(), "brain": brain, "hook": hook.get("id"),
+                               "name": str(d.get("tieu_de") or hook.get("name") or "")[:200], "job_id": str(d.get("job_id") or "")}
+        try:
+            result, error, needs_input = await dang["task"]
+        except asyncio.CancelledError:
+            if not dang.get("dung"):
+                raise
+            return "cancelled", "stopped by the owner", ""
         except Exception as e:
             error = f"{type(e).__name__}: {e}"
+        finally:
+            AI_DANG.pop(eid, None)
         if error and not result:
             return "failed", str(error)[:1000], ""
         if needs_input:

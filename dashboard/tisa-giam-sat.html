@@ -292,6 +292,8 @@ dialog h2 { margin-bottom: 6px; }
   }
   function gui(v, op, chu, chon) {
     S.gui[v.id] = 1; ve();
+    // Dừng một khung chat đang chạy mục tiêu (/goal): tạm dừng luôn mục tiêu, không thì vòng kế tự chạy tiếp.
+    try { if (op === "huy" && v.id.indexOf("lc:") === 0 && v.mo && cha.TISALenh.dangCoMucTieu(v.mo.sid)) cha.TISALenh.tamDungVi(v.mo.sid); } catch (e) {}
     var khoa = Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
     return api("lam", { id: v.id, op: op, chu: chu, chon: chon, khoa: khoa }).then(function (r) { delete S.gui[v.id]; try { if (cha && cha.TISAGiamSat) setTimeout(cha.TISAGiamSat.dem, 600); } catch (e) {} return r; });
   }

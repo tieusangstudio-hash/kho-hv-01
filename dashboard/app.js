@@ -1436,6 +1436,8 @@ function handleMessage(data) {
     if (isActive) {
       const el = appendTISAMessage(data.content || "");
       recordTurn("tisa", data.content || "", null, null);
+      // 31/12/2026: câu đáp giữa lúc đang làm. Khối việc đang chạy xuống dưới nó, đúng thứ tự khi mở lại hội thoại.
+      if (data.chen && t && t.running) { try { moveTurnBelow(t); } catch (e) {} }
       // 0.203.0: a reminder made with "call me" rings as an incoming call; otherwise (0.202.1) a reminder that reads
       // aloud plays its voice note at once.
       if (!daGoi) ringReminder(el, data.content || "");
@@ -1471,7 +1473,7 @@ function handleMessage(data) {
     try { if (window.TISABackground) window.TISABackground.refresh(); } catch (e) {}
     return;
   }
-  if (data.type === "steer_ack" || data.type === "steer_read" || data.type === "steer_turn" || data.type === "steer_dropped") {
+  if (data.type === "steer_ack" || data.type === "steer_read" || data.type === "steer_turn" || data.type === "steer_dropped" || data.type === "steer_side") {
     // 0.206.0: a message sent while TISA BOT works was received, read by the running turn, or is now its own turn.
     // steer_dropped: Stop ended the turn it waited for, so it will not run by itself (server _start_steer_turn).
     try { trangThaiBoSung(data); } catch (e) {}
@@ -3250,31 +3252,45 @@ function guiBoSung(msg, atts, goal) {
 }
 function trangThaiBoSung(data) {
   const ghi = (el, key) => { if (el) el.textContent = window.t(key); };
+  // Nút dưới tin đang chờ. Máy chủ tự dừng việc đang làm rồi làm đúng tin này (action "steer_now"). Trước 31/12/2026 nút gửi
+  // lệnh "stop" thường: việc đang làm dừng, còn tin này bị bỏ luôn cùng với nó.
+  const gan = (el, key) => {
+    if (!el || !data.session_id) return;
+    const nut = document.createElement("button");
+    nut.type = "button"; nut.className = "steer-now";
+    nut.textContent = window.t(key);
+    nut.addEventListener("click", () => {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      nut.disabled = true;
+      ws.send(JSON.stringify({ action: "steer_now", session_id: data.session_id, steer_id: el._steerId || 0, client_id: el._clientId || "" }));
+      el.textContent = window.t("app.steer_switching");
+    });
+    el.appendChild(document.createTextNode(" "));
+    el.appendChild(nut);
+  };
   if (data.type === "steer_ack") {
     const el = _boSungEl[data.client_id];
-    if (el && data.steer_id) _boSungEl["s" + data.steer_id] = el;
-    ghi(el, data.mode === "live" ? "app.steer_live" : data.mode === "goal" ? "app.steer_goal" : "app.steer_after");
-    // V3.54: tin nằm chờ vì lượt đang chạy chưa đọc: nút để DỪNG lượt đó và làm tin này ngay. Dừng xong server tự chạy tin đang chờ như lượt kế
-    // (steer_inbox trả tin chưa đọc khi lượt đóng). Cảnh đã dựng được nhớ nên không mất công. Nút tự mất khi lượt đọc tin (ghi() đặt lại chữ).
-    if (el && data.mode === "live" && data.session_id) {
-      const nut = document.createElement("button");
-      nut.type = "button"; nut.className = "steer-now";
-      nut.textContent = window.t("app.steer_now");
-      nut.addEventListener("click", () => {
-        nut.disabled = true;
-        try { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ action: "stop", session_id: data.session_id })); } catch (e) {}
-        el.textContent = window.t("app.steer_turn");
-      });
-      el.appendChild(document.createTextNode(" "));
-      el.appendChild(nut);
+    if (el) el._clientId = data.client_id;
+    if (el && data.steer_id) { _boSungEl["s" + data.steer_id] = el; el._steerId = data.steer_id; }
+    if (data.mode === "stopped") {
+      // Tin chỉ bảo dừng: máy chủ đang dừng lượt. /goal đang chạy thì tạm dừng theo, như bấm nút Dừng.
+      ghi(el, "app.steer_stopped");
+      try { if (window.TISALenh) window.TISALenh.tamDungVi(data.session_id, true); } catch (e) {}
+      return;
     }
+    if (data.mode === "side") { ghi(el, "app.steer_side"); return; }
+    if (data.mode === "switch") { ghi(el, "app.steer_switching"); return; }
+    ghi(el, data.mode === "live" ? "app.steer_live" : data.mode === "goal" ? "app.steer_goal" : "app.steer_after");
+    // V3.54: tin nằm chờ vì lượt đang chạy chưa đọc. Nút tự mất khi lượt đọc tin (ghi() đặt lại chữ).
+    if (data.mode !== "goal" && !data.goal) { gan(el, "app.steer_now"); scrollBottom(); }   // nút mọc thêm một dòng: đừng để ô nhập che
   } else {
     // The running /goal round read the owner's message: its verdict now covers it (chat-lenh.js boSungDaDoc).
     if (data.type === "steer_read") { try { if (window.TISALenh) window.TISALenh.boSungDaDoc(data.session_id); } catch (e) {} }
-    const key = data.type === "steer_read" ? "app.steer_read" : data.type === "steer_dropped" ? "app.steer_dropped" : "app.steer_turn";
-    (data.ids || []).forEach(id => ghi(_boSungEl["s" + id], key));
+    const key = data.type === "steer_read" ? "app.steer_read" : data.type === "steer_dropped" ? "app.steer_dropped"
+      : data.type === "steer_side" ? "app.steer_side_done" : "app.steer_turn";
     // A message that waited without a steer id (too many queued) is named by the client_id it was sent with.
-    (data.client_ids || []).forEach(c => ghi(_boSungEl[c], key));
+    const ds = new Set([...(data.ids || []).map(id => _boSungEl["s" + id]), ...(data.client_ids || []).map(c => _boSungEl[c])]);
+    ds.forEach(el => { ghi(el, key); if (data.type === "steer_dropped") gan(el, "app.steer_again"); });
   }
 }
 // 0.455.0: a message sent while TISA BOT works was read by the running turn (steer_read). The step block and answer

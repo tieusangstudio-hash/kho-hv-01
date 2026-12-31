@@ -428,6 +428,9 @@ def _team(api, team_id: str) -> Optional[dict]:
 
 
 # ================================================================ nguồn 3: bảng Giao dự án (Đội Quân AI)
+_DQ_NHO: dict = {}
+
+
 def _dq_tep() -> Path:
     return Path(os.getenv("DOI_QUAN_HOME") or (Path.home() / ".doi-quan-ai")) / "board.sqlite"
 
@@ -441,9 +444,19 @@ def _iso(s) -> float:
 
 
 def _dq_doc() -> list:
+    """Các việc trên bảng Giao dự án. Ô Đang chạy hỏi vài giây một lần: tệp chưa đổi thì trả bản vừa đọc."""
     p = _dq_tep()
     if not p.is_file():
         return []
+    dau = []
+    for duoi in ("", "-wal"):
+        try:
+            st = os.stat(str(p) + duoi)
+            dau.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            dau.append(None)
+    if _DQ_NHO.get("dau") == (str(p), dau):
+        return _DQ_NHO["ds"]
     c = sqlite3.connect(p.as_uri() + "?mode=ro", uri=True, timeout=3)
     try:
         out = []
@@ -455,6 +468,7 @@ def _dq_doc() -> list:
             if isinstance(r, dict) and not r.get("demo"):
                 r["id"] = id_
                 out.append(r)
+        _DQ_NHO.update(dau=(str(p), dau), ds=out)
         return out
     finally:
         c.close()
@@ -484,7 +498,8 @@ def _viec_dq(r: dict, now: float) -> Optional[dict]:
             dang = next((p for p in plan if p.get("state") in ("run", "dang", "doing")), None)
             ai = str((dang or {}).get("agent") or "")
             m.update(ngan="dang_lam", ai=_ten_cong_su(ai) if _ten_cong_su(ai) != ai else "", ket_qua="",
-                     o_dau="Đang làm" + (": " + _mot_dong(dang.get("viec"), 120) if dang else ""), nut=[dan])
+                     o_dau="Đang làm" + (": " + _mot_dong(dang.get("viec"), 120) if dang else ""),
+                     nut=[dan, _nut("tam_dung", "Dừng việc", "do", xac_nhan="Dừng việc đang chạy này? Phần đã xong vẫn giữ nguyên, bấm Cho làm tiếp là đội làm nốt.")])
             if now - luc > IM_LAU:
                 m["_tu"] = (m["id"], "du_an")
                 m.update(ngan="ket", o_dau=f"Đội im lặng {_khoang(now - luc)}", nut=[lam_tiep, dan],
@@ -510,8 +525,19 @@ def _viec_dq(r: dict, now: float) -> Optional[dict]:
 
 
 # ================================================================ nguồn 4: khung chat và lệnh chạy ngầm
-def _chat(now: float) -> list:
-    """Lượt đang trả lời, và khung chat mà tin cuối là của chủ nhưng không ai trả lời (lượt bị ngắt, máy khởi động lại)."""
+def _ten_luot(chu) -> str:
+    """Tên của một lượt chat: câu người dùng gõ, bỏ các khối máy gắn ở đầu tin. Lượt /goal lấy chính mục tiêu (vòng sau máy tự nhắn)."""
+    chu = str(chu or "")
+    muc_tieu = re.match(r"\s*\[MỤC TIÊU:\s*([^\n]+)", chu)
+    if muc_tieu:
+        return _gon("Mục tiêu: " + muc_tieu.group(1), 160)
+    import share_render
+    return _gon(share_render.chu_nguoi_go(chu), 160) or "Đang trả lời"
+
+
+def _luot(now: float) -> list:
+    """Lượt đang trả lời trong các khung chat, dừng được ngay tại dòng. Lượt của cuộc gọi không có ô chat nào đứng sau thì thôi nút: việc
+    của nó là một dòng việc nền riêng, dừng ở dòng đó."""
     ra, dang = [], set()
     try:
         import luot_dang_chay
@@ -523,13 +549,22 @@ def _chat(now: float) -> list:
             dang.add(cid)
             sid = _sid(cid)
             at = float(v.get("at") or now)
-            m = _muc("lc:" + cid, "dang_lam", "Khung chat", _gon(v.get("user_text"), 160) or "Đang trả lời", nao=_ten_nao(v.get("vault")),
+            m = _muc("lc:" + cid, "dang_lam", "Khung chat", _ten_luot(v.get("user_text")), nao=_ten_nao(v.get("vault")),
                      luc=at, tao=at, o_dau="Đang trả lời trong khung chat", mo={"loai": "chat", "sid": sid} if sid else None, noi=_noi_chat(cid))
+            if sid and _dang_tra_loi(sid):
+                m["nut"] = [_nut("huy", "Dừng việc", "do", xac_nhan="Dừng việc đang chạy này? Phần đã xong vẫn giữ nguyên.")]
             if now - at > CHAY_LAU:
                 m["de_y"] = "Chạy hơn " + _khoang(now - at)
             ra.append(m)
     except Exception as e:  # noqa: BLE001
         print(f"[giam sat] đọc lượt đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    return ra
+
+
+def _chat(now: float) -> list:
+    """Lượt đang trả lời, và khung chat mà tin cuối là của chủ nhưng không ai trả lời (lượt bị ngắt, máy khởi động lại)."""
+    ra = _luot(now)
+    dang = {m["id"][3:] for m in ra}
     try:
         dong = D["sessions"]()._read(
             """SELECT s.id AS sid, s.title AS title, s.channel AS channel, s.brain AS brain, m.content AS content, m.ts AS ts
@@ -598,6 +633,60 @@ def _tien_trinh(now: float) -> list:
     return ra
 
 
+def _dinh_ky(now: float) -> list:
+    """Việc định kỳ, nhắc hẹn và việc từ webhook đang chạy đúng lúc này. Đọc thẳng sổ trong bộ nhớ của từng nơi, dừng được tại dòng."""
+    ra = []
+    dung = [_nut("huy", "Dừng việc", "do", xac_nhan="Dừng lượt đang chạy này? Lịch của việc vẫn giữ nguyên.")]
+    try:
+        lf = D["loops"]()
+        dang = lf._running
+        if dang:
+            root, slug = dang
+            lp = lf.get_loop(root, slug) or {}
+            ra.append(_muc(f"lp:{root}|{slug}", "dang_lam", "Việc định kỳ", lp.get("name") or slug, nao=_ten_nao(root), luc=now, tao=float(getattr(lf, "_running_at", 0) or 0),
+                           o_dau="Đang chạy lượt này", mo=_mo_nv(root), nut=list(dung)))
+    except Exception as e:  # noqa: BLE001
+        print(f"[giam sat] đọc việc định kỳ đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        rf = D["reminders"]()
+        if rf._dang_chay:
+            thay = set()        # bộ não chính có hai tên ("brain" và đường dẫn thật): một nhắc hẹn chỉ kể một lần
+            tu = getattr(rf, "_chay_tu", {})
+            for root in dict.fromkeys(str(b) for b in (D["brains"]() or [])):
+                for r in rf._load(root).get("reminders", []):
+                    rid = r.get("id")
+                    if rid in rf._dang_chay and rid not in thay:
+                        thay.add(rid)
+                        ra.append(_muc(f"rm:{root}|{rid}", "dang_lam", "Nhắc hẹn", r.get("label") or r.get("text"), nao=_ten_nao(root), luc=now,
+                                       tao=float(tu.get(rid) or now), o_dau="Đang chạy", mo=_mo_nv(root, f"r:{rid}"), nut=list(dung)))
+            for rid in set(rf._dang_chay) - thay:       # xoá khỏi lịch lúc đang chạy: lượt đó vẫn chạy tới xong, phải thấy mới tắt được
+                ra.append(_muc(f"rm:|{rid}", "dang_lam", "Nhắc hẹn", "Nhắc hẹn đã xoá khỏi lịch", luc=now, tao=float(tu.get(rid) or now), o_dau="Lượt đang chạy dở", nut=list(dung)))
+    except Exception as e:  # noqa: BLE001
+        print(f"[giam sat] đọc nhắc hẹn đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        ww = sys.modules.get("webhook_worker")
+        for eid, v in list(ww.AI_DANG.items()) if ww else []:
+            ra.append(_muc("wh:" + eid, "dang_lam", "Webhook", v.get("name") or "Việc từ webhook", nao=_ten_nao(v.get("brain")), luc=float(v["at"]), tao=float(v["at"]),
+                           o_dau="Đang chạy", nut=[_nut("huy", "Dừng việc", "do", xac_nhan="Dừng việc đang chạy này?")], _du_an=str(v.get("job_id") or "")))
+    except Exception as e:  # noqa: BLE001
+        print(f"[giam sat] đọc webhook đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    return ra
+
+
+def _bo_trung(ds: list) -> list:
+    """Một việc chỉ một dòng: lượt AI của một dự án đã nằm trong dòng dự án, việc giao bằng giọng đã có dòng việc nền."""
+    du_an = {m["id"][3:] for m in ds if m["id"].startswith("dq:") and m["ngan"] in ("dang_lam", "ket")}
+    giong = {(m.get("mo") or {}).get("sid") for m in ds if m["id"].startswith("kb:") and str(m.get("nguoi") or "").startswith("voice")}
+    ra = []
+    for m in ds:
+        if m.pop("_du_an", "") in du_an and m["id"].startswith("wh:"):
+            continue
+        if m["id"].startswith("lc:") and not m["nut"] and (m.get("mo") or {}).get("sid") in giong:
+            continue
+        ra.append(m)
+    return ra
+
+
 # ================================================================ nguồn 5: lịch tự động
 def _lich(root: str, now: float) -> tuple:
     """(mục cần chú ý, số lịch đang chờ tới giờ). Lịch chạy đúng giờ thì không liệt kê: trang Nhiệm vụ đã có."""
@@ -609,7 +698,7 @@ def _lich(root: str, now: float) -> tuple:
             v = lf.loop_view(root, lp, st_all)
             ten, slug = v.get("name") or v.get("slug"), str(v.get("slug") or "")
             if v.get("running"):
-                ra.append(_muc(f"lp:{root}|{slug}", "dang_lam", "Việc định kỳ", ten, nao=_ten_nao(root), luc=float(v.get("last_run") or now), o_dau="Đang chạy lượt này", mo=_mo_nv(root)))
+                continue        # _dinh_ky đã kể
             elif v.get("auto_paused_reason"):
                 ra.append(_muc(f"lp:{root}|{slug}", "ket", "Việc định kỳ", ten, nao=_ten_nao(root), luc=float(v.get("last_run") or 0), o_dau="Tự tạm dừng sau nhiều lần lỗi",
                                ly_do=_gon(v.get("auto_paused_reason"), 500), mo=_mo_nv(root), nut=[_nut("chay", "Bật chạy lại", "chinh")]))
@@ -798,7 +887,7 @@ def _gom() -> dict:
         ds += [m for m in (_viec_dq(r, now) for r in _dq_doc()) if m]
     except Exception as e:  # noqa: BLE001
         loi.append("Giao dự án"); print(f"[giam sat] đọc bảng dự án lỗi: {type(e).__name__}: {e}", file=sys.stderr)
-    ds += _chat(now) + _tien_trinh(now)
+    ds = _bo_trung(ds + _chat(now) + _tien_trinh(now) + _dinh_ky(now))
     cho_gio = 0
     try:
         goc = [str(b) for b in (D["brains"]() or [])]
@@ -899,6 +988,46 @@ def _gan_phien(ds: list) -> None:
             m["ai"] = _ten_cong_su(kenh[6:])
 
 
+_DUNG = ("huy", "tam_dung")
+_DANG_NHO: dict = {"luc": 0.0, "kq": None}
+
+
+def dang_chay(moi: bool = False) -> dict:
+    """Mọi việc đang chạy đúng lúc này, cho ô Đang chạy trên thanh trên cùng (dashboard/tisa-dang-chay.js). Trang hỏi vài giây một lần
+    nên chỉ đọc việc đang chạy, không đọc cả bảng như `gom`."""
+    with _KHOA:
+        if not moi and _DANG_NHO["kq"] and time.time() - _DANG_NHO["luc"] < 2:
+            return _DANG_NHO["kq"]
+    now, ds, tu = time.time(), [], {}       # tu: lúc bắt đầu chạy thật (việc nằm chờ lâu không tính vào giờ chạy)
+    try:
+        rows = D["tasks"]().store.running_rows()
+        api = D["team"]() if any(str(t.get("lane") or "") == "team" for t in rows) else None
+        for t in rows:
+            m = _viec_team(t, api, now) if str(t.get("lane") or "") == "team" else _viec_nen(t, [], 0, lambda _t: True, now)
+            if m:
+                ds.append(m)
+                tu[m["id"]] = t["run_since"]
+    except Exception as e:  # noqa: BLE001 - một nguồn hỏng không được làm trắng cả ô
+        print(f"[giam sat] đọc việc nền đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        ds += [m for m in (_viec_dq(r, now) for r in _dq_doc()) if m and m["ngan"] == "dang_lam"]
+    except Exception as e:  # noqa: BLE001
+        print(f"[giam sat] đọc dự án đang chạy lỗi: {type(e).__name__}: {e}", file=sys.stderr)
+    ds = _bo_trung(ds + _luot(now) + _tien_trinh(now) + _dinh_ky(now))
+    _gan_phien(ds)
+    ds.sort(key=lambda m: -(m["tao"] or m["luc"] or 0))
+    ra = []
+    for m in ds:
+        nut = next((n for n in m["nut"] if n["op"] in _DUNG), None)
+        ra.append({"id": m["id"], "ten": m["ten"], "loai": m["loai"], "ai": m["ai"], "nao": m["nao"], "o_dau": m["o_dau"], "tao": m["tao"] or m["luc"],
+                   "tu": tu.get(m["id"]) or (0 if m["id"][:3] in ("kb:", "tm:", "dq:") else m["tao"]),
+                   "de_y": m["de_y"] or (m["ly_do"] if m["ngan"] == "ket" else ""), "tien_do": m["tien_do"], "mo": m["mo"], "dung": nut["op"] if nut else ""})
+    kq = {"ok": True, "luc": now, "viec": ra}
+    with _KHOA:
+        _DANG_NHO.update(luc=time.time(), kq=kq)
+    return kq
+
+
 def don_cu() -> int:
     """Cất các việc đứng yên hơn 14 ngày: việc nền vào kho lưu trữ (khôi phục được), nơi khác chỉ ẩn khỏi bảng này."""
     n = 0
@@ -963,7 +1092,8 @@ async def lam(id_: str, op: str, chu: str = "", chon: str = "", khoa: str = "") 
     if can["bat_buoc"] and not loi_dan:
         raise Loi("Gõ nội dung trước khi gửi.")
     nguon, _, ref = m["id"].partition(":")
-    ham = {"kb": _lam_nen, "tm": _lam_team, "dq": _lam_dq, "ch": _lam_chat, "hw": _lam_hua, "jb": _lam_job, "lp": _lam_loop}.get(nguon)
+    ham = {"kb": _lam_nen, "tm": _lam_team, "dq": _lam_dq, "ch": _lam_chat, "hw": _lam_hua, "jb": _lam_job, "lp": _lam_loop, "lc": _lam_luot,
+           "rm": _lam_nhac, "wh": _lam_webhook}.get(nguon)
     if not ham:
         raise Loi("Việc này chỉ xem được trên bảng, bấm Mở để vào đúng chỗ.")
     ra = await ham(ref, op, loi_dan, m, khoa)
@@ -1043,6 +1173,10 @@ async def _lam_nen(tid, op, chu, m, khoa) -> str:
     if op == "chap_nhan":
         return _kq(await f.resolve_acceptance(tid, "accept"), "Đã nhận kết quả này.")
     if op == "huy":
+        t = await asyncio.to_thread(f.store.get_task, tid) or {}
+        if t.get("status") == "running" and str(t.get("created_by") or "").startswith("voice") and D.get("dung_giong"):
+            if D["dung_giong"](_sid(t.get("chat_id"))):         # việc giao bằng giọng chạy ngoài hàng việc nền, tự đóng thẻ của nó khi dừng
+                return "Đã dừng việc."
         return _kq(await f.cancel(tid), "Đã hủy việc.")
     if op == "cap_quyen":
         if not await asyncio.to_thread(f.store.grant_full, tid):
@@ -1130,6 +1264,9 @@ def _nut_dq(vid: str, op: str, chu: str) -> str:
             upd["approvedNow"] = ns or [p.get("n") for p in plan]
         _bang("PATCH", dg, upd)
         return "Đã duyệt. Đội làm bước tiếp theo."
+    if op == "tam_dung":        # đúng như nút Tạm dừng của trang Giao dự án
+        _bang("PATCH", dg, {"status": "dung", "pausedFrom": r.get("status"), "paused": now, "updated": now})
+        return "Đã dừng việc. Bấm Cho làm tiếp khi cần đội làm nốt."
     if op == "ket_thuc":
         for p in plan:
             if p.get("state") not in ("done", "given", "duyet", "owner"):
@@ -1156,7 +1293,13 @@ def _nut_dq(vid: str, op: str, chu: str) -> str:
 
 async def _lam_dq(vid, op, chu, m, khoa) -> str:
     try:
-        return await asyncio.to_thread(_nut_dq, vid, op, chu)
+        ra = await asyncio.to_thread(_nut_dq, vid, op, chu)
+        if op in ("tam_dung", "ket_thuc"):      # ngắt cả lượt AI đang làm việc này, không đợi nó tự đọc trạng thái ở phần kế
+            ww = sys.modules.get("webhook_worker")
+            for eid, v in list(ww.AI_DANG.items()) if ww else []:
+                if v.get("job_id") == vid:
+                    ww.dung_ai(eid)
+        return ra
     except Loi:
         raise
     except ValueError as e:
@@ -1227,9 +1370,30 @@ async def _lam_job(jid, op, chu, m, khoa) -> str:
     return "Đã dừng lệnh."
 
 
+async def _lam_luot(cid, op, chu, m, khoa) -> str:
+    if not await D["dung_chat"](_sid(cid)):
+        raise Loi("Việc này vừa xong, không còn gì để dừng.")
+    return "Đã dừng việc. Phần đã xong vẫn giữ nguyên."
+
+
+async def _lam_nhac(ref, op, chu, m, khoa) -> str:
+    return _kq(await asyncio.to_thread(D["reminders"]().stop, ref.rpartition("|")[2]), "Đã dừng lượt đang chạy, lịch vẫn giữ nguyên.")
+
+
+async def _lam_webhook(eid, op, chu, m, khoa) -> str:
+    ww = sys.modules.get("webhook_worker")
+    if not ww or not ww.dung_ai(eid):
+        raise Loi("Việc này vừa xong, không còn gì để dừng.")
+    return "Đã dừng việc."
+
+
 async def _lam_loop(ref, op, chu, m, khoa) -> str:
     root, _, slug = ref.rpartition("|")
     lf = D["loops"]()
+    if op == "huy":
+        import claude_cli
+        await asyncio.to_thread(claude_cli.cancel_all, "loop")
+        return "Đã dừng lượt đang chạy, lịch vẫn giữ nguyên."
     lp = await asyncio.to_thread(lf.get_loop, root, slug)
     if not lp:
         raise Loi("Việc định kỳ này không còn.")
@@ -1550,6 +1714,10 @@ def gan(app, **nguon) -> None:
     async def _tc():
         return JSONResponse(await asyncio.to_thread(gom))
 
+    @app.get(TRANG + "api/dang-chay")
+    async def _dc_ngay():
+        return JSONResponse(await asyncio.to_thread(dang_chay))
+
     @app.get(TRANG + "api/dem")
     async def _dem():
         return JSONResponse(await asyncio.to_thread(dem))
@@ -1582,7 +1750,7 @@ def gan(app, **nguon) -> None:
         b = await body(request)
         try:
             bao = await lam(str(b.get("id") or ""), str(b.get("op") or ""), str(b.get("chu") or "")[:4000], str(b.get("chon") or "")[:2], str(b.get("khoa") or "")[:60])
-            _NHO["luc"] = 0.0
+            _NHO["luc"] = _DANG_NHO["luc"] = 0.0
             return JSONResponse({"ok": True, "bao": bao})
         except Loi as e:
             return JSONResponse({"ok": False, "loi": str(e)})

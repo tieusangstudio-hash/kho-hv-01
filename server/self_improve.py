@@ -963,6 +963,7 @@ class LoopFeature:
             if not loop:
                 return {"ok": False, "error": localefmt.chu(f"Không tìm thấy loop '{slug}'", f"Loop '{slug}' not found")}
             self._running = (str(Path(self.deps.brain_root(brain)).resolve()), slug)
+            self._running_at = time.time()
             try:
                 # #1165: memories this loop writes are not stamped with a chat open at the same time.
                 with memory_control.background_writer(self.deps.brain_root(brain), loop.get("mode") or "full"):

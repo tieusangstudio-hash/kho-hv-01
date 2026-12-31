@@ -313,6 +313,7 @@ import voice_ear     # tai nghe lại: model đa ngôn ngữ nghe âm thanh rồ
 import agent_notify  # 0.205.0: unread and mute for private partner chats
 import steer_inbox  # 0.206.0: messages the owner sends while a turn runs
 import codex_steer  # 0.213.0: Codex chat turns on app-server take those messages mid-way
+import tisa_viec_chen  # 31/12/2026: a message sent mid-turn is answered while the work goes on
 import warm_pool  # 0.382.0: engine processes kept warm between the owner's chat turns
 import agy_warm  # 2026-11-24: Antigravity chat turns on a warm agy that resumes its conversation
 import claude_warm  # 0.382.0: Claude Code chat turns on a warm process
@@ -328,8 +329,14 @@ _CHAT_RUNTIME.on_start = lambda sid, turn: turn_ledger.begin(
     sid, turn.get("user_mid") or 0, turn.get("user_message") or "", turn.get("user_text"), turn.get("brain") or "")
 
 
+_CHEN_WEB: set = set()      # dashboard chats whose turn is running and may answer mid-way (tisa_viec_chen)
+_CHEN_BO: dict = {}         # session -> {steer id or client id: text} dropped by Stop, for the "do it now" button
+
+
 def _steer_read(sid, ids):
     """0.206.0: a running turn just read these messages; every open tab marks them read (steer_inbox.py)."""
+    if str(sid) in _CHEN_WEB:
+        tisa_viec_chen.mo_loc(str(sid))   # from here on its [DAP_NGAY] block becomes a message of its own
     try:
         asyncio.get_running_loop().create_task(
             _CHAT_RUNTIME.publish({"type": "steer_read", "session_id": sid, "ids": list(ids)}))
@@ -1960,7 +1967,7 @@ async def root():
     return HTMLResponse(html, headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
 
 
-async def _stop_web_chat(session_id: str) -> "str | None":
+async def _stop_web_chat(session_id: str, nhuong: bool = False) -> "str | None":
     """Stop of one web chat (the dashboard's stopCurrent: the Stop button, /stop, a voice barge-in). Cancels its
     running turn and what would otherwise start later by itself because of that turn; the page sends this over the
     socket and over HTTP, so a second call finds nothing left to do.
@@ -1973,12 +1980,16 @@ async def _stop_web_chat(session_id: str) -> "str | None":
     - A pending quota auto re-run of this chat, with the same `resume` event a new message sends when it drops one,
       so the "will re-run at HH:MM" card does not stay.
 
+    `nhuong` (31/12/2026): the owner wants the message waiting behind this turn done NOW. Everything above holds, but the
+    turn is not marked stopped, so that message starts right after it. Before, the "stop this and do that one" button
+    sent a plain Stop: the work ended and the message was dropped with it.
+
     Returns the tag of the stopped turn (to kill its engine processes with), None when no turn was running."""
     sid = str(session_id or "").strip()
     if not sid:
         return None
     job = _CHAT_RUNTIME.get_job(sid)
-    tag = _CHAT_RUNTIME.cancel_session(sid)
+    tag = _CHAT_RUNTIME.cancel_session(sid, nhuong=nhuong)
     tien_trinh_nen.drop_stopped_followups(f"{WEB_CHAT_PREFIX}{sid}", since=job.started if job else None)
     try:
         import tisa_giam_sat
@@ -3560,6 +3571,38 @@ async def _next_prompt_ask(prompt: str) -> str:
 
 
 next_prompt.wire(ask=_next_prompt_ask)
+
+
+async def _tra_loi_rieng_hoi(he_thong: str, cau_hoi: str) -> str:
+    """Một lượt chỉ chữ trả lời câu hỏi chen giữa lúc cộng sự đang làm (tisa_viec_chen.py): thư mục trống, không MCP, không công cụ, khoảng
+    2 nghìn token. Có Claude thì Sonnet mức nhẹ; máy chỉ có ChatGPT hay khóa API thì đi bộ não việc nền như câu gợi ý."""
+    prov = "anthropic-cli"
+    cli = base = _reply_policy_sandbox_engine(he_thong, "tra-loi-rieng", cwd_name="tra_loi_rieng_cwd")
+    if prov in _routing_connected_ids(cfgmod.read_settings()) and cli.is_available():
+        _plan_account_apply(cli, prov)
+        cli.model, cli.effort = "sonnet", "low"
+    else:
+        cli = aux_engine.strip_tools(_aux_swap(base, mode="suggest", tag="next-prompt"), base)
+        prov = ""
+    if not cli.is_available():
+        raise RuntimeError("chưa có bộ não nào sẵn sàng")
+    final = ""
+    async for ev in cli.query(cau_hoi):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+            if prov:
+                try:
+                    usage_store.record("cli", "sonnet", ev.get("tokens_in", 0), ev.get("tokens_out", 0), ev.get("cost_usd") or 0)
+                except Exception:  # noqa: BLE001 - sổ đếm hỏng không chặn câu trả lời
+                    pass
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "engine error")[:200])
+    if aux_engine.final_loi_dang_nhap(final):
+        raise RuntimeError("bộ não đã đăng xuất")
+    return final
+
+
+tisa_viec_chen.wire(ask=_tra_loi_rieng_hoi)
 
 
 async def _tu_chon_hoi(he_thong: str, cau_hoi: str) -> str:
@@ -17725,7 +17768,7 @@ def _resonance_card(card) -> tuple:
     return c, None
 
 
-async def push_to_chat(session_id, text, viec=None, card="", nho="", buttons=None) -> bool:
+async def push_to_chat(session_id, text, viec=None, card="", nho="", buttons=None, chen=False) -> bool:
     """Đẩy MỘT tin của TISA BOT vào đúng phiên chat web, ngoài luồng hỏi-đáp thường.
 
     Vì sao cần: việc Kanban / loop / nhắc hẹn chạy nền xong thì lượt chat đã kết thúc từ lâu,
@@ -17767,6 +17810,8 @@ async def push_to_chat(session_id, text, viec=None, card="", nho="", buttons=Non
         # Mã tin và hash nội dung (0.168.0): bong bóng đẩy về (tin báo goal, kết quả việc nền) có ngay hàng sáu cảm xúc,
         # không phải đợi F5. Tin báo goal không còn hàng Hữu ích / Chưa ổn của A3 (quyết định của chủ).
         ev = {"type": "push", "content": clean, "session_id": sid}
+        if chen:
+            ev["chen"] = True      # 31/12/2026: an answer given while a turn runs; the page keeps that turn's work below it
         if mid is not None:
             ev["message_id"] = int(mid)
             ev["content_sha"] = sessions.content_sha(clean)
@@ -24905,6 +24950,13 @@ async def _chat_socket(ws):
                     _CONTEXT_RUNTIME.note_error(self._runtime_trace, "engine_error_event")
             except Exception:
                 return
+            # 31/12/2026: once the turn read a message sent mid-way, its short answer to it leaves the stream and becomes a
+            # message of its own, so the final answer no longer writes over it (tisa_viec_chen.LocDap).
+            o, _dap = tisa_viec_chen.loc_khung(self._sid, o)
+            for _d in _dap:
+                await push_to_chat(self._sid, _d, chen=True)
+            if o is None:
+                return
             t = o.get("type")
             real = ((t == "tool_call" and o.get("tool") not in _REROUTE_QUIET_TOOLS)
                     or (t == "stream" and str(o.get("content") or "").strip()))
@@ -26355,6 +26407,11 @@ async def _chat_socket(ws):
                                 await asyncio.to_thread(_auto_learning_note_tool, brain, conv_sid, event)
                         elif etype in ("final", "error"):
                             _engine_outcome_note(conv_sid, event)
+                        if etype == "tool_call" and not _cli_sid and not _co_mach and cli.session_id:
+                            # 31/12/2026: first turn of a chat. Its thread id used to be stored at the very end only, so a turn cut
+                            # short (Stop, "do this one now") left the next one with no memory of the work already done.
+                            _cli_sid = cli.session_id
+                            await asyncio.to_thread(store.set_cli_session_id, conv_sid, _cli_sid)
                         if etype == "tool_call":
                             await ws.send_text(json.dumps({"type": "tool_call", "tool": event["name"], "detail": tool_label.chi_tiet(event), **turn_plan.fields(event),
                                                            "content": localefmt.chu(f"⚙ Đang gọi: {event['name']}",
@@ -26479,6 +26536,7 @@ async def _chat_socket(ws):
                     "model": (cli.model or mcfg.get("claude_model") or "mặc định"),
                     **_ctx_frame(runtime_trace, _ctx_in, _ctx_cache)}))
 
+            final_text = tisa_viec_chen.cau_cuoi(conv_sid, final_text)   # 31/12/2026: no [DAP_NGAY] mark is ever stored
             # Token VÀO của lượt vừa xong. Với engine gói thuê bao đây là DẤU HIỆU DUY NHẤT
             # cho biết mạch hội thoại của chúng đã phình tới đâu: Claude Code và Codex tự quản
             # transcript ở phía chúng, TISA BOT không đếm được bằng cách nào khác. Lượt sau đọc
@@ -26780,11 +26838,20 @@ async def _chat_socket(ws):
             except Exception as _e:  # noqa: BLE001
                 import sys as _sys
                 print(f"[agent recall] {type(_e).__name__}: {_e}", file=_sys.stderr)
+            # 31/12/2026: questions answered on the side after the last turn had already finished reading.
+            _nho_ben = tisa_viec_chen.lay_ghi_chu(conv_sid)
+            if _nho_ben and isinstance(user_message, str):
+                user_message = _nho_ben + user_message
             _t0_luot = time.time()
             _khoa_luot = luot_dang_chay.bat_dau(f"{WEB_CHAT_PREFIX}{conv_sid}", _brain_root(brain),
                                                 msg_id=user_mid, user_text=user_text)
             # 0.206.0: from here on, a message the owner sends goes to this turn (steer_inbox.py).
             _steer_tok = steer_inbox.INBOX.open(conv_sid, turn_tag)
+            steer_inbox.INBOX.dap_ngay(conv_sid)
+            _CHEN_WEB.add(conv_sid)
+            _job_nay = _CHAT_RUNTIME.get_job(conv_sid)
+            if _job_nay is not None:
+                _job_nay.viec = str(user_text or "")[:2000]
             _engine_outcome_reset(conv_sid)
             # Local import: tests exec run_turn from its source in a namespace without this module's globals.
             from improvement_task_skill_turn import TaskSkillTurn as _TaskSkillTurn
@@ -26846,9 +26913,12 @@ async def _chat_socket(ws):
             except asyncio.CancelledError:
                 _engine_outcome_turn(conv_sid, "cancelled")
                 _CONTEXT_RUNTIME.finish(runtime_trace, "CANCELLED", "cancelled")
-                await send_raw({"type": "system", "content": localefmt.chu("Đã dừng lượt này.", "Stopped this turn."),
-                                "session_id": conv_sid,
-                                **context_runtime.event_fields(runtime_trace)})
+                # 31/12/2026: no "stopped" line when the owner's own message ended the turn: that message's status says
+                # so already (or gets its own reply), and this line would land under it as if it were the answer.
+                if not (getattr(_job_nay, "nhuong", False) or getattr(_job_nay, "im", False)):
+                    await send_raw({"type": "system", "content": localefmt.chu("Đã dừng lượt này.", "Stopped this turn."),
+                                    "session_id": conv_sid,
+                                    **context_runtime.event_fields(runtime_trace)})
             except Exception as e:
                 _engine_outcome_exception(conv_sid, e)
                 _CONTEXT_RUNTIME.note_error(runtime_trace, type(e).__name__)
@@ -26860,6 +26930,10 @@ async def _chat_socket(ws):
                 _task_skills.close()
                 luot_dang_chay.ket_thuc(_khoa_luot)
                 _steer_left = steer_inbox.INBOX.close(conv_sid, turn_tag, _steer_tok)
+                _CHEN_WEB.discard(conv_sid)
+                tisa_viec_chen.dong_loc(conv_sid)
+                tisa_viec_chen.nho_ghi_chu(conv_sid, [i["text"] for i in _steer_left if i.get("nhe")])
+                _steer_left = [i for i in _steer_left if not i.get("nhe")]
                 if _steer_left:
                     # Sent while this turn ran but never read by it: the next turn of this chat, right after this one,
                     # unless Stop ended this turn (`after`: this turn's job, see _start_steer_turn).
@@ -27352,6 +27426,46 @@ async def _chat_socket(ws):
                 _TG_SESS.pop(khoa_mach, None)
             await push_to_chat(conv_sid, out or "(việc nền xong nhưng không có nội dung)", viec=viec)
 
+        async def _xep_tin_chen(sid, txt, cid, brain, goal=False, after=None):
+            """Hold a message for the running turn, or run it as its own turn when none is running; tell the page which.
+            `after`: the turn the message was sent to, when it may have ended since (a side answer that passed it on)."""
+            it = steer_inbox.INBOX.put(sid, txt, goal=goal)
+            if it:
+                mode, iid = ("live" if steer_inbox.INBOX.live(sid) else ("goal" if goal else "after")), it["id"]
+                if not goal:
+                    _gui_luc[(sid, iid)] = time.time()
+                    _tg = asyncio.create_task(_canh_gac_steer(sid, iid, som=bool(len(txt) <= 160 and _HOI_TIEN_DO.search(txt))))
+                    _PUSH_TASKS.add(_tg)
+                    _tg.add_done_callback(_PUSH_TASKS.discard)
+            elif goal:
+                mode, iid = "goal", 0
+            else:
+                # The turn just ended (or too many are waiting): this message is its own next turn, unless Stop
+                # ends the turn it waits behind (`after`, see _start_steer_turn).
+                mode, iid = "after", 0
+                asyncio.create_task(_start_steer_turn(sid, [txt], brain, [],
+                                                      after=after or _CHAT_RUNTIME.get_job(sid), client_ids=[cid]))
+            await _CHAT_RUNTIME.publish({"type": "steer_ack", "session_id": sid, "client_id": cid,
+                                         "steer_id": iid, "mode": mode, "goal": bool(goal)})
+
+        async def _tra_loi_ben(sid, txt, cid, brain, job, truoc_do):
+            """31/12/2026: answer a question sent while the turn works, without touching that turn (tisa_viec_chen).
+            Not sure, or not a question after all: the message goes to the running turn as before."""
+            t0, dap = time.monotonic(), ""
+            try:
+                dap = await tisa_viec_chen.hoi_ben(sid, txt, truoc_do, getattr(job, "viec", ""), tisa_viec_chen.nhat_ky(job))
+            except Exception as e:  # noqa: BLE001 - no side answer only means the running turn answers it
+                print(f"[tra loi rieng] {type(e).__name__}: {e}", file=sys.stderr)
+            print(f"[tra loi rieng] {sid[:12]} {'dap' if dap else 'chuyen'} {time.monotonic() - t0:.1f}s", file=sys.stderr)
+            if not dap:
+                await _xep_tin_chen(sid, txt, cid, brain, after=job)
+                return
+            await push_to_chat(sid, dap, chen=True)
+            await _CHAT_RUNTIME.publish({"type": "steer_side", "session_id": sid, "client_ids": [cid]})
+            ghi = tisa_viec_chen.ghi_chu(txt, dap)
+            if not steer_inbox.INBOX.put(sid, ghi, nhe=True):
+                tisa_viec_chen.nho_ghi_chu(sid, [ghi])
+
         async def _start_steer_turn(conv_sid, texts, brain, ids, after=None, client_ids=()):
             """0.206.0: messages sent while a turn was running that it never read (a one-shot CLI engine, or it was
             already writing its final answer) run as the next turn of the same chat, once that turn has ended. They are
@@ -27368,6 +27482,12 @@ async def _chat_socket(ws):
             else:
                 return
             if after is not None and after.stopped:
+                # Kept so the page's "do this one" button can still run them (action "steer_now"), once.
+                _bo = _CHEN_BO.setdefault(conv_sid, {})
+                for _k, _t in zip(list(ids or []) or [c for c in client_ids if c], texts):
+                    _bo[str(_k)] = _t
+                while len(_CHEN_BO) > 200:
+                    _CHEN_BO.pop(next(iter(_CHEN_BO)))
                 try:
                     await _CHAT_RUNTIME.publish({"type": "steer_dropped", "session_id": conv_sid,
                                                  "ids": list(ids or []), "client_ids": [c for c in client_ids if c]})
@@ -27381,8 +27501,8 @@ async def _chat_socket(ws):
             _owner_turn = _self_started.set(False)
             try:
                 task = asyncio.create_task(run_turn(
-                    conv_sid, steer_inbox.followup_prompt(texts), brain, turn_tag, runtime_trace, False,
-                    user_text="\n\n".join(texts)))
+                    conv_sid, steer_inbox.followup_prompt(texts, nhuong=bool(after is not None and after.nhuong)),
+                    brain, turn_tag, runtime_trace, False, user_text="\n\n".join(texts)))
             finally:
                 _self_started.reset(_owner_turn)
             _CHAT_RUNTIME.register_job(
@@ -27391,7 +27511,8 @@ async def _chat_socket(ws):
                 runtime_step_id=runtime_trace.step_id if runtime_trace else "",
             )
             try:
-                await _CHAT_RUNTIME.publish({"type": "steer_turn", "session_id": conv_sid, "ids": list(ids or [])})
+                await _CHAT_RUNTIME.publish({"type": "steer_turn", "session_id": conv_sid, "ids": list(ids or []),
+                                             "client_ids": [c for c in client_ids if c]})
             except Exception:
                 pass
 
@@ -27630,25 +27751,71 @@ async def _chat_socket(ws):
                     _row = store.get_session(_sid) if _sid else None
                     if not _row or not _txt:
                         continue
+                    # The chat before this message, for an answer on the side (read before the message joins it).
+                    _job_steer = _CHAT_RUNTIME.get_job(_sid)
+                    _dung, _con = tisa_viec_chen.la_dung(_txt) if _job_steer else ("", "")
+                    _ben = bool(_job_steer and not _dung and not _goal and tisa_viec_chen.la_hoi(_txt)
+                                and tisa_viec_chen.con_cho(_sid) and tisa_viec_chen.bat(cfgmod.read_settings()))
+                    _truoc_do = (store.get_messages_page(_sid, limit=9).get("messages") or []) if _ben else []
                     store.append_message(_sid, "user", _txt)
-                    _it = steer_inbox.INBOX.put(_sid, _txt, goal=_goal)
-                    if _it:
-                        _mode, _id = ("live" if steer_inbox.INBOX.live(_sid) else ("goal" if _goal else "after")), _it["id"]
-                        if not _goal:
-                            _gui_luc[(_sid, _it["id"])] = time.time()
-                            _tg = asyncio.create_task(_canh_gac_steer(_sid, _it["id"], som=bool(len(_txt) <= 160 and _HOI_TIEN_DO.search(_txt))))
-                            _PUSH_TASKS.add(_tg)
-                            _tg.add_done_callback(_PUSH_TASKS.discard)
-                    elif _goal:
-                        _mode, _id = "goal", 0
-                    else:
-                        # The turn just ended (or too many are waiting): this message is its own next turn, unless Stop
-                        # ends the turn it waits behind (`after`, see _start_steer_turn).
-                        _mode, _id = "after", 0
+                    if _dung == "dung":
+                        # 31/12/2026: the message only says stop. Said to the page first, so a /goal pauses before the
+                        # turn's end reaches it (chat-lenh.js), then the turn is stopped like the Stop button does.
+                        await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid,
+                                           "steer_id": 0, "mode": "stopped"})
+                        _job_steer.im = True
+                        _tag = await _stop_web_chat(_sid)
+                        if _tag:
+                            cancel_all(_tag)
+                        await push_to_chat(_sid, localefmt.chu(
+                            "Đã dừng việc đang làm. Phần đã xong vẫn giữ nguyên, nhắn \"làm tiếp\" để làm nốt.",
+                            "Stopped the current work. What is done stays; send \"continue\" to finish it."))
+                        continue
+                    if _ben:
+                        await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid,
+                                           "steer_id": 0, "mode": "side"})
+                        _tg = asyncio.create_task(_tra_loi_ben(_sid, _txt, _cid, _row.get("brain") or "brain",
+                                                               _job_steer, _truoc_do))
+                        _PUSH_TASKS.add(_tg)
+                        _tg.add_done_callback(_PUSH_TASKS.discard)
+                        continue
+                    if _dung == "dung_roi_lam" and not _goal:
+                        # "Stop, do X instead": straight behind the turn being stopped, never through the inbox, where that
+                        # turn could still read it in its last moment and take it down with it.
+                        await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid,
+                                           "steer_id": 0, "mode": "switch"})
                         asyncio.create_task(_start_steer_turn(_sid, [_txt], _row.get("brain") or "brain", [],
-                                                              after=_CHAT_RUNTIME.get_job(_sid), client_ids=[_cid]))
-                    await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid,
-                                       "steer_id": _id, "mode": _mode})
+                                                              after=_job_steer, client_ids=[_cid]))
+                        _tag = await _stop_web_chat(_sid, nhuong=True)
+                        if _tag:
+                            cancel_all(_tag)
+                        continue
+                    await _xep_tin_chen(_sid, _txt, _cid, _row.get("brain") or "brain", goal=_goal)
+                    continue
+                if action == "steer_now":
+                    # 31/12/2026: the button under a waiting message, "stop the current work and do this one now". The
+                    # running turn makes way and the message starts right after it; a message Stop had dropped just runs.
+                    _sid = str(payload.get("session_id") or "").strip()
+                    _cid = str(payload.get("client_id") or "")[:40]
+                    _id = int(payload.get("steer_id") or 0)
+                    _row = store.get_session(_sid) if _sid else None
+                    if not _row:
+                        continue
+                    _bo = _CHEN_BO.get(_sid) or {}
+                    _lai = _bo.pop(str(_id), None) if _id else None
+                    _lai = _lai if _lai is not None else _bo.pop(_cid, None)
+                    if _lai is not None:
+                        asyncio.create_task(_start_steer_turn(_sid, [_lai], _row.get("brain") or "brain",
+                                                              [_id] if _id else [], client_ids=[_cid]))
+                        continue
+                    if _CHAT_RUNTIME.get_job(_sid) is None or (_id and not steer_inbox.INBOX.unread(_sid, _id)):
+                        # Too late to cut in: the turn has read the message (or ended, and the message is starting).
+                        await send_client({"type": "steer_read" if _CHAT_RUNTIME.get_job(_sid) else "steer_turn",
+                                           "session_id": _sid, "ids": [_id] if _id else [], "client_ids": [_cid]})
+                        continue
+                    _tag = await _stop_web_chat(_sid, nhuong=True)
+                    if _tag:
+                        cancel_all(_tag)
                     continue
                 if action == "wf_resume":
                     # Nút Duyệt ở cột phải trang Cộng sự: chạy tiếp lần đang chờ, kết quả về cùng phiên.
@@ -41568,6 +41735,14 @@ async def _gs_mo_luot(sid: str, text: str, brain: str) -> bool:
     return True
 
 
+async def _gs_dung_chat(sid: str) -> bool:
+    """Nút dừng của bảng Giám sát và ô Đang chạy: đúng như chủ bấm Dừng trong khung chat đó."""
+    tag = await _stop_web_chat(sid)
+    if tag:
+        cancel_all(tag)
+    return bool(tag)
+
+
 async def _gs_bao(text: str, title: str, dedup: str) -> None:
     await _notify_owner("", text, kind="report", label=localefmt.chu("Giám sát", "Monitor"), source="giam-sat", level="urgent", group="question",
                         title=title, dedup=dedup, brain=_brain_root("brain"))
@@ -41577,7 +41752,8 @@ try:
     import tisa_giam_sat
     tisa_giam_sat.gan(app, tasks=lambda: tasks_feature, team=lambda: _TEAM_API, sessions=lambda: get_store(), loops=lambda: loop_feature,
                       reminders=lambda: reminders_feature, brains=_background_brains, ten_cong_su=_gs_ten_cong_su, nao_ui=_brain_ui_value,
-                      chat_dang_chay=lambda sid: _CHAT_RUNTIME.get_job(sid), mo_luot=_gs_mo_luot, bao=_gs_bao)
+                      chat_dang_chay=lambda sid: _CHAT_RUNTIME.get_job(sid), mo_luot=_gs_mo_luot, bao=_gs_bao,
+                      dung_chat=_gs_dung_chat, dung_giong=huy_viec_nen_giong)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_giam_sat] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 

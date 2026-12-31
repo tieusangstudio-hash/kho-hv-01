@@ -634,7 +634,7 @@ async def run(cli, prompt: str) -> AsyncIterator[dict]:
             if not done and sid:
                 items = steer_inbox.INBOX.take(sid)
                 if items:
-                    note = steer_inbox.note_for([i["text"] for i in items])
+                    note = steer_inbox.INBOX.note_of(sid, items)
                     try:
                         mid = rpc.send("turn/steer", {"threadId": thread_id, "expectedTurnId": turn_id,
                                                       "input": [{"type": "text", "text": note}]})
