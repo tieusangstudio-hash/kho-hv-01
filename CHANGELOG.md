@@ -6,6 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.20] - 2026-12-31
+### Sửa lỗi
+- **Bộ TISA V6.20: máy chuyển sang tài khoản khác thì địa chỉ web của tài khoản trước tắt ngay.** Trước đây có máy đổi tài khoản rồi mà link cũ vẫn mở được vào máy đó. Máy nào đang gặp thì cập nhật xong là tự hết. Tên miền riêng anh/chị tự gắn vẫn giữ nguyên.
+- TISA BOT bị tắt ngang rồi mở lại thì tự dọn kết nối ra Internet còn sót của lần trước.
+
 ## [0.900.19] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.19: chọn được Claude Opus 5.6 và Sonnet 5.6 ở mọi nơi.** Có trong ô chọn mô hình khi chat, phần khóa API, nút chọn nhanh của Đạt Đấu Nối và bảng Đội Quân AI. Fable 5.2 cũng đã có trên bảng. Các bản 5.5 vẫn còn để chọn.

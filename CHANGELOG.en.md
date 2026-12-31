@@ -8,6 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.20] - 2026-12-31
+### Fixed
+- **TISA V6.20: when a computer moves to another account, the previous account's web address closes at once.** Some computers kept answering on the old link after switching. Affected computers are fixed by updating. A domain you connected yourself is left as it is.
+- After being shut down abruptly, TISA BOT now clears the leftover Internet connection from the last run when it starts again.
+
 ## [0.900.19] - 2026-12-31
 ### Added
 - **TISA V6.19: Claude Opus 5.6 and Sonnet 5.6 can be chosen everywhere.** They are in the chat model picker, under the API key, in the quick presets and on the AI team board. Fable 5.2 is on the board too. The 5.5 models stay available.
