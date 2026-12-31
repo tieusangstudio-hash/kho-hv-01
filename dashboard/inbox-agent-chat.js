@@ -1241,6 +1241,8 @@
       // The ear of the agent's own model hears, as a call in that partner's chat does (voice.js sttSession).
       v.sttUpload = !!set.sttUpload;
       v.sttSession = function () { return st(me.id).sid || ""; };
+      // 31/12/2026: the reading voice of that partner, not of the main chat (server/tisa_giong_viet.py).
+      v.layAi = function () { var s = st(me.id).sid; return s ? "&sid=" + encodeURIComponent(s) + "&brain=" + encodeURIComponent(st(me.id).partnersBrain || "brain") : ""; };
     } catch (e) { /* the defaults */ }
     v.ttsEnabled = true;
     me.v = v;

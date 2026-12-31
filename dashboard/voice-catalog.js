@@ -30,6 +30,11 @@
     "en-us-emmamultilingualneural": "f", "vi-vn-hoaimyneural": "f", "en-us-avamultilingualneural": "f",
     "vi-vn-namminhneural": "m", "en-us-andrewmultilingualneural": "m", "en-us-brianmultilingualneural": "m",
     "en-au-williammultilingualneural": "m",
+    // Bộ giọng Việt trên máy (server/tisa_giong_viet.py)
+    "truc-ly": "f", "mai-anh": "f", "ngoc-huyen": "f", "doan-trang": "f", "thuc-doan": "f", "my-duyen": "f", "thuy-dung": "f",
+    "kim-thanh": "f", "ngoc-linh": "f", "quynh-anh": "f", "ngoc-tran": "f",
+    "hai-dang": "m", "quoc-tuan": "m", "minh-triet": "m", "thai-son": "m", "duc-tri": "m", "minh-duc": "m", "thien-minh": "m",
+    adam: "m", "xuan-vinh": "m", "thanh-binh": "m", "pham-tuyen": "m", "thien-tam-duc": "m", "quang-son": "m", "adam-bac": "m",
     // "Tự động theo thứ tiếng" chọn Hoài My, Emma hoặc giọng bản xứ, và mọi giọng bản xứ trong voice-lang.js là nữ.
     auto: "f",
   };

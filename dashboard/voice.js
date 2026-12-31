@@ -92,6 +92,9 @@ class TISAVoice {
     this.currentAudio = null;
     this.ttsQueue = [];
     this.speechQueue = [];   // hàng đợi đọc nối tiếp (các bước trung gian + kết quả)
+    this._queueAi = [];      // 31/12/2026: đi song song speechQueue: đoạn này của hội thoại nào, để máy chủ đọc đúng giọng cộng sự đó
+    this._ai = "";
+    this.layAi = null;       // app.js: "&sid=...&brain=..." của hội thoại đang giữ loa
     this.isPlaying = false;
     this._resumeAfterTTS = false;  // mic đang mở khi TTS bắt đầu → đọc xong tự mở nghe lại
     this._resumeTimer = null;
@@ -836,6 +839,7 @@ class TISAVoice {
     if (clean === this._lastQueued && !opts.force) return;
     this._lastQueued = clean;
     this.speechQueue.push(clean);
+    this._queueAi.push("ai" in opts ? opts.ai : (this.layAi ? this.layAi() : ""));
     if (opts.uncounted) this._uncounted.push(clean);   // V3: không tính vào số từ đã đọc
     if (!this.isPlaying) this._pumpQueue();
     else this._preloadNextQueued();   // đang đọc khúc cuối của đoạn trước thì tải ngay đoạn này
@@ -850,7 +854,7 @@ class TISAVoice {
     const next = this.speechQueue && this.speechQueue[0];
     if (!next) return;
     const first = this._splitForLatency(next)[0];
-    if (first) this._preloadUrl(this._chunkUrl(first, this._englishFlag(next)));
+    if (first) this._preloadUrl(this._chunkUrl(first, this._englishFlag(next), this._queueAi[0]));
   }
 
   _preloadUrl(url) {
@@ -888,6 +892,7 @@ class TISAVoice {
       this._startBargeMonitor();
     }
     const text = this.speechQueue.shift();
+    this._ai = this._queueAi.shift() || "";
     const ui = this._uncounted.indexOf(text);        // V3: đoạn này có tính vào số từ đã đọc không
     this._countThis = ui < 0;
     if (ui >= 0) this._uncounted.splice(ui, 1);
@@ -1246,9 +1251,9 @@ class TISAVoice {
   // `en` = whether the WHOLE message the chunk belongs to is English (2026-11-08, owner): the server reads an English
   // answer in English, even with Hoai My picked, and keeps the Vietnamese way of saying English words in a Vietnamese
   // answer. Decided per message, so one chunk of an English answer that names "Hội thoại" stays English.
-  _chunkUrl(text, en = this._msgEnglish) {
+  _chunkUrl(text, en = this._msgEnglish, ai = this._ai) {
     const flag = en ? `&en=${encodeURIComponent(en)}` : "";
-    return `${this.ttsBackend}?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(this._voiceFor(text))}&rate=${encodeURIComponent(this.ttsRate)}${flag}`;
+    return `${this.ttsBackend}?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(this._voiceFor(text))}&rate=${encodeURIComponent(this.ttsRate)}${flag}${ai || ""}`;
   }
 
   _englishFlag(text) {
@@ -1500,6 +1505,7 @@ class TISAVoice {
     this.ttsChunks = null;
     this.ttsQueue = [];
     this.speechQueue = [];
+    this._queueAi = [];
     this._lastQueued = "";
     this.isPlaying = false;
     this._resumeRecognitionIfNeeded();   // mic từng bị tạm ngừng vì TTS → mở nghe lại

@@ -464,6 +464,8 @@
                    answers, each with male/female (voice-catalog.js). Owner report 23/10: female picked, male heard,
                    because a ChatGPT Live call speaks with its own voice list, not the reading voice. -->
               <div class="vc-now" id="vcNow" role="status"></div>
+              <!-- 31/12/2026 (chủ): mỗi cộng sự một giọng theo nam nữ, hoặc một giọng cho tất cả. tisa-giong.js vẽ. -->
+              <div id="giongKieu"></div>
               <div class="qs-field vc-field">
                 <div class="vc-lblcol">
                   <label class="qs-lbl" for="vcVoice" id="vcVoiceLbl" data-i18n="settings.vc_voice">Giọng TISA BOT</label>
@@ -1262,7 +1264,7 @@
   "/static/inbox-channels.js?v=5-v494",
   "/static/inbox-stats.js?v=4-v494",
   "/static/inbox-mau-the.js?v=2",
-  "/static/inbox-agent-chat.js?v=7-chot",
+  "/static/inbox-agent-chat.js?v=8-giong",
   "/static/conversations.js?v=43-v529"
  ],
  "usage": [
@@ -1324,7 +1326,7 @@
   <script src="/static/mic-test.js?v=1" defer></script>
   <script src="/static/voice-chunker.js?v=2"></script>
   <script src="/static/voice-lang.js?v=1"></script>
-  <script src="/static/voice.js?v=30-g1-gc1"></script>
+  <script src="/static/voice.js?v=31-giong"></script>
   <script src="/static/tisa-dao-nao.js?v=1"></script>
   <script src="/static/graph.js?v=17"></script>
   <script src="/static/pan-zoom.js?v=1"></script>
@@ -1401,8 +1403,10 @@
   <script src="/static/voice-live.js?v=7-g4"></script>
   <script src="/static/screen-awake.js?v=1"></script>
   <script src="/static/incoming-call.js?v=1"></script>
-  <script src="/static/call-bar.js?v=1-g2"></script>
-  <script src="/static/app.js?v=170-v509-v494-gc1"></script>
+  <script src="/static/call-bar.js?v=2-goi-noi"></script>
+  <script src="/static/tisa-giong.js?v=1"></script>
+  <script src="/static/tisa-goi-noi.js?v=2-giong"></script>
+  <script src="/static/app.js?v=172-giong"></script>
   <!-- Pinned answers bar above the main chat, Partners and Chat (chat-pins.js, 2026-11-24). After app.js: it reads
        window.TISAChatPinHost. -->
   <script src="/static/chat-pins.js?v=1"></script>
@@ -1476,8 +1480,8 @@
   <script src="/static/web-watch.js?v=3"></script>
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4-v494"></script>
-  <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=229-v616-gc1"></script>
+  <script src="/static/voice-catalog.js?v=2"></script>
+  <script src="/static/console.js?v=230-giong"></script>
   <script src="/static/mobile-chat.js?v=17-v494"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>

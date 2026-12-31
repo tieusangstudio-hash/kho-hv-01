@@ -9859,8 +9859,14 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
             cfg["image"]["strip_c2pa"] = bool(patch["strip_c2pa"])
     elif section == "voice":
         v = cfg.setdefault("voice", {})
-        if patch.get("tts_provider") in ("edge", "openai", "elevenlabs"):
+        if patch.get("tts_provider") in ("edge", "openai", "elevenlabs", "viet"):
             v["tts_provider"] = patch["tts_provider"]
+            v["da_chon_giong"] = True
+        import tisa_giong_viet   # 31/12/2026: bộ giọng Việt trên máy, mỗi cộng sự một giọng
+        if patch.get("viet_voice") in tisa_giong_viet.THEO_ID:
+            v["viet_voice"] = patch["viet_voice"]
+        if patch.get("giong_kieu") in tisa_giong_viet.KIEU:
+            v["giong_kieu"] = patch["giong_kieu"]
         for k in ("openai_tts_voice", "openai_tts_model", "elevenlabs_voice"):
             if patch.get(k):
                 v[k] = str(patch[k]).strip()
@@ -22884,12 +22890,16 @@ async def tts(
     voice: str = Query("en-US-EmmaMultilingualNeural"),
     rate: str = Query("+5%"),
     en: str = Query(""),
+    sid: str = Query(""),
+    brain: str = Query("brain"),
 ):
     """Sinh audio đúng nhà cung cấp đã chọn; lỗi không được âm thầm đổi giọng (giọng Việt miễn phí có giọng dự phòng, trình duyệt
     hiện một dòng báo khi đang đọc tạm: tisa_giong_du_phong).
 
     `en` ("1" | "0"): whether the whole message is English, decided by the browser. An English
-    answer is read in English, a Vietnamese one keeps the Vietnamese way of saying English words."""
+    answer is read in English, a Vietnamese one keeps the Vietnamese way of saying English words.
+
+    `sid`, `brain`: hội thoại đang đọc, để biết cộng sự nào đang nói (tisa_giong_viet: mỗi cộng sự một giọng)."""
     import sys
     from fastapi import HTTPException, Response
     if voice == "auto":
@@ -22903,6 +22913,12 @@ async def tts(
     # <audio> của Chrome phát dần mp3 chunked. `Accept-Ranges: none` để trình duyệt khỏi hỏi
     # Range trên một stream không có Content-Length.
     _stream_headers = {"Cache-Control": "no-cache", "Accept-Ranges": "none"}
+    import tisa_giong_viet as _gv
+    _viet, _edge_thay = await _gv.cho_tts(text, voice, rate, en, sid[:120], brain[:400], cfg)
+    if _viet is not None:
+        return StreamingResponse(_viet, media_type="audio/mpeg", headers=_stream_headers)
+    if _edge_thay:
+        voice, provider = _edge_thay, "edge"
 
     async def _edge_streaming():
         # Câu tiếng Việt xen từ tiếng Anh: đọc từ tiếng Anh theo kiểu người Việt nói ("GitHub
@@ -23216,6 +23232,7 @@ async def voice_options(brains: int = 1):
                            "default_model": p["default_model"]}
                           for pid, p in voice_brain.BRAIN_PROVIDERS.items() if pid],
         "tts": {"provider": v.get("tts_provider") or "edge",
+                "viet": _giong_viet_chinh(cfg),
                 "edge_voice": v.get("edge_voice") or "",
                 "openai_voice": v.get("openai_tts_voice") or "alloy",
                 "openai_key_set": bool(m.get("openai_api_key")),
@@ -23225,6 +23242,16 @@ async def voice_options(brains: int = 1):
                 "elevenlabs_key_set": bool(str(v.get("elevenlabs_key") or "").strip()),
                 "tam": _giong_tam()},
     }
+
+
+def _giong_viet_chinh(cfg: dict) -> str:
+    """Giọng chính khi nó thuộc bộ giọng Việt trên máy và bộ đó đang dùng được (hoặc người dùng đã tự chọn), ngược lại là ""."""
+    try:
+        import tisa_giong_viet
+        chon = tisa_giong_viet.giong_chinh(cfg)
+        return chon if (cfg.get("voice") or {}).get("tts_provider") == "viet" or tisa_giong_viet.dung_duoc() else ""
+    except Exception:  # noqa: BLE001 - thẻ Cài đặt vẫn mở được
+        return ""
 
 
 def _giong_tam() -> dict:
@@ -23292,14 +23319,26 @@ def _voice_partner_settings(cfg: dict, conv_sid: str, brain: str) -> dict:
     A missing, deleted or unrecognized agent/voice retains the existing system-wide voice.
     Never derive the voice from chat text or client-supplied agent identifiers.
     """
-    if str((cfg.get("voice") or {}).get("live_provider") or "") != "chatgpt":
-        return cfg
+    prov = str((cfg.get("voice") or {}).get("live_provider") or "")
     agent = _voice_agent(conv_sid, brain)
     if not agent:
         return cfg
+    if prov != "chatgpt":
+        # 31/12/2026: gọi bằng Gemini hay OpenAI Live cũng mỗi cộng sự một giọng, đúng giới của tên.
+        try:
+            import tisa_giong_viet
+            ds = list((voice_live.PROVIDERS.get(prov) or {}).get("voices") or [])
+            rieng = tisa_giong_viet.giong_goi(cfg, agent["brain"], agent["slug"], ds)
+        except Exception as e:  # noqa: BLE001 - cuộc gọi vẫn phải bắt đầu, bằng giọng chung
+            print(f"[giong viet] {type(e).__name__}: {e}", file=sys.stderr)
+            rieng = ""
+        return {**cfg, "voice": {**(cfg.get("voice") or {}), "live_voice": rieng}} if rieng else cfg
     try:
         meta, _ = _read_md(_agents_dir(agent["brain"]) / f"{agent['slug']}.md")
         selected = str(meta.get("chatgpt_voice") or "").strip()
+        # 31/12/2026: chưa chọn giọng riêng thì tự chọn đúng giới của tên; đang để "một giọng cho tất cả" thì dùng giọng chung.
+        import tisa_giong_viet
+        selected = tisa_giong_viet.giong_goi(cfg, agent["brain"], agent["slug"], list(voice_live.CHATGPT_VOICES), selected)
     except (OSError, ValueError, TypeError):
         return cfg
     if selected not in voice_live.CHATGPT_VOICES:
@@ -41605,6 +41644,12 @@ def _cau_hinh_goi_claude(session_id: str, brain: str):
     except Exception:  # noqa: BLE001 - lượt nói cũng lùi về lời dặn chung như vậy
         return conf
 
+
+try:
+    import tisa_giong_viet      # bộ giọng Việt trên máy, mỗi cộng sự một giọng (31/12/2026)
+    tisa_giong_viet.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_giong_viet] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 try:
     import tisa_giong_du_phong

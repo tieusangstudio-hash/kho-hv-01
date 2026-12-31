@@ -61,7 +61,7 @@ _khoa_moi_lock = threading.Lock()
 
 
 # ================================================================ gói nhẹ
-_BO_TRANG_THAI = {"accounts", "trinh-duyet", "local-ear", "nhieu-may", "chuyen-may", "sao-luu", "video", "kich_hoat", "tai-khoan",
+_BO_TRANG_THAI = {"accounts", "trinh-duyet", "local-ear", "giong-viet", "nhieu-may", "chuyen-may", "sao-luu", "video", "kich_hoat", "tai-khoan",
                   "cat-khi-cap-nhat", "bin", "branding-cache", "thung-rac-tisa", "temp", ".khoi-phuc-cho", "logs", "packs-staging"}
 _BO_THU_MUC = {"node_modules", ".git", "_npx", "_cacache", "_logs", ".npm", "code cache", "gpucache", "service worker", "cache", "thung-rac"}
 _BO_TEP = {"usage_index.db", "memory_index.db"}        # dựng lại được từ dữ liệu còn lại

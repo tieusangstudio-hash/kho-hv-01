@@ -44,7 +44,8 @@ const stopBtn = document.getElementById("stopBtn");
 let stopTag = null;        // tag phiên chat server phát qua message hello → Stop chỉ ngắt phiên MÌNH
 
 function updateStopBtn() {
-  const active = isProcessing || voice.isSpeaking() || liveDangNoi();
+  // Cuộc gọi đang ở hội thoại khác thì tiếng của nó dừng ở cửa sổ cuộc gọi, không phải nút Dừng của khung chat này.
+  const active = isProcessing || (!goiNgoaiManHinh() && (voice.isSpeaking() || liveDangNoi()));
   // 0.206.0: while TISA BOT works, typed text can still go out (as an add-on to the running turn).
   // 2026-11-19 (owner: "khi gõ trong lúc 1 lệnh đang chạy thì anh muốn nút ngắt lệnh chuyển thành nút gửi thêm việc
   // đang làm để không tốn thêm diện tích"): Stop and the add-on send share ONE spot. Text or an attachment in the box
@@ -84,12 +85,16 @@ function syncActiveUI() {
   updateStopBtn();
 }
 
-function stopCurrent() {
-  try { ketThucTheoLoi(false); } catch (e) {}
-  voice.stopSpeaking();
-  try { if (window.TISAVoiceLive && window.TISAVoiceLive.hush) window.TISAVoiceLive.hush(); } catch (e) {}   // Dừng tắt luôn tiếng của cuộc gọi Live và hàng chờ đọc kết quả
-  _docChoLive = [];
-  const sid = savedSessionId;
+function stopCurrent(chiDinh) {
+  // Nút Dừng truyền vào sự kiện bấm: chỉ một mã hội thoại (chuỗi) mới là "dừng đúng hội thoại này".
+  const sid = typeof chiDinh === "string" && chiDinh ? chiDinh : savedSessionId;
+  const coTieng = sid === sidTieng();
+  if (coTieng) {
+    try { ketThucTheoLoi(false); } catch (e) {}
+    voice.stopSpeaking();
+    try { if (window.TISAVoiceLive && window.TISAVoiceLive.hush) window.TISAVoiceLive.hush(); } catch (e) {}   // Dừng tắt luôn tiếng của cuộc gọi Live và hàng chờ đọc kết quả
+    _docChoLive = [];
+  }
   try { if (window.TISALenh) window.TISALenh.tamDungVi(sid); } catch (e) {}   // Dừng cũng tạm dừng /goal (0.290.0: không xoá)
   if (sid && adaptiveCurrent.has(sid)) adaptiveCancelled.add(adaptiveCurrent.get(sid));
   // Dừng ĐÚNG phiên đang xem (phiên nền khác vẫn chạy). Server huỷ lượt + gửi turn_done về.
@@ -108,12 +113,12 @@ function stopCurrent() {
       body: JSON.stringify({ session_id: sid }),
     }).catch(() => {});
   }
-  hideActivity();
+  if (sid === savedSessionId) hideActivity();
   // Nhớ lượt vừa dừng: turn_done của nó có thể về SAU khi lượt mới đã chạy (xem _luotDaDung).
   if (sid && turns[sid] && turns[sid].running && turns[sid].id) _luotDaDung[sid] = turns[sid].id;
   if (sid && turns[sid]) turns[sid].running = false;
   setSessionRunning(sid, false);
-  try { runActions(turn.turnDone()); } catch (e) {}   // bấm Dừng: hết lượt, orb theo đạo diễn
+  if (coTieng) { try { runActions(turn.turnDone()); } catch (e) {} }   // bấm Dừng: hết lượt, orb theo đạo diễn
   syncActiveUI();
 }
 function handsFreeActive() { return typeof handsFree !== "undefined" && handsFree; }
@@ -163,6 +168,9 @@ let _nhapGiongEl = null;
 function nhapGiong(text) {
   text = String(text || "").trim();
   if (voiceInterim) voiceInterim.textContent = "";
+  const ngoai = goiNgoaiManHinh();
+  try { if (window.TISAGoiNoi) window.TISAGoiNoi.nghe(ngoai ? text : ""); } catch (e) {}
+  if (ngoai) text = "";
   if (!text) {
     if (_nhapGiongEl) { try { _nhapGiongEl.remove(); } catch (e) {} _nhapGiongEl = null; }
     return;
@@ -364,7 +372,7 @@ function docCum(chunks, t) {
 function batDongHoCum() {
   if (_cumTimer) return;
   _cumTimer = setInterval(() => {
-    const t = savedSessionId ? turns[savedSessionId] : null;
+    const _sid = sidTieng(), t = _sid ? turns[_sid] : null;
     if (!t || !t.running) { clearInterval(_cumTimer); _cumTimer = null; return; }
     if (!voice.ttsEnabled || adaptive.holding()) return;
     docCum(cum.tick(Date.now(), !voice.isSpeaking()), t);
@@ -384,7 +392,7 @@ function noiTienDo() {
 // Đọc xong hết mới vẽ markdown đầy đủ (ảnh, link, bảng, chip hỏi lại). Chữ đã về từ model mà
 // chưa tới lượt phát thì chưa hiện.
 let _theoLoi = null;   // { el, text, ask, live, shown, chuaXong }
-function dangTheoLoi() { return handsFree && voice.ttsEnabled; }
+function dangTheoLoi() { return handsFree && voice.ttsEnabled && !goiNgoaiManHinh(); }
 function batTheoLoi(el, text, ask, live) {
   if (!el) return;
   if (_theoLoi && _theoLoi.el !== el) ketThucTheoLoi(false);
@@ -491,7 +499,7 @@ function runActions(acts) {
         voice.stopSpeaking();
         // 0.65.28: lượt vẫn chạy tiếp tới hết (không dừng), nhưng phần còn lại không đọc nữa, chỉ
         // hiện chữ. Không thì TISA BOT nói đè lên câu người dùng vừa chen vào.
-        const _tLuot = savedSessionId ? turns[savedSessionId] : null;
+        const _sidLuot = sidTieng(), _tLuot = _sidLuot ? turns[_sidLuot] : null;
         if (_tLuot && _tLuot.running) { _tLuot.imLoa = true; cum.reset(); }
         break;
       }
@@ -503,7 +511,7 @@ function runActions(acts) {
       case "resume_tts": voice.resumeSpeaking(); break;
       case "listen": voice.startListening(true, true); break;       // giữ tiếng đang tạm dừng
       case "abort_listen": voice._muteRecognition(); break;         // đóng recognition, mic mở lại sau khi đọc xong
-      case "stop_turn": stopCurrent(); break;
+      case "stop_turn": stopCurrent(sidTieng()); break;
       case "flush_deferred": (a.texts || []).forEach(t => { if (handsFree && voiceMode === "live") docQuaLive(t); else if (voice.ttsEnabled) voice.enqueueSpeak(t, { uncounted: true }); }); break;
       case "speak_filler": noiTienDo(); break;                    // V3: "để mình xem nhé" khi việc lâu
       default: break;
@@ -548,22 +556,84 @@ var _callMuted = false;
 // (the server stores every turn in it either way). Cleared on hang-up.
 var _callSid = null;
 function cuocGoiTrenManHinh() { return !_callSid || _callSid === savedSessionId; }
+// (31/12/2026, chủ: "bật nói chuyện với Đại Quảng Cáo rồi bấm qua cộng sự khác") Trước đây chỉ ChatGPT Live ở lại với
+// hội thoại đã gọi; gọi bằng Claude hay đường Cơ bản thì câu nói rơi vào cộng sự ĐANG HIỆN, còn ở trang khác thì tự mở một
+// hội thoại mới. Nay đường nào cũng ở lại: nghe, gửi và đọc trả lời đều của hội thoại đã gọi cho tới khi cúp máy, và cửa sổ
+// cuộc gọi (tisa-goi-noi.js) hiện ở mọi trang.
+function goiNgoaiManHinh() { return handsFreeActive() && !cuocGoiTrenManHinh(); }
+// Hội thoại đang giữ loa, micro và trạng thái "đang nghe / đang nói".
+function sidTieng() { return goiNgoaiManHinh() ? _callSid : savedSessionId; }
+let _goiTrong = false;   // cuộc gọi bấm lúc khung chat còn trống, chưa có tin nào trong hội thoại của nó
+// Một câu của cuộc gọi khi hội thoại đó KHÔNG hiện trên màn hình: gửi thẳng, không đụng khung chat đang mở. Đang trả lời
+// hay đứt mạng thì xếp hàng, guiCauChoLuot gửi tiếp.
+function guiTuCuocGoi(text) {
+  const msg = String(text || "").trim(), sid = _callSid;
+  if (!msg || !sid) return;
+  if ((turns[sid] && turns[sid].running) || !ws || ws.readyState !== WebSocket.OPEN) { xepCauChoLuot(msg); return; }
+  voice.stopSpeaking();
+  cum.reset();
+  ketThucTheoLoi(false);
+  voice.resetSpokenWords();
+  lamNongDoc();
+  nhapGiong("");
+  _goiTrong = false;
+  turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
+  setSessionRunning(sid, true);
+  runActions(turn.turnStart());
+  const payload = { message: boiNguCanh(msg, true), brain: currentBrainPath(), session_id: sid, voice: true, origin_chat: "",
+                    voice_input: true, voice_turn_id: String(turns[sid].id), wf_run: false, client_msg_id: newSid() };
+  _trackUnacked(sid, msg, [], payload);
+  _sendUnacked(_unacked[_unacked.length - 1]);
+}
+// Dừng nói mà không cúp máy: câu đang đọc im ngay, phần còn lại của lượt chỉ hiện chữ.
+function dungNoi() {
+  if (voiceMode === "live") { try { window.TISAVoiceLive.stopSpeaking(); } catch (e) {} return; }
+  runActions([{ type: "stop_tts", interrupted: true }]);
+  runActions(turn.ttsEnd());
+  setTimeout(guiCauChoLuot, 0);
+}
+// Nút "Về khung chat" của cửa sổ cuộc gọi. `kenh`: "agent:<mã>", "workflow:<mã>" hoặc rỗng (khung Trò chuyện).
+function veKhungGoi(kenh) {
+  const sid = _callSid;
+  if (!sid || cuocGoiTrenManHinh() && !kenh) { try { window.TISANav.go("chat"); } catch (e) {} return; }
+  const m = /^(agent|workflow):(.+)$/.exec(String(kenh || ""));
+  if (m && window.TISANapCham) {
+    window.TISANapCham.goi("congviec", () => { if (window.TISAWorkspace) window.TISAWorkspace.openCommand(m[1], m[2], sid); });
+    return;
+  }
+  try { window.TISANav.go("chat"); } catch (e) {}
+  // Trang Trò chuyện dựng xong mới mở: rời trang Cộng sự tự trả lại hội thoại trước đó.
+  setTimeout(() => { if (_callSid === sid && savedSessionId !== sid) openStoredSession(sid, null, _goiTrong ? { empty: true } : undefined); }, 60);
+}
 // Leaving a conversation during a call: drop what was still heading to it (half-heard words, a queued barge-in, a
 // reconnect resend) without ending the call. The same lines tatRanhTay runs before it hangs up.
 function boViecPhienCu() {
   _sendEpoch++;
+  if (voiceMode !== "live") {
+    // Gọi bằng Claude hay đường Cơ bản: câu đã nói vẫn là của cuộc gọi, không bỏ; chỉ bỏ tin gõ đang chờ của khung chat cũ.
+    if (!_callSid) { _callSid = savedSessionId || newSid(); _goiTrong = !savedSessionId; }
+    clearTimeout(_tinChoTimer); _tinChoTimer = null; _tinChoLuot = null;
+    clearTimeout(_tinDutMangTimer); _tinDutMangTimer = null;
+    _cauChoLuot = _tinDutMang.concat(_cauChoLuot); _tinDutMang = [];
+    if (_nhapGiongEl) { try { _nhapGiongEl.remove(); } catch (e) {} _nhapGiongEl = null; }
+    return;
+  }
   clearTimeout(_tinChoTimer); _tinChoTimer = null; _tinChoLuot = null;
   _cauChoLuot = []; _cauChoOpts = null;
   clearTimeout(_tinDutMangTimer); _tinDutMangTimer = null; _tinDutMang = [];
-  if (voiceMode !== "live") voice.cancelListening();   // the hands-free loop opens the mic again
 }
 var callBar = window.TISACallBar ? window.TISACallBar.create({
   el: document.getElementById("callBar"),
   t: (k, p) => window.t(k, p),
   onMute: (want) => datTatMic(want),
   onHangup: () => cupMay(),
-  onStopSpeak: () => { try { window.TISAVoiceLive.stopSpeaking(); } catch (e) {} },   // (V3.12)
+  onStopSpeak: () => dungNoi(),   // (V3.12) nút Dừng nói; 31/12/2026: có tác dụng cả khi gọi bằng Claude
+  onChange: (tt) => { try { if (window.TISAGoiNoi) window.TISAGoiNoi.cap(tt); } catch (e) {} },
 }) : null;
+try {
+  if (window.TISAGoiNoi) window.TISAGoiNoi.noi({ tatMic: (v) => datTatMic(v), cupMay: () => cupMay(), dungNoi: () => dungNoi(),
+    veKhung: (kenh) => veKhungGoi(kenh), sid: () => _callSid, trenManHinh: () => cuocGoiTrenManHinh(), brain: () => currentBrainPath() });
+} catch (e) {}
 const _TEN_LIVE_API = { gemini: "Gemini", openai: "OpenAI", "gpt-live": "GPT-Live" };
 function tenDuongGoi() {
   if (voiceMode !== "live") return _callInfo.brain === "claude" ? "Claude" : window.t("call.engine_basic");
@@ -612,7 +682,7 @@ function chuyenSangCoBan(cauDangNoi = "", ghiChu = "call.fallback") {
   voice.handsFree = true;
   adaptive.start();
   // The sentence that was heading to Live is not lost: it goes to the main model as a normal turn.
-  if (cauDangNoi) sendMessage(cauDangNoi);
+  if (cauDangNoi) { if (goiNgoaiManHinh()) guiTuCuocGoi(cauDangNoi); else sendMessage(cauDangNoi); }
   else voice.startListening();
   return true;
 }
@@ -669,7 +739,17 @@ async function napCaiDatGiong() {
   } catch (e) {}
 }
 // 2026-11-08: a call or dictation in a partner's chat is heard by the ear of that partner's own model.
-voice.sttSession = () => savedSessionId || "";
+voice.sttSession = () => sidTieng() || "";
+// 31/12/2026: mỗi cộng sự một giọng. Câu đọc mang theo hội thoại của nó, máy chủ biết đang là ai nói (tisa_giong_viet.py).
+function aiDangNoi(sid) { return sid ? `&sid=${encodeURIComponent(sid)}&brain=${encodeURIComponent(currentBrainPath() || "brain")}` : ""; }
+voice.layAi = () => aiDangNoi(sidTieng());
+// Gửi câu mà loa đang bật: mở sẵn máy đọc giọng Việt trong lúc AI còn nghĩ (nó tự tắt khi mười phút không ai nghe).
+let _nongDocLuc = 0;
+function lamNongDoc() {
+  if (!voice.ttsEnabled || Date.now() - _nongDocLuc < 60000) return;
+  _nongDocLuc = Date.now();
+  fetch("/tts/lam-nong", { method: "POST" }).catch(() => {});
+}
 voice.dangGoiLive = () => handsFree && voiceMode === "live";   // voice.js: đang gọi Live thì không đọc thêm giọng thứ hai
 napCaiDatGiong();
 window.TISAVoiceMode = { refresh: napCaiDatGiong, get: () => voiceMode, voice };
@@ -945,7 +1025,7 @@ async function batLive(wakeText = "", { som = false, lanThu = 0 } = {}) {
       if (role === "user") {
         if (text.trim()) { attention.keepActive(); _liveBusyUntil = Date.now() + 120000; }
         if (final && text.trim()) { try { if (window.TISATroLyNoi && window.TISATroLyNoi.nguoiNoi) window.TISATroLyNoi.nguoiNoi(text.trim()); } catch (e) {} }   // anh nói "xong rồi" lúc phần đang làm chờ anh
-        if (!trenManHinh) return;
+        if (!trenManHinh) { nhapGiong(final ? "" : text); return; }
         if (final && text.trim()) { nhapGiong(""); appendUserMessage(text.trim(), []); recordTurn("user", text.trim(), []); }
         else nhapGiong(text);
         return;
@@ -1328,6 +1408,7 @@ function handleMessage(data) {
     redrawRunningTurn();       // after baoDutMang: it removes the shared chip, the running turn's included
     if(adaptiveCapable) adaptiveOutbox.forEach(p=>ws.send(JSON.stringify(p.payload)));
     guiTinDutMang();           // và những câu nói lúc mất mạng được gửi đi, không bốc hơi
+    guiCauChoLuot();           // kể cả câu của cuộc gọi đang ở hội thoại khác
     return;
   }
   if (["voice_receipt","voice_commit_error"].includes(data.type)) { adaptiveReceipt(data); return; }
@@ -1361,6 +1442,7 @@ function handleMessage(data) {
   // chỉ tích luỹ vào buffer + đánh dấu "đang chạy" ở Lịch sử (server đã tự lưu vào DB).
   const sid = data.session_id || null;
   const isActive = !!sid && sid === savedSessionId;
+  const coTieng = !!sid && sid === sidTieng();   // hội thoại đang giữ loa: đang xem, hoặc đang gọi ở phía sau
   // CHỈ khung của một LƯỢT mới được dựng bộ đệm và đánh dấu phiên "đang chạy". Khung NGOÀI
   // lượt (push của việc nền, inbox...) tuyệt đối không được: `turn_done` đã xoá turns[sid] khi
   // lượt kết thúc, nên dựng lại ở đây là HỒI SINH một lượt đã chết với cờ running=true mà
@@ -1453,16 +1535,12 @@ function handleMessage(data) {
       // chen một bản tin vào giữa câu người dùng là cắt ngang họ. Hoãn tới lúc rảnh.
       // Khối thẻ mục tiêu (Resonance M4, chat-resonance.js) đã vẽ ở bong bóng trên: bóc khỏi bản dùng để ĐỌC.
       if (window.TISAResonance) data.content = window.TISAResonance.tach(data.content || "").clean;
-      if (voice.ttsEnabled) {
-        // Đọc phần chữ, không đọc khối ẩn TISA_VIEC.
-        const _doc = window.TISAViec ? window.TISAViec.tach(data.content || "").clean : (data.content || "");
-        if (handsFree && voiceMode === "live") { try { if (el) el.dataset.live = "1"; } catch (e) {} docQuaLive(_doc); }   // đang gọi Live: chỉ giọng của cuộc gọi đọc, không giọng Edge chồng lên
-        else if (turn.canSpeakNow()) voice.enqueueSpeak(_doc, { uncounted: true });
-        else turn.defer(_doc);
-      }
+      if (coTieng) docTinDay(data.content || "", el);
       try { if (el) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
     } else {
       try { nudgeCheck(data.session_id, data.content || ""); } catch (e) {}
+      // Kết quả việc nền của cộng sự đang gọi, lúc anh đang xem chỗ khác: vẫn đọc cho anh nghe.
+      if (coTieng && !daGoi && !/TISA_NHO/.test(data.content || "")) docTinDay(window.TISAResonance ? window.TISAResonance.tach(data.content || "").clean : (data.content || ""), null);
     }
     // Đang xem phiên KHÁC thì tin vẫn nằm trong kho phiên (server ghi trước khi bắn), chỉ là
     // không hiện ở khung đang mở. Làm tươi Lịch sử để phiên đó nổi lên - không thì kết quả
@@ -1531,12 +1609,13 @@ function handleMessage(data) {
   if (data.type === "status") {
     if (t) t.running = true;
     setSessionRunning(sid, true);
-    if (isActive) { runActions(turn.turnStart()); showActivity(escapeHtml(data.content || "")); syncActiveUI(); }
+    if (coTieng) runActions(turn.turnStart());
+    if (isActive) { showActivity(escapeHtml(data.content || "")); syncActiveUI(); }
   } else if (data.type === "tool_call") {
     if (t && window.TISASteps) t.buoc = window.TISASteps.nhan(t.buoc, data);
     emitTurnProgress(sid);
+    if (coTieng) runActions(turn.toolCall(data.tool || ""));
     if (isActive) {
-      runActions(turn.toolCall(data.tool || ""));
       veKhoiBuoc(t, true);
       // chip = dong dang chay + dong ho, luon nam duoi khoi. Ghi cung nhan RO VIEC nhu khoi
       // ("Chay lenh: git status") thay cho "Dang goi: Bash" (0.64.44).
@@ -1568,7 +1647,9 @@ function handleMessage(data) {
       // V3: đang nói chuyện bằng giọng thì chữ hiện THEO LỜI ĐỌC, không hiện trước loa.
       if (dangTheoLoi() && data.tts !== false && !t.imLoa) batTheoLoi(t.bubble, t.text, null, false);
       else henVeStream(t);   // 0.444.1: gom mẩu, không dựng lại cả bài mỗi vài ký tự
-      // Đọc NGAY đoạn trung gian (chỉ đọc phiên đang xem). OpenRouter gửi tts:false → đọc 1 lần ở cuối.
+    }
+    if (coTieng) {
+      // Đọc NGAY đoạn trung gian (chỉ đọc phiên đang giữ loa). OpenRouter gửi tts:false → đọc 1 lần ở cuối.
       // Voice V3: gom chữ stream thành CỤM đọc được (voice-chunker.js) thay vì đọc từng mẩu.
       // Trước đây mỗi khung stream của bộ não chính (vài từ) là một yêu cầu TTS riêng nên nghe
       // cà nhắc; làn nhanh gửi nguyên câu thì qua đây vẫn phát ngay. OpenRouter gửi tts:false
@@ -1584,7 +1665,8 @@ function handleMessage(data) {
     // Cùng luật cho MỌI lỗi engine (sai key, model 404, CLI thoát 1): bong bóng đỏ đã nói rõ,
     // vẽ thêm một bong bóng xám "(không có nội dung)" ngay dưới chỉ làm người dùng tưởng lỗi kép.
     if (t && (t.limit || (t.errored && !(t.text || "").trim())) && !(data.content || "").trim()) {
-      if (isActive) { hideActivity(); veKhoiBuoc(t, false); runActions(turn.turnDone()); }
+      if (isActive) { hideActivity(); veKhoiBuoc(t, false); }
+      if (coTieng) runActions(turn.turnDone());
       refreshUsage();
       return;
     }
@@ -1655,6 +1737,9 @@ function handleMessage(data) {
       try { if (finalText.trim() && t && ((t.buoc && t.buoc.so) || 0) >= 3 && window.TISAStar) window.TISAStar.moment("work"); } catch (e) {}
       // Mỗi lượt xong, Claude Code / Codex vừa báo hạn mức gói mới: vòng tròn cạnh chip Effort đọc lại (plan-limit.js).
       try { if (window.TISAPlanLimit) window.TISAPlanLimit.refresh(); } catch (e) {}
+      maybeAutoLearn();
+    }
+    if (coTieng) {
       // data.tts === false: khung "response" này KHÔNG được đọc (vd bản sửa lại sau khi bóc
       // TISA_LESSON của phiên trợ lý) - giống hệt cách nhánh "stream" đã tôn trọng data.tts.
       if (voice.ttsEnabled && t && data.tts !== false) {
@@ -1664,18 +1749,18 @@ function handleMessage(data) {
         // cắt ngang rồi phát lại từ đầu.
         if (!t.spoke && finalText) { voice.speak(finalText); t.spoke = true; }   // engine gửi tts:false: đọc 1 lần ở cuối
       } else cum.reset();
-      maybeAutoLearn();
     }
     refreshUsage();     // cập nhật panel Mức dùng sau mỗi lượt
   } else if (data.type === "error") {
     if (t && data.limit) t.limit = data.limit;
     if (t) t.errored = true;   // khung response rỗng theo sau không vẽ thêm "(không có nội dung)"
     try { if (window.TISALenh) window.TISALenh.baoLoi(sid); } catch (e) {}   // /goal không chạy tiếp qua một vòng lỗi
+    if (coTieng) runActions(turn.turnDone());   // lỗi cũng là hết lượt; turn_done theo sau chỉ lặp lại
+    if (coTieng && !isActive) { try { if (window.TISAGoiNoi) window.TISAGoiNoi.bao(data.content || ""); } catch (e) {} }
     if (isActive) {
       hideActivity();
       veKhoiBuoc(t, false);
       const errEl = appendTISAError(data.content);
-      runActions(turn.turnDone());   // lỗi cũng là hết lượt; turn_done theo sau chỉ lặp lại
       if (data.limit) {
         // Hết lượt gói thuê bao: câu báo là tin cuối của lượt (server không trả gì thêm), ghi
         // vào convo để F5 còn thấy, rồi gắn thẻ "tự chạy lại" dưới nó (limit-resume.js).
@@ -1699,10 +1784,10 @@ function handleMessage(data) {
     // này bằng đường kế tiếp. Bỏ những gì lần chạy đầu đã vẽ (câu "hết lượt" lỡ stream ra), để lại một dòng
     // nói vì sao đổi đường, rồi chờ câu trả lời của đường mới như một lượt thường.
     if (t) { t.text = ""; t.limit = null; t.errored = false; t.spoke = false; }
+    if (coTieng) cum.reset();
     if (isActive) {
       huyVeStream(t);
       if (t && t.bubble) { try { t.bubble.remove(); } catch (e) {} t.bubble = null; }
-      cum.reset();
       ghiDoiDuong(data.content || "");
       showActivity(escapeHtml(data.content || ""));
     }
@@ -1745,14 +1830,15 @@ function handleMessage(data) {
     // của phiên quy trình (trang Cộng sự) kết thúc bằng `stream` + `turn_done`, không có
     // `response` nào, nên trước đây chip đứng lại đếm giờ mãi dù kết quả đã in xong. Gọi thêm
     // một lần ở đây vô hại với lượt thường - hideActivity() là thao tác không cộng dồn.
-    if (isActive) { hideActivity(); veKhoiBuoc(t, false); syncActiveUI(); runActions(turn.turnDone()); cum.reset(); }
+    if (isActive) { hideActivity(); veKhoiBuoc(t, false); syncActiveUI(); }
+    if (coTieng) { runActions(turn.turnDone()); cum.reset(); }
     // T2: bong bóng hay mã tin còn chờ ghép của lượt này chỉ sống thêm một quãng ngắn (xem chat-reactions.js).
     try { if (window.TISAChatReactions) window.TISAChatReactions.turnDone(sid); } catch (e) {}
     // Lượt vừa xong có thể đã tạo hay cài skill, agent, workflow: menu "/" lần tới nạp lại, không dùng bản cũ.
     try { if (window.TISASlash && window.TISASlash.boCache) window.TISASlash.boCache(); } catch (e) {}
     if (sid) delete turns[sid];
     if (isActive && _tinChoLuot) guiTinCho();   // câu người dùng chen ngang: lượt cũ dừng hẳn rồi thì gửi
-    if (isActive) guiCauChoLuot();               // câu nói lúc đang trả lời (cuộc gọi): gửi nếu loa đã im
+    if (coTieng) guiCauChoLuot();                // câu nói lúc đang trả lời (cuộc gọi): gửi nếu loa đã im
     // 2026-11-08: a finished turn may have changed what the console pages show (a skill, a connection, a setting):
     // forget the copies they would otherwise draw first (fetch-gop.js).
     try { if (window.TISAFetchGop && window.TISAFetchGop.forget) window.TISAFetchGop.forget(); } catch (e) {}
@@ -1829,12 +1915,21 @@ function xepCauChoLuot(text, opts) {
 }
 function guiCauChoLuot() {
   if (!_cauChoLuot.length || !handsFree) return;
-  const sid = savedSessionId;
+  const sid = sidTieng();
   if (sid && turns[sid] && turns[sid].running) return;
   if (voice.isSpeaking() || voice.isPaused() || (voice.speechQueue && voice.speechQueue.length)) return;
   const t = _cauChoLuot.join(" "), opts = _cauChoOpts;
   _cauChoLuot = []; _cauChoOpts = null;
-  sendMessage(t, opts || undefined);
+  if (goiNgoaiManHinh()) guiTuCuocGoi(t);
+  else sendMessage(t, opts || undefined);
+}
+// Tin việc nền: đọc ngay nếu loa rảnh, không thì để dành. Bỏ khối ẩn TISA_VIEC, chỉ đọc phần chữ.
+function docTinDay(content, el) {
+  if (!voice.ttsEnabled) return;
+  const doc = window.TISAViec ? window.TISAViec.tach(content).clean : content;
+  if (handsFree && voiceMode === "live") { try { if (el) el.dataset.live = "1"; } catch (e) {} docQuaLive(doc); }   // đang gọi Live: chỉ giọng của cuộc gọi đọc, không giọng Edge chồng lên
+  else if (turn.canSpeakNow()) voice.enqueueSpeak(doc, { uncounted: true });
+  else turn.defer(doc);
 }
 // Lượt bị bấm Dừng (hay bị câu nói chen ngang dừng) mà chưa nhận turn_done: sid -> id lượt.
 // turn_done về sau khi lượt MỚI đã chạy thì thuộc về lượt cũ, không được xoá trạng thái lượt mới.
@@ -2019,6 +2114,14 @@ let _partnerCodeLoad = null;
 // đoán lại ý người dùng (xem workflow_chat.quyet_dinh_luot): bấm đúng nút Chạy thì chạy,
 // dù câu trong ô nhập có nghe như đang nói về chính quy trình.
 function sendMessage(text, opts) {
+  // Câu nói của cuộc gọi đang ở hội thoại khác (hay khung chat đang mở dở cộng sự khác): đi thẳng về cộng sự đang gọi.
+  if (_tuGiong && voiceMode !== "live" && handsFree && !(opts && opts.adaptive)
+      && (goiNgoaiManHinh() || (window.TISAWorkspace && !window.TISAWorkspace.canSend()))) {
+    _tuGiong = false;
+    if (!_callSid) { _callSid = newSid(); _goiTrong = !savedSessionId; }   // gọi từ khung trống rồi bỏ đi, giờ mới nói câu đầu
+    guiTuCuocGoi(text);
+    return;
+  }
   if (window.TISAWorkspace && !window.TISAWorkspace.canSend()) return;
   try { dropSuggest(); } catch (e) {}   // a suggestion belongs to the reply it followed
   let msg = (text || chatInput.value).trim();
@@ -2112,7 +2215,9 @@ function sendMessage(text, opts) {
     renderChips();
   }
   if (!savedSessionId) {
+    const _goiMoi = handsFree && !_callSid;
     savedSessionId = newSid();                           // hội thoại mới → mint id để định tuyến
+    if (_goiMoi) _callSid = savedSessionId;              // gọi từ khung trống: cuộc gọi thuộc hội thoại vừa sinh
     // Đang mở một project ở cột Lịch sử thì hội thoại mới rơi thẳng vào project đó, khỏi phải
     // gắn tay. Gắn NGAY tại đây vì đây là chỗ duy nhất biết "id này vừa được sinh ra".
     let _projClaim = null;
@@ -2173,14 +2278,18 @@ function sendMessage(text, opts) {
   if (document.body.classList.contains("brain-max")) {
     try { document.getElementById("brainMaxBtn").click(); } catch (e) {}
   }
-  voice.stopSpeaking();
-  cum.reset();
-  ketThucTheoLoi(false);       // bong bóng trước vẽ đủ
-  voice.resetSpokenWords();    // lượt mới đếm từ đã đọc lại từ 0
-  nhapGiong("");               // bong bóng nháp (chữ đang nghe) nhường chỗ cho tin thật
+  const _goiO = handsFree && !goiNgoaiManHinh();   // tin này thuộc cuộc gọi; gõ cho cộng sự KHÁC lúc đang gọi thì là tin thường
+  if (_goiO || !handsFree) {
+    voice.stopSpeaking();
+    cum.reset();
+    ketThucTheoLoi(false);       // bong bóng trước vẽ đủ
+    voice.resetSpokenWords();    // lượt mới đếm từ đã đọc lại từ 0
+    lamNongDoc();
+    nhapGiong("");               // bong bóng nháp (chữ đang nghe) nhường chỗ cho tin thật
+  }
   // Voice V3: đang ở phiên Live mà GÕ chữ thì đẩy thẳng vào phiên Live (cùng một cuộc nói
   // chuyện, TISA BOT đáp bằng giọng), không mở lượt chat riêng. Có file đính kèm thì đi đường thường.
-  if (voiceMode === "live" && !atts.length && window.TISAVoiceLive && window.TISAVoiceLive.isOn()) {
+  if (voiceMode === "live" && _goiO && !atts.length && window.TISAVoiceLive && window.TISAVoiceLive.isOn()) {
     chatInput.value = ""; chatInput.style.height = "auto";
     appendUserMessage(msg, []);
     recordTurn("user", msg, []);
@@ -2191,7 +2300,7 @@ function sendMessage(text, opts) {
   // loa bằng giọng Edge, trong khi model Live nghe "xem ảnh này" lại giao chính ảnh đó cho
   // ask_tisa: hai lượt bộ não, hai giọng chồng nhau. Nay gửi khung "ask" để server chạy MỘT lượt
   // và model Live đọc kết quả; socket chưa mở thì mới rơi về đường thường.
-  if (voiceMode === "live" && atts.length && _slash.type === "passthrough"
+  if (voiceMode === "live" && _goiO && atts.length && _slash.type === "passthrough"
       && window.TISAVoiceLive && window.TISAVoiceLive.isOn() && window.TISAVoiceLive.ask) {
     const liveMsg = boiNguCanh(tinDocFile(atts, msg), true);
     if (window.TISAVoiceLive.ask(liveMsg, msg, atts.map(a => a.name))) {
@@ -2245,13 +2354,13 @@ function sendMessage(text, opts) {
   // ngắt lời. Đứng SAU khối file ghim và TRƯỚC câu hỏi; rỗng thì không chèn gì.
   // `voice`: đang nói chuyện bằng giọng (tin từ mic, HAY gõ chữ khi mic rảnh tay đang bật):
   // câu trả lời sẽ đọc ra loa nên model phải trả lời ngắn như người đang nói (V3).
-  outMsg = boiNguCanh(outMsg, _tuGiong || handsFree);
+  outMsg = boiNguCanh(outMsg, _tuGiong || _goiO);
 
   chatInput.value = ""; chatInput.style.height = "auto";
   clearAttachments();
   turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
   setSessionRunning(sid, true);
-  runActions(turn.turnStart());
+  if (sid === sidTieng()) runActions(turn.turnStart());
   showActivity(window.t("app.act_thinking"));   // hiện NGAY trong khung chat, không đợi server báo
   syncActiveUI();
   // Server đóng dấu model đang chạy cho phiên ngay từ tin đầu -> bar hiện "ghim" tại chỗ.
@@ -2266,7 +2375,7 @@ function sendMessage(text, opts) {
   delete _gocCongSu[sid];
   const adaptiveMeta = adaptiveCapable && opts && opts.adaptive;
   const payload = { message: outMsg, voice_text: adaptiveMeta ? msg : undefined, brain: currentBrainPath(), session_id: sid,
-                          voice: _tuGiong || handsFree, origin_chat: _goc,
+                          voice: _tuGiong || _goiO, origin_chat: _goc,
                           voice_input: _tuGiong, voice_turn_id: String(turns[sid].id),
                           wf_run: !!(opts && opts.wfRun), ...(adaptiveMeta || {}) };
   if(adaptiveMeta) { adaptiveCurrent.set(sid,adaptiveMeta.utterance_id);adaptiveOutbox.set(adaptiveMeta.utterance_id,{payload,element:userElement,since:performance.now()}); }
@@ -2979,8 +3088,8 @@ function _veLaiPhien(id, sess, ticket, capNhat) {
         t.bubble.querySelector(".bubble").innerHTML = markdownToHtml(t.text, undefined, t.bubble.dataset.anhV);
       }
       showActivity(t.text ? Icons.msg("pen-line", window.t("app.act_writing")) : window.t("app.act_thinking"));
-      runActions(turn.turnStart());
-    } else {
+      if (id === sidTieng()) runActions(turn.turnStart());
+    } else if (id === sidTieng()) {
       runActions(turn.turnDone());   // đổi sang phiên không chạy gì: đừng kẹt ở "ĐANG SUY NGHĨ"
     }
     // Phiên này đang chờ gói thuê bao mở lại hạn mức → gắn thẻ "tự chạy lại" dưới tin cuối.
@@ -3755,7 +3864,7 @@ function docThanhTieng(msgEl, btn) {
   const b = msgEl.querySelector(".bubble");
   const text = window.TISAVisibleMarkdown(msgEl.dataset.md || (b ? b.innerText : "")).trim();
   if (!text) return;
-  voice.speak(text, { force: true });
+  voice.speak(text, { force: true, ai: aiDangNoi(savedSessionId) });   // tin trên màn hình là của cộng sự này, dù đang gọi người khác
   veNutDoc(btn, true);
   const cua = { el: msgEl, btn };
   // Watch for the end: the voice queue has no per-request callback, so poll it. A grace period covers the moment
@@ -5229,7 +5338,7 @@ function tatRanhTay() {
     _callMuted = false; voice.muted = false; liveWake.muted = false;
     try { if (window.TISAVoiceLive) window.TISAVoiceLive.setMuted(false); } catch (e) {}
     _docChoLive = [];
-    _callSid = null;
+    _callSid = null; _goiTrong = false;
     if (callBar) callBar.hide();
     voiceBtn.classList.remove("in-call");
     voiceBtn.title = window.t("bar.mic");
@@ -5439,7 +5548,7 @@ window.addEventListener("tisa:i18n", () => {
 });
 // Nút "Nghe thử" của thẻ Giọng nói (console.js renderVoiceCard) khi đường gọi là Cơ bản: đọc một
 // câu bằng giọng đang chọn. force: nghe thử là hành động chủ động, phải kêu kể cả khi loa đang tắt.
-window.TISAVoiceSample = () => voice.speak(window.t("app.voice_sample"), { force: true });
+window.TISAVoiceSample = () => voice.speak(window.t("app.voice_sample"), { force: true, ai: "" });
 // Loa đi theo cuộc gọi: bấm mic là gọi (bật loa), cúp máy là tắt (quick-settings.js giữ trạng thái).
 // Công tắc "Đọc trả lời bằng giọng" ở Cài đặt đã bỏ từ 0.65.19 vì trùng với nút mic.
 

@@ -56,7 +56,14 @@
       el.setAttribute("role", "status");
     }
 
+    // 31/12/2026: cửa sổ cuộc gọi nổi (tisa-goi-noi.js) hiện cùng trạng thái này ở mọi trang.
+    function report() {
+      if (!opts.onChange) return;
+      opts.onChange({ visible: !!startedAt, state: state, detail: detail, engine: engine, muted: muted,
+                      clock: startedAt ? clock((now() - startedAt) / 1000) : "" });
+    }
     function render() {
+      report();
       if (!el) return;
       var shown = muted ? "muted" : state;
       el.dataset.state = shown;
@@ -87,6 +94,7 @@
         if (timer) clearIntervalFn(timer);
         timer = null; startedAt = 0; muted = false;
         if (el) el.hidden = true;
+        report();
       },
       setState: function (next, info) {
         state = STATE_KEYS[next] ? next : "listening";

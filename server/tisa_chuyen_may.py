@@ -93,7 +93,7 @@ GOC_TEP_DU_LIEU = {".env"}
 DUOI_MA_NGUON = (".py", ".pyc", ".pyo", ".pyd", ".so", ".dylib", ".dll", ".exe", ".html", ".js", ".mjs", ".cjs", ".css", ".map",
                  ".sh", ".bat", ".ps1", ".vbs", ".command", ".service")
 THU_MUC_DU_LIEU_CO_MA = {"packs", "packs-state", "packs-staging", "plugin-data", "connector-home", "tisa_web"}
-THU_MUC_CHUONG_TRINH_TRONG_TRANG_THAI = {"channels", "routes", "lexicon", "data_phien_am", "offline_ear", "__pycache__"}
+THU_MUC_CHUONG_TRINH_TRONG_TRANG_THAI = {"channels", "routes", "lexicon", "data_phien_am", "offline_ear", "giong_viet", "__pycache__"}
 KENH_NHAN_TIN = ("telegram", "zalo_bot", "slack", "whatsapp", "discord", "lark", "wechat", "line", "viber", "threads", "instagram")
 CHE_DO_THU = VIEC / "che-do-thu.json"
 

@@ -68,7 +68,8 @@ _DEFAULT = {
     # Nhà cung cấp giọng đọc (TTS). edge = Edge TTS miễn phí (mặc định, dự phòng).
     # openai = OpenAI TTS (dùng model.openai_api_key). elevenlabs = ElevenLabs (key riêng).
     "voice": {
-        "tts_provider": "edge",                       # edge | openai | elevenlabs
+        "tts_provider": "edge",                       # edge | openai | elevenlabs | viet (bộ giọng trên máy, tisa_giong_viet)
+        "giong_kieu": "cong_su",                      # cong_su: mỗi cộng sự một giọng | co_dinh: một giọng cho tất cả
         "openai_tts_voice": "alloy",                  # alloy|echo|fable|onyx|nova|shimmer|ash|sage|coral
         "openai_tts_model": "gpt-4o-mini-tts",        # hoặc tts-1 / tts-1-hd
         "elevenlabs_key": "",

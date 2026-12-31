@@ -202,6 +202,10 @@ def _chosen_synth():
         import tts_eleven
         cfg = cfgmod.read_settings()
         if not tts_eleven.chosen(cfg):
+            import tisa_giong_viet
+            chinh = tisa_giong_viet.giong_chinh(cfg)
+            if chinh and tisa_giong_viet.dung_duoc():
+                return _viet_then_edge(chinh)
             return _edge
     except Exception:  # noqa: BLE001
         return _edge
@@ -215,6 +219,20 @@ def _chosen_synth():
             return await _edge(text, voice)
 
     return eleven_then_edge
+
+
+def _viet_then_edge(gid: str):
+    """31/12/2026: tin thoại tiếng Việt đọc bằng giọng chính của bộ giọng trên máy; câu tiếng Anh hay máy đọc hỏng thì về Edge."""
+    async def synth(text: str, voice: str) -> bytes:
+        import tisa_giong_viet
+        if tisa_giong_viet.thu_tieng(text) == "vi":
+            try:
+                return await tisa_giong_viet.doc_het(text, gid)
+            except Exception as e:  # noqa: BLE001
+                import sys
+                print(f"[voice note] giọng Việt: {type(e).__name__}: {e}", file=sys.stderr)
+        return await _edge(text, voice)
+    return synth
 
 
 async def _edge(text: str, voice: str) -> bytes:

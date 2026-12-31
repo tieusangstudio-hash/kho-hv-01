@@ -8963,7 +8963,7 @@
     const parts = [];
     if (goiClaude) parts.push(t("settings.vc_now_claude"));
     else if (call.engine === "basic" && o.voice_brain && o.voice_brain.id) parts.push(t("settings.vc_now_brain", { brain: o.voice_brain.label }));
-    if (tts.provider !== "openai" && tts.provider !== "elevenlabs" && tts.tam && tts.tam.du_phong) parts.push(t("app.voice_backup", { voice: tts.tam.chinh, backup: tts.tam.dang_doc }));
+    if (!tts.viet && tts.provider !== "openai" && tts.provider !== "elevenlabs" && tts.tam && tts.tam.du_phong) parts.push(t("app.voice_backup", { voice: tts.tam.chinh, backup: tts.tam.dang_doc }));
     if (CALL_REASON[call.reason]) parts.push(t(CALL_REASON[call.reason]));
     if (call.setting === "claude" && CLAUDE_DETAIL[call.detail]) parts.push(t(CLAUDE_DETAIL[call.detail]));
     if (call.engine !== "chatgpt" && !goiClaude && ["auto", "chatgpt"].includes(call.setting || "auto") && CHATGPT_DETAIL[call.detail]) parts.push(t(CHATGPT_DETAIL[call.detail]));
@@ -9000,12 +9000,17 @@
     const readSel = basic ? sel : $("vcReadVoice");
     // 0.298.0: the Edge voice saved on the server first; this browser's copy only when there is none.
     const edgeNow = tts.edge_voice || (edgeSel ? edgeSel.value : "");
-    const basicVoice = tts.provider === "openai" ? "openai:" + (tts.openai_voice || "alloy")
+    // 31/12/2026: bộ giọng Việt trên máy (tisa-giong.js) đứng đầu danh sách; `tts.viet` là giọng chính khi nó thuộc bộ này.
+    const GV = window.TISAGiong ? await window.TISAGiong.tai(true) : null;
+    if (gen !== _renderGen) return;
+    const motMotGiong = !!(GV && GV.kieu === "cong_su");
+    const basicVoice = tts.viet ? "viet:" + tts.viet : tts.provider === "openai" ? "openai:" + (tts.openai_voice || "alloy")
       : tts.provider === "elevenlabs" ? "elevenlabs" : "edge:" + edgeNow;
     const basicList = () => {
       const edgeOpts = edgeSel ? Array.from(edgeSel.options).map(x => opt("edge:" + x.value, x.textContent, basicVoice)).join("") : "";
       const oaOn = tts.openai_key_set || tts.provider === "openai";
-      return `<optgroup label="${esc(t("settings.vc_group_edge"))}">${edgeOpts}</optgroup>`
+      return (GV ? window.TISAGiong.nhom("viet:", basicVoice) : "")
+        + `<optgroup label="${esc(t("settings.vc_group_edge"))}">${edgeOpts}</optgroup>`
         + (oaOn ? `<optgroup label="OpenAI">${OPENAI_TTS_VOICES.map(x => opt("openai:" + x, nhanGiong(x), basicVoice)).join("")}</optgroup>` : "")
         + `<optgroup label="ElevenLabs">${opt("elevenlabs", t("settings.vc_eleven_opt"), basicVoice)}</optgroup>`;
     };
@@ -9026,7 +9031,7 @@
     $("vcReadRow").hidden = basic;
     // The first row says what it is for: one voice for everything on Basic, the call's own voice otherwise.
     $("vcVoiceLbl").textContent = basic ? t("settings.vc_voice") : t("settings.vc_voice_call");
-    $("vcVoiceSub").textContent = basic ? t("settings.vc_voice_sub_basic") : t("settings.vc_voice_sub_live", { engine: engineName });
+    $("vcVoiceSub").textContent = basic ? t(motMotGiong ? "giong.main_sub" : "settings.vc_voice_sub_basic") : t("settings.vc_voice_sub_live", { engine: engineName });
     tryBtn.hidden = call.engine === "api";   // giọng của Live qua API không có mẫu thu sẵn
     $("vcVoiceNote").hidden = !(basic && readSel.value.startsWith("edge:"));
     $("vcRateRow").hidden = !basic;          // tốc độ đọc chỉ áp cho giọng đọc của đường Cơ bản
@@ -9040,7 +9045,10 @@
     const chuChon = (s) => { const o2 = Array.from(s.options || []).find(x => x.value === s.value); return o2 ? o2.textContent : ""; };
     const capNhatNghe = () => {
       const docLbl = chuChon(readSel);
-      $("vcNow").innerHTML = (basic
+      $("vcNow").innerHTML = (motMotGiong
+        ? `<div>${esc(t("giong.now_each", { voice: chuChon(basic ? readSel : sel) }))}</div>`
+          + (basic ? "" : `<div>${esc(t("settings.vc_hear_read", { voice: docLbl }))}</div>`)
+        : basic
         ? `<div>${esc(t("settings.vc_hear_basic", { voice: docLbl }))}</div>`
         : `<div>${esc(t("settings.vc_hear_call", { engine: engineName, voice: chuChon(sel) }))}</div>`
           + `<div>${esc(t("settings.vc_hear_read", { voice: docLbl }))}</div>`)
@@ -9076,7 +9084,10 @@
         // cả trên máy chủ để máy khác và ghi chú giọng nói dùng đúng giọng này.
         if (edgeSel) { edgeSel.value = val.slice(5); edgeSel.dispatchEvent(new Event("change")); }
         r = await luuGiong({ tts_provider: "edge", edge_voice: val.slice(5) });
-        tts.provider = "edge"; tts.edge_voice = val.slice(5);
+        tts.provider = "edge"; tts.edge_voice = val.slice(5); tts.viet = "";
+      } else if (val.startsWith("viet:")) {
+        r = await luuGiong({ tts_provider: "viet", viet_voice: val.slice(5) });
+        tts.provider = "viet"; tts.viet = val.slice(5);
       } else if (val.startsWith("openai:")) {
         r = await luuGiong({ tts_provider: "openai", openai_tts_voice: val.slice(7) });
         tts.provider = "openai";
@@ -9101,6 +9112,7 @@
     };
     if (!basic) readSel.onchange = () => pickReading(readSel.value);
     capNhatNghe();
+    if (window.TISAGiong) window.TISAGiong.ve($("giongKieu"), renderVoiceCard);
     // Nghe thử: ChatGPT Live phát mẫu thu sẵn (dashboard/voices/<giọng>.mp3, không mở phiên
     // realtime nào); đường Cơ bản đọc một câu bằng giọng đang chọn (app.js TISAVoiceSample).
     tryBtn.onclick = () => {

@@ -60,6 +60,13 @@ def trang_thai() -> dict:
     return {"du_phong": tam, "chinh": TEN.get(_TT["chinh"], ""), "dang_doc": TEN.get(_TT["dang_doc"], "") if tam else ""}
 
 
+def bao_thay(chinh: str, ten: str) -> None:
+    """Bộ giọng Việt trên máy (tisa_giong_viet) đang đọc thay một giọng Microsoft câm: ghi lại để giao diện báo, và vẫn thử ngầm."""
+    TEN.setdefault("viet:" + ten, ten)
+    _TT.update(chinh=chinh, dang_doc="viet:" + ten, luc=time.time())
+    _hen_thu(chinh, THAM_DO_S)
+
+
 # ---------------------------------------------------------------- giọng Linh có sẵn trên máy Mac
 def _tim_linh() -> bool:
     if sys.platform != "darwin":
@@ -291,7 +298,9 @@ def gan(app, cau_hinh_goi=None) -> None:
         import voice_brain
         import config
         nha = str((config.read_settings().get("voice") or {}).get("tts_provider") or "edge").lower()
-        if voice and nha == "edge":              # giọng OpenAI, ElevenLabs tốn tiền từng câu: không dò
+        import tisa_giong_viet
+        _KIEM["nong"] = asyncio.create_task(tisa_giong_viet.lam_nong())     # máy đọc giọng Việt nạp mất vài giây
+        if voice and nha == "edge" and not tisa_giong_viet.dung_duoc():              # giọng OpenAI, ElevenLabs tốn tiền từng câu: không dò
             _KIEM["task"] = asyncio.create_task(kiem_giong(voice[:80]))
         try:
             conf = await asyncio.to_thread(cau_hinh_goi, session[:120], brain[:200]) if cau_hinh_goi else None
