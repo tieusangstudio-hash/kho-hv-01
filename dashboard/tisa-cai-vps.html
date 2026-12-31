@@ -316,7 +316,7 @@ summary { cursor: pointer; font-weight: 700; }
   async function nm(viec, d) {
     var r = await fetch("/tisa-nhieu-may/api/" + viec, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d || {}) }), j = {};
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || "TISA BOT chưa trả lời, thử lại sau ít phút.");
+    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || "TISA BOT chưa trả lời, thử lại sau ít phút."); loi.cho = j.cho; throw loi; }
     return j;
   }
   function batKho() {
@@ -324,18 +324,23 @@ summary { cursor: pointer; font-weight: 700; }
     nm("bat", {}).then(nap, function (e) { n.disabled = false; daVeBat = ""; S.bat_may = { gd: "loi", loi: e.message }; veBat(); });
   }
   var DOI = 0;
+  var NHAN = false;                      // VPS còn nhận dữ liệu: trang tự chờ rồi giao lại, khỏi bấm nhiều lần
   function choChinh() {                 // giao việc trực khách cho VPS ngay ở đây, khỏi về trang Nhiều máy
-    var n = this; n.disabled = true; n.textContent = "Đang chuyển...";
-    nm("che-do", { che_do: "phu", may_chu: (S.vps || {}).id }).then(function () { DOI = Date.now(); daVe4 = ""; nap(); }, function (e) { n.disabled = false; n.textContent = "Cho VPS làm máy chính"; $("loi4").textContent = e.message; hien("loi4", true); });
+    var n = $("choChinh"); if (n) { n.disabled = true; n.textContent = "Đang chuyển..."; }
+    nm("che-do", { che_do: "phu", may_chu: (S.vps || {}).id }).then(function () { NHAN = false; DOI = Date.now(); daVe4 = ""; nap(); }, function (e) {
+      NHAN = !!e.cho; daVe4 = ""; ve4(coSan4);
+      if (NHAN) setTimeout(choChinh, 5000); else { $("loi4").textContent = e.message; hien("loi4", true); }
+    });
   }
   function ve4Nhieu(m) {
     var mo = m.id ? "/tisa-nhieu-may/mo/" + esc(m.id) : "", cho = !m.id || m.dang_nhan || !m.dang_bat;
     return "<p><b>VPS đã cài xong.</b> " + (cho ? "VPS đang nhận cộng sự, kỹ năng, bộ não từ máy này. Để máy tính mở thêm một lúc, trang này tự cập nhật." : "VPS đã nhận cộng sự, kỹ năng, bộ não từ máy này. Còn hai việc, làm một lần.") + "</p>" +
       '<ol class="viec-ds"><li><b>Gắn AI cho VPS.</b> Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Trang mở ra chỉ từng nút.' + (mo ? '<div class="hang"><a class="nut' + (m.chinh ? " phu" : "") + '" target="_blank" rel="noopener" href="' + mo + '?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + mo + '">Mở VPS</a></div><p class="mo">VPS mở ra trang chính thì vào Hệ thống, Nhiều máy, bấm Gắn AI.</p>' : "") + "</li>" +
-      "<li>" + (m.chinh ? "<b>VPS đang là máy chính.</b> Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách." : DOI && Date.now() - DOI < 180000 ? "<b>Đang chuyển việc sang VPS.</b> Hai máy tự khởi động lại, khoảng 1 phút." : "<b>Cho VPS làm máy chính.</b> VPS nhận khách, chạy lịch, giữ tên miền. Máy tính lui về dự phòng, vẫn dùng như thường. Gắn AI xong rồi mới bấm." + (cho ? "" : '<div class="hang"><button class="nut phu" id="choChinh">Cho VPS làm máy chính</button></div>')) + '<div class="loi an" id="loi4" role="alert"></div></li></ol><div class="hang"><a class="nut phu" href="/tisa-nhieu-may/">Xem các máy</a></div>';
+      "<li>" + (m.chinh ? "<b>VPS đang là máy chính.</b> Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách." : DOI && Date.now() - DOI < 180000 ? "<b>Đang chuyển việc sang VPS.</b> Hai máy tự khởi động lại, khoảng 1 phút." : NHAN ? "<b>VPS đang nhận dữ liệu.</b> Để máy tính mở. Nhận xong là VPS tự lên làm máy chính, không cần bấm lại." : "<b>Cho VPS làm máy chính.</b> VPS nhận khách, chạy lịch, giữ tên miền. Máy tính lui về dự phòng, vẫn dùng như thường. Gắn AI xong rồi mới bấm." + (cho ? "" : '<div class="hang"><button class="nut phu" id="choChinh">Cho VPS làm máy chính</button></div>')) + '<div class="loi an" id="loi4" role="alert"></div></li></ol><div class="hang"><a class="nut phu" href="/tisa-nhieu-may/">Xem các máy</a></div>';
   }
+  var coSan4;
   function ve4(coSan) {
-    var m = S.vps || {}, khoa = [S.he, m.id, m.dang_bat, m.chinh, m.dang_nhan, DOI && Date.now() - DOI < 180000, coSan].join();
+    var m = S.vps || {}, khoa = [S.he, m.id, m.dang_bat, m.chinh, m.dang_nhan, DOI && Date.now() - DOI < 180000, NHAN, coSan].join(); coSan4 = coSan;
     if (khoa === daVe4) return;
     daVe4 = khoa; NHAP = null; $("mk").value = "";
     $("than4").innerHTML = (S.he === 2

@@ -47,7 +47,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
 <script>
 (function () {
   "use strict";
-  var goc = document.getElementById("goc"), S = null, ban = false, LOI = "", BAO = "", hen = 0, DOI = false;
+  var goc = document.getElementById("goc"), S = null, ban = false, LOI = "", BAO = "", hen = 0, DOI = false, NHAN = false;
   var K = { hang: "claude", cach: "goi", muc: "thong_minh", khoa: "", link: "", ma: "", dan: "", cho: "", mo: false };
   var TEN = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini" };
   (function () {
@@ -64,7 +64,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
     var r, j = {};
     try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được VPS. Kiểm tra mạng rồi bấm lại."); }
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "VPS chưa trả lời, đợi một phút rồi bấm lại."));
+    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "VPS chưa trả lời, đợi một phút rồi bấm lại.")); loi.cho = j.cho; throw loi; }
     return j;
   }
   function ai(viec, d) { return goi("/tisa-cai-vps/ai/" + viec, d); }
@@ -112,6 +112,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
   function buocChinh() {
     if (!S.nhieu_may) return buoc("2", "Xong", h("p", null, "VPS trả lời khách được rồi."), true);
     if (S.chinh && !DOI) return buoc("2", "VPS đang là máy chính", h("p", null, "Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách và chạy lịch."), true);
+    if (NHAN) return buoc("2", "VPS đang nhận dữ liệu", h("p", null, "Để máy tính mở. VPS nhận xong là tự lên làm máy chính, không cần bấm lại."));
     if (DOI) return buoc("2", "Đang chuyển việc sang VPS", h("p", null, "VPS và máy tính tự khởi động lại, khoảng 1 phút. Trang này tự báo khi xong."));
     return buoc("2", "Cho VPS làm máy chính", [h("p", null, "VPS sẽ nhận khách, chạy lịch, giữ tên miền và bảng Đội Quân. Máy tính lui về dự phòng, vẫn dùng như thường."),
       h("p", { "class": "mo" }, "Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính. Muốn VPS giữ thì đổi ở trang Nhiều máy, mục Máy nào giữ kết nối nào."),
@@ -170,7 +171,12 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
   async function duoc(j) { thoiLink(); K.mo = false; K.khoa = ""; BAO = j.chu; await nap(true); scrollTo(0, 0); }
   function xongGoi() { clearTimeout(hen); return lam(async function () { try { await duoc(await ai("goi-xong", { hang: K.hang, muc: K.muc })); } catch (e) { thoiLink(); await nap(true); throw e; } }); }
   function ganKhoa() { if (!K.khoa.trim()) { LOI = "Dán khóa API vào ô trước đã."; ve(); return hienLoi(); } return lam(async function () { await duoc(await ai("khoa", { hang: K.hang, khoa: K.khoa, muc: K.muc })); }); }
-  function lamChinh() { return lam(async function () { await goi("/tisa-nhieu-may/api/che-do", { che_do: "chu" }); DOI = true; BAO = ""; setTimeout(doiChinh, 5000); }); }
+  function lamChinh() {                 // VPS còn đang nhận dữ liệu thì trang tự chờ rồi giao lại, khỏi bấm nhiều lần
+    return lam(async function () {
+      try { await goi("/tisa-nhieu-may/api/che-do", { che_do: "chu" }); } catch (e) { NHAN = !!e.cho; if (!NHAN) throw e; BAO = ""; setTimeout(function lai() { if (ban) setTimeout(lai, 1500); else lamChinh(); }, 5000); return; }
+      NHAN = false; DOI = true; BAO = ""; setTimeout(doiChinh, 5000);
+    });
+  }
   async function doiChinh() { try { S = await ai("tinh-trang"); if (S.chinh && !S.cho_doi) DOI = false; ve(); } catch (e) {} if (DOI) setTimeout(doiChinh, 5000); }
   async function nap(im) { try { S = await ai("tinh-trang"); } catch (e) { if (!im) LOI = e.message; } if (!im) ve(); }
   nap();

@@ -740,6 +740,10 @@ def dat_che_do(che_do: str, may_chu: str = "", may_phu: str = "", may_lich: str 
     return dat_vai(gan)
 
 
+class DangNhan(ValueError):
+    """Máy được giao việc còn đang nhận dữ liệu: chưa phải lỗi, trang tự chờ rồi giao lại."""
+
+
 def dat_vai(gan: dict) -> dict:
     gan = {k: v for k, v in (gan or {}).items() if k in VAI}
     if not gan.get("cong", "x"):
@@ -751,7 +755,8 @@ def dat_vai(gan: dict) -> dict:
             raise ValueError(f"Máy {may[v].get('ten')} đang tắt, không giao vai {TEN_VAI[k]} được. Bật máy đó lên trước.")
     dang_nhan = [v for v in set(gan.values()) if v and (str((may.get(v) or {}).get("ban") or "").startswith("Đang") or (v == toi and _tt.get("tien_do")))]
     if dang_nhan:
-        raise ValueError(f"Máy {(may.get(dang_nhan[0]) or {}).get('ten') or ten_may()} đang nhận dữ liệu, chưa giao việc được. Đợi nhận xong rồi đổi.")
+        ten = str((may.get(dang_nhan[0]) or {}).get("ten") or ten_may())
+        raise DangNhan(f"{ten if ten.lower().startswith('máy ') else 'Máy ' + ten} đang nhận dữ liệu, chưa giao việc được. Đợi nhận xong rồi đổi.")
     d = _goi("POST", "/dat-vai", {"gan": gan})
     nhat_ky("dat_vai", gan=gan)
     try:
@@ -2028,7 +2033,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
     trang = ROOT / "dashboard" / "tisa-nhieu-may.html"
 
     def _loi(e, ma=400):
-        return JSONResponse({"ok": False, "loi": str(e)}, status_code=ma)
+        return JSONResponse({"ok": False, "loi": str(e), **({"cho": True} if isinstance(e, DangNhan) else {})}, status_code=ma)
 
     async def _body(req):
         try:
