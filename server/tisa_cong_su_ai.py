@@ -192,7 +192,7 @@ async def _xuat_chay(da_id: str, cao: str, chep_vao: str, edit=None) -> None:
             raise RuntimeError("máy chưa có Chrome/Edge để vẽ lớp chữ khi xuất")
         cong = _cong_trong()
         proc = subprocess.Popen([exe, "--headless=new", "--remote-debugging-port=%d" % cong, "--remote-debugging-address=127.0.0.1",
-                                 "--user-data-dir=%s" % tam, "--no-first-run", "--no-default-browser-check", "--mute-audio",
+                                 "--user-data-dir=%s" % tam, "--no-first-run", "--no-default-browser-check", "--mute-audio", "--use-mock-keychain",
                                  "--window-size=1440,1000", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ws = ""
         for _ in range(60):

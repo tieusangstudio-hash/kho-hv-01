@@ -1285,6 +1285,18 @@ def _http_json(path: str, timeout: float = 4.0, method: str = "GET", cong: int =
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
+def _co_chuoi_khoa() -> list:
+    """(31/12/2026) Mac: thư mục nhà không có chuỗi khóa (bản chạy thử dùng nhà giả) thì Chrome làm macOS bật bảng "Không tìm thấy Chuỗi khóa".
+    Khi đó cho Chrome dùng khóa giả. Máy thật có chuỗi khóa thì KHÔNG thêm cờ này, vì thêm là mất hết phiên đã đăng nhập."""
+    if sys.platform != "darwin" or (Path.home() / "Library/Keychains/login.keychain-db").exists():
+        return []
+    try:
+        co = subprocess.run(["/usr/bin/security", "default-keychain"], capture_output=True, timeout=5).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [] if co else ["--use-mock-keychain"]
+
+
 async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> dict:
     """Mở cửa sổ của MỘT trình duyệt (mỗi trình duyệt một hồ sơ và một cổng riêng). Đã mở thì đưa lên trước, có url thì mở thêm tab.
     (V4.59) Trình duyệt bật "chạy ngầm" (cờ ngam) thì bật không cửa sổ; hien=True (anh bấm Mở để đăng nhập) thì vẫn hiện cửa sổ."""
@@ -1323,6 +1335,7 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
         pass
     args = [exe, "--remote-debugging-port=%d" % _cong(hoso), "--remote-debugging-address=127.0.0.1", "--user-data-dir=%s" % pf, "--profile-directory=Default", "--no-first-run",
             "--no-default-browser-check", "--restore-last-session", "--disable-features=Translate,MediaRouter", "--window-size=1280,880", "--lang=vi"]
+    args += _co_chuoi_khoa()
     ngam = bool(HEADLESS or x.get("khung") or (x.get("ngam") and not hien))
     if ngam:
         args.append("--headless=new")
