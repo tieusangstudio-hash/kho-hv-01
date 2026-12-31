@@ -728,6 +728,7 @@ class TunnelManager:
                     continue
             if stop.is_set():
                 break
+            kill_stray()        # one left by a killed TISA BOT: starting before autostart() would overwrite its pid and lose it
             cmd, env = self._command(binary, sec)
             self.state, self.url, self.ingress, self.since = "starting", "", [], 0.0
             self.locations = {}

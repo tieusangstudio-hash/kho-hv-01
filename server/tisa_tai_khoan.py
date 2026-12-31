@@ -529,8 +529,12 @@ def nhan_so(xn: str = "") -> dict:
 def nhan_khoa(j: dict) -> None:
     """Cất khoá máy vừa nhận từ Cổng (đăng nhập bằng trình duyệt, hoặc VPS vào bằng mã cài)."""
     cu = doc()
+    khac = cu.get("may_id") != j["may_id"]
+    if khac:                    # sang tài khoản khác: địa chỉ của tài khoản trước tắt ngay, không để nó còn mở vào máy này
+        _tat_ham()
+    ham = cu.get("ham") or {"bat": not _co_duong_ham_rieng()}
     ghi(khoa=_khoa_rieng().encrypt(j["khoa"].encode()).decode(), may_id=j["may_id"], ten=j["ten"], noi_luc=time.time(), bi_khoa=None, ly_do=None, da_go=None,
-        loi_nhip=None, vai=j["vai"], ham=cu.get("ham") or {"bat": not _co_duong_ham_rieng()},
+        loi_nhip=None, vai=j["vai"], ham={k: ham[k] for k in ("bat", "thay") if k in ham} if khac else ham,
         chon=True if j["vai"] == "chinh" else cu.get("chon") if cu.get("may_id") == j["may_id"] else None,
         vai_ap=cu.get("vai_ap") if cu.get("may_id") == j["may_id"] else None)
     nhat_ky(f"đã nối tài khoản, vai {j['vai']}")
@@ -680,9 +684,16 @@ def _cfg_ham() -> dict:
     return remote_tunnel.section()
 
 
+def _cua_cong(host) -> bool:
+    """Địa chỉ do trang tài khoản cấp (ten.tisaagent.com), của tài khoản nào cũng vậy. Không bao giờ là tên miền riêng của chủ."""
+    goc = re.sub(r"^https?://|:\d+$", "", cau_hinh()["cong"])
+    return str(host or "").lower().endswith((".tisaagent.com", "." + (goc or "tisaagent.com")))
+
+
 def _ham_cua_ta() -> bool:
-    h, s = doc().get("ham") or {}, _cfg_ham()
-    return bool(h.get("dia_chi")) and s.get("mode") == "token" and s.get("hostname") == h["dia_chi"]
+    """Đường đang cài là địa chỉ tisaagent.com. Nhận theo tên chứ không chỉ theo sổ: máy đổi tài khoản thì sổ đã sang trang mới."""
+    s = _cfg_ham()
+    return s.get("mode") == "token" and bool(s.get("hostname")) and (s["hostname"] == (doc().get("ham") or {}).get("dia_chi") or _cua_cong(s["hostname"]))
 
 
 def _co_duong_ham_rieng() -> bool:
@@ -695,7 +706,7 @@ def _tat_ham() -> None:
         return
     import config as cfgmod
     import remote_tunnel
-    cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": False}})
+    cfgmod.update_settings({remote_tunnel.SETTINGS_KEY: {"enabled": False, "token": "", "hostname": ""}})      # mở lại thì xin mã mới
     remote_tunnel.MANAGER.stop()
 
 
@@ -719,7 +730,7 @@ def _giu_ham(j: dict) -> None:
     import remote_tunnel
     if not cfgmod.auth_enabled() or mat_khau_goc():       # mật khẩu có sẵn ai cũng biết: chưa đổi thì chưa mở ra Internet
         return _loi_ham(h, "can_mat_khau")
-    if h.get("dia_chi") and h["dia_chi"] == j.get("dia_chi") and h.get("lan") == j.get("ham_lan") and _ham_cua_ta() and _cfg_ham().get("enabled"):
+    if h.get("dia_chi") and h["dia_chi"] == j.get("dia_chi") and h.get("lan") == j.get("ham_lan") and _cfg_ham().get("hostname") == h["dia_chi"] and _cfg_ham().get("enabled"):
         return _loi_ham(h, "")
     if _co_duong_ham_rieng() and not h.get("thay"):
         return _loi_ham(h, "dang_dung_duong_khac")
