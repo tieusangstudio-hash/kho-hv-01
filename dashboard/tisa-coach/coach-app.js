@@ -3418,7 +3418,7 @@
     var L = window.TISAVoiceLive;
     if (!L) { NOI.live = false; ngheTL(); return; }
     try { L.unlock(); } catch (e) {}
-    capNhatNoi("📞 Đang nối ChatGPT Live…");
+    capNhatNoi("📞 Đang nối cuộc gọi…");
     fetch("/tisa-coach/api/goi-giong", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ ho_so: hoSo("chat") }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!NOI.bat) return;
@@ -3428,9 +3428,10 @@
         L.start({ sessionId: function () { return "coach:" + j.ma; }, brain: function () { return "brain"; }, language: "vi-VN",
           onReady: function () { daNoi = true; capNhatNoi("🎙 Đang đàm thoại với Trợ lý, cứ nói tự nhiên. Bấm nút đỏ để kết thúc"); },
           onTranscript: function (vai, chu, xong) { if (xong) ghiLoiGoi(vai, chu); },
-          onError: function (c) {
+          onError: function (c, ma) {
             if (!NOI.bat) return;
-            if (!daNoi) { NOI.live = false; toast("Máy chưa mở được ChatGPT Live, chuyển sang đàm thoại cơ bản (nghe, trả lời, đọc to).", false); try { L.stop(); } catch (e) {} ngheTL(); return; }
+            // use_basic: người dùng không chọn đường Live (chọn Claude hay Cơ bản) nên đây không phải lỗi, khỏi báo.
+            if (!daNoi) { NOI.live = false; if (ma !== "use_basic") toast("Máy chưa mở được ChatGPT Live, chuyển sang đàm thoại cơ bản (nghe, trả lời, đọc to).", false); try { L.stop(); } catch (e) {} ngheTL(); return; }
             toast(/^mic/.test(String(c)) ? LOI_MIC.denied : "Cuộc gọi bị ngắt (" + c + ").", true);
           },
           onClosed: function () { if (NOI.bat && NOI.live && daNoi) capNhatNoi("Cuộc gọi tạm nghỉ vì im lặng. Cứ nói để nói tiếp, hoặc bấm nút đỏ để kết thúc"); }

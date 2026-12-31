@@ -8932,6 +8932,9 @@
     auto_api: "settings.vc_reason_auto_api", auto_basic: "settings.vc_reason_auto_basic",
     chosen_unavailable: "settings.vc_reason_chosen_unavailable",
   };
+  const CLAUDE_DETAIL = {   // chọn "Claude, giọng Việt" mà chưa chạy được: vì sao và sửa ở đâu
+    no_claude: "settings.vc_detail_no_claude", claude_quota: "settings.vc_detail_claude_quota", claude_locked: "settings.vc_detail_claude_locked",
+  };
   const CHATGPT_DETAIL = {
     no_cli: "settings.vc_detail_no_cli", no_login: "settings.vc_detail_no_login", old_cli: "settings.vc_detail_old_cli",
     quota: "settings.vc_detail_quota", locked: "settings.vc_detail_locked",
@@ -8954,12 +8957,16 @@
     // máy đang ở đường dự phòng (chưa nối ChatGPT, Codex cũ, thiếu key...).
     const engineName = call.engine === "chatgpt" ? "ChatGPT Live"
       : call.engine === "api" ? t("call.engine_api", { provider: LIVE_API_NAMES[call.live_provider] || "API" })
-      : t("call.engine_basic");
+      : call.brain === "claude" ? "Claude" : t("call.engine_basic");
+    const goiClaude = call.brain === "claude";   // đường "Claude, giọng Việt": Claude trả lời, giọng đọc ở ô Giọng TISA BOT
     // 0.298.0: the engine line moved into "what you will hear" (capNhatNghe below); the why stays as a dim line.
     const parts = [];
-    if (call.engine === "basic" && o.voice_brain && o.voice_brain.id) parts.push(t("settings.vc_now_brain", { brain: o.voice_brain.label }));
+    if (goiClaude) parts.push(t("settings.vc_now_claude"));
+    else if (call.engine === "basic" && o.voice_brain && o.voice_brain.id) parts.push(t("settings.vc_now_brain", { brain: o.voice_brain.label }));
+    if (tts.provider !== "openai" && tts.provider !== "elevenlabs" && tts.tam && tts.tam.du_phong) parts.push(t("app.voice_backup", { voice: tts.tam.chinh, backup: tts.tam.dang_doc }));
     if (CALL_REASON[call.reason]) parts.push(t(CALL_REASON[call.reason]));
-    if (call.engine !== "chatgpt" && ["auto", "chatgpt"].includes(call.setting || "auto") && CHATGPT_DETAIL[call.detail]) parts.push(t(CHATGPT_DETAIL[call.detail]));
+    if (call.setting === "claude" && CLAUDE_DETAIL[call.detail]) parts.push(t(CLAUDE_DETAIL[call.detail]));
+    if (call.engine !== "chatgpt" && !goiClaude && ["auto", "chatgpt"].includes(call.setting || "auto") && CHATGPT_DETAIL[call.detail]) parts.push(t(CHATGPT_DETAIL[call.detail]));
     const nowExtra = parts.join(" ");
 
     const luuGiong = async (data) => {
@@ -9133,6 +9140,9 @@
     // thì đọc như Antigravity đang trả lời, trong khi câu trả lời vẫn là ChatGPT.
     const brainBox = $("vcBrainBox");
     if (brainBox) brainBox.hidden = !basic;
+    // Đường Claude: bộ não đã chốt là Claude, chỉ còn chọn model.
+    if ($("vcBrainRow")) $("vcBrainRow").hidden = goiClaude;
+    if ($("vcBrainHint")) $("vcBrainHint").textContent = t(goiClaude ? "settings.vc_claude_hint" : "settings.vc_brain_hint");
     const brainSel = $("vcBrain");
     const choices = o.brain_choices || [];
     const brainCur = v.mode === "standard" ? "main" : (v.brain_provider || "auto");
@@ -9152,7 +9162,7 @@
     // chỉ có nghĩa với đúng hãng của nó. Tự động thì chỉnh model của bộ não máy đang chọn. Danh
     // sách tải riêng cho đúng một bộ não (/voice/brain-models): `agy models` có khi tới 30 giây.
     const modelRow = $("vcBrainModelRow"), modelSel = $("vcBrainModel");
-    const modelFor = brainCur === "main" ? "" : brainCur === "auto" ? (o.brain_auto || "") : brainCur;
+    const modelFor = goiClaude ? "claude" : brainCur === "main" ? "" : brainCur === "auto" ? (o.brain_auto || "") : brainCur;
     let curModel = ((v.brain_models || {})[modelFor]) || "";
     const fillModels = (list, loading) => {
       const pick = choices.find(b => b.id === modelFor) || {};

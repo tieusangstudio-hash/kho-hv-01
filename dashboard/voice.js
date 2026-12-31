@@ -64,6 +64,8 @@ class TISAVoice {
     this.preserveTranscript = !!opts.preserveTranscript;
     this.onTranscriptSuggestion = opts.onTranscriptSuggestion || (() => {});
     this.onPlaybackError = opts.onPlaybackError || (() => {});
+    this.onVoiceBackup = opts.onVoiceBackup || (() => {});   // (giọng đã chọn, giọng đọc tạm); giọng tạm rỗng = trình duyệt tự đọc
+    this._daBaoTam = ""; this._hoiTamLuc = 0;
     this._sttEpoch = 0;
     this._sttPending = 0;
     this._earPending = 0;                              // commitWithEar đang chờ tai
@@ -947,6 +949,8 @@ class TISAVoice {
       this._startBargeMonitor();
       if (this.onSpeakStart) this.onSpeakStart();
     }
+    this._raTiengLuc = Date.now();
+    if (this.currentAudio) this._hoiGiongTam();
     return true;
   }
 
@@ -1407,12 +1411,49 @@ class TISAVoice {
     if (this._treoTimer) { clearInterval(this._treoTimer); this._treoTimer = null; }
   }
 
-  // Retry the selected voice once. A different voice requires an explicit selection.
+  // Retry the selected voice once. Still nothing: this browser's own Vietnamese voice reads the rest, and the owner is told
+  // (31/12/2026: the free Vietnamese voices can go silent for hours, and a call must not go silent with them).
   _chunkFailed(i, retry) {
     if (!this.ttsChunks || i >= this.ttsChunks.length) { this._pumpQueue(); return; }
     if (!retry) { this._playChunk(i, true); return; }
+    if (this._docBangTrinhDuyet(i)) return;
     this.stopSpeaking();
     this.onPlaybackError("tts-unavailable");
+  }
+
+  _docBangTrinhDuyet(i) {
+    const conLai = this.ttsChunks.slice(i).join(" ").trim();
+    const anh = this._englishFlag(conLai) === "1";
+    if (!conLai || !this.synth || typeof SpeechSynthesisUtterance === "undefined" || (!anh && !this.vietnameseVoice)) return false;
+    const epoch = this._ttsEpoch;
+    this._huyCanhTreo();
+    try { if (this.currentAudio) this.currentAudio.pause(); } catch (e) {}
+    this.currentAudio = null;
+    this.ttsChunks = null;
+    this._preloaded = null;
+    if (this._daBaoTam !== "trinh-duyet") { this._daBaoTam = "trinh-duyet"; try { this.onVoiceBackup("", ""); } catch (e) {} }
+    const luc = Date.now();
+    this._speakBrowser(conLai);
+    // Trình duyệt có lúc nhận câu mà không đọc và cũng không báo lỗi: đừng để cuộc gọi kẹt ở "đang nói".
+    setTimeout(() => {
+      if (epoch !== this._ttsEpoch || !this.isPlaying || (this._raTiengLuc || 0) >= luc || this.synth.speaking) return;
+      this.stopSpeaking();
+      this.onPlaybackError("tts-unavailable");
+    }, 6000);
+    return true;
+  }
+
+  // Máy chủ có đang đọc tạm bằng giọng khác không (tisa_giong_du_phong.py). Thẻ <audio> không cho đọc header nên hỏi riêng,
+  // thưa thôi, và mỗi lần đổi giọng chỉ báo một lần.
+  _hoiGiongTam() {
+    const now = Date.now();
+    if (!this.ttsBackend || now - this._hoiTamLuc < 20000 || typeof fetch !== "function") return;
+    this._hoiTamLuc = now;
+    fetch(this.ttsBackend + "/giong", { cache: "no-store" }).then(r => r.json()).then(d => {
+      const tam = d && d.du_phong ? d.dang_doc : "";
+      if (tam && tam !== this._daBaoTam) this.onVoiceBackup(d.chinh, tam);
+      this._daBaoTam = tam;
+    }).catch(() => {});
   }
 
   // onDone: gọi khi đọc xong đoạn (mặc định: lấy đoạn kế trong hàng đợi).

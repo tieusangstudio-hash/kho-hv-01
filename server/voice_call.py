@@ -1,11 +1,14 @@
 """Chọn ĐƯỜNG GỌI cho nút mic (docs/dev/2026-10-voice-call-spec.md mục 3.1, 0.65.18).
 
-Bấm mic là gọi TISA BOT. Cuộc gọi chạy bằng một trong ba đường, máy tự chọn theo thứ tự:
+Bấm mic là gọi TISA BOT. Cuộc gọi chạy bằng một trong bốn đường, máy tự chọn theo thứ tự:
+  claude  - Claude nghĩ và trả lời, giọng Việt đọc (31/12/2026). Tự chọn khi Claude là bộ não chính. Máy chạy nó như
+            đường Cơ bản (trình duyệt nghe, /tts đọc) nên `engine` vẫn là "basic", kèm `brain` = "claude".
+            KHÔNG phải giọng của Claude: giọng đó chưa có tiếng Việt và chưa mở cho phần mềm khác;
   chatgpt - ChatGPT Live qua gói ChatGPT (Codex app-server, không cần key);
   api     - Live qua API key (Gemini Live, OpenAI Realtime, GPT-Live);
   basic   - Cơ bản: Web Speech + tai nghe lại + Làn nhanh hay bộ não chính + giọng Edge.
 
-Khoá `voice.call_engine` = auto | chatgpt | api | basic, thiếu là auto. Chọn tay mà đường đó không
+Khoá `voice.call_engine` = auto | claude | chatgpt | api | basic, thiếu là auto. Chọn tay mà đường đó không
 chạy được thì rơi xuống đường kế tiếp và báo lý do, giống voice_ear.select_ear. Khoá cũ
 `voice.mode = live` với một nhà cung cấp API là người dùng đã CHỌN Live API: giữ nguyên lựa chọn
 đó, auto không được âm thầm đổi giọng và nhà cung cấp họ đã quen.
@@ -16,7 +19,7 @@ import codex_realtime
 import model_routing
 import voice_brain
 
-ENGINES = ("auto", "chatgpt", "api", "basic")
+ENGINES = ("auto", "claude", "chatgpt", "api", "basic")
 API_PROVIDERS = ("gemini", "openai", "gpt-live")
 _API_KEY = {"gemini": "gemini_api_key", "openai": "openai_api_key", "gpt-live": "openai_api_key"}
 
@@ -97,13 +100,18 @@ def chatgpt_in_use_order(cfg: dict) -> bool:
 
 
 def select_call_engine(cfg: dict) -> dict:
-    """{"engine", "live_provider", "voice_mode", "basic_mode", "setting", "reason", "detail"}.
+    """{"engine", "live_provider", "voice_mode", "basic_mode", "setting", "reason", "detail", "brain"}.
 
     voice_mode là thứ trình duyệt dùng: "live" cho chatgpt/api, "fast"/"standard" cho basic.
     reason: auto | auto_api | auto_basic | chosen | chosen_unavailable. detail: vì sao ChatGPT
     Live chưa dùng được (no_cli | no_login | old_cli | quota | locked) khi điều đó làm đường gọi rơi xuống.
+    brain: "claude" khi cuộc gọi chạy đường "Claude, giọng Việt". Chọn tay Claude mà chưa chạy được thì detail nói vì
+    sao: no_claude | claude_quota | claude_locked.
     """
     choice = setting(cfg)
+    if voice_brain.goi_bang_claude(cfg):
+        return {"engine": "basic", "live_provider": "", "voice_mode": "fast", "basic_mode": "fast", "brain": "claude",
+                "setting": choice, "reason": "chosen" if choice == "claude" else "auto_claude", "detail": ""}
     chat_ok, why = codex_realtime.realtime_available(cfg)
     if chat_ok and chatgpt_account(cfg) is None:
         chat_ok, why = False, "quota"   # every ChatGPT account is out of quota until its reset time
@@ -118,9 +126,16 @@ def select_call_engine(cfg: dict) -> dict:
         return {"engine": engine, "live_provider": provider,
                 "voice_mode": "live" if engine in ("chatgpt", "api") else _basic_mode(cfg),
                 # Đường Cơ bản dự phòng khi Live mở không được giữa chừng (trình duyệt tự chuyển).
-                "basic_mode": _basic_mode(cfg),
+                "basic_mode": _basic_mode(cfg), "brain": "",
                 "setting": choice, "reason": reason, "detail": "" if chat_ok else why}
 
+    if choice == "claude":
+        # Claude chưa chạy được: đi đường kế tiếp như Tự động, và nói rõ vì sao để người dùng sửa đúng chỗ.
+        ly_do = voice_brain.claude_san_sang(cfg)[1]
+        r = (out("chatgpt", "chosen_unavailable", "chatgpt") if chat_ok
+             else out("api", "chosen_unavailable", api) if api else out("basic", "chosen_unavailable"))
+        r["detail"] = ly_do if ly_do == "no_claude" else "claude_" + (ly_do or "quota")
+        return r
     if choice == "basic":
         return out("basic", "chosen")
     if choice == "chatgpt":

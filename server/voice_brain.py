@@ -62,7 +62,7 @@ BRAIN_PROVIDERS = {
     # Ba bộ não chạy trên GÓI đã đăng nhập ở trang Models (Voice V3, spec mục 13): lớp giọng chỉ
     # cần một model trả lời ngắn và nhanh, nên bộ não nào cũng cắm được.
     "codex": {"label": "ChatGPT (gói ChatGPT, qua Codex)", "key_field": "", "default_model": ""},
-    "claude": {"label": "Claude Code (gói Claude)", "key_field": "", "default_model": "haiku"},
+    "claude": {"label": "Claude Code (gói Claude)", "key_field": "", "default_model": "sonnet"},
     "grok": {"label": "Grok Build (gói SuperGrok / X Premium+)", "key_field": "", "default_model": ""},
     "groq": {"label": "Groq (API)", "key_field": "groq_api_key", "default_model": "openai/gpt-oss-120b"},
     "gemini": {"label": "Google Gemini (API)", "key_field": "gemini_api_key", "default_model": "gemini-2.5-flash"},
@@ -741,6 +741,24 @@ class CodexVoiceBrain(VoiceBrain):
                     raise RuntimeError(str(ev.get("content") or localefmt.chu("lỗi ChatGPT", "ChatGPT error")))
 
 
+def _rest_claude(raw: str, account: str) -> None:
+    """The quick-reply brain hit the Claude plan limit: that account rests until its reset time, the same store chat uses,
+    so the next sentence runs on the card's next account, or the call moves to the next path."""
+    try:
+        import limit_learner
+        import model_routing
+        lim = limit_learner.parse_subscription_limit(raw, "claude-code")
+        if lim is None:
+            return
+        reset = float(getattr(lim, "reset_epoch", 0) or 0)
+        if reset > time.time():
+            model_routing.mark_rest("anthropic-cli", account or "main", until=reset, persist=True)
+        else:
+            model_routing.mark_rest("anthropic-cli", account or "main", seconds=3600, persist=True)
+    except Exception:   # noqa: BLE001 - noting a limit must never hide the error itself
+        pass
+
+
 def claude_pieces(msg):
     """Đổi một message của claude-agent-sdk thành [(loại, dữ liệu)]: ('delta', chữ) từ StreamEvent
     (include_partial_messages), ('text', chữ) từ AssistantMessage, ('result', msg) từ ResultMessage.
@@ -765,7 +783,11 @@ def claude_pieces(msg):
 class ClaudeVoiceBrain(VoiceBrain):
     """Claude Code trên gói Claude: MỘT ClaudeSDKClient sống suốt phiên nói (như tiến trình agy),
     không tool, không MCP, không nạp settings hay CLAUDE.md, system prompt trần vài trăm token,
-    nên lượt sau chỉ còn độ trễ của model. Mạch giữ trong client nên có ký ức giữa các lượt."""
+    nên lượt sau chỉ còn độ trễ của model. Mạch giữ trong client nên có ký ức giữa các lượt.
+
+    KHÔNG MCP phải chặn bằng tay (31/12/2026): `tools=[]` và `setting_sources=[]` không tắt các kết nối gắn ở tài
+    khoản claude.ai (Higgsfield, HeyGen, Facebook...). Chúng nạp xong ở nền sau câu đầu, nên từ câu thứ hai mỗi câu nói
+    kéo theo khoảng 867.000 token và chờ 7 đến 22 giây. Chặn cả hai lớp: strict_mcp_config và biến môi trường."""
     provider = "claude"
 
     def __init__(self, model: str = "", client_factory: Optional[Callable] = None):
@@ -775,6 +797,7 @@ class ClaudeVoiceBrain(VoiceBrain):
         self.client = None
         self._seeded = False
         self.turns = 0
+        self.account = "main"               # the Claude account this client was opened on (it rests when it runs out)
 
     def _options(self):
         import tempfile
@@ -788,6 +811,10 @@ class ClaudeVoiceBrain(VoiceBrain):
             kw["max_turns"] = 1
         if "setting_sources" in fields:
             kw["setting_sources"] = []              # không CLAUDE.md, không MCP máy: khởi động nhanh
+        if "strict_mcp_config" in fields:
+            kw["strict_mcp_config"] = True          # không kết nối claude.ai: xem chú thích ở đầu lớp
+        elif "extra_args" in fields:
+            kw["extra_args"] = {"strict-mcp-config": None}
         if "include_partial_messages" in fields:
             kw["include_partial_messages"] = True   # stream từng mảnh chữ cho loa
         if self.model and "model" in fields:
@@ -812,16 +839,24 @@ class ClaudeVoiceBrain(VoiceBrain):
             import plan_accounts
             if "env" in fields:
                 _base = kw.get("env") or dict(os.environ)
-                _acc = plan_accounts.claude_env(_cfg.read_settings().get("model") or {}, _base)
+                _m = _cfg.read_settings().get("model") or {}
+                _acc = plan_accounts.claude_env(_m, _base)
                 if _acc is not _base:
                     kw["env"] = _acc
+                self.account = plan_accounts.current(_m, "anthropic-cli")
         except Exception:
             pass
         if "env" in fields:
             # TISA BOT's own secrets reach `claude` empty: the SDK copies the server's environment itself (child_env).
             import child_env
-            kw["env"] = {**(kw.get("env") or {}), **child_env.blanked()}
+            kw["env"] = {**(kw.get("env") or {}), **child_env.blanked(), "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
         return ClaudeAgentOptions(**kw)
+
+    async def lam_nong(self) -> None:
+        """Mở sẵn tiến trình `claude` lúc vừa bấm gọi (không gửi câu nào, không tốn lượt), để câu nói đầu khỏi chờ."""
+        async with self._lock:
+            await self._ensure()
+            self.last_used = time.time()
 
     async def _ensure(self):
         if self.client is not None:
@@ -875,8 +910,12 @@ class ClaudeVoiceBrain(VoiceBrain):
                                 yield data
                         elif kind == "result":
                             if getattr(data, "is_error", False):
-                                raise RuntimeError(str(getattr(data, "result", "")
-                                                               or localefmt.chu("Claude báo lỗi.", "Claude reported an error.")))
+                                _loi = str(getattr(data, "result", "") or "")
+                                _rest_claude(_loi, self.account)
+                                # This client stays on the account it was opened with: close it, so the next sentence
+                                # opens on the account that should run now.
+                                await self.close()
+                                raise RuntimeError(_loi or localefmt.chu("Claude báo lỗi.", "Claude reported an error."))
                             return
             except asyncio.TimeoutError:
                 await self.close()
@@ -1176,6 +1215,56 @@ def plan_brain_available(pid: str, cfg: dict) -> bool:
     return False
 
 
+def claude_san_sang(cfg: dict) -> tuple:
+    """(dùng được không, vì sao không) cho đường gọi "Claude, giọng Việt": no_claude (chưa cài hoặc chưa đăng nhập
+    Claude Code) | quota (mọi tài khoản Claude đang hết lượt) | locked (thẻ Claude tạm ngắt). Không hỏi mạng."""
+    if not plan_brain_available("claude", cfg):
+        return False, "no_claude"
+    m = (cfg or {}).get("model") or {}
+    try:
+        import claude_auth
+        import model_routing
+        import plan_accounts
+        import plan_ban
+        if claude_auth.che_do() == claude_auth.API_KEY:
+            return True, ""                 # chạy bằng API key: không có gói nào để hết lượt
+        if plan_ban.paused("anthropic-cli"):
+            return False, "locked"
+        dung = plan_accounts.pick(m, "anthropic-cli")
+        if dung and dung["id"] == plan_accounts.MAIN:
+            import claude_cli
+            if claude_cli.last_signed_in() is False:
+                return False, "no_claude"   # chính Claude Code vừa báo chưa đăng nhập
+        if dung is None:
+            nghi = any(model_routing.resting_until("anthropic-cli", a["id"]) for a in plan_accounts.accounts(m, "anthropic-cli"))
+            return False, "quota" if nghi else "no_claude"
+    except Exception:   # noqa: BLE001 - không soi được thì cứ cho gọi, hỏng thì lượt nói tự lùi về bộ não chính
+        pass
+    return True, ""
+
+
+def goi_bang_claude(cfg: dict) -> bool:
+    """Nút gọi có đi đường "Claude, giọng Việt" không (31/12/2026, chủ: "bấm giao tiếp thì dùng Claude, khỏi qua ChatGPT").
+
+    Chọn tay `call_engine = claude`: có. Tự động (hoặc chưa chọn gì): có khi Claude là bộ não CHÍNH trên trang Models, vì
+    người dùng đã chọn Claude thì cuộc gọi cũng nên là Claude. Chọn tay đường khác thì giữ nguyên lựa chọn đó."""
+    v = (cfg or {}).get("voice") or {}
+    chon = v.get("call_engine")
+    if chon == "claude":
+        return claude_san_sang(cfg)[0]
+    if chon in ("chatgpt", "api", "basic") or v.get("mode") == "standard" or (chon != "auto" and v.get("mode") == "live"):
+        return False                        # đã chọn tay, kể cả bằng khoá cũ mode = live, hay "Bộ não chính" (standard)
+    if v.get("brain_provider") not in (None, "", "claude"):
+        return False                        # đã chọn tay một bộ não giọng khác
+    try:
+        import model_routing
+        if model_routing.main_provider((cfg or {}).get("model") or {}) != "anthropic-cli":
+            return False
+    except Exception:   # noqa: BLE001
+        return False
+    return claude_san_sang(cfg)[0]
+
+
 def brain_available(pid: str, cfg: dict) -> bool:
     """Ô "Bộ não trả lời nhanh" (0.65.25): bộ não trên gói soi như plan_brain_available, bộ não API
     soi đã có key ở trang Models chưa. Không hỏi mạng."""
@@ -1191,11 +1280,13 @@ def auto_brain(cfg: dict) -> str:
     """Bộ não giọng đầu tiên đang sẵn trong PLAN_BRAINS, "" khi không có. Nhớ 60 giây: hàm chạy mỗi
     câu nói, còn dò binary là đi quét PATH."""
     o = ((cfg or {}).get("model") or {}).get("openai_oauth") or {}
-    key = (bool(o.get("access_token") or o.get("refresh_token")), _chatgpt_main_resting())
+    # Gói Claude vừa hết lượt hay vừa mở lại thì chọn lại ngay, không đợi hết 60 giây.
+    claude = claude_san_sang(cfg)[0]
+    key = (bool(o.get("access_token") or o.get("refresh_token")), _chatgpt_main_resting(), claude)
     now = time.monotonic()
     if _AUTO_CACHE["key"] == key and now - float(_AUTO_CACHE["at"]) < _AUTO_TTL:
         return str(_AUTO_CACHE["value"])
-    value = next((p for p in PLAN_BRAINS if plan_brain_available(p, cfg)), "")
+    value = next((p for p in PLAN_BRAINS if (claude if p == "claude" else plan_brain_available(p, cfg))), "")
     _AUTO_CACHE.update(at=now, key=key, value=value)
     return value
 
@@ -1222,7 +1313,9 @@ def config_from_settings(cfg: dict) -> dict:
     # Tin từ mic chỉ tới đây khi cuộc gọi chạy đường Cơ bản, và đường đó vẫn được làn nhanh.
     if mode == "live":
         mode = "fast"
-    if not prov and mode == "fast":
+    if goi_bang_claude(cfg):
+        mode, prov = "fast", "claude"
+    elif not prov and mode == "fast":
         prov = auto_brain(cfg)
     kf = (BRAIN_PROVIDERS.get(prov) or {}).get("key_field") or ""
     return {"mode": mode, "provider": prov,
@@ -1263,16 +1356,52 @@ def _make_bare(conf: dict) -> VoiceBrain:
     raise RuntimeError(localefmt.chu("Chưa chọn bộ não giọng nói.", "No voice brain selected."))
 
 
+# Bộ não Claude mở sẵn lúc vừa bấm gọi, chưa thuộc cuộc trò chuyện nào: ô chat mới chưa có mã phiên tới khi câu đầu gửi đi.
+_KHOA_SAN = "\x00san"
+
+
+def _muon(conf: dict) -> tuple:
+    prov = conf.get("provider") or ""
+    model = conf.get("model") or ""
+    if prov in BRAIN_PROVIDERS and not model:
+        model = BRAIN_PROVIDERS[prov]["default_model"]      # _make_bare điền tên này: thiếu bước này là câu nào cũng dựng lại
+    return prov, model, str(conf.get("system") or SYSTEM_PROMPT)
+
+
+async def lam_nong(session_id: str, conf: dict) -> bool:
+    """Mở sẵn bộ não Claude cho cuộc gọi vừa bấm. Đã có bộ não đang sống thì thôi. Chỉ mở tiến trình, không tốn token."""
+    if (conf.get("provider") or "") != "claude":
+        return False
+    want = _muon(conf)
+    for k in (str(session_id or "default"), _KHOA_SAN):
+        b = _BRAINS.get(k)
+        if b is not None and (b.provider, b.model, b.system) == want:
+            await b.lam_nong()                  # đang mở dở hay đã mở: chờ khoá của chính nó, không dựng cái thứ hai
+            return True
+    cu = _BRAINS.pop(_KHOA_SAN, None)
+    if cu is not None:
+        await cu.close()
+    b = _make(conf)
+    _BRAINS[_KHOA_SAN] = b
+    _start_reaper()
+    await b.lam_nong()
+    return True
+
+
 async def get_brain(session_id: str, conf: dict) -> VoiceBrain:
     """Bộ não cho phiên này; đổi provider/model trong cài đặt thì dựng lại."""
     key = str(session_id or "default")
     b = _BRAINS.get(key)
-    want = (conf.get("provider") or "", conf.get("model") or "", str(conf.get("system") or SYSTEM_PROMPT))
+    want = _muon(conf)
     if b is not None and (b.provider, b.model, b.system) != want:
         await b.close()
         b = None
     if b is None:
-        b = _make(conf)
+        san = _BRAINS.pop(_KHOA_SAN, None)      # bộ não mở sẵn lúc bấm gọi (lam_nong)
+        if san is not None and (san.provider, san.model, san.system) != want:
+            _BRAINS[_KHOA_SAN] = san            # mở cho cuộc gọi khác: để đó, _reap tự đóng
+            san = None
+        b = san or _make(conf)
         _BRAINS[key] = b
     _start_reaper()
     return b

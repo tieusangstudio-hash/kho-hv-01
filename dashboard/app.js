@@ -216,6 +216,8 @@ const voice = new TISAVoice({
   // nhận đúng Việt Anh, tuyệt vời lắm, giờ không tái hiện được" - chính là bản trước 0.64.32.
   // Chữ Chrome vẫn hiện TẠM lúc đang nói; câu chốt gửi đi là chữ Groq (Groq lỗi thì chữ Chrome).
   onPlaybackError: () => ghiChuThoang(window.t("app.voice_playback_failed")),
+  // Đang đọc tạm bằng giọng khác vì giọng đã chọn không ra tiếng: nói ra một lần, không đổi giọng ngầm.
+  onVoiceBackup: (chinh, tam) => ghiChuThoang(tam ? window.t("app.voice_backup", { voice: chinh, backup: tam }) : window.t("app.voice_backup_browser")),
   acceptTranscript: (text) => !handsFree || attention.accept(text),
   // Câu bị rào chú ý chặn nhưng mở đầu gần giống tên gọi ("David ơi"): cho tai nghe lại rồi
   // xét lại trên chữ của tai (0.65.15, voice.js onTranscript).
@@ -564,7 +566,7 @@ var callBar = window.TISACallBar ? window.TISACallBar.create({
 }) : null;
 const _TEN_LIVE_API = { gemini: "Gemini", openai: "OpenAI", "gpt-live": "GPT-Live" };
 function tenDuongGoi() {
-  if (voiceMode !== "live") return window.t("call.engine_basic");
+  if (voiceMode !== "live") return _callInfo.brain === "claude" ? "Claude" : window.t("call.engine_basic");
   if (_callInfo.engine === "chatgpt") return "ChatGPT Live";
   return window.t("call.engine_api", { provider: _TEN_LIVE_API[_callInfo.live_provider] || "API" });
 }
@@ -606,7 +608,7 @@ function chuyenSangCoBan(cauDangNoi = "", ghiChu = "call.fallback") {
   if (!voice.isSupported()) { tatRanhTay(); return false; }
   datCheDoGiong(_callInfo.basic_mode || "standard");
   ghiChuThoang(window.t(ghiChu));
-  if (callBar) callBar.setEngine(window.t("call.engine_basic"));
+  if (callBar) callBar.setEngine(tenDuongGoi());
   voice.handsFree = true;
   adaptive.start();
   // The sentence that was heading to Live is not lost: it goes to the main model as a normal turn.
@@ -5296,10 +5298,18 @@ voiceBtn.addEventListener("click", () => {
   if (handsFree) {
     adaptive.start();
     voice.startListening();
+    sanGoi();
   } else {
     tatRanhTay();
   }
 });
+// Vừa bấm gọi, trong khi người dùng còn đang nói câu đầu: máy chủ dò sẵn giọng đọc, và mở sẵn Claude khi gọi bằng Claude
+// (không tốn lượt nào).
+function sanGoi() {
+  const q = new URLSearchParams({ session: savedSessionId || "", voice: voice._voiceFor("Dạ em nghe ạ") });
+  try { q.set("brain", currentBrainPath()); } catch (e) {}
+  fetch("/voice/san-goi?" + q, { method: "POST" }).catch(() => {});
+}
 
 // ---- Micro: máy tự lo, không còn ô cài đặt (0.65.19, docs/dev/2026-10-voice-call-spec.md mục 5) ----
 // Im lặng bao lâu thì gửi: mặc định 1,2 giây; máy nào đã chọn mức khác ở bản cũ thì giữ mức đó

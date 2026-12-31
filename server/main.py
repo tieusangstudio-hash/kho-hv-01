@@ -9763,7 +9763,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
         # Giọng của ChatGPT Live (realtime v3 chỉ nhận 9 giọng riêng, mặc định juniper).
         if patch.get("chatgpt_voice") in voice_live.CHATGPT_VOICES:
             v["chatgpt_voice"] = patch["chatgpt_voice"]
-        # Đường gọi của nút mic (0.65.18): auto | chatgpt | api | basic (voice_call.ENGINES).
+        # Đường gọi của nút mic (0.65.18): auto | claude | chatgpt | api | basic (voice_call.ENGINES).
         if patch.get("call_engine") in voice_call.ENGINES:
             v["call_engine"] = patch["call_engine"]
         if patch.get("live_provider") in voice_live.PROVIDERS:
@@ -22752,7 +22752,8 @@ async def tts(
     rate: str = Query("+5%"),
     en: str = Query(""),
 ):
-    """Sinh audio đúng nhà cung cấp đã chọn; lỗi không được âm thầm đổi giọng.
+    """Sinh audio đúng nhà cung cấp đã chọn; lỗi không được âm thầm đổi giọng (giọng Việt miễn phí có giọng dự phòng, trình duyệt
+    hiện một dòng báo khi đang đọc tạm: tisa_giong_du_phong).
 
     `en` ("1" | "0"): whether the whole message is English, decided by the browser. An English
     answer is read in English, a Vietnamese one keeps the Vietnamese way of saying English words."""
@@ -22777,6 +22778,10 @@ async def tts(
         # Answer written in English (2026-11-08): read in English, a vi-VN voice swapped for Emma.
         english = {"1": True, "0": False}.get(en)
         doc, spoken_voice = phien_am.speech_plan(text, voice, english)
+        import tisa_giong_du_phong as _gdp   # 31/12/2026: giọng Việt của Microsoft câm thì đọc tạm giọng khác, có báo
+        if _gdp.ap_dung(doc, spoken_voice):
+            kieu, gen = await _gdp.doc(doc, spoken_voice, rate)
+            return StreamingResponse(gen, media_type=kieu, headers=_stream_headers)
         _first, gen = await _tts_edge_stream(doc, spoken_voice, rate)
         return StreamingResponse(gen, media_type="audio/mpeg", headers=_stream_headers)
 
@@ -23084,8 +23089,14 @@ async def voice_options(brains: int = 1):
                 "elevenlabs_voice": v.get("elevenlabs_voice") or "",
                 "elevenlabs_model": v.get("elevenlabs_model") or "",
                 "elevenlabs_models": _eleven_models(),
-                "elevenlabs_key_set": bool(str(v.get("elevenlabs_key") or "").strip())},
+                "elevenlabs_key_set": bool(str(v.get("elevenlabs_key") or "").strip()),
+                "tam": _giong_tam()},
     }
+
+
+def _giong_tam() -> dict:
+    import tisa_giong_du_phong
+    return tisa_giong_du_phong.trang_thai()
 
 
 def _eleven_models() -> list:
@@ -41306,6 +41317,26 @@ try:
     tisa_goi_nhanh.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_goi_nhanh] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: giọng Việt dự phòng, mở sẵn Claude lúc bấm gọi (server/tisa_giong_du_phong.py, 31/12/2026) ----
+def _cau_hinh_goi_claude(session_id: str, brain: str):
+    """Đúng cấu hình mà lượt nói đầu tiên sẽ dùng (model, lời dặn của ô chat hay của cộng sự), None khi không gọi bằng Claude."""
+    cfg = cfgmod.read_settings()
+    if not voice_brain.goi_bang_claude(cfg):
+        return None
+    conf = voice_brain.config_from_settings(cfg)
+    try:
+        return _voice_brain_conf(conf, session_id, brain)
+    except Exception:  # noqa: BLE001 - lượt nói cũng lùi về lời dặn chung như vậy
+        return conf
+
+
+try:
+    import tisa_giong_du_phong
+    tisa_giong_du_phong.gan(app, _cau_hinh_goi_claude)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_giong_du_phong] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: tài khoản nhân viên ở /nv/, chủ quản lý ở /tisa-nv/ (server/tisa_nhan_vien.py) ----

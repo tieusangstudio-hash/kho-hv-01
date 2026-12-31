@@ -546,6 +546,7 @@
                   <label class="qs-lbl" for="vcEngine" data-i18n="settings.vc_engine">Đường gọi</label>
                   <select class="js-input" id="vcEngine">
                     <option value="auto" data-i18n="settings.vc_engine_auto">Tự động</option>
+                    <option value="claude" data-i18n="settings.vc_engine_claude">Claude, giọng Việt</option>
                     <option value="chatgpt">ChatGPT Live</option>
                     <option value="api" data-i18n="settings.vc_engine_api">Live qua API key</option>
                     <option value="basic" data-i18n="settings.vc_engine_basic">Cơ bản</option>
@@ -556,7 +557,7 @@
                      tác dụng; để hiện ở đó thì chọn Antigravity mà vẫn nghe ChatGPT trả lời, rất khó hiểu.
                      console.js renderVoiceCard() bật/tắt theo đường đang dùng thật (call.engine). -->
                 <div id="vcBrainBox" hidden>
-                  <div class="qs-field">
+                  <div class="qs-field" id="vcBrainRow">
                     <label class="qs-lbl" for="vcBrain" data-i18n="settings.vc_brain">Bộ não trả lời nhanh</label>
                     <select class="js-input" id="vcBrain"></select>
                   </div>
@@ -564,7 +565,7 @@
                     <label class="qs-lbl" for="vcBrainModel" data-i18n="settings.vc_brain_model">Model</label>
                     <select class="js-input" id="vcBrainModel"></select>
                   </div>
-                  <div class="qs-hint" data-i18n="settings.vc_brain_hint">Bộ não trả lời các câu nói ở đường Cơ bản. Việc cần dữ liệu vẫn đi bộ não chính.</div>
+                  <div class="qs-hint" id="vcBrainHint" data-i18n="settings.vc_brain_hint">Bộ não trả lời các câu nói ở đường Cơ bản. Việc cần dữ liệu vẫn đi bộ não chính.</div>
                 </div>
                 <!-- Live over an API key only (0.220.0): console.js shows this box when call.engine is "api". -->
                 <div id="vcLiveBox" hidden>
@@ -1316,7 +1317,7 @@
   <script src="/static/mic-test.js?v=1" defer></script>
   <script src="/static/voice-chunker.js?v=2"></script>
   <script src="/static/voice-lang.js?v=1"></script>
-  <script src="/static/voice.js?v=30-g1"></script>
+  <script src="/static/voice.js?v=30-g1-gc1"></script>
   <script src="/static/tisa-dao-nao.js?v=1"></script>
   <script src="/static/graph.js?v=17"></script>
   <script src="/static/pan-zoom.js?v=1"></script>
@@ -1394,7 +1395,7 @@
   <script src="/static/screen-awake.js?v=1"></script>
   <script src="/static/incoming-call.js?v=1"></script>
   <script src="/static/call-bar.js?v=1-g2"></script>
-  <script src="/static/app.js?v=170-v509-v494"></script>
+  <script src="/static/app.js?v=170-v509-v494-gc1"></script>
   <!-- Pinned answers bar above the main chat, Partners and Chat (chat-pins.js, 2026-11-24). After app.js: it reads
        window.TISAChatPinHost. -->
   <script src="/static/chat-pins.js?v=1"></script>
@@ -1469,7 +1470,7 @@
   <script src="/static/login-vault.js?v=3"></script>
   <script src="/static/messenger-connect.js?v=4-v494"></script>
   <script src="/static/voice-catalog.js?v=1"></script>
-  <script src="/static/console.js?v=229-v616"></script>
+  <script src="/static/console.js?v=229-v616-gc1"></script>
   <script src="/static/mobile-chat.js?v=17-v494"></script>
   <script src="/static/brain-view.js?v=1"></script>
   <script src="/static/push.js?v=5"></script>
