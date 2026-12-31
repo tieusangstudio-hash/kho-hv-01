@@ -8,6 +8,22 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.28] - 2026-12-31
+### Added
+- **TISA V6.28: the Browser panel is rebuilt; sign in and let AI work right inside it.** The panel opens on the sites you use most, one click takes you to sign in. Accounts already signed in are listed below. The address bar, tabs and back button work like any browser.
+- **"What is the difference?" explains the built-in browser and Google Chrome:** what each one is, what it is good for, when to use it.
+- **The built-in browser works on a VPS straight away.** A VPS has no Google Chrome, so TISA BOT downloads its own browser and shows the percentage while it does. Sign in to Facebook, Google or any other site inside the panel, from a computer or a phone.
+- **AI can do everything on a page:** click, double click, right click, drag and drop, hover menus, scroll, shortcuts, pick dates and colours, upload and download files, answer dialogs, switch tabs, zoom.
+### Improved
+- **Full access is the default.** AI works from start to finish without asking at every step. It never touches passwords, verification codes or payments. If you picked another mode yourself, it stays. Change it any time at the bottom of the panel.
+- **The buttons under the chat box are the same height, aligned, each with its own colour.** Tidier on phones too.
+- **Choosing Google Chrome now only remembers the choice; no more blank window popping up.** Chrome opens when you give AI a task that needs it, straight on the right page. If Chrome is closed, it opens with the profile you picked.
+- With the Browser panel open, the home page chat box makes room, so the send and voice buttons are no longer covered.
+### Fixed
+- A page that shows a confirm dialog no longer leaves the panel and AI waiting.
+- When a page opens a new window (common with Google sign-in), the panel follows it and comes back when it closes.
+- When several chats use the browser at the same moment, each keeps its own tab: no more missing-tab messages and no chat reading another chat's page.
+
 ## [0.900.27] - 2026-12-31
 ### Added
 - **TISA V6.27: a tidier Ask an expert page that shows who is working.** The list now starts with a **Working now** box. An assistant moves there as soon as you send a message, with how long it has been replying. When it finishes, it stays in the box for another hour, marked **New reply** or **Done**, instead of dropping down the list.

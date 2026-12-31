@@ -6,6 +6,22 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.28] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.28: khung Trình duyệt làm lại, đăng nhập và cho AI làm việc ngay trong khung.** Mở khung ra là thấy các trang hay dùng, bấm một cái là vào đăng nhập. Tài khoản nào đã đăng nhập thì hiện sẵn ở dưới. Thanh địa chỉ, nhiều tab, nút quay lại dùng như trình duyệt thường.
+- **Nút "Khác nhau thế nào?" giải thích trình duyệt ngầm và Google Chrome:** mỗi cái là gì, có lợi gì, khi nào nên dùng.
+- **VPS dùng được trình duyệt ngầm ngay.** VPS không có Google Chrome thì TISA BOT tự tải trình duyệt riêng về, tải tới đâu hiện phần trăm tới đó. Đăng nhập Facebook, Google hay trang khác ngay trong khung, bằng máy tính hoặc điện thoại đều được.
+- **AI làm được mọi thao tác trên trang:** bấm, bấm đúp, bấm chuột phải, kéo thả, rê chuột mở menu, cuộn, phím tắt, chọn ngày, chọn màu, tải tệp lên và tải về, trả lời hộp hỏi, chuyển tab, phóng to thu nhỏ.
+### Cải thiện
+- **Toàn quyền là chế độ có sẵn.** AI tự làm từ đầu tới cuối, không hỏi từng bước. Mật khẩu, mã xác nhận, thanh toán thì AI không đụng tới, anh/chị tự làm. Ai từng tự tay chọn chế độ khác thì vẫn giữ nguyên. Đổi lại bất cứ lúc nào ở góc dưới khung.
+- **Hàng nút dưới ô chat đều cỡ, thẳng hàng, mỗi nút một màu** để nhìn là phân biệt được ngay. Trên điện thoại cũng gọn lại.
+- **Chọn Google Chrome thì TISA BOT chỉ nhớ lựa chọn, không nhảy ra cửa sổ trắng nữa.** Tới lúc anh/chị giao việc cần Chrome, AI mới mở và vào thẳng đúng trang đó. Chrome đang tắt cũng tự mở đúng hồ sơ đã chọn.
+- Đang mở khung Trình duyệt thì ô chat ở trang chủ tự thu lại, nút gửi và nút nói không bị che.
+### Sửa lỗi
+- Trang bật hộp hỏi "Đồng ý, Hủy" thì khung và AI không còn đứng chờ.
+- Trang tự mở cửa sổ mới (hay gặp lúc đăng nhập bằng Google) thì khung chuyển theo cửa sổ đó, xong tự quay lại.
+- Nhiều ô chat cùng gọi trình duyệt một lúc thì mỗi ô giữ đúng tab của mình, không còn báo thiếu tab hay nhìn nhầm trang của ô khác.
+
 ## [0.900.27] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.27: trang Hỏi chuyên gia gọn lại, nhìn là biết cộng sự nào đang làm việc.** Đầu danh sách có ô **Đang làm việc**. Anh/chị vừa gửi tin là cộng sự lên ô này ngay, có ghi đang trả lời được mấy phút. Trả lời xong, cộng sự vẫn đứng yên trong ô thêm 1 giờ, ghi **Trả lời mới** hoặc **Xong**, không tụt xuống dưới như trước.
