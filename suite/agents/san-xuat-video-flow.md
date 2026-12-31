@@ -13,7 +13,7 @@ skills:
 - ts-kich-ban-reels
 - ts-kich-ban-video-quang-cao
 - ts-prompt-video-ai
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 updated: '2026-12-11'
 tags:

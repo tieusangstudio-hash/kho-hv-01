@@ -32,7 +32,7 @@ skills:
 - ts-bang-tinh-excel
 - dq-trinh-duyet
 - dq-kho-tu-lieu
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 updated: '2026-12-10'
 tags:

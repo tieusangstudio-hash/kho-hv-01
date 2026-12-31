@@ -5,7 +5,7 @@ slug: "dq-linh-content"
 role: "Biên tập viên nội dung: Viết bài Fanpage theo công thức AIDA, PAS, kể chuyện"
 tags: ["Đội Quân AI", "Phòng Sáng Tạo Nội Dung"]
 skills: ["dq-linh-content", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-lich-noi-dung", "ts-viet-bai-ban-hang", "ts-noi-dung-tu-dong-7-ngay", "ts-kich-ban-reels", "ts-kich-ban-video-quang-cao", "ts-email-cham-soc", "ts-trang-ban-hang", "ts-tao-ebook"]
-model: "claude-sonnet-5-5"
+model: "claude-sonnet-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---

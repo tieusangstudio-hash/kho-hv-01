@@ -112,6 +112,21 @@ def phien_ban(cli: str, timeout: int = 30) -> str:
         return ""
 
 
+def _lenh_nang(cli: str) -> list:
+    """`claude update`, trừ khi bản đang dùng do root cài (VPS chạy TISA BOT bằng tài khoản thường): lệnh đó sẽ hỏng vì
+    không có quyền ghi, nên cài bản riêng vào ~/.local như Codex đang làm (V6.19). Bản riêng cũng nâng bằng đường này."""
+    try:
+        cua_ta = os.path.realpath(cli).startswith(str(claude_cli.ban_rieng_claude().resolve()) + os.sep)
+    except OSError:
+        cua_ta = False
+    if os.name != "nt" and (cua_ta or claude_cli.claude_khong_ghi_duoc(cli)):
+        import codex_update
+        npm = codex_update._npm_command()
+        if npm:
+            return npm + ["install", "-g", "--prefix", str(codex_update.user_prefix()), f"{NPM_PACKAGE}@latest"]
+    return [cli, "update"]
+
+
 def cap_nhat(ly_do: str = "tay", target: str = "") -> dict:
     """Chạy `claude update`. Không bao giờ ném lỗi: mọi hỏng hóc trả về trong `error`.
 
@@ -132,13 +147,13 @@ def cap_nhat(ly_do: str = "tay", target: str = "") -> dict:
     with _RUN_LOCK:   # 2026-11-30: a sign-in may update too; two `claude update` at once would fight over the binary
         truoc = phien_ban(cli)
         try:
-            r = _chay([cli, "update"], 300)
+            r = _chay(_lenh_nang(cli), 300)
             rc, ra = r.returncode, ((r.stdout or "") + (r.stderr or "")).strip()
         except subprocess.TimeoutExpired:
             rc, ra = -1, localefmt.chu("quá 5 phút chưa xong", "not done after 5 minutes")
         except Exception as e:
             rc, ra = -1, f"{type(e).__name__}: {e}"
-        sau = phien_ban(cli) or truoc
+        sau = phien_ban(claude_cli.find_claude_cli() or cli) or truoc   # có thể vừa cài thêm bản riêng ở ~/.local
     _VERSION_CACHE.update(key=None, ver="", ts=0.0)   # the binary may have changed: read its version again
     npm_latest.forget(NPM_PACKAGE)
     kq = {"ok": rc == 0, "truoc": truoc, "sau": sau, "doi": bool(sau and sau != truoc),

@@ -5,7 +5,7 @@ slug: "dq-bao-bao-cao"
 role: "Chuyên viên phân tích số liệu: Báo cáo cuối ngày: tổng kết ngày"
 tags: ["Đội Quân AI", "Phòng Số Liệu"]
 skills: ["dq-bao-bao-cao", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-bao-cao-facebook-ads", "ts-doc-so-lieu-hinh-anh", "ts-phan-tich-doanh-thu", "ts-phan-tich-mang-xa-hoi", "ts-bang-tinh-excel"]
-model: "claude-sonnet-5-5"
+model: "claude-sonnet-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---

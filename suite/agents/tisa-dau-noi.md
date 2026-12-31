@@ -5,7 +5,7 @@ slug: "tisa-dau-noi"
 role: "Kỹ sư đấu nối MCP và API: nối công cụ vào TISA BOT từ dễ đến khó, nghiên cứu trước rồi làm liên tục"
 tags: ["Đội Quân AI", "Phòng Công Nghệ & Tự Động", "Đấu nối"]
 skills: ["dq-dau-noi-cong-cu", "dq-ho-tro-ket-noi", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-kho-tu-lieu", "ts-ket-noi-ung-dung", "ts-dua-web-len-mang", "ts-cai-thanh-toan", "ts-len-camp-facebook"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 reasoning: "medium"
 updated: "2026-12-21"

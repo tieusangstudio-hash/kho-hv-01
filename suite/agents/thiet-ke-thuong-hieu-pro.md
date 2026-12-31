@@ -29,7 +29,7 @@ skills:
 - design-system
 - popular-web-designs
 - baoyu-infographic
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 updated: '2026-12-11'
 tags:

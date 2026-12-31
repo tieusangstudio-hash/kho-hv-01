@@ -9,7 +9,7 @@ Mục tiêu: biến một nguồn (video, ghi âm, YouTube, PDF, bài viết, v�
 
 ## 1. Chọn mô hình và mức nỗ lực (theo chủ chọn)
 
-Sự kiện có `nap_kien_thuc.mo_hinh` (mã mô hình, ví dụ `claude-opus-5-5`) và `nap_kien_thuc.nang_luc` (`low`, `medium`, `high`, `xhigh`). Chủ đã chọn, làm đúng như vậy. Không có thì mặc định `claude-opus-5-5` và `high`. Việc `chung-cat-dem` luôn dùng `opus` và `high`.
+Sự kiện có `nap_kien_thuc.mo_hinh` (mã mô hình, ví dụ `claude-opus-5-6`) và `nap_kien_thuc.nang_luc` (`low`, `medium`, `high`, `xhigh`). Chủ đã chọn, làm đúng như vậy. Không có thì mặc định `claude-opus-5-5` và `high`. Việc `chung-cat-dem` luôn dùng `opus` và `high`.
 
 - Phần bóc tách và soát lỗi giao cho nhân viên phụ (công cụ Agent / Task) với đúng mô hình chủ chọn: đặt `model` bằng mã mô hình; công cụ không nhận mã đầy đủ thì dùng tên ngắn `haiku`, `sonnet`, `opus`, `fable`. Công cụ có tham số `effort` thì đặt đúng mức chủ chọn.
 - Mức nỗ lực quyết định dòng đầu của lời giao việc và số lượt:

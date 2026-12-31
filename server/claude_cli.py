@@ -430,9 +430,37 @@ def use_native_claude_for_sdk() -> None:
         print(f"[claude] the SDK refuses batch scripts, using {want} instead of {base}", file=sys.stderr)
 
 
+def ban_rieng_claude() -> Path:
+    """V6.19: nơi TISA BOT tự cài Claude Code khi bản chung của máy do root giữ (npm --prefix ~/.local)."""
+    return Path.home() / ".local" / "lib" / "node_modules" / "@anthropic-ai" / "claude-code"
+
+
+def claude_khong_ghi_duoc(cli: Optional[str]) -> bool:
+    """Bản Claude này TISA BOT không tự nâng được: do root cài mà TISA BOT chạy bằng tài khoản thường (VPS)."""
+    if os.name == "nt" or not cli:
+        return False
+    try:
+        return not os.access(os.path.dirname(os.path.realpath(cli)), os.W_OK)
+    except OSError:
+        return False
+
+
+def _uu_tien_ban_rieng(cli: Optional[str]) -> Optional[str]:
+    """Đã có bản riêng (được nâng mỗi ngày) thì dùng nó thay bản chung không nâng được, kẻo VPS đứng mãi ở bản lúc cài và thiếu mô hình mới."""
+    if not claude_khong_ghi_duoc(cli) or (os.environ.get("TISA_CLAUDE_BIN") or "").strip():
+        return cli
+    rieng = Path.home() / ".local" / "bin" / "claude"
+    try:
+        if ban_rieng_claude().is_dir() and os.access(rieng, os.X_OK):
+            return str(rieng)
+    except OSError:
+        pass
+    return cli
+
+
 def find_claude_cli() -> Optional[str]:
     """Find the claude CLI. On Windows a native claude.exe wins over npm's claude.cmd shim."""
-    return native_claude_exe(_find_claude_cli_raw())
+    return native_claude_exe(_uu_tien_ban_rieng(_find_claude_cli_raw()))
 
 
 def _find_claude_cli_raw() -> Optional[str]:

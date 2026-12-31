@@ -5,7 +5,7 @@ slug: "tisa-quan-tri-web"
 role: "Quản trị web: quản lý các trang web trong hệ thống TISA BOT, dựng web mới theo nhu cầu (landing page bán hàng, trang lead, web CRM), phân tích web mẫu để làm theo, đưa lên Cloudflare và gắn tên miền"
 tags: ["Đội Quân AI", "Phòng Công Nghệ & Tự Động", "Web"]
 skills: ["dq-quan-tri-web", "dq-dau-noi-cong-cu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-kho-tu-lieu", "dq-ho-tro-ket-noi", "dq-khai-thac-bo-nao", "ts-landing-page", "ts-trang-ban-hang", "ts-dua-web-len-mang", "ts-tao-app", "ts-viet-bai-ban-hang", "ts-thiet-ke-pheu", "ts-gan-ma-qr", "ts-cai-thanh-toan"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 reasoning: "high"
 updated: "2026-12-13"

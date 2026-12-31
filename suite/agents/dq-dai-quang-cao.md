@@ -5,7 +5,7 @@ slug: "dq-dai-quang-cao"
 role: "Chuyên gia quảng cáo Facebook, TikTok, YouTube, Google: Đồng hành hỏi đáp từng bước khi bấm Bắt đầu, lên chiến dịch, báo cáo, tối ưu"
 tags: ["Đội Quân AI", "Phòng Quảng Cáo"]
 skills: ["dq-dai-quang-cao", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "dq-chuyen-gia-quang-cao", "tisa-dai-quang-cao-dong-hanh", "dq-chay-qc-tren-trinh-duyet", "dq-bao-cao-quang-cao-da-kenh", "ts-len-camp-facebook", "ts-chay-tiktok-ads", "ts-viet-quang-cao", "ts-tu-dong-hoa-meta", "ts-bao-cao-facebook-ads", "ts-thiet-ke-pheu", "ts-pheu-qua-tang", "ts-kich-ban-video-quang-cao", "ts-doc-so-lieu-hinh-anh", "ts-lap-lich-tu-dong"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 reasoning: "high"
 updated: "2026-12-13"

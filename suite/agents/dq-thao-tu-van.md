@@ -5,7 +5,7 @@ slug: "dq-thao-tu-van"
 role: "Chuyên viên tư vấn bán hàng: Soạn kịch bản tư vấn inbox, Zalo theo từng nỗi đau"
 tags: ["Đội Quân AI", "Phòng Tư Vấn & Chăm Sóc"]
 skills: ["dq-thao-tu-van", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-xu-ly-tu-choi", "ts-cham-soc-khach-zalo", "ts-dinh-gia-offer", "ts-soan-hop-dong", "ts-viet-bai-ban-hang"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---

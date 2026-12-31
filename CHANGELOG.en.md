@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.19] - 2026-12-31
+### Added
+- **TISA V6.19: Claude Opus 5.6 and Sonnet 5.6 can be chosen everywhere.** They are in the chat model picker, under the API key, in the quick presets and on the AI team board. Fable 5.2 is on the board too. The 5.5 models stay available.
+### Improved
+- Built-in teammates move from Opus 5.5 and Sonnet 5.5 to Opus 5.6 and Sonnet 5.6 at the same price. Teammates you have edited are left as they are.
+### Fixed
+- On a VPS, TISA BOT can now update Claude Code by itself, so new models show up there as well.
+
 ## [0.900.18] - 2026-12-30
 ### Fixed
 - **TISA V6.18: student details only need to be entered once.** Some Windows computers asked for the details again after they had been confirmed. TISA BOT now remembers them, even after a sudden shutdown, a reinstall or a restored backup on the same computer.

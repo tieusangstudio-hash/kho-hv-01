@@ -17,7 +17,7 @@ skills:
 - community-marketing
 - humanizer
 - ts-kich-ban-reels
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 updated: '2026-12-16'
 tags:

@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.19] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.19: chọn được Claude Opus 5.6 và Sonnet 5.6 ở mọi nơi.** Có trong ô chọn mô hình khi chat, phần khóa API, nút chọn nhanh của Đạt Đấu Nối và bảng Đội Quân AI. Fable 5.2 cũng đã có trên bảng. Các bản 5.5 vẫn còn để chọn.
+### Cải thiện
+- Cộng sự có sẵn chuyển từ Opus 5.5, Sonnet 5.5 sang Opus 5.6, Sonnet 5.6, giá không đổi. Cộng sự anh/chị đã tự sửa thì giữ nguyên.
+### Sửa lỗi
+- TISA BOT chạy trên VPS nay tự nâng Claude Code được, nên không còn thiếu mô hình mới khi Claude ra bản mới.
+
 ## [0.900.18] - 2026-12-30
 ### Sửa lỗi
 - **Bộ TISA V6.18: thông tin học viên chỉ cần điền một lần.** Trước đây có máy Windows bị hỏi lại thông tin dù đã xác nhận rồi. Nay TISA BOT tự nhớ, kể cả khi máy tắt đột ngột, cài lại hay khôi phục bản sao lưu trên cùng máy.

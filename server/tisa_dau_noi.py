@@ -28,7 +28,7 @@ except Exception:  # noqa: BLE001
 SLUG = "tisa-dau-noi"
 TEN = "Đạt Đấu Nối"
 MUC_NO_LUC = ("off", "low", "medium", "high", "xhigh", "ultra")
-MAC_DINH = {"model_provider": "anthropic-cli", "model": "claude-opus-5-5", "reasoning": "medium"}
+MAC_DINH = {"model_provider": "anthropic-cli", "model": "claude-opus-5-6", "reasoning": "medium"}
 KHOA = ("model_provider", "model", "reasoning")
 _RE_GT = re.compile(r"^[A-Za-z0-9._:/@+-]{1,120}$")
 _khoa = threading.RLock()

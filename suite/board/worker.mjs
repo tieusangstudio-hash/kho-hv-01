@@ -246,7 +246,7 @@ async function status(env) {
 }
 
 /* ---------------- Claude trong trang: chuyển tiếp tới Claude API ---------------- */
-const MODELS = new Set(['claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-haiku-5-5']);
+const MODELS = new Set(['claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5']);
 const AI_URL = 'https://api.anthropic.com/v1/messages';
 function aiCode(status, msg) {
   msg = String(msg || '').toLowerCase();
@@ -263,7 +263,7 @@ async function aiProxy(req, env) {
   const b = await req.json().catch(() => null);
   if (!b || !Array.isArray(b.messages) || !b.messages.length) return json({ error: 'Thiếu nội dung', code: 'bad_request' }, 400);
   const body = {
-    model: MODELS.has(b.model) ? b.model : 'claude-sonnet-5-5',
+    model: MODELS.has(b.model) ? b.model : 'claude-sonnet-5-6',
     max_tokens: Math.min(Math.max(Number(b.max_tokens) || 8000, 256), 32000),
     messages: b.messages.slice(-40),
     stream: b.stream !== false,

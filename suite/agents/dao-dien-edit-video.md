@@ -25,7 +25,7 @@ skills:
 - tisa-edit-15-tim-do-y-nghia
 - dq-kho-tu-lieu
 - dq-trinh-duyet
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 updated: '2026-12-10'
 tags:

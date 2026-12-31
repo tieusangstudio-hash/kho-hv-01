@@ -9,9 +9,9 @@
   var MUC = [["off", "Tắt", "Không suy nghĩ thêm, nhanh nhất"], ["low", "Thấp", "Việc đơn giản"], ["medium", "Vừa", "Cân bằng"],
              ["high", "Cao", "Khuyên dùng: nối chính xác, vẫn nhanh"], ["xhigh", "Rất cao", "Việc khó, nhiều bước"], ["ultra", "Tối đa", "Khó nhất, chậm và tốn hơn"]];
   var MAU = [
-    { ten: "Mạnh nhất", mo_ta: "Claude Opus, nỗ lực rất cao", p: "anthropic-cli", m: "claude-opus-5-5", r: "xhigh" },
-    { ten: "Cân bằng (khuyên dùng)", mo_ta: "Claude Opus, nỗ lực cao", p: "anthropic-cli", m: "claude-opus-5-5", r: "high" },
-    { ten: "Nhanh", mo_ta: "Claude Sonnet, nỗ lực vừa", p: "anthropic-cli", m: "claude-sonnet-5-5", r: "medium" },
+    { ten: "Mạnh nhất", mo_ta: "Claude Opus 5.6, nỗ lực rất cao", p: "anthropic-cli", m: "claude-opus-5-6", r: "xhigh" },
+    { ten: "Cân bằng (khuyên dùng)", mo_ta: "Claude Opus 5.6, nỗ lực cao", p: "anthropic-cli", m: "claude-opus-5-6", r: "high" },
+    { ten: "Nhanh", mo_ta: "Claude Sonnet 5.6, nỗ lực vừa", p: "anthropic-cli", m: "claude-sonnet-5-6", r: "medium" },
     { ten: "Theo mặc định TISA BOT", mo_ta: "Dùng mô hình đang chọn ở khung chat", p: "", m: "", r: "high" }
   ];
 

@@ -252,7 +252,7 @@ html:root[data-theme="dark"] .plan2d{background:radial-gradient(rgba(255,255,255
     var imgs = (opts.images || []).filter(function (f) { return f && IMG_TYPES.indexOf(f.type) >= 0 && (f.size || 0) <= 5 * 1048576; }).slice(0, 8);
     for (var i = 0; i < imgs.length; i++) content.push({ type: 'image', source: { type: 'base64', media_type: imgs[i].type, data: await b64(imgs[i]) } });
     content.push({ type: 'text', text: String(prompt || '') });
-    var body = { model: model || opts.model || 'claude-sonnet-5-5', max_tokens: opts.maxTokens || 8000, messages: [{ role: 'user', content: content }], stream: true };
+    var body = { model: model || opts.model || 'claude-sonnet-5-6', max_tokens: opts.maxTokens || 8000, messages: [{ role: 'user', content: content }], stream: true };
     if (opts.system) body.system = String(opts.system);
     var r;
     try { r = await fetch('/api/ai', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: opts.signal }); }
@@ -4773,16 +4773,16 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
   }
 
   /* ================= Bộ não từng nhân sự: mô hình, mức nỗ lực, internet ================= */
-  var MODELS=[['claude-fable-5-1','Fable 5.1','mạnh nhất, tốn lượt nhất','complex'],['claude-opus-5-5','Opus 5.5','suy luận sâu','complex'],['claude-sonnet-5-6','Sonnet 5.6','cân bằng, mặc định','default'],['claude-sonnet-5-5','Sonnet 5.5','cân bằng','default'],['claude-haiku-5-5','Haiku 5.5','nhanh, việc lặp lại','quick']];
+  var MODELS=[['claude-fable-5-2','Fable 5.2','mạnh nhất, tốn lượt nhất','complex'],['claude-opus-5-6','Opus 5.6','suy luận sâu','complex'],['claude-sonnet-5-6','Sonnet 5.6','cân bằng, mặc định','default'],['claude-haiku-5-5','Haiku 5.5','nhanh, việc lặp lại','quick'],['claude-fable-5-1','Fable 5.1','bản trước','complex'],['claude-opus-5-5','Opus 5.5','bản trước','complex'],['claude-sonnet-5-5','Sonnet 5.5','bản trước','default']];
   var EFFORTS=[['low','Thấp'],['medium','Vừa'],['high','Cao']];
   /* Dự phòng ChatGPT: khi Claude hết lượt, TISA BOT tự chuyển sang ChatGPT (Codex). Danh sách theo model Codex khai trên máy chủ. */
-  var GPT_MODELS=[['gpt-6-astra','GPT-6 Astra','mạnh nhất'],['gpt-6.1-sol','GPT-6.1 Sol','cân bằng'],['gpt-6.1-terra','GPT-6.1 Terra','kỹ thuật'],['gpt-6-luna','GPT-6 Luna','nhanh, tiết kiệm']];
+  var GPT_MODELS=[['gpt-6.3-astra','GPT-6.3 Astra','mạnh nhất, mới nhất'],['gpt-6-astra','GPT-6 Astra','mạnh'],['gpt-6.2-sol','GPT-6.2 Sol','cân bằng, mới nhất'],['gpt-6.1-sol','GPT-6.1 Sol','cân bằng'],['gpt-6.1-terra','GPT-6.1 Terra','kỹ thuật'],['gpt-6-luna','GPT-6 Luna','nhanh, tiết kiệm']];
   var GPT_EFFORTS=[['low','Thấp'],['medium','Vừa'],['high','Cao'],['xhigh','Rất cao']];
   function gptFor(id,model){if(id==='kien')return 'gpt-6.1-terra';return /fable|opus/.test(model)?'gpt-6-astra':/haiku/.test(model)?'gpt-6-luna':'gpt-6.1-sol';}
   function gptName(m){var x=GPT_MODELS.filter(function(y){return y[0]===m;})[0];return x?x[1]:m;}
   function gptEffortName(e){var x=GPT_EFFORTS.filter(function(y){return y[0]===e;})[0];return x?x[1]:e;}
-  var DEFAULT_SET={tam:['claude-sonnet-5-6','high',1],my:['claude-opus-5-5','high',1],linh:['claude-sonnet-5-5','high',1],hoa:['claude-sonnet-5-5','medium',0],dung:['claude-sonnet-5-5','medium',0],trang:['claude-sonnet-5-5','medium',0],dai:['claude-opus-5-5','high',1],bao:['claude-sonnet-5-5','medium',0],thao:['claude-opus-5-5','high',0],ngoc:['claude-sonnet-5-5','medium',0],minh:['claude-opus-5-5','high',1],phuc:['claude-opus-5-5','high',0],liem:['claude-opus-5-5','high',1],hien:['claude-sonnet-5-5','high',1],kien:['claude-opus-5-5','high',1]};
-  function defSet(id){var d=DEFAULT_SET[id]||['claude-sonnet-5-5','medium',0];return {model:d[0],effort:d[1],web:!!d[2],gpt:gptFor(id,d[0]),gptEffort:d[1]};}
+  var DEFAULT_SET={tam:['claude-sonnet-5-6','high',1],my:['claude-opus-5-6','high',1],linh:['claude-sonnet-5-6','high',1],hoa:['claude-sonnet-5-6','medium',0],dung:['claude-sonnet-5-6','medium',0],trang:['claude-sonnet-5-6','medium',0],dai:['claude-opus-5-6','high',1],bao:['claude-sonnet-5-6','medium',0],thao:['claude-opus-5-6','high',0],ngoc:['claude-sonnet-5-6','medium',0],minh:['claude-opus-5-6','high',1],phuc:['claude-opus-5-6','high',0],liem:['claude-opus-5-6','high',1],hien:['claude-sonnet-5-6','high',1],kien:['claude-opus-5-6','high',1]};
+  function defSet(id){var d=DEFAULT_SET[id]||['claude-sonnet-5-6','medium',0];return {model:d[0],effort:d[1],web:!!d[2],gpt:gptFor(id,d[0]),gptEffort:d[1]};}
   function setOf(id){var s=(S.settings&&S.settings[id])||{};var d=defSet(id);var m=s.model||d.model,e=s.effort||d.effort;return {model:m,effort:e,web:s.web==null?d.web:!!s.web,gpt:s.gpt||gptFor(id,m),gptEffort:s.gptEffort||e};}
   function tierOf(model){var m=MODELS.filter(function(x){return x[0]===model;})[0];return m?m[3]:'default';}
   function modelName(model){var m=MODELS.filter(function(x){return x[0]===model;})[0];return m?m[1]:model;}
@@ -4791,8 +4791,8 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
   var SetUI={draft:null};
   function currentAll(){var o={};AGENTS.forEach(function(a){o[a.id]=setOf(a.id);});return o;}
   function presetAll(kind){var o={};AGENTS.forEach(function(a){var d=defSet(a.id);
-    if(kind==='manh')o[a.id]={model:'claude-fable-5-1',effort:'high',web:true,gpt:a.id==='kien'?'gpt-6.1-terra':'gpt-6-astra',gptEffort:'xhigh'};
-    else if(kind==='tiet-kiem'){var keep=(a.id==='tam'||a.id==='liem');o[a.id]={model:keep?'claude-sonnet-5-5':'claude-haiku-5-5',effort:a.id==='tam'?'medium':'low',web:d.web,gpt:keep?'gpt-6.1-sol':'gpt-6-luna',gptEffort:a.id==='tam'?'medium':'low'};}
+    if(kind==='manh')o[a.id]={model:'claude-fable-5-2',effort:'high',web:true,gpt:a.id==='kien'?'gpt-6.1-terra':'gpt-6-astra',gptEffort:'xhigh'};
+    else if(kind==='tiet-kiem'){var keep=(a.id==='tam'||a.id==='liem');o[a.id]={model:keep?'claude-sonnet-5-6':'claude-haiku-5-5',effort:a.id==='tam'?'medium':'low',web:d.web,gpt:keep?'gpt-6.1-sol':'gpt-6-luna',gptEffort:a.id==='tam'?'medium':'low'};}
     else o[a.id]=d;});return o;}
   function setControls(id,st,compact){
     return '<select data-set-model="'+id+'" aria-label="Mô hình của '+esc(shortName(id))+'">'+MODELS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===st.model?' selected':'')+'>'+m[1]+' · '+m[2]+'</option>';}).join('')+'</select>'+
@@ -5781,7 +5781,7 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
     var RD={};try{RD=JSON.parse(localStorage.getItem('vp-dm-read')||'{}')||{};}catch(e){RD={};}
     function saveRd(){try{localStorage.setItem('vp-dm-read',JSON.stringify(RD));}catch(e){}}
     try{cur=localStorage.getItem('vp-dm-cur')||null;}catch(e){}
-    var MODELS=[['auto','Tự động'],['haiku','Haiku · nhanh, rẻ'],['sonnet','Sonnet · cân bằng'],['opus','Opus 5.5 · giỏi nhất']],EFFORTS=[['low','Nghĩ nhanh'],['medium','Nghĩ vừa'],['high','Nghĩ kỹ']];
+    var MODELS=[['auto','Tự động'],['haiku','Haiku · nhanh, rẻ'],['sonnet','Sonnet · cân bằng'],['opus','Opus 5.6 · giỏi nhất']],EFFORTS=[['low','Nghĩ nhanh'],['medium','Nghĩ vừa'],['high','Nghĩ kỹ']];
     function pref(k,d){try{return localStorage.getItem('vp-dm-'+k)||d;}catch(e){return d;}}
     function lbl(L,v){var x=L.filter(function(o){return o[0]===v;})[0];return x?x[1].split(' · ')[0]:'';}
     var QUICK=['Hôm nay em đang làm gì, còn vướng gì không?','Em tóm tắt giúp anh các việc em đã làm tuần này.','Em cần anh cung cấp thêm gì để làm tốt hơn?'];
@@ -6383,22 +6383,22 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
     function links(){return String(($('#kt-links')||{}).value||'').split(/[\s,]+/).map(function(x){return x.trim();}).filter(function(x){return /^https?:\/\/\S+\.\S+/i.test(x);}).slice(0,30);}
     /* V2.97: chọn mô hình và mức nỗ lực cho phần bóc tách, kèm gợi ý thông minh theo nguồn đang gửi. Chọn xong ghi vào việc (ktModel, ktEffort),
        cầu nối đưa vào sự kiện (nap_kien_thuc.mo_hinh, nang_luc) và kỹ năng dq-boc-tach-kien-thuc làm đúng như vậy. */
-    var KT_MODELS=[['claude-haiku-5-5','Haiku 5.5','Nhanh, nhẹ lượt nhất'],['claude-sonnet-5-5','Sonnet 5.5','Cân bằng'],['claude-opus-5-5','Opus 5.5','Suy luận sâu'],['claude-fable-5-1','Fable 5.1','Mạnh nhất, tốn lượt nhất']];
+    var KT_MODELS=[['claude-haiku-5-5','Haiku 5.5','Nhanh, nhẹ lượt nhất'],['claude-sonnet-5-6','Sonnet 5.6','Cân bằng'],['claude-opus-5-6','Opus 5.6','Suy luận sâu'],['claude-fable-5-2','Fable 5.2','Mạnh nhất, tốn lượt nhất'],['claude-sonnet-5-5','Sonnet 5.5','Bản trước'],['claude-opus-5-5','Opus 5.5','Bản trước']];
     var KT_EFFORTS=[['low','Thấp','2 lượt, đọc nhanh'],['medium','Vừa','4 lượt'],['high','Cao','6 lượt, có soát lỗi'],['xhigh','Rất sâu','6 lượt, chưng cất hai lần, soát phản biện']];
     var KT_AUTO=true;
     function ktName(id){var m=KT_MODELS.filter(function(x){return x[0]===id;})[0];return m?m[1]:id;}
     function ktEffName(e){var x=KT_EFFORTS.filter(function(y){return y[0]===e;})[0];return x?x[1]:e;}
-    function ktPick(){var m=$('#kt-model'),e=$('#kt-effort');var model=(m&&m.value)||'claude-opus-5-5',eff=(e&&e.value)||'high';
+    function ktPick(){var m=$('#kt-model'),e=$('#kt-effort');var model=(m&&m.value)||'claude-opus-5-6',eff=(e&&e.value)||'high';
       return {model:model,effort:eff,text:ktName(model)+', nỗ lực '+ktEffName(eff).toLowerCase()+' (mã mô hình '+model+', mức '+eff+')'};}
     function ktAdvise(){
       var L=links(),txt=String(($('#kt-text')||{}).value||'').trim(),fc=String(($('#kt-focus')||{}).value||'').trim(),n=Media.count('kt');
       var units=n+L.length+(txt?1:0),yt=L.some(function(u){return /youtu\.?be|vimeo|tiktok|facebook\.com\/.*video|drive\.google/i.test(u);}),big=txt.length>30000;
       var strat=/khóa học|khoa hoc|quy trình|quy trinh|chiến lược|chien luoc|hệ thống|he thong|framework|toàn bộ|toan bo|chuyên sâu|chuyen sau|mô hình kinh doanh/i.test(fc+' '+txt.slice(0,4000));
-      if(!units)return {model:'claude-opus-5-5',effort:'high',why:'Gửi nguồn xong, em gợi ý mô hình hợp nhất. Mặc định Opus 5.5, nỗ lực Cao: đủ sâu cho hầu hết video, tài liệu có giá trị.',cost:2};
-      if(units>=6)return {model:'claude-sonnet-5-5',effort:'medium',why:'Có '+units+' nguồn cùng lúc: bóc mỗi nguồn ở mức Vừa cho kịp và đỡ tốn lượt. Nguồn nào đáng giá nhất thì gửi riêng, chọn Opus, Rất sâu.',cost:2};
-      if(strat&&units<=3||big)return {model:'claude-opus-5-5',effort:'xhigh',why:'Nguồn có vẻ là khung lớn (khóa học, quy trình, chiến lược) hoặc rất dài: đáng đầu tư mức Rất sâu để mổ xẻ kỹ và áp dụng được. Muốn mạnh nhất nữa thì chọn Fable 5.1 (tốn lượt nhất).',cost:3};
-      if(!yt&&n===0&&units<=2&&txt.length<3000)return {model:'claude-sonnet-5-5',effort:'medium',why:'Nguồn ngắn, chữ có sẵn: Sonnet 5.5, nỗ lực Vừa là đủ sâu và nhanh.',cost:1};
-      return {model:'claude-opus-5-5',effort:'high',why:(yt?'Video hoặc link cần nghe và chép lời rồi mới bóc: ':'')+'Opus 5.5, nỗ lực Cao cân bằng giữa độ sâu và chi phí, có lượt soát lỗi.',cost:2};}
+      if(!units)return {model:'claude-opus-5-6',effort:'high',why:'Gửi nguồn xong, em gợi ý mô hình hợp nhất. Mặc định Opus 5.6, nỗ lực Cao: đủ sâu cho hầu hết video, tài liệu có giá trị.',cost:2};
+      if(units>=6)return {model:'claude-sonnet-5-6',effort:'medium',why:'Có '+units+' nguồn cùng lúc: bóc mỗi nguồn ở mức Vừa cho kịp và đỡ tốn lượt. Nguồn nào đáng giá nhất thì gửi riêng, chọn Opus, Rất sâu.',cost:2};
+      if(strat&&units<=3||big)return {model:'claude-opus-5-6',effort:'xhigh',why:'Nguồn có vẻ là khung lớn (khóa học, quy trình, chiến lược) hoặc rất dài: đáng đầu tư mức Rất sâu để mổ xẻ kỹ và áp dụng được. Muốn mạnh nhất nữa thì chọn Fable 5.2 (tốn lượt nhất).',cost:3};
+      if(!yt&&n===0&&units<=2&&txt.length<3000)return {model:'claude-sonnet-5-6',effort:'medium',why:'Nguồn ngắn, chữ có sẵn: Sonnet 5.6, nỗ lực Vừa là đủ sâu và nhanh.',cost:1};
+      return {model:'claude-opus-5-6',effort:'high',why:(yt?'Video hoặc link cần nghe và chép lời rồi mới bóc: ':'')+'Opus 5.6, nỗ lực Cao cân bằng giữa độ sâu và chi phí, có lượt soát lỗi.',cost:2};}
     function ktShowAdvice(){var a=ktAdvise(),el=$('#kt-adv');if(!el)return;
       if(KT_AUTO){var m=$('#kt-model'),e=$('#kt-effort');if(m)m.value=a.model;if(e)e.value=a.effort;}
       var p=ktPick(),same=p.model===a.model&&p.effort===a.effort;

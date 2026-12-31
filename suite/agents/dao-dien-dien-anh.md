@@ -13,7 +13,7 @@ skills:
 - tisa-tao-video-ai
 - dq-kho-tu-lieu
 - dq-ho-tro-ket-noi
-model: claude-opus-5-5
+model: claude-opus-5-6
 model_provider: anthropic-cli
 updated: '2026-12-23'
 tags:

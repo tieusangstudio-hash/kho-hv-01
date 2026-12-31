@@ -11,7 +11,7 @@ skills:
 - ts-doc-so-lieu-hinh-anh
 - ts-bang-tinh-excel
 - query-wiki
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 model_provider: anthropic-cli
 pinned: true
 tags:

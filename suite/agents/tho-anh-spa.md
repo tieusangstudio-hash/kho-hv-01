@@ -12,7 +12,7 @@ skills:
 - nano-banana-image-skill
 - ts-viet-bai-ban-hang
 - ts-lap-lich-tu-dong
-model: claude-opus-5-5
+model: claude-opus-5-6
 model_provider: anthropic-cli
 updated: '2026-12-17'
 tags:

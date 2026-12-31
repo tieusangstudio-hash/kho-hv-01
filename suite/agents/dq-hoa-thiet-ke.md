@@ -5,7 +5,7 @@ slug: "dq-hoa-thiet-ke"
 role: "Nhà thiết kế hình ảnh: Biến brief thành ảnh bài đăng, carousel, banner, thumbnail"
 tags: ["Đội Quân AI", "Phòng Sáng Tạo Nội Dung"]
 skills: ["dq-hoa-thiet-ke", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-thiet-ke-anh-quang-cao", "ts-infographic", "ts-thiet-ke-thuyet-trinh", "ts-prompt-video-ai", "ts-landing-page"]
-model: "claude-sonnet-5-5"
+model: "claude-sonnet-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---

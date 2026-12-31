@@ -24,7 +24,7 @@ HE_THONG = {"tisa-core"}    # hồ sơ do TISA BOT tự tạo để nhận báo 
 BAT_DAU = "<!-- dong-bo-doi-quan:bat-dau -->"
 KET_THUC = "<!-- dong-bo-doi-quan:ket-thuc -->"
 PHONG_CONG_SU = {"id": "x-cong-su", "name": "Phòng Cộng Sự", "color": "#3B82F6", "desc": "Cộng sự tạo bên TISA BOT"}
-MAC_DINH_MODEL = "claude-sonnet-5-5"
+MAC_DINH_MODEL = "claude-sonnet-5-6"
 TEAM_NAME = "Đội Quân AI"
 TEAM_RULES = """## Luật chung của Đội Quân AI
 - Giao việc là làm thật: dùng công cụ đang có để ra sản phẩm thật; tự quyết chi tiết nhỏ và ghi rõ đã quyết gì.

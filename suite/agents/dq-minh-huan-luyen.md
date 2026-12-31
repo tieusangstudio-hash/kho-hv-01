@@ -5,7 +5,7 @@ slug: "dq-minh-huan-luyen"
 role: "Huấn luyện viên đội AI: Chấm bàn giao của đội mỗi tuần, chỉ ra lỗi lặp lại"
 tags: ["Đội Quân AI", "Phòng Huấn Luyện AI"]
 skills: ["dq-minh-huan-luyen", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-tao-skill", "ts-cai-dat-bo-nao", "ts-tao-ho-so-doanh-nghiep", "ts-dieu-phoi-cong-viec", "ts-tro-ly-may-tinh"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---

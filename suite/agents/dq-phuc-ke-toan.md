@@ -5,7 +5,7 @@ slug: "dq-phuc-ke-toan"
 role: "Kế toán và phân tích tài chính: Ghi chi phí quảng cáo, công cụ, vận hành theo ngày"
 tags: ["Đội Quân AI", "Phòng Tài Chính Kế Toán"]
 skills: ["dq-phuc-ke-toan", "dq-bao-cao-bang", "dq-kho-tu-lieu", "dq-trinh-duyet", "dq-dieu-khien-may", "dq-ho-tro-ket-noi", "dq-dau-noi-cong-cu", "ts-ke-hoach-loi-nhuan", "ts-phan-tich-doanh-thu", "ts-bang-tinh-excel", "ts-dinh-gia-offer", "ts-soan-hop-dong"]
-model: "claude-opus-5-5"
+model: "claude-opus-5-6"
 model_provider: "anthropic-cli"
 updated: "2026-11-22"
 ---
