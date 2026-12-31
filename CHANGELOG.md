@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.22] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.22: bấm Đàm thoại là nói chuyện được với Claude, không cần qua ChatGPT.** Claude nghe, trả lời, rồi đọc to bằng giọng Việt. Ai dùng Claude làm bộ não chính và để Đường gọi là Tự động thì có ngay. Muốn chọn tay thì vào Cài đặt, Giọng nói, Nâng cao, Đường gọi, chọn **Claude, giọng Việt**. Ai đã tự chọn ChatGPT Live thì giữ nguyên.
+- **Có giọng dự phòng.** Giọng Hoài My hoặc Nam Minh có lúc không phát ra tiếng. Khi đó TISA BOT tự đọc tạm bằng giọng khác, có báo cho anh/chị biết, và tự quay về giọng đã chọn khi giọng đó chạy lại.
+### Cải thiện
+- Claude trả lời nhanh hơn khi đàm thoại và tốn ít lượt của gói Claude hơn hẳn trước đây.
+- Gói Claude hết lượt thì đường gọi Tự động chuyển sang bộ não khác. Phần Giọng nói cho biết vì sao chưa gọi được bằng Claude.
+
 ## [0.900.21] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.21: gắn VPS dễ hơn, làm trọn trong một trang.** Vào Hệ thống, Nhiều máy, bấm **Cài VPS giúp tôi**. Trang chỉ cách thuê từng nút, thuê xong TISA BOT tự cài, rồi chỉ tiếp cách gắn AI và cho VPS trực khách.

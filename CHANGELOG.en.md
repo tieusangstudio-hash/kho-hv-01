@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.22] - 2026-12-31
+### Added
+- **TISA V6.22: press Voice chat to talk with Claude, with no need for ChatGPT.** Claude listens, answers, and a Vietnamese voice reads the answer aloud. If Claude is your main brain and the call path is Automatic, it works right away. To pick it yourself, open Settings, Voice, Advanced, Call path, and choose **Claude, Vietnamese voice**. If you chose ChatGPT Live yourself, it stays.
+- **Backup voices.** The Hoai My and Nam Minh voices sometimes play no sound. TISA BOT then reads with another voice for now, tells you so, and returns to your chosen voice when it works again.
+### Improved
+- Claude answers faster during voice chat and uses far less of your Claude plan than before.
+- When the Claude plan is out of quota, the Automatic path switches to another brain. The Voice settings explain why Claude cannot take a call.
+
 ## [0.900.21] - 2026-12-31
 ### Added
 - **TISA V6.21: adding a VPS is easier and happens on one page.** Open System, Multiple machines, and press **Install my VPS**. The page shows how to rent one, button by button. TISA BOT then installs itself and guides you through connecting an AI and letting the VPS answer customers.
