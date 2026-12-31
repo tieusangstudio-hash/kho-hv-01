@@ -134,6 +134,46 @@ html:root .hud-voice:focus-within { border-color: var(--mm-or); box-shadow: inse
 html:root .hud-voice .mb-chip { border-radius: 999px; border: 1px solid var(--mm-line); background: var(--mm-soft); font-weight: 600; transition: border-color .15s, background .15s; }
 html:root .hud-voice .mb-chip:hover { border-color: var(--mm-or-line); background: var(--mm-or-wash); }
 
+/* ---------- Hàng nút dưới ô nhập (V6.28, chủ: "gọn gàng, đều, đừng cho nó cùng màu quá") ----------
+   Mọi nút cao đúng một cỡ (--cp-cao). Mỗi việc một màu: Nói là làm cam, AI tím, mô hình xanh dương, mức suy nghĩ xanh ngọc, hạn mức và nút cộng trung tính.
+   Chỉ đổi cỡ và màu, không đụng display để nút đang ẩn vẫn ẩn. */
+html:root #cpRow { --cp-cao: 34px; column-gap: 6px;
+  --cp-cam: #ffb27d; --cp-cam-n: rgba(255, 138, 61, .15); --cp-cam-v: rgba(255, 138, 61, .46);
+  --cp-tim: #cdbcff; --cp-tim-n: rgba(150, 118, 255, .18); --cp-tim-v: rgba(165, 138, 255, .48);
+  --cp-lam: #bcd0ff; --cp-lam-n: rgba(91, 140, 255, .17); --cp-lam-v: rgba(110, 155, 255, .48);
+  --cp-ngoc: #84e6d3; --cp-ngoc-n: rgba(45, 212, 191, .13); --cp-ngoc-v: rgba(45, 212, 191, .42);
+  --cp-thuong: rgba(255, 255, 255, .06); --cp-thuong-v: rgba(255, 255, 255, .2); --cp-dam: 1.14; }
+html[data-theme="light"]:root #cpRow {
+  --cp-cam: #b4430a; --cp-cam-n: #fff0e5; --cp-cam-v: #ffc49c;
+  --cp-tim: #5a33c8; --cp-tim-n: #f1ecff; --cp-tim-v: #d0c0ff;
+  --cp-lam: #1f4ac2; --cp-lam-n: #e9f0ff; --cp-lam-v: #b8ccff;
+  --cp-ngoc: #0b665a; --cp-ngoc-n: #e1f6f1; --cp-ngoc-v: #a3ddd1;
+  --cp-thuong: #f3f5fb; --cp-thuong-v: rgba(30, 40, 90, .16); --cp-dam: .965; }
+html:root #cpRow :is(.nll-pill, .ai-chip, .mb-chip, .cp-eff) { box-sizing: border-box; height: var(--cp-cao); min-height: 0; padding-top: 0; padding-bottom: 0; font-size: 13px; font-weight: 600; line-height: 1; align-items: center; }
+html:root #cpRow :is(.cp-plus, .cp-limit, .mic-big, .send-btn, .stop-btn) { box-sizing: border-box; height: var(--cp-cao); min-height: 0; }
+html:root #cpRow :is(.cp-plus, .mic-big, .send-btn, .stop-btn) { width: var(--cp-cao); }
+@media (min-width: 861px) { html:root #cpRow .cp-limit { width: var(--cp-cao); } }
+html:root #cpRow :is(.cp-plus, .cp-limit) { background: var(--cp-thuong); color: var(--text); }
+html:root #cpRow > .cp-plus, html:root #cpRow .cp-limit:not([data-muc="bad"]) { border-color: var(--cp-thuong-v); }
+html:root #cpRow .nll-pill:not(.bat) { background: var(--cp-cam-n); border-color: var(--cp-cam-v); color: var(--cp-cam); }
+html:root #cpRow .ai-chip { background: var(--cp-tim-n); border-color: var(--cp-tim-v); color: var(--cp-tim); }
+html:root #cpRow .ai-chip svg { opacity: .9; }
+html:root #cpRow .ai-chip.is-on { background: linear-gradient(135deg, #7c5cff, #5a35d6); border-color: transparent; color: #fff; }
+html:root #cpRow .mb-chip { background: var(--cp-lam-n); color: var(--cp-lam); }
+html:root #cpRow .mb-chip:not(.is-fallback) { border-color: var(--cp-lam-v); }
+html:root #cpRow .cp-eff { background: var(--cp-ngoc-n); border-color: var(--cp-ngoc-v); color: var(--cp-ngoc); }
+html:root #cpRow .mb-chip .mb-caret, html:root #cpRow .cp-eff .mb-caret { color: inherit; opacity: .7; }
+@media (hover: hover) { html:root #cpRow :is(.cp-plus, .nll-pill, .ai-chip, .mb-chip, .cp-eff, .cp-limit):hover { filter: brightness(var(--cp-dam)) saturate(1.15); } }
+html:root #cpRow :is(.nll-pill, .ai-chip, .mb-chip, .cp-eff):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html:root #cpRow .nll-pill.gon:not(.an) { width: var(--cp-cao); padding: 0; justify-content: center; }
+@media (min-width: 861px) { html:root #cpRow :is(.nll-pill:not(.gon), .ai-chip, .mb-chip, .cp-eff) { padding-left: 12px; padding-right: 12px; } }
+/* Điện thoại: vòng hạn mức, mô hình, mức suy nghĩ vẽ liền thành MỘT viên (style.css), nên cùng một màu xanh; cỡ bấm lớn hơn chút cho ngón tay. */
+@media (max-width: 860px) {
+  html:root #cpRow { --cp-cao: 36px; }
+  html:root #cpRow #cpChips > :is(.cp-limit, .mb-chip, .cp-eff) { background: var(--cp-lam-n); color: var(--cp-lam); }
+  html:root #cpRow #cpChips > :is(.cp-limit:not([data-muc="bad"]), .mb-chip:not(.is-fallback), .cp-eff) { border-color: var(--cp-lam-v); }
+}
+
 /* ---------- Hỏi chuyên gia: danh sách cộng sự, tên cộng sự, cột cài đặt ---------- */
 html:root .ws-item {
   padding: 10px 12px; margin: 0 0 6px; border-radius: 16px; background: var(--mm-card); border: 1px solid var(--mm-line); box-shadow: none;

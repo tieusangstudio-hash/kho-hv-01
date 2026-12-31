@@ -59,6 +59,24 @@ def doc_cong(trinh: str):
         return None       # tệp cũ còn sót, Chrome đã tắt hoặc anh đã tắt công tắc
 
 
+def dang_chay(trinh: str) -> bool:
+    """(V6.28) Trình duyệt của anh có đang chạy không, xem bằng tệp khóa trong thư mục dữ liệu của chính nó (trình duyệt ngầm của TISA cũng là Chrome nhưng
+    thư mục khác, tìm theo tên tiến trình là nhầm). Không biết chắc thì coi là đang chạy, để không tự mở thêm."""
+    d = thu_muc(trinh)
+    if not co_tren_may(trinh):
+        return True
+    try:
+        if os.name == "nt":
+            return (d / "lockfile").exists()
+        ma = os.readlink(d / "SingletonLock").rsplit("-", 1)[1]
+        os.kill(int(ma), 0)
+        return True
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    except Exception:  # noqa: BLE001
+        return True
+
+
 class KetNoi:
     """Một kết nối lâu dài tới trình duyệt của anh."""
 

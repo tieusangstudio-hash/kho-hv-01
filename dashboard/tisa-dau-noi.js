@@ -85,8 +85,8 @@
     var o = D.getElementById("tdnTd"); if (!o) return;
     var td = TT.td, hs = TT.hs || [];
     var h = "<div style='display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))'>" +
-      theTd("rieng", "① Chạy ngầm", "Trình duyệt riêng của TISA BOT, hiện ngay trong khung bên phải. Anh đăng nhập tài khoản cần nối một lần ngay trong khung, lần sau tự nhớ.", td.loai === "rieng") +
-      theTd("chrome", "② Chrome ngoài", "Mở tab ở cửa sổ Chrome bên ngoài, dùng hồ sơ Chrome đã đăng nhập sẵn ĐÚNG tài khoản cần nối (Google, Meta, Cloudflare...).", td.loai === "chrome") + "</div>";
+      theTd("rieng", "Trình duyệt ngầm (nên dùng)", "Nằm ngay trong khung bên phải, không mở Google Chrome. Dùng được cả trên VPS. Anh đăng nhập tài khoản cần nối một lần ngay trong khung, lần sau tự nhớ.", td.loai === "rieng") +
+      theTd("chrome", "Google Chrome của anh", "Mở tab ở cửa sổ Chrome bên ngoài, dùng hồ sơ Chrome đã đăng nhập sẵn ĐÚNG tài khoản cần nối (Google, Meta, Cloudflare...).", td.loai === "chrome") + "</div>";
     if (td.loai === "chrome") {
       h += "<select id='tdnH' style='width:100%;height:40px;border-radius:10px;border:1px solid rgba(23,47,114,.25);padding:0 10px;margin-top:8px;background:var(--mm-base,#fff);color:inherit'>" +
         (td.ho_so ? "" : "<option value=''>Chọn hồ sơ Chrome...</option>") +

@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -280,5 +281,6 @@ def mo_chrome(ten_ho_so: str = "", url: str = "", chay: bool = True, cua_so_moi:
         return "LOI: url phải bắt đầu bằng http:// hoặc https://."
     cmd = lenh_mo_chrome(h["thu_muc"], url, cua_so_moi)
     if chay:
-        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        cr = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        threading.Thread(target=cr.wait, daemon=True).start()          # (V6.28) dọn tiến trình khi anh tắt Chrome, không thì máy vẫn báo "Chrome đang chạy" và lần sau không mở lại được
     return "Đã mở %s của hồ sơ Chrome \"%s\" (%s)%s. Chụp màn hình xem rồi thao tác trong đó." % ("cửa sổ mới" if cua_so_moi else "tab mới", h["ten"] or h["thu_muc"], h["thu_muc"], (" tại " + url) if url else "")

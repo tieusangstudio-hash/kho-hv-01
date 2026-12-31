@@ -25,8 +25,8 @@ Default download on first start (0.375.0)
 -----------------------------------------
 The owner decided on 2026-10-28 that a browser is part of the basic experience (mbasic is gone,
 so reading pages and the Facebook plugins need a real one), so the button is no longer the only
-way in: `auto_install_browser()` runs once per server start and downloads the same headless
-shell in the background when the machine has nothing TISA BOT can drive. It still stays out of the
+way in: `auto_install_browser()` runs once per server start and downloads the same
+Chromium (the full build since V6.28) in the background when the machine has nothing TISA BOT can drive. It still stays out of the
 Docker image: in STATE_DIR it survives updates. The download no longer has to match the Playwright
 version the MCP runs: since 16/11/2026 TISA BOT hands the MCP the exact file (`executable_env()`),
 because the two drifted apart and broke every Playwright call. It skips when a system Chrome/Edge exists, when the user pressed Remove
@@ -81,7 +81,7 @@ def _mo_ta_trinh_duyet() -> dict:
                                "Cần cho kết nối Playwright.",
                                "Lets TISA BOT open pages, take screenshots and test the interface after editing code. "
                                "Needed for the Playwright connection."),
-        "dung_luong_uoc": localefmt.chu("khoảng 100 MB", "about 100 MB"),
+        "dung_luong_uoc": localefmt.chu("khoảng 180 MB", "about 180 MB"),
     }
 
 
@@ -413,12 +413,11 @@ def _lenh_cai(cong_cu: str) -> tuple:
     BROWSERS_DIR.mkdir(parents=True, exist_ok=True)
     moi_truong = dict(os.environ)
     moi_truong[ENV_BROWSERS_PATH] = str(BROWSERS_DIR)
-    # `--only-shell`: chỉ tải bản headless shell, nhỏ hơn hẳn bản đầy đủ, và đủ cho Playwright
-    # MCP chạy ẩn trên máy chủ. 0.64.18 từng đổi sang bản đầy đủ để model ChatGPT Web có cửa
-    # qua Cloudflare; model đó gỡ ở 0.64.20 nên quay về bản nhẹ. Máy nào đã tải bản đầy đủ thì
-    # vẫn dùng được, `duong_dan_chrome()` còn ưu tiên nó.
+    # (V6.28) `--no-shell`: tải bản ĐẦY ĐỦ. Máy chủ (VPS) không có Google Chrome nên đây cũng là trình duyệt ngầm mà
+    # chủ đăng nhập Facebook, Google... ngay trong khung; bản rút gọn (headless shell) hay bị các trang đó chặn đăng nhập.
+    # Playwright MCP chạy được bằng bản này (xem `executable_env`).
     return (
-        ["npx", "-y", "playwright@latest", "install", "--only-shell", "chromium"],
+        ["npx", "-y", "playwright@latest", "install", "--no-shell", "chromium"],
         str(BROWSERS_DIR), moi_truong, TAI_TIMEOUT,
         localefmt.chu("Máy này không có Node (npx), không tải được trình duyệt.",
                       "This machine has no Node (npx), so the browser cannot be downloaded."),
@@ -501,6 +500,9 @@ def bat_dau_cai(cong_cu: str = "browser") -> dict:
     # A manual install undoes an earlier Remove, so the automatic download may run again later.
     if cong_cu == "browser":
         REMOVED_MARKER.unlink(missing_ok=True)
+    # (V6.28) Ghi "đang tải" NGAY ở đây: việc nền phải chờ tới lượt mới chạy, ai hỏi trạng thái trong lúc đó sẽ tưởng là đã xong mà không có gì.
+    _viec.setdefault(cong_cu, {}).update({"dang_chay": True, "loi": "", "log": "",
+                                          "tien_do": localefmt.chu("Đang chuẩn bị...", "Preparing...")})
     t = asyncio.get_event_loop().create_task(_chay_tai(cong_cu))
     _TASKS.add(t)
     t.add_done_callback(_TASKS.discard)
@@ -537,6 +539,18 @@ def _env_on(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 
 
+def _khung_con_thieu() -> bool:
+    """(V6.28) VPS (Linux, không màn hình) mới chỉ có bản rút gọn hoặc bản snap: khung Trình duyệt ngầm chưa chạy được, tải thêm bản đầy đủ ngay lúc
+    khởi động để lần đầu chủ bấm nút Trình duyệt là dùng được luôn, không phải ngồi chờ tải."""
+    if not sys.platform.startswith("linux") or os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"):
+        return False
+    try:
+        import tisa_browser
+        return tisa_browser.thieu_trinh_duyet()
+    except Exception:  # noqa: BLE001 - thiếu mô-đun thì giữ cách cũ
+        return False
+
+
 def auto_install_skip_reason() -> str:
     """Why the first-start download should NOT run on this machine, empty when it should.
 
@@ -550,7 +564,7 @@ def auto_install_skip_reason() -> str:
         return "the user removed the browser"
     if (_viec.get("browser") or {}).get("dang_chay"):
         return "already downloading"
-    if (found := duong_dan_chrome()):
+    if (found := duong_dan_chrome()) and not _khung_con_thieu():
         return f"browser already present: {found}"
     if not shutil.which("npx"):
         return "no npx on PATH"
@@ -661,6 +675,9 @@ def executable_env(env: dict, args=()) -> dict:
     headed = str(env.get("PLAYWRIGHT_MCP_HEADLESS") or "").strip().lower() in ("false", "0", "no", "off")
     if headed and Path(path).name in _SHELL_NAMES:
         return {}
+    # (V6.28) TISA BOT nay tải bản Chromium đầy đủ. Bản rút gọn trước đây không bao giờ hiện cửa sổ, nên ai chưa chọn gì thì vẫn chạy ẩn như cũ.
+    if not str(env.get("PLAYWRIGHT_MCP_HEADLESS") or "").strip() and Path(path).name not in _SHELL_NAMES and not _flag_in(args, ("--headless", "--headed")):
+        return {ENV_EXECUTABLE: path, "PLAYWRIGHT_MCP_HEADLESS": "true"}
     return {ENV_EXECUTABLE: path}
 
 

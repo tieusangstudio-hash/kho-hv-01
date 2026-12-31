@@ -173,6 +173,15 @@ elif command -v brew >/dev/null 2>&1; then
   brew install git ripgrep ffmpeg >/dev/null 2>&1 || warn "some deps skipped"
 fi
 
+# --- 2b. Trình duyệt ngầm trên VPS (V6.28) ---
+# VPS không có Google Chrome. TISA BOT tự tải trình duyệt riêng về lúc khởi động, còn thư viện hệ thống và phông chữ cho nó thì cần quyền root:
+# cài luôn ở đây để cài xong là bấm nút Trình duyệt dùng được ngay. Hỏng thì vẫn cài tiếp, khung Trình duyệt sẽ chỉ đúng một lệnh để làm sau.
+if [ "$(uname -s)" = "Linux" ] && [ -f "$APP_DIR/bin/trinh-duyet-vps.sh" ] && ! command -v google-chrome >/dev/null 2>&1 \
+   && { [ "$(id -u)" -eq 0 ] || [ -n "$SUDO" ]; }; then
+  log "Installing libraries and fonts for the built-in browser..."
+  $SUDO bash "$APP_DIR/bin/trinh-duyet-vps.sh" >/dev/null 2>&1 && ok "Built-in browser: ready" || warn "browser libraries skipped"
+fi
+
 # --- 3. Node.js 22 LTS (system pkg -> nodejs.org tarball fallback) ---
 # First patched release of each supported line (Node.js security release of 2026-10-21, incl.
 # CVE-2026-111497 Brotli RCE). Keep in sync with PATCHED in server/node_security.py.

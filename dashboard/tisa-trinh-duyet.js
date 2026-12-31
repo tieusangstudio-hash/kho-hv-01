@@ -82,8 +82,8 @@
 
   var MUC = [
     ["hoi_het", "Hỏi mọi bước", "AI xin duyệt trước từng thao tác (bấm, gõ, chọn). An toàn nhất, chậm nhất."],
-    ["quan_trong", "Hỏi bước quan trọng", "Khuyên dùng. AI tự làm việc thường; chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, đăng ký."],
-    ["toan_quyen", "Toàn quyền", "AI tự làm cả đăng, gửi, xóa, không hỏi nữa. Vẫn không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán, không vào trang ngân hàng."]
+    ["quan_trong", "Hỏi bước quan trọng", "AI tự làm việc thường; chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, đăng ký."],
+    ["toan_quyen", "Toàn quyền", "Mặc định. AI tự làm cả đăng, gửi, xóa, không hỏi nữa. Vẫn không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán, không vào trang ngân hàng."]
   ];
   var hoiToan = false;
   function conLai(den) {
@@ -91,7 +91,7 @@
     var s = Math.max(0, Math.round(den - Date.now() / 1000)), m = Math.ceil(s / 60);
     return m >= 60 ? " (còn " + Math.floor(m / 60) + " giờ " + (m % 60) + " phút)" : " (còn " + m + " phút)";
   }
-  var MOTA_TB = { hoi_het: "AI xin duyệt từng thao tác bấm, gõ. An toàn nhất, chậm nhất.", quan_trong: "Khuyên dùng. AI tự làm việc thường, chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, đăng ký.", toan_quyen: "AI tự làm cả đăng, gửi, xóa, không hỏi. Vẫn không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán." };
+  var MOTA_TB = { hoi_het: "AI xin duyệt từng thao tác bấm, gõ. An toàn nhất, chậm nhất.", quan_trong: "AI tự làm việc thường, chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, đăng ký.", toan_quyen: "Mặc định. AI tự làm cả đăng, gửi, xóa, không hỏi. Vẫn không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán." };
   function dongSeg(attr, cur, ds, d) {
     return "<div class='tbd-seg' role='radiogroup'>" + ds.map(function (m) {
       return "<button type='button' role='radio' aria-checked='" + (cur === m[0]) + "' class='" + (cur === m[0] ? "on" : "") + (m[0] === "toan_quyen" ? " tq" : "") + "' " + attr + "='" + m[0] + "'>" + esc(m[1]) + (cur === m[0] && m[0] === "toan_quyen" ? esc(conLai(d.muc_den) || "") : "") + "</button>";
@@ -163,6 +163,12 @@
         "<div class='tbd-hang' style='margin-top:10px'><button type='button' class='tbd-nut chinh' data-tbd-ngoai='noi'>Nối ngay</button></div>" +
         (LOI_NG ? "<p style='color:#d93025;margin:10px 0 0'><b>" + esc(LOI_NG) + "</b></p>" : "") +
         "<p style='margin:10px 0 0'>Chỉ chạy khi TISA BOT và " + esc(ten) + " ở cùng một máy. Muốn tắt thì bỏ tích ô đó.</p></div>";
+    } else if (cur.khung || d.man_hinh === false) {
+      // (V6.28) Trình duyệt ngầm không có cửa sổ (và VPS không có màn hình): xem và đăng nhập ngay trong khung cạnh ô chat.
+      h += "<div class='tbd-dong'><span class='tbd-nhan'><i class='tbd-cham " + (chay ? "on" : "") + "'></i><b>" + (cur.khung ? "Chạy không cửa sổ." : "Máy này không có màn hình.") + "</b> " +
+        (cur.khung ? "Anh xem và đăng nhập ngay trong khung Trình duyệt cạnh ô chat." : "Anh dùng Trình duyệt ngầm: xem và đăng nhập ngay trong khung cạnh ô chat.") + "</span>" +
+        "<button type='button' class='tbd-nut chinh nho' data-tbd='khung'>Mở khung Trình duyệt</button>" +
+        (chay ? "<button type='button' class='tbd-nut nho' data-tbd='dong'>Tắt trình duyệt ngầm</button>" : "") + "</div>";
     } else {
       h += "<div class='tbd-dong'><span class='tbd-nhan'><i class='tbd-cham " + (chay ? "on" : "") + "'></i><b>Cửa sổ:</b> " + (chay ? "đang mở" + (soTab ? ", " + soTab + " tab" : "") : "chưa mở") + "</span>" +
         "<button type='button' class='tbd-nut chinh nho' data-tbd='mo'>" + (chay ? "Hiện cửa sổ lên" : "Mở cửa sổ") + "</button>" +
@@ -175,7 +181,8 @@
     var dn = "<div class='tbd-the'><h3>2. Tài khoản trong \"" + esc(cur.ten) + "\"</h3>";
     if (ngoai) dn += "<p class='tbd-goi'>Không cần làm gì thêm: AI dùng luôn các tài khoản anh đang đăng nhập trong " + esc(TEN_TR[cur.trinh] || "Chrome") + " này (Facebook, Google, TikTok...). Mật khẩu, mã xác thực, thanh toán AI vẫn không làm thay anh.</p>";
     else if (nhapUI) dn += theNhap();
-    else dn += "<p class='tbd-goi'>Cách nhanh: chép đăng nhập từ Chrome anh đang dùng, khỏi đăng nhập lại Facebook, TikTok, Zalo... Riêng Google vẫn phải đăng nhập lại một lần. Hoặc bấm Mở cửa sổ ở trên rồi tự đăng nhập như bình thường.</p>" +
+    else if (d.man_hinh === false) dn += "<p class='tbd-goi'>Bấm Mở khung Trình duyệt ở trên rồi đăng nhập như bình thường, dùng điện thoại hay máy khác đều được. Đăng nhập một lần, lần sau AI vào thẳng.</p>";
+    else dn += "<p class='tbd-goi'>Cách nhanh: chép đăng nhập từ Chrome anh đang dùng, khỏi đăng nhập lại Facebook, TikTok, Zalo... Riêng Google vẫn phải đăng nhập lại một lần. Hoặc bấm nút " + (cur.khung || d.man_hinh === false ? "Mở khung Trình duyệt" : "Mở cửa sổ") + " ở trên rồi tự đăng nhập như bình thường.</p>" +
       "<div class='tbd-hang'><button type='button' class='tbd-nut chinh' data-nhap='mo'>Chép đăng nhập từ Chrome của anh</button>" +
       (cur.nhap_tu ? "<button type='button' class='tbd-nut' data-nhap='lam_moi' title='Chép lại đăng nhập mới nhất từ " + esc(cur.nhap_tu) + "'>Chép lại đăng nhập mới nhất</button>" : "") + "</div>";
     dn += "</div>";
@@ -202,7 +209,7 @@
   function veTb() {
     var d = ST, h = "";
     (d.cho_duyet || []).forEach(function (x) { h += theDuyet(x); });
-    if (d.cho_nguoi) h += "<div class='tbd-the tbd-duyet'><h3>AI đang chờ anh</h3><p>" + esc(d.cho_nguoi.ly_do) + ". Anh làm ngay trong cửa sổ trình duyệt rồi AI tự làm tiếp.</p></div>";
+    if (d.cho_nguoi) h += "<div class='tbd-the tbd-duyet'><h3>AI đang chờ anh</h3><p>" + esc(d.cho_nguoi.ly_do) + ". Anh bấm nút Trình duyệt cạnh ô chat, làm ngay trong khung rồi AI tự làm tiếp.</p></div>";
     h += theHoSo(d) + theMuc(d);
     var dn = DNL === null ? "<p class='tbd-kn-mo'>Đang tải...</p>" : (DNL.length ? "<div class='tbd-luoi'>" + DNL.slice(0, 24).map(function (x) { return "<span class='tbd-mien" + (x.phien ? " phien" : "") + "'>" + esc(x.mien) + (x.phien ? " <i>✓</i>" : "") + "</span>"; }).join("") + "</div>" : "<p class='tbd-kn-mo'>Chưa thấy trang nào đã đăng nhập (hoặc trình duyệt chưa mở).</p>");
     h += "<div class='tbd-the'>" + dt("dn", "Trang đã đăng nhập, mở nhanh", dn + "<div class='tbd-luoi' style='margin-top:10px'><button type='button' class='tbd-nut nho chinh' data-tbd-mo='" + esc(location.origin + "/") + "'>Mở TISA BOT</button>" + TRANG.map(function (t) { return "<button type='button' class='tbd-nut nho' data-tbd-mo='" + esc(t[1]) + "'>" + esc(t[0]) + "</button>"; }).join("") + "</div>") +
@@ -303,6 +310,7 @@
     veChon();
     var ds = (ST.cho_duyet || []).filter(function (x) { return !daTat("d:" + x.id); }), cn = ST.cho_nguoi;
     if (cn && daTat("cn:" + (cn.luc || cn.ly_do))) cn = null;       // anh đã bấm × thông báo này: không hiện lại cho tới khi có thông báo mới
+    if (cn && cn.ngam && W.TISAKhungTD && W.TISAKhungTD.dangMo()) cn = null;       // khung Trình duyệt đang mở: thanh dưới khung đã nói đúng câu này
     if (!ds.length && !cn) { if (noi) { noi.remove(); noi = null; } return; }
     if (lop) { if (noi) { noi.remove(); noi = null; } return; }       // trong bảng đã hiện
     css();
@@ -311,7 +319,7 @@
       return "<div class='tbd-ntc'><button type='button' class='tbd-dong' data-tbd-dong='d:" + esc(x.id) + "' aria-label='Tắt thông báo' title='Tắt thông báo (việc vẫn chờ trong chuông Thông báo)'>×</button><b>AI xin duyệt: " + esc(x.mo_ta) + "</b><small>Nút \"" + esc(x.ten || "") + "\" trên " + esc(x.host) + "</small><div class='tbd-hang'>" +
         "<button type='button' class='tbd-nut chinh nho' data-tbd-duyet='" + esc(x.id) + "' data-ok='1'>Duyệt</button><button type='button' class='tbd-nut nho' data-tbd-duyet='" + esc(x.id) + "' data-ok='1' data-tat='30'>Duyệt, đừng hỏi nữa</button><button type='button' class='tbd-nut nho' data-tbd-duyet='" + esc(x.id) + "' data-ok='0'>Không</button>" +
         "<button type='button' class='tbd-nut nho' data-tbd='bang'>Xem</button></div></div>";
-    }).join("") + (cn ? "<div class='tbd-ntc'><button type='button' class='tbd-dong' data-tbd-dong='cn:" + esc(String(cn.luc || cn.ly_do)) + "' aria-label='Tắt thông báo' title='Tắt thông báo'>×</button><b>AI đang chờ anh</b><small>" + esc(cn.ly_do) + ". Làm trong cửa sổ trình duyệt, xong AI tự làm tiếp.</small><button type='button' class='tbd-nut nho' data-tbd='bang'>Xem</button></div>" : "");
+    }).join("") + (cn ? "<div class='tbd-ntc'><button type='button' class='tbd-dong' data-tbd-dong='cn:" + esc(String(cn.luc || cn.ly_do)) + "' aria-label='Tắt thông báo' title='Tắt thông báo'>×</button><b>AI đang chờ anh</b><small>" + esc(cn.ly_do) + (cn.ngam ? ". Bấm Mở khung để làm ngay cạnh ô chat, xong AI tự làm tiếp." : ". Làm trong cửa sổ trình duyệt, xong AI tự làm tiếp.") + "</small><button type='button' class='tbd-nut nho" + (cn.ngam ? " chinh' data-tbd='khung'>Mở khung" : "' data-tbd='bang'>Xem") + "</button></div>" : "");
   }
 
   // Anh bấm Duyệt xong thì AI phải TỰ làm tiếp, không đứng yên chờ anh nhắn: gửi luôn "Anh đã duyệt" khi AI đã trả lời xong (không đè chữ anh đang gõ dở).
@@ -462,9 +470,11 @@
       else { hoiToan = false; ve(); }
       return;
     }
+    if (t.hasAttribute("data-tbd-mo") && laKhung() && W.TISAKhungTD) { dong(); W.TISAKhungTD.mo({ url: t.getAttribute("data-tbd-mo") }); return; }
     if (t.hasAttribute("data-tbd-mo")) { t.disabled = true; api("/trinh-duyet/mo", { url: t.getAttribute("data-tbd-mo"), hoso: xemId() }).then(function (r) { if (r && r.loi) { ST = ST || {}; ST.loi = r.loi; } setTimeout(function () { lam(); }, 800); }); return; }
     var a = t.getAttribute("data-tbd");
     if (a === "bang") { mo(); return; }
+    if (a === "khung") { dong(); if (W.TISAKhungTD) W.TISAKhungTD.mo(); return; }
     if (a === "mo") { t.disabled = true; api("/trinh-duyet/mo", { hoso: xemId() }).then(function (r) { ST = ST || {}; ST.loi = (r && r.loi) || ""; setTimeout(function () { lam(); }, 800); }); }
     if (a === "dong") { t.disabled = true; api("/trinh-duyet/dong", { hoso: xemId() }).then(function () { setTimeout(function () { lam(); }, 600); }); }
     if (a === "dung") api("/trinh-duyet/dung", {}).then(function () { lam(); });
@@ -494,6 +504,8 @@
     lam();
     tim = setInterval(function () { lam(); }, 4000);
   }
+  // Trình duyệt đang xem trong bảng là trình duyệt ngầm của khung (không có cửa sổ để hiện)?
+  function laKhung() { var m = xemId(); return !!(ST && ((ST.ho_so_ds || []).some(function (x) { return x.id === m && x.khung; }) || ST.man_hinh === false)); }
   function dong() { if (lop) { lop.remove(); lop = null; } if (tim) { clearInterval(tim); tim = null; } thongBao(); }
 
   var dangNgam = 0;
@@ -746,8 +758,8 @@
   }
 
   var QTB = { hoi_het: ["Hỏi mọi bước", "AI xin anh duyệt từng cú bấm, gõ trên web. An toàn nhất, chậm nhất."],
-              quan_trong: ["Hỏi bước quan trọng", "Khuyên dùng. AI tự làm các thao tác thường; chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, cấp quyền, đăng ký."],
-              toan_quyen: ["Toàn quyền", "AI tự làm cả những việc trên mà không hỏi, đến khi anh tắt (hoặc trong thời gian anh chọn)."] };
+              quan_trong: ["Hỏi bước quan trọng", "AI tự làm các thao tác thường; chỉ hỏi khi đăng, gửi, xóa, đổi bảo mật, cấp quyền, đăng ký."],
+              toan_quyen: ["Toàn quyền", "Mặc định. AI tự làm cả những việc trên mà không hỏi, đến khi anh tắt (hoặc trong thời gian anh chọn)."] };
   var QMAY = { tat: ["Không cho", "AI không được dùng máy tính của anh. Việc kết nối chỉ làm trong trình duyệt."],
                hoi_het: ["Hỏi mọi bước", "AI xin duyệt từng cú bấm, gõ, mở ứng dụng trên máy anh."],
                quan_trong: ["Hỏi bước quan trọng", "Khuyên dùng. AI tự xem màn hình, mở ứng dụng, bấm thường; hỏi khi gõ lệnh, gửi tin, đổi cài đặt hệ thống."],
@@ -939,7 +951,7 @@
     var dauNoi = !web && laViecKetNoi(text, tieuDe) && W.TISADauNoi && typeof W.TISADauNoi.moPhien === "function";
     (!daCap && canToanQuyen(text, tieuDe) ? capToanQuyen() : Promise.resolve()).then(function () { return web ? W.TISAQuanTriWeb.moPhien() : dauNoi ? W.TISADauNoi.moPhien() : false; }).catch(function () { return false; }).then(function (ok) {
       if (!ok) { try { if (typeof W.newChat === "function") W.newChat(); } catch (e) {} }
-      return apDungTd(td);          // gắn đúng trình duyệt anh đã chọn (① chạy ngầm / ② Chrome hồ sơ) cho ô chat vừa mở, TRƯỚC khi gửi việc
+      return apDungTd(td);          // gắn đúng trình duyệt anh đã chọn (trình duyệt ngầm / Google Chrome) cho ô chat vừa mở, TRƯỚC khi gửi việc
     }).then(function () {
       setTimeout(function () {
         if (W.TISATroLyNoi) { W.TISATroLyNoi.bat(tieuDe || "Hỗ trợ cài đặt"); if (W.TISATroLyNoi.gui(text)) return; }
@@ -1016,7 +1028,7 @@
           if (thuMuc) api("/may-ai/chrome-ho-so", { ho_so: thuMuc }).then(function (r) {
             if (r && r.ok) {
               try { W.dispatchEvent(new Event("tisa:chrome-chon")); } catch (x) {}
-              var ad = r.ap_dung || {};      // máy chủ đã MỞ đúng hồ sơ Chrome và chuyển TISA BOT sang Chrome của anh (không chỉ ghi nhớ)
+              var ad = r.ap_dung || {};      // máy chủ đã chuyển TISA BOT sang Chrome của anh; cửa sổ Chrome chỉ mở khi có việc (V6.28)
               thongBaoNho(ad.tin || ("Đã chọn Chrome " + tenHoSo(r.ho_so) + "."), ad.ok === false);
               dong(r.ho_so);
             }
@@ -1037,8 +1049,8 @@
     }).catch(function () { return null; });
   }
   /* (23/11/2026, chủ) Hai cách làm việc nối MCP/API, anh chọn MỘT lần (nhớ ở máy chủ, đổi ở nút ⚙ của Đạt Đấu Nối):
-   *  ① Chạy ngầm: trình duyệt riêng, AI làm ngay trong khung bên phải, anh đăng nhập tài khoản cần nối trong khung.
-   *  ② Chrome ngoài: một hồ sơ Chrome đã đăng nhập sẵn ĐÚNG tài khoản cần nối, AI mở tab ở cửa sổ Chrome bên ngoài.
+   *  Trình duyệt ngầm: trình duyệt riêng, AI làm ngay trong khung bên phải, anh đăng nhập tài khoản cần nối trong khung.
+   *  Google Chrome: một hồ sơ Chrome đã đăng nhập sẵn ĐÚNG tài khoản cần nối, AI mở tab ở cửa sổ Chrome bên ngoài.
    * Trả Promise: {loai:"rieng"} | {loai:"chrome", ho_so, ten} | false (anh đóng hộp, chưa làm gì). Lần đầu chưa chọn thì hiện hộp hỏi. */
   function chonTrinhDuyetDauNoi() {
     return api("/tisa-dau-noi/cai-dat").then(function (d) {
@@ -1444,5 +1456,5 @@
   var _tkMk = 0;
   function khoiMoKhoa() { chenLoiVaoMoKhoa(); if (++_tkMk < 40) setTimeout(khoiMoKhoa, 1500); }
   khoiMoKhoa();
-  W.TISABrowser = { mo: mo, dong: dong, moMay: function () { mo("may"); }, ketNoi: moKn, chayUi: chayUi };
+  W.TISATrinhDuyet = { mo: mo, dong: dong, moMay: function () { mo("may"); }, ketNoi: moKn, chayUi: chayUi };
 })();

@@ -37,6 +37,7 @@ import uuid
 from pathlib import Path
 
 import tisa_bieu_mau as BM
+import tisa_thao_tac_web as TT
 
 try:   # đứng ở đầu tệp: FastAPI đọc chú thích kiểu theo tên toàn cục
     from fastapi import Request
@@ -56,6 +57,7 @@ TEP_NK = DIR / "nhat-ky.jsonl"
 CONG = int(os.getenv("TISA_BROWSER_PORT") or 9335)
 HEADLESS = os.getenv("TISA_BROWSER_HEADLESS") == "1"
 _HS_RIENG = contextvars.ContextVar("tisa_hs_rieng", default="")      # (V4.59) menu (vd Hội nhóm) đã chọn ĐÚNG trình duyệt này cho việc của nó: không tự đổi sang Chrome đã ghim
+_tab_cha: dict = {}        # (V6.28) tab con -> tab đã mở nó (Đăng nhập bằng Google mở cửa sổ con); tab con đóng thì quay về tab cha
 _CHE_DO_MO: dict = {}      # (V4.59) mã trình duyệt -> True nếu lần bật gần nhất là chạy ngầm (không cửa sổ)
 HIEU_LUC_DUYET = 10 * 60
 TOI_DA_MOT_PHUT = 45
@@ -267,13 +269,16 @@ def gan_hs_chat(c: str, hs: str) -> None:
     _luu_tab_chat()
 
 
+TEN_NGAM, TEN_NGAM_CU = "Trình duyệt ngầm", "Trình duyệt ô chat"      # (V6.28) một tên dùng chung ở khung, ở Cài đặt và khi AI nói với anh
+
+
 def ho_so_khung() -> str:
     """(V3.43) Trình duyệt chạy ngầm dành cho khung Trình duyệt cạnh ô chat: không hiện cửa sổ, không lẫn với tab Chrome anh đang mở.
     Anh đăng nhập tài khoản ngay trong khung; đăng nhập được giữ lại trong trình duyệt này."""
     x = next((y for y in _doc_hs()["ds"] if y.get("khung")), None)
     if x:
         return x["id"]
-    kq = tao_ho_so("Trình duyệt ô chat", {"khung": True})
+    kq = tao_ho_so(TEN_NGAM, {"khung": True})
     return kq.get("id", "") if kq.get("ok") else ""
 
 
@@ -291,7 +296,7 @@ def _ua_thuong(exe: str) -> str:
     except Exception:  # noqa: BLE001
         pass
     chinh = (ban.split(".")[0] if ban else "") or "142"
-    he = "Windows NT 10.0; Win64; x64" if os.name == "nt" else "Macintosh; Intel Mac OS X 10_15_7"
+    he = "Windows NT 10.0; Win64; x64" if os.name == "nt" else ("Macintosh; Intel Mac OS X 10_15_7" if sys.platform == "darwin" else "X11; Linux x86_64")
     return "Mozilla/5.0 (%s) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s.0.0.0 Safari/537.36" % (he, chinh)
 
 
@@ -314,6 +319,9 @@ def _doc_hs() -> dict:
     try:
         d = json.loads(TEP_HS.read_text(encoding="utf-8"))
         if isinstance(d.get("ds"), list) and d["ds"]:
+            for x in d["ds"]:
+                if x.get("khung") and x.get("ten") == TEN_NGAM_CU:
+                    x["ten"] = TEN_NGAM
             return d
     except (OSError, ValueError):
         pass
@@ -332,9 +340,26 @@ def ds_ho_so() -> list:
     return list(_doc_hs()["ds"])
 
 
+def co_man_hinh() -> bool:
+    """Máy này có màn hình để hiện cửa sổ không. VPS thì không: chỉ dùng được trình duyệt ngầm."""
+    return sys.platform == "darwin" or os.name == "nt" or bool(os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"))
+
+
+def _chua_dung_chinh() -> bool:
+    """"Trình duyệt 1" (cửa sổ riêng) chưa từng mở lần nào trên máy này, nên không có đăng nhập nào ở đó."""
+    g = HOSO / "chinh" / "Default"
+    return not ((g / "Cookies").exists() or (g / "Network" / "Cookies").exists())
+
+
 def hs_dang_dung() -> str:
+    """Trình duyệt AI dùng khi việc không thuộc ô chat nào đã chọn trình duyệt (Zalo, việc hẹn giờ, việc nền).
+    (V6.28) Mặc định là TRÌNH DUYỆT NGẦM: không bật cửa sổ nào ra màn hình, và là cái duy nhất chạy được trên VPS. Anh đã tự chọn cái khác, hoặc đã có
+    đăng nhập trong "Trình duyệt 1", thì giữ nguyên."""
     d = _doc_hs()
-    return d.get("dang_dung") if any(x["id"] == d.get("dang_dung") for x in d["ds"]) else d["ds"][0]["id"]
+    ma = d.get("dang_dung") if any(x["id"] == d.get("dang_dung") for x in d["ds"]) else d["ds"][0]["id"]
+    if ma == "chinh" and not (d.get("tu_chon") and co_man_hinh()) and (_chua_dung_chinh() or not co_man_hinh()):
+        return ho_so_khung() or ma
+    return ma
 
 
 def _hs() -> str:
@@ -349,7 +374,7 @@ def tim_ho_so(ten_hoac_id: str):
         return None
     ds = ds_ho_so()
     for x in ds:
-        if t in (x["id"].lower(), x["ten"].lower()):
+        if t in (x["id"].lower(), x["ten"].lower()) or (x.get("khung") and t in (TEN_NGAM_CU.lower(), "ngầm", "trinh duyet ngam")):
             return x
     m = re.search(r"(\d+)\s*$", t)
     if m and 1 <= int(m.group(1)) <= len(ds):
@@ -459,7 +484,7 @@ def chon_ho_so(ma: str) -> dict:
     d = _doc_hs()
     if not any(x["id"] == ma for x in d["ds"]):
         return {"ok": False, "loi": "Không có trình duyệt này."}
-    d["dang_dung"] = ma
+    d["dang_dung"], d["tu_chon"] = ma, True
     _luu_hs(d)
     with _khoa:
         _tt["hoso"], _tt["tab"] = ma, ""
@@ -649,6 +674,7 @@ async def lam_moi_chrome(ma: str) -> dict:
 
 # ---------------------------------------------------------------- mức tự động của AI
 TEP_DA_TOAN_QUYEN = DIR / "da-doi-mac-dinh-toan-quyen"
+TEP_BO_HET_HAN = DIR / "da-bo-het-han-toan-quyen"
 
 
 def _nap_muc() -> None:
@@ -670,6 +696,19 @@ def _nap_muc() -> None:
         try:
             DIR.mkdir(parents=True, exist_ok=True)
             TEP_DA_TOAN_QUYEN.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+        except OSError:
+            pass
+    elif not TEP_BO_HET_HAN.exists():
+        # (V6.28) Trước đây "Toàn quyền 2 giờ" hết giờ là tụt về Hỏi bước quan trọng dù anh không chọn mức đó, AI lại đứng chờ Duyệt. Máy nào đang ở mức Hỏi
+        # chỉ vì hết giờ (dòng nhật ký về mức gần nhất là "hết hạn") thì trả về mặc định Toàn quyền. Anh từng tự chọn mức Hỏi trước lần tạm đó thì giữ nguyên.
+        try:
+            cac = [x for x in reversed(doc_nk(3000)) if x.get("op") == "muc"]
+            tu_chon = next((str(x.get("mo_ta") or "") for x in cac if x.get("ket_qua") != "hết hạn" and " phút" not in str(x.get("mo_ta") or "")), "")
+            if _tt["muc"] == "quan_trong" and cac and str(cac[0].get("ket_qua") or "") == "hết hạn" and (not tu_chon or "oàn quyền" in tu_chon):
+                _tt["muc"], _tt["muc_den"] = "toan_quyen", 0.0
+                _luu_muc()
+            DIR.mkdir(parents=True, exist_ok=True)
+            TEP_BO_HET_HAN.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
         except OSError:
             pass
 
@@ -1250,8 +1289,96 @@ def tim_chrome() -> str:
             if g:
                 ds += [g + r"\Google\Chrome\Application\chrome.exe", g + r"\Microsoft\Edge\Application\msedge.exe", g + r"\BraveSoftware\Brave-Browser\Application\brave.exe"]
     else:
-        ds = [shutil.which(x) or "" for x in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser")]
-    return next((d for d in ds if d and Path(d).exists()), "")
+        # (V6.28) Bản cài kiểu snap của Ubuntu không đọc được thư mục đăng nhập của TISA BOT (và /usr/bin/chromium-browser chỉ là lệnh nhắc cài snap): bỏ qua.
+        ds = [shutil.which(x) or "" for x in ("google-chrome", "google-chrome-stable", "microsoft-edge", "brave-browser", "chromium")]
+        ds = [d for d in ds if d and not os.path.realpath(d).startswith("/snap/") and os.path.basename(os.path.realpath(d)) != "snap"]
+    return next((d for d in ds if d and Path(d).exists()), "") or _chrome_da_tai()
+
+
+def _chrome_da_tai() -> str:
+    """(V6.28) Bản Chromium TISA BOT tự tải về (VPS không có Google Chrome). Trước đây chỗ này không tìm tới, nên trên VPS trình duyệt ngầm không chạy được."""
+    try:
+        import optional_tools as OT
+        return OT.downloaded_executable()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def thieu_trinh_duyet() -> bool:
+    """Máy chưa có trình duyệt dùng được cho khung, TISA BOT cần tự tải. Bản rút gọn (headless shell) không tính: trang như Google, Facebook hay chặn nó đăng nhập."""
+    exe = tim_chrome()
+    if not exe:
+        return True
+    return Path(exe).name.lower().replace(".exe", "") in ("headless_shell", "chrome-headless-shell") and not REDUCED_OK
+
+
+REDUCED_OK = os.getenv("TISA_BROWSER_RUT_GON") == "1"
+CAU_THIEU = ("Máy đang chạy TISA BOT chưa có trình duyệt. Anh bấm nút Trình duyệt cạnh ô chat, TISA BOT tự tải về (vài phút, một lần duy nhất) rồi mở ngay trong khung.")
+
+
+def lenh_cai_thu_vien() -> str:
+    """Lệnh cài thư viện Linux cho trình duyệt ngầm, chạy MỘT lần bằng quyền quản trị của VPS."""
+    f = Path(__file__).resolve().parent.parent / "bin" / "trinh-duyet-vps.sh"
+    if Path("/.dockerenv").exists():
+        return "docker exec -u 0 %s bash %s" % (socket.gethostname(), f)
+    return "sudo bash %s" % f
+
+
+def thieu_thu_vien(exe: str) -> str:
+    """Linux: tên thư viện hệ thống còn thiếu làm trình duyệt không bật lên được; rỗng nếu đủ."""
+    if not exe or sys.platform == "darwin" or os.name == "nt":
+        return ""
+    try:
+        r = subprocess.run(["ldd", exe], capture_output=True, text=True, timeout=15)
+        return ", ".join(re.findall(r"^\s*(\S+)\s+=>\s+not found", r.stdout or "", re.M)[:6])
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+_KHOA_THU_VIEN = threading.Lock()
+
+
+def _cai_thu_vien_ngay() -> bool:
+    """TISA BOT đang chạy bằng quyền root (hoặc sudo không hỏi mật khẩu) thì tự cài luôn, anh khỏi phải gõ lệnh."""
+    f = Path(__file__).resolve().parent.parent / "bin" / "trinh-duyet-vps.sh"
+    if os.name == "nt" or sys.platform == "darwin" or not f.is_file():
+        return False
+    try:
+        truoc = [] if os.geteuid() == 0 else ["sudo", "-n"]
+        if truoc and (not shutil.which("sudo") or subprocess.run(["sudo", "-n", "true"], capture_output=True, timeout=10).returncode != 0):
+            return False
+        with _KHOA_THU_VIEN:        # mở khung ở hai nơi cùng lúc: người sau đợi người trước, không giành nhau cài
+            return subprocess.run(truoc + ["bash", str(f)], stdin=subprocess.DEVNULL, capture_output=True, timeout=600).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+async def chuan_bi(bao) -> dict:
+    """(V6.28) Khung mở trên máy chưa có trình duyệt (VPS): tự tải về, vừa tải vừa báo tiến độ ngay trong khung, xong thì khung mở tiếp.
+    `bao` là hàm gửi {ten, chu, phan_tram} lên khung. Trả {"ok": True} khi đã có trình duyệt chạy được, ngược lại {"ok": False, "ten", "loi", "lenh"?}."""
+    import optional_tools as OT
+    if await asyncio.to_thread(thieu_trinh_duyet):
+        r = OT.bat_dau_cai("browser")
+        if not r.get("ok"):
+            return {"ok": False, "ten": "Chưa tải được trình duyệt ngầm", "loi": str(r.get("error") or "")}
+        t0 = time.time()
+        while time.time() - t0 < 1200:
+            v = await asyncio.to_thread(OT.trang_thai, "browser")
+            m = re.findall(r"(\d{1,3})\s*%", str(v.get("tien_do") or ""))
+            await bao({"ten": "Đang tải trình duyệt ngầm về máy chủ", "chu": "Chỉ làm một lần, khoảng 2 đến 5 phút. Tải xong khung tự mở, anh cứ để nguyên.", "phan_tram": int(m[-1]) if m else 0})
+            if not (OT._viec.get("browser") or {}).get("dang_chay"):
+                if v.get("loi") or not tim_chrome():
+                    return {"ok": False, "ten": "Chưa tải được trình duyệt ngầm", "loi": str(v.get("loi") or "Tải xong nhưng không thấy trình duyệt.")}
+                break
+            await asyncio.sleep(1.0)
+    exe = tim_chrome()
+    thieu = await asyncio.to_thread(thieu_thu_vien, exe)
+    if thieu:
+        await bao({"ten": "Đang cài thư viện cho trình duyệt ngầm", "chu": "Chỉ làm một lần, khoảng 1 phút.", "phan_tram": 0})
+        if not await asyncio.to_thread(_cai_thu_vien_ngay) or await asyncio.to_thread(thieu_thu_vien, exe):
+            return {"ok": False, "ten": "VPS còn thiếu một bước", "lenh": lenh_cai_thu_vien(),
+                    "loi": "VPS chưa có vài thư viện mà trình duyệt cần. Anh mở cửa sổ dòng lệnh của VPS, dán lệnh dưới đây rồi Enter, chỉ làm một lần."}
+    return {"ok": True}
 
 
 _CONG_DONG: dict = {}      # cổng -> lúc vừa thấy đóng (26/11/2026)
@@ -1297,7 +1424,79 @@ def _co_chuoi_khoa() -> list:
     return [] if co else ["--use-mock-keychain"]
 
 
+def _co_linux(exe: str) -> list:
+    """Linux: /dev/shm của VPS và Docker rất nhỏ làm trang nặng sập; máy chủ không cho Chrome tự nhốt mình (sandbox) thì Chrome không bật lên.
+    Không có màn hình thì cũng không có ví mật khẩu của hệ: cất đăng nhập bằng khóa riêng của Chrome để lần mở sau vẫn còn."""
+    if sys.platform == "darwin" or os.name == "nt":
+        return []
+    ra = ["--disable-dev-shm-usage"]
+    if not co_man_hinh():
+        ra.append("--password-store=basic")
+    if not co_man_hinh() or os.geteuid() == 0 or "/browsers/" in str(exe):
+        ra.append("--no-sandbox")
+    return ra
+
+
+THU_MUC_TAI = DIR / "tai-ve"
+
+
+def _dat_thu_muc_tai(pf: Path) -> None:
+    """Tệp tải về từ trình duyệt của TISA nằm ở một thư mục TISA biết (không hỏi nơi lưu), để AI và khung lấy được. Chỉ ghi khi trình duyệt đang tắt."""
+    f = pf / "Default" / "Preferences"
+    try:
+        THU_MUC_TAI.mkdir(parents=True, exist_ok=True)
+        d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        if not isinstance(d, dict):
+            return
+        cu = d.get("download") or {}
+        if cu.get("default_directory") == str(THU_MUC_TAI) and cu.get("prompt_for_download") is False:
+            return
+        d["download"] = dict(cu, default_directory=str(THU_MUC_TAI), prompt_for_download=False, directory_upgrade=True)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        tam = f.with_name("Preferences.tisa")
+        tam.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        os.replace(tam, f)
+    except (OSError, ValueError):
+        pass
+
+
+_KHOA_BAT: dict = {}
+_KHOA_TAB: dict = {}          # (V6.28) chọn tab trống, mở tab mới, dọn tab trống: từng ô chat một
+_DANG_VAO: dict = {}          # (V6.28) mã tab -> lúc TISA BOT bắt đầu đưa tab đó vào một trang; trang chưa kịp hiện thì tab trông như tab trống
+
+
+def _khoa_rieng(kho: dict, hs: str) -> asyncio.Lock:
+    """Khóa riêng cho từng trình duyệt (và từng vòng chạy, vì khóa asyncio không dùng chung giữa hai vòng)."""
+    vong = asyncio.get_running_loop()
+    for k in [k for k in list(kho) if k[0].is_closed()]:
+        kho.pop(k, None)
+    return kho.setdefault((vong, hs), asyncio.Lock())
+
+
+def _ghi_dang_vao(tid: str) -> None:
+    gio = time.time()
+    for k in [k for k, v in list(_DANG_VAO.items()) if gio - v > 60]:
+        _DANG_VAO.pop(k, None)
+    if tid:
+        _DANG_VAO[tid] = gio
+
+
+def _dang_vao(tid: str, giay: float = 30) -> bool:
+    return time.time() - _DANG_VAO.get(tid, 0.0) < giay
+
+
 async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> dict:
+    """Mở một trình duyệt, mỗi trình duyệt một người bật tại một thời điểm. (V6.28) Nhiều ô chat cùng gọi lúc trình duyệt còn tắt thì trước đây mỗi ô bật một
+    Chrome cho cùng một hồ sơ, rồi bước dọn tab trắng đóng nhầm tab ô chat khác vừa mở ("Ô chat này chưa có tab"). Nay người đến sau chờ người trước bật xong."""
+    x = tim_ho_so(hoso) if hoso else next((y for y in ds_ho_so() if y["id"] == _hs()), None)
+    if not x or x.get("loai") == "ngoai":
+        return await _mo_trinh_duyet(url, hoso, hien)
+    _HS.set(x["id"])
+    async with _khoa_rieng(_KHOA_BAT, x["id"]):
+        return await _mo_trinh_duyet(url, x["id"], hien)
+
+
+async def _mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> dict:
     """Mở cửa sổ của MỘT trình duyệt (mỗi trình duyệt một hồ sơ và một cổng riêng). Đã mở thì đưa lên trước, có url thì mở thêm tab.
     (V4.59) Trình duyệt bật "chạy ngầm" (cờ ngam) thì bật không cửa sổ; hien=True (anh bấm Mở để đăng nhập) thì vẫn hiện cửa sổ."""
     x = tim_ho_so(hoso) if hoso else next((y for y in ds_ho_so() if y["id"] == _hs()), None)
@@ -1306,11 +1505,10 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
     hoso = x["id"]
     _HS.set(hoso)
     if x.get("loai") == "ngoai":
-        import tisa_browser_ngoai as N
-        k = _kn(hoso)
-        if not await k.noi():
-            return {"ok": False, "loi": N.loi_de_hieu(k)}
-        if url:
+        loi, tid = await noi_chrome(url, cu_mo=True)
+        if loi:
+            return {"ok": False, "loi": loi}
+        if url and not tid:
             await _tab_moi(url)
         await len_truoc()
         return {"ok": True, "da_mo": True}
@@ -1325,9 +1523,10 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
         return {"ok": True, "da_mo": True}
     exe = x.get("exe") if x.get("exe") and Path(x["exe"]).exists() else tim_chrome()
     if not exe:
-        return {"ok": False, "loi": "Máy chưa có Chrome hoặc Edge. Cài Google Chrome rồi bấm Mở trình duyệt lại."}
+        return {"ok": False, "thieu": True, "loi": CAU_THIEU if (x.get("khung") or not co_man_hinh()) else "Máy chưa có Chrome hoặc Edge. Cài Google Chrome rồi bấm Mở trình duyệt lại."}
     pf = HOSO / hoso
     pf.mkdir(parents=True, exist_ok=True)
+    _dat_thu_muc_tai(pf)
     try:
         os.chmod(HOSO, 0o700)
         os.chmod(pf, 0o700)
@@ -1336,11 +1535,13 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
     args = [exe, "--remote-debugging-port=%d" % _cong(hoso), "--remote-debugging-address=127.0.0.1", "--user-data-dir=%s" % pf, "--profile-directory=Default", "--no-first-run",
             "--no-default-browser-check", "--restore-last-session", "--disable-features=Translate,MediaRouter", "--window-size=1280,880", "--lang=vi"]
     args += _co_chuoi_khoa()
-    ngam = bool(HEADLESS or x.get("khung") or (x.get("ngam") and not hien))
+    ngam = bool(HEADLESS or x.get("khung") or (x.get("ngam") and not hien) or not co_man_hinh())
     if ngam:
-        args.append("--headless=new")
-        if x.get("khung") or x.get("ngam"):
-            args.append("--user-agent=%s" % _ua_thuong(exe))
+        if Path(exe).name.lower().replace(".exe", "") not in ("headless_shell", "chrome-headless-shell"):
+            args.append("--headless=new")
+        if x.get("khung") or x.get("ngam") or not co_man_hinh():
+            args.append("--user-agent=%s" % await asyncio.to_thread(_ua_thuong, exe))
+    args += _co_linux(exe)
     _CHE_DO_MO[hoso] = ngam
     args.append(url or "about:blank")
 
@@ -1371,6 +1572,9 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
                 tien_trinh = bat()
             except OSError as e:
                 return {"ok": False, "loi": "Không mở được trình duyệt: %s" % e}
+    thieu = await asyncio.to_thread(thieu_thu_vien, exe)
+    if thieu:
+        return {"ok": False, "ten": "VPS còn thiếu một bước", "lenh": lenh_cai_thu_vien(), "loi": "VPS chưa có thư viện mà trình duyệt cần (%s). Chạy một lần trên VPS: %s" % (thieu, lenh_cai_thu_vien())}
     if tien_trinh.poll() is not None:
         return {"ok": False, "loi": "Cửa sổ Chrome của trình duyệt \"%s\" đang mở sẵn theo cách TISA không điều khiển được. Anh đóng hết các cửa sổ Chrome đó (hoặc khởi động lại máy) rồi chạy lại." % _ten_hs(hoso)}
     return {"ok": False, "loi": "Trình duyệt chưa sẵn sàng. Máy có màn hình không? Thử bấm Mở trình duyệt lại."}
@@ -1383,8 +1587,8 @@ _TRANG_NHANH = [("Facebook", "https://www.facebook.com/"), ("Meta Business Suite
 async def _trang_chu(hs: str = "") -> None:
     """Trình duyệt mới mở chỉ có trang trắng nên trông như đứng yên. Vẽ trang chủ riêng: tên trình duyệt, các trang đã đăng nhập, lối vào nhanh."""
     import html as _h
-    if _ngoai(hs):
-        return
+    if _ngoai(hs) or next((y.get("khung") for y in _doc_hs()["ds"] if y["id"] == (hs or _hs())), False):
+        return          # trình duyệt ngầm: trang chủ do chính khung vẽ (tisa-khung-trinh-duyet.js), tab để trống
     try:
         await asyncio.sleep(1.2)
         ds = await asyncio.to_thread(_trang_dang_co, hs)
@@ -1459,7 +1663,7 @@ async def len_truoc() -> None:
                 await p.gui("Page.bringToFront", timeout=5)
     except Exception:  # noqa: BLE001
         pass
-    if not HEADLESS and not _ngoai() and not _CHE_DO_MO.get(_hs()):
+    if not HEADLESS and co_man_hinh() and not _ngoai() and not _CHE_DO_MO.get(_hs()):
         pid = await asyncio.to_thread(_pid_cong, _cong())
         if pid:
             await asyncio.to_thread(_kich_hoat, pid)
@@ -1634,6 +1838,7 @@ async def _bo_tab_ket(tid: str) -> bool:
 
 async def _di_toi_tab(t: dict, url: str) -> None:
     """Chuyển tab t sang url. Tab đứng thì mở tab mới (thành tab đang làm) rồi bỏ tab đứng."""
+    _ghi_dang_vao(t["id"])
     try:
         async with _Phien(t["webSocketDebuggerUrl"]) as p:
             await _di_toi(p, url)
@@ -1642,6 +1847,20 @@ async def _di_toi_tab(t: dict, url: str) -> None:
         await _tab_moi(url)
         await asyncio.sleep(2.0)
         await _bo_tab_ket(t["id"])
+
+
+def tab_quay_ve(tab: str, ds: list, c=None):
+    """(V6.28) Tab đang làm vừa đóng: cửa sổ con (Đăng nhập bằng Google) thì về tab đã mở nó, không thì về tab còn lại gần nhất của ô chat. None nếu không còn."""
+    con = {x["id"]: x for x in tab_cua_chat(ds, c)}
+    k = tab
+    for _ in range(6):
+        k = _tab_cha.get(k, "")
+        if not k:
+            break
+        if k in con:
+            return con[k]
+    c = chat_hien_tai() if c is None else c
+    return list(con.values())[-1] if (c and tab and con) else None
 
 
 async def _trang_hien_tai() -> dict:
@@ -1655,6 +1874,10 @@ async def _trang_hien_tai() -> dict:
             if sai:
                 raise RuntimeError(sai)
             return t
+    ve = tab_quay_ve(tab, ds)
+    if ve:
+        _dat_tab(ve["id"])
+        return ve
     if chat_hien_tai():
         raise RuntimeError("Ô chat này chưa có tab trình duyệt riêng (mỗi ô chat làm trên tab của riêng nó). Gọi tisa_browser_look op=open url=... để mở tab "
                            "cho ô chat này, hoặc op=tabs rồi switch_tab sang tab của ô chat này.")
@@ -1683,9 +1906,9 @@ def _tab_sai_ho_so(tab: str) -> str:
             "Em DỪNG, không thao tác. Gọi op=mo_chrome (bỏ trống ho_so) hoặc op=open url=... để mở tab mới trong ĐÚNG hồ sơ rồi làm tiếp ở tab đó." % (g.get("ten") or g.get("thu_muc")))
 
 
-async def ap_dung_ho_so_chrome(url: str = "about:blank") -> dict:
-    """Anh vừa chọn hồ sơ Chrome (bấm ở hộp chọn, hoặc AI gọi mo_chrome): LÀM NGAY, không chỉ ghi nhớ. Chọn trình duyệt "Chrome của anh" thay vì trình duyệt riêng của TISA,
-    bỏ tab đang làm (có thể ở hồ sơ khác), mở một tab trong ĐÚNG hồ sơ và chọn tab đó. Trả {"ok", "tab", "tin"}."""
+async def ap_dung_ho_so_chrome() -> dict:
+    """Anh vừa chọn hồ sơ Chrome ở hộp chọn: chuyển TISA BOT sang "Chrome của anh" và bỏ tab đang làm (có thể ở hồ sơ khác).
+    (V6.28) KHÔNG mở cửa sổ nào ở đây: chọn xong mà nhảy ra một cửa sổ trắng thì không ai hiểu để làm gì. Có việc cần tới, AI mới mở đúng trang trong hồ sơ này."""
     import tisa_chong_chen as CC
     g = CC.doc_da_chon()
     if not g:
@@ -1698,22 +1921,33 @@ async def ap_dung_ho_so_chrome(url: str = "about:blank") -> dict:
     with _khoa:
         _tt["tab_ho_so"] = {}
         _tt["tab_xac_nhan"] = set()
+    return {"ok": True, "tab": "", "tin": "Đã chọn Google Chrome, hồ sơ %s. Có việc cần tới AI mới mở." % (g.get("ten") or g["thu_muc"])}
+
+
+async def noi_chrome(url: str = "", cu_mo: bool = False) -> tuple:
+    """(V6.28) Nối "Chrome của anh" đúng lúc có việc. Chrome đang tắt thì mở đúng hồ sơ anh đã chọn, vào thẳng `url` (không có cửa sổ trắng nào), rồi nhận tab đó.
+    Không có url thì không tự mở, trừ khi `cu_mo` (anh bấm nút Mở trình duyệt). Trả (câu lỗi, mã tab vừa mở): câu lỗi rỗng là đã nối."""
+    import tisa_browser_ngoai as N
+    import tisa_chong_chen as CC
     k = _kn()
-    tid = await _tab_moi_ho_so_chrome(url) if await k.noi() else None
-    if not tid:
-        kq = await asyncio.to_thread(CC.mo_chrome, g["thu_muc"], "" if url == "about:blank" else url, True, False)
-        _ghi_nk({"op": "mo_chrome", "ket_qua": "đã mở" if str(kq).startswith("Đã mở") else "lỗi", "mo_ta": "Mở Chrome hồ sơ %s" % (g.get("ten") or g["thu_muc"])})
-        if not str(kq).startswith("Đã mở"):
-            return {"ok": False, "tin": kq}
-        for _ in range(16):
-            if await k.noi():
-                break
-            await asyncio.sleep(0.5)
-        if not await k.noi():
-            import tisa_browser_ngoai as N
-            return {"ok": False, "tin": "Đã mở Chrome hồ sơ %s nhưng chưa điều khiển được: %s" % (g.get("ten") or g["thu_muc"], N.loi_de_hieu(k))}
-        return {"ok": True, "tab": "", "tin": "Đã mở Chrome hồ sơ %s. Mở trang bằng op=open url=... (tab mới trong đúng hồ sơ)." % (g.get("ten") or g["thu_muc"])}
-    return {"ok": True, "tab": tid, "tin": "Đã mở tab mới trong Chrome hồ sơ %s và chọn làm tab đang làm." % (g.get("ten") or g["thu_muc"])}
+    if await k.noi():
+        return "", ""
+    g = CC.doc_da_chon()
+    if k.loi != "CHUA_BAT" or k.trinh != "chrome" or not g or await asyncio.to_thread(N.dang_chay, k.trinh):
+        return N.loi_de_hieu(k), ""
+    if not url and not cu_mo:
+        return ("CHUA_MO: Chrome của anh đang tắt. Gọi tisa_browser_look op=open url=<trang cần làm>, TISA BOT tự mở Chrome đúng hồ sơ đã chọn rồi vào thẳng trang đó."), ""
+    kq = await asyncio.to_thread(CC.mo_chrome, "", url, True, False)
+    _ghi_nk({"op": "mo_chrome", "ket_qua": "đã mở" if str(kq).startswith("Đã mở") else "lỗi", "mo_ta": "Mở Chrome hồ sơ %s" % (g.get("ten") or g["thu_muc"])})
+    if not str(kq).startswith("Đã mở"):
+        return str(kq), ""
+    for _ in range(50):          # Chrome khởi động rồi mới mở cổng
+        if await asyncio.to_thread(N.doc_cong, k.trinh):
+            break
+        await asyncio.sleep(0.5)
+    if not await k.noi():
+        return N.loi_de_hieu(k), ""
+    return "", (await _bat_tab_moi(url, set(), g) if url else "")
 
 
 async def _tab_moi_ho_so_chrome(url: str):
@@ -1730,10 +1964,16 @@ async def _tab_moi_ho_so_chrome(url: str):
     kq = await asyncio.to_thread(CC.mo_chrome, "", url, True, False)
     if not kq.startswith("Đã mở"):
         return None
+    return await _bat_tab_moi(url, truoc, g)
+
+
+async def _bat_tab_moi(url: str, truoc: set, g: dict) -> str:
+    """Chờ tab vừa mở bằng lệnh Chrome hiện ra (không có trong `truoc`) rồi nhận làm tab đang làm. Trả mã tab, "" nếu chưa thấy."""
     host = urllib.parse.urlparse(url).netloc
     for _ in range(24):
         await asyncio.sleep(0.5)
         moi = [t for t in await asyncio.to_thread(_trang_dang_co) if t["id"] not in truoc and not la_bang_tisa(t.get("url")) and (host in str(t.get("url", "")) or str(t.get("url", "")).startswith("chrome://newtab"))]
+        moi.sort(key=lambda t: 0 if str(t.get("url") or "").rstrip("/") == url.rstrip("/") else 1 if host and host in str(t.get("url", "")) else 2)       # Chrome vừa mở còn khôi phục tab cũ: ưu tiên đúng trang vừa mở
         if moi:
             _dat_tab(moi[0]["id"])
             with _khoa:
@@ -1802,6 +2042,8 @@ def _tab_trang_ranh(ds: list, c: str) -> list:
             continue
         if t["id"] in giu and t["id"] != hien:
             continue
+        if _dang_vao(t["id"]) and chu != c:      # (V6.28) ô chat khác vừa đưa tab này vào một trang, trang chưa kịp hiện: không phải tab bỏ không
+            continue
         out.append(t)
     out.sort(key=lambda t: 0 if chu_cua_tab(t["id"]) == c else 1)       # ưu tiên tab trống của chính ô chat này
     return out
@@ -1821,13 +2063,18 @@ def _nhan_tab(tid: str, c: str) -> None:
 async def don_tab_trang(hs: str = "", giu_lai: int = 1) -> int:
     """(V4.29) Đóng tab trống thừa (do TISA BOT mở rồi bỏ đó), chỉ giữ lại `giu_lai` tab trống dự phòng.
     Chrome của anh: chỉ đóng tab trống TISA BOT mở. Không đóng tab đang làm của ô chat có người xem, không đóng tab duy nhất của cửa sổ."""
+    async with _khoa_rieng(_KHOA_TAB, hs or _hs()):
+        return await _don_tab_trang(hs, giu_lai)
+
+
+async def _don_tab_trang(hs: str = "", giu_lai: int = 1) -> int:
     try:
         ds = await asyncio.to_thread(_trang_dang_co, hs)
     except Exception:  # noqa: BLE001
         return 0
     ngoai = bool(_ngoai(hs))
     giu = _tab_dang_giu()
-    trang = [t for t in ds if _la_tab_trang(t) and t["id"] not in giu and (not ngoai or chu_cua_tab(t["id"]))]
+    trang = [t for t in ds if _la_tab_trang(t) and t["id"] not in giu and not _dang_vao(t["id"]) and (not ngoai or chu_cua_tab(t["id"]))]
     if len(trang) <= giu_lai:
         return 0
     bo = trang[giu_lai:] if len(ds) > len(trang) else trang[max(giu_lai, 1):]
@@ -1872,22 +2119,42 @@ async def _an_loi(co) -> None:
 
 
 async def _tab_moi(url: str) -> str:
+    """Tab cho ô chat đang gọi: lấy tab trống bỏ không, không có thì mở thêm. (V6.28) Mỗi lúc một ô chat chọn: trước đây nhiều ô chat gọi cùng lúc thì cùng
+    chộp một tab trống, ô chộp trước mất tab ("Ô chat này chưa có tab") hoặc nhìn nhầm trang của ô chat khác. Máy hoặc VPS càng chậm càng hay gặp."""
     c = chat_hien_tai()
+    async with _khoa_rieng(_KHOA_TAB, _hs()):
+        t = await _nhan_tab_trang(url, c)
+        if not t:
+            return await _mo_them_tab(url)
+    if url and url != "about:blank":          # tab đã là của ô chat này: tải trang thì không giữ lượt, ô chat khác khỏi đứng đợi một trang chậm
+        try:
+            async with _Phien(t["webSocketDebuggerUrl"]) as p:
+                await p.gui("Page.navigate", {"url": url}, timeout=10)
+        except Exception:  # noqa: BLE001 - tab trống đó hỏng: bỏ, mở tab mới như cũ
+            with _khoa:
+                e = _tab_chat.get(c) or {}
+                e["tabs"] = [x for x in e.get("tabs") or [] if x != t["id"]]
+            async with _khoa_rieng(_KHOA_TAB, _hs()):
+                return await _mo_them_tab(url)
+    _don_nen()
+    return t["id"]
+
+
+async def _nhan_tab_trang(url: str, c: str):
+    """Tab trống bỏ không thì nhận ngay cho ô chat c, trước khi tải trang. Không có thì trả None."""
     try:
         ranh = _tab_trang_ranh(await asyncio.to_thread(_trang_dang_co), c)
     except Exception:  # noqa: BLE001
         ranh = []
-    if ranh:
-        t = ranh[0]
-        try:
-            if url and url != "about:blank":
-                async with _Phien(t["webSocketDebuggerUrl"]) as p:
-                    await p.gui("Page.navigate", {"url": url}, timeout=10)
-            _nhan_tab(t["id"], c)
-            _don_nen()
-            return t["id"]
-        except Exception:  # noqa: BLE001
-            pass          # tab trống đó hỏng: mở tab mới như cũ
+    if not ranh:
+        return None
+    if url and url != "about:blank":
+        _ghi_dang_vao(ranh[0]["id"])
+    _nhan_tab(ranh[0]["id"], c)
+    return ranh[0]
+
+
+async def _mo_them_tab(url: str) -> str:
     ma_ghim = await _tab_moi_ho_so_chrome(url)
     if ma_ghim:
         return ma_ghim
@@ -1896,6 +2163,8 @@ async def _tab_moi(url: str) -> str:
     co_trang = bool(await asyncio.to_thread(_trang_dang_co))
     async with _Phien(await _ws_url_trinh_duyet()) as b:
         r = await b.gui("Target.createTarget", {"url": url, "newWindow": not co_trang, **({"background": True} if co_trang else {})})     # anh đã đóng hết cửa sổ (Chrome vẫn chạy nền): mở lại cửa sổ mới
+    if url and url != "about:blank":
+        _ghi_dang_vao(r.get("targetId", ""))
     _dat_tab(r.get("targetId", ""))
     _don_nen()
     return r.get("targetId", "")
@@ -2213,16 +2482,26 @@ def _tu_choi_bam(nc: dict, i: int) -> str:
     return ""
 
 
-async def _chuot(p: _Phien, x: int, y: int, nhan: str) -> None:
+async def _chuot(p: _Phien, x: int, y: int, nhan: str, nut: str = "left", lan: int = 1, so: int = 0) -> None:
     try:
         await p.js("(%s)(%d,%d,%s)" % (_JS_CON_TRO, x, y, json.dumps(("[%s] %s" % (_ten_hs(), nhan))[:70], ensure_ascii=False)), timeout=5)
     except RuntimeError:
         pass
     await p.gui("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
     await asyncio.sleep(random.uniform(0.25, 0.55))
-    await p.gui("Input.dispatchMouseEvent", {"type": "mousePressed", "x": x, "y": y, "button": "left", "clickCount": 1})
-    await asyncio.sleep(random.uniform(0.05, 0.14))
-    await p.gui("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": x, "y": y, "button": "left", "clickCount": 1})
+    if so:          # (V6.28) chuột vừa rời một menu đang xổ thì menu khép lại, cả trang dịch lên: đo lại chỗ của nút rồi mới bấm, không bấm nhầm nút kế bên
+        try:
+            nc = await p.js("(%s)(%d,false)" % (BM.JS_TOI, int(so)), timeout=5) or {}
+            if not nc.get("loi") and not nc.get("che") and abs(nc["x"] - x) + abs(nc["y"] - y) > 3:
+                x, y = nc["x"], nc["y"]
+                await p.gui("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
+                await asyncio.sleep(0.12)
+        except RuntimeError:
+            pass
+    for k in range(1, lan + 1):
+        await p.gui("Input.dispatchMouseEvent", {"type": "mousePressed", "x": x, "y": y, "button": nut, "clickCount": k})
+        await asyncio.sleep(random.uniform(0.05, 0.14))
+        await p.gui("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": x, "y": y, "button": nut, "clickCount": k})
 
 
 async def _chup(p: _Phien, ten: str = "") -> str:
@@ -2383,6 +2662,12 @@ async def _mo_chrome_ho_so(a: dict) -> str:
                 "Gọi tisa_browser_look để xem trang rồi tisa_browser_do để làm. KHÔNG đổi sang trình duyệt riêng của TISA." % (ten_h, str(t.get("title") or "")[:50], str(t.get("url") or url)[:80]))
     return ("Đã mở Chrome hồ sơ %s. Trình duyệt đang dùng: Chrome của anh. Gọi op=tabs rồi switch_tab tab=<mã> để chọn tab cần làm (hoặc op=open url=... để mở trang mới "
             "trong đúng hồ sơ này)." % ten_h)
+
+
+def _url_mo(a: dict) -> str:
+    """Địa chỉ của op=open, thiếu https:// thì thêm; không phải địa chỉ web thì rỗng."""
+    url = str(a.get("url") or "").strip()
+    return url if re.match(r"^https?://", url) else ("https://" + url if url and "." in url else "")
 
 
 def _luot_dau_noi() -> bool:
@@ -2554,23 +2839,21 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
             except Exception:  # noqa: BLE001
                 url_ht = ""
         return await asyncio.to_thread(TL.tong_ket, a, DIR_LIVE, url_ht, TL.nen_tu_url(url_ht))
-    if _ngoai() and not _kn().song:
-        import tisa_browser_ngoai as N
-        if not await _kn().noi():
-            return N.loi_de_hieu(_kn())
+    if _ngoai() and not _kn().song:          # (V6.28) tới lúc có việc thật mới nối; Chrome đang tắt thì mở thẳng trang cần làm
+        loi_noi, _ = await noi_chrome(_url_mo(a) if op == "open" else "")
+        if loi_noi:
+            return loi_noi
     if op == "dan_vao_tisa":
         if not _cong_mo():
             return "CHUA_MO: %s chưa mở, không có trang nguồn để lấy mã." % _ten_hs()
         return await _dan_vao_tisa(a)
     if op not in ("open", "tabs") and not _cong_mo():
         return "CHUA_MO: %s chưa mở. Gọi tisa_browser_look op=open url=... (cửa sổ sẽ hiện trên máy anh), hoặc nhờ anh bấm Mở trình duyệt." % _ten_hs()
-    if op in ("click", "type", "press", "scroll", "select", "upload", "dan_ma", "back", "forward", "reload", "new_tab", "open", "gui_live", "dien_bieu_mau") and _qua_nhanh():
+    if op in ("click", "type", "press", "scroll", "select", "upload", "dan_ma", "back", "forward", "reload", "new_tab", "open", "gui_live", "dien_bieu_mau") + TT.OP_THEM and _qua_nhanh():
         return "CHAM_LAI: Thao tác quá nhanh (tối đa %d lần mỗi phút để giống người thật và không bị nền tảng khóa). Chờ vài giây rồi làm tiếp." % TOI_DA_MOT_PHUT
     try:
         if op == "open":
-            url = str(a.get("url") or "").strip()
-            if not re.match(r"^https?://", url):
-                url = "https://" + url if url and "." in url else ""
+            url = _url_mo(a)
             if not url:
                 return "LOI: thiếu url (ví dụ https://www.facebook.com)."
             r = await mo_trinh_duyet(url if not _cong_mo() else "")
@@ -2634,6 +2917,9 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
             return await _thao_tac(op, a, p, t)
     except RuntimeError as e:
         _ghi_nk({"op": op, "ket_qua": "lỗi", "mo_ta": str(e)[:160]})
+        if "không trả lời" in str(e):
+            return ("LOI: %s. Tab này đang đứng, thường vì trang bật một hộp hỏi. Gọi op=open url=<đúng địa chỉ đang làm> để làm tiếp ở tab mới (đăng nhập vẫn còn), "
+                    "hoặc nhờ anh trả lời hộp đó trong khung Trình duyệt." % e)
         return "LOI: %s" % e
     except Exception as e:  # noqa: BLE001
         _ghi_nk({"op": op, "ket_qua": "lỗi", "mo_ta": "%s: %s" % (type(e).__name__, str(e)[:140])})
@@ -2874,6 +3160,14 @@ async def bieu_mau() -> str:
 
 
 async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
+    if op not in ("type", "select", "upload", "hover", "scroll", "gui_live"):          # click, press, drag... tự canh hộp hỏi theo đúng nút vừa bấm
+        return await _thao_tac_goc(op, a, p, t)
+    # (V6.28) Bấm vào ô để gõ, chọn tệp, cuộn cũng có thể làm trang bật hộp hỏi. Không ai trả lời thì cả tab đứng, mọi lệnh sau đều lỗi.
+    hop = await TT.HopHoi(p, a, {"host": urllib.parse.urlparse(t.get("url", "")).netloc, "url": t.get("url", "")}, op, str(a.get("duyet_id") or "")).bat()
+    return await _thao_tac_goc(op, a, p, t) + hop.bao()
+
+
+async def _thao_tac_goc(op: str, a: dict, p: _Phien, t: dict) -> str:
     duyet_id = str(a.get("duyet_id") or "")
     if op == "gui_live":
         return await _gui_live(a, p, t)
@@ -2916,7 +3210,8 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
                 _ghi_gui_mxh(nc.get("host", ""))
             if a.get("_ai") and a.get("chon") is not None and nc.get("chon") is not None and bool(a["chon"]) == bool(nc["chon"]):
                 return "O_DUNG_ROI: \"%s\" %s rồi, em không bấm lại." % (str(nc.get("nhan_o") or nc.get("ten") or "")[:80], "đang được chọn" if nc["chon"] else "đang bỏ chọn")
-            await _chuot(p, x, y, str(nc.get("ten") or nc.get("nhan_o") or "bấm")[:50])
+            hop = await TT.HopHoi(p, a, nc, loai_op, duyet_id, phan_loai(nc)[0] == "can_duyet").bat()
+            await _chuot(p, x, y, str(nc.get("ten") or nc.get("nhan_o") or "bấm")[:50], so=i)
             await _doi_tai(p, 5)
             _ghi_nk({"op": "click", "ket_qua": "ok", "ten": nc.get("ten", ""), "host": nc.get("host", "")})
             canh = await _canh_bao_han_che(p, nc.get("host", "")) if gui_mxh else ""
@@ -2928,6 +3223,7 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
             sau = await _sau_thao_tac(p, nc.get("url", ""), nc.get("tieu_de", ""))
             if tt and "Vẫn ở trang cũ" in sau:
                 sau = ""
+            tt += hop.bao() + await TT.bao_tab_con(t)
             return ("Đã bấm [%s] \"%s\"." % (i or "%d,%d" % (x, y), (nc.get("nhan_o") if tt else "") or nc.get("ten", "") or nc.get("nhan_o", ""))) + tt + sau + canh
         if op == "type":
             if a.get("_ai"):
@@ -2935,7 +3231,7 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
                 if tc:
                     _ghi_nk({"op": "type", "ket_qua": tc.split(":", 1)[0].lower(), "ten": str(nc.get("nhan_o") or nc.get("ten") or "")[:80], "host": nc.get("host", "")})
                     return tc
-            await _chuot(p, x, y, "gõ: " + str(a.get("text") or "")[:30])
+            await _chuot(p, x, y, "gõ: " + str(a.get("text") or "")[:30], so=i)
             o_soan = nc.get("tag") not in ("input", "textarea")
             if o_soan:
                 await asyncio.sleep(0.25)          # ô soạn (Draft.js, Lexical) cần một nhịp để nhận con trỏ sau khi bấm
@@ -2996,14 +3292,36 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
         return await _dan_ma(a, p, t)
     if op == "luu_keychain":
         return await _luu_keychain(a, t)
+    if op in TT.OP_THEM:
+        return await TT.lam(op, a, p, t)
+    if op == "download_xem":
+        return await asyncio.to_thread(TT.xem_tai)
     if op == "press":
-        key = str(a.get("key") or "Enter")
+        try:
+            mods, key = TT.tach_phim(a.get("key") or "Enter")
+        except ValueError as e:
+            return "LOI: %s. Ví dụ đúng: Enter, Tab, Escape, ArrowDown, PageDown, F5, Ctrl+A, Shift+Tab, Ctrl+Enter." % e
+        lan = min(max(int(a.get("lan") or 1), 1), 50)
         ctx = await p.js("""(() => { const e = document.activeElement || document.body; const f = e.closest && e.closest('form,[role=dialog],dialog');
           const nut = f ? [...f.querySelectorAll('button[type=submit],input[type=submit],button:not([type]),[role=button]')].map(b => (b.innerText || b.value || '').trim()).filter(Boolean).slice(0, 4).join(' | ') : '';
-          return {tag: (e.tagName || '').toLowerCase(), kieu: e.type || '', ac: e.autocomplete || '', ten: (e.getAttribute && e.getAttribute('aria-label')) || e.name || '', gui: nut,
+          const bam = /^(BUTTON|A|SUMMARY)$/.test(e.tagName) || /^(button|link|menuitem|option|checkbox|switch|radio|tab)$/.test((e.getAttribute && e.getAttribute('role')) || '') || /^(submit|button|checkbox|radio)$/.test(e.type || '');
+          return {tag: (e.tagName || '').toLowerCase(), kieu: e.type || '', ac: e.autocomplete || '', ten: (e.getAttribute && e.getAttribute('aria-label')) || (bam ? (e.innerText || e.value || '').trim().slice(0, 100) : '') || e.name || '', gui: nut, bam,
             host: location.host, url: location.href, tieu_de: document.title, captcha: %s}; })()""" % _CAPTCHA_JS)
-        if key == "Enter":
-            kq = _chan_neu_can("press_enter", dict(ctx, ten=ctx.get("gui") or ctx.get("ten")), duyet_id)
+        dang_mac = sys.platform == "darwin"
+        if mods & 6 and key in ("c", "x", "v") and (_ngoai() or not la_ngam(_hs())):
+            # Bảng nhớ tạm của máy có thể đang giữ mật khẩu anh vừa chép: không dán vào trang, không ghi đè thứ anh đang chép. Trình duyệt ngầm có bảng nhớ riêng nên dùng được.
+            return "LOI: trình duyệt này dùng chung bảng nhớ tạm với máy của anh nên em không chép, dán bằng phím tắt. Cần điền chữ thì dùng op=type."
+        if mods & 6 and key in (("w", "q", "n", "t") if dang_mac else ("w", "n", "t")):
+            return "LOI: mở, đóng tab dùng op=new_tab, op=close_tab, op=switch_tab, không dùng phím tắt của trình duyệt."
+        if key == "F5" or (mods & 6 and key == "r"):
+            return await _thao_tac("reload", a, p, t)
+        go_chu = len(key) == 1 and not mods & 7
+        if phan_loai({"host": ctx.get("host"), "url": ctx.get("url")})[0] == "chan" or (go_chu and phan_loai(dict(ctx, gui=""))[0] == "bi_mat"):
+            kq = _chan_neu_can("press", dict(ctx, gui=""), duyet_id)
+            if kq:
+                return kq
+        if key == "Enter" or (key == "Space" and ctx.get("bam")):
+            kq = _chan_neu_can("press_enter", dict(ctx, ten=(ctx.get("ten") if ctx.get("bam") else "") or ctx.get("gui") or ctx.get("ten"), gui="" if ctx.get("bam") else ctx.get("gui")), duyet_id)
             if kq:
                 return kq
         gui_mxh = key == "Enter" and bool(_host_mxh(ctx.get("host", ""))) and ctx.get("tag") != "input"     # Enter trong ô soạn bình luận/tin nhắn = gửi; ô tìm kiếm thì không
@@ -3013,20 +3331,22 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
                 return tran
             await _gian_cach_gui_mxh(ctx.get("host", ""))
             _ghi_gui_mxh(ctx.get("host", ""))
-        ma, ky_tu = _PHIM.get(key, (0, key if len(key) == 1 else ""))
-        for kieu in ("keyDown", "keyUp"):
-            await p.gui("Input.dispatchKeyEvent", {"type": kieu, "key": key, "code": key, "windowsVirtualKeyCode": ma, "text": ky_tu if kieu == "keyDown" else ""})
-        await _doi_tai(p, 5)
-        _ghi_nk({"op": "press", "ket_qua": "ok", "ten": key, "host": ctx.get("host", "")})
+        if key in ("Enter", "Space"):
+            lan = 1                    # Enter, Space là bấm nút hoặc gửi: không lặp
+        hop = await TT.HopHoi(p, a, ctx, "press_enter", duyet_id, phan_loai(dict(ctx, tag=""))[0] == "can_duyet").bat()
+        for _ in range(lan):
+            for ev in TT.su_kien_phim(mods, key):
+                await p.gui("Input.dispatchKeyEvent", ev)
+            if lan > 1:
+                await asyncio.sleep(0.05)
+        ten_phim = str(a.get("key") or "Enter") + (" %d lần" % lan if lan > 1 else "")
+        await _doi_tai(p, 5 if key in ("Enter", "Space", "Escape") or mods else 1.5)
+        _ghi_nk({"op": "press", "ket_qua": "ok", "ten": ten_phim, "host": ctx.get("host", "")})
         canh = await _canh_bao_han_che(p, ctx.get("host", "")) if gui_mxh else ""
-        return ("Đã nhấn %s." % key) + await _sau_thao_tac(p, ctx.get("url", ""), ctx.get("tieu_de", "")) + canh
+        con = await TT.bao_tab_con(t) if key in ("Enter", "Space") else ""
+        return ("Đã nhấn %s." % ten_phim) + hop.bao() + con + await _sau_thao_tac(p, ctx.get("url", ""), ctx.get("tieu_de", "")) + canh
     if op == "scroll":
-        huong = str(a.get("huong") or a.get("direction") or "down").lower()
-        px = int(a.get("px") or 600)
-        await p.gui("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": 400, "y": 300, "deltaX": 0, "deltaY": px if huong in ("down", "xuong") else -px})
-        await asyncio.sleep(0.5)
-        _ghi_nk({"op": "scroll", "ket_qua": "ok", "ten": huong})
-        return "Đã cuộn %s %dpx. Gọi look để thấy phần mới." % (huong, px)
+        return await TT.cuon(a, p)
     if op in ("back", "forward", "reload"):
         h = await p.gui("Page.getNavigationHistory")
         await _canh_roi_trang(p)               # trang có bài soạn dở: tự đồng ý hộp "Rời khỏi trang?", không để tab đứng
@@ -3055,11 +3375,12 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
         cho = str(a.get("text") or "")
         url0 = t.get("url", "")
         with _khoa:
-            _tt["cho_nguoi"] = {"ly_do": ly_do, "luc": time.time()}
+            _tt["cho_nguoi"] = {"ly_do": ly_do, "luc": time.time(), "tab": t.get("id", ""), "hs": _hs(), "chat": chat_hien_tai(), "ngam": la_ngam(_hs()), "trang": str(t.get("title") or "")[:80]}
         _ghi_nk({"op": "wait_user", "ket_qua": "đang chờ anh", "mo_ta": ly_do, "host": urllib.parse.urlparse(url0).netloc})
         try:      # (18/11/2026) báo anh một tin ngắn (dashboard, Zalo) để anh làm giúp dù đang ở xa máy
             import tisa_bao_anh
-            tisa_bao_anh.bao("TISA BOT đang chờ anh trên trình duyệt: %s. Anh làm giúp em rồi em tự làm tiếp." % ly_do)
+            tisa_bao_anh.bao("TISA BOT đang chờ anh trên trình duyệt: %s. %s em tự làm tiếp." % (
+                ly_do, "Anh bấm nút Trình duyệt cạnh ô chat, làm giúp em ngay trong khung rồi" if la_ngam(_hs()) else "Anh làm giúp em rồi"))
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -3110,10 +3431,29 @@ async def _thao_tac(op: str, a: dict, p: _Phien, t: dict) -> str:
                 await b.gui("Target.activateTarget", {"targetId": m["id"]})
         return "Đã chuyển sang làm việc ở tab %s (tab anh đang xem KHÔNG bị đổi; AI vẫn thao tác được tab này dù nó đang bị che hay ở sau tab khác)." % m.get("title", "")[:50]
     if op == "close_tab":
+        ds = tab_cua_chat(await asyncio.to_thread(_trang_dang_co))
+        k = str(a.get("tab") or "")
+        if a.get("khac"):
+            if _ngoai() and not chat_hien_tai():
+                return "LOI: đây là Chrome của anh, em không đóng hàng loạt tab anh đang mở. Đóng từng tab bằng close_tab tab=<mã>."
+            dong = [x["id"] for x in ds if x["id"] != t["id"]]
+        elif k:
+            m = next((x for x in ds if x["id"].startswith(k)), None)
+            if not m:
+                return "LOI: không thấy tab %s trong các tab của việc này (xem op=tabs)." % k
+            dong = [m["id"]]
+        else:
+            dong = [t["id"]]
         async with _Phien(await _ws_url_trinh_duyet()) as b:
-            await b.gui("Target.closeTarget", {"targetId": t["id"]})
-        _dat_tab("")
-        return "Đã đóng tab."
+            for x in dong:
+                await b.gui("Target.closeTarget", {"targetId": x})
+        if t["id"] in dong:
+            con = [x for x in ds if x["id"] not in dong]
+            ve = next((x for x in con if x["id"] == _tab_cha.get(t["id"])), con[-1] if con and chat_hien_tai() else None)
+            _dat_tab(ve["id"] if ve else "")
+            if ve:
+                return "Đã đóng tab, em quay về tab \"%s\"." % str(ve.get("title") or ve.get("url") or "")[:60]
+        return "Đã đóng %d tab khác." % len(dong) if a.get("khac") else "Đã đóng tab."
     return "LOI: op không hợp lệ: %s" % op
 
 
@@ -3128,7 +3468,7 @@ def _tt_ho_so(y: dict) -> str:
 
 
 def _dong_hs(x: dict) -> dict:
-    d = {"id": x["id"], "ten": x["ten"], "nhap_tu": (x.get("nhap_tu") or {}).get("ten_nguon", "")}
+    d = {"id": x["id"], "ten": x["ten"], "nhap_tu": (x.get("nhap_tu") or {}).get("ten_nguon", ""), "khung": bool(x.get("khung"))}
     if x.get("loai") == "ngoai":
         import tisa_browser_ngoai as N
         n = N.trang_thai(x.get("trinh") or "chrome")
@@ -3142,7 +3482,7 @@ def trang_thai(hs: str = "") -> dict:
     if hs:
         _HS.set(hs)
     mo = _cong_mo()
-    out = {"dang_chay": mo, "chrome": Path(tim_chrome()).name if tim_chrome() else "", "dung": _tt["dung"], "hoso": _hs(), "muc": muc_hien_tai(), "muc_den": _tt["muc_den"],
+    out = {"dang_chay": mo, "man_hinh": co_man_hinh(), "chrome": Path(tim_chrome()).name if tim_chrome() else "", "dung": _tt["dung"], "hoso": _hs(), "muc": muc_hien_tai(), "muc_den": _tt["muc_den"],
            "cho_nguoi": _tt["cho_nguoi"], "trang": [], "cho_duyet": [], "cho_chon": [], "cho_dan": bool(dan_dang_cho()), "cho_ui": bool(ui_dang_cho()), "nhat_ky": doc_nk(14),
            "trang_tisa": ["http://127.0.0.1:%s" % os.getenv("TISA_PORT", "7777")] + ["https://" + h for h in sorted(_mien_toi) if h.split(":")[0] not in ("127.0.0.1", "localhost")],
            "ho_so_ds": [_dong_hs(x) for x in ds_ho_so()], "hoso_dang_dung": hs_dang_dung(), "hoso_xem": _hs(), "ten_xem": _ten_hs()}
@@ -3175,6 +3515,8 @@ async def trang_da_dang_nhap(hs: str = "") -> list:
         ph = d.split(".")
         # com.vn, co.uk...: tên miền gốc gồm 3 phần (a.com.vn), không để chỉ còn "com.vn"
         goc = ".".join(ph[-3:]) if (len(ph) >= 3 and len(ph[-1]) == 2 and ph[-2] in ("com", "net", "org", "gov", "edu", "co", "ac")) else (".".join(ph[-2:]) if len(ph) >= 2 else d)
+        if d.replace(".", "").isdigit():          # địa chỉ số (127.0.0.1): cắt hai phần cuối ra "0.1" là vô nghĩa
+            goc = d
         e = ds.setdefault(goc, {"mien": goc, "so": 0, "phien": False})
         e["so"] += 1
         if str(c.get("name", "")).lower() in _DAU_PHIEN:
@@ -3253,6 +3595,12 @@ def _lenh_chay_ngam(a: dict) -> str:
     return "Đã tắt chạy ngầm cho \"%s\": lần mở sau sẽ hiện cửa sổ để anh thấy và thao tác." % x["ten"]
 
 
+def la_ngam(hs: str) -> bool:
+    """Trình duyệt này đang chạy không cửa sổ (chưa biết chắc thì theo loại: trình duyệt ngầm của khung luôn là không cửa sổ)."""
+    v = dang_chay_ngam(hs)
+    return bool(v) if v is not None else any(y["id"] == hs and y.get("khung") for y in _doc_hs()["ds"])
+
+
 def dang_chay_ngam(hs: str):
     """(V4.59) Trình duyệt riêng này đang mở ở chế độ chạy ngầm? True / False; None nếu chưa mở hoặc không biết được."""
     x = next((y for y in _doc_hs()["ds"] if y["id"] == hs), None)
@@ -3273,13 +3621,13 @@ def dang_chay_ngam(hs: str):
 
 
 # ---------------------------------------------------------------- đăng ký vào hub và máy chủ
-_MO_TA_NHIN = ("Trình duyệt riêng của TISA BOT trên máy anh (anh đăng nhập sẵn các trang). op=open url=... mở trang (tự bật cửa sổ nếu chưa mở); op=look xem trang hiện tại (bản gọn: "
+_MO_TA_NHIN = ("Trình duyệt của TISA BOT. Mặc định là TRÌNH DUYỆT NGẦM: chạy không cửa sổ trên máy đang chạy TISA BOT (kể cả VPS không có Google Chrome), anh xem và đăng nhập ngay trong khung Trình duyệt cạnh ô chat; anh chọn Google Chrome thì dùng Chrome của anh. op=open url=... mở trang (tự bật trình duyệt nếu chưa mở); op=look xem trang hiện tại (bản gọn: "
                "chữ và danh sách nút, ô nhập đánh số [n]; chi_tiet=true thêm toạ độ, đường dẫn); TIẾT KIỆM TOKEN (V3.45): gặp BIỂU MẪU (từ 2 ô trở lên) thì op=bieu_mau: đọc MỌI ô kèm nhãn, hướng dẫn, bắt buộc, đang có gì, chọn trong danh sách nào, lỗi trang báo; đọc hiểu xong mới điền; biết cần nút/ô nào thì op=tim chu=\"Đăng\" [vai_tro=button] (tìm cả phần chưa cuộn tới, chỉ trả vài dòng [n], rẻ hơn look nhiều); sau click/press công cụ đã tóm tắt trang đổi gì, chỉ look lại khi thật cần; op=screenshot chụp màn hình; op=tabs liệt kê tab; op=status; op=profiles liệt kê các trình duyệt (mỗi cái đăng nhập tài khoản riêng, ví dụ Facebook 1, Facebook 2); chọn cái cần dùng bằng trinh_duyet=<tên hoặc số>. TRỰC LIVE (V4.73): op=doc_live [cho=15] [cu_phap=\"chốt|c \"] [da_tra_loi=\"12,15\"] đọc bình luận MỚI trên trang live đang mở (TikTok live, video live Facebook, khung chat YouTube), chờ tối đa cho giây, đã phân loại (chốt đơn, xin nhắn riêng, hỏi, chê, chào, rác), đánh số #, tự ghi sổ ca; gọi lặp lại để trực, chỉ trả bình luận chưa đọc; op=tong_ket_live tóm tắt ca (chốt đơn kèm SĐT, câu chưa trả lời) ra tệp .md. Dùng khi việc không có MCP hay API và phải thao tác trên "
                "web. Làm theo kỹ năng dq-trinh-duyet. Agent không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán.")
-_MO_TA_LAM = ("Điều khiển trình duyệt TISA như người thật. KHI ANH NÓI \"mở Google Chrome hồ sơ X\": gọi MỘT lệnh op=mo_chrome ho_so=<tên> [url=...] (ho_so đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO)): nó mở ĐÚNG hồ sơ Chrome thật của anh, chọn làm trình duyệt đang dùng, chọn tab đó, cấp Toàn quyền 2 giờ sau khi anh duyệt; KHÔNG dùng doi_trinh_duyet sang trình duyệt riêng của TISA và KHÔNG mở Chrome mới. op=dien_bieu_mau cac_o=[{id,text}|{id,value}|{id,chon}] điền nhiều ô MỘT lượt, tự đọc lại từng ô (✓ = đúng rồi, KHÔNG điền lại; không tự bấm gửi); op=click id=n (hoặc x,y); op=type id=n text=... (tự bỏ qua nếu ô đã đúng, tự đọc lại sau khi gõ; ô đã có chữ khác thì phải kèm sua=true ly_do; xoa=false để gõ nối thêm); op=press key=Enter|Tab|Escape...; "
-              "op=scroll huong=down|up px=600; op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA BOT: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=noi_lai ma=<mã kết nối> (nối lại một kết nối ĐÃ CÓ bị văng: tự mở đúng trang đăng nhập của nó; thêm lenh=kiem để kiểm đã nối được chưa); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA BOT; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
+_MO_TA_LAM = ("Điều khiển trình duyệt TISA như người thật. KHI ANH NÓI \"mở Google Chrome hồ sơ X\": gọi MỘT lệnh op=mo_chrome ho_so=<tên> [url=...] (ho_so đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO)): nó mở ĐÚNG hồ sơ Chrome thật của anh, chọn làm trình duyệt đang dùng, chọn tab đó, cấp Toàn quyền 2 giờ sau khi anh duyệt; KHÔNG dùng doi_trinh_duyet sang trình duyệt riêng của TISA và KHÔNG mở Chrome mới. op=dien_bieu_mau cac_o=[{id,text}|{id,value}|{id,chon}] điền nhiều ô MỘT lượt, tự đọc lại từng ô (✓ = đúng rồi, KHÔNG điền lại; không tự bấm gửi); op=click id=n (hoặc x,y); op=type id=n text=... (tự bỏ qua nếu ô đã đúng, tự đọc lại sau khi gõ; ô đã có chữ khác thì phải kèm sua=true ly_do; xoa=false để gõ nối thêm); op=double_click | right_click | hover id=n (rê chuột để menu xổ ra); op=drag id=n den_id=m (hoặc dx dy, den_x den_y) kéo thả, kéo thanh trượt; op=press key=Enter|Tab|Escape|ArrowDown|Ctrl+A|Shift+Tab|Ctrl+Enter... [lan=5]; "
+              "op=scroll huong=down|up|left|right|top|bottom px=600 [id=n để cuộn trong khung chứa phần tử đó]; op=download id=n (bấm nút tải rồi chờ tệp về, trả đường dẫn để dùng tiếp), op=download_xem (các tệp đã tải); op=luu_pdf [ten]; op=zoom phan_tram=80; TRANG BẬT HỘP HỎI (\"Bạn có chắc...?\"): công cụ tự bấm Hủy và trả HOP_THOAI kèm câu hỏi, đúng ý anh thì gọi lại đúng lệnh đó kèm hop_thoai=dong_y; trang mở cửa sổ, tab mới thì công cụ tự sang tab đó và báo;  op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA; nói anh bấm nút Trình duyệt cạnh ô chat rồi làm ngay trong khung); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA BOT: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=noi_lai ma=<mã kết nối> (nối lại một kết nối ĐÃ CÓ bị văng: tự mở đúng trang đăng nhập của nó; thêm lenh=kiem để kiểm đã nối được chưa); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA BOT; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
               "op=tao_trinh_duyet ten=<tên> (tạo trình duyệt riêng cho MỘT tài khoản mạng xã hội, ví dụ \"TikTok - Shop A\"); op=chay_ngam bat=true|false [trinh_duyet=<tên>] (bật chạy ngầm SAU KHI anh đã đăng nhập; cần anh thao tác thì tắt trước); "
-              "op=gui_live text=... [tra_loi_cho=\"<số #>\"] (gửi MỘT bình luận vào ô bình luận của trang live đang mở: tự tìm ô, gõ, Enter, giãn cách, trần gửi, xin duyệt đúng câu đó theo mức tự động; TikTok tối đa 150 ký tự, YouTube 200; YouTube phải mở khung chat riêng live_chat?is_popout=1&v=...); op=luu_keychain tu_tab tu_id ten=<tên mục> [truong=<khóa JSON>] (cất khóa API/token từ trang nền tảng thẳng vào Keychain, giá trị không hiện ra; cần anh duyệt); op=dan_ma tu_tab=<mã tab nguồn> tu_id=<số ô nguồn> id=<số ô đích> (chép mã API, token từ trang nền tảng sang ô của TISA BOT mà em không nhìn thấy giá trị; chỉ dán vào trang TISA BOT); op=back|forward|reload|new_tab url|switch_tab tab|close_tab. Mọi lần bấm phải sau một lần look (số n chỉ đúng cho lần look gần nhất). Việc đăng, gửi, xóa, đổi bảo mật trả CAN_DUYET: "
+              "op=gui_live text=... [tra_loi_cho=\"<số #>\"] (gửi MỘT bình luận vào ô bình luận của trang live đang mở: tự tìm ô, gõ, Enter, giãn cách, trần gửi, xin duyệt đúng câu đó theo mức tự động; TikTok tối đa 150 ký tự, YouTube 200; YouTube phải mở khung chat riêng live_chat?is_popout=1&v=...); op=luu_keychain tu_tab tu_id ten=<tên mục> [truong=<khóa JSON>] (cất khóa API/token từ trang nền tảng thẳng vào Keychain, giá trị không hiện ra; cần anh duyệt); op=dan_ma tu_tab=<mã tab nguồn> tu_id=<số ô nguồn> id=<số ô đích> (chép mã API, token từ trang nền tảng sang ô của TISA BOT mà em không nhìn thấy giá trị; chỉ dán vào trang TISA BOT); op=back|forward|reload|new_tab url|switch_tab tab|close_tab [tab=<mã> | khac=true để đóng các tab khác của việc này]. Mọi lần bấm phải sau một lần look (số n chỉ đúng cho lần look gần nhất). Việc đăng, gửi, xóa, đổi bảo mật trả CAN_DUYET: "
               "xin anh duyệt rồi gọi lại với duyet_id. CHĂM KÊNH MẠNG XÃ HỘI (Facebook, TikTok, YouTube, Messenger): trả lời bình luận, tin nhắn, đăng bài như một nhân sự: đọc và phân loại "
               "trước, soạn câu trả lời, gõ rồi kiểm tra ô có đúng chữ mới gửi (op=type tự báo LOI nếu ô không nhận chữ, khi đó CHƯA gửi gì); mỗi lần gửi công cụ tự giãn cách vài giây; "
               "kết quả có NEN_TANG_BAO_LOI hoặc TRAN_GUI_MXH (đủ trần gửi giờ/ngày) thì dừng việc gửi trên nền tảng đó và báo anh, không thử lại, không đổi cách để vượt. TikTok: mở video bằng cách bấm từ trang hồ sơ hoặc "
@@ -3311,8 +3659,8 @@ def dang_ky_hub(add, vault_root=None) -> None:
         a = args or {}
         op = str(a.get("op") or "").lower()
         if op in ("open", "look", "screenshot", "tabs", "status", "profiles", "tim", "bieu_mau", "doc_live", "tong_ket_live", ""):
-            return "LOI: op của tisa_browser_do: dien_bieu_mau, click, type, press, scroll, select, upload, gui_live, dan_ma, wait, wait_user, hoi_mo, dan_vao_tisa, ui_tisa, noi_lai, doi_trinh_duyet, mo_chrome, tao_trinh_duyet, chay_ngam, luu_keychain, back, forward, reload, new_tab, switch_tab, close_tab. Đọc live: tisa_browser_look op=doc_live."
-        ban = _ban_tay() if op in ("click", "type", "press", "select", "upload", "dien_bieu_mau", "back", "forward", "reload", "close_tab", "scroll") else ""
+            return "LOI: op của tisa_browser_do: dien_bieu_mau, click, double_click, right_click, hover, drag, type, press, scroll, select, upload, download, download_xem, luu_pdf, zoom, gui_live, dan_ma, wait, wait_user, hoi_mo, dan_vao_tisa, ui_tisa, noi_lai, doi_trinh_duyet, mo_chrome, tao_trinh_duyet, chay_ngam, luu_keychain, back, forward, reload, new_tab, switch_tab, close_tab. Đọc live: tisa_browser_look op=doc_live."
+        ban = _ban_tay() if op in ("click", "type", "press", "select", "upload", "dien_bieu_mau", "back", "forward", "reload", "close_tab", "scroll") + TT.OP_THEM else ""
         return ban or await thuc_hien(op, dict(a, _ai=True))
 
     add("tisa_browser_look", _MO_TA_NHIN,
@@ -3330,7 +3678,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
          "cac_o": {"type": "array", "items": {"type": "object"}, "description": "op=dien_bieu_mau: các ô cần điền, mỗi mục {id, text} cho ô nhập, {id, value} cho danh sách chọn, {id, chon: true|false} cho ô tích"},
          "sua": {"type": "boolean", "description": "true = cố ý thay nội dung ô đã có chữ (chỉ khi anh bảo sửa hoặc đã tra ra giá trị cũ sai), kèm ly_do"}, "x": {"type": "integer"}, "y": {"type": "integer"},
          "text": {"type": "string"}, "key": {"type": "string"}, "value": {"type": "string"}, "path": {"type": "string"}, "url": {"type": "string"},
-         "huong": {"type": "string"}, "px": {"type": "integer"}, "ms": {"type": "integer"}, "giay": {"type": "integer"}, "ho_so": {"type": "string", "description": "op=mo_chrome: tên hồ sơ Chrome THẬT của anh (đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO), hoặc tên hồ sơ, email)"}, "xac_nhan": {"type": "boolean", "description": "switch_tab: true = anh đã xác nhận tab này đúng hồ sơ Chrome đã chọn"}, "hien": {"type": "boolean", "description": "switch_tab: true = lật tab đó lên màn hình cho anh xem; mặc định false = chỉ đổi tab AI làm việc, không đổi tab anh đang xem"}, "tab": {"type": "string"}, "bat": {"type": "boolean", "description": "chay_ngam: true = bật chạy ngầm, false = tắt"},
+         "huong": {"type": "string"}, "px": {"type": "integer"}, "lan": {"type": "integer", "description": "press: nhấn lặp mấy lần"}, "den_id": {"type": "integer", "description": "drag: số [n] của chỗ thả"}, "den_x": {"type": "integer"}, "den_y": {"type": "integer"}, "dx": {"type": "integer", "description": "drag: kéo sang phải bao nhiêu điểm (âm = sang trái)"}, "dy": {"type": "integer"}, "hop_thoai": {"type": "string", "description": "dong_y = đồng ý hộp hỏi trang vừa bật (sau khi công cụ trả HOP_THOAI); bỏ trống = Hủy"}, "khac": {"type": "boolean", "description": "close_tab: true = đóng mọi tab khác của việc này"}, "phan_tram": {"type": "integer", "description": "zoom: 25 đến 300"}, "ms": {"type": "integer"}, "giay": {"type": "integer"}, "ho_so": {"type": "string", "description": "op=mo_chrome: tên hồ sơ Chrome THẬT của anh (đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO), hoặc tên hồ sơ, email)"}, "xac_nhan": {"type": "boolean", "description": "switch_tab: true = anh đã xác nhận tab này đúng hồ sơ Chrome đã chọn"}, "hien": {"type": "boolean", "description": "switch_tab: true = lật tab đó lên màn hình cho anh xem; mặc định false = chỉ đổi tab AI làm việc, không đổi tab anh đang xem"}, "tab": {"type": "string"}, "bat": {"type": "boolean", "description": "chay_ngam: true = bật chạy ngầm, false = tắt"},
          "ly_do": {"type": "string"}, "lenh": {"type": "string", "description": "ui_tisa: mo_the | chon_o | bam | xem | noi_lai (kèm ma); op noi_lai: kiem"}, "ma": {"type": "string", "description": "noi_lai: mã kết nối bị văng"}, "ten": {"type": "string"}, "truong": {"type": "string"}, "nhan": {"type": "string"}, "dich_vu": {"type": "string"}, "kieu": {"type": "string", "description": "dan_vao_tisa: phien_trinh_duyet = lấy phiên đăng nhập của trình duyệt đã chọn"}, "mien": {"type": "string", "description": "phien_trinh_duyet: tên miền, ví dụ google.com"}, "trang": {"type": "array", "items": {"type": "object"}, "description": "hoi_mo: các web đề xuất cho anh chọn, mỗi mục {ten, url, mo_ta}"}, "duyet_id": {"type": "string"}, "tra_loi_cho": {"type": "string", "description": "gui_live: các số # bình luận câu này trả lời (từ op=doc_live), cách nhau dấu phẩy"}, "xoa": {"type": "boolean"}, "tu_tab": {"type": "string"}, "tu_id": {"type": "integer"},
          "trinh_duyet": {"type": "string", "description": "BỎ TRỐNG: dùng trình duyệt anh đã chọn. Khác với cái đã chọn thì bị KHOA_TRINH_DUYET (đổi bằng op=doi_trinh_duyet, anh phải duyệt)"}, "tu_trinh_duyet": {"type": "string", "description": "dan_ma: trình duyệt chứa trang nguồn"}},
         ["op"], _lam, effect="write")
@@ -3467,6 +3815,7 @@ def gan(app) -> None:
             co = bool(_tt.get("cho_nguoi"))
             if co:
                 _tt["nguoi_xong"] = True
+                _tt["cho_nguoi"] = None       # mọi màn hình thôi báo "đang chờ anh" ngay, không đợi AI ghé lại
         return JSONResponse({"ok": True, "dang_cho": co})
 
     @app.post("/trinh-duyet/tiep-tuc")
