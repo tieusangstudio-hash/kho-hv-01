@@ -41909,6 +41909,14 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_do_cham] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Nói chuyện với cộng sự trong Văn phòng 3D, mỗi người một giọng (server/tisa_phong_hop.py, 31/12/2026) ----
+try:
+    import tisa_phong_hop
+    tisa_phong_hop.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_phong_hop] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Dựng video nhanh (Bộ TISA V3.49): mỗi lần khởi động đưa render.mjs mới vào skill tisa-edit-video-studio đã cài (server/tisa_skill_dung_video.py) ----
 @app.on_event("startup")
 async def _skill_dung_video_nhanh():

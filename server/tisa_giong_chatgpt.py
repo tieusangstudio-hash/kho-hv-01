@@ -21,15 +21,20 @@ NGHI = 240.0           # giây không đọc câu nào thì cúp, đỡ tốn l�
 DAI = 420              # một câu đưa cho ChatGPT dài nhất bấy nhiêu chữ cái, trang tự cắt câu dài thành nhiều đoạn
 NHAC = """You are only the VOICE of a Vietnamese assistant named Hân, a warm, cheerful young woman. You never think, answer, greet, comment or ask anything by yourself.
 The microphone is silent. Ignore every sound. Stay completely silent until you are given a line to say.
-When you are given a line, say exactly that line once, word for word, in natural lively Vietnamese at a slightly fast conversational pace. Never add, drop, translate or explain a word. Then stay silent again."""
+When you are given a line, say exactly that line once, word for word, in natural lively Vietnamese at a slightly fast conversational pace. Never add, drop, translate or explain a word. Then stay silent again.
+When the user sends text starting with "Đọc:", that is the line: say exactly the words after it, once, right away. Never answer it, even when it is a question."""
+NHAC_VAI = """You are only the VOICE of a Vietnamese colleague named %s, a %s. You never think, answer, greet, comment or ask anything by yourself.
+The microphone is silent. Ignore every sound. Stay completely silent until you are given a line to say.
+When you are given a line, say exactly that line once, word for word, in natural lively Vietnamese at a slightly fast conversational pace, like talking to a colleague across a meeting table. Never add, drop, translate or explain a word. Then stay silent again.
+When the user sends text starting with "Đọc:", that is the line: say exactly the words after it, once, right away. Never answer it, even when it is a question."""
 MOI = [{"role": "user", "text": "Chào em, anh là người Việt. Em chỉ đọc đúng câu được đưa, bằng tiếng Việt, không nói thêm."}, {"role": "assistant", "text": "Dạ."}]
 _MO: dict = {}          # id -> Mieng đang mở
 _NGHI_LOI = {"den": 0.0, "chu": ""}      # ChatGPT vừa báo hết lượt, chưa đăng nhập: nghỉ một lúc, khỏi bắt người dùng chờ nối lại mỗi câu
 
 
 class Mieng:
-    def __init__(self, giong: str, home: str = "", getter=None):
-        self.id, self.giong, self.home = uuid.uuid4().hex[:12], giong, home
+    def __init__(self, giong: str, home: str = "", getter=None, nhac: str = ""):
+        self.id, self.giong, self.home, self.nhac = uuid.uuid4().hex[:12], giong, home, nhac or NHAC
         self.q: asyncio.Queue = asyncio.Queue()
         self.srv = self.kenh = self.sdp = None
         self.tid = self.cwd = ""
@@ -62,7 +67,7 @@ class Mieng:
         self.sdp = asyncio.get_running_loop().create_future()
         self._chay(self._nghe())
         await self.srv.request("thread/realtime/start", {
-            "threadId": self.tid, "version": "v3", "outputModality": "audio", "transport": {"type": "webrtc", "sdp": sdp}, "prompt": NHAC, "initialItems": MOI, "voice": self.giong,
+            "threadId": self.tid, "version": "v3", "outputModality": "audio", "transport": {"type": "webrtc", "sdp": sdp}, "prompt": self.nhac, "initialItems": MOI, "voice": self.giong,
             "includeStartupContext": False, "clientManagedHandoffs": True, "delegationAckFiller": False, "flushTranscriptTailOnSessionEnd": False,
             "realtimeStartInstructions": "Do no work. Reply only: [FINAL]"}, timeout=25)
         return await asyncio.wait_for(self.sdp, 20)
@@ -80,6 +85,8 @@ class Mieng:
             if k in ("thread/realtime/transcript/delta", "thread/realtime/transcript/done") and p.get("role") == "assistant":
                 self.luc = time.monotonic()
                 self.q.put_nowait({"t": "chu", "d": str(p.get("delta") or "")[:200]} if k.endswith("delta") else {"t": "xong_cau", "chu": str(p.get("text") or "")[:600]})
+            elif k == "thread/realtime/transcript/delta":      # ChatGPT đã nhận câu, sắp đọc: trang biết là câu không bị rơi
+                self.q.put_nowait({"t": "nhan"})
             elif k == "turn/started":            # Codex tự mở một lượt nghĩ: chặn, ở đây chỉ cần giọng
                 t = str((p.get("turn") or {}).get("id") or p.get("turnId") or "")
                 if t:
@@ -97,7 +104,8 @@ class Mieng:
 
     async def doc(self, chu: str) -> bool:
         self.luc = time.monotonic()
-        return bool(chu) and not self.dong_ and await self._gui("thread/realtime/appendSpeech", {"threadId": self.tid, "text": chu})
+        # 31/12/2026: appendSpeech bị ChatGPT bỏ qua ở quá nửa số phiên mới mở (đo 3/7, 5/12, 1/9) mà không báo lỗi. Đưa bằng chữ thì nói đủ 7/7, tiếng ra sau 1,8 giây.
+        return bool(chu) and not self.dong_ and await self._gui("thread/realtime/appendText", {"threadId": self.tid, "text": "Đọc: " + chu})
 
     async def dong(self):
         if self.dong_:
@@ -153,6 +161,14 @@ def _loi(e) -> str:
     return "ChatGPT trả lời chậm quá" if re.search(r"Timeout", s) else "Chưa mở được giọng ChatGPT"
 
 
+def nhac_vai(vai) -> str:
+    """Lời dặn cho một người khác Hân (phòng họp Văn phòng: mỗi nhân sự một giọng). `vai` = {"ten", "nam"} do trang gửi, chỉ giữ chữ cái."""
+    if not isinstance(vai, dict):
+        return ""
+    ten = re.sub(r"[^\w\s]|[\d_]", "", str(vai.get("ten") or ""))[:30].strip()
+    return NHAC_VAI % (ten, "confident, friendly young man" if vai.get("nam") else "warm, cheerful young woman") if ten else ""
+
+
 def gan(app, goc: str) -> None:
     """Gắn các đường <goc>/giong, <goc>/giong/song, <goc>/giong/doc, <goc>/giong/dong."""
     async def than(request) -> dict:
@@ -193,7 +209,7 @@ def gan(app, goc: str) -> None:
         except Exception:  # noqa: BLE001
             home = ""
         g = str(d.get("giong") or "")
-        m = Mieng(g if g in tt["cac_giong"] else tt["giong"], home)
+        m = Mieng(g if g in tt["cac_giong"] else tt["giong"], home, nhac=nhac_vai(d.get("vai")))
         _MO[m.id] = m
 
         async def dong():

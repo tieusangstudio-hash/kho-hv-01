@@ -3,6 +3,7 @@
    M.goc: đường máy chủ, đổi được. M.giong: giọng riêng của trang này, để trống thì theo giọng đang chọn chung.
    M.moKhoa()  gọi trong lúc người dùng bấm nút: trình duyệt chỉ cho phát tiếng sau một cú bấm.
    M.mo()      nối trước cho khỏi chờ. M.doc(chu) trả "xong" | "chan" (trình duyệt chặn tiếng) | "hong" | "ngung". M.im() ngắt lời. M.dong() cúp.
+   M.vai = { ten, nam }: giọng này là của ai (phòng họp Văn phòng). M.mucAm(): tiếng đang to cỡ nào, 0..1, để miệng nhân vật cử động theo.
    Không dùng micro: gửi đi một luồng im lặng, ChatGPT chỉ đọc câu được đưa. */
 (function () {
   "use strict";
@@ -19,7 +20,7 @@
     return ra.map(function (x) { return x.trim(); }).filter(Boolean);
   }
   window.TISAGiongChatGPT = function (goc) {
-    var M = { hong: "", nghiDen: 0, dangDoc: false, goc: goc, giong: "" }, g = null, loa = null, ac = null, luot = 0;
+    var M = { hong: "", nghiDen: 0, dangDoc: false, goc: goc, giong: "", vai: null }, g = null, loa = null, ac = null, luot = 0;
     M.moKhoa = function () {
       if (!loa) { loa = new Audio(); loa.autoplay = true; loa.muted = true; loa.setAttribute("playsinline", ""); }
       if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -56,7 +57,7 @@
         pc.createOffer().then(function (o2) { return pc.setLocalDescription(o2); }).then(function () {
           return new Promise(function (y) { if (pc.iceGatheringState === "complete") return y(); setTimeout(y, 700); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") y(); }; });
         }).then(function () {
-          return fetch(M.goc + "/song", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, signal: x.huy.signal, body: JSON.stringify({ sdp: pc.localDescription.sdp, giong: giong || M.giong || "" }) });
+          return fetch(M.goc + "/song", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, signal: x.huy.signal, body: JSON.stringify({ sdp: pc.localDescription.sdp, giong: giong || M.giong || "", vai: M.vai || undefined }) });
         }).then(function (r) {
           if (!r.ok || !r.body) return r.json().catch(function () { return {}; }).then(function (j) { x.ly = j.error || ""; M.hong = x.ly; M.nghiDen = Date.now() + 60000; bo(x); });
           var rd = r.body.getReader(), gm = new TextDecoder(), dem = "";
@@ -67,8 +68,9 @@
               l.forEach(function (s) {
                 if (!s.trim()) return; var m = JSON.parse(s);
                 if (m.t === "sdp") { x.id = m.id; pc.setRemoteDescription({ type: "answer", sdp: m.sdp }).catch(function () { bo(x); }); }
-                else if (m.t === "chu") x.chu = Date.now();
-                else if (m.t === "xong_cau") x.xong = Date.now();
+                else if (m.t === "chu") x.chu = x.nhan = Date.now();
+                else if (m.t === "nhan") x.nhan = Date.now();
+                else if (m.t === "xong_cau") { x.xong = Date.now(); x.dai += String(m.chu || "").length; }
                 else if (m.t === "nghi") { if (m.ly_do === "loi") { x.ly = M.hong = m.chu || ""; M.nghiDen = Date.now() + 180000; } bo(x); }
               });
               return doc();
@@ -79,17 +81,23 @@
       x.san.catch(function () {});
       return x.san;
     };
+    M.mucAm = function () {
+      var x = g; if (!x || !x.do || !M.dangDoc) return 0;
+      x.do.getFloatTimeDomainData(x.mau); var s = 0; for (var i = 0; i < x.mau.length; i++) s += x.mau[i] * x.mau[i];
+      return Math.min(1, Math.sqrt(s / x.mau.length) * 7);
+    };
     function to(x) {                                                      // đang có tiếng trong luồng ChatGPT gửi về không
       if (!x.do || !ac || ac.state !== "running") return null;
       x.do.getFloatTimeDomainData(x.mau); var s = 0; for (var i = 0; i < x.mau.length; i++) s += x.mau[i] * x.mau[i];
       return Math.sqrt(s / x.mau.length) > 0.004;
     }
-    function motDoan(chu, lan) {
+    /* 31/12/2026: ChatGPT có lúc nuốt mất câu vừa đưa mà không báo gì. Quá 4 giây không có tín hiệu thì mở phiên mới, đọc lại một lần. */
+    function motDoan(chu, lan, lanHai) {
       return M.mo().then(function () {
         var x = g; if (!x || lan !== luot) return "ngung";
         return Promise.resolve(loa.paused ? loa.play() : null).then(function () {
           if (lan !== luot) return "ngung";
-          loa.muted = false; x.xong = x.chu = 0; var t0 = Date.now(), dau = 0, cuoi = 0;
+          loa.muted = false; x.xong = x.chu = x.nhan = x.dai = 0; var t0 = Date.now(), dau = 0, cuoi = 0;
           return fetch(M.goc + "/doc", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: x.id, chu: chu }) }).then(function (r) { return r.json(); }).then(function (j) {
             if (!j.ok) { bo(x); return "hong"; }
             return (function canh() {
@@ -98,8 +106,9 @@
               var n = Date.now(), co = to(x);
               if (co) { dau = dau || n; cuoi = n; }
               if (co === null && x.chu) { dau = dau || x.chu; cuoi = Math.max(cuoi, dau + 500 + chu.length * 62, x.chu); }      // không đo được tiếng: ước theo độ dài câu
+              if (!dau && !x.nhan && n - t0 > 4000) { bo(x); return lanHai ? "hong" : motDoan(chu, lan, true); }
               if (!dau && n - t0 > 9000) { bo(x); return "hong"; }
-              if (dau && ((x.xong && n - cuoi > 420) || n - cuoi > 2200)) return "xong";
+              if (dau && ((x.xong && n - cuoi > (x.dai >= chu.length * .75 ? 420 : 1500)) || n - cuoi > 2200)) return "xong";      // câu hai vế: ChatGPT báo xong từng vế, chờ đủ chữ
               if (n - t0 > 12000 + chu.length * 130) return "xong";
               return cho(70).then(canh);
             })();
