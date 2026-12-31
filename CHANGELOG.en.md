@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.32] - 2026-12-31
+### Fixed
+- **TISA V6.32: a finished download no longer removes the page's question in the browser panel.** Before, if a file finished downloading while the page was asking something or waiting for you to pick a file, the "Downloaded" notice wiped that box along with what you had typed, and the page kept waiting with no way to answer. The notice now sits on its own line above, and the question stays.
+
 ## [0.900.30] - 2026-12-31
 ### Added
 - **TISA V6.30: the AI Team office is rebuilt, with a 3D seaside view and a meeting room you talk in.** Every teammate is a robot in its own colour, so you can tell them apart. Click one to call them: you speak, they answer out loud and take the job.

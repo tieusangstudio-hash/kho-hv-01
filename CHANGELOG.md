@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.32] - 2026-12-31
+### Sửa lỗi
+- **Bộ TISA V6.32: khung Trình duyệt không còn làm mất hộp hỏi của trang khi có tệp vừa tải về.** Trước đây tệp tải xong đúng lúc trang đang hỏi hoặc đang chờ chọn tệp thì thông báo "Đã tải về" xoá mất hộp đó cùng chữ đang gõ, trang đứng chờ mà không trả lời được. Giờ thông báo nằm thành một dòng riêng phía trên, hộp hỏi vẫn còn nguyên.
+
 ## [0.900.30] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.30: Văn phòng của Đội Quân AI làm lại, có cảnh biển 3D và phòng họp nói chuyện.** Mỗi cộng sự là một robot một màu riêng, nhìn là nhận ra. Bấm vào ai là gọi người đó: anh/chị nói bằng giọng, người đó trả lời bằng giọng và nhận việc luôn.

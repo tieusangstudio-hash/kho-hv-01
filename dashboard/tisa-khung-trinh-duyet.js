@@ -53,7 +53,9 @@
       ".tkd-man canvas{display:block;user-select:none;-webkit-user-drag:none;cursor:default;touch-action:none}" +
       ".tkd-go{position:absolute;left:-9999px;top:0;width:20px;height:20px;opacity:0}" +
       ".tkd-bao{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:min(92%,460px);padding:10px 15px;border-radius:12px;background:#131a3a;color:#eef1ff;font-size:13px;pointer-events:none;text-align:center;z-index:4;box-shadow:var(--bong)}" +
-      ".tkd-hop{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:12px;background:var(--the);border:1px solid var(--vien);box-shadow:var(--bong);display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}.tkd-hop p{flex:1;margin:0;min-width:160px}.tkd-hop input{flex:1 1 160px;height:32px;border-radius:8px;border:1px solid var(--vien);background:var(--n2);color:var(--chu);font:inherit;padding:0 10px}" +
+      ".tkd-duoi{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:5;pointer-events:none}.tkd-duoi>*{pointer-events:auto}" +
+      ".tkd-tai{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:10px;background:var(--the);border:1px solid var(--vien);box-shadow:var(--bong);font-size:12.5px}.tkd-tai p{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkd-tai .tkd-nut{flex:none}" +
+      ".tkd-hop{padding:10px 12px;border-radius:12px;background:var(--the);border:1px solid var(--vien);box-shadow:var(--bong);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tkd-hop p{flex:1;margin:0;min-width:160px}.tkd-hop input{flex:1 1 160px;height:32px;border-radius:8px;border:1px solid var(--vien);background:var(--n2);color:var(--chu);font:inherit;padding:0 10px}" +
       /* trang chủ của trình duyệt ngầm */
       ".tkd-nha{position:absolute;inset:0;overflow:auto;background:var(--n2);padding:22px 20px 26px;z-index:3;overscroll-behavior:contain}.tkd-nha-trong{max-width:620px;margin:0 auto}.tkd-nha h2{margin:0;font-size:19px;line-height:1.3;font-weight:700;color:var(--chu)}.tkd-nha h3{margin:22px 0 9px;font-size:13px;font-weight:700;color:var(--chu);display:flex;align-items:baseline;gap:8px}.tkd-nha h3 small{font-weight:400;color:var(--mo)}.tkd-nha p{margin:5px 0 0;color:var(--mo)}" +
       ".tkd-o{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:16px}" +
@@ -103,7 +105,7 @@
 
   /* ------------------------------------------------------------ trạng thái */
   var el = null, man = null, img = null, go = null, ws = null, mo = false, meta = { w: 0, h: 0 }, thu = 0, henNoi = null, henKt = null, henTt = null, vua = doc("vua") !== "0";
-  var TT = {}, ST = {}, hop = null, NGOAI = false, CHAT = "", henChat = null, CHO = false;
+  var TT = {}, ST = {}, hop = null, tai = null, NGOAI = false, CHAT = "", henChat = null, CHO = false;
   // (V6.28) SAN: đã nối được trang; CAI: đang tải trình duyệt ngầm hoặc cần anh làm một bước; TK: tài khoản đã đăng nhập; MENU, GT: bảng đang mở; DAN: ô dán tay; RA: đang hỏi đăng xuất.
   // KHOAN: chưa có trang nào để chiếu, đang chờ việc ({loi: lý do lần mở trước chưa được}); MOI: anh bấm "mở trang mới" ở Google Chrome, địa chỉ gõ tiếp theo mở thành trang mới.
   var KHOAN = null, MOI = false;
@@ -191,7 +193,7 @@
         "<button type='button' class='tkd-nut tkd-mk' data-mo-khoa title='Máy đang khóa màn hình: TISA BOT gõ mật khẩu máy (cất trong Keychain của máy đó) để mở'>Mở khóa máy</button>" +
         "<div class='tkd-mk-o' hidden><input type='password' data-mk-pw autocomplete='current-password' placeholder='Mật khẩu đăng nhập của máy' aria-label='Mật khẩu máy chủ'>" +
         "<button type='button' class='tkd-nut cam' data-mk-luu>Lưu và mở khóa</button><small>Kiểm đúng với máy rồi cất vào Keychain của máy đó, không nằm trong chat. Chỉ nhập một lần.</small></div></div>" +
-      "<div class='tkd-man' tabindex='-1'><canvas class='tkd-hinh' role='img' aria-label='Màn hình trình duyệt của AI'></canvas><img class='tkd-may' alt='Màn hình máy chủ'><textarea class='tkd-go' aria-label='Gõ vào trang' autocapitalize='off' autocomplete='off' spellcheck='false'></textarea><div class='tkd-nha' hidden></div><div class='tkd-bao' role='status' hidden></div></div>" +
+      "<div class='tkd-man' tabindex='-1'><canvas class='tkd-hinh' role='img' aria-label='Màn hình trình duyệt của AI'></canvas><img class='tkd-may' alt='Màn hình máy chủ'><textarea class='tkd-go' aria-label='Gõ vào trang' autocapitalize='off' autocomplete='off' spellcheck='false'></textarea><div class='tkd-nha' hidden></div><div class='tkd-bao' role='status' hidden></div><div class='tkd-duoi'></div></div>" +
       "<div class='tkd-chan'></div><div class='tkd-menu' role='menu' hidden></div><div class='tkd-gt' role='dialog' aria-label='Trình duyệt ngầm và Google Chrome' hidden></div>";
     D.body.appendChild(el);
     man = el.querySelector(".tkd-man"); img = man.querySelector("canvas"); go = man.querySelector(".tkd-go"); mayImg = man.querySelector(".tkd-may");
@@ -454,21 +456,27 @@
     })();
   }
 
+  // Hộp hỏi của trang và dòng "Đã tải về" nằm hai chỗ riêng, dòng tải về ở trên. Trước đây chung một chỗ: tệp vừa tải xong là hộp đang hỏi
+  // biến mất, chữ anh đang gõ dở trong hộp cũng mất theo.
+  function veTai() {
+    var c = man && man.querySelector(".tkd-tai"); if (c) c.remove();
+    if (!tai || !man) return;
+    var d = D.createElement("div"); d.className = "tkd-tai"; d.setAttribute("role", "status");
+    d.innerHTML = "<p title='" + esc(tai.ten) + "'><b>Đã tải về:</b> " + esc(tai.ten) + (tai.co ? " (" + coTep(tai.co) + ")" : "") + "</p><a class='tkd-nut cam' download href='/trinh-duyet/khung/tai-ve?ten=" + encodeURIComponent(tai.ten) + "'>Lưu về máy này</a><button type='button' class='tkd-nut' data-tai-dong>Đóng</button>";
+    var o = man.querySelector(".tkd-duoi"); o.insertBefore(d, o.firstChild);
+  }
   function veHop() {
     var c = man && man.querySelector(".tkd-hop"); if (c) c.remove();
     if (!hop || !man) return;
+    var o = man.querySelector(".tkd-duoi");
     var d = D.createElement("div"); d.className = "tkd-hop"; d.setAttribute("role", "alertdialog");
     if (hop.kieu === "tep") {
       d.innerHTML = "<p><b>Trang muốn anh chọn tệp.</b> Tệp lấy từ máy anh đang ngồi.</p><button type='button' class='tkd-nut' data-tep-thoi>Thôi</button><button type='button' class='tkd-nut cam' data-tep-chon>Chọn tệp</button><input type='file' hidden" + (hop.nhieu ? " multiple" : "") + ">";
-      man.appendChild(d); return;
-    }
-    if (hop.kieu === "tai_ve") {
-      d.innerHTML = "<p><b>Đã tải về:</b> " + esc(hop.ten) + (hop.co ? " (" + coTep(hop.co) + ")" : "") + "</p><button type='button' class='tkd-nut' data-tep-thoi>Đóng</button><a class='tkd-nut cam' download href='/trinh-duyet/khung/tai-ve?ten=" + encodeURIComponent(hop.ten) + "'>Lưu về máy này</a>";
-      man.appendChild(d); return;
+      o.appendChild(d); return;
     }
     d.innerHTML = "<p>Trang hỏi: <b>" + esc(hop.kieu === "beforeunload" ? "Rời khỏi trang này? Nội dung đang soạn có thể mất." : hop.chu) + "</b></p>" + (hop.kieu === "prompt" ? "<input data-hop-chu aria-label='Trả lời trang'>" : "") +
       (hop.kieu !== "alert" ? "<button type='button' class='tkd-nut' data-hop='0'>Hủy</button>" : "") + "<button type='button' class='tkd-nut cam' data-hop='1'>Đồng ý</button>";
-    man.appendChild(d);
+    o.appendChild(d);
   }
 
   /* ------------------------------------------------------------ kết nối */
@@ -504,7 +512,7 @@
       else if (d.t === "hop") { hop = d; veHop(); }
       else if (d.t === "hop_dong") { hop = null; veHop(); }
       else if (d.t === "chon_tep") { hop = { kieu: "tep", nhieu: d.nhieu }; veHop(); }
-      else if (d.t === "tep") { hop = { kieu: "tai_ve", ten: d.ten, co: d.co }; veHop(); }
+      else if (d.t === "tep") { tai = { ten: d.ten, co: d.co }; veTai(); }
       else if (d.t === "chep") { if (d.s && navigator.clipboard) navigator.clipboard.writeText(d.s).then(function () { bao("Đã chép"); }, function () {}); }
     };
     w.onclose = function (ev) {
@@ -591,7 +599,8 @@
         return;
       }
       if (e.target.closest("[data-tep-chon]")) { var ct = man.querySelector(".tkd-hop input[type=file]"); if (ct) ct.click(); return; }
-      if (e.target.closest("[data-tep-thoi]") || e.target.closest(".tkd-hop a[download]")) { setTimeout(function () { hop = null; veHop(); }, 50); return; }
+      if (e.target.closest("[data-tep-thoi]")) { hop = null; veHop(); return; }
+      if (e.target.closest("[data-tai-dong]") || e.target.closest(".tkd-tai a[download]")) { setTimeout(function () { tai = null; veTai(); }, 50); return; }
       var t = e.target.closest("[data-k],[data-tab],[data-dong],[data-hop]"); if (!t) return;
       if (t.hasAttribute("data-dong")) { e.stopPropagation(); gui({ t: "dong_tab", id: t.getAttribute("data-dong") }); return; }
       if (t.hasAttribute("data-tab")) { gui({ t: "tab", id: t.getAttribute("data-tab") }); return; }
@@ -863,7 +872,7 @@
     clearTimeout(henNoi); clearInterval(demNoi); clearInterval(henTt); clearInterval(henChat); clearTimeout(henMay); MAY = false;
     if (mayUrl) { URL.revokeObjectURL(mayUrl); mayUrl = ""; }
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
-    if (el) { el.remove(); el = null; man = img = go = mayImg = null; }
+    if (el) { el.remove(); el = null; man = img = go = mayImg = null; tai = null; }
     D.body.classList.remove("tkd-mo");
     capNhatNut(); baoKhung();
   }
