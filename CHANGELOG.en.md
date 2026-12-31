@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.26] - 2026-12-31
+### Added
+- **TISA V6.26: an AI button in the chat box that picks the model for each message.** Press **AI** next to the model picker to turn it on. Light work such as quick questions, writing a post or following clear steps runs on the newest Sonnet. Work that needs deeper thinking, such as finding a cause, planning or analysing figures, runs on the newest Opus. The thinking level is set per message too, so your plan lasts longer.
+- **The AI button is off until you turn it on.** Once on in one chat, new chats start with it on. Picking a model or moving the thinking level yourself turns it off for that chat.
+- **With ChatGPT as the brain, the AI button keeps the model you chose and only sets the thinking level.**
+### Improved
+- When an answer falls short and you say so, the AI button raises the level for the next message.
+- If the Claude plan has no Opus, or has just run out of it, the AI button moves to Sonnet and carries on instead of stopping.
+- Assistants, Team and background jobs keep their own models. The AI button does not touch them.
+
 ## [0.900.25] - 2026-12-31
 ### Added
 - **TISA pack V6.25: with a VPS, you only connect Google Drive on your computer.** The Google Drive page on the VPS now shows which computer takes care of Google Drive, or what to press on that computer. You no longer have to connect Drive on the VPS.

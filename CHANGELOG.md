@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.26] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.26: nút AI ở ô chat, tự chọn mô hình cho từng câu.** Bấm chữ **AI** cạnh ô chọn mô hình là bật. Việc nhẹ như hỏi nhanh, viết bài, làm theo từng bước thì TISA BOT dùng Sonnet bản mới nhất. Việc cần suy nghĩ sâu như tìm nguyên nhân, lập kế hoạch, phân tích số liệu thì dùng Opus bản mới nhất. Mức suy nghĩ cũng tự chỉnh theo từng câu để đỡ tốn lượt của gói.
+- **Nút AI đang tắt sẵn.** Anh/chị muốn dùng thì tự bật. Bật ở cuộc nào thì các cuộc mới sau đó cũng bật theo. Tự chọn mô hình hoặc kéo mức suy nghĩ thì nút AI tắt cho cuộc đó.
+- **Dùng bộ não ChatGPT thì nút AI giữ nguyên mô hình đang chọn, chỉ tự chỉnh mức suy nghĩ.**
+### Cải thiện
+- Câu trả lời chưa đạt, anh/chị nói "chưa đúng" hay "vẫn lỗi", nút AI tự tăng mức cho câu sau.
+- Gói Claude không có Opus, hoặc vừa hết lượt Opus, thì nút AI chuyển sang Sonnet và làm tiếp, không dừng giữa chừng.
+- Cộng sự, Team và việc nền vẫn dùng mô hình riêng như trước, nút AI không đụng tới.
+
 ## [0.900.25] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.25: có VPS thì chỉ cần nối Google Drive ở máy tính.** Mở mục Google Drive trên VPS là thấy ngay: máy nào đang lo Google Drive, hoặc cần bấm gì ở máy tính. Không còn bắt nối trên VPS nữa.
