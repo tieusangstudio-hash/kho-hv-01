@@ -12,6 +12,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 - **Gắn AI cho VPS từng bước.** Đăng nhập gói Claude, ChatGPT đang trả tiền ngay trên VPS, hoặc dán khóa API Claude, ChatGPT, Gemini. TISA BOT hỏi thử một câu, chạy được mới báo xong.
 ### Cải thiện
 - Chưa bật Nhiều máy vẫn cài VPS được, trang có nút bật giúp ngay tại chỗ.
+- Bấm Cho VPS làm máy chính lúc VPS còn nhận dữ liệu thì trang tự chờ rồi tự chuyển, không phải bấm lại.
 - Danh sách máy có nút Gắn AI ở dòng VPS. Đạt Đấu Nối biết chỉ cách gắn AI cho VPS.
 
 ## [0.900.20] - 2026-12-31

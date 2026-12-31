@@ -14,6 +14,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - **Step-by-step AI setup on the VPS.** Sign in with the Claude or ChatGPT plan you already pay for, or paste a Claude, ChatGPT or Gemini API key. TISA BOT asks one test question and reports success only when the AI answers.
 ### Improved
 - You can start before turning on Multiple machines: the page has a button to turn it on for you.
+- If the VPS is still receiving data when you make it the main machine, the page waits and switches by itself.
 - The machine list has a Connect AI button for the VPS, and Dat Dau Noi can explain the steps.
 
 ## [0.900.20] - 2026-12-31
