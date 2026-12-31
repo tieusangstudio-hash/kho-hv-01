@@ -4,7 +4,11 @@
    Xem tệp: bấm vào thẻ tệp mở CỬA SỔ popup ngay trên trang (không mở tab mới): ảnh, video, âm thanh, PDF, văn bản. Nhiều tệp cùng nhóm
    (cùng một tin nhắn / cùng một kết quả) thì có mũi tên trái phải, phím mũi tên, dải ảnh thu nhỏ phía dưới và nút "Tải tất cả" (một file .zip).
    Chuột phải vào tệp: Xem, Tải về, Hiện trong thư mục trên máy, Mở bằng app, Đến nơi chứa tệp (trang Tệp tin), Sao chép đường dẫn, Mở tab mới.
-   Mấy mục "trên máy" chỉ hiện khi đang dùng ngay trên máy chạy TISA BOT (GET /tisa-mo-tep/may-chu); dùng từ xa thì có "Đến nơi chứa tệp".
+   Mấy mục "trên máy" chỉ hiện khi đang dùng ngay trên máy chạy TISA BOT (GET /tisa-mo-tep/may-chu); dùng từ xa thì xem qua mạng như cũ.
+
+   V6.24 (chủ 31/12/2026): ngồi ngay máy giữ tệp thì bấm video, âm thanh, Word, Excel, slide là MỞ THẲNG bằng ứng dụng trên máy, không phát qua trang
+   web; có nút Mở thư mục để kéo tệp vào Zalo, Drive. Ở máy khác, điện thoại, VPS thì vẫn xem tại trang. Lựa chọn "Bấm vào tệp thì" dùng chung với Kho tệp.
+   Ảnh nhỏ của video là ảnh bìa (/tisa-mo-tep/anh), không còn là khung video thật: mỗi khung giữ một đường kết nối của trình duyệt, nhiều khung là nghẽn.
 
    Gắn vào chỗ khác: phần tử có data-xt-path="<đường dẫn trong bộ não>" (tuỳ chọn data-xt-brain, data-xt-name, data-xt-grp). Bấm phần tử có thêm
    data-xt-open thì mở trình xem; mọi phần tử data-xt-path đều có menu chuột phải. API: window.TISAXemTep.mo(ds, chiSo), .menu(x, y, tep, nhom). */
@@ -18,6 +22,11 @@
   };
   var TAI_ZIP_TOI_DA = 300;
   var mayChu = null;   // true: đang dùng ngay trên máy chạy TISA BOT
+  var ttMay = {};      // {ten, he, gan_duoc, tai_cho} của máy chạy TISA BOT
+  var MO_APP = /^(mp4|webm|mov|m4v|mkv|avi|mp3|wav|m4a|ogg|flac|pptx?|key|docx?|pages|rtf|xlsx?|csv|numbers)$/;   // bấm là mở bằng ứng dụng; ảnh, PDF xem tại trang vẫn nhanh
+  function trongTrang() { try { return localStorage.getItem("tisa-kho-mo") === "web"; } catch (e) { return false; } }   // chủ chọn "xem tại trang" ở Kho tệp
+  function moThang(t) { return mayChu === true && !t.ngoai && !trongTrang() && MO_APP.test(t.ext); }
+  function chuMayKhac(j) { mayChu = !!(j && j.may_chu); ttMay = j || {}; document.documentElement.classList.toggle("xt-may", mayChu); if (mayChu) lichQuet(); return mayChu; }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function duoi(ten) { var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(ten || "").split(/[?#]/)[0]); return m ? m[1].toLowerCase() : ""; }
@@ -42,9 +51,48 @@
   function docMayChu() {
     if (mayChu !== null) return Promise.resolve(mayChu);
     return fetch("/tisa-mo-tep/may-chu", { credentials: "same-origin" }).then(function (r) { return r.json(); })
-      .then(function (j) { mayChu = !!(j && j.may_chu); return mayChu; }).catch(function () { mayChu = false; return false; });
+      .then(chuMayKhac).catch(function () { mayChu = false; return false; });
   }
-  docMayChu();
+  docMayChu().then(function () { if (ttMay.tai_cho && window.top === window) setTimeout(baoSan, 5000); });
+
+  /* Trang đang mở bằng 127.0.0.1: báo cho địa chỉ công khai của chính máy này biết trình duyệt này ngồi ngay đây, để lần sau vào bằng tên miền
+     cũng mở thẳng trên máy. Chạy ngầm, 7 ngày một lần cho mỗi địa chỉ; trình duyệt chặn cookie chéo thì thôi, vẫn còn nút bấm trong khung xem. */
+  function baoSan() {
+    var K = "tisa-may-nay-san", luc = 0; try { luc = Number(localStorage.getItem(K)) || 0; } catch (e) { return; }
+    if (Date.now() - luc < 7 * 864e5) return;
+    fetch("/tisa-mo-tep/may-nay/gui-san", { method: "POST", credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.ds || !j.ds.length) return;
+      return Promise.all(j.ds.map(function (d) { return fetch(d.url + "/tisa-mo-tep/may-nay/nhan-san?x=" + encodeURIComponent(d.x), { mode: "no-cors", credentials: "include", cache: "no-store" }).then(function () { return 1; }, function () { return 0; }); }))
+        .then(function (k) { if (k.indexOf(1) >= 0) try { localStorage.setItem(K, String(Date.now())); } catch (e) {} });
+    }).catch(function () {});
+  }
+
+  /* Ảnh bìa: nạp khi sắp nhìn thấy, mỗi lúc tối đa 2 tấm. Không làm được ảnh bìa (thiếu ffmpeg, tệp lạ) thì về khung video như cũ. */
+  function urlBia(t) { return "/tisa-mo-tep/anh?brain=" + encodeURIComponent(t.brain || "brain") + "&path=" + encodeURIComponent(t.path); }
+  function bia(t) { return t.ngoai ? '<video preload="metadata" muted src="' + esc(t.url) + '#t=0.4"></video>' : '<img class="xt-bia" alt="" data-bia="' + esc(urlBia(t)) + '" data-vd="' + esc(t.url) + '">'; }
+  var hangBia = [], dangBia = 0, matBia = null;
+  function chayBia() {
+    while (dangBia < 2 && hangBia.length) {
+      (function (o) {
+        dangBia++;
+        var xong = 0, ket = function (loi) {
+          if (xong) return; xong = 1; dangBia--; o.onload = o.onerror = null;
+          if (loi && o.parentNode) { var v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.src = o.getAttribute("data-vd") + "#t=0.4"; o.replaceWith(v); }
+          chayBia();
+        };
+        o.onload = function () { ket(0); }; o.onerror = function () { ket(1); }; setTimeout(function () { ket(0); }, 30000);
+        o.src = o.getAttribute("data-bia");
+      })(hangBia.shift());
+    }
+  }
+  function napBia(goc) {
+    [].slice.call(goc.querySelectorAll("img.xt-bia[data-bia]")).forEach(function (o) {
+      if (o.__xtNap) return; o.__xtNap = 1;
+      if (!window.IntersectionObserver) { hangBia.push(o); chayBia(); return; }
+      if (!matBia) matBia = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { matBia.unobserve(e.target); hangBia.push(e.target); chayBia(); } }); }, { rootMargin: "300px" });
+      matBia.observe(o);
+    });
+  }
 
   /* ---------------------------------------------------------------- hành động trên một tệp */
   function taiVe(t) { var a = document.createElement("a"); a.href = t.dl; a.download = t.name; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 400); }
@@ -53,10 +101,19 @@
     var u ="/tisa-mo-tep/zip?brain=" + encodeURIComponent(ds[0].brain) + "&name=" + encodeURIComponent(ten || "tep-ket-qua") + ds.slice(0, TAI_ZIP_TOI_DA).map(function (t) { return "&p=" + encodeURIComponent(t.path); }).join("");
     var a = document.createElement("a"); a.href = u; a.download = (ten || "tep-ket-qua") + ".zip"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 400);
   }
-  function moMay(t, cach) {
-    return fetch("/tisa-mo-tep", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ brain: t.brain, path: t.path, cach: cach }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) { if (!j || !j.ok) bao((j && j.error) || "Không mở được tệp"); else bao(cach === "thu-muc" ? "Đã hiện tệp trong thư mục trên máy" : "Đã mở bằng ứng dụng trên máy"); })
-      .catch(function () { bao("Không mở được tệp"); });
+  // Trả lời hứa true khi máy đã nhận lệnh. im: không báo lỗi (nơi gọi sẽ tự chuyển sang xem tại trang). nhom: chọn sẵn cả bộ trong thư mục.
+  function moMay(t, cach, im, nhom) {
+    var than = { brain: t.brain, path: t.path, cach: cach }; if (nhom && nhom.length > 1) than.paths = nhom.map(function (x) { return x.path; });
+    return fetch("/tisa-mo-tep", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(than) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+        if (j && j.ok) { bao(cach === "thu-muc" ? "Đã mở thư mục, tệp đang được chọn sẵn" : ttMay.he === "win" ? "Đang mở trên máy. Chưa thấy thì nhìn thanh dưới màn hình" : "Đang mở trên máy"); return true; }
+        if (!im) bao((j && j.error) || "Không mở được tệp"); return false;
+      }).catch(function () { if (!im) bao("Không mở được tệp"); return false; });
+  }
+  // Mở thư mục cho cả bộ: chọn sẵn những tệp nằm cùng thư mục với tệp đầu.
+  function moThuMuc(ds) {
+    ds = trongNao((ds || []).map(chuan)); if (!ds.length) return;
+    var d = ds[0].path.split("/").slice(0, -1).join("/"); moMay(ds[0], "thu-muc", false, ds.filter(function (x) { return x.brain === ds[0].brain && x.path.split("/").slice(0, -1).join("/") === d; }));
   }
   function denNoiChua(t) {   // trang Tệp tin của TISA BOT, tới đúng thư mục chứa tệp (dùng được cả khi truy cập từ xa)
     var top = window.top || window;
@@ -172,7 +229,7 @@
     + ".xt-menu .xt-m:hover,.xt-menu .xt-m:focus-visible{background:var(--xt-nut-h);outline:none}.xt-menu .xt-m small{margin-left:auto;color:var(--xt-mo);font-size:11.5px}"
     + ".xt-menu .xt-m svg{width:16px;height:16px;flex:none;opacity:.9}.xt-menu hr{border:0;border-top:1px solid var(--xt-vien);margin:5px 4px}.xt-menu .xt-t{padding:7px 11px 5px;color:var(--xt-mo);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
     + ".xt-the{margin:14px 0 2px;padding:10px 12px 12px;border:1px solid var(--mm-line2,rgba(120,130,180,.3));border-radius:14px;background:var(--mm-soft,rgba(120,130,180,.08))}"
-    + ".xt-the-h{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:13px}.xt-the-h b{font-weight:700}.xt-the-h .xt-sl{flex:none;white-space:nowrap;padding:1px 8px;border-radius:999px;background:var(--mm-soft2,rgba(120,130,180,.2));font-weight:700;font-size:12px}"
+    + ".xt-the-h{display:flex;flex-wrap:wrap;align-items:center;gap:7px 8px;margin-bottom:9px;font-size:13px}.xt-the-h b{font-weight:700;flex:1 1 210px;min-width:0}.xt-the-h .xt-sl{flex:none;white-space:nowrap;padding:1px 8px;border-radius:999px;background:var(--mm-soft2,rgba(120,130,180,.2));font-weight:700;font-size:12px}"
     + ".xt-the-h .xt-tatca{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--mm-line2,rgba(120,130,180,.4));background:var(--mm-card,transparent);color:inherit;font:600 12.5px/1 inherit;cursor:pointer}"
     + ".xt-the-h .xt-tatca:hover{border-color:#ff6b35}.xt-the-h .xt-tatca svg{width:15px;height:15px}"
     + ".xt-the-l{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}"
@@ -187,6 +244,14 @@
     + ".xt-card .xt-th{position:relative;display:flex;align-items:center;justify-content:center;height:84px;background:rgba(120,130,180,.14);font:800 13px/1 inherit;text-transform:uppercase;color:#7c8cc8}"
     + ".xt-card .xt-th img,.xt-card .xt-th video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}"
     + ".xt-card .xt-th i{position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 10px/1.5 inherit;font-style:normal}"
+    + ".xt-o{position:relative;flex:none;display:flex}.xt-tm{display:none}.xt-may .xt-o .xt-nm{padding-right:36px}"
+    + ".xt-may .xt-tm{position:absolute;right:4px;bottom:3px;display:grid;place-items:center;width:28px;height:26px;padding:0;border:0;border-radius:7px;background:none;color:inherit;opacity:.7;cursor:pointer}.xt-tm svg{width:17px;height:17px}"
+    + ".xt-tm:hover,.xt-tm:focus-visible{opacity:1;color:#fff;background:#ff6b35;outline:none}"
+    + ".xt-the-h .xt-tmt{display:none}.xt-may .xt-the-h .xt-tmt{display:inline-flex}.xt-may .xt-the-h .xt-zip{display:none}.xt-may .xt-the-h .xt-tmt:not(.xt-doi+.xt-tmt){margin-left:auto}"
+    + ".xt-vb{position:relative;display:block;width:fit-content;max-width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}.xt-vb video{pointer-events:none;min-height:110px}.xt-vb:focus-visible{outline:3px solid #ff6b35;outline-offset:2px}"
+    + ".xt-vb i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(20,26,58,.78);display:grid;place-items:center}.xt-vb i:after{content:'';border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#fff;margin-left:5px}.xt-vb:hover i{background:#ff6b35}"
+    + ".xt-mang{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--xt-vien);background:var(--xt-dai);font-size:13.5px;line-height:1.45;flex:none}.xt-mang span{flex:1 1 260px;min-width:0}.xt-mang b.xt-so{font-size:22px;letter-spacing:3px;color:#ff6b35}"
+    + "@media (max-width:720px),(pointer:coarse) and (max-width:1024px){.xt-mang{display:none}}"
     + ".xt-card .xt-nm{display:block;padding:7px 9px 8px;font-size:12px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
     + ".xt-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:2147483300;padding:10px 16px;border-radius:12px;background:var(--xt-menu);color:var(--xt-chu);border:1px solid var(--xt-vien2);font:600 13.5px/1.3 inherit;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}"
     + ".xt-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}"
@@ -233,16 +298,50 @@
   function soatDrive(t, el) {
     if (!t || t.ngoai) return;
     fetch(t.url, { credentials: "same-origin", headers: { Range: "bytes=0-0" } }).then(function (r) { return r.status === 404 ? r.json() : null; }).then(function (j) {
-      var san = el.querySelector(".xt-san"); if (!j || !j.tren_drive || !st || st.ds[st.i] !== t || !san || !/^https:\/\//.test(j.tren_drive)) return;
+      var san = el.querySelector(".xt-san"); if (!j || !st || st.ds[st.i] !== t || !san) return;
+      if (!/^https:\/\//.test(j.tren_drive || "")) {   // V6.24: tệp do máy khác làm, chưa chuyển về; hoặc đã bị dời, xoá
+        var k = san.querySelector("img,video,audio,iframe,.xt-van,.xt-khac"), g = document.createElement("div"); g.className = "xt-khac";
+        g.innerHTML = "<b>" + esc(t.name) + "</b><span>Máy đang chạy TISA BOT" + (ttMay.ten ? " (" + esc(ttMay.ten) + ")" : "") + " không có tệp này. Có thể tệp do máy khác làm ra và chưa chuyển về, hoặc đã được dời, đổi tên hay xoá.</span>";
+        if (k) k.replaceWith(g); else san.appendChild(g);
+        [].slice.call(el.querySelectorAll('.xt-nut[data-xt-a="thumuc"],.xt-nut[data-xt-a="app"],.xt-nut[data-xt-a="tai"],.xt-mang')).forEach(function (n) { n.remove(); }); return;
+      }
       var cu = san.querySelector("img,video,audio,iframe,.xt-van,.xt-khac"), d = document.createElement("div"); d.className = "xt-khac";
       d.innerHTML = "<b>" + esc(t.name) + '</b><span>Tệp này đã chuyển lên Google Drive cho nhẹ máy.</span><div class="xt-hang"><a class="xt-nut xt-chinh" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(j.tren_drive) + '">Mở trên Drive</a></div>';
       if (cu) cu.replaceWith(d); else san.appendChild(d);
     }).catch(function () {});
   }
 
+  /* ---------------------------------------------------------------- xem qua mạng: ngồi ngay máy giữ tệp mà vào bằng tên miền thì bấm một lần để mở thẳng */
+  var ganDo = null;   // {so, ma} lúc đang chờ xác nhận trên màn hình máy đó
+  function cungHe() { var p = navigator.platform || "", u = navigator.userAgent; return ttMay.he === "mac" ? /^Mac/.test(p) && !laIOS() : ttMay.he === "win" ? /Win/.test(p) || /Windows/.test(u) : false; }
+  function boMoi() { try { return localStorage.getItem("tisa-kho-khong-may") === "1"; } catch (e) { return false; } }
+  function trongThanhMang() {
+    if (ganDo) return '<span><b>Nhìn cửa sổ vừa mở trên máy ' + esc(ttMay.ten || "đó") + '.</b> Đúng số này thì bấm nút xác nhận ở đó.</span><b class="xt-so">' + esc(ganDo.so) + '</b><button class="xt-nut" data-xt-a="gan-thoi">Thôi</button>';
+    return "<span>Đang xem qua mạng nên có thể chậm. Đang ngồi ngay máy <b>" + esc(ttMay.ten || "chạy TISA BOT") + '</b> thì bật một lần, sau đó bấm tệp là mở thẳng trên máy.</span><button class="xt-nut" data-xt-a="gan">Mở thẳng trên máy</button><button class="xt-nut" data-xt-a="gan-thoi">Không phải máy này</button>';
+  }
+  function thanhMang(t) { return !t.ngoai && mayChu === false && ttMay.gan_duoc && (ganDo || !boMoi()) && cungHe() && (t.kind === "video" || t.kind === "am" || t.kind === "khac") ? '<div class="xt-mang" role="status">' + trongThanhMang() + "</div>" : ""; }
+  function veMang() { if (!st) return; var o = st.el.querySelector(".xt-mang"); if (!o) return; if (ganDo || !boMoi()) o.innerHTML = trongThanhMang(); else o.remove(); }
+  function ganMay() {
+    fetch("/tisa-mo-tep/may-nay/bat-dau", { method: "POST", credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { bao(j.error || "Chưa mở được trên máy đó"); return; }
+      ganDo = { so: j.so, ma: j.ma }; veMang(); var tu = Date.now();
+      (function cho() {
+        if (!ganDo || ganDo.ma !== j.ma) return;
+        fetch("/tisa-mo-tep/may-nay/trang-thai?ma=" + encodeURIComponent(j.ma), { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (k) {
+          if (!ganDo || ganDo.ma !== j.ma) return;
+          if (k.xong) {
+            ganDo = null; mayChu = null;
+            docMayChu().then(function (m) { if (!m || !st) return; var t = st.ds[st.i]; bao("Xong, từ giờ bấm tệp là mở ngay trên máy"); if (moThang(t)) { dong(); moMay(t, "mo"); } else ve(); });
+          } else if (k.het_han || Date.now() - tu > 290000) { ganDo = null; veMang(); bao("Hết thời gian chờ, anh bấm lại nhé"); }
+          else setTimeout(cho, 1500);
+        }).catch(function () { setTimeout(cho, 3000); });
+      })();
+    }).catch(function () { bao("Chưa mở được trên máy đó"); });
+  }
+
   /* ---------------------------------------------------------------- cửa sổ xem */
   var st = null;   // {ds, i, el, ten}
-  function dong() { dongSheet(); if (st && st.el) { st.el.remove(); document.removeEventListener("keydown", phim, true); document.documentElement.style.overflow = st.cu; } st = null; }
+  function dong() { ganDo = null; dongSheet(); if (st && st.el) { st.el.remove(); document.removeEventListener("keydown", phim, true); document.documentElement.style.overflow = st.cu; } st = null; }
   function phim(e) {
     if (!st) return;
     if (e.key === "Escape") { if (sheet) dongSheet(); else if (document.querySelector(".xt-menu")) { xoaMenu(); } else dong(); e.preventDefault(); e.stopPropagation(); }
@@ -252,7 +351,7 @@
   function noiDung(t) {
     var h = "";
     if (t.kind === "anh") h = '<img src="' + esc(t.url) + '" alt="' + esc(t.name) + '">';
-    else if (t.kind === "video") h = '<video src="' + esc(t.url) + '" controls autoplay playsinline></video>';
+    else if (t.kind === "video") h = '<video src="' + esc(t.url) + '"' + (t.ngoai ? "" : ' poster="' + esc(urlBia(t)) + '"') + ' controls autoplay playsinline></video>';
     else if (t.kind === "am") h = '<audio src="' + esc(t.url) + '" controls autoplay></audio>';
     else if (t.kind === "pdf") h = '<iframe src="' + esc(t.url) + '" title="' + esc(t.name) + '"></iframe>';
     else if (t.kind === "chu") h = '<pre class="xt-van">Đang tải…</pre>';
@@ -261,24 +360,25 @@
   }
   function ve() {
     var t = st.ds[st.i], n = st.ds.length, el = st.el;
-    var nhieu = n > 1, nZip = trongNao(st.ds).length, loaiTu = t.kind === "anh" ? "ảnh" : t.kind === "video" ? "video" : "tệp";
+    var oMay = mayChu === true && !t.ngoai, nhieu = n > 1, nZip = trongNao(st.ds).length, loaiTu = t.kind === "anh" ? "ảnh" : t.kind === "video" ? "video" : "tệp";
     el.querySelector(".xt-cua").innerHTML =
       '<div class="xt-dau"><span class="xt-ext">' + esc(t.ext || "tệp") + '</span><span class="xt-ten" title="' + esc(t.ngoai ? t.name : t.path) + '">' + esc(t.name) + '</span>' +
       (nhieu ? '<span class="xt-dem">' + (st.i + 1) + ' / ' + n + '</span>' : (t.size ? '<span class="xt-dem">' + kb(t.size) + '</span>' : '')) +
-      '<button class="xt-nut xt-chinh xt-pc" data-xt-a="tai" title="Tải tệp này về máy">' + IC.tai + '<span>Tải về</span></button>' +
-      (nZip > 1 ? '<button class="xt-nut xt-pc" data-xt-a="zip" title="Tải tất cả ' + nZip + ' tệp thành một file .zip">' + IC.zip + '<span>Tải tất cả (' + nZip + ')</span></button>' : '') +
+      (oMay ? '<button class="xt-nut xt-chinh xt-pc" data-xt-a="thumuc" title="Mở thư mục trên máy, tệp được chọn sẵn">' + IC.thumuc + '<span>Mở thư mục</span></button><button class="xt-nut xt-pc" data-xt-a="app" title="Mở bằng ứng dụng trên máy">' + IC.mo + '<span>Mở bằng ứng dụng</span></button>'
+        : '<button class="xt-nut xt-chinh xt-pc" data-xt-a="tai" title="Tải tệp này về máy">' + IC.tai + '<span>Tải về</span></button>') +
+      (nZip > 1 && !oMay ? '<button class="xt-nut xt-pc" data-xt-a="zip" title="Tải tất cả ' + nZip + ' tệp thành một file .zip">' + IC.zip + '<span>Tải tất cả (' + nZip + ')</span></button>' : '') +
       '<button class="xt-nut xt-pc" data-xt-a="them" title="Thêm tuỳ chọn">⋯</button>' +
-      '<button class="xt-nut xt-dong" data-xt-a="dong" aria-label="Đóng" title="Đóng (Esc)">×</button></div>' +
+      '<button class="xt-nut xt-dong" data-xt-a="dong" aria-label="Đóng" title="Đóng (Esc)">×</button></div>' + thanhMang(t) +
       '<div class="xt-san' + (t.kind === "chu" ? " xt-cuon" : "") + '">' + noiDung(t) +
       (nhieu ? '<button class="xt-mt xt-t" data-xt-a="truoc" aria-label="Tệp trước">‹</button><button class="xt-mt xt-p" data-xt-a="sau" aria-label="Tệp sau">›</button>' : '') + '</div>' +
       (nhieu ? '<div class="xt-dai" role="tablist">' + st.ds.map(function (g, k) {
-        var th = g.kind === "anh" ? '<img loading="lazy" src="' + esc(g.url) + '" alt="">' : g.kind === "video" ? '<video preload="metadata" muted src="' + esc(g.url) + '#t=0.4"></video><i>MP4</i>' : esc(g.ext || "tệp");
+        var th = g.kind === "anh" ? '<img loading="lazy" src="' + esc(g.url) + '" alt="">' : g.kind === "video" ? bia(g) + "<i>" + esc(g.ext) + "</i>" : esc(g.ext || "tệp");
         return '<button class="xt-tn' + (k === st.i ? " on" : "") + '" data-xt-k="' + k + '" title="' + esc(g.name) + '">' + th + '</button>'; }).join("") + '</div>' : '') +
       // Điện thoại: thanh nút to ở đáy, ngón cái bấm tới
       '<div class="xt-chan"><button class="xt-nut xt-chinh" data-xt-a="tai">' + IC.tai + '<span>Lưu ' + loaiTu + '</span></button>' +
       (nZip > 1 ? '<button class="xt-nut" data-xt-a="zip">' + IC.zip + '<span>Tải tất cả (' + nZip + ')</span></button>' : '') +
       '<button class="xt-nut xt-it" data-xt-a="them" aria-label="Thêm tuỳ chọn">⋯</button></div>';
-    soatDrive(t, el);
+    soatDrive(t, el); napBia(el);
     var on = el.querySelector(".xt-tn.on"); if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
     if (t.kind === "chu") {
       fetch(t.url, { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (tx) { var p = el.querySelector(".xt-van"); if (p && st && st.ds[st.i] === t) p.textContent = tx.length > 400000 ? tx.slice(0, 400000) + "\n\n… (còn nữa, tải về để xem đủ)" : tx; })
@@ -302,6 +402,8 @@
       if (a === "dong") dong(); else if (a === "tai") taiThongMinh(t, st.ds); else if (a === "zip") taiTatCa(st.ds, st.ten);
       else if (a === "truoc") chuyen(-1); else if (a === "sau") chuyen(1);
       else if (a === "thumuc") { docMayChu().then(function (m) { if (m) moMay(t, "thu-muc"); else denNoiChua(t); }); }
+      else if (a === "app") { var vd = lop.querySelector(".xt-san video,.xt-san audio"); if (vd) vd.pause(); moMay(t, "mo"); }
+      else if (a === "gan") ganMay(); else if (a === "gan-thoi") { try { localStorage.setItem("tisa-kho-khong-may", "1"); } catch (x) {} ganDo = null; veMang(); }
       else if (a === "them") { var r = b.getBoundingClientRect(); menu(r.left, r.bottom + 6, t, st.ds, true); }
     });
     ve();
@@ -317,7 +419,7 @@
       var d = [];
       if (!trongXem) d.push(["xem", IC.xem, "Xem trong cửa sổ", ""]);
       d.push(["tai", IC.tai, laDienThoai() ? "Lưu về điện thoại" : "Tải về", ""]);
-      if (may && !t.ngoai) { d.push(["app", IC.mo, "Mở bằng ứng dụng trên máy", ""]); }
+      if (may && !t.ngoai) { d.push(["thumuc", IC.thumuc, "Mở thư mục chứa tệp", ""], ["app", IC.mo, "Mở bằng ứng dụng trên máy", ""]); }
       d.push(["chep", IC.chep, "Sao chép đường dẫn", ""]);
       d.push(["tab", IC.mo, "Mở trong tab mới", ""]);
       if (trongNao(ds).length > 1) d.push(["hr"], ["zip", IC.zip, "Tải tất cả " + trongNao(ds).length + " tệp (.zip)", ""]);
@@ -379,10 +481,22 @@
     all.forEach(function (n) { if (n.tagName === "IMG" && n.closest(LINK_ANH + ", a[data-vault-path]")) return; var t = tepTuPhanTu(n); if (t && !seen[t.path]) { seen[t.path] = 1; var c = chuan(t); if (c.kind !== "khac" || n === el) out.push(t); } });
     return out;
   }
+  // Ngồi ngay máy giữ tệp: mở thẳng bằng ứng dụng. Máy không mở được (chưa có ứng dụng, tệp chưa về máy này) thì tự chuyển sang xem tại trang.
+  function bamTrenMay(e) {
+    var vb = e.target.closest(".xt-vb"), v = vb ? vb.querySelector("video") : e.target.closest("video.jv-video"), a = v || e.target.closest("[data-xt-open]") || e.target.closest("a.jv-fdownload[data-vault-path]"); if (!a || (v && !v.paused)) return false;
+    var t = null;
+    if (v) { try { var u = new URL(v.getAttribute("src"), location.href), pp = u.searchParams.get("path"); if (pp && /\/files\/raw$/.test(u.pathname)) t = { path: pp, brain: u.searchParams.get("brain") || "brain" }; } catch (x) {} } else t = tepTuPhanTu(a);
+    if (!t) return false; var c = chuan(t);
+    if (!moThang(c)) { if (c.ngoai || trongTrang() || c.kind !== "khac") return false; moMay(c, "thu-muc"); return true; }   // .zip...: tệp đã nằm sẵn trên máy, chỉ ra chỗ thay vì tải thêm một bản
+    moMay(c, "mo", true).then(function (ok) { if (ok) return; var ds = v ? [t] : nhomCua(a), i = ds.map(function (g) { return g.path; }).indexOf(t.path); if (i < 0) { ds = [t]; i = 0; } mo(ds, i); });
+    return true;
+  }
   window.addEventListener("click", function (e) {   // window + pha bắt: chạy trước khung xem ảnh cũ (chat-render.js) dù nạp sau
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     // Cả ảnh nằm sẵn trong câu trả lời (a.jv-img-link, <img> từ /files/raw) cũng mở cửa sổ này, thay khung xem ảnh cũ; chuyển qua lại mọi ảnh/tệp của tin nhắn.
     if (e.target.closest && e.target.closest(".xt-lop")) return;
+    if (!e.target.closest || e.target.closest(".xt-tm,.xt-tatca")) return;
+    if (mayChu === true && bamTrenMay(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     var a = e.target.closest && (e.target.closest("[data-xt-open]") || e.target.closest("a.jv-fxem[data-vault-path], a.jv-img-link, a.ht-anh, .bubble img")); if (!a) return;
     if (a.tagName === "IMG" && !/\/files\/raw\?/.test(a.getAttribute("src") || "") && !laAnhTinNhan(a)) return;
     var t = tepTuPhanTu(a); if (!t) return;
@@ -415,6 +529,16 @@
   /* ---------------------------------------------------------------- dải "Tệp trong tin nhắn" ở cuối câu trả lời của AI (thẻ có ảnh nhỏ, bấm là xem, có Tải tất cả) */
   // Thanh ngang "Hình, video và tệp trong tin nhắn": gom MỌI ảnh/video/tệp của câu trả lời (cả ảnh nằm sẵn trong chữ) để xem tổng quan và bấm xem từng cái.
   // Có từ 2 mục trở lên, hoặc có tệp đính kèm dạng thẻ, mới hiện. Cái nào đã nằm trong thẻ thư mục (.xt-thu) thì không lặp lại.
+  var NUT_TM = '<button type="button" class="xt-tatca xt-tmt" title="Mở thư mục trên máy, các tệp được chọn sẵn để kéo vào Zalo, Drive">' + IC.thumuc + "Mở thư mục</button>";
+  var NUT_TM_NHO = '<button type="button" class="xt-tm" title="Mở thư mục chứa tệp này" aria-label="Mở thư mục chứa tệp này">' + IC.thumuc + "</button>";
+  function ganNutThe(the, ds, ten) {
+    the.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".xt-tm,.xt-tmt,.xt-zip"); if (!b) return; e.preventDefault(); e.stopPropagation();
+      if (b.classList.contains("xt-zip")) taiTatCa(ds.map(chuan), ten);
+      else if (b.classList.contains("xt-tmt")) moThuMuc(ds);
+      else { var t = tepTuPhanTu(b.parentNode.querySelector("[data-xt-path]")); if (t) moMay(chuan(t), "thu-muc"); }
+    });
+  }
   function dungDaiTep(bubble) {
     var phu = {}; [].slice.call(bubble.querySelectorAll(".xt-thu .xt-card[data-xt-path]")).forEach(function (c) { phu[c.getAttribute("data-xt-path")] = 1; });
     var daCo = {}, ds = [], coThe = false;
@@ -432,10 +556,11 @@
     var the = document.createElement("div"); the.className = "xt-the"; the.setAttribute("data-xt-k", khoa); the.setAttribute("data-xt-grp-root", "1");
     var nA = 0, nV = 0, nK = 0; ds.forEach(function (t) { var k = chuan(t).kind; if (k === "anh") nA++; else if (k === "video") nV++; else nK++; });
     var mota = [nA ? nA + " ảnh" : "", nV ? nV + " video" : "", nK ? nK + " tệp" : ""].filter(Boolean).join(", ");
-    the.innerHTML = '<div class="xt-the-h"><b>Hình, video và tệp trong tin nhắn</b><span class="xt-sl">' + mota + '</span>' + (ds.length > 1 ? '<button type="button" class="xt-tatca" title="Tải tất cả thành một file .zip">' + IC.zip + 'Tải tất cả</button>' : '') + '</div><div class="xt-the-l">' +
-      ds.map(function (t) { var c = chuan(t), th = c.kind === "anh" ? '<img loading="lazy" src="' + esc(c.url) + '" alt="">' : c.kind === "video" ? '<video preload="metadata" muted src="' + esc(c.url) + '#t=0.4"></video><i>VIDEO</i>' : esc(c.ext || "tệp");
-        return '<button type="button" class="xt-card" data-xt-path="' + esc(c.path) + '" data-xt-brain="' + esc(c.brain) + '" data-xt-name="' + esc(c.name) + '" data-xt-open title="' + esc(c.name) + '"><span class="xt-th">' + th + '</span><span class="xt-nm">' + esc(c.name) + '</span></button>'; }).join("") + '</div>';
-    the.querySelector(".xt-tatca") && the.querySelector(".xt-tatca").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); taiTatCa(ds.map(chuan), "tep-trong-tin-nhan"); });
+    the.innerHTML = '<div class="xt-the-h"><b>Hình, video và tệp trong tin nhắn</b><span class="xt-sl">' + mota + '</span>' + NUT_TM + (ds.length > 1 ? '<button type="button" class="xt-tatca xt-zip" title="Tải tất cả thành một file .zip">' + IC.zip + 'Tải tất cả</button>' : '') + '</div><div class="xt-the-l">' +
+      ds.map(function (t) { var c = chuan(t), th = c.kind === "anh" ? '<img loading="lazy" src="' + esc(c.url) + '" alt="">' : c.kind === "video" ? bia(c) + "<i>VIDEO</i>" : esc(c.ext || "tệp");
+        return '<div class="xt-o"><button type="button" class="xt-card" data-xt-path="' + esc(c.path) + '" data-xt-brain="' + esc(c.brain) + '" data-xt-name="' + esc(c.name) + '" data-xt-open title="' + esc(c.name) + '"><span class="xt-th">' + th + '</span><span class="xt-nm">' + esc(c.name) + '</span></button>' + (c.ngoai ? "" : NUT_TM_NHO) + '</div>'; }).join("") + '</div>';
+    if (!trongNao(ds).length) the.querySelector(".xt-tmt").remove();
+    ganNutThe(the, ds, "tep-trong-tin-nhan"); napBia(the);
     luuThe("dai|" + khoa, the);
     bubble.appendChild(the);
   }
@@ -501,7 +626,7 @@
     Promise.all(uv.map(hoiDuong)).then(function (kq) {
       if (!bubble.isConnected) return;
       var files = [], seen = {}, ten = "";
-      kq.forEach(function (j) { if (!j) return; if (!ten) ten = j.ten; j.files.forEach(function (f) { if (!seen[f.path]) { seen[f.path] = 1; files.push(f); } }); });
+      kq.forEach(function (j) { if (!j) return; if (!ten && j.loai !== "tep") ten = j.ten; j.files.forEach(function (f) { if (!seen[f.path]) { seen[f.path] = 1; files.push(f); } }); });
       var cu = bubble.querySelector(".xt-thu"), khoa = files.map(function (f) { return f.path; }).join("|");
       if (!files.length) { if (cu) goThe(cu); return; }
       if (cu && cu.getAttribute("data-xt-k") === khoa) return;
@@ -517,15 +642,15 @@
       var cards = files.map(function (f, i) {
         var c = chuan(ds[i]), th, dau = "";
         if (c.kind === "anh") { nAnh++; th = '<img loading="lazy" src="' + esc(c.url) + '" alt="">'; }
-        else if (c.kind === "video") { nVid++; th = (nVid <= 6 ? '<video preload="metadata" muted src="' + esc(c.url) + '#t=0.4"></video>' : "") + "<i>VIDEO</i>"; }
+        else if (c.kind === "video") { nVid++; th = bia(c) + "<i>VIDEO</i>"; }
         else th = esc(c.ext || "tệp");
         if (nhieuSub && (f.sub || "") !== subTruoc) { subTruoc = f.sub || ""; dau = '<div class="xt-grp-h">' + esc(subTruoc || "Thư mục gốc") + "</div>"; }
-        return dau + '<button type="button" class="xt-card" data-xt-path="' + esc(c.path) + '" data-xt-brain="' + esc(c.brain) + '" data-xt-name="' + esc(c.name) + '" data-xt-open title="' + esc((f.sub ? f.sub + "/" : "") + c.name) + '"><span class="xt-th">' + th + '</span><span class="xt-nm">' + esc(c.name) + "</span></button>";
+        return dau + '<div class="xt-o"><button type="button" class="xt-card" data-xt-path="' + esc(c.path) + '" data-xt-brain="' + esc(c.brain) + '" data-xt-name="' + esc(c.name) + '" data-xt-open title="' + esc((f.sub ? f.sub + "/" : "") + c.name) + '"><span class="xt-th">' + th + '</span><span class="xt-nm">' + esc(c.name) + "</span></button>" + NUT_TM_NHO + "</div>";
       }).join("");
       var mota = [nAnh ? nAnh + " ảnh" : "", nVid ? nVid + " video" : "", (files.length - nAnh - nVid) ? (files.length - nAnh - nVid) + " tệp" : ""].filter(Boolean).join(", ");
-      the.innerHTML = '<div class="xt-the-h"><b>' + esc(ten ? "Trong thư mục: " + ten : "Tệp AI nhắc tới") + '</b><span class="xt-sl">' + mota + '</span><button type="button" class="xt-doi" title="Đổi giữa thanh ngang và lưới">Xem dạng lưới</button><button type="button" class="xt-tatca" title="Tải tất cả thành một file .zip">' + IC.zip + "Tải tất cả</button></div>" +
+      the.innerHTML = '<div class="xt-the-h"><b>' + esc(ten ? "Trong thư mục: " + ten : "Tệp AI nhắc tới") + '</b><span class="xt-sl">' + mota + '</span><button type="button" class="xt-doi" title="Đổi giữa thanh ngang và lưới">Xem dạng lưới</button>' + NUT_TM + '<button type="button" class="xt-tatca xt-zip" title="Tải tất cả thành một file .zip">' + IC.zip + "Tải tất cả</button></div>" +
         '<div class="xt-the-l">' + cards + "</div>";
-      the.querySelector(".xt-tatca").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); taiTatCa(ds.map(chuan), ten || "tep-ket-qua"); });
+      ganNutThe(the, ds, ten || "tep-ket-qua"); napBia(the);
       var doi = the.querySelector(".xt-doi");
       if (files.length < 5) doi.remove();
       else doi.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var l = the.classList.toggle("xt-luoi"); doi.textContent = l ? "Thu thành thanh ngang" : "Xem dạng lưới"; });
@@ -545,7 +670,16 @@
     });
   }
   var hen = 0;
-  function quet() { [].slice.call(document.querySelectorAll(".msg-tisa .bubble")).forEach(function (b) { try { dungDaiTep(b); } catch (e) {} try { dungTheDuong(b); } catch (e) {} }); }
+  // Video nằm ngay trong tin nhắn: ngồi ngay máy giữ tệp thì bỏ thanh phát của trang (bấm đúng nút phát của trang là lại chạy qua trang), thay bằng một nút mở thẳng.
+  function khungPhat(b) {
+    if (mayChu !== true || trongTrang()) return;
+    [].slice.call(b.querySelectorAll("video.jv-video[controls]")).forEach(function (v) {
+      if (!v.paused || v.closest(".xt-vb") || !/\/files\/raw\?/.test(v.getAttribute("src") || "")) return;
+      var o = document.createElement("button"); o.type = "button"; o.className = "xt-vb"; o.title = "Bấm để mở video ngay trên máy"; o.setAttribute("aria-label", o.title);
+      v.replaceWith(o); v.controls = false; v.tabIndex = -1; o.appendChild(v); o.appendChild(document.createElement("i"));
+    });
+  }
+  function quet() { [].slice.call(document.querySelectorAll(".msg-tisa .bubble")).forEach(function (b) { try { dungDaiTep(b); } catch (e) {} try { dungTheDuong(b); } catch (e) {} try { khungPhat(b); } catch (e) {} }); }
   var lanQuetCuoi = 0;
   // V3.52: trước là "đợi yên 700ms mới quét" nên khi khung chat cập nhật liên tục (đồng hồ việc chạy mỗi giây) thẻ vừa bị xoá thì rất lâu mới hiện lại.
   // Nay quét sớm (150ms) nhưng không quá 1 lần mỗi 250ms.

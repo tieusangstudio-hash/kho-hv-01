@@ -631,6 +631,7 @@ def apps_in(text: str, candidates=None):
     if not toks:
         return []
     joined = set(toks)
+    cum = {}             # (V6.24) độ dài -> mọi cụm liền nhau, dựng một lần: mô tả của cả trăm công cụ không còn bị rà lại cho từng tên ứng dụng (trước làm đứng máy chủ vài giây)
     out = []
     for aid in list(APPS) + [c for c in (candidates or ()) if c not in APPS]:
         aliases, compact = _app_aliases(aid)
@@ -638,7 +639,9 @@ def apps_in(text: str, candidates=None):
         if not hit:
             for al in aliases:
                 n = len(al)
-                if n and any(tuple(toks[i:i + n]) == al for i in range(len(toks) - n + 1)):
+                if n and n not in cum:
+                    cum[n] = set(zip(*(toks[i:] for i in range(n))))
+                if n and al in cum[n]:
                     hit = True
                     break
         if hit:

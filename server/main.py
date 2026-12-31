@@ -419,6 +419,8 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # Xác nhận "đang ngồi ngay máy này" để bấm tệp là mở trên máy (V5.30): chỉ nhận từ chính máy, kèm mã một lần
                       # do máy chủ vừa mở ra trên màn hình (tisa_mo_tep.py).
                       "/tisa-mo-tep/may-nay/xac-nhan",
+                      # (V6.24) trình duyệt đang mở TISA BOT ngay trên máy tự báo cho địa chỉ công khai của chính máy đó: chỉ nhận vé một lần.
+                      "/tisa-mo-tep/may-nay/nhan-san",
                       # /whatsapp/webhook: Meta calls it with no cookie. GET is the setup
                       # handshake (verify token), POST must carry a valid X-Hub-Signature-256
                       # under a known app secret, checked in the route itself.

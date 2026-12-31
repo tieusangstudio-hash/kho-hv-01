@@ -8,6 +8,19 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.24] - 2026-12-31
+### Added
+- **TISA V6.24: click a finished video and it opens right on your computer.** TISA BOT detects that you are sitting at the machine that holds the file. Video, audio, Word, Excel and slides open in the app on that machine instead of playing through the page, so they no longer stutter.
+- **An Open folder button on every file in chat.** The folder opens with the file already selected, ready to drag into a Zalo group or Google Drive. When a message has several videos, all of them are selected.
+- **Your own address opens files directly too, when you are at that machine.** The browser only needs to have opened TISA BOT on that machine once. If it has not, the viewer shows an **Open on this machine** button to press one time.
+### Improved
+- On another computer, on a phone, or when the file is on a VPS, viewing still goes through the network as before.
+- Messages with many videos load much lighter, because they show cover images instead of full video players.
+- When a file was made on another machine and has not been transferred, the viewer says so instead of showing a black screen.
+### Fixed
+- TISA BOT no longer freezes for a few seconds each time it rereads the tool list. This was one reason a playing video would stall.
+- When the AI sends a video using image syntax, the video now shows instead of an image error.
+
 ## [0.900.22] - 2026-12-31
 ### Added
 - **TISA V6.22: press Voice chat to talk with Claude, with no need for ChatGPT.** Claude listens, answers, and a Vietnamese voice reads the answer aloud. If Claude is your main brain and the call path is Automatic, it works right away. To pick it yourself, open Settings, Voice, Advanced, Call path, and choose **Claude, Vietnamese voice**. If you chose ChatGPT Live yourself, it stays.

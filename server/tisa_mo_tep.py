@@ -14,7 +14,11 @@ Hàng rào:
 TISA BOT" một lần: máy chủ mở một trang xác nhận trên màn hình của CHÍNH NÓ, kèm con số trùng với số đang hiện trong trang chủ
 đang dùng. Ai ngồi trước màn hình đó bấm Đúng thì trình duyệt kia được nhớ là "đang ngồi ở máy này". Người ở xa không bấm được vì
 trang xác nhận chỉ nhận từ 127.0.0.1.
+
+V6.24: ô chat cũng mở thẳng trên máy như Kho tệp. Trình duyệt nào từng mở TISA BOT bằng 127.0.0.1 thì tự được nhớ luôn cho địa chỉ công khai
+của máy đó (vé một lần, chỉ phát cho 127.0.0.1), nên vào bằng tên miền ngay trên máy cũng mở thẳng mà không phải bấm xác nhận.
 """
+import asyncio
 import hashlib
 import json
 import os
@@ -29,7 +33,7 @@ from pathlib import Path
 from typing import List
 
 from fastapi import Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 DUOI_MO = {
     "pptx", "ppt", "key", "docx", "doc", "pages", "rtf", "xlsx", "xls", "csv", "numbers", "pdf", "txt", "md",
@@ -108,6 +112,58 @@ def ngoi_o_may_nay(request: Request) -> bool:
     return any(secrets.compare_digest(b, str(d["bam"])) for d in _doc_so())
 
 
+def _mo_duoc() -> bool:
+    """Máy này có màn hình để mở tệp không. VPS vào bằng đường SSH cũng là 127.0.0.1 nhưng mở ra thì không ai thấy."""
+    try:
+        import local_open
+        return local_open.can_launch() and not os.path.exists("/.dockerenv")
+    except Exception:  # noqa: BLE001
+        return co_man_hinh()
+
+
+def _ten_may() -> str:
+    try:
+        import tisa_nhieu_may
+        return re.sub(r"\.local$", "", str(tisa_nhieu_may.ten_may()))[:60]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+# ---- Nhận sẵn cho địa chỉ công khai của chính máy này ----
+_ve = {}                     # vé -> lúc phát
+_VE_SONG = 90
+
+
+def dia_chi_ngoai() -> list:
+    """Các địa chỉ https đang dẫn về máy này (đường hầm, tên miền riêng, ten.tisaagent.com, Trạm). Địa chỉ dẫn sang máy khác thì vé không khớp, vô hại."""
+    ra = []
+    try:
+        import remote_tunnel
+        t = remote_tunnel.MANAGER.status()
+        if t.get("enabled"):
+            ra += [t.get("url")] + ["https://" + str(h) for h in t.get("hostnames") or []]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import tisa_meta_dia_chi as D
+        ra += [D._ten_mien_cai_dat(), D._tram().get("url")]
+    except Exception:  # noqa: BLE001
+        pass
+    kq = []
+    for x in ra:
+        x = str(x or "").strip().rstrip("/")
+        if re.fullmatch(r"https://[A-Za-z0-9.-]+(:\d+)?", x) and _host(x[8:]) not in _LOOP and x not in kq:
+            kq.append(x)
+    return kq[:5]
+
+
+def _dat_cookie(r, x: str, request: Request, cheo: bool = False) -> None:
+    """cheo: lời gọi đến từ trang 127.0.0.1 của cùng trình duyệt nên cookie phải là SameSite=None. Cookie này không mở được gì
+    nếu thiếu phiên đăng nhập, và mọi đường dùng nó đều đòi cùng nguồn (sec-fetch-site)."""
+    an = cheo or request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    r.set_cookie(COOKIE, x, max_age=365 * 86400, httponly=True, samesite="none" if cheo else "lax", secure=an, path="/")
+
+
 def co_man_hinh() -> bool:
     return sys.platform == "darwin" or (os.name == "nt" and not os.environ.get("TISA_VPS"))
 
@@ -121,20 +177,58 @@ font:700 16px system-ui;cursor:pointer;margin-top:12px}@media(prefers-color-sche
 <main>""" + noi_dung + "</main></html>", headers={"cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'"})
 
 
-def _mo(duong, cach):
+def _chon_win(ds) -> bool:
+    """Windows: mở thư mục và chọn sẵn cả bộ tệp (explorer /select chỉ chọn được một, mỗi lần lại thêm một cửa sổ)."""
+    try:
+        import ctypes
+        from ctypes import wintypes as W
+        sh, ole = ctypes.WinDLL("shell32"), ctypes.WinDLL("ole32")
+        sh.ILCreateFromPathW.restype, sh.ILCreateFromPathW.argtypes = ctypes.c_void_p, [W.LPCWSTR]
+        sh.ILFree.restype, sh.ILFree.argtypes = None, [ctypes.c_void_p]
+        sh.SHOpenFolderAndSelectItems.restype = ctypes.c_long
+        sh.SHOpenFolderAndSelectItems.argtypes = [ctypes.c_void_p, W.UINT, ctypes.POINTER(ctypes.c_void_p), W.DWORD]
+        ole.CoInitializeEx.argtypes = [ctypes.c_void_p, W.DWORD]
+        hr = ole.CoInitializeEx(None, 2)
+        cha, con = sh.ILCreateFromPathW(os.path.dirname(ds[0])), []
+        try:
+            con = [x for x in (sh.ILCreateFromPathW(d) for d in ds) if x]
+            return bool(cha and con) and sh.SHOpenFolderAndSelectItems(cha, len(con), (ctypes.c_void_p * len(con))(*con), 0) >= 0
+        finally:
+            for x in [cha, *con]:
+                if x:
+                    sh.ILFree(x)
+            if hr >= 0:
+                ole.CoUninitialize()
+    except Exception:  # noqa: BLE001 - bản Windows lạ: quay về explorer /select
+        return False
+
+
+def _mo(duong, cach, them=()):
+    """Mở tệp hoặc chỉ ra tệp trong thư mục. `them`: các tệp khác cùng thư mục, macOS chọn sẵn luôn một lượt để kéo đi. Trả "" khi được, câu lỗi khi không."""
     duong = str(duong)
     if sys.platform == "darwin":
         # "thu-muc" trên một TỆP thì chỉ ra tệp trong Finder; trên một THƯ MỤC thì mở thẳng thư mục đó.
-        lenh = ["open", "-R", duong] if (cach == "thu-muc" and not os.path.isdir(duong)) else ["open", duong]
-        subprocess.Popen(lenh, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    elif os.name == "nt":
+        lenh = ["open", "-R", duong, *map(str, them)] if (cach == "thu-muc" and not os.path.isdir(duong)) else ["open", duong]
+        try:
+            r = subprocess.run(lenh, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=12)
+        except subprocess.TimeoutExpired:
+            return ""                                  # ứng dụng mở chậm: lệnh đã giao xong
+        return "" if r.returncode == 0 else "Máy chưa có ứng dụng mở được loại tệp này"
+    if os.name == "nt":
         if cach == "thu-muc":
-            subprocess.Popen(["explorer", duong] if os.path.isdir(duong) else ["explorer", "/select,", duong])
+            if os.path.isdir(duong):
+                subprocess.Popen(["explorer", duong])
+            elif not _chon_win([duong, *map(str, them)]):
+                subprocess.Popen(["explorer", "/select,", duong])
         else:
-            os.startfile(duong)  # noqa: S606 - đuôi đã lọc theo DUOI_MO
-    else:
-        dich = os.path.dirname(duong) if cach == "thu-muc" else duong
-        subprocess.Popen(["xdg-open", dich], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                os.startfile(duong)  # noqa: S606 - đuôi đã lọc theo DUOI_MO
+            except OSError:
+                return "Máy chưa có ứng dụng mở được loại tệp này"
+        return ""
+    dich = os.path.dirname(duong) if (cach == "thu-muc" and not os.path.isdir(duong)) else duong
+    subprocess.Popen(["xdg-open", dich], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return ""
 
 
 def _mo_url(url: str) -> None:
@@ -157,8 +251,57 @@ def gan(app, safe_path, brain_root):
 
     @app.get("/tisa-mo-tep/may-chu")
     async def _may_chu(request: Request):
-        o = ngoi_o_may_nay(request)
-        return JSONResponse({"may_chu": o, "gan_duoc": not o and co_man_hinh()}, headers={"cache-control": "no-store"})
+        o = _mo_duoc() and ngoi_o_may_nay(request)
+        return JSONResponse({"may_chu": o, "gan_duoc": not o and co_man_hinh(), "ten": _ten_may(), "tai_cho": o and tren_may_chu(request),
+                             "he": "mac" if sys.platform == "darwin" else "win" if os.name == "nt" else "linux"}, headers={"cache-control": "no-store"})
+
+    @app.get("/tisa-mo-tep/anh")
+    async def _anh_bia(brain: str = Query("brain"), path: str = Query("")):
+        """Ảnh bìa nhỏ của video, ảnh. Trước đây mỗi thẻ trong chat là một khung video thật: trang có nhiều video là hết đường kết nối
+        của trình duyệt (tối đa 6), bấm phát phải xếp hàng. Cùng hàng rào đường dẫn với /files/raw."""
+        def lam():
+            import tisa_kho_tep
+            f = safe_path(brain, path)
+            return tisa_kho_tep.anh_nho(str(f)) if f.is_file() else ""
+        try:
+            p = await asyncio.to_thread(lam)
+        except Exception:  # noqa: BLE001 - đường dẫn lạ, tệp hỏng, thiếu ffmpeg: khung chat tự hiện cách cũ
+            p = ""
+        if not p:
+            return Response(status_code=404, headers={"cache-control": "no-store"})
+        return FileResponse(p, media_type="image/webp", headers={"cache-control": "private, max-age=300"})
+
+    @app.post("/tisa-mo-tep/may-nay/gui-san")
+    async def _mn_gui_san(request: Request):
+        """Trang mở bằng 127.0.0.1 xin vé để báo cho địa chỉ công khai của chính máy này biết trình duyệt đang ngồi ngay đây."""
+        if not (tren_may_chu(request) and _mo_duoc()):
+            return JSONResponse({"ok": False, "ds": []}, status_code=403)
+        ds, nay = await asyncio.to_thread(dia_chi_ngoai), time.time()
+        with _khoa:
+            for k in [k for k, t in _ve.items() if nay - t > _VE_SONG]:
+                _ve.pop(k, None)
+            if len(_ve) > 40:
+                return JSONResponse({"ok": False, "ds": []}, status_code=429)
+            ra = []
+            for u in ds:
+                x = secrets.token_urlsafe(24)
+                _ve[x] = nay
+                ra.append({"url": u, "x": x})
+        return JSONResponse({"ok": True, "ds": ra}, headers={"cache-control": "no-store"})
+
+    @app.get("/tisa-mo-tep/may-nay/nhan-san")
+    async def _mn_nhan_san(request: Request, x: str = Query("")):
+        with _khoa:
+            t = _ve.pop(x, None)
+        r = Response(status_code=204, headers={"cache-control": "no-store"})
+        if t is None or time.time() - t > _VE_SONG or _host(request.headers.get("host")) in _LOOP:
+            return r
+        cu = request.cookies.get(COOKIE) or ""
+        if len(cu) < 30 or not any(secrets.compare_digest(_bam(cu), str(d["bam"])) for d in _doc_so()):
+            cu = secrets.token_urlsafe(32)
+            _ghi_nho(cu)
+        _dat_cookie(r, cu, request, cheo=True)
+        return r
 
     @app.post("/tisa-mo-tep/may-nay/bat-dau")
     async def _mn_bat_dau(request: Request):
@@ -195,8 +338,7 @@ def gan(app, safe_path, brain_root):
         x = secrets.token_urlsafe(32)
         _ghi_nho(x)
         r = JSONResponse({"ok": True, "xong": True}, headers={"cache-control": "no-store"})
-        an = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
-        r.set_cookie(COOKIE, x, max_age=365 * 86400, httponly=True, samesite="lax", secure=an, path="/")
+        _dat_cookie(r, x, request)
         return r
 
     @app.get("/tisa-mo-tep/may-nay/xac-nhan")
@@ -206,8 +348,8 @@ def gan(app, safe_path, brain_root):
             return HTMLResponse("Trang này chỉ mở được trên máy đang chạy TISA BOT", status_code=403)
         v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
         if not v or time.time() - v["t"] > 300:
-            return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại Kho tệp trong TISA BOT và bấm lại.</p>")
-        return _trang_xn("<h1>Bạn đang ngồi ở máy này và xem Kho tệp?</h1><p>So con số này với số đang hiện trong Kho tệp:</p><div class='so'>" + v["so"] +
+            return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA BOT và bấm lại.</p>")
+        return _trang_xn("<h1>Bạn đang ngồi ngay máy này và mở tệp trong TISA BOT?</h1><p>So con số này với số đang hiện ở trang TISA BOT:</p><div class='so'>" + v["so"] +
                          "</div><p>Đúng số thì bấm nút dưới. Từ đó bấm vào tệp là mở ngay bằng ứng dụng trên máy, không phải tải về.</p>"
                          "<form method='post' action='/tisa-mo-tep/may-nay/xac-nhan?x=" + v["xn"] + "'><button>Đúng, tôi đang ngồi ở máy này</button></form>"
                          "<p>Nếu không phải bạn bấm, đóng cửa sổ này lại là được.</p>")
@@ -219,9 +361,9 @@ def gan(app, safe_path, brain_root):
         with _khoa:
             v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
             if not v or time.time() - v["t"] > 300:
-                return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại Kho tệp trong TISA BOT và bấm lại.</p>")
+                return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA BOT và bấm lại.</p>")
             v["xong"] = True
-        return _trang_xn("<h1>Xong rồi</h1><p>Đóng cửa sổ này và quay lại Kho tệp. Từ giờ bấm vào tệp là mở ngay trên máy.</p>")
+        return _trang_xn("<h1>Xong rồi</h1><p>Đóng cửa sổ này và quay lại TISA BOT. Từ giờ bấm vào tệp là mở ngay trên máy.</p>")
 
     @app.post("/tisa-mo-tep")
     async def _mo_tep(request: Request):
@@ -232,26 +374,33 @@ def gan(app, safe_path, brain_root):
         except Exception:  # noqa: BLE001
             body = {}
         cach = "thu-muc" if body.get("cach") == "thu-muc" else "mo"
+        nao = str(body.get("brain") or "brain")
+        ds = [str(x) for x in body.get("paths") or [] if isinstance(x, str)][:60] if cach == "thu-muc" and isinstance(body.get("paths"), list) else []
+        ds = ds or [str(body.get("path") or "")]
+
+        def lam():
+            goc, tep = Path(brain_root(nao)).resolve(), []
+            for x in ds:
+                try:
+                    that = safe_path(nao, x).resolve()
+                except ValueError as e:
+                    return str(e), 400
+                if that != goc and goc not in that.parents:
+                    return "Chỉ mở tệp trong bộ não", 403
+                if that.exists():
+                    tep.append(that)
+            if not tep:
+                return "Không tìm thấy tệp trên máy này", 404
+            f = tep[0]
+            if cach == "mo" and (not f.is_file() or f.suffix.lower().lstrip(".") not in DUOI_MO):
+                return "Loại tệp này chỉ mở thư mục", 400
+            return _mo(f, cach, [x for x in tep[1:] if x.parent == f.parent]), 200
         try:
-            f = safe_path(str(body.get("brain") or "brain"), str(body.get("path") or ""))
-        except ValueError as e:
-            return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
-        try:
-            goc = Path(brain_root(str(body.get("brain") or "brain"))).resolve()
-            that = f.resolve()
-        except Exception:  # noqa: BLE001
-            return JSONResponse({"ok": False, "error": "Đường dẫn không hợp lệ"}, status_code=400)
-        if that != goc and goc not in that.parents:
-            return JSONResponse({"ok": False, "error": "Chỉ mở tệp trong bộ não"}, status_code=403)
-        f = that
-        if not f.exists():
-            return JSONResponse({"ok": False, "error": "Không tìm thấy tệp"}, status_code=404)
-        if cach == "mo" and (not f.is_file() or f.suffix.lower().lstrip(".") not in DUOI_MO):
-            return JSONResponse({"ok": False, "error": "Loại tệp này chỉ mở thư mục"}, status_code=400)
-        try:
-            _mo(f, cach)
+            loi, ma = await asyncio.to_thread(lam)
         except Exception as e:  # noqa: BLE001
-            return JSONResponse({"ok": False, "error": "Không mở được: %s" % type(e).__name__}, status_code=500)
+            loi, ma = "Không mở được: %s" % type(e).__name__, 500
+        if loi:
+            return JSONResponse({"ok": False, "error": loi}, status_code=ma if ma != 200 else 500)
         return {"ok": True}
 
     # V2.95: tải NHIỀU tệp một lần thành một .zip (trình xem tệp, trang Kết quả: "Tải tất cả"). Mỗi đường dẫn đi qua đúng hàng rào của /files/raw

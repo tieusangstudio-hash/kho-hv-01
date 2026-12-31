@@ -939,6 +939,9 @@
         if (iref) return put(imgHtml(fileUrl(iref.path, iref.brain), alt, iref.path));
       }
       if (isVaultRel(src)) {
+        // (V6.24) AI hay viet ![video](x.mp4): video, am thanh thi di duong link nhu [video](x.mp4), khong bao "Khong mo duoc anh" nua.
+        var tenTep = decodeVaultPath(src).split(/[?#]/)[0];
+        if (!_choTrinhSua && (VIDEO_EXT_RE.test(tenTep) || AUDIO_EXT_RE.test(tenTep))) return "[" + (alt || tenTep.split("/").pop()) + "](" + src + ")";
         src = decodeVaultPath(src);   // %20 -> khoang trang; xem decodeVaultPath
         var uv = ungVienAnh(src);
         if (uv.length) return put(imgHtml(uv[0], alt, src, uv.slice(1)));
@@ -1004,7 +1007,7 @@
         // An audio file in the brain (a voice note, server/voice_note.py) gets a player by its link; a video one too (#2241).
         var vf = vp.split(/[?#]/)[0], url = esc(fileUrl(vp.replace(/^\.?\//, "")));
         if (AUDIO_EXT_RE.test(vf)) lk = '<audio class="jv-audio" controls preload="none" src="' + url + '"></audio> ' + lk;
-        else if (VIDEO_EXT_RE.test(vf)) lk = '<video class="jv-video" controls playsinline preload="metadata" src="' + url + '"></video>' + lk;
+        else if (VIDEO_EXT_RE.test(vf)) lk = '<video class="jv-video" controls playsinline preload="none" poster="' + url.replace("/files/raw?", "/tisa-mo-tep/anh?") + '" src="' + url + '"></video>' + lk;
         return put(lk);
       }
       var resolved = resolveSrc(href);

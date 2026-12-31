@@ -232,6 +232,7 @@ _Q = [
     ("du_an", "PATCH", r"/doiquanagent/api/db/(results|messages)/[\w-]{1,60}", CAI),
     # Bộ não
     ("bo_nao", "GET", r"/files/(list|read|raw|download|search|resolve|zip|tree-prefs|md-hong|mdindex)", XEM),
+    ("bo_nao", "GET", r"/tisa-mo-tep/anh", XEM),      # ảnh bìa của tệp, cùng hàng rào với /files/raw
     ("bo_nao", "POST", r"/files/(write|upload|mkdir|rename|taskadd|taskcheck|tree-prefs)", DUNG),
     ("bo_nao", "POST", r"/files/delete", CAI),
     # Quảng cáo. Phần giao việc cho cộng sự Đội Quân (giao-viec, giao-sang-tao, tu-van, so-mcp/bat-dau) không có ở đây:
@@ -637,7 +638,7 @@ async def xet(nv, request, method, path):
                 return "Bạn chỉ được xem bộ não và các thư mục admin cấp."
         elif path == "/files/search":
             pass                                   # kết quả lọc sau khi trả về
-        elif path in ("/files/read", "/files/raw", "/files/download", "/files/zip", "/files/resolve"):
+        elif path in ("/files/read", "/files/raw", "/files/download", "/files/zip", "/files/resolve", "/tisa-mo-tep/anh"):
             if not vung.trong(vung.tuyet_doi_doc(p or "")):
                 return "Bạn chỉ được xem các thư mục admin cấp."
         elif path == "/files/mkdir":

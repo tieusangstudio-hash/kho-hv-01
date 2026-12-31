@@ -1,9 +1,9 @@
 /* Link tệp kết quả trong chat (bộ TISA).
    Mỗi link tệp hiện thành thẻ gọn: nhãn loại tệp có màu + tên tệp.
-   Trên máy đang chạy TISA BOT: thêm hai nút biểu tượng "Mở bằng ứng dụng" và "Mở thư mục".
+   Trên máy đang chạy TISA BOT: bấm thẻ video, âm thanh, Word, Excel, slide là mở bằng ứng dụng (tisa-xem-tep.js); cạnh thẻ có nút "Mở thư mục",
+   ảnh và PDF thêm nút "Mở bằng ứng dụng".
    Máy khác vào qua tên miền: ảnh, video, PDF bấm là xem; slide, Word, Excel tải về như bình thường. */
 (function () {
-  var MO = /\.(pptx?|key|docx?|pages|rtf|xlsx?|csv|numbers|pdf|png|jpe?g|gif|webp|bmp|heic|svg|mp4|mov|m4v|webm|mkv|avi|mp3|wav|m4a|ogg|flac)$/i;
   var LOAI = [
     [/^(pptx?|key)$/, "slide"], [/^(docx?|pages|rtf)$/, "doc"], [/^(xlsx?|csv|numbers)$/, "sheet"],
     [/^pdf$/, "pdf"], [/^(png|jpe?g|gif|webp|bmp|heic|svg|ico)$/, "anh"], [/^(mp4|mov|m4v|webm|mkv|avi)$/, "video"],
@@ -58,7 +58,7 @@
     if (!maychu || (a.nextElementSibling && a.nextElementSibling.classList.contains("tmt-bo"))) return;
     var bo = document.createElement("span");
     bo.className = "tmt-bo";
-    if (MO.test(p)) bo.appendChild(nut(ICON_MO, "Mở bằng ứng dụng trên máy này", "mo", a));
+    if (/\.(pdf|png|jpe?g|gif|webp|bmp|heic|svg)$/i.test(p)) bo.appendChild(nut(ICON_MO, "Mở bằng ứng dụng trên máy này", "mo", a));
     bo.appendChild(nut(ICON_TM, "Mở thư mục chứa tệp", "thu-muc", a));
     a.insertAdjacentElement("afterend", bo);
   }

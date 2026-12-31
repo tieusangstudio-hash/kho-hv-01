@@ -6,6 +6,19 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.24] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.24: video làm xong, bấm vào là mở thẳng trên máy.** TISA BOT tự nhận ra anh/chị đang ngồi ngay máy giữ tệp. Video, âm thanh, Word, Excel, slide mở ngay bằng ứng dụng trên máy, không phát qua trang nữa nên không giật.
+- **Nút Mở thư mục ở mọi tệp trong ô chat.** Bấm là thư mục hiện ra, tệp được chọn sẵn, kéo thẳng vào nhóm Zalo hay Google Drive. Tin nhắn có nhiều video thì chọn sẵn cả bộ.
+- **Vào bằng địa chỉ riêng ngay trên máy cũng mở thẳng.** Chỉ cần trình duyệt đó từng mở TISA BOT trên chính máy này. Chưa từng mở thì trong khung xem có nút **Mở thẳng trên máy**, bấm một lần là xong.
+### Cải thiện
+- Ở máy khác, trên điện thoại hoặc tệp nằm trên VPS thì vẫn xem qua mạng như trước.
+- Tin nhắn có nhiều video tải nhẹ hơn hẳn, vì hiện ảnh bìa thay cho cả khung video.
+- Tệp do máy khác làm mà chưa chuyển về thì khung xem nói rõ, không còn màn hình đen.
+### Sửa lỗi
+- TISA BOT không còn đứng vài giây mỗi khi đọc lại danh sách công cụ. Đây là một lý do video đang xem bị khựng.
+- AI gửi video theo kiểu chèn ảnh thì nay hiện đúng video, không báo lỗi ảnh.
+
 ## [0.900.22] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.22: bấm Đàm thoại là nói chuyện được với Claude, không cần qua ChatGPT.** Claude nghe, trả lời, rồi đọc to bằng giọng Việt. Ai dùng Claude làm bộ não chính và để Đường gọi là Tự động thì có ngay. Muốn chọn tay thì vào Cài đặt, Giọng nói, Nâng cao, Đường gọi, chọn **Claude, giọng Việt**. Ai đã tự chọn ChatGPT Live thì giữ nguyên.
