@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.27] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.27: trang Hỏi chuyên gia gọn lại, nhìn là biết cộng sự nào đang làm việc.** Đầu danh sách có ô **Đang làm việc**. Anh/chị vừa gửi tin là cộng sự lên ô này ngay, có ghi đang trả lời được mấy phút. Trả lời xong, cộng sự vẫn đứng yên trong ô thêm 1 giờ, ghi **Trả lời mới** hoặc **Xong**, không tụt xuống dưới như trước.
+- **Danh sách cộng sự có thứ tự rõ ràng:** đang làm việc, TISA Core, cần bạn xem, đã ghim, rồi tới hôm nay, hôm qua, 7 ngày qua, cũ hơn. Bấm nút hai mũi tên để đổi sang xếp theo phòng hoặc theo tên.
+- **Bảng bên phải có bốn thẻ, thẻ nào cũng có chữ:** Lịch sử, Công việc, Kho tệp, Cài đặt. Tệp cộng sự đã làm ra, tài liệu và điều đã học nằm chung trong thẻ Kho tệp.
+### Cải thiện
+- Ba nút Tạo cộng sự, Tải lên cộng sự, TISA Store ở cuối danh sách gom vào nút **+** cạnh ô tìm, danh sách rộng chỗ hơn.
+- Thanh phía trên khung chat còn một hàng: tên cộng sự, Lịch sử, Kho tệp, Trình duyệt, Hội thoại mới. Muốn nhân bản một cộng sự thì bấm dấu ba chấm ở tên cộng sự đó.
+- Mở Trình duyệt trên màn hình hẹp thì hai cột bên tự nhường chỗ cho khung chat, đóng lại là trở về như cũ.
+### Sửa lỗi
+- Cộng sự đang trả lời mà có việc chờ duyệt thì nay hiện đúng là đang làm việc. Cộng sự đã ẩn mà đang chạy việc cũng hiện ra.
+
 ## [0.900.26] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.26: nút AI ở ô chat, tự chọn mô hình cho từng câu.** Bấm chữ **AI** cạnh ô chọn mô hình là bật. Việc nhẹ như hỏi nhanh, viết bài, làm theo từng bước thì TISA BOT dùng Sonnet bản mới nhất. Việc cần suy nghĩ sâu như tìm nguyên nhân, lập kế hoạch, phân tích số liệu thì dùng Opus bản mới nhất. Mức suy nghĩ cũng tự chỉnh theo từng câu để đỡ tốn lượt của gói.

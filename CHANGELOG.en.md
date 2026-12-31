@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.27] - 2026-12-31
+### Added
+- **TISA V6.27: a tidier Ask an expert page that shows who is working.** The list now starts with a **Working now** box. An assistant moves there as soon as you send a message, with how long it has been replying. When it finishes, it stays in the box for another hour, marked **New reply** or **Done**, instead of dropping down the list.
+- **The assistant list has a clear order:** working now, TISA Core, needs you, pinned, then today, yesterday, last 7 days and older. Press the two-arrow button to sort by department or by name.
+- **The side panel has four tabs, each with a label:** History, Jobs, Files, Settings. Files an assistant made, its documents and its lessons are together under Files.
+### Improved
+- The New assistant, Upload assistant and TISA Store buttons at the bottom of the list moved into the **+** button next to the search box, leaving more room for the list.
+- The bar above the chat is a single row: assistant name, History, Files, Browser, New chat. To duplicate an assistant, use the three-dot menu on its name.
+- Opening the Browser on a narrow screen makes the side columns step aside for the chat. They come back when you close it.
+### Fixed
+- An assistant that is replying while a job waits for your approval now shows as working. A hidden assistant that is running a job shows up too.
+
 ## [0.900.26] - 2026-12-31
 ### Added
 - **TISA V6.26: an AI button in the chat box that picks the model for each message.** Press **AI** next to the model picker to turn it on. Light work such as quick questions, writing a post or following clear steps runs on the newest Sonnet. Work that needs deeper thinking, such as finding a cause, planning or analysing figures, runs on the newest Opus. The thinking level is set per message too, so your plan lasts longer.
