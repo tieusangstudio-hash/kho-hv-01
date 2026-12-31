@@ -597,6 +597,15 @@ def kiem_noi(dat_san: bool = True) -> dict:
 
 
 # ---------------------------------------------------------------- trạng thái cho trang
+def _vps() -> dict:
+    """TISA BOT này là VPS thì Google Drive nằm ở máy tính của chủ (tisa_drive_vps.py). {} ở máy tính."""
+    try:
+        import tisa_drive_vps
+        return tisa_drive_vps.xem()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def nhanh() -> dict:
     """Vài mili giây, không ra mạng: để canh tiến độ lúc Đạt đang nối."""
     import tisa_kho_drive as K
@@ -606,7 +615,7 @@ def nhanh() -> dict:
     return {"ok": True, "cach": c, "da_noi": bool(c), "co_khoa": K.co_client(), "dang_nhap": D.dang_nhap_trang_thai(), "app": a["ds"], "app_cam": a["cam"],
             "cai": {"duoc": dm is not None, "co": bool(dm and dm.co_app()), "viec": dict(dm._viec) if dm else {}, "trang_tai": dm.TRANG_TAI if dm else ""},
             "mat_app": j.get("cach") == "app" and not c, "da_kiem": bool(c) and j.get("kiem_cach") == c and float(j.get("kiem_luc") or 0) >= float(j.get("luc") or 0) and bool(j.get("kiem_luc")),
-            "he": {"darwin": "mac", "win32": "win"}.get(sys.platform, "khac"), "may": _ten_may()}
+            "he": {"darwin": "mac", "win32": "win"}.get(sys.platform, "khac"), "may": _ten_may(), "vps": {} if c else _vps()}
 
 
 def _ten_may() -> str:
@@ -743,6 +752,11 @@ def gan(app) -> None:
     async def _dl(request: Request):
         b = await than(request)
         return await lam(dan_link, str(b.get("link") or ""))
+
+    @app.post("/tisa-drive/api/bo-nao")
+    async def _bn():
+        import tisa_sao_luu
+        return await lam(lambda: tisa_sao_luu.dua_bo_nao(_goc_app()))
 
     @app.post("/tisa-drive/api/ngat")
     async def _ng():

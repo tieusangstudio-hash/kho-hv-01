@@ -104,7 +104,7 @@
     o.innerHTML = '<div style="flex:1 1 300px"><b style="display:block;font-size:15px">Google Drive</b><span class="gcard-meta" style="opacity:1" data-tt>Nối một lần, Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng.</span></div><button type="button" class="gcard-btn" style="width:auto;flex:none">Mở</button>';
     o.querySelector("button").onclick = mo;
     var truoc = muc.parentNode.querySelector(".cview-section") || muc; truoc.parentNode.insertBefore(o, truoc);
-    api("/tisa-drive/api/nhanh").then(function (r) { if (!r || !r.ok) return; o.querySelector("[data-tt]").textContent = r.da_noi ? "Đã nối, mọi phần của TISA BOT đang dùng chung." : "Chưa nối. Nối một lần, mọi phần của TISA BOT cùng dùng."; o.querySelector("button").textContent = r.da_noi ? "Xem" : "Nối Google Drive"; });
+    api("/tisa-drive/api/nhanh").then(function (r) { if (!r || !r.ok) return; o.querySelector("[data-tt]").textContent = !r.da_noi && r.vps && r.vps.may ? "Nối ở máy tính của anh, VPS không cần nối." : r.da_noi ? "Đã nối, mọi phần của TISA BOT đang dùng chung." : "Chưa nối. Nối một lần, mọi phần của TISA BOT cùng dùng."; o.querySelector("button").textContent = r.da_noi ? "Xem" : "Nối Google Drive"; });
   }
   setInterval(function () { if (!D.hidden) dai(); }, 900);
   W.TISADriveNoi = { mo: mo, nhoDat: nhoDat, dung: function () { ghi(null); }, dangCanh: function () { return doc(); }, BUOC: BUOC };

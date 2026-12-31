@@ -127,8 +127,35 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
       '<p class="nho mo" style="margin-top:8px">' + (mayNay() ? "Trang cuối báo không mở được?" : "Anh đang mở TISA BOT từ máy khác nên trang cuối sẽ báo không mở được, đúng rồi.") + ' Chép nguyên địa chỉ bắt đầu bằng 127.0.0.1 trên thanh địa chỉ, dán vào đây:</p>' +
       '<div class="dan"><input type="text" id="dan" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:..." aria-label="Địa chỉ trang Google trả về"><button type="button" class="nut" data-a="dan">Xong</button><button type="button" class="nut chim" data-a="thoi">Thôi</button></div></div>';
   }
+  /* TISA BOT trên VPS (V6.25): Google không có ứng dụng Drive cho VPS, máy tính của chủ nối là đủ vì các máy chung một bộ não. d.vps: server/tisa_drive_vps.py. */
+  function oVps() { var d = S.d; return !!(d.vps && d.vps.may) && !d.da_noi && !canh() && !S.cho; }
+  function mayVps() { var v = S.d.vps, c = v.chep || {}; return c.ten ? c : v.may.filter(function (m) { return m.bat; })[0] || v.may[0] || {}; }
+  function daydu(m) { return esc(m.ten || "máy tính") + (m.ro ? " (" + esc(m.ro) + ")" : ""); }
+  function moMay(m, chu, chinh) { return m.mo ? '<a class="nut' + (chinh ? " chinh to" : "") + '" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + encodeURIComponent(m.id) + '">' + chu + "</a>" : ""; }
+  function veVps() {
+    var v = S.d.vps, m = mayVps(), ten = esc(m.ten || "máy tính"), k = v.ket || {}, h = LOGO + "<div>";
+    if (v.noi && (v.chep || {}).ten) {
+      var lau = !m.bat && m.luc && Date.now() / 1000 - m.luc > 3 * 86400;
+      h += '<h2><span class="cham' + (m.bat ? "" : " cho") + '"></span>' + esc(v.noi) + " đã nối ở " + ten + ", VPS không cần nối</h2>" +
+        '<p class="mo">VPS và ' + daydu(m) + " dùng chung một bộ não. " + ten + " đưa lên " + esc(v.noi) + " cả phần VPS vừa làm.</p>";
+      if (k.luc) h += '<p style="margin-top:12px"><b>Bản sao lưu ' + luc(k.luc) + "</b> (" + k.mb + " MB): " + (k.da_len ? '<span class="ok">đã lên ' + esc(v.noi) + "</span>" : k.chep_luc ? '<span class="ok">' + ten + " đã nhận" + (m.bat ? ", đang đưa lên " + esc(v.noi) : "") + "</span>" :
+        (m.bat ? ten + " đang nhận" : "đang giữ ở VPS, chờ " + ten + " mở máy") + (k.truoc_luc ? ". Bản trước đã sang lúc " + luc(k.truoc_luc) : "")) + ".</p>";
+      if (!m.bat) h += '<div class="bao' + (lau ? " sai" : "") + '"><b>' + ten + " đang tắt" + (lau ? " từ " + luc(m.luc) : "") + ".</b> VPS vẫn làm việc và giữ đủ dữ liệu. Mở máy đó, bật TISA BOT là tự chép tiếp" + (lau ? ". Nên mở sớm để có bản mới trên " + esc(v.noi) : "") + ".</div>";
+      h += veMsg() + '<div class="nuts">' + moMay(m, "Mở " + ten) + '<button type="button" class="nut" data-a="di" data-toi="bo_nao">Xem nơi lưu và giờ sao lưu</button></div>';
+    } else if (v.may.length) {
+      h += '<h2><span class="cham tat"></span>Nối Google Drive ở ' + ten + ", không nối ở VPS</h2>" +
+        '<p class="mo">Google chỉ có ứng dụng Drive cho Windows và Mac. Nối ở máy tính là đủ: các máy dùng chung một bộ não nên phần VPS làm cũng lên Drive theo.</p>' + veMsg() +
+        "<ol style=\"margin:14px 0 0;padding-left:22px\"><li>Trên " + daydu(m) + ", mở TISA BOT.</li><li>Vào menu <b>Google Drive</b>, bấm nút nối rồi đăng nhập Gmail.</li>" + (v.so_sai ? "<li>Bấm <b>Bật và sao lưu ngay</b> khi máy hỏi, mỗi đêm tự lên Drive.</li>" : "<li>Bấm <b>Đưa bộ não lên Google Drive</b>.</li>") + "</ol>" +
+        (m.mo ? '<div class="nuts">' + moMay(m, "Mở " + ten + " để nối", 1) + "</div>" : "") + (m.bat === false ? '<p class="mo nho" style="margin-top:10px">' + ten + " đang tắt, bật máy lên trước.</p>" : "");
+    } else {
+      h += '<h2><span class="cham tat"></span>Cần một máy tính để nối Google Drive</h2><p class="mo">Google chỉ có ứng dụng Drive cho Windows và Mac. Cài TISA BOT trên máy tính của anh, ' + (v.so_sai ? "nối với VPS ở mục <b>Nhiều máy</b>" : "đăng nhập cùng tài khoản này") + ' rồi nối Google Drive ở đó. Máy tính sẽ đưa cả phần VPS làm lên Drive.</p>' +
+        '<p class="mo" style="margin-top:8px">Chưa có máy tính thì dữ liệu vẫn nằm đủ trên VPS, chỉ là chưa có bản thứ hai.</p>' + veMsg();
+    }
+    $("noi").className = "the noi"; $("noi").innerHTML = h + "</div>";
+  }
   function veNoi() {
-    var d = S.d, h = LOGO + "<div>", c = canh(), app = (d.app || [])[0];
+    if (oVps()) return veVps();
+    var d = S.d, h = LOGO + "<div>", c = canh(), app = (d.app || [])[0], tkp = (d.phan || {}).tai_khoan || {};
     if (d.da_noi) {
       h += '<h2><span class="cham' + (d.loi ? " cho" : "") + '"></span>' + (d.loi ? "Google Drive đang trục trặc" : "Đã nối" + (d.email ? " " + esc(d.email) : "")) + "</h2>" +
         '<p class="mo">' + (d.loi ? esc(d.loi) : (d.cach === "app" ? "Qua ứng dụng Google Drive trên " + esc(d.may) + "." : "Đăng nhập bằng tài khoản Google.") + (d.trong ? " Còn trống " + dl(d.trong) + "." : "")) + "</p>";
@@ -139,6 +166,9 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
         h += veMsg();
         var sl = (d.phan || {}).sao_luu || {};
         if (S.moiNoi && !d.loi && !sl.bat && (sl.thu_muc || {}).id && !((d.phan || {}).tai_khoan || {}).co) h += '<div class="bao"><b>Bật luôn tự sao lưu?</b> Mỗi đêm lúc 12 giờ TISA BOT chép phần dữ liệu mới lên Drive. Máy hỏng vẫn lấy lại được.<div class="nuts"><button type="button" class="nut chinh" data-a="bat-sl">Bật và sao lưu ngay</button><button type="button" class="nut chim" data-a="sl-sau">Để sau</button></div></div>';
+        if (!d.loi && d.cach === "app" && tkp.co && !tkp.noi && tkp.nang_len) h += tkp.dang ? '<div class="bao" role="status"><b>Đang đưa bộ não lên Google Drive.</b> ' + esc(tkp.dang) + "</div>" :
+          '<div class="bao' + (S.bnLoi ? " sai" : "") + '">' + (S.bnLoi ? "<b>Chưa đưa lên được.</b> " + esc(S.bnLoi) : "<b>Bộ não chưa có bản nào trên Google Drive.</b> Đưa lên thì máy hỏng vẫn lấy lại được, mỗi đêm tự sao lưu thêm. Có VPS thì phần VPS làm cũng lên theo.") +
+          '<div class="nuts"><button type="button" class="nut chinh" data-a="bo-nao">' + (S.bnLoi ? "Thử lại" : "Đưa bộ não lên Google Drive") + "</button></div></div>";
         if (!d.loi && (d.thieu_cho || []).length && !S.msg) h += '<div class="bao">' + thieu(d.thieu_cho) + ' chưa có thư mục trên Drive.<div class="nuts"><button type="button" class="nut chinh" data-a="kiem">Đặt sẵn giúp anh</button><span class="mo nho">Em tạo thư mục "TISA BOT" trên Drive và chọn chỗ cho từng phần.</span></div></div>';
         h += '<div class="nuts">' + (d.loi ? '<button type="button" class="nut chinh" data-a="' + (d.cach === "app" ? "kiem" : "dn") + '">' + (d.cach === "app" ? "Thử lại" : "Đăng nhập lại") + '</button><button type="button" class="nut" data-a="dat">Nhờ Đạt sửa giúp</button>' :
           '<a class="nut" href="https://drive.google.com" target="_blank" rel="noopener">Mở Drive</a><button type="button" class="nut" data-a="kiem">Kiểm tra kết nối</button>') +
@@ -152,6 +182,7 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
         '<p class="mo">' + (d.mat_app ? "Mở ứng dụng Google Drive trên " + esc(d.may) + " và đăng nhập lại, kết nối sẽ tự trở lại. Hoặc nối cách khác bên dưới." :
           app ? "Máy này có sẵn Google Drive" + (app.email ? " của <b>" + esc(app.email) + "</b>" : "") + ". Bấm một cái là dùng được, khỏi đăng nhập lại." :
           d.co_khoa ? "Đăng nhập Google, bấm Cho phép là xong." : dungApp(d) ? "Dùng ứng dụng Google Drive miễn phí của Google. Anh chỉ đăng nhập Gmail, còn lại TISA BOT làm." : "Bấm nút dưới, Đạt Đấu Nối làm hết. Anh chỉ đăng nhập Google và bấm Cho phép, Đạt làm tới khi nối xong mới thôi.") + "</p>";
+      if (tkp.noi && tkp.khong_drive) h += '<div class="bao dat"><b>Bộ não của anh đã lên Google Drive qua máy khác rồi.</b> Máy này vẫn dùng chung bộ não đó. Chỉ nối thêm ở đây khi cần đưa tệp lên Drive ngay từ máy này.</div>';
       if (S.cho) h += veDan(); else h += veMsg();
       if (!S.cho && dungApp(d)) h += veNoiApp(d);
       else if (!S.cho) {
@@ -167,6 +198,14 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
   function thieu(ds) { var t = []; if (ds.indexOf("sao_luu") >= 0) t.push("Sao lưu"); if (ds.indexOf("ket_qua") >= 0 || ds.indexOf("lam_viec") >= 0) t.push("Kho tư liệu"); return t.join(" và "); }
 
   var IC = { bo_nao: '<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6zM9 12l2.2 2.2L15.2 10"/>', kho_tep: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', sao_luu: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.6a4 4 0 0 1 .5 9.9M12 20v-8m-3 3 3-3 3 3"/>', kho: '<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M3 17l4-4 3 3 2.5-2 4.5 4"/>', video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z"/>', ai: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2zM8 8.5h8M8 12h5"/>' };
+  function phanVps(v, tk) {
+    var m = mayVps(), ten = esc(m.ten || "máy tính"), co = !!m.ten, xong = !!(v.noi && (v.chep || {}).ten);
+    return [
+      ["bo_nao", "Bộ não và kết nối", "Sao lưu theo tài khoản tisaagent.com", xong ? "Tự sao lưu lúc " + esc(v.gio || "00:00") + ", " + ten + " đưa lên " + esc(v.noi) : "Mới có trên VPS" + (co ? " và máy tính" : "") + ", chưa lên Drive"],
+      ["ai", "Nhờ trong ô chat", "Cộng sự lấy tệp, đưa tệp lên, gửi link", co ? (S.d.vps.so_sai ? "Nhờ ở ô chat trên " + ten : "Cộng sự tự nhờ " + ten + " làm") : "Cần có máy tính"],
+      ["kho_tep", "Kho tệp", "Ảnh, video nặng nằm ở máy tính cho nhẹ VPS", co ? "Đưa lên Drive từ " + ten : "Cần có máy tính", 1],
+      ["kho", "Kho tư liệu, Dựng video", "Lấy tư liệu, cảnh quay từ Drive", co ? "Làm trên " + ten : "Cần có máy tính", 1]].filter(function (x) { return x[0] !== "bo_nao" || tk.co; });
+  }
   function vePhan() {
     var d = S.d, p = d.phan || {}, sl = p.sao_luu || {}, k = p.kho || {}, t = p.kho_tep || {}, tk = p.tai_khoan || {}, n = d.da_noi;
     function tm(x) { return x && x.ten ? "“" + esc(x.ten) + "”" : ""; }
@@ -177,17 +216,19 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
       ["kho", "Kho tư liệu", "Lấy tư liệu từ Drive cho đội, gửi kết quả lên", (k.lam_viec || {}).id || (k.ket_qua || {}).id ? [(k.lam_viec || {}).id ? "Lấy về: " + tm(k.lam_viec) : "", (k.ket_qua || {}).id ? "Gửi lên: " + tm(k.ket_qua) : ""].filter(Boolean).join("<br>") : "Chưa chọn thư mục"],
       ["video", "Dựng video", "Lấy cảnh quay từ thư mục Drive riêng của anh", "Dán link thư mục trong Kho cảnh"],
       ["ai", "Nhờ trong ô chat", "Cộng sự lấy tệp, đưa tệp lên, đổi tên, gửi link", "Ví dụ: “Đưa video này lên Drive”"]].filter(function (x) { return x[0] !== "bo_nao" || tk.co; });
+    if (oVps()) ds = phanVps(d.vps, tk);
     $("phan").hidden = false;
-    $("phan").innerHTML = "<h2>" + (n ? "Các phần đang dùng kết nối này" : "Nối xong, những phần này dùng được ngay") + '</h2><ul class="phan">' + ds.map(function (x) {
-      return '<li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[0]] + "</svg></span><div><b>" + x[1] + '</b><div class="mo nho">' + x[2] + '</div></div><div class="tt mo">' + (n || x[0] === "bo_nao" ? x[3] : "Chờ nối") + "</div>" +
-        '<button type="button" class="nut" data-a="di" data-toi="' + x[0] + '">Mở</button></li>'; }).join("") + "</ul>";
+    $("phan").innerHTML = "<h2>" + (oVps() ? "Trên VPS thì dùng Drive ra sao" : n ? "Các phần đang dùng kết nối này" : "Nối xong, những phần này dùng được ngay") + '</h2><ul class="phan">' + ds.map(function (x) {
+      return '<li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[x[0]] + "</svg></span><div><b>" + x[1] + '</b><div class="mo nho">' + x[2] + '</div></div><div class="tt mo">' + (n || oVps() || x[0] === "bo_nao" ? x[3] : "Chờ nối") + "</div>" +
+        (x[4] ? '<span class="nut" style="visibility:hidden" aria-hidden="true">Mở</span>' : '<button type="button" class="nut" data-a="di" data-toi="' + x[0] + '">Mở</button>') + "</li>"; }).join("") + "</ul>";
   }
   function veTu() {
     var d = S.d;
     if (d.da_noi || canh()) { $("tu").innerHTML = ""; return; }
     var moi = $("tu").querySelector("#cid");
     if (moi && (moi.value || $("csec").value)) return;                          // đang dán dở thì không vẽ lại
-    $("tu").innerHTML = '<details data-tu="khoa"' + (S.tuMo === "khoa" ? " open" : "") + "><summary>Tự nối bằng khoá Google (khoảng 5 phút, làm một lần)</summary><div><ol>" +
+    $("tu").innerHTML = '<details data-tu="khoa"' + (S.tuMo === "khoa" ? " open" : "") + "><summary>" + (oVps() ? "Muốn VPS có Google Drive riêng (không bắt buộc, khoảng 5 phút)" : "Tự nối bằng khoá Google (khoảng 5 phút, làm một lần)") + "</summary><div>" +
+      (oVps() ? '<p class="mo" style="margin-bottom:10px">Chỉ cần khi anh muốn VPS tự đưa tệp lên Drive lúc mọi máy tính đều tắt.</p><div class="nuts" style="margin-bottom:12px"><button type="button" class="nut" data-a="dat">Nhờ Đạt nối cho VPS</button></div>' : "") + "<ol>" +
       '<li>Vào <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, chọn hoặc tạo một project.</li><li>Mở <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, bấm <b>Enable</b>.</li>' +
       "<li><b>Google Auth Platform</b>: loại <b>External</b>, rồi bấm <b>Publish app</b> để quyền không hết hạn sau 7 ngày.</li><li><b>Clients</b>: tạo <b>OAuth client ID</b> loại <b>Desktop app</b>, chép hai mã dán vào đây.</li></ol>" +
       '<div class="o"><label>Client ID<input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com"></label><label>Client secret<input type="password" id="csec" autocomplete="off" spellcheck="false" placeholder="GOCSPX-..."></label></div>' +
@@ -204,6 +245,9 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
   // Vòng nhẹ: chờ đăng nhập hoặc chờ Đạt thì hỏi 2 giây một lần, còn lại 20 giây.
   function vong() {
     clearTimeout(S.hen);
+    var t = ((S.d || {}).phan || {}).tai_khoan || {};
+    if (S.dangBn) { if (t.dang) S.daBn = 1; else if (t.noi || S.daBn || t.loi) { S.dangBn = false; S.daBn = 0; S.bnLoi = t.noi ? "" : t.loi; if (t.noi) S.msg = { k: "dat", t: "<b>Bộ não đã có trên Google Drive.</b> Từ giờ tự chép tiếp mỗi khi có gì mới." }; ve(); } }
+    if (S.dangBn && !document.hidden) { S.hen = setTimeout(function () { nap().then(vong); }, 2000); return; }
     var nhanh = S.cho || S.choApp || !!canh() || !!((((S.d || {}).cai || {}).viec || {}).buoc);
     S.hen = setTimeout(function () {
       if (document.hidden) return vong();
@@ -252,6 +296,7 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
     if (a === "di") toi(b.dataset.toi);
     else if (a === "app") { b.disabled = true; noiApp(((S.d.app || [])[0] || {}).goc); }
     else if (a === "ud-cai" || a === "ud-mo") { b.disabled = true; S.msg = null; S.choApp = true; api("/tisa-drive/api/ung-dung", { viec: a === "ud-cai" ? "cai" : "mo" }).then(function (r) { if (!r.ok) { S.choApp = false; S.msg = { k: "sai", t: esc(r.error) }; } S.truoc = ""; nap().then(vong); }); }
+    else if (a === "bo-nao") { b.disabled = true; S.bnLoi = ""; api("/tisa-drive/api/bo-nao", {}).then(function (r) { if (!r.ok) S.bnLoi = r.error || "Bấm thử lại."; else S.dangBn = true; S.truoc = ""; nap().then(vong); }); }
     else if (a === "sl-sau") { S.moiNoi = false; ve(); }
     else if (a === "bat-sl") { b.disabled = true; api("/tisa-sao-luu/api/cai-dat", { bat: true, che_do: "ngay", gio: "00:00" }).then(function (r) { return r.ok ? api("/tisa-sao-luu/api/sao-luu", {}) : r; }).then(function (r) { S.moiNoi = false; S.msg = r.ok ? { k: "dat", t: "Đã bật. Bản sao lưu đầu tiên đang chạy, đổi giờ và xem tiến độ ở mục Sao lưu dữ liệu." } : { k: "sai", t: esc(r.error) }; S.truoc = ""; nap(); }); }
     else if (a === "dn" || a === "doi") { if (a === "doi" && !S.d.co_khoa) { S.msg = { k: "", t: 'Muốn dùng tài khoản khác thì bấm Ngắt trước, rồi nối tài khoản mới hoặc nhờ Đạt.' }; return ve(); } dangNhap(); }

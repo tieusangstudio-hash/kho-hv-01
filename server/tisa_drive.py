@@ -505,6 +505,15 @@ def _tom(d: dict) -> str:
     return json.dumps(d, ensure_ascii=False)[:1800]
 
 
+def _o_vps() -> str:
+    """Đang ở VPS: Google Drive nằm ở máy tính của chủ, chỉ cộng sự cách nhờ máy đó. Rỗng khi ở máy tính."""
+    try:
+        import tisa_drive_vps
+        return tisa_drive_vps.chi_dan()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def thuc_hien(a: dict, turn) -> str:
     op = str(a.get("op") or "trang_thai").lower()
     import tisa_drive_chung as C
@@ -520,6 +529,9 @@ def thuc_hien(a: dict, turn) -> str:
     try:
         if op == "trang_thai":
             r = C.nhanh()
+            o_vps = "" if r["da_noi"] else _o_vps()
+            if o_vps:
+                return o_vps
             return _tom({"da_noi": r["da_noi"], "cach": r["cach"], "tai_khoan": C.tai_khoan()["email"] if r["da_noi"] else "", "loi": C.tai_khoan()["loi"] if r["da_noi"] else "",
                          "da_kiem": r["da_kiem"], "app_san": [x["email"] or x["goc"] for x in r["app"]], "co_oauth_client": r["co_khoa"], "cai_app": C.cai_app_toi_dau(), "nhat_ky": TEP_NK.name,
                          "ghi_chu": "Một kết nối dùng chung cho cả TISA BOT, xem ở trang Google Drive trên menu."})
@@ -560,11 +572,13 @@ def thuc_hien(a: dict, turn) -> str:
                              "tu_dong_chep_ve": bool(c.get("tu_ve")), "tu_dong_tai_len": bool(c.get("tu_len")),
                              "ghi_chu": "Tải kết quả lên thư mục nhận kết quả bằng tai_len/tai_thu_muc với cha=<id thư mục>. Tư liệu từ thư mục làm việc đã được chép về Kho tư liệu trên máy (ngăn 12), đọc ở đó."})
             if not C.da_noi():
-                return "CHUA_DANG_NHAP: Chưa nối Google Drive. Chủ nối một lần ở trang Google Drive trên menu (nhóm Kết nối), hoặc làm theo dq-ho-tro-ket-noi."
+                return _o_vps() or "CHUA_DANG_NHAP: Chưa nối Google Drive. Chủ nối một lần ở trang Google Drive trên menu (nhóm Kết nối), hoặc làm theo dq-ho-tro-ket-noi."
             viec = str(a.get("viec") or "ve").lower()
             KD.yeu_cau(viec)
             _nk(kenh, op, "ok", viec)
             return "Đã gửi lệnh đồng bộ (%s). Cầu nối Đội Quân AI chạy trong vài giây; xem kết quả ở trang Kho tư liệu." % ("chép từ Drive về kho" if viec == "ve" else "tải kết quả lên Drive")
+        if not C.da_noi() and _o_vps():
+            return _o_vps()
         d = C.mo()
         if op == "liet_ke":
             ds = d.liet_ke(str(a.get("thu_muc") or "root"), str(a.get("truy_van") or ""), int(a.get("toi_da") or 200))

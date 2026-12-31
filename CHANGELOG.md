@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.25] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.25: có VPS thì chỉ cần nối Google Drive ở máy tính.** Mở mục Google Drive trên VPS là thấy ngay: máy nào đang lo Google Drive, hoặc cần bấm gì ở máy tính. Không còn bắt nối trên VPS nữa.
+- Trang Google Drive trên VPS chỉ từng bước cần làm ở máy tính. Ai vẫn muốn VPS có Google Drive riêng thì cách cũ còn ở cuối trang.
+- Nhờ cộng sự trên VPS đưa tệp lên Drive thì cộng sự chỉ đúng máy cần mở, không đi lấy khoá Google nữa.
+
 ## [0.900.24] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.24: video làm xong, bấm vào là mở thẳng trên máy.** TISA BOT tự nhận ra anh/chị đang ngồi ngay máy giữ tệp. Video, âm thanh, Word, Excel, slide mở ngay bằng ứng dụng trên máy, không phát qua trang nữa nên không giật.

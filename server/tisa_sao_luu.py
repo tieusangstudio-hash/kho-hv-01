@@ -874,9 +874,29 @@ def tu_tai_khoan() -> dict:
         if not (tisa_he.moi() and tk.da_noi()):
             return {}
         import tisa_kho_nao
-        return {"co": True, "gio": tk.gio_cat(), "noi": tisa_kho_nao.kho()["loai"] != "may"}
+        k, may = tisa_kho_nao.kho(), (tk.doc().get("nhip") or {}).get("may") or []
+        v = tk._viec if tk._viec.get("loai") == "kho" else {}
+        # Tài khoản có VPS mà chưa nối Google Drive: bộ não đi thẳng giữa các máy, vẫn chưa có bản nào ở Google Drive.
+        return {"co": True, "gio": tk.gio_cat(), "noi": k["loai"] != "may" and k.get("dv") != "vps", "giua_may": k.get("dv") == "vps", "khong_drive": bool(tk.doc().get("khong_drive")),
+                "nang_len": tk.doc().get("vai") == "chinh" or any(m.get("chinh") and m.get("loai") == "may_chu" for m in may),
+                "dang": v.get("chu") or "", "loi": tk._viec.get("loi") or ""}
     except Exception:  # noqa: BLE001 - bản không có tài khoản tisaagent.com
         return {}
+
+
+def dua_bo_nao(goc: str) -> dict:
+    """Vừa nối Google Drive ở trang Google Drive: đưa luôn bộ não chung và bản sao lưu của tài khoản vào đó, khỏi sang trang Tài khoản nối lần hai."""
+    try:
+        import tisa_noi_drive
+        import tisa_tai_khoan as tk
+    except ImportError:
+        raise ValueError("Bản này sao lưu bộ não ở mục Sao lưu dữ liệu.")
+    if not goc:
+        raise ValueError("Bộ não chỉ đi qua ứng dụng Google Drive trên máy tính. Máy này đang nối bằng khoá Google nên chưa dùng được, mở Tài khoản TISA để chọn nơi lưu khác.")
+    try:
+        return tisa_noi_drive.noi(goc)
+    except tk.LoiCong as e:
+        raise ValueError(str(e))
 
 
 def _lan_toi(c: dict, t: dict) -> float:

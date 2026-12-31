@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.25] - 2026-12-31
+### Added
+- **TISA pack V6.25: with a VPS, you only connect Google Drive on your computer.** The Google Drive page on the VPS now shows which computer takes care of Google Drive, or what to press on that computer. You no longer have to connect Drive on the VPS.
+- The Google Drive page on the VPS lists the steps to do on your computer. If you still want a separate Google Drive on the VPS, the old way is at the bottom of the page.
+- Ask an assistant on the VPS to put a file on Drive and it tells you which computer to open, instead of looking for a Google key.
+
 ## [0.900.24] - 2026-12-31
 ### Added
 - **TISA V6.24: click a finished video and it opens right on your computer.** TISA BOT detects that you are sitting at the machine that holds the file. Video, audio, Word, Excel and slides open in the app on that machine instead of playing through the page, so they no longer stutter.
