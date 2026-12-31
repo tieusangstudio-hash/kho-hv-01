@@ -3562,6 +3562,92 @@ async def _next_prompt_ask(prompt: str) -> str:
 next_prompt.wire(ask=_next_prompt_ask)
 
 
+async def _tu_chon_hoi(he_thong: str, cau_hoi: str) -> str:
+    """Nút AI: Haiku xếp loại độ khó của một câu (tisa_tu_chon.py). Thư mục trống, không MCP, không công cụ, chỉ trả một từ."""
+    cli = _reply_policy_sandbox_engine(he_thong, "tu-chon", cwd_name="tu_chon_cwd")
+    _plan_account_apply(cli, "anthropic-cli")
+    cli.model, cli.effort = "haiku", "low"
+    if not cli.is_available():
+        raise RuntimeError("Claude Code chưa sẵn sàng")
+    final = ""
+    async for ev in cli.query(cau_hoi):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+            try:
+                usage_store.record("cli", "haiku", ev.get("tokens_in", 0), ev.get("tokens_out", 0), ev.get("cost_usd") or 0)
+            except Exception:  # noqa: BLE001 - sổ đếm hỏng không chặn lượt chat
+                pass
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "engine error")[:200])
+    return final
+
+
+def _tu_chon_bi_tu_choi(tu_chon, loi, lim=None) -> str:
+    """Câu lỗi này có phải chỉ riêng mô hình nút AI vừa chọn không chạy được (tisa_tu_chon.bi_tu_choi). "" khi không."""
+    if not tu_chon:
+        return ""
+    try:
+        import tisa_tu_chon
+        return tisa_tu_chon.bi_tu_choi(tu_chon, str(loi or ""), str(getattr(lim, "model", "") or ""))
+    except Exception as e:  # noqa: BLE001
+        print(f"[tu chon] {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
+
+
+def _chi_la_cau_khong_co_mo_hinh(chu) -> bool:
+    """Chữ vừa hiện chỉ là câu gói không dùng được mô hình đã chọn (tisa_tu_chon.cau_khong_co), chưa phải câu trả lời."""
+    try:
+        import tisa_tu_chon
+        return tisa_tu_chon.cau_khong_co(chu)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _tu_chon_doi_mo_hinh(tu_chon, vi_sao, mcfg, prov, kind, tai_khoan, da_thu) -> dict:
+    """Nút AI: gói Claude hết lượt riêng của Opus, hoặc gói không có Opus, thì chạy lại lượt này bằng Sonnet trên chính gói đó,
+    không nhảy sang bộ não khác. {} khi còn tài khoản Claude khác chạy được Opus, hoặc cả hai mô hình đều hết."""
+    if not vi_sao or prov != "anthropic-cli":
+        return {}
+    try:
+        import tisa_tu_chon
+        if vi_sao == "het" and plan_accounts.in_use(prov) and plan_accounts.has_extra(mcfg, prov) \
+                and plan_accounts.usable(mcfg, prov):
+            return {}
+        cu = tu_chon["model"]
+        if not tisa_tu_chon.cho_nghi(cu):
+            return {}
+        moi = "sonnet" if cu == "opus" else "opus"
+        if vi_sao == "het":          # tài khoản vừa bị cho nghỉ vì một mô hình, mô hình kia vẫn chạy
+            model_routing.clear_rest(prov, tai_khoan or _PLAN_ACCOUNT_LAST.get(prov, plan_accounts.MAIN))
+            _PIN_LIMITED.pop(prov, None)
+        a, b = cu.capitalize(), moi.capitalize()
+        return {"route": (prov, kind, "", moi), "tried": list(da_thu or ()), "status": localefmt.chu(
+            f"Gói Claude {'đang hết lượt' if vi_sao == 'het' else 'này chưa dùng được'} {a}, nút AI chuyển sang {b}.",
+            f"This Claude plan {'is out of' if vi_sao == 'het' else 'cannot use'} {a} right now, so AI switched to {b}.")}
+    except Exception as e:  # noqa: BLE001 - hỏng thì đi đường dự phòng như trước
+        print(f"[tu chon] {type(e).__name__}: {e}", file=sys.stderr)
+        return {}
+
+
+async def _tu_chon_luot(conv_sid, user_message, user_text, prov, co_tep, lai):
+    """Quyết định của nút AI cho một lượt chat, None khi cuộc không bật AI hoặc có gì hỏng (lượt chạy như thường)."""
+    try:
+        import tisa_tu_chon
+        if not tisa_tu_chon.dang_bat(conv_sid):
+            return None
+
+        def _truoc():
+            for m in reversed(get_store().get_messages_page(conv_sid, limit=6).get("messages") or []):
+                if m.get("role") == "assistant" and str(m.get("content") or "").strip():
+                    return str(m["content"])
+            return ""
+        return await tisa_tu_chon.quyet(conv_sid, _lang_turn_text(user_text or user_message), prov=prov, co_tep=bool(co_tep),
+                                        lai=lai, tra_loi_truoc=_truoc)
+    except Exception as e:  # noqa: BLE001
+        print(f"[tu chon] {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
 def _reply_policy_write_feedback(bot: dict, text: str) -> None:
     """Góp ý sửa mã từ vòng tự soát: nối vào `TISA/gop-y-bo-phan-xu.md` trong brain của bot."""
     root = Path(_brain_root((bot or {}).get("brain") or None))
@@ -24799,7 +24885,8 @@ async def _chat_socket(ws):
             """Nothing the owner could lose: no tool ran and no word was written (a streamed out-of-quota sentence
             is not a word of the answer, nor is a "Not logged in" line, 2026-11-12)."""
             return not self.acted and (not self.said.strip() or _het_luot_ap_dao(self.said)
-                                       or signin_loss.is_signin_error(self.said, answer=True))
+                                       or signin_loss.is_signin_error(self.said, answer=True)
+                                       or _chi_la_cau_khong_co_mo_hinh(self.said))
 
         async def flush(self):
             held, self._held = self._held, None
@@ -24918,6 +25005,9 @@ async def _chat_socket(ws):
                 dịch sang câu người dùng hiểu, kèm mốc reset để khung chat vẽ thẻ chờ."""
                 noi, lim = _subscription_limit_event(raw or "", engine_hint)
                 frame = {"type": "error", "content": noi or raw or ""}
+                _tc_loi = _tu_chon_bi_tu_choi(_tu_chon, raw, lim)
+                if _tc_loi:
+                    _limit_state.update(tu_chon=_tc_loi, quota=True)
                 if noi:
                     _CONTEXT_RUNTIME.record_runtime_event(
                         runtime_trace, "subscription.limit_reached",
@@ -24991,15 +25081,24 @@ async def _chat_socket(ws):
             if not _route:
                 await _seed_chat_repos(ws, _row0, brain, _persona)
             prov, kind, api_key, api_model = _route or _chat_provider_for_session(mcfg, _row0)
+            # Nút AI (tisa_tu_chon.py): cuộc đang bật AI thì câu này tự chọn Sonnet hay Opus và mức suy nghĩ. Ghim mô hình của
+            # cuộc không đổi, tắt AI là quay về mô hình cũ. Chạy lại trên tài khoản khác thì dùng lại lựa chọn vừa rồi.
+            _tu_chon = await _tu_chon_luot(conv_sid, user_message, user_text, prov, has_attachments,
+                                           bool(_route) or bool(resume_attempt))
+            if _tu_chon and _tu_chon.get("model"):
+                api_model = _tu_chon["model"]
             # Owner, 05/11/2026: tell the composer which model really answers, so its chip stops showing the chosen
             # model with a green dot while a fallback card does the work. `rerouted`: run_turn already wrote the line.
             try:
                 await ws.send_text(json.dumps({"type": "route", "rerouted": bool(_route),
-                                               **_route_view(mcfg, _row0, (prov, kind, api_key, api_model))}))
+                                               **_route_view(mcfg, _row0, (prov, kind, api_key, api_model)),
+                                               **({"tu_chon": _tu_chon} if _tu_chon else {})}))
             except Exception as _e:  # noqa: BLE001 - a missing chip update never stops a turn
                 print(f"[route frame] {type(_e).__name__}: {_e}", file=sys.stderr)
             # 25/11/2026: the chat window's own effort, the assistant's, or the card's; a fallback card its own setting.
             reasoning = _session_reasoning(mcfg, {**(_row0 or {}), "brain": (_row0 or {}).get("brain") or brain}, prov)
+            if _tu_chon:
+                reasoning = _tu_chon["muc"]
             if effort in engine.REASONING_LEVELS:
                 reasoning = effort                      # this turn only; nothing saved changes
             fast_mode.use(mcfg.get("fast") is True)
@@ -26357,6 +26456,9 @@ async def _chat_socket(ws):
                     await ws.send_text(_limit_frame(final_text, "claude-code",
                                                     cli.model or mcfg.get("claude_model") or ""))
                     final_text = ""      # khối _limit_state bên dưới lưu câu báo + hẹn chạy lại
+                elif final_text and not ws.acted and _tu_chon_bi_tu_choi(_tu_chon, final_text) == "khong_co":
+                    await ws.send_text(_limit_frame(final_text, "claude-code", cli.model or ""))
+                    final_text = ""
                 elif final_text and not ws.acted and _signin_lost_text("anthropic-cli", final_text, answer=True):
                     # 2026-11-12: Claude Code prints "Not logged in · Please run /login" as the ANSWER too. It is
                     # not one: the card is marked signed out and the turn may run on the next route. Marked as the
@@ -26393,9 +26495,10 @@ async def _chat_socket(ws):
             # 2026-11-12: the same when the plan refused because its sign-in is gone (`_limit_frame` marked the card).
             if ((_limit_state.get("quota") or _limit_state.get("signin")) and _hops_left > 0 and ws.untouched()
                     and (not final_text or (kind == "api" and not ws.said.strip()))):
-                _nxt = _chat_next_route(mcfg, prov, api_key if kind == "api" else "", _tried,
-                                        failed_account=_turn_acc.get(prov),
-                                        reason="quota" if _limit_state.get("quota") else "signin")
+                _nxt = _tu_chon_doi_mo_hinh(_tu_chon, _limit_state.get("tu_chon"), mcfg, prov, kind, _turn_acc.get(prov),
+                                            _tried) or _chat_next_route(
+                    mcfg, prov, api_key if kind == "api" else "", _tried, failed_account=_turn_acc.get(prov),
+                    reason="quota" if _limit_state.get("quota") else "signin")
                 if _nxt:
                     ws.drop()
                     _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "routing.reroute",
@@ -26410,8 +26513,10 @@ async def _chat_socket(ws):
             if _limit_state.get("quota") and chuyen_goi.bat() and _so_lam.co_viec and ws.dung_o_loi:
                 _phan_dang_do = chuyen_goi.da_lam(_so_lam, _ban_giao)
                 if _hops_left > 0:
-                    _nxt = _chat_next_route(mcfg, prov, api_key if kind == "api" else "", _tried,
-                                            failed_account=_turn_acc.get(prov), reason="quota")
+                    _nxt = _tu_chon_doi_mo_hinh(_tu_chon, _limit_state.get("tu_chon"), mcfg, prov, kind, _turn_acc.get(prov),
+                                                _tried) or _chat_next_route(
+                        mcfg, prov, api_key if kind == "api" else "", _tried, failed_account=_turn_acc.get(prov),
+                        reason="quota")
                     if _nxt:
                         ws.drop()
                         chuyen_goi.ban_giao(conv_sid)
@@ -41475,6 +41580,15 @@ try:
                       chat_dang_chay=lambda sid: _CHAT_RUNTIME.get_job(sid), mo_luot=_gs_mo_luot, bao=_gs_bao)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_giam_sat] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: nút AI ở ô chat, tự chọn Sonnet hoặc Opus và mức suy nghĩ (server/tisa_tu_chon.py) ----
+try:
+    import tisa_tu_chon
+    tisa_tu_chon.wire(hoi=_tu_chon_hoi)
+    tisa_tu_chon.gan(app)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_tu_chon] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: tự tóm tắt nội dung cuộc hội thoại thành tên ô chat (server/tisa_tom_tat_chat.py) ----

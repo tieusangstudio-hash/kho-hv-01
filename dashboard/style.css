@@ -1862,6 +1862,10 @@ textarea.sug-ghosted::placeholder { color: transparent; }
   #cpChips > .cp-limit, #cpChips > .mb-chip, #cpChips > .cp-eff {
     height: 34px; font-size: 14px; background: var(--bg3); border-color: var(--border);
   }
+  /* Điện thoại: tắt AI thì hàng nút y như cũ, công tắc nằm trong bảng mở từ dưới lên (#aiRow). Đang bật mới hiện chữ AI. */
+  #cpChips > .ai-chip { order: -2; height: 34px; padding: 0 8px; font-size: 14px; }
+  #cpChips > .ai-chip:not(.is-on) { display: none; }
+  #cpChips > .ai-chip svg { display: none; }
   #cpChips > .cp-limit { order: -1; width: 32px; margin-right: -6px; padding: 0 0 0 6px;
     border-right: 0; border-radius: 999px 0 0 999px; }
   #cpChips > .cp-limit svg { width: 18px; height: 18px; }
@@ -1871,6 +1875,11 @@ textarea.sug-ghosted::placeholder { color: transparent; }
   #cpChips > .mb-chip .mb-caret { display: none; }
   /* With the ring leading the pill the plain green dot says nothing more; the amber one (fallback, broken pin) stays. */
   #cpChips.has-ring > .mb-chip:not(.is-fallback):not(.is-pin-broken) .mb-dot { display: none; }
+  /* Nút AI bật: nhường chỗ của vòng hạn mức cho tên mô hình đủ chữ ("Sonnet 5.6"). Vòng vẫn có trong bảng mở ra. */
+  #cpChips.ai-on > .cp-limit { display: none; }
+  #cpChips.ai-on > .mb-chip { padding: 0 2px 0 10px; border-left: 1px solid var(--border); border-radius: 999px 0 0 999px; font-size: 13px; }
+  #cpChips.ai-on > .cp-eff { padding: 0 10px 0 3px; font-size: 13px; }
+  #cpChips.ai-on > .cp-eff .mb-caret { display: none; }
   #cpChips > .cp-eff { padding: 0 11px 0 4px; border-left: 0; border-radius: 0 999px 999px 0;
     color: var(--text2); font-weight: 500; }
   #cpChips > .cp-limit:focus-visible, #cpChips > .mb-chip:focus-visible, #cpChips > .cp-eff:focus-visible { outline-offset: -2px; }
@@ -1896,6 +1905,19 @@ textarea.sug-ghosted::placeholder { color: transparent; }
     font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cp-sheet.is-open .mb-pop, .cp-sheet.is-open .eff-pop { position: static; width: auto; max-height: none;
     box-shadow: none; border-radius: 16px; }
+  .cp-sheet.is-open .ai-row:not([hidden]) { display: flex; align-items: center; gap: 12px; order: 1; flex: none; width: 100%;
+    box-sizing: border-box; padding: 10px 14px; text-align: left; font-family: var(--font); color: var(--text); background: var(--bg2);
+    border: 1px solid var(--border); border-radius: 14px; cursor: pointer; }
+  .ai-row-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ai-row-t b { font-size: 16px; font-weight: 600; }
+  .ai-row-t small { font-size: 13px; color: var(--text2); line-height: 1.35; }
+  .ai-row i { flex: none; position: relative; width: 46px; height: 28px; border-radius: 999px; background: var(--bg3);
+    border: 1px solid var(--border); box-sizing: border-box; transition: background .15s; }
+  .ai-row i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s; }
+  .ai-row[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+  .ai-row[aria-checked="true"] i::after { transform: translateX(18px); }
+  .ai-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cp-sheet.is-open .lim-pop { order: 1; flex: none; padding: 12px 14px; }
   .cp-sheet.is-open #effPop { order: 2; flex: none; padding: 10px 14px 12px; }
   .cp-sheet.is-open .mb-pop { order: 3; flex: 1 1 auto; min-height: 96px; overflow: auto; overscroll-behavior: contain;
@@ -2710,6 +2732,15 @@ textarea.sug-ghosted::placeholder { color: transparent; }
   /* tên model dài cũng không được phép đẩy nở hàng ra ngoài cột chat */
   flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; }
 .mb-chip:hover { color: var(--text); border-color: var(--accent); }
+/* Nút AI (tisa_tu_chon.py): bật thì máy tự chọn Sonnet hoặc Opus và mức suy nghĩ. */
+.ai-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 600 12px var(--font); color: var(--text2);
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s; }
+.ai-chip[hidden], .ai-row { display: none; }
+.ai-chip svg { opacity: .55; }
+.ai-chip:hover { color: var(--text); border-color: var(--accent); }
+.ai-chip.is-on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg3)); }
+.ai-chip.is-on svg { opacity: 1; }
 .mb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 /* 0.180.0: the chip shows the model name only; a long one ends in "..." instead of pushing the send button off. */
 #mbModelTxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

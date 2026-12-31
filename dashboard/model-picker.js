@@ -42,6 +42,9 @@
   let route = null;
   let routeTimer = null;  // reads the route again when the resting card's quota is due back
   const lastRoute = {};   // session id -> {provider, fallback} of the last turn seen, for the one-line notices
+  // Nút AI (server/tisa_tu_chon.py): {bat, mac_dinh, model, ten, muc, lop} của cuộc đang mở. Bật thì máy tự chọn Sonnet hoặc
+  // Opus và mức suy nghĩ cho từng câu; chip mô hình và chip mức hiện đúng thứ vừa chạy. Chọn tay là tắt cho cuộc đó.
+  let ai = { bat: false, mac_dinh: false, model: "", ten: "", muc: "", lop: 0 };
   let expanded = null;     // provider đang mở rộng trong popover; "" = đã thu hết (bấm lại tên nhà)
   let filter = "";
 
@@ -76,12 +79,17 @@
   // What the composer SHOWS (owner, 05/11/2026: "khung chat bị chuyển thì phải chuyển luôn model ở khung đang chat"): the
   // fallback card really answering, else the chosen model. Chip, picker tick, effort lock, Fast bolt, plan ring and
   // `/model` all follow it. The choice itself (`effective`) is kept, so the chat goes back to it once its quota returns.
-  const shown = () => (route && route.fallback ? { provider: route.provider, model: route.model || "" } : effective());
+  const shown = () => (route && route.fallback ? { provider: route.provider, model: route.model || "" }
+    : aiOn() && ai.ten ? { provider: effective().provider, model: ai.ten } : effective());
+  // AI chỉ chạy trên Claude (chọn mô hình và mức) và ChatGPT (chỉ chọn mức). Nhân viên chưa có nút này.
+  let aiCo = false;   // máy chủ có phần này chưa (bản cũ trả 404 thì ẩn nút)
+  const aiCan = () => aiCo && !laNv() && ["anthropic-cli", "openai-oauth"].indexOf(effective().provider) >= 0;
+  const aiOn = () => ai.bat && aiCan();
   // The Effort the chip shows and the slider sets (owner, 05/11/2026: "Effort cũng theo model dự phòng luôn"): an
   // assistant's own level in its chat, the fallback card's own level while one answers, else the chosen card's.
   const onFallback = () => !!(route && route.fallback && route.reasoning);
   const shownEffort = () => (laNv() && (nvEff || nvEffCho) ? (nvEff || nvEffCho)
-    : agentEff ? agentEff.level : onFallback() ? route.reasoning : state.reasoning);
+    : aiOn() && ai.muc ? ai.muc : agentEff ? agentEff.level : onFallback() ? route.reasoning : state.reasoning);
 
   async function saveModel(patch) {
     const fd = new FormData();
@@ -117,6 +125,54 @@
     try { await fetch(`/sessions/${encodeURIComponent(sid)}/model`, { method: "POST", body: fd }); } catch (e) {}
   }
 
+  async function aiLoad(sid) {
+    try {
+      const r = await fetch(sid ? `/sessions/${encodeURIComponent(sid)}/tu-chon` : "/tisa-tu-chon");
+      const d = r.ok ? await r.json() : null;
+      if (r.ok) aiCo = true; else if (r.status === 404 || r.status === 405) aiCo = false;
+      if (curSid() !== (sid || null)) return;
+      ai = d || { bat: false };
+      if (!sid) ai.bat = !!ai.mac_dinh;      // chat trống: theo lần bật gần nhất, cuộc mới nhận lúc gửi tin đầu
+    } catch (e) { ai = { bat: false }; }
+  }
+  async function aiPost(url, key, on) {
+    const fd = new FormData();
+    fd.append(key, on ? "1" : "0");
+    try { const r = await fetch(url, { method: "POST", body: fd }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+  }
+  const aiPin = (sid, on) => aiPost(`/sessions/${encodeURIComponent(sid)}/tu-chon`, "bat", on);
+  // Bấm nút AI: đổi cuộc đang mở, và các cuộc mới sau này theo lựa chọn vừa rồi.
+  async function aiToggle() {
+    const on = !aiOn(), sid = curSid();
+    ai = Object.assign({}, ai, { bat: on, mac_dinh: on, model: "", ten: "", muc: "", lop: 0 });
+    renderBar();
+    await Promise.all([sid ? aiPin(sid, on) : null, aiPost("/tisa-tu-chon", "mac_dinh", on)]);
+    if (sheetIsOpen()) effMount();
+    if (isOpen()) renderPop();
+  }
+  // Chọn tay mô hình hoặc mức suy nghĩ: tắt AI cho cuộc này, cuộc mới vẫn theo nút.
+  async function aiOff() {
+    if (!ai.bat) return;
+    const sid = curSid();
+    ai = Object.assign({}, ai, { bat: false, model: "", ten: "", muc: "" });
+    if (sid) await aiPin(sid, false);
+    if (isOpen()) renderPop();
+  }
+  function renderAi() {
+    const b = $("aiBtn");
+    if (!b) return;
+    b.hidden = !aiCan();
+    const on = aiOn();
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    const chips = $("cpChips"), row = $("aiRow");
+    if (chips) chips.classList.toggle("ai-on", on);
+    if (row) { row.hidden = !aiCan(); row.setAttribute("aria-checked", on ? "true" : "false"); }
+    b.title = window.t(!on ? "ai.off_tip" : effective().provider === "openai-oauth" ? "ai.on_tip_gpt" : "ai.on_tip")
+      + (on && ai.lop ? "\n" + window.t("ai.last", { ly_do: window.t(AI_LOP[ai.lop] || AI_LOP[1]) }) : "");
+  }
+  const AI_LOP = { 1: "ai.l1", 2: "ai.l2", 3: "ai.l3", 4: "ai.l4", 5: "ai.l5" };
+
   // 0.461.0: a TISA Core chat's pin is TISA Core's pin, also shown and set as the Model of its card on the Partners
   // page (the agent editor). The chip tells the page through one event.
   const CORE_EVENT = "tisa:core-model";
@@ -144,10 +200,11 @@
     pinSid = sid;
     if (!sid) {
       sessionPin = null; pinBroken = false; pinLimited = 0; pendingPin = null; agentEff = null; nvEff = null;
-      await refreshRoute();
+      await Promise.all([refreshRoute(), aiLoad("")]);
       return;
     }
     pendingPin = null;
+    const _aiDoc = aiLoad(sid);
     try {
       const r = await fetch(`/sessions/${encodeURIComponent(sid)}/meta`);
       const d = r.ok ? await r.json() : null;
@@ -163,6 +220,7 @@
       sessionPin = (d && d.pinned_provider && !pinBroken)
         ? { provider: d.pinned_provider, model: d.pinned_model || "" } : null;
     } catch (e) { if (pinSid === sid) { sessionPin = null; pinBroken = false; pinLimited = 0; agentEff = null; setRoute(null); } }
+    await _aiDoc;
   }
 
   // FALLBACK_BEGIN
@@ -247,13 +305,16 @@
     if (mt) {
       // 0.180.0 (owner): the chip shows the model name only, like "Opus 5.5" in the Claude app. The provider moves to
       // the tooltip; the pin state shows as an icon (below).
-      mt.textContent = fb ? chipLabel({ provider: fb.provider, model: fb.model }, runP) : chipLabel(eff, p);
+      const tu = aiOn() && effective().provider === "anthropic-cli" && !fb;
+      mt.textContent = fb ? chipLabel({ provider: fb.provider, model: fb.model }, runP)
+        : tu ? (ai.ten ? prettyModel(ai.ten) : window.t("ai.chip")) : chipLabel(eff, p);
       mt.title = fb ? fallbackTitle(fb, state.providers.find((x) => x.id === fb.selected_provider), runP)
         : (p ? p.label + " · " + (eff.model || defText(eff.provider)) + "\n" : "") + (sessionPin
         ? window.t(agentEff && agentEff.slug === "tisa-core" ? "mpick.core_pin_title" : "mpick.pin_title")
         : pinBroken
           ? window.t(pinLimited ? "mpick.pin_limited_title" : "mpick.pin_broken_title")
           : window.t("mpick.follow_default"));
+      if (tu) mt.title = window.t("ai.on_tip");
       // The per-session pin keeps a visible mark (owner: "chế độ ghim vẫn hoạt động nhé"): a small pin icon on the
       // chip instead of the old "· ghim" text, orange-amber when the pin is broken. Screen readers get it in words.
       const chip = $("mbOpen");
@@ -269,7 +330,7 @@
           pin.innerHTML = typeof ic === "function" ? ic("pin") : "";
           chip.insertBefore(pin, chip.querySelector(".mb-caret"));
         }
-        pin.hidden = !(sessionPin || pinBroken);
+        pin.hidden = !(sessionPin || pinBroken) || tu;
         chip.setAttribute("aria-label", mt.textContent
           + (fb ? ", " + window.t("mpick.fallback_aria", { nha: fb.selected_name || fb.selected_provider }) : "")
           + (sessionPin ? ", " + window.t("mpick.pin") : pinBroken ? ", " + window.t("mpick.pin_broken") : ""));
@@ -282,11 +343,13 @@
       const own = window.TISAEffortSlider && window.TISAEffortSlider.isLocked(effM.provider, effM.model)
         ? window.TISAEffortSlider.lockedLevel(effM.model) : "";
       const lvl = shownEffort();
-      eb.textContent = window.t(EFF_KEY[own || (EFFORT.find((e) => e[0] === lvl) || EFFORT[0])[0]]);
+      if (aiOn() && !ai.muc) eb.textContent = window.t("ai.chip");
+      else eb.textContent = window.t(EFF_KEY[own || (EFFORT.find((e) => e[0] === lvl) || EFFORT[0])[0]]);
       const effB = $("effBtn");
       if (effB) effB.title = agentEff ? window.t("mpick.eff_agent")
         : onFallback() ? window.t("mpick.eff_fallback", { nha: route.name || route.provider }) : "";
     }
+    renderAi();
     renderFast();
   }
 
@@ -399,6 +462,7 @@
   // Where the slider's level goes: the assistant's own level, the fallback card's own effort while one answers (its card
   // on the Models page; the chosen card's stays as it was), else the chosen card's.
   async function saveEffort(v) {
+    await aiOff();
     if (laNv()) {
       const sid = curSid();
       if (sid) { nvEff = v; renderBar(); await ghimMucNv(sid, v); }
@@ -600,6 +664,7 @@
     // 0.285.0 (owner, 22/10/2026): in an assistant's chat (any partner, TISA Core) the choice pins THAT chat only. It
     // used to also rewrite the main chat's model. An assistant chat with no pin follows the main chat's model.
     if (!agentEff && !laNv()) await saveModel({ main: { provider: prov, model: model } });
+    await aiOff();
     const sid = curSid();
     if (sid) {
       sessionPin = { provider: prov, model: model };
@@ -645,6 +710,8 @@
   }
 
   document.addEventListener("click", async (e) => {
+    if (e.target.closest("#aiRow")) { await aiToggle(); return; }
+    if (e.target.closest("#aiBtn")) { close(); effClose(); await aiToggle(); return; }
     if (sheetMode() || sheetIsOpen()) {
       // Phone: the three chips are one pill and one sheet. Only a tap on the dim part or on X closes it.
       const up = sheetIsOpen();
@@ -706,6 +773,7 @@
   window.TISAModelBar = {
     claimPending: function (sid) {
       const cho = [];
+      if (sid && aiOn()) cho.push(aiPin(sid, true));
       if (laNv() && nvEffCho && sid) { nvEff = nvEffCho; nvEffCho = null; cho.push(ghimMucNv(sid, nvEff)); }
       if (pendingPin && sid) {
         sessionPin = pendingPin; pinSid = sid;
@@ -730,7 +798,10 @@
     noteRoute: function (sid, d) {
       if (!sid || !d || !d.provider) return "";
       const line = routeLine(sid, d);
-      if (sid === curSid()) { setRoute(d); renderBar(); if (isOpen()) renderPop(); }
+      if (sid === curSid()) {
+        if (d.tu_chon) ai = Object.assign({}, ai, d.tu_chon, { bat: true });
+        setRoute(d); renderBar(); if (isOpen()) renderPop();
+      }
       return line;
     },
     closeAll: function () { close(); effClose(); closePlus(); },
