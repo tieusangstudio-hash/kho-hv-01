@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.30] - 2026-12-31
+### Added
+- **TISA V6.30: the AI Team office is rebuilt, with a 3D seaside view and a meeting room you talk in.** Every teammate is a robot in its own colour, so you can tell them apart. Click one to call them: you speak, they answer out loud and take the job.
+- **Group meetings:** say who should join or click their name, and teammates talk with each other and with you. Work handed out in the room first appears as a card you can cancel, then it becomes a real task. A beam of light travels from the person assigning to the person receiving.
+- **Each teammate has their own Vietnamese voice, with no ChatGPT plan and no fee.** TISA BOT matches male and female voices to names, from 25 voices across three regions, in both the chat and the meeting room. Under Settings, Voice you can choose one voice per teammate or one voice for everyone, and change anyone's voice.
+- **Floating call window:** move to another page during a call and you still see who you are talking to, with buttons to mute, stop the reply and hang up.
+### Improved
+- The Vietnamese voices download once in the background after updating, about 600 MB, and TISA BOT stays usable meanwhile. Machines with under 6 GB of memory, under 3 GB of free disk or slow speech use the free Microsoft voices instead, still matching male and female. You can remove the voices in Settings.
+- The 2D view and the old scene are still there, one button away. Machines that cannot run 3D show 2D automatically.
+### Fixed
+- During a call, opening another teammate no longer sends what you say to the one on screen.
+
 ## [0.900.29] - 2026-12-31
 ### Added
 - **TISA V6.29: send message 2 while job 1 is running: job 1 keeps going and message 2 still gets an answer.** Ask "how far along are you?" or any quick question and TISA BOT answers on the side while it works, using much less of your plan. Add a request to job 1 and it is taken into the job without starting over.

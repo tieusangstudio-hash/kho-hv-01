@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.30] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.30: Văn phòng của Đội Quân AI làm lại, có cảnh biển 3D và phòng họp nói chuyện.** Mỗi cộng sự là một robot một màu riêng, nhìn là nhận ra. Bấm vào ai là gọi người đó: anh/chị nói bằng giọng, người đó trả lời bằng giọng và nhận việc luôn.
+- **Phòng họp nhiều người:** nói "gọi Linh với Dũng vô đây" hoặc bấm tên để mời thêm, các cộng sự trao đổi với nhau và với anh/chị. Giao việc trong phòng thì có thẻ hiện ra trước, bấm Huỷ được, sau đó việc mới được tạo thật. Lúc giao việc có tia sáng bay từ người giao tới người nhận.
+- **Mỗi cộng sự một giọng Việt riêng, không cần gói ChatGPT, không tốn phí.** TISA BOT xếp giọng nam nữ theo tên, có 25 giọng ba miền. Dùng cho cả ô chat lẫn phòng họp. Vào Cài đặt, phần Giọng nói để chọn: mỗi cộng sự một giọng, hoặc một giọng cho tất cả, và đổi giọng cho từng người.
+- **Cửa sổ cuộc gọi nổi:** đang Đàm thoại mà sang trang khác thì vẫn thấy mình đang nói với ai, có nút tắt micro, dừng nói, cúp máy.
+### Cải thiện
+- Bộ giọng Việt tự tải ngầm một lần sau khi cập nhật, khoảng 600 MB, trong lúc tải vẫn dùng TISA BOT bình thường. Máy dưới 6 GB bộ nhớ, ổ đĩa còn dưới 3 GB hoặc máy đọc chậm thì dùng giọng miễn phí của Microsoft, vẫn đúng nam nữ. Không muốn dùng thì gỡ trong Cài đặt.
+- Văn phòng vẫn giữ kiểu xem 2D và cảnh cũ, đổi qua lại bằng một nút. Máy không chạy được 3D thì tự hiện 2D.
+### Sửa lỗi
+- Đang gọi với một cộng sự mà mở cộng sự khác thì câu nói không còn rơi nhầm sang người đang xem.
+
 ## [0.900.29] - 2026-12-31
 ### Thêm mới
 - **Bộ TISA V6.29: đang làm việc 1 mà anh/chị nhắn tin 2 thì việc 1 vẫn chạy, tin 2 vẫn được trả lời.** Hỏi "tới đâu rồi", hỏi thêm một câu thì TISA BOT trả lời riêng ngay trong lúc làm, đỡ tốn lượt của gói. Nhắn thêm yêu cầu cho việc 1 thì TISA BOT ghi nhận và làm theo luôn, không phải làm lại từ đầu.
