@@ -155,7 +155,6 @@ html:root .rail .rail-sys .graph-stats { color: #d7dbf5; }
   html:root .rail .rail-sys .graph-stats { grid-column: 1 / -1; order: 5; margin: 0; text-align: center; font-size: 12.5px; }
 }
 
-#wsNhanBan[hidden] { display: none; }
 
 /* ---------- Đội Quân AI: trang con trong khung TISA BOT (tisa-doi-quan.js) ---------- */
 .tisa-dq-khung { position: fixed; top: var(--topbar-h); right: 0; bottom: 0; left: var(--rail-w); z-index: 45; background: var(--bg); }
@@ -401,18 +400,8 @@ html:root .rail.collapsed .rail-brand::after { display: none !important; }
 .rail.collapsed .tisa-ban .tb-cap { height: 28px; padding: 0; }
 
 /* ---------- Điện thoại: nút đủ to để bấm, thanh công cụ một hàng cân đối (chủ góp ý 10/11/2026: "nút bấm này nhỏ quá") ----------
-   Hỏi chuyên gia / Giao dự án (.ws-bar) và Hỏi nhanh (.chatpage-bar): hai nút thu/mở khung 40px ở hai đầu, các nút chữ chia đều ở giữa. */
+   Thanh của Hỏi nhanh (.chatpage-bar). Thanh của Hỏi chuyên gia (.ws-bar) nằm ở mục "Hỏi chuyên gia: một hàng, một bảng" cuối tệp. */
 @media (max-width: 860px) {
-  .ws-bar { display: grid !important; grid-template-columns: 40px minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, .95fr) 40px; gap: 6px; align-items: stretch; }
-  .ws-bar > * { min-width: 0; margin: 0 !important; }
-  .ws-bar > .ws-ico, .ws-bar > .ws-btn { border: 1.5px solid color-mix(in srgb, var(--tisa-chinh, #172f72) 22%, transparent) !important; background: transparent !important; }
-  .ws-bar > .ws-ico { grid-row: 1; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 12px; color: var(--text2, #4b5675); }
-  .ws-bar > #wsLeftBtn { grid-column: 1; }
-  .ws-bar > #wsRightBtn { grid-column: 5; }
-  .ws-bar > .ws-ico svg { width: 19px; height: 19px; }
-  .ws-bar > .ws-btn { grid-row: 1; height: 40px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    font-size: 12.5px; border-radius: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ws-bar > .ws-btn svg { flex: none; width: 14px; height: 14px; }
   .chatpage-bar { gap: 8px; align-items: center; }
   .chatpage-bar .cp-ico-btn { width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; border-radius: 12px; }
   .chatpage-bar .cp-ico-btn svg { width: 19px; height: 19px; }
@@ -420,39 +409,6 @@ html:root .rail.collapsed .rail-brand::after { display: none !important; }
   .info-i { min-width: 26px; min-height: 26px; }
   #effBtn.cp-eff, .mb-chip { min-height: 34px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
 }
-@media (max-width: 380px) {
-  .ws-bar > .ws-btn svg { display: none; }
-}
-
-/* ---------- V2.95: thanh nút Hỏi chuyên gia / Giao dự án làm nổi bật, đẹp hơn (chủ góp ý 16/11/2026) ----------
-   Cả thanh là một khay bo tròn nổi nhẹ. Hai nút đóng/mở khung hai bên là ô vuông có viền, sáng lên (xanh đậm, chữ trắng) khi khung đang mở
-   (tisa-giao-dien.js gắn aria-pressed). "Hội thoại mới" là nút cam nổi nhất vì là việc hay làm nhất; các nút còn lại có ô icon màu.
-   Màu lấy từ biến --mm-* (tisa-mat-moi.css) nên tự đúng ở cả tông tối (mặc định) và tông sáng. */
-.ws-bar { position: relative; gap: 8px !important; padding: 6px !important; margin: 0 0 10px; border-radius: 18px;
-  background: var(--mm-card, #ffffff); border: 1px solid var(--mm-line, rgba(23, 47, 114, .13)); box-shadow: var(--mm-sh1, 0 10px 24px -16px rgba(23, 47, 114, .55)); }
-.ws-bar > .ws-ico { display: inline-grid; place-items: center; width: 42px; height: 40px; padding: 0 !important; border-radius: 13px;
-  color: var(--mm-ink, #172f72) !important; background: var(--mm-soft2, #e8eeff) !important; border: 1.5px solid var(--mm-line2, rgba(23, 47, 114, .24)) !important;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease, color .15s ease; }
-.ws-bar > .ws-ico svg { width: 20px; height: 20px; stroke-width: 2; }
-.ws-bar > .ws-ico:hover { transform: translateY(-1px); border-color: var(--tisa-nhan, #ff6b35) !important; box-shadow: var(--mm-sh1, 0 8px 16px -8px rgba(23, 47, 114, .5)); }
-.ws-bar > .ws-ico:active { transform: translateY(0) scale(.96); }
-.ws-bar > .ws-ico[aria-pressed="true"] { color: #ffffff !important; border-color: transparent !important;
-  background: linear-gradient(135deg, #2c4bb8, #3b5bdb) !important;
-  box-shadow: 0 8px 18px -8px rgba(59, 91, 219, .8), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.ws-bar > .ws-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 13px;
-  font-weight: 650; color: var(--mm-ink, #172f72) !important; background: var(--mm-card, #ffffff) !important; border: 1.5px solid var(--mm-line2, rgba(23, 47, 114, .16)) !important;
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-.ws-bar > .ws-btn:hover { transform: translateY(-1px); border-color: var(--tisa-nhan, #ff6b35) !important; box-shadow: var(--mm-sh1, 0 8px 16px -10px rgba(23, 47, 114, .5)); }
-.ws-bar > .ws-btn:active { transform: translateY(0) scale(.98); }
-.ws-bar > .ws-btn svg { flex: none; box-sizing: content-box; width: 15px; height: 15px; padding: 4px; border-radius: 9px; }
-.ws-bar > #wsFiles svg { color: #6f8cff; background: rgba(91, 124, 255, .16); }
-.ws-bar > #wsNhanBan svg { color: #a78bfa; background: rgba(124, 58, 237, .16); }
-.ws-bar > #wsNewChat { color: #ffffff !important; border-color: transparent !important; text-shadow: 0 1px 0 rgba(0, 0, 0, .12);
-  background: linear-gradient(135deg, var(--tisa-nhan, #ff6b35), #ff3d7f) !important;
-  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--tisa-nhan, #ff6b35) 90%, transparent), inset 0 1px 0 rgba(255, 255, 255, .3); }
-.ws-bar > #wsNewChat:hover { filter: brightness(1.06); border-color: transparent !important; }
-.ws-bar > .ws-btn:focus-visible, .ws-bar > .ws-ico:focus-visible { outline: 3px solid color-mix(in srgb, var(--tisa-nhan, #ff6b35) 55%, transparent); outline-offset: 2px; }
-@media (min-width: 861px) { .ws-bar > .ws-btn { padding: 0 16px; font-size: 13.5px; } }
 
 /* ---------- V2.75: Giao dự án + Đội Quân AI chung một khung (chủ chọn Mẫu B, 10/11/2026) ----------
    Dòng Giao dự án là nút tím có mũi tên, 3 ô số Đang làm / Chờ duyệt / Đã xong, rồi 5 mục Đội Quân AI luôn hiện.
@@ -546,43 +502,10 @@ html:root .rail.collapsed .tkg-ds .rail-lbl { display: none; }
 }
 @media (min-width: 601px) and (prefers-reduced-motion: reduce) { html:root .ord-sheet { animation: none; } }
 
-/* ---------- V2.95: nút "Hội thoại cũ" thay chỗ nút Nhân bản (chủ 16/11/2026); Nhân bản vẫn còn trong menu ba chấm của từng cộng sự ---------- */
-.ws-bar > #wsNhanBan { display: none !important; }
-.ws-bar > #wsLichSu svg { color: #2dd4bf; background: rgba(13, 148, 136, .18); }
-.ws-bar > #wsLichSu[hidden] { display: none !important; }
-@media (max-width: 860px) {
-  /* Điện thoại: 5 ô một hàng: thu/mở trái, Tài liệu (chỉ biểu tượng), Hội thoại mới (giãn), Hội thoại cũ (chỉ biểu tượng), thu/mở phải. */
-  .ws-bar { grid-template-columns: 42px 44px minmax(0, 1fr) 44px 42px !important; }
-  .ws-bar > #wsFiles { grid-row: 1; grid-column: 2; padding: 0 !important; }
-  .ws-bar > #wsNewChat { grid-row: 1; grid-column: 3; padding: 0 6px !important; font-size: 13.5px !important; }
-  .ws-bar > #wsLichSu { grid-row: 1; grid-column: 4; padding: 0 !important; }
-  .ws-bar > #wsRightBtn { grid-row: 1; grid-column: 5; }
-  .ws-bar > #wsFiles .ws-files-lbl, .ws-bar > #wsLichSu span { display: none; }
-  .ws-bar > #wsFiles svg, .ws-bar > #wsLichSu svg { display: block !important; width: 18px; height: 18px; padding: 5px; }
-}
 .aj-multi { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 2px; padding: 8px 10px; border-radius: 10px; cursor: pointer; line-height: 1.4;
   background: color-mix(in srgb, var(--tisa-nhan, #ff6b35) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--tisa-nhan, #ff6b35) 45%, transparent); font-size: 13px; }
 .aj-multi input { margin-top: 2px; flex: none; accent-color: var(--tisa-nhan, #ff6b35); }
 .aj-multi-n { color: var(--tisa-nhan, #ff6b35); }
-
-/* Thanh nút theo bề ngang của KHUNG CHAT (không theo cả cửa sổ). Nút đóng/mở khung phải được GHIM ở góc phải thanh, nên dù phóng to
-   hay cửa sổ hẹp, nút vẫn luôn thấy; các nút còn lại tự co (chỉ còn biểu tượng) rồi xuống hàng, không bao giờ đẩy nút đó ra ngoài. */
-.ws-main { container-type: inline-size; container-name: wsmain; }
-@media (min-width: 861px) {
-  .ws-bar { flex-wrap: wrap; padding-right: 60px !important; min-height: 52px; }
-  .ws-bar > #wsRightBtn { position: absolute; top: 6px; right: 6px; margin: 0 !important; z-index: 2; }
-}
-@container wsmain (max-width: 640px) {
-  .ws-bar > #wsFiles .ws-files-lbl, .ws-bar > #wsLichSu span { display: none; }
-  .ws-bar > #wsFiles, .ws-bar > #wsLichSu { padding-left: 11px !important; padding-right: 11px !important; }
-}
-@container wsmain (max-width: 330px) {
-  .ws-bar { padding-right: 6px !important; }
-  .ws-bar > #wsRightBtn { position: static !important; margin-left: auto !important; }
-}
-/* Nút X trong khung phải: luôn hiện (trước chỉ hiện khi màn hẹp), để đóng khung được ở mọi cỡ chữ và mọi mức phóng to. */
-.ws-panel-close { display: flex !important; align-self: flex-end; flex: none; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 11px; border: 1.5px solid var(--mm-line2, rgba(23, 47, 114, .18)); background: var(--mm-card, #fff); color: var(--mm-ink, #172f72); cursor: pointer; }
-.ws-panel-close:hover { border-color: var(--tisa-nhan, #ff6b35); color: var(--tisa-nhan, #ff6b35); }
 
 /* V2.95 (chủ 17/11/2026): số việc "Cần anh" ngay trên mục menu (thay hàng 3 ô số cũ). Màu đặc, không bóng sáng. */
 html:root .rail .rail-item[data-dem]::after { content: attr(data-dem); margin-left: auto; flex: none; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
@@ -623,3 +546,149 @@ html:root .rail .tisa-ghim .rail-item[data-page="dq-video"] .rail-ico {
 html:root .rail .tisa-ghim .rail-item[data-page="dq-video"] .rail-phu { color: #ffb38a; }
 html:root .rail .tisa-ghim .rail-item[data-page="dq-video"].active .rail-phu { color: #c2410c; }
 html:root .rail .tisa-ghim .rail-item[data-page="dq-video"]::after { content: none; display: none; }
+
+/* ==========================================================================================================
+   Hỏi chuyên gia: một hàng, một bảng (chủ 31/12/2026: "bên tay phải và cái hàng ngang ở phía trên đang bị rối quá")
+   - Thanh trên chỉ còn MỘT hàng: mở danh sách, tên cộng sự, Lịch sử, Kho tệp, Trình duyệt, Hội thoại mới, mở bảng phải.
+     Chỉ "Hội thoại mới" có màu nổi; nút khác để trơn. Nút co theo bề ngang KHUNG CHAT (container wsmain), không xuống hàng.
+   - Bảng phải mở rồi thì hai lối tắt Lịch sử, Kho tệp và nút mở bảng tự ẩn: thẻ của chúng đã nằm ngay bên cạnh.
+   - Bảng phải: bốn thẻ đều có chữ, nút đóng cùng hàng; ngăn Tài liệu / Đã làm ra / Đã học nằm trong thẻ Kho tệp.
+   Màu lấy từ biến --mm-* (tisa-mat-moi.css) nên đúng ở cả tông sáng và tông tối.
+   ========================================================================================================== */
+.ws-main { container-type: inline-size; container-name: wsmain; }
+html:root .wspage .ws-bar { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-height: 56px; padding: 6px; margin: 0 0 10px;
+  border-radius: 18px; background: var(--mm-card, #fff); border: 1px solid var(--mm-line, rgba(23, 47, 114, .13)); box-shadow: var(--mm-sh1, none); }
+html:root .wspage .ws-bar > * { flex: none; margin: 0; }
+html:root .wspage .ws-bar > [hidden] { display: none; }
+
+html:root .wspage .ws-bar > .ws-ico { display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; color: color-mix(in srgb, var(--mm-ink) 78%, var(--mm-base)); }
+html:root .wspage .ws-bar > .ws-ico svg { width: 20px; height: 20px; }
+html:root .wspage .ws-bar > .ws-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 12px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--mm-ink); font-size: 14px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+html:root .wspage .ws-bar > .ws-btn svg { flex: none; width: 18px; height: 18px; }
+html:root .wspage .ws-bar > .ws-ico:hover, html:root .wspage .ws-bar > .ws-btn:hover { background: var(--mm-soft2); color: var(--mm-ink); box-shadow: none !important; }
+html:root .wspage .ws-bar > .ws-ico[aria-pressed="true"] { box-shadow: none !important; }
+html:root .wspage .ws-bar > .tkd-mo-nut[aria-pressed="true"] { background: var(--mm-or-wash); color: var(--mm-or-ink, var(--mm-or)); }
+html:root .wspage .ws-bar > :is(.ws-ico, .ws-btn):focus-visible { outline: 3px solid color-mix(in srgb, var(--mm-or) 55%, transparent); outline-offset: 1px; }
+html:root .wspage .ws-bar .ws-rtab-dot { position: absolute; top: 7px; left: 24px; }
+
+/* Thứ tự nhìn thấy: Trình duyệt đứng trước nút chính, dù được chèn vào sau. */
+html:root .wspage .ws-bar > .tkd-mo-nut { order: 1; }
+html:root .wspage .ws-bar > #wsNewChat { order: 2; margin-left: 4px; padding: 0 16px; border-radius: 13px; color: #fff; font-weight: 700;
+  background: linear-gradient(135deg, var(--tisa-nhan, #ff6b35), #ff3d7f); }
+html:root .wspage .ws-bar > #wsNewChat:hover { color: #fff; filter: brightness(1.06); background: linear-gradient(135deg, var(--tisa-nhan, #ff6b35), #ff3d7f); }
+html:root .wspage .ws-bar > #wsNewChat .ws-moi-ngan { display: none; }
+html:root .wspage .ws-bar > #wsRightBtn { order: 3; }
+
+/* Tên cộng sự: chiếm phần còn lại của hàng, dài quá thì cắt bằng ba chấm. */
+html:root .wspage .ws-bar > .ws-idrow { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; }
+html:root .wspage .ws-bar .ws-id { flex: 0 1 auto; min-width: 0; margin: 0; padding: 0 4px; gap: 10px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html:root .wspage .ws-bar .ws-id strong { font-size: 16px; }
+html:root .wspage .ws-bar .ws-marks-host { margin-left: 0; }
+html:root .wspage .ws-bar .ws-id .pg-loading { min-width: 0; min-height: 0; padding: 0; margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .wspage .ws-bar > .ws-proj-host { flex: 0 1 auto; min-width: 0; max-width: 34%; overflow: hidden; }
+/* Mở cuộc bị lỗi: câu báo và nút Thử lại cần chỗ, cho tên xuống một hàng riêng. */
+html:root .wspage .ws-bar:has(.ws-err) { flex-wrap: wrap; }
+html:root .wspage .ws-bar:has(.ws-err) > .ws-idrow { flex: 1 0 100%; order: 9; padding: 2px 6px 4px; }
+html:root .wspage .ws-bar .ws-id:has(.ws-err) { flex-wrap: wrap; row-gap: 6px; }
+html:root .wspage .ws-bar .ws-id .ws-err { flex: 1 1 200px; white-space: normal; }
+
+/* Bảng phải đang mở (màn rộng): bỏ ba nút trùng với nó. */
+@media (min-width: 1061px) {
+  html:root .wspage.phai-hien .ws-bar > :is(.ws-mo, #wsRightBtn) { display: none; }
+}
+/* Khung chat vừa: chữ nằm dưới biểu tượng, vẫn đọc được mà không chiếm ngang. */
+@container wsmain (max-width: 860px) {
+  html:root .wspage .ws-bar > :is(.ws-mo, .tkd-mo-nut) { flex-direction: column; gap: 3px; height: 46px; min-width: 60px; padding: 0 6px; font-size: 12px; }
+  html:root .wspage .ws-bar > .ws-mo .ws-rtab-dot { top: 3px; left: auto; right: 14px; }
+}
+/* Khung chat hẹp (bảng phải mở trên máy nhỏ, hay điện thoại): nút chính còn "+ Mới". */
+@container wsmain (max-width: 560px) {
+  html:root .wspage .ws-bar { gap: 2px; }
+  html:root .wspage .ws-bar > #wsNewChat { padding: 0 12px; gap: 5px; }
+  html:root .wspage .ws-bar > #wsNewChat .ws-moi-dai { display: none; }
+  html:root .wspage .ws-bar > #wsNewChat .ws-moi-ngan { display: inline; }
+}
+@container wsmain (max-width: 500px) {
+  html:root .wspage .ws-bar > .ws-mo { display: none; }          /* có sẵn trong bảng phải, bấm nút góc phải là tới */
+  html:root .wspage .ws-bar .ws-id { gap: 8px; }
+}
+/* Hàng nút dưới ô nhập: hẹp quá thì nhóm chọn AI xuống một hàng riêng, không đè lên nút mic. */
+@container wsmain (max-width: 500px) {
+  html:root .wspage .ws-main #cpRow { flex-wrap: wrap; row-gap: 6px; }
+  html:root .wspage .ws-main #cpRow > #cpChips { order: 9; flex: 1 0 100%; min-width: 0; margin: 0; justify-content: flex-start; }
+  html:root .wspage .ws-main #cpRow > #dictBtn { margin-left: auto; }
+}
+@container wsmain (max-width: 400px) {
+  html:root .wspage .ws-bar > .tkd-mo-nut { min-width: 42px; width: 42px; }
+  html:root .wspage .ws-bar > .tkd-mo-nut .ws-mo-lbl { display: none; }
+  html:root .wspage .ws-bar .ws-id strong { font-size: 15px; }
+}
+@container wsmain (max-width: 300px) {
+  html:root .wspage .ws-bar .ws-id > :is(.agent-avatar, .ic, svg, img) { display: none; }
+}
+
+/* Điện thoại: tên cộng sự là thứ cần đọc nhất, nên nút chính chỉ còn dấu cộng và tên được hai dòng. */
+@media (max-width: 600px) {
+  html:root .wspage .ws-bar .ws-id > :is(.agent-avatar, .ic, svg, img) { display: none; }
+  html:root .wspage .ws-bar .ws-id strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; font-size: 14px; line-height: 1.25; max-height: 2.4em; padding: 0; }
+  html:root .wspage .ws-bar > .ws-idrow { gap: 4px; }
+  html:root .wspage .ws-bar > #wsNewChat { width: 42px; padding: 0; margin: 0 2px; }
+  html:root .wspage .ws-bar > #wsNewChat .ws-moi-ngan { display: none; }
+}
+
+/* ---------- Bảng bên phải ---------- */
+html:root .wspage > .ws-right { padding: 14px 14px 12px; gap: 10px; }
+.ws-rdau { flex: none; display: flex; align-items: center; gap: 6px; }
+html:root .wspage .ws-rdau .ws-rtabs { flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px; gap: 2px; border-radius: 15px; }
+html:root .wspage .ws-rtabs .cside-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 5px 2px; flex-direction: column; justify-content: center; gap: 3px;
+  font-size: 12px; font-weight: 600; line-height: 1.15; border-radius: 11px; overflow: visible; }
+html:root .wspage .ws-rtabs .cside-tab[hidden] { display: none; }
+html:root .wspage .ws-rtabs .cside-tab svg { display: block; width: 18px; height: 18px; }
+html:root .wspage .ws-rtabs .cside-tab .ws-rtab-lbl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root .wspage .ws-rtabs .ws-rtab-dot { position: absolute; top: 5px; left: calc(50% + 9px); }
+html:root .wspage .ws-rdau .ws-panel-close { flex: none; align-self: center; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: color-mix(in srgb, var(--mm-ink) 70%, var(--mm-base)); cursor: pointer; }
+html:root .wspage .ws-rdau .ws-panel-close:hover { background: var(--mm-soft2); color: var(--mm-ink); }
+html:root .wspage .ws-rdau .ws-panel-close svg { width: 18px; height: 18px; }
+@media (min-width: 1061px) and (max-width: 1240px) { html:root .wspage > .ws-right { width: var(--ws-right-w, 312px); } }
+@media (max-width: 1060px) { html:root .wspage > .ws-right { width: min(400px, 92vw); } }
+
+/* Thẻ Lịch sử: ô tìm lên đầu, hai bộ lọc chung một hàng, rồi tới danh sách. */
+html:root .wspage .ws-right .cside-gon .cside-pane.on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content;
+  grid-template-rows: max-content max-content max-content minmax(0, 1fr); gap: 8px; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > * { grid-column: 1 / -1; min-width: 0; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-new { grid-row: 1; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-search { grid-row: 2; margin: 0; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-nv { grid-row: 3; grid-column: 1; margin: 0; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-proj { grid-row: 3; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-nv:not([hidden]) ~ .cside-proj { grid-column: 2; }
+html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-list { grid-row: 4; }
+html:root .wspage .ws-right .cside-nv label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:root .wspage .ws-right .cside-nv label { display: block; }
+html:root .wspage .ws-right .cside-nv select { width: 100%; height: 38px; min-height: 38px; padding: 0 28px 0 10px; border-radius: 10px; font-size: 13px; text-overflow: ellipsis; }
+/* Đang xem lịch sử của nhân viên: câu giải thích cần cả hàng, bộ lọc project không áp dụng cho nhân viên. */
+html:root .wspage .ws-right .cside-dang-xem-nv .cside-pane.on > .cside-nv { grid-column: 1 / -1; }
+html:root .wspage .ws-right .cside-dang-xem-nv .cside-pane.on > .cside-proj { display: none; }
+/* "Hội thoại mới" đã nằm trên thanh khung chat. Màn hẹp thì bảng này che thanh đó nên giữ nút. */
+@media (min-width: 1061px) { html:root .wspage .ws-right .cside-gon .cside-pane.on > .cside-new { display: none; } }
+
+/* Thẻ Kho tệp: ngăn tài liệu nằm tại chỗ (sessions-ui.js pdVaoNeo). */
+html:root .ws-rpane[data-rpane="kho"].on { overflow: hidden; padding: 0; margin: 0; }
+html:root .pd-wrap.pd-neo { position: static; inset: auto; z-index: auto; flex: 1 1 auto; min-height: 0; }
+html:root .pd-wrap.pd-neo.on { display: flex; flex-direction: column; }
+html:root .pd-neo > .pd-scrim, html:root .pd-neo .pd-grip, html:root .pd-neo .pd-head { display: none; }
+html:root .pd-neo .pd-panel { position: relative; inset: auto; width: 100%; max-width: none; height: auto; max-height: none; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; transform: none; }
+html:root .pd-neo .pd-tabs { padding: 0; gap: 4px; }
+html:root .pd-neo .pd-tab { padding: 9px 4px; font-size: 13px; white-space: nowrap; }
+html:root .pd-neo .pd-scope { padding: 10px 0 0; }
+html:root .pd-neo .pd-sc { padding: 9px 10px; align-items: center; }
+html:root .pd-neo .pd-sc-ico { display: none; }
+html:root .pd-neo .pd-sc-txt b { font-size: 14px; white-space: nowrap; }
+html:root .pd-neo .pd-sc-txt small { display: none; }            /* dòng giải thích ngay bên dưới đã nói đủ */
+html:root .pd-neo .pd-sc-hint { font-size: 13px; }
+html:root .pd-neo .pd-body { padding: 12px 2px 8px; }
+html:root .pd-neo .pd-body.pd-khung { padding: 6px 0 0; margin: 0 -14px; }
+@media (prefers-reduced-motion: reduce) { html:root .wspage .ws-bar > * { transition: none; } }

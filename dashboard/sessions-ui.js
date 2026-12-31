@@ -741,6 +741,52 @@
   }
 
   // ── Ngăn kéo ─────────────────────────────────────────────────────────────────
+  // Trang Cộng sự (31/12/2026): ngăn này nằm LUÔN trong thẻ "Kho tệp" của cột phải, không trượt đè lên khung chat nữa.
+  // `pdNeo` = khung đang chứa nó ở đó; null = ngăn kéo nổi như cũ (project, trang Trò chuyện, Studio). Vẫn một node duy nhất.
+  var pdNeo = null, KHOA_TAB_NEO = "tisa_ws_kho_tab";
+  function pdRoiNeo() {
+    if (!pdNeo) return;
+    pdNeo = null;
+    if (!pdEl) return;
+    pdEl.classList.remove("pd-neo", "on");
+    pdEl.querySelector(".pd-body").innerHTML = "";     // khung "Đã làm ra" tự hỏi máy chủ mỗi 30 giây: rời thẻ là thôi
+    var panel = pdEl.querySelector(".pd-panel");
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
+    document.body.appendChild(pdEl);
+  }
+  function pdVaoNeo(host) {
+    pdDung();
+    if (pdNeo === host && pdEl.parentNode === host) return;
+    pdNeo = host;
+    host.appendChild(pdEl);
+    pdEl.classList.add("pd-neo");
+    document.body.classList.remove("pd-open");
+    var panel = pdEl.querySelector(".pd-panel");
+    panel.setAttribute("role", "region"); panel.removeAttribute("aria-modal");
+  }
+  // Ngăn nổi thì khoá nền; ngăn đang nằm trong cột phải thì chỉ hiện ra tại chỗ.
+  function pdHien() {
+    pdEl.classList.add("on");
+    if (!pdNeo) document.body.classList.add("pd-open");
+  }
+  /** Tab đứng sẵn khi mở. Trong cột phải thì nhớ tab lần trước (mặc định "Đã làm ra": chỗ hay tìm nhất). */
+  function pdTabDau() {
+    if (!pdNeo) return "files";
+    var k = ""; try { k = localStorage.getItem(KHOA_TAB_NEO) || ""; } catch (e) {}
+    return k === "files" || k === "learned" || k === "lamra" ? k : (window.TISA_NV ? "files" : "lamra");
+  }
+  /** Gắn ngăn vào cột phải cho một cộng sự (có `slug`), hoặc cho cuộc đang mở (Quy trình, không có `slug`).
+   *  `opts.tab` mở đúng một tab, `opts.phamVi` = "agent" | "cuoc". */
+  function neoKhoTep(host, slug, ten, opts) {
+    var o = opts || {};
+    if (!host) return;
+    if (o.tab) { try { localStorage.setItem(KHOA_TAB_NEO, o.tab); } catch (e) {} }
+    pdVaoNeo(host);
+    if (slug) openTaiLieuCongSu(slug, ten, o.phamVi, true);
+    else if (currentId()) { pdCongSu = null; openCuocDrawer(true); }
+    else { pdCheDo = "cuoc"; pdCongSu = null; cuocTS = { files: [], links: [] }; projTab = "files"; pdHien(); veDrawer(); }
+  }
+
   function pdDung() {
     if (pdEl) return pdEl;
     pdEl = el(
@@ -892,8 +938,11 @@
     // 2026-11-16 (owner): an assistant also has a Learned tab, what it learnt while working. Opened from the Cộng sự
     // page it stays there on both scopes: the lessons belong to the assistant, whichever documents scope is showing.
     // V5.30: "Đã làm ra" = mọi tệp cộng sự này đã tạo, trang Kho tệp ở bản gọn. Chỉ admin mở được trang đó.
-    if (laHocTroLy()) return [tabDocs].concat(window.TISA_NV ? [] : [{ k: "lamra", ico: "folder-open", nhan: pdT("proj.tab_made"), n: 0 }],
-      [{ k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: soBaiHoc() }]);
+    if (laHocTroLy()) {
+      var tabHoc = { k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: soBaiHoc() };
+      var tabRa = window.TISA_NV ? [] : [{ k: "lamra", ico: "folder-open", nhan: pdT("proj.tab_made"), n: 0 }];
+      return pdNeo ? tabRa.concat([tabDocs, tabHoc]) : [tabDocs].concat(tabRa, [tabHoc]);
+    }
     if (pdLaCuoc() || pdLaAgent()) return [tabDocs];
     // 2026-11-13: what TISA BOT learnt about the project while working in it. Right after the instructions: both are
     // context that rides on every turn, one written by the owner and one mostly by TISA BOT.
@@ -920,6 +969,7 @@
   async function openCuocDrawer(giuCongSu) {
     var sid = currentId();
     if (!sid) return;
+    if (!giuCongSu) pdRoiNeo();
     pdDung();
     if (!giuCongSu) pdCongSu = null;
     pdCheDo = "cuoc";
@@ -928,8 +978,7 @@
     // Reset y như openProjDrawer: form tìm/tải còn mở từ lần trước là mở khung ra đã thấy
     // một ô nhập lạ, không rõ nó thuộc về cái gì.
     pdFormFile = false; pdFileMode = "search";
-    pdEl.classList.add("on");
-    document.body.classList.add("pd-open");
+    pdHien();
     cuocTS = { files: [], links: [], dangTai: true };
     veDrawer();
     await napCuocTS();
@@ -942,6 +991,7 @@
     try {
       var d = await (await fetch("/sessions/" + encodeURIComponent(sid) + "/assets?brain=" +
                                  encodeURIComponent(brain()))).json();
+      if (pdNeo && sid !== currentId()) return;         // cột phải: đã sang cuộc khác trong lúc chờ
       cuocTS = (d && d.ok) ? { files: d.files || [], links: d.links || [] }
                            : { files: [], links: [], loi: true };
     } catch (e) { cuocTS = { files: [], links: [], loi: true }; }
@@ -960,6 +1010,7 @@
 
   async function openAgentDrawer(slug, ten, giuCongSu) {
     if (!slug) return;
+    if (!giuCongSu) pdRoiNeo();
     pdDung();
     if (!giuCongSu) pdCongSu = null;
     pdCheDo = "agent";
@@ -968,9 +1019,8 @@
     pdFormFile = false; pdFileMode = "search";
     // Trợ lý không có tab Hướng dẫn, mà projTab có thể còn đứng ở "instr" từ lần mở project
     // trước. veThanhTab() tự nắn lại, nhưng nắn SAU khi veDrawer đã vẽ thân theo tab cũ.
-    projTab = "files";
-    pdEl.classList.add("on");
-    document.body.classList.add("pd-open");
+    projTab = pdTabDau();
+    pdHien();
     agentTS = { slug: slug, name: ten || slug, files: [], links: [], dangTai: true };
     napHocVaVe(slug);
     veDrawer();
@@ -984,6 +1034,7 @@
     try {
       var d = await (await fetch("/agents/" + encodeURIComponent(slug) + "/assets?brain=" +
                                  encodeURIComponent(brain()))).json();
+      if (pdCongSu && pdCongSu.slug !== slug) return;   // đã sang cộng sự khác trong lúc chờ
       agentTS = (d && d.ok)
         ? { slug: slug, name: d.name || co.name, files: d.files || [], links: d.links || [], repos: d.repos || [] }
         : { slug: slug, name: co.name, files: [], links: [], loi: true };
@@ -1020,10 +1071,15 @@
   /** Mở tài liệu cho một trợ lý ở trang Cộng sự. `phamVi`: "agent" | "cuoc" | bỏ trống =
    *  phạm vi lần trước người dùng chọn (mặc định: của trợ lý, vì đó là chỗ tài liệu SỐNG LÂU,
    *  còn tài liệu của một cuộc mất tăm khi mở cuộc mới). */
-  async function openTaiLieuCongSu(slug, ten, phamVi) {
+  async function openTaiLieuCongSu(slug, ten, phamVi, neo) {
     if (!slug) return;
+    // Trang Cộng sự đang mở thì vào thẳng thẻ "Kho tệp" ở cột phải, đúng tab Tài liệu (nút "Mở tài liệu" trong Cài đặt).
+    if (!neo) {
+      if (window.TISAKhoCongSu && window.TISAKhoCongSu(slug, ten, { tab: "files", phamVi: phamVi })) return;
+      pdRoiNeo();
+    }
     pdCongSu = { slug: slug, name: ten || slug };
-    projTab = "files";        // the button opens on the documents; a tab left over from a project must not win
+    projTab = pdTabDau();     // the button opens on the documents; a tab left over from a project must not win
     if (!agentHoc || agentHoc.slug !== slug) agentHoc = null;
     napHocVaVe(slug);
     var pv = phamVi || phamViDaNho();
@@ -1078,13 +1134,13 @@
   async function openProjDrawer(pid) {
     var id = pid || (projChiTiet && projChiTiet.id) || "";
     if (!id) return;
+    pdRoiNeo();           // project vẫn là ngăn nổi; đóng nó lại thì thẻ Kho tệp gắn lại (closeProjDrawer)
     pdDung();
     pdCheDo = "project";
     pdCongSu = null;      // project không có công tắc phạm vi của trang Cộng sự
     resetListViews();       // a new drawer starts on page one, with no search left over
     pdFormFile = false; pdFileMode = "search";
-    pdEl.classList.add("on");
-    document.body.classList.add("pd-open");
+    pdHien();
     projChiTiet = { id: id, name: (projById(id) || {}).name || "", icon: (projById(id) || {}).icon || "", files: [], links: [], instructions: "", dangTai: true };
     veDrawer();
     await napProjChiTiet(id);
@@ -1095,10 +1151,13 @@
     // Lưu ngay cái đang gõ dở. Debounce 800ms nghĩa là đóng nhanh tay là mất chữ vừa gõ,
     // và người dùng không có cách nào biết đã mất.
     xaLuuHuongDan();
+    // Đang nằm trong cột phải: không có gì để đóng (màn hẹp thì trang Cộng sự tự thu cả cột).
+    if (pdNeo) { try { window.dispatchEvent(new CustomEvent("tisa:kho-xong")); } catch (e) {} return; }
     if (pdEl) pdEl.classList.remove("on");
     document.body.classList.remove("pd-open");
     pdOnboard = false;
     pdCongSu = null;
+    try { window.dispatchEvent(new CustomEvent("tisa:ngan-dong")); } catch (e) {}
   }
 
   async function napProjChiTiet(id) {
@@ -1115,6 +1174,7 @@
     // "links" was its own tab before 2026-11-13; it is the documents tab now.
     projTab = (tab === "files" || tab === "links") ? "files" : tab === "learned" ? "learned" : tab === "lamra" ? "lamra"
             : (pdCheDo === "cuoc" ? "files" : "instr");
+    if (pdNeo) { try { localStorage.setItem(KHOA_TAB_NEO, projTab); } catch (e) {} }
     pdFormFile = false;
     veDrawer();
   }
@@ -3400,13 +3460,15 @@
 
   window.TISAChatSide = { mount: mount, refresh: refresh, tab: chonTab, unreadSkipQuery: unreadSkipQuery,
                            chip: renderProjChip, moKhung: openProjDrawer,
-                           moKhungCuoc: openCuocDrawer,
+                           moKhungCuoc: function () { return openCuocDrawer(); },
                            // Trang Cộng sự mở đúng ngăn kéo này cho MỘT trợ lý (nút "File &
                            // link" trong Cài đặt trợ lý).
-                           moKhungAgent: openAgentDrawer,
+                           moKhungAgent: function (slug, ten) { return openAgentDrawer(slug, ten); },
                            // Trang Cộng sự (0.64.19): một ngăn kéo, công tắc "của trợ lý / chỉ
                            // cuộc này" ở đầu. Cả nút trên thanh đầu lẫn nút trong Cài đặt đi đây.
-                           moTaiLieu: openTaiLieuCongSu,
+                           moTaiLieu: function (slug, ten, phamVi) { return openTaiLieuCongSu(slug, ten, phamVi); },
+                           // Cột phải trang Cộng sự (31/12/2026): thẻ "Kho tệp" giữ ngăn này tại chỗ; rời thẻ thì trả lại.
+                           neoKhoTep: neoKhoTep, roiNeo: pdRoiNeo,
                            // Bảng nổi (menu project) cho trang khác mượn - trang Cộng sự dùng
                            // đúng khuôn này cho bộ chọn nhóm, để hai chỗ nhìn và bấm y nhau.
                            menu: openMenu, dongMenu: closeMenu };
@@ -3457,9 +3519,32 @@
   window.addEventListener("tisa:sessions-changed", function () {
     quenPhienProj();
     renderProjChip();
+    lamMoiNeo();
   });
+  // Thẻ Kho tệp mở sẵn cạnh khung chat: đổi cuộc, hay cộng sự vừa trả lời xong, thì tài liệu của cuộc cũng phải theo kịp.
+  // Đang gõ dở trong thẻ (tìm, thêm tài liệu, sửa bài học) thì không vẽ lại, kẻo mất chữ.
+  var henNeo = 0;
+  function lamMoiNeo() {
+    clearTimeout(henNeo);
+    if (!pdNeo) return;
+    henNeo = setTimeout(function () {
+      if (!pdNeo || !pdEl || pdCheDo === "project") return;
+      var ban = pdFormFile || (pdEl.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if (!currentId()) {
+        cuocTS = pdLaCuoc() ? { files: [], links: [] } : null;
+        if (pdLaCuoc() && pdCongSu && !ban) openAgentDrawer(pdCongSu.slug, pdCongSu.name, true);
+        else if (!ban) veDrawer();
+        return;
+      }
+      napCuocTS().then(function () {
+        if (!pdNeo) return;
+        if (pdLaCuoc() && projTab === "files" && !ban) veDrawer(); else veThanhPhamVi();
+        veSoTab();
+      });
+    }, 400);
+  }
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && pdEl && pdEl.classList.contains("on")) closeProjDrawer();
+    if (e.key === "Escape" && pdEl && !pdNeo && pdEl.classList.contains("on")) closeProjDrawer();
   });
   // Đổi ngôn ngữ giao diện: phần khung dựng MỘT lần (nút đóng, nút đổi tên) không tự vẽ lại
   // như thân khung, nên bỏ hẳn node đi để lần mở sau dựng lại bằng từ điển mới.
@@ -3476,9 +3561,11 @@
     var laCuoc = pdLaCuoc();
     var ag = pdLaAgent() ? { slug: (agentTS || {}).slug, name: (agentTS || {}).name } : null;
     var id = projChiTiet && projChiTiet.id;
+    var neo = !!pdNeo;
     if (pdEl && pdEl.parentNode) pdEl.parentNode.removeChild(pdEl);
-    pdEl = null;
+    pdEl = null; pdNeo = null;
     document.body.classList.remove("pd-open");
+    if (neo) { try { window.dispatchEvent(new CustomEvent("tisa:ngan-dong")); } catch (e) {} renderProjChip(); return; }
     // Mở lại ĐÚNG chế độ đang xem. Trước đây chỉ mở lại project, nên đổi ngôn ngữ trong lúc
     // đang xem file của cuộc là khung biến mất không lý do.
     if (dangMo && laCuoc) openCuocDrawer();

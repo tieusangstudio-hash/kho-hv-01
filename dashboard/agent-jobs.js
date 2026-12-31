@@ -744,13 +744,19 @@
       '<span class="ws-jb-need">' + esc(tw("ajobs.chip_needs", { n: c.needs_you })) + "</span></span>";
   }
 
+  // Có việc đang chờ chủ (hay vừa hỏng), không phụ thuộc trợ lý có đang trả lời hay không.
+  function needsOwner(c) { return !!(c && (c.needs_you || c.failed)); }
+
   // 0.191.1: one state per assistant, the most urgent first, drawn as a ring around the avatar (2026-12-02). 2026-12-03:
   // the ring tells which CHAT is busy, not which background job: red needs you (blocked, to review, or failed in the last
   // day), blue a chat turn of this assistant running now (`chatting`), green it answered and the owner has not read it
   // yet (`unread`, the count on the avatar). A job running, waiting or done in the background lights nothing.
+  // 31/12/2026 (chủ máy: "đợi nó trả lời mà nó lại tụt xuống bên dưới"): đang trả lời thì THẮNG "cần bạn". Trước đây ai có
+  // việc chờ duyệt từ tuần trước thì không bao giờ được coi là đang làm việc, dù đang trả lời ngay lúc đó. Chữ "Cần bạn n"
+  // vẫn nằm trên thẻ nên không mất tin gì.
   function statusOf(c, unread) {
-    if (c && (c.needs_you || c.failed)) return "need";
     if (c && c.chatting) return "run";
+    if (needsOwner(c)) return "need";
     if (unread > 0) return "done";
     return "";
   }
@@ -1209,7 +1215,7 @@
 
   var api = { html: html, liveHtml: liveHtml, jobHtml: jobHtml, askHtml: askHtml, askKind: askKind, fixNote: fixNote, waitHtml: waitHtml, cleanTitle: cleanTitle,
     shortPaths: shortPaths, waitText: waitText, toolbarHtml: toolbarHtml, assignHtml: assignHtml,
-    confirmHtml: confirmHtml, titleText: titleText, outcomeText: outcomeText, resultText: resultText, badgeHtml: badgeHtml, archiveHtml: archiveHtml, doneHtml: doneHtml, whenText: whenText, repeatText: repeatText, statusOf: statusOf, statusText: statusText, nextText: nextText, reasonText: reasonText, relTime: relTime, mount: mount, loadCounts: loadCounts,
+    confirmHtml: confirmHtml, titleText: titleText, outcomeText: outcomeText, resultText: resultText, badgeHtml: badgeHtml, needsOwner: needsOwner, archiveHtml: archiveHtml, doneHtml: doneHtml, whenText: whenText, repeatText: repeatText, statusOf: statusOf, statusText: statusText, nextText: nextText, reasonText: reasonText, relTime: relTime, mount: mount, loadCounts: loadCounts,
     RELOAD_MS: RELOAD_MS, setStrings: function (o) { STR = o || {}; } };
   if (typeof window !== "undefined") window.TISAAgentJobs = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

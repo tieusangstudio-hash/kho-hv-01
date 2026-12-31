@@ -602,7 +602,7 @@
     MAY = false; MAY_TAY = false;
     noi(); taiTT(); taiHs(); henTt = setInterval(function () { if (!D.hidden) taiTT(); }, 4000);
     henChat = setInterval(theoChat, 1000);
-    capNhatNut();
+    capNhatNut(); baoKhung();
   }
   function dong() {
     if (CHAT) { try { sessionStorage.setItem(LS + "tat:" + CHAT, "1"); } catch (e) {} }      // anh tự đóng: không tự mở lại cho ô chat này
@@ -612,10 +612,11 @@
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
     if (el) { el.remove(); el = null; man = img = go = mayImg = null; }
     D.body.classList.remove("tkd-mo");
-    capNhatNut();
+    capNhatNut(); baoKhung();
   }
 
   /* ------------------------------------------------------------ nút trên thanh khung chat */
+  function baoKhung() { try { window.dispatchEvent(new CustomEvent("tisa:khung-trinh-duyet", { detail: { mo: mo } })); } catch (e) {} }
   function capNhatNut() {
     // Chỉ ghi khi khác: ghi thuộc tính mỗi lần quét làm MutationObserver tự kích lại chính nó (vòng lặp nhỏ vô ích).
     D.querySelectorAll(".tkd-mo-nut").forEach(function (b) { var v = mo ? "true" : "false"; if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); if (b.classList.contains("on") !== mo) b.classList.toggle("on", mo); });
@@ -628,7 +629,7 @@
       if (bar.querySelector(".tkd-mo-nut")) return;
       them = true;
       var b = D.createElement("button"); b.type = "button"; b.className = "ws-btn tkd-mo-nut"; b.title = "Mở trình duyệt bên cạnh để xem và điều khiển cùng AI";
-      b.innerHTML = ICON + " Trình duyệt";
+      b.innerHTML = ICON + ' <span class="ws-mo-lbl">Trình duyệt</span>'; b.setAttribute("aria-label", "Trình duyệt");
       b.onclick = function () { mo ? dong() : moKhung(); };      // bấm tay: khung dùng trình duyệt chạy ngầm riêng
       if (bar.classList.contains("chatpage-bar")) { b.className = "tkd-mo-nut tkd-mo-nut-cp"; bar.appendChild(b); return; }
       var phai = bar.querySelector("#wsRightBtn"); bar.insertBefore(b, phai || null);

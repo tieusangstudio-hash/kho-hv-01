@@ -170,14 +170,42 @@
     if (laAgent) {
       napAn();
       var n = anTrongCongTy().length;
-      html += '<button type="button" class="ws-nut-cc ic" data-wsan="chon" aria-label="Ẩn bớt cộng sự" title="Ẩn bớt cộng sự: chọn ai hiện, ai ẩn cho gọn">' + ic("eye-off") + '</button>' +
-        (n ? '<button type="button" class="ws-nut-cc" data-wsan="xem" title="Xem ' + n + ' cộng sự đang ẩn">Đang ẩn ' + n + '</button>' : "");
+      // 31/12/2026: một nút mắt kèm số người đang ẩn (trước là hai nút, chiếm hết chỗ của ô tìm). Có người ẩn thì bấm ra bảng chọn.
+      html += '<button type="button" class="ws-nut-cc ' + (n ? "ic ws-nut-an" : "ic") + '" ' + (n ? "data-ws-an" : 'data-wsan="chon"') + ' aria-label="' +
+        (n ? "Đang ẩn " + n + " cộng sự" : "Ẩn bớt cộng sự") + '" title="' + (n ? "Đang ẩn " + n + " cộng sự: xem lại, hoặc chọn ai hiện, ai ẩn" : "Ẩn bớt cộng sự: chọn ai hiện, ai ẩn cho gọn") + '">' +
+        ic("eye-off") + (n ? "<span>" + n + "</span>" : "") + '</button>';
     }
+    // 31/12/2026 (chủ máy: "phần này chiếm diện tích quá, bỏ ra cũng được"): Tạo, Tải lên và TISA Store rời chân cột, nằm trong nút này.
+    var tThem = laAgent ? L("Thêm cộng sự: tạo mới, tải lên, TISA Store", "Add a partner: new, upload, TISA Store") : L("Thêm quy trình: tạo mới, tải lên, TISA Store", "Add a workflow: new, upload, TISA Store");
+    html += '<button type="button" class="ws-nut-cc ic chinh" data-ws-them aria-haspopup="menu" aria-label="' + esc(tThem) + '" title="' + esc(tThem) + '">' + ic("plus") + '</button>';
     if (h.__html === html) return;
     h.__html = html; h.innerHTML = html;
     ganThanhAn(h);
     var nn = h.querySelector("[data-ws-nhom]");
     if (nn) nn.onclick = function (e) { if (S.loai === "agent") moBangTag(e.currentTarget); else moBangNhom(e.currentTarget); };
+    var na = h.querySelector("[data-ws-an]"), nt = h.querySelector("[data-ws-them]"), cs = window.TISAChatSide;
+    if (na) na.onclick = function () {
+      if (!cs || !cs.menu) return moChonAn();
+      cs.menu(na, [
+        { label: S.xemAn ? "Quay lại danh sách" : "Xem người đang ẩn", icon: S.xemAn ? "arrow-left" : "eye", right: S.xemAn ? "" : String(anTrongCongTy().length), run: function () { S.xemAn = !S.xemAn; S.hien = TRANG; veDanhSach(); } },
+        { label: "Chọn ai hiện, ai ẩn", icon: "eye-off", run: moChonAn }]);
+    };
+    if (nt) nt.onclick = function () { moBangThem(nt); };
+  }
+  function moBangThem(neo) {
+    var cs = window.TISAChatSide, laAgent = S.loai === "agent"; if (!cs || !cs.menu) return taoMoi(S.loai);
+    cs.menu(neo, [
+      { label: t(laAgent ? "ws.new_agent" : "ws.new_workflow"), icon: "plus", run: function () { taoMoi(S.loai); } },
+      { label: t(laAgent ? "ws.upload_agent" : "ws.upload_workflow"), icon: "upload-cloud", run: function () {
+        if (window.TISAStudio) window.TISAStudio.importItems(async function () {
+          if (!active) return;
+          await taiDanhSach(); chonSan(); veTrai(); chonMacDinh();
+        });
+      } },
+      { sep: true },
+      { label: "TISA Store", icon: "package", run: function () {
+        nhom("packs", function () { if (window.TISAPacks && window.TISAPacks.moKho) window.TISAPacks.moKho(S.loai, "workspace", t("page.workspace.label")); });
+      } }]);
   }
   // ---------- Ô chọn công ty (V4.06, mẫu A) ----------
   // Công ty là tầng ngoài cùng: chọn công ty trước, rồi mới tới Cộng sự / Quy trình của công ty đó.
@@ -315,22 +343,9 @@
   //     đó là chỗ của người chưa được xếp vào đâu, giống "Không thuộc dự án" bên Trò chuyện.
   // `nhomTrong`: nhóm vừa tạo bằng "+ Nhóm mới" mà chưa có ai (xem docNhomTrong) - vẫn vẽ
   // tiêu đề với số 0 để người dùng thấy nhóm mình vừa lập rồi kéo cộng sự vào.
-  // `can` (0.175.0, chỉ trợ lý): hàm báo mục nào đang CHỜ BẠN (có việc cần người duyệt hay trả lời). Những mục đó lên
-  // một khối riêng đứng TRÊN CẢ khối ghim: chủ repo 16/10/2026 thấy thứ tự "không phù hợp chút nào", việc đang đợi mình
-  // nằm lẫn giữa danh sách theo giờ chat. Mỗi mục vẫn chỉ hiện một lần.
-  // `isRunning` (2026-12-02, assistants only): the ones with a chat turn being answered right now (blue ring; a
-  // background job does not count, 2026-12-03) get a "Running" block right under TISA Core, above "needs you", so whoever is busy is never down the
-  // list while the owner chats.
-  function gomNhom(ds, nhomLoc, nhomTrong, can, isUnread, isRunning) {
+  // Từ 31/12/2026 hàm này chỉ còn vẽ danh sách QUY TRÌNH; cộng sự chia khối bằng khoiCongSu.
+  function gomNhom(ds, nhomLoc, nhomTrong, can, isUnread) {
     var ra = [];
-    // TISA Core (0.185.0): its own first block, above "needs you" and the pinned ones, with no heading (the row
-    // carries the System badge).
-    var he = (ds || []).filter(function (x) { return x.system; });
-    if (he.length) { ra.push({ he: true, nhom: "", items: he }); ds = (ds || []).filter(function (x) { return !x.system; }); }
-    if (typeof isRunning === "function") {
-      var busy = (ds || []).filter(function (x) { return isRunning(x); });
-      if (busy.length) { ra.push({ running: true, nhom: "", items: busy }); ds = (ds || []).filter(function (x) { return !isRunning(x); }); }
-    }
     if (typeof can === "function") {
       var cho = (ds || []).filter(function (x) { return can(x); });
       if (cho.length) { ra.push({ can: true, nhom: "", items: cho }); ds = (ds || []).filter(function (x) { return !can(x); }); }
@@ -358,6 +373,164 @@
       return a.localeCompare(b, "vi");
     }).forEach(function (g) { ra.push({ ghim: false, nhom: g, items: theo[g], theoNhom: true, tieuDe: true }); });
     return ra;
+  }
+
+  // ---------- Ô "ĐANG LÀM VIỆC" và thứ tự danh sách cộng sự (31/12/2026) ----------
+  // Chủ máy: "đang làm việc với cộng sự này, đợi nó trả lời mà nó lại tụt xuống bên dưới... đáng lẽ phải nằm trong một ô các
+  // cộng sự đang làm việc, ưu tiên lên phía trên đầu". Luật:
+  //   - vào ô khi đang trả lời, đang chạy việc nền, hoặc vừa trao đổi trong GIU_TRONG_O giây; nên trả lời xong vẫn ở nguyên
+  //     đó cho chủ đọc, không rơi về danh sách. Người đang mở trên màn hình thì ở lại tới khi chủ mở người khác;
+  //   - trong ô, ai vào sau đứng trên và GIỮ CHỖ: đổi từ "đang trả lời" sang "vừa xong" không làm thẻ nhảy;
+  //   - dưới ô: TISA Core, Cần bạn xem (gọn CHO_TOI_DA người), Đã ghim, rồi phần còn lại theo cách xếp chủ chọn.
+  var GIU_TRONG_O = 3600, CHO_TOI_DA = 3;
+  var KHOA_XEP = "tisa_ws_xep", CACH_XEP = ["moi", "phong", "ten"];
+  // Theo slug, của bộ não `nao`: đang chạy từ lúc nào, lần cuối thấy đang chạy, vào ô lúc nào. Sống ngoài S để rời trang rồi quay lại vẫn đúng.
+  var _o = { nao: "", tu: {}, xong: {}, vao: {}, dem: false };
+  function giayNay() { return Date.now() / 1000; }
+  function cachXep() { try { var v = localStorage.getItem(KHOA_XEP); return CACH_XEP.indexOf(v) >= 0 ? v : "moi"; } catch (e) { return "moi"; } }
+  // Lượt chat vừa gửi từ chính trình duyệt này: biết ngay, khỏi chờ máy chủ đếm.
+  function chayTaiDay(slug) {
+    var R = typeof window !== "undefined" ? window.TISARunning : null, id = _phienGanNhat[brain() + "|agent:" + slug];
+    return !!(R && id && R.has && R.has(id));
+  }
+  // Cộng sự này đang làm gì: "dang" đang trả lời, "nen" đang chạy việc nền, "moi" vừa trả lời mà chưa đọc, "vua" vừa xong. null = không ở trong ô.
+  function lamGi(x) {
+    if (!x || !x.slug) return null;
+    var c = (S.jc && S.jc[x.slug]) || {};
+    if (c.chatting || chayTaiDay(x.slug)) return { kieu: "dang" };
+    if (c.running) return { kieu: "nen", n: Number(c.running) || 1 };
+    var luc = Math.max(Number(x.last_chat_at) || 0, _o.xong[x.slug] || 0);
+    if (!luc || (giayNay() - luc > GIU_TRONG_O && !(_o.vao[x.slug] && S.chon.agent === x.slug))) return null;
+    return { kieu: chuaDoc(x.slug, "agent") > 0 ? "moi" : "vua", luc: luc };
+  }
+  function dangBan(v) { return !!v && (v.kieu === "dang" || v.kieu === "nen"); }
+  // Ghi lại ai vừa vào, vừa ra khỏi ô. Gọi trước mỗi lần vẽ danh sách cộng sự.
+  function ghiO() {
+    var nao = brain(), nay = giayNay();
+    if (_o.nao !== nao) _o = { nao: nao, tu: {}, xong: {}, vao: {}, dem: false };
+    (S.agents || []).forEach(function (x) {
+      var k = x.slug, v = lamGi(x), cu = Number(x.last_chat_at) || 0;
+      // Mở trang giữa lúc người ta đang làm: lấy giờ nhắn gần nhất làm mốc bắt đầu, không ghi "vừa bắt đầu".
+      if (dangBan(v)) { if (!_o.tu[k]) _o.tu[k] = v.kieu === "dang" && !_o.dem && cu && nay - cu < 6 * 3600 ? cu : nay; _o.xong[k] = nay; }
+      else delete _o.tu[k];
+      if (!v) { delete _o.vao[k]; delete _o.xong[k]; }
+      else if (!_o.vao[k]) _o.vao[k] = dangBan(v) ? _o.tu[k] : v.luc;
+    });
+    if (S.jcNao === nao) _o.dem = true;   // đã có số của máy chủ một lần: từ đây ai đang chạy là vừa mới chạy
+  }
+  function phongCua(x) {
+    var tg = tagsThe(x);
+    return tg.find(function (g) { return khongDau(g).trim().indexOf("phong ") === 0; }) || tg[0] || "";
+  }
+  // Mốc ngày của phần còn lại, theo giờ máy: 0 hôm nay, 1 hôm qua, 2 bảy ngày qua, 3 cũ hơn, 4 chưa trò chuyện.
+  function mocNgay(ts, nay) {
+    ts = Number(ts) || 0; if (!ts) return 4;
+    var n = new Date((nay || giayNay()) * 1000), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() / 1000;
+    return ts >= d0 ? 0 : ts >= d0 - 86400 ? 1 : ts >= d0 - 6 * 86400 ? 2 : 3;
+  }
+  // Chia danh sách cộng sự (đã lọc) thành các khối theo thứ tự vẽ. Hàm thuần: `o` = { lam(x), vao, can(x), chuaDoc(x), xep, nay }.
+  function khoiCongSu(ds, o) {
+    var ra = [], con = (ds || []).slice();
+    var moiTruoc = function (a, b) { return (Number(b.last_chat_at) || 0) - (Number(a.last_chat_at) || 0) || theoTen(a, b); };
+    var lay = function (f) { var r = con.filter(f); con = con.filter(function (x) { return r.indexOf(x) < 0; }); return r; };
+    var lam = lay(function (x) { return !!o.lam(x); });
+    if (lam.length) ra.push({ khoa: "lam", items: lam.sort(function (a, b) { return (o.vao[b.slug] || 0) - (o.vao[a.slug] || 0) || theoTen(a, b); }) });
+    var he = lay(function (x) { return x.system; });
+    if (he.length) ra.push({ khoa: "he", items: he });
+    var can = lay(function (x) { return o.can(x) || (!x.pinned && o.chuaDoc(x)); });
+    if (can.length) ra.push({ khoa: "can", items: can.sort(moiTruoc) });
+    var ghim = lay(function (x) { return x.pinned; });
+    if (ghim.length) ra.push({ khoa: "ghim", items: ghim.sort(moiTruoc) });
+    if (!con.length) return ra;
+    if (o.xep === "ten") { ra.push({ khoa: "ten", con: true, items: con.sort(theoTen) }); return ra; }
+    var theo = {};
+    con.sort(moiTruoc).forEach(function (x) {
+      var k = o.xep === "phong" ? phongCua(x) : String(mocNgay(x.last_chat_at, o.nay));
+      (theo[k] = theo[k] || []).push(x);
+    });
+    var ks = Object.keys(theo);
+    if (o.xep === "phong") {
+      ks = thuTuTag(ks.filter(Boolean).map(function (g) { return { key: khoaTag(g), ten: g }; })).map(function (g) { return g.ten; });
+      if (theo[""]) ks.push("");
+    } else ks.sort();
+    ks.forEach(function (k) { ra.push({ khoa: o.xep === "phong" ? "p:" + k : "n" + k, phong: o.xep === "phong" ? k : null, con: true, items: theo[k] }); });
+    return ra;
+  }
+  function theoTen(a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "vi"); }
+  function tenNhomCS(k) {
+    if (k.phong != null) return k.phong || L("Chưa gắn phòng", "No department");
+    return { lam: L("Đang làm việc", "Working now"), can: L("Cần bạn xem", "Needs you"), ghim: t("ws.grp_pinned"), ten: L("Theo tên A đến Z", "By name, A to Z"),
+             n0: L("Hôm nay", "Today"), n1: t("ws.yesterday"), n2: L("7 ngày qua", "Last 7 days"), n3: L("Cũ hơn", "Older"),
+             n4: L("Chưa trò chuyện", "Not used yet") }[k.khoa] || "";
+  }
+  function phutChu(giay) {
+    var p = Math.floor(Math.max(0, giay) / 60);
+    return p < 1 ? "" : p < 60 ? p + L(" phút", " min") : Math.floor(p / 60) + L(" giờ", " h") + (p % 60 ? " " + (p % 60) + L(" phút", " min") : "");
+  }
+  // Dòng "đang làm gì" trên thẻ trong ô. Số phút nằm ngoài HTML so sánh (điền sau bằng dienPhut), nên phút nhảy không vẽ lại cả danh sách.
+  function dongLam(x, v) {
+    var ban = dangBan(v), chu = v.kieu === "dang" ? L("Đang trả lời", "Replying")
+      : v.kieu === "nen" ? L("Đang làm " + v.n + " việc", v.n + (v.n > 1 ? " background jobs" : " background job"))
+      : v.kieu === "moi" ? L("Trả lời mới", "New reply") : L("Xong", "Done");
+    return '<span class="ws-lv is-' + v.kieu + '">' + (ban ? '<i class="ws-lv-cham" aria-hidden="true"><b></b><b></b><b></b></i>' : ic("circle-check")) +
+      '<span>' + esc(chu) + '</span><span class="ws-lv-tg" data-tu="' + Math.round(ban ? _o.tu[x.slug] || giayNay() : v.luc) + '"' + (v.kieu === "vua" ? " data-qua" : "") + '></span></span>';
+  }
+  function dienPhut(host) {
+    if (!host || !host.querySelectorAll) return;
+    host.querySelectorAll(".ws-lv-tg").forEach(function (e) {
+      var p = phutChu(giayNay() - Number(e.dataset.tu)), chu = e.hasAttribute("data-qua") ? (p ? p + L(" trước", " ago") : L("vừa rồi", "just now")) : p ? "· " + p : "";
+      if (e.textContent !== chu) e.textContent = chu;
+    });
+  }
+  function moBangXep(neo) {
+    var cs = window.TISAChatSide; if (!cs || !cs.menu) return;
+    var dat = function (v) { return function () { try { localStorage.setItem(KHOA_XEP, v); } catch (e) {} S.hien = TRANG; veDanhSach(); }; }, xep = cachXep();
+    cs.menu(neo, [
+      { label: L("Mới trò chuyện trước", "Most recent first"), icon: "clock", on: xep === "moi", run: dat("moi") },
+      { label: L("Theo phòng", "By department"), icon: "users", on: xep === "phong", run: dat("phong") },
+      { label: L("Theo tên A đến Z", "By name, A to Z"), icon: "list", on: xep === "ten", run: dat("ten") }]);
+  }
+  // Vẽ danh sách cộng sự theo khối. Trả { html, tong } cho veDanhSach.
+  function htmlCongSu(ds, chon) {
+    var html = "", daVe = 0, tong = 0, CT = window.TISACongTy, dangTim = !!S.q, nutXep = false;
+    var ve = function (items, kieu) {
+      tong += items.length;
+      return items.map(function (x) { return daVe++ < S.hien ? mucHtml(x, chon, kieu) : ""; }).join("");
+    };
+    if (S.xemAn) return { html: ve(ds.slice().sort(theoTen)), tong: tong };
+    var khoi = khoiCongSu(ds, { lam: lamGi, vao: _o.vao, xep: cachXep(), nay: giayNay(),
+      can: function (x) { var c = S.jc && S.jc[x.slug]; return !!(c && c.needs_you); },
+      chuaDoc: function (x) { return chuaDoc(x.slug, "agent") > 0; } });
+    // Đang xem một công ty mà người của công ty khác đang chạy: nói ra, bấm là thấy hết.
+    var ngoai = dangTim || !CT ? 0 : (S.agents || []).filter(function (a) { return !a.system && !CT.hopLoc(a, S.ct) && dangBan(lamGi(a)); }).length;
+    var dongNgoai = ngoai ? '<button type="button" class="ws-lam-ngoai" data-ws-ngoai>' + esc(L(ngoai + " người đang làm ở công ty khác", ngoai + " more working in other companies")) + '</button>' : "";
+    if (ngoai && !(khoi[0] && khoi[0].khoa === "lam")) html += '<section class="ws-lam is-ban">' + dauLam(0) + dongNgoai + '</section>';
+    khoi.forEach(function (k) {
+      if (k.khoa === "lam") {
+        html += '<section class="ws-lam' + (ngoai || k.items.some(function (x) { return dangBan(lamGi(x)); }) ? " is-ban" : "") + '" aria-label="' + esc(tenNhomCS(k)) + '">' +
+          dauLam(k.items.length) + ve(k.items, "lam") + dongNgoai + '</section>';
+        return;
+      }
+      if (k.khoa === "he") { html += ve(k.items); return; }
+      var id = "o:" + k.khoa, thu = !dangTim && daThu(id), xep = "";
+      if (k.con && !nutXep && !dangTim) {
+        nutXep = true;
+        var ten = { moi: L("Mới nhất", "Recent"), phong: L("Theo phòng", "Department"), ten: L("Tên A-Z", "Name") }[cachXep()], goi = L("Đổi cách sắp xếp danh sách", "Change how the list is sorted");
+        xep = '<button type="button" class="ws-xep" data-ws-xep title="' + esc(goi) + '" aria-label="' + esc(goi + ": " + ten) + '">' + ic("arrow-up-down") + '<span>' + esc(ten) + '</span></button>';
+      }
+      html += '<div class="ws-glabel ws-grp ws-khoi' + (k.khoa === "can" ? " is-can" : "") + (k.phong != null ? " is-phong" : "") + (thu ? " thu" : "") + '" data-nhom="' + esc(id) + '">' +
+        '<button type="button" class="ws-grp-tog" aria-expanded="' + !thu + '" title="' + esc(t("ws.group_toggle")) + '">' + ic("chevron-down") +
+        '<span class="ws-grp-name">' + esc(tenNhomCS(k)) + '</span><span class="ws-grp-n">' + k.items.length + '</span></button>' + xep + '</div>';
+      if (thu) return;
+      var gon = k.khoa === "can" && !dangTim && !S.moCan && k.items.length > CHO_TOI_DA + 1;
+      html += ve(gon ? k.items.slice(0, CHO_TOI_DA) : k.items, k.khoa === "can" ? "can" : k.phong ? "phong" : "");
+      if (gon || (k.khoa === "can" && S.moCan && !dangTim && k.items.length > CHO_TOI_DA + 1))
+        html += '<button type="button" class="ws-can-them" data-ws-can>' + esc(gon ? L("Xem thêm " + (k.items.length - CHO_TOI_DA) + " người đang chờ", (k.items.length - CHO_TOI_DA) + " more waiting") : L("Thu gọn", "Show less")) + '</button>';
+    });
+    return { html: html, tong: tong };
+  }
+  function dauLam(n) {
+    return '<div class="ws-lam-dau"><i class="ws-lam-den" aria-hidden="true"></i><span>' + esc(tenNhomCS({ khoa: "lam" })) + '</span>' + (n ? '<b>' + n + '</b>' : "") + '</div>';
   }
 
   // ---------- TAG của AGENT (0.100.0, docs/dev/agent-tags.md) ----------
@@ -437,7 +610,9 @@
       if (laTag && !x.system) {
         // Ẩn bớt (V3.40): đang xem mục "đã ẩn" thì chỉ hiện cộng sự đã ẩn; ngược lại bỏ cộng sự đã ẩn, trừ khi anh đang tìm bằng tên hoặc nó đang có việc chờ anh.
         var an = daAn(x.slug), cho = !!(S.jc && S.jc[x.slug] && S.jc[x.slug].needs_you);
-        if (S.xemAn) { if (!an) return false; } else if (an && !nq && !cho) return false;
+        // 31/12/2026: đang làm việc, vừa có trả lời mới, hay đang mở trên màn hình thì cũng hiện.
+        var lam = an && !nq && !cho && !S.xemAn ? lamGi(x) : null;
+        if (S.xemAn) { if (!an) return false; } else if (an && !nq && !cho && !(lam && (lam.kieu !== "vua" || S.chon.agent === x.slug))) return false;
       }
       if (laTag && x.system && S.xemAn) return false;   // TISA Core không bao giờ nằm trong mục "đã ẩn"
       if (window.TISACongTy && !window.TISACongTy.hopLoc(x, S.ct)) return false;   // V4.06: lọc theo công ty (cộng sự và quy trình)
@@ -527,7 +702,7 @@
   // 0.142.0: tab Thư mục nhường chỗ cho Công việc ("viec", agent-jobs.js): việc của trợ lý từ nhóm, chat riêng và Auto.
   // Cây thư mục vẫn ở màn chính và trang Trò chuyện; tài liệu riêng của trợ lý vẫn mở bằng nút Tài liệu đầu khung chat.
   // Quy trình không có tab Công việc (nó không nhận việc theo agent_key), mở tab đó thì về Cài đặt.
-  var TAB_PHAI = ["lichsu", "viec", "cai"];   // ba tab cột phải, thứ tự đúng như lúc vẽ
+  var TAB_PHAI = ["lichsu", "viec", "kho", "cai"];   // các thẻ cột phải, thứ tự đúng như lúc vẽ
   // Danh sách trái chỉ vẽ TRANG mục đầu, bấm "Xem thêm" mở thêm TRANG nữa - đúng cỡ trang của
   // cột lịch sử (sessions-ui.js: PAGE = 20) để cả app cùng một nhịp. Brain của chủ dự án có
   // vài chục trợ lý, vẽ hết một lượt là một cột cuộn dài dằng dặc mà chín phần mười số hàng
@@ -631,6 +806,7 @@
     if (_demLai) { _demLai = false; setTimeout(henDemViec, 0); }
     if (round !== lanDung || b0 !== brain() || !c) return false;
     S.jc = c;
+    S.jcNao = b0;
     return true;
   }
   // Gộp nhịp: gói nhóm, mục tiêu đổi, việc nền báo về, việc vừa tạo hay huỷ ở tab Công việc đều đọc lại huy hiệu sau 800ms.
@@ -702,7 +878,7 @@
     var laAgent = S.loai === "agent", AJ = typeof window !== "undefined" ? window.TISAAgentJobs : null;
     return {
       lichsu: !!x && chuaDoc(x.slug) > 0,
-      viec: !!x && laAgent && !!(S.jc && AJ && AJ.statusOf) && AJ.statusOf(S.jc[x.slug]) === "need"
+      viec: !!x && laAgent && !!(S.jc && AJ && AJ.needsOwner) && AJ.needsOwner(S.jc[x.slug])
     };
   }
   function drawRtabDots(el) {
@@ -882,31 +1058,32 @@
           '<div class="ws-list" id="wsList">' + dangTaiHtml("ws.loading_list") + '</div>' +
           '<div class="ws-resize ws-resize-left" data-resize="left" role="separator" aria-orientation="vertical" tabindex="0" ' +
             'aria-label="' + esc(t("ws.resize_list")) + '" title="' + esc(t("ws.resize_hint")) + '"></div>' +
-          '<div class="ws-left-foot"><button type="button" class="ws-btn" id="wsNew">' + ic("plus") + ' ' + esc(t("ws.new_item")) + '</button>' +
-          '<button type="button" class="ws-btn" id="wsImport">' + ic("upload-cloud") + ' ' + esc(t("ws.upload_agent")) + '</button>' +
-          '<button type="button" class="ws-btn" id="wsStore">' + ic("package") + ' TISA Store</button></div>' +
         '</aside>' +
         '<div class="ws-main">' +
+          // 31/12/2026 (chủ: "hàng ngang ở phía trên đang bị rối quá"): MỘT hàng duy nhất. Tên cộng sự nằm chung hàng với
+          // nút; hai lối tắt "Lịch sử", "Kho tệp" mở đúng thẻ của cột phải và tự ẩn khi cột đó đang mở (thẻ đã ở ngay bên cạnh).
+          // tisa-khung-trinh-duyet.js chèn nút Trình duyệt vào trước #wsRightBtn; thứ tự nhìn thấy do CSS `order` lo.
           '<div class="ws-bar">' +
-            '<button type="button" class="ws-ico" id="wsLeftBtn" title="' + esc(t("ws.toggle_list")) + '">' + ic("panel-left") + '</button>' +
-            // 2026-11-26 (owner): on a phone the button is the paperclip alone, so the label also lives in title/aria-label.
-            '<button type="button" class="ws-btn" id="wsFiles" title="' + esc(nhanNutTaiLieu()) + '" aria-label="' + esc(nhanNutTaiLieu()) + '">' +
-              ic("paperclip") + ' <span class="ws-files-lbl">' + esc(nhanNutTaiLieu()) + '</span></button>' +
-            '<button type="button" class="ws-btn" id="wsNewChat">' + esc(t("sess.new_chat")) + '</button>' +
-            '<button type="button" class="ws-btn" id="wsNhanBan">' + ic("copy") + ' Nhân bản</button>' +
+            '<button type="button" class="ws-ico" id="wsLeftBtn" title="' + esc(t("ws.toggle_list")) + '" aria-label="' + esc(t("ws.toggle_list")) + '">' + ic("panel-left") + '</button>' +
+            // 2026-11-30 (owner: "cái mục lục để cao lên trùng dòng với tên của agent"): the name row also holds a slot
+            // that this file never rewrites, where chat-marks.js puts its "≡ n/m" outline button on a phone, instead of
+            // leaving it over the first message. #wsIdentity is redrawn whole on every open, so the slot sits beside it.
+            '<div class="ws-idrow">' +
+              '<div class="ws-id" id="wsIdentity">' + dangTaiHtml("ws.loading_chat") + '</div>' +
+              '<span class="ws-marks-host"></span>' +
+            '</div>' +
             // 2026-11-30: the project this chat with the assistant is in (sessions-ui.js renderProjChip draws it, the
             // chip alone since the paperclip is already here). Empty, and hidden, for a chat in no project.
             '<span class="proj-chip-host ws-proj-host" data-proj-only></span>' +
+            '<button type="button" class="ws-btn ws-mo" id="wsLichSu" title="' + esc(L("Các cuộc trò chuyện trước đây với cộng sự này", "Earlier chats with this partner")) + '">' +
+              ic("history") + ' <span class="ws-mo-lbl">' + esc(t("ws.tab_history")) + '</span>' + rtabDotHtml("lichsu") + '</button>' +
+            '<button type="button" class="ws-btn ws-mo" id="wsFiles" title="' + esc(nhanNutTaiLieu()) + '">' +
+              ic("folder-open") + ' <span class="ws-mo-lbl">' + esc(nhanKho()) + '</span></button>' +
+            '<button type="button" class="ws-btn" id="wsNewChat" title="' + esc(L("Mở cuộc trò chuyện mới", "Start a new chat")) + '" aria-label="' + esc(L("Hội thoại mới", "New chat")) + '">' + ic("plus") +
+              ' <span class="ws-moi-dai">' + esc(L("Hội thoại mới", "New chat")) + '</span><span class="ws-moi-ngan">' + esc(L("Mới", "New")) + '</span></button>' +
             // Bộ icon chưa đóng gói "panel-right" (xem icons.manifest.json) và thêm icon mới
             // phải chạy gen_icons tải mạng - lật gương panel-left bằng CSS rẻ hơn mà cùng nghĩa.
-            '<button type="button" class="ws-ico lat" id="wsRightBtn" title="' + esc(t("ws.toggle_panel")) + '">' + ic("panel-left") + '</button>' +
-          '</div>' +
-          // 2026-11-30 (owner: "cái mục lục để cao lên trùng dòng với tên của agent"): the name row also holds a slot
-          // that this file never rewrites, where chat-marks.js puts its "≡ n/m" outline button on a phone, instead of
-          // leaving it over the first message. #wsIdentity is redrawn whole on every open, so the slot sits beside it.
-          '<div class="ws-idrow">' +
-            '<div class="ws-id" id="wsIdentity">' + dangTaiHtml("ws.loading_chat") + '</div>' +
-            '<span class="ws-marks-host"></span>' +
+            '<button type="button" class="ws-ico lat" id="wsRightBtn" title="' + esc(nhanBangPhai()) + '" aria-label="' + esc(nhanBangPhai()) + '">' + ic("panel-left") + '</button>' +
           '</div>' +
           // Màn khởi đầu: danh sách rỗng thì không có phiên nào để mở, ô nhập bị khoá, nên
           // chỗ khung chat là hai nút tạo. Nằm TRƯỚC #wsSlot trong DOM cho thuận mắt, còn
@@ -919,24 +1096,23 @@
           '<div class="ws-edit" id="wsEdit" data-ne-host></div>' +
         '</div>' +
         '<aside class="ws-right" id="wsRight">' +
-          '<button type="button" class="ws-ico ws-panel-close" aria-label="' + esc(t("common.close")) + '">' + ic("x") + '</button>' +
           '<div class="ws-resize ws-resize-right" data-resize="right" role="separator" aria-orientation="vertical" tabindex="0" ' +
             'aria-label="' + esc(t("ws.resize_panel")) + '" title="' + esc(t("ws.resize_hint")) + '"></div>' +
-          // Hai tab của cột phải: Cài đặt | Thư mục. Dùng lại đúng lớp .cside-tabs/.cside-pane
-          // của cột trái trang Trò chuyện - cùng một kiểu tab, không đẻ bộ lớp thứ hai.
-          // 2026-11-28 (owner): on a narrow screen a tab that is not chosen shows only its icon (console.css), so the
-          // label sits in a span that CSS can hide, and the name stays in aria-label and title.
-          '<div class="cside-tabs ws-rtabs">' +
-            '<button type="button" class="cside-tab" data-rtab="lichsu" title="' + esc(t("ws.tab_history")) + '" aria-label="' + esc(t("ws.tab_history")) + '">' +
-              ic("history") + ' <span class="ws-rtab-lbl">' + esc(t("ws.tab_history")) + '</span>' + rtabDotHtml("lichsu") + '</button>' +
-            '<button type="button" class="cside-tab" data-rtab="viec" title="' + esc(t("ws.tab_jobs")) + '" aria-label="' + esc(t("ws.tab_jobs")) + '">' +
-              ic("list-todo") + ' <span class="ws-rtab-lbl">' + esc(t("ws.tab_jobs")) + '</span>' + rtabDotHtml("viec") + '</button>' +
-            '<button type="button" class="cside-tab" data-rtab="cai" title="' + esc(t("ws.tab_settings")) + '" aria-label="' + esc(t("ws.tab_settings")) + '">' +
-              ic("settings") + ' <span class="ws-rtab-lbl">' + esc(t("ws.tab_settings")) + '</span></button>' +
+          // 31/12/2026 (chủ: "bên tay phải đang bị rối"): bốn thẻ, thẻ nào cũng có CHỮ dưới biểu tượng (trước đây chỉ thẻ đang mở
+          // mới có chữ), nút đóng nằm cùng hàng. Ngăn Tài liệu / Đã làm ra / Đã học nằm trong thẻ Kho tệp.
+          '<div class="ws-rdau">' +
+            '<div class="cside-tabs ws-rtabs">' +
+              theTabPhai("lichsu", "history", t("ws.tab_history"), true) +
+              theTabPhai("viec", "list-todo", t("ws.tab_jobs"), true) +
+              theTabPhai("kho", "folder-open", nhanKho(), false) +
+              theTabPhai("cai", "settings", t("ws.tab_settings"), false) +
+            '</div>' +
+            '<button type="button" class="ws-ico ws-panel-close" title="' + esc(t("common.close")) + '" aria-label="' + esc(t("common.close")) + '">' + ic("x") + '</button>' +
           '</div>' +
           '<div class="cside-pane ws-rpane" data-rpane="cai" id="wsRightSet"></div>' +
           '<div class="cside-pane ws-rpane" data-rpane="lichsu" id="wsRightHistory"></div>' +
           '<div class="cside-pane ws-rpane" data-rpane="viec" id="wsRightJobs"></div>' +
+          '<div class="cside-pane ws-rpane" data-rpane="kho" id="wsRightKho"></div>' +
         '</aside>' +
       '</div>';
     if (opts && opts.borrow) opts.borrow(el.querySelector("#wsSlot"));
@@ -944,23 +1120,9 @@
     noiODoTim(el);
     el.querySelectorAll("[data-rtab]").forEach(function (b) { b.onclick = function () { chonTabPhai(b.dataset.rtab); }; });
     el.querySelector(".ws-panel-close").onclick = function () { datPhai(false); };
-    el.querySelector("#wsNew").onclick = function () { taoMoi(S.loai); };
-    el.querySelector("#wsImport").onclick = function () {
-      if (window.TISAStudio) window.TISAStudio.importItems(async function () {
-        if (!active) return;
-        await taiDanhSach(); chonSan(); veTrai(); chonMacDinh();
-      });
-    };
-    // Một ngăn kéo cho cả hai phạm vi (của trợ lý / chỉ cuộc này), công tắc nằm ở đầu ngăn.
-    // Quy trình không có tài liệu riêng, nên ở tab Quy trình nút này vẫn mở tài liệu của cuộc.
-    el.querySelector("#wsFiles").onclick = function () {
-      if (!ready || !window.TISAChatSide) return;
-      var x = dangChon();
-      if (S.loai === "agent" && x && window.TISAChatSide.moTaiLieu) window.TISAChatSide.moTaiLieu(x.slug, x.name);
-      else window.TISAChatSide.moKhungCuoc();
-    };
-    el.querySelector("#wsStore").onclick = function () { nhom("packs", function () { if (window.TISAPacks && window.TISAPacks.moKho) window.TISAPacks.moKho(S.loai, "workspace", t("page.workspace.label")); }); };
-    el.querySelector("#wsNhanBan").onclick = function () { var x = dangChon(); if (x) nhanBan(x); };
+    // Hai lối tắt trên thanh: mở cột phải ở đúng thẻ. Tài liệu của cộng sự, của cuộc này, tệp đã làm ra, bài đã học đều ở thẻ Kho tệp.
+    el.querySelector("#wsFiles").onclick = function () { chonTabPhai("kho"); datPhai(true); };
+    el.querySelector("#wsLichSu").onclick = function () { chonTabPhai("lichsu"); datPhai(true); };
     el.querySelector("#wsNewChat").onclick = function () { var x = dangChon(); if (x) moPhien(x, true); };
     var page = el.querySelector("#wsPage");
     el.querySelector("#wsLeftBtn").onclick = function () { page.classList.toggle("left-open"); };
@@ -974,15 +1136,18 @@
     // Cột phải (Lịch sử, Công việc, Cài đặt) MẶC ĐỊNH ẨN ở màn rộng (0.142.0, chủ repo chốt 14/10/2026): khung chat rộng
     // ra, bấm nút ở góc phải là hiện; lựa chọn được nhớ. Màn hẹp thì cột phải vốn là ngăn kéo đóng sẵn, không đổi.
     if (manRong() && !nhoPhaiHien()) page.classList.add("right-open");
+    dongBoPhai();
     theoKhoMan();
     // Bề rộng hai cột kéo được ở đường biên (0.142.0), nhớ qua localStorage.
     apBeRong(page);
     noiKeoBien(page);
+    _nhuong = { trai: false, phai: false };
+    if (document.body.classList.contains("tkd-mo")) nhuongTrinhDuyet(true);   // vào trang khi khung Trình duyệt đang mở sẵn
     // Chạm NỀN MỜ (pseudo-element của chính .wspage nên cú chạm rơi vào page) = đóng ngăn kéo.
     // Màn hẹp: ngăn kéo che gần hết bề ngang nên nếu không có đường này thì mở ra là kẹt.
     page.addEventListener("click", function (e) {
       if (e.target !== page) return;
-      page.classList.remove("left-open"); page.classList.remove("right-open");
+      page.classList.remove("left-open"); page.classList.remove("right-open"); dongBoPhai();
     });
     // Nhớ chỗ đang đứng: mở lại trang mà rơi về mục đầu danh sách thì mỗi lần ghé qua trang
     // khác rồi quay lại là mất chỗ, trong khi cộng sự đang dùng thường chỉ là một hai mục.
@@ -1112,11 +1277,43 @@
     drawRtabDots(el);
     // Bản cũ mượn cây thư mục ở đây; trả lại phòng khi một phiên trước còn giữ nó.
     traCayThuMuc();
+    if (S.tabPhai === "kho") ganKho(dangChon()); else roiKho();
     if (S.tabPhai === "viec") ganCongViec(dangChon());
     // Rời tab Công việc (sang Lịch sử, Cài đặt hay Quy trình): gỡ tab đó, kẻo nó vẫn hỏi server mỗi 20 giây và tải lại theo
     // mọi sự kiện nhóm cho tới khi rời trang (review 0.142.0).
     else if (_congViec) { _congViec.destroy(); _congViec = null; }
   }
+
+  // ---------- thẻ Kho tệp (31/12/2026) ----------
+  // Dùng lại đúng ngăn tài liệu của sessions-ui.js, chỉ đổi chỗ đứng: nằm trong cột phải thay vì trượt đè lên khung chat.
+  function nhanKho() { return L("Kho tệp", "Files"); }
+  function nhanBangPhai() { return L("Mở bảng bên phải: Lịch sử, Công việc, Kho tệp, Cài đặt", "Open the side panel: History, Jobs, Files, Settings"); }
+  function theTabPhai(k, ico, nhan, cham) {
+    return '<button type="button" class="cside-tab" data-rtab="' + k + '" title="' + esc(nhan) + '" aria-label="' + esc(nhan) + '">' +
+      ic(ico) + ' <span class="ws-rtab-lbl">' + esc(nhan) + '</span>' + (cham ? rtabDotHtml(k) : "") + '</button>';
+  }
+  var _khoChoMo = null;      // {tab, phamVi} của lần mở kế tiếp (nút "Mở tài liệu" trong Cài đặt)
+  function ganKho(item) {
+    var host = S.el && S.el.querySelector("#wsRightKho"), CS = window.TISAChatSide, o = _khoChoMo;
+    _khoChoMo = null;
+    if (!host || !CS || !CS.neoKhoTep) return;
+    if (!item) { roiKho(); host.innerHTML = '<div class="ws-empty">' + esc(t("ws.pick_one")) + '</div>'; return; }
+    var trong = host.querySelector(".ws-empty"); if (trong) trong.remove();
+    CS.neoKhoTep(host, S.loai === "agent" ? item.slug : "", item.name || item.slug, o);
+  }
+  function roiKho() { try { if (window.TISAChatSide && window.TISAChatSide.roiNeo) window.TISAChatSide.roiNeo(); } catch (e) {} }
+  // Nơi khác xin mở tài liệu của một cộng sự: đang ở trang này và đúng người đang mở thì vào thẳng thẻ Kho tệp.
+  window.TISAKhoCongSu = function (slug, ten, o) {
+    var x = active && S.el ? dangChon() : null;
+    if (!x || S.loai !== "agent" || x.slug !== slug) return false;
+    _khoChoMo = o || null;
+    chonTabPhai("kho"); datPhai(true, true);
+    return true;
+  };
+  // Mở một tệp từ thẻ Kho tệp: màn hẹp thì cột phải đang che khung chat nên thu lại cho thấy tệp vừa mở.
+  window.addEventListener("tisa:kho-xong", function () { if (active && !manRong()) datPhai(false); });
+  // Ngăn nổi của project vừa đóng: thẻ Kho tệp nhận lại phần của mình.
+  window.addEventListener("tisa:ngan-dong", function () { if (active && S.el && S.tabPhai === "kho") ganKho(dangChon()); });
 
   // Tab Công việc (agent-jobs.js): gắn lại mỗi khi đổi trợ lý hay mở tab, tải tươi từ server.
   var _congViec = null;
@@ -1383,15 +1580,15 @@
 
   // 2026-11-16 (owner): an assistant's drawer has a Learned tab next to its documents, so the button says both. A
   // workflow has no documents or lessons of its own (the button opens the chat's documents), so it keeps "Documents".
-  function nhanNutTaiLieu() { return t(S.loai === "agent" ? "ws.docs_learned" : "ws.files_links"); }
+  function nhanNutTaiLieu() {
+    return S.loai === "agent" ? L("Tệp đã làm ra, tài liệu và điều đã học của cộng sự này", "Files made, documents and lessons of this partner") : t("ws.files_links");
+  }
 
   function veTrai() {
     var el = S.el; if (!el) return;
     el.querySelectorAll("[data-loai]").forEach(function (b) { b.classList.toggle("on", b.dataset.loai === S.loai); });
     drawTabUnread(el);
-    var lbl = el.querySelector(".ws-files-lbl"); if (lbl) lbl.textContent = nhanNutTaiLieu();
-    var filesBtn = el.querySelector("#wsFiles");
-    if (filesBtn) { filesBtn.title = nhanNutTaiLieu(); filesBtn.setAttribute("aria-label", nhanNutTaiLieu()); }
+    var filesBtn = el.querySelector("#wsFiles"); if (filesBtn) filesBtn.title = nhanNutTaiLieu();
     if (S.loai === "agent") {
       // Tag không có "tag trống": tag tồn tại khi có agent mang nó. Tag đang lọc vừa bị đổi tên hay
       // xoá (ở tab khác, sau F5) thì về "Tất cả agent".
@@ -1407,9 +1604,6 @@
       if (S.nhom && !nhoms[S.nhom] && conTrong.indexOf(S.nhom) < 0) S.nhom = "";
     }
     veThanhNhom(el);
-    el.querySelector("#wsNew").innerHTML = ic("plus") + " " + esc(S.loai === "agent" ? t("ws.new_agent") : t("ws.new_workflow"));
-    el.querySelector("#wsNhanBan").hidden = S.loai !== "agent";
-    el.querySelector("#wsImport").innerHTML = ic("upload-cloud") + ' ' + esc(t(S.loai === "agent" ? "ws.upload_agent" : "ws.upload_workflow"));
     veDanhSach();
   }
   // Quy trình này có lần chạy nào ĐANG chạy không? Đọc thẳng từ S.tienDo (máy trạng thái ăn
@@ -1436,6 +1630,7 @@
     var el = S.el; if (!el) return;
     veNutCongCu();
     var laTag = S.loai === "agent";
+    if (laTag) ghiO();
     var ds = loc(danhSach(), S.q, S.nhom, laTag, S.rs), chon = S.chon[S.loai];
     var host = el.querySelector("#wsList");
     drawFilterUnread(el);
@@ -1455,19 +1650,13 @@
     // trang; phân trang đếm MỤC đã vẽ chứ không đếm tiêu đề. Agent (tag) không chia khối theo tag:
     // một khối ghim và một khối còn lại, mỗi agent đúng một lần dù mang bao nhiêu tag.
     var html = thanhAn(laTag), daVe = 0, tong = 0;
-    var can = laTag && S.jc ? function (x) { var c = S.jc[x.slug]; return !!(c && c.needs_you); } : null;
     // 2026-11-27: unread rows form their own block right under the pinned ones, as in the history column ("Chưa đọc"),
     // so a row with a dot is never on a later page or inside a folded group.
     var isUnread = function (x) { return chuaDoc(x.slug) > 0; };
-    var AJ = typeof window !== "undefined" ? window.TISAAgentJobs : null;
-    var isRunning = laTag && S.jc && AJ && AJ.statusOf
-      ? function (x) { return AJ.statusOf(S.jc[x.slug]) === "run"; } : null;
-    gomNhom(ds, laTag ? (S.nhom || "*") : S.nhom, trong, can, isUnread, isRunning).forEach(function (n) {
+    if (laTag) { var kq = htmlCongSu(ds, chon); html += kq.html; tong = kq.tong; }
+    else gomNhom(ds, S.nhom, trong, null, isUnread).forEach(function (n) {
       var thu = n.theoNhom && daThu(n.nhom);
-      if (n.he) { /* no heading: the System badge on the row says it */ }
-      else if (n.running) html += '<div class="ws-glabel ws-glabel-run">' + esc(t("ws.grp_running")) + '</div>';
-      else if (n.can) html += '<div class="ws-glabel ws-glabel-need">' + esc(t("ws.grp_needs")) + '</div>';
-      else if (n.ghim) html += '<div class="ws-glabel">' + esc(t("ws.grp_pinned")) + '</div>';
+      if (n.ghim) html += '<div class="ws-glabel">' + esc(t("ws.grp_pinned")) + '</div>';
       else if (n.unread) html += '<div class="ws-glabel">' + esc(t("sess.unread")) + '</div>';
       else if (n.theoNhom) html += nhomHtml(n.nhom, n.items.length, thu);
       else if (n.tieuDe) html += '<div class="ws-glabel">' + esc(t("ws.grp_rest")) + '</div>';
@@ -1485,10 +1674,11 @@
     // layout per card: 272 layouts for one opening on a brain of 28 assistants. The rows on screen are exactly what
     // this HTML would produce (the only thing that edits them afterwards is the tag fitting below, which depends on
     // the HTML and the column width alone), so keeping them also keeps the scroll position, the hover and the focus.
-    if (host.__wsHtml === html) return;
+    if (host.__wsHtml === html) { dienPhut(host); return; }
     anTheMini();   // the rows are about to be replaced: a card left on a gone row would never get its mouseleave
     host.innerHTML = html;
     host.__wsHtml = html;
+    dienPhut(host);
     ganThanhAn(host);
     var nutThem = host.querySelector("#wsMore");
     if (nutThem) nutThem.onclick = function () {
@@ -1634,7 +1824,9 @@
     try { full = new Date(Number(ts) * 1000).toLocaleString(); } catch (e) {}
     return '<span class="ws-item-time" title="' + esc(t("ws.last_chat", { when: full })) + '">' + esc(g) + '</span>';
   }
-  function mucHtml(x, chon) {
+  // `kieu` (cộng sự, 31/12/2026): khối đang chứa thẻ. "lam" và "can" thì thẻ chỉ còn tên và một dòng trạng thái, không vẽ tag
+  // (tag vẫn đủ trong nút (i)); "phong" cũng bỏ tag vì tên phòng đã nằm ở tiêu đề khối.
+  function mucHtml(x, chon, kieu) {
     // "Đang chạy" phải đọc được BẰNG CHỮ, không chỉ bằng icon quay: người tắt hiệu ứng
     // (prefers-reduced-motion, xem style.css) và trình đọc màn hình không thấy vòng quay
     // nào cả, nên thêm một chữ vào dòng phụ và một <title> vào icon.
@@ -1657,11 +1849,15 @@
     var bd = laAgent && S.jc && window.TISAAgentJobs && window.TISAAgentJobs.badgeHtml
       ? window.TISAAgentJobs.badgeHtml(S.jc[x.slug]) : "";
     // 0.190.0: the Auto switch and the time sit in the corner cluster (.ws-item-end), so only a badge needs a third line.
+    var lv = laAgent && kieu === "lam" ? lamGi(x) : null, gonThe = kieu === "lam" || kieu === "can" || kieu === "phong";
+    if (lv) bd = dongLam(x, lv) + bd;
+    else if (kieu === "can") bd = (bd || '<span class="ws-lv is-moi">' + ic("circle-check") + '<span>' + esc(L("Trả lời mới", "New reply")) + '</span></span>') + gioNhanHtml(x.last_chat_at);
     var coTt = !!bd;
     // 0.191.1: the job state as one dot on the avatar of the avatar strip (data-st, colours in console.css).
     var nTin = chuaDoc(x.slug, laAgent ? "agent" : "workflow");
     var jst = laAgent && S.jc && window.TISAAgentJobs && window.TISAAgentJobs.statusOf
       ? window.TISAAgentJobs.statusOf(S.jc[x.slug], nTin) : "";
+    if (lv && lv.kieu === "dang") jst = "run";
     var title = laAgent ? [x.name, x.role || ""].concat(tg.length ? [t("ws.tags_aria") + ": " + tg.join(", ")] : [])
       .filter(Boolean).join("\n") : "";
     var info = laAgent ? agentInfoHtml(x, tg) : "";
@@ -1672,8 +1868,8 @@
       '<span class="ws-item-ic">' + (laAgent ? avatar(x, 40) + soTinHtml(x, "agent") + autoDauHtml(x, he)
         : (chay ? ic("loader", { cls: "ic-spin", title: t("ws.running") }) : ic("workflow")) + soTinHtml(x, "workflow")) + '</span>' +
       '<span class="ws-item-text"><span class="ws-item-top"><strong>' + esc(x.name) + '</strong>' +
-        (laAgent ? tinHtml(x) + gioNhanHtml(x.last_chat_at) : "") + '</span>' +
-      (laAgent ? cardSubHtml(x, he) : "") +
+        (laAgent ? tinHtml(x) + (lv || kieu === "can" ? "" : gioNhanHtml(x.last_chat_at)) : "") + '</span>' +
+      (laAgent && (!gonThe || (he && !lv)) ? cardSubHtml(x, he) : "") +
       (phu ? '<small>' + esc(phu) + '</small>' : "") +
       (coTt ? '<span class="ws-item-tt">' + bd + '</span>' : "") + '</span>' +
       '</button>' +
@@ -1703,6 +1899,9 @@
   // Nối dây cho các nút vừa vẽ. Gọi lại sau MỖI lần vẽ: innerHTML mới là node mới, handler cũ
   // chết theo node cũ.
   function noiDanhSach(host) {
+    var xep = host.querySelector("[data-ws-xep]"); if (xep) xep.onclick = function (e) { e.stopPropagation(); moBangXep(xep); };
+    var can = host.querySelector("[data-ws-can]"); if (can) can.onclick = function () { S.moCan = !S.moCan; veDanhSach(); };
+    var ng = host.querySelector("[data-ws-ngoai]"); if (ng) ng.onclick = function () { datCongTy("*"); };
     host.querySelectorAll("[data-slug]").forEach(function (b) {
       b.addEventListener("mouseenter", function () {
         hienTheMini(b);
@@ -2315,9 +2514,14 @@
       var page = active && S.el && S.el.querySelector("#wsPage");
       if (!page) return;
       page.classList.toggle("right-open", manRong() ? !nhoPhaiHien() : false);
+      dongBoPhai();
     };
     if (mq.addEventListener) mq.addEventListener("change", doi); else if (mq.addListener) mq.addListener(doi);
     _khoManGan = true;
+  }
+  // `phai-hien` = cột phải đang hiện, đúng nghĩa ở MỌI khổ màn (khác `right-open`): thanh trên dựa vào đó để ẩn hai lối tắt trùng.
+  function dongBoPhai() {
+    var page = S.el && S.el.querySelector("#wsPage"); if (page) page.classList.toggle("phai-hien", phaiDangHien());
   }
   function nhoPhaiHien() { try { return localStorage.getItem("tisa_ws_right") === "1"; } catch (e) { return false; } }
   function phaiDangHien() {
@@ -2330,8 +2534,27 @@
     var page = S.el && S.el.querySelector("#wsPage");
     if (!page) return;
     page.classList.toggle("right-open", manRong() ? !hien : !!hien);
+    dongBoPhai();
     if (manRong() && !tamThoi) { try { localStorage.setItem("tisa_ws_right", hien ? "1" : "0"); } catch (e) {} }
   }
+
+  // Khung Trình duyệt cũng đứng bên phải (31/12/2026). Mở nó mà khung chat còn dưới 420px thì cột phải tạm nhường chỗ, vẫn chưa đủ thì
+  // tới danh sách bên trái; lựa chọn đã nhớ vẫn giữ. Đóng nó thì cột nào đã nhường trở lại cột đó.
+  var _nhuong = { trai: false, phai: false };
+  function nhuongTrinhDuyet(mo) {
+    var page = active && S.el && S.el.querySelector("#wsPage"), giua = page && page.querySelector(".ws-main");
+    if (!giua) { _nhuong = { trai: false, phai: false }; return; }
+    var chat = function () { return giua.getBoundingClientRect().width; };
+    if (mo) {
+      if (chat() < 420 && manRong() && phaiDangHien()) { _nhuong.phai = true; datPhai(false, true); }
+      if (chat() < 420 && !heptLai() && !page.classList.contains("left-open")) { _nhuong.trai = true; page.classList.add("left-open"); }
+      return;
+    }
+    var n = _nhuong; _nhuong = { trai: false, phai: false };
+    if (n.trai && !heptLai()) page.classList.remove("left-open");
+    if (n.phai && manRong() && nhoPhaiHien()) datPhai(true, true);
+  }
+  window.addEventListener("tisa:khung-trinh-duyet", function (e) { nhuongTrinhDuyet(!!(e && e.detail && e.detail.mo)); });
 
   // ---------- kéo đường biên để đổi bề rộng cột ----------
   var BE_RONG = { left: { bien: "--ws-left-w", khoa: "tisa_ws_left_w", min: 220, max: 560 },
@@ -2454,7 +2677,7 @@
     // Chủ đã chọn hiện cột phải ở màn rộng (0.142.0): lưu xong không tự thu cột về, giữ đúng lựa chọn đã nhớ.
     if (manRong() && nhoPhaiHien()) return;
     var page = S.el && S.el.querySelector("#wsPage");
-    if (page) page.classList.toggle("right-open", !window.matchMedia("(max-width: 1060px)").matches);
+    if (page) { page.classList.toggle("right-open", !window.matchMedia("(max-width: 1060px)").matches); dongBoPhai(); }
   }
   async function sauLuu(item, loai) {
     await taiDanhSach();
@@ -2825,7 +3048,7 @@
   // Hàm trả kiểm _vaultSlot trước nên gọi hai lần vẫn vô hại.
   function roi() {
     active = false; opening++; chatReady(true); anTheMini();
-    dongMenu(); traCayThuMuc(); traKhungChat();
+    dongMenu(); traCayThuMuc(); traKhungChat(); roiKho();
     // Tab Công việc: gỡ trình nghe sự kiện, nhịp hỏi và hẹn tải lại của lần gắn đang sống.
     if (_congViec) { _congViec.destroy(); _congViec = null; }
     // XOÁ câu đang tìm. S.q sống ở mức module còn ô nhập chết theo DOM của trang, nên giữ lại
@@ -2860,7 +3083,7 @@
     // The partner whose chat is open here (2026-11-24): the pin bar above the chat names its answers after it.
     currentName: function () { var x = active ? dangChon() : null; return x ? String(x.name || x.slug || "") : ""; },
     render: render, roi: roi, openCommand: openCommand, openTab: openTab, onTurnDone: onTurnDone, canSend: function () { return !active || ready; }, dungKhiChuaCoTuDien: function () { return dungKhiChuaCoTuDien; }, onChatState: onChatState, chayQuyTrinh: chayQuyTrinh, onWfEvent: onWfEvent, sapXep: sapXep, loc: loc, tienDoMoi: tienDoMoi, apDung: apDung, phanTram: phanTram,
-    dangChay: dangChay, tabPhai: chonTabPhai, gomNhom: gomNhom, nhomHtml: nhomHtml, chonNhom: chonNhom, state: function () { return S; },
+    dangChay: dangChay, tabPhai: chonTabPhai, gomNhom: gomNhom, khoiCongSu: khoiCongSu, mocNgay: mocNgay, phutChu: phutChu, nhomHtml: nhomHtml, chonNhom: chonNhom, state: function () { return S; },
     tagsCua: tagsCua, tagCap: tagCap, laKhoa: laKhoa, demTag: demTag, coTag: coTag, khoaTag: khoaTag,
     dongChonTag: dongChonTag, chipTagHtml: chipTagHtml, TAG_NONE: TAG_NONE, TAG_AUTO: TAG_AUTO, laLocGia: laLocGia, autoBat: autoBat, autoBlocked: autoBlocked,
     resonanceMap: resonanceMap, afterToggle: afterToggle, tinHtml: tinHtml, soTinHtml: soTinHtml, tatDen: tatDen };
@@ -2894,6 +3117,12 @@
     if (k === _runningKey) return;
     var ended = k.split(",").filter(Boolean).length < _runningKey.split(",").filter(Boolean).length;
     _runningKey = k;
+    // 31/12/2026: vừa gửi tin là cộng sự vào ô "Đang làm việc" ngay, không chờ máy chủ đếm; danh sách đang cuộn dở thì về
+    // đầu để thấy ô đó.
+    if (active && S.el && S.loai === "agent") {
+      veDanhSach();
+      var h = S.el.querySelector("#wsList"); if (!ended && h && h.scrollTop > 0) h.scrollTop = 0;
+    }
     henDemViec();
     if (ended) setTimeout(henDemViec, 3000);
   });
@@ -2930,5 +3159,13 @@
   if (typeof document !== "undefined" && document.addEventListener) {
     document.addEventListener("visibilitychange", docNguoiMoi);
     setInterval(docNguoiMoi, 60000);
+    // 31/12/2026: số phút trong ô "Đang làm việc" nhảy, và người hết giờ thì rời ô. Có ai đang chạy thì hỏi lại máy chủ mỗi
+    // nhịp (lượt chạy từ máy khác hay việc nền xong mà không có tín hiệu); không ai chạy thì hai phút mới hỏi một lần.
+    var _nhipO = 0;
+    setInterval(function () {
+      if (!active || !S.el || S.loai !== "agent" || !daTai || document.hidden) return;
+      veDanhSach();
+      if (Object.keys(_o.tu).length || ++_nhipO % 4 === 0) henDemViec();
+    }, 30000);
   }
 })();

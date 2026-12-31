@@ -1,0 +1,100 @@
+/* Cột cộng sự, trang Hỏi chuyên gia (31/12/2026): ô "Đang làm việc" ở đầu, tiêu đề khối bấm thu gọn được, thẻ gọn hai dòng.
+   Nạp sau tisa-mat-moi.css. Màu theo biến --mm-* nên chạy cả tông sáng lẫn tối. */
+html:root { --ws-lam: #2563eb; --ws-lam-ink: #8db4ff; --ws-xong-ink: #5fd39a; }
+html:root[data-theme="light"] { --ws-lam-ink: #1d4fbf; --ws-xong-ink: #0f7a4a; }
+
+/* ---- ô "Đang làm việc" ---- */
+.ws-lam { flex: none; display: flex; flex-direction: column; gap: 4px; margin: 0 0 6px; padding: 6px; border-radius: 18px;
+  background: color-mix(in srgb, var(--ws-lam) 8%, transparent); border: 1px solid color-mix(in srgb, var(--ws-lam) 26%, transparent); }
+.ws-lam-dau { display: flex; align-items: center; gap: 7px; padding: 3px 6px 2px; font-size: 12px; font-weight: 700; color: var(--ws-lam-ink); }
+.ws-lam-dau b { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; font-size: 11.5px; line-height: 18px; text-align: center;
+  background: color-mix(in srgb, var(--ws-lam) 16%, transparent); }
+.ws-lam-den { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text3); opacity: .55; }
+.ws-lam.is-ban .ws-lam-den { background: var(--ws-lam); opacity: 1; animation: ws-lam-den 1.8s ease-out infinite; }
+@keyframes ws-lam-den { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ws-lam) 55%, transparent); } 70%, to { box-shadow: 0 0 0 7px transparent; } }
+.ws-lam-ngoai { border: 0; background: none; padding: 4px 6px; font: 600 12px/1.35 var(--font); color: var(--ws-lam-ink); text-align: left; cursor: pointer; border-radius: 8px; }
+.ws-lam-ngoai:hover { text-decoration: underline; }
+
+/* ---- dòng "đang làm gì" ---- */
+.ws-lv { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--text2); }
+.ws-lv { max-width: 100%; overflow: hidden; }
+.ws-lv > span { white-space: nowrap; }
+.ws-lv svg { width: 14px; height: 14px; flex: none; }
+.ws-lv.is-dang, .ws-lv.is-nen { color: var(--ws-lam-ink); }
+.ws-lv.is-moi { color: var(--ws-xong-ink); }
+.ws-lv.is-vua svg { color: var(--ws-xong-ink); }
+.ws-lv-tg { font-weight: 500; color: var(--text3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ws-lv-tg:empty { display: none; }
+.ws-lv-cham { display: inline-flex; gap: 3px; flex: none; }
+.ws-lv-cham b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: ws-lv-cham 1.2s ease-in-out infinite; }
+.ws-lv-cham b:nth-child(2) { animation-delay: .15s; } .ws-lv-cham b:nth-child(3) { animation-delay: .3s; }
+@keyframes ws-lv-cham { 0%, 60%, to { opacity: .3; } 30% { opacity: 1; } }
+.ws-lam .ws-item-tt, .ws-item-wrap .ws-item-tt { flex-wrap: wrap; gap: 2px 6px; padding-right: 0; }
+
+/* ---- thẻ gọn ---- */
+html:root .ws-list > .ws-item-wrap > .ws-item, html:root .ws-lam .ws-item { padding-top: 8px; padding-bottom: 8px; margin-bottom: 0; }
+html:root .ws-lam .ws-item { border: 1px solid transparent; border-radius: 13px; }
+/* Tiêu đề khối đã nói "Đã ghim": bỏ vạch cam trên từng thẻ. TISA Core vẫn giữ vạch. */
+html:root .ws-item-wrap.ghim:not(.he) > .ws-item { border-left-width: 1px; border-radius: 16px; }
+html:root .ws-item-wrap.ghim:not(.he) > .ws-item:not(.on) { border-left-color: var(--mm-line); }
+html:root .ws-lam .ws-item-wrap > .ws-item { border-left-width: 1px; border-radius: 13px; }
+html:root .ws-lam .ws-item-wrap > .ws-item:not(.on) { border-left-color: transparent; }
+html:root .ws-lam .ws-item:not(.on):hover { border-color: var(--mm-line2); }
+html:root .ws-lam .ws-item.on { border-color: var(--mm-or); }
+.ws-lam .ws-item-top strong { color: var(--text); }
+.ws-list .ws-item-ic { width: 36px; justify-content: center; }
+.wspage.ws-mini .ws-list .ws-item-ic { width: auto; }
+.ws-lam .ws-item-tt { margin-top: 2px; min-height: 20px; }
+.ws-item-wrap .ws-jb-need { padding: 2px 8px; font-size: 12px; }
+.ws-item-tt > .ws-item-time::before { content: "· "; }
+/* Dòng trạng thái chạy hết bề ngang thẻ, bên dưới nút (i). Rê chuột thì nút ba chấm nổi lên trên, có nền của thẻ. */
+@media (hover: hover) {
+  .ws-item-wrap.has-info .ws-item-tt { margin-right: -30px; }
+  .ws-item-wrap.co-tt.has-info > .ws-item-more { top: auto; bottom: 6px; background: var(--bg2); }
+}
+@container wslist (max-width: 360px) {
+  .ws-item-text .ws-item-top strong { line-height: 1.35; }
+  .ws-lam .ws-item-text .ws-item-top strong { -webkit-line-clamp: 3; }
+}
+@container wslist (max-width: 240px) {
+  html:root .ws-lam .ws-item { padding-left: 7px; gap: 6px; }
+  .ws-list .ws-lam .ws-item-ic { width: 32px; }
+  .ws-lam .ws-lv { font-size: 12px; gap: 4px; }
+}
+
+/* ---- tiêu đề khối ---- */
+.ws-glabel.ws-khoi { padding: 8px 2px 0; gap: 4px; }
+.ws-khoi .ws-grp-tog { flex: 1 1 auto; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 700; padding: 3px 4px; }
+.ws-khoi .ws-grp-n { font-size: 12px; font-weight: 600; }
+.ws-khoi.is-can .ws-grp-tog { color: var(--warn-ink); }
+.ws-khoi.is-can .ws-grp-n { padding: 0 6px; border-radius: 999px; line-height: 18px; background: var(--warn-wash); color: var(--warn-ink); }
+.ws-xep { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border: 0; border-radius: 8px; background: none;
+  color: var(--text3); font: 600 12px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.ws-xep svg { width: 13px; height: 13px; }
+.ws-khoi.is-phong .ws-xep span { display: none; }
+@container wslist (max-width: 240px) { .ws-xep span { display: none; } }
+.ws-xep:hover, .ws-xep:focus-visible { background: var(--mm-soft2); color: var(--text); }
+.ws-can-them { flex: none; border: 0; background: none; padding: 6px 8px; border-radius: 10px; font: 600 12.5px/1.3 var(--font); color: var(--warn-ink); cursor: pointer; }
+.ws-can-them:hover { background: var(--warn-wash); }
+
+/* ---- hàng tìm ---- */
+.ws-tim { flex-basis: 72px; }
+.ws-nut-cc.ws-nut-an { position: relative; }
+.ws-nut-an > span { position: absolute; top: -6px; right: -5px; min-width: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; font-size: 10.5px; line-height: 16px;
+  text-align: center; background: var(--text3); color: var(--bg2); }
+
+@media (hover: none), (max-width: 900px) {
+  .ws-lv, .ws-khoi .ws-grp-tog, .ws-xep, .ws-can-them, .ws-lam-ngoai, .ws-lam-dau { font-size: 14px; }
+  .ws-khoi .ws-grp-tog, .ws-xep, .ws-can-them, .ws-lam-ngoai { min-height: 40px; }
+}
+@media (min-width: 901px) {
+  .wspage.ws-mini .ws-lam { width: 100%; padding: 4px; border-radius: 14px; align-items: center; }
+  .wspage.ws-mini .ws-lam-dau { padding: 3px 0; justify-content: center; }
+  .wspage.ws-mini .ws-lam-dau span, .wspage.ws-mini .ws-lam-dau b, .wspage.ws-mini .ws-lam-ngoai, .wspage.ws-mini .ws-xep, .wspage.ws-mini .ws-can-them { display: none; }
+  .wspage.ws-mini .ws-khoi .ws-grp-tog { font-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ws-lam-den, .ws-lv-cham b { animation: none !important; } }
+
+/* Cột hẹp: câu gợi ý trong ô tìm rút gọn bằng dấu ba chấm, không cụt giữa chữ. */
+#wsSearch { text-overflow: ellipsis; }
+#wsSearch::placeholder { text-overflow: ellipsis; }
