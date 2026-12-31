@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gắn AI cho VPS</title>
+<style>
+/* Trang Gắn AI cho VPS (/tisa-cai-vps/ai, V6.21), mở ngay trên VPS. server/tisa_gan_ai.py làm phần việc. Kiểu chữ, màu, thẻ bước theo trang Cài VPS giúp tôi. */
+:root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; }
+:root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font: 15px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 26px 24px 60px; }
+h1 { margin: 4px 0 0; font-size: 26px; text-wrap: balance; }
+h3 { margin: 0; font-size: 17px; }
+p { margin: 6px 0; max-width: 66ch; }
+a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
+.mo { color: var(--mo); font-size: 14px; }
+.an { display: none !important; }
+.hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.nut { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--nhan), #ff3d7f); color: #fff; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nut:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tim) 55%, transparent); outline-offset: 2px; }
+.canh, .loi, .duoc { padding: 12px 14px; border-radius: 12px; margin-top: 14px; border: 1px solid color-mix(in srgb, var(--nhan) 45%, var(--vien)); background: color-mix(in srgb, var(--nhan) 9%, var(--the)); }
+.loi { border-color: color-mix(in srgb, var(--do) 45%, var(--vien)); background: color-mix(in srgb, var(--do) 8%, var(--the)); }
+.duoc { border-color: color-mix(in srgb, var(--xanh) 45%, var(--vien)); background: color-mix(in srgb, var(--xanh) 9%, var(--the)); }
+.cac-buoc { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+.b { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px; border: 1px solid var(--vien); border-radius: 16px; background: var(--the); }
+.b .stt { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--nhan); color: #fff; }
+:root.toi .b .stt { color: #1a0d06; }
+.b.xong .stt { background: var(--xanh); color: #fff; font-size: 0; } .b.xong .stt::before { content: "✓"; font-size: 18px; }
+:root.toi .b.xong .stt { color: #06281c; }
+.b h3 { min-height: 38px; display: flex; align-items: center; }
+.b .than { grid-column: 2; }
+.nhom { margin-top: 10px; } .nhom > .hang { margin-top: 5px; }
+.nut.chon { background: color-mix(in srgb, var(--tim) 14%, var(--the)); border: 2px solid var(--tim); color: var(--chu); font-weight: 800; }
+.nut.khong { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.ma { font-size: 26px; font-weight: 800; letter-spacing: 3px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+.nhap { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--vien); border-radius: 11px; background: var(--nen); font-weight: 600; margin-top: 8px; }
+@media (max-width: 640px) { .wrap { padding: 18px 14px 50px; } .b { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; padding: 12px; } .b .stt { width: 30px; height: 30px; font-size: 15px; } .b h3 { min-height: 30px; } .b .than { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="goc" aria-live="polite"><p class="mo">Đang mở...</p></div>
+<script>
+(function () {
+  "use strict";
+  var goc = document.getElementById("goc"), S = null, ban = false, LOI = "", BAO = "", hen = 0, DOI = false;
+  var K = { hang: "claude", cach: "goi", muc: "thong_minh", khoa: "", link: "", ma: "", dan: "", cho: "", mo: false };
+  var TEN = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini" };
+  (function () {
+    var cha = null;
+    try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
+    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    theo();
+    if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+
+  async function goi(duong, body) {
+    var o = { credentials: "same-origin" };
+    if (body) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
+    var r, j = {};
+    try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được VPS. Kiểm tra mạng rồi bấm lại."); }
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "VPS chưa trả lời, đợi một phút rồi bấm lại."));
+    return j;
+  }
+  function ai(viec, d) { return goi("/tisa-cai-vps/ai/" + viec, d); }
+  function h(t, a) {
+    var n = document.createElement(t), i, x;
+    for (i in a || {}) { x = a[i]; if (i === "bam") n.addEventListener("click", x); else if (i === "go") n.addEventListener("input", x); else if (i === "disabled") n.disabled = !!x; else if (x != null && x !== false) n.setAttribute(i, x); }
+    [].slice.call(arguments, 2).forEach(function them(c) { if (Array.isArray(c)) c.forEach(them); else if (c || c === 0) n.appendChild(c.nodeType ? c : document.createTextNode(c)); });
+    return n;
+  }
+  function nut(chu, bam, phu) { return h("button", { type: "button", "class": "nut" + (phu ? " phu" : ""), bam: bam, disabled: ban }, chu); }
+  function link(chu, den, phu) { return h("a", { "class": "nut" + (phu ? " phu" : ""), href: den, target: "_blank", rel: "noopener noreferrer" }, chu); }
+  function buoc(so, ten, than, xong) { return h("li", { "class": "b" + (xong ? " xong" : "") }, h("span", { "class": "stt" }, so), h("h3", null, ten), h("div", { "class": "than" }, than)); }
+  function chon(nhan, ds, dang, khi) {
+    return h("div", { "class": "nhom", role: "group", "aria-label": nhan }, h("div", { "class": "mo" }, nhan), h("div", { "class": "hang" }, ds.map(function (x) {
+      return h("button", { type: "button", "aria-pressed": x[0] === dang ? "true" : "false", "class": "nut " + (x[0] === dang ? "chon" : "khong"), disabled: ban, bam: function () { khi(x[0]); LOI = ""; ve(); } }, x[1]); })));
+  }
+  function thoiLink() { K.link = K.ma = K.dan = K.cho = ""; clearTimeout(hen); }
+
+  function ve() {
+    goc.textContent = "";
+    if (!S) return goc.appendChild(h("p", { "class": LOI ? "loi" : "mo" }, LOI || "Đang mở..."));
+    var g = S.ai || {}, xong = g.chay && !K.mo, vao = (g.goi || []).indexOf(K.hang) >= 0;
+    goc.appendChild(h("a", { "class": "mo", href: "/tisa-nhieu-may/" }, "Về trang Nhiều máy"));
+    goc.appendChild(h("h1", null, "Gắn AI cho VPS"));
+    if (!S.vps) { goc.appendChild(h("div", { "class": "canh" }, "Đây là máy tính của anh/chị, không phải VPS. Về trang Nhiều máy, ở dòng VPS bấm Gắn AI.")); return; }
+    goc.appendChild(h("p", { "class": "mo" }, "VPS cần một AI để trả lời khách khi máy tính tắt. Dùng gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Làm một lần."));
+    if (BAO) goc.appendChild(h("div", { "class": "duoc" }, BAO));
+    if (LOI) goc.appendChild(h("div", { "class": "loi", role: "alert" }, LOI));
+    var ds = h("ol", { "class": "cac-buoc" });
+    if (xong) {
+      ds.appendChild(buoc("1", "Đã có AI", [h("p", null, "Đang dùng " + (TEN[g.hang] || "AI") + (g.model ? ", " + g.model : "") + "."), h("div", { "class": "hang" }, nut("Đổi AI khác", function () { K.mo = true; K.hang = g.hang || "claude"; BAO = LOI = ""; ve(); }, 1), h("a", { "class": "nut phu", href: "/", target: "_top" }, "Chat thử"))], true));
+      ds.appendChild(buocChinh());
+    } else {
+      ds.appendChild(buoc("1", "Chọn AI", [
+        chon("Hãng", [["claude", "Claude"], ["chatgpt", "ChatGPT"], ["gemini", "Gemini"]], K.hang, function (x) { K.hang = x; K.cach = x === "gemini" ? "khoa" : K.cach; K.khoa = ""; thoiLink(); }),
+        K.hang === "gemini" ? h("p", { "class": "mo" }, "Google chưa mở gói AI Pro, Ultra cho phần mềm khác, nên Gemini dùng khóa API.") : chon("Cách dùng", [["goi", "Đăng nhập gói tháng"], ["khoa", "Dán khóa API"]], K.cach, function (x) { K.cach = x; thoiLink(); }),
+        chon("Mức", (K.cach === "goi" || K.hang === "claude" ? [["manh", "Mạnh nhất"]] : []).concat([["thong_minh", "Thông minh"], ["tiet_kiem", "Tiết kiệm"]]), K.muc, function (x) { K.muc = x; }),
+        h("p", { "class": "mo" }, K.muc === "tiet_kiem" ? "Nhanh, hợp trả lời tin nhắn ngắn." : K.muc === "manh" ? "Nghĩ sâu nhất, mau hết lượt hoặc tốn tiền hơn." : "Tư vấn kỹ, hợp dùng hằng ngày.")]));
+      (K.cach === "goi" ? cacBuocGoi(vao) : cacBuocKhoa(g)).forEach(function (x) { ds.appendChild(x); });
+    }
+    goc.appendChild(ds);
+    if (!xong && K.cach === "goi") goc.appendChild(h("p", { "class": "mo", style: "margin-top:14px" }, "Gói tháng có hạn mức, và hãng tính cho việc dùng cá nhân thông thường. " + (K.hang === "claude" ? "Đã có một người dùng TISA BOT bị Claude khóa tài khoản khi để chạy nền trên VPS bằng gói. " : "") + "Đông khách, chạy suốt ngày đêm thì nên dùng khóa API."));
+    if (K.mo) goc.appendChild(h("div", { "class": "hang" }, nut("Thôi, giữ AI đang dùng", function () { K.mo = false; LOI = ""; thoiLink(); ve(); }, 1)));
+  }
+  function buocChinh() {
+    if (!S.nhieu_may) return buoc("2", "Xong", h("p", null, "VPS trả lời khách được rồi."), true);
+    if (S.chinh && !DOI) return buoc("2", "VPS đang là máy chính", h("p", null, "Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách và chạy lịch."), true);
+    if (DOI) return buoc("2", "Đang chuyển việc sang VPS", h("p", null, "VPS và máy tính tự khởi động lại, khoảng 1 phút. Trang này tự báo khi xong."));
+    return buoc("2", "Cho VPS làm máy chính", [h("p", null, "VPS sẽ nhận khách, chạy lịch, giữ tên miền và bảng Đội Quân. Máy tính lui về dự phòng, vẫn dùng như thường."),
+      h("p", { "class": "mo" }, "Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính. Muốn VPS giữ thì đổi ở trang Nhiều máy, mục Máy nào giữ kết nối nào."),
+      h("div", { "class": "hang" }, nut(ban ? "Đang chuyển..." : "Cho VPS làm máy chính", lamChinh))]);
+  }
+  function cacBuocGoi(vao) {
+    var ten = TEN[K.hang];
+    if (K.cho) return [buoc("2", "Đăng nhập gói " + ten, h("p", null, K.cho))];
+    if (vao && !K.link) return [buoc("2", "VPS đã đăng nhập " + ten, [h("p", null, "Bấm Dùng gói này là VPS trả lời bằng gói đó."), h("div", { "class": "hang" }, nut(ban ? "Đang hỏi thử " + ten + "..." : "Dùng gói này", xongGoi), nut("Đăng nhập tài khoản khác", layLink, 1))])];
+    if (!K.link) return [buoc("2", "Đăng nhập gói " + ten, [h("p", null, (K.hang === "claude" ? "Cần gói Claude Pro, Max hoặc Team." : "Cần gói ChatGPT Plus, Pro hoặc Business.") + " Đăng nhập ở trang của " + ten + ", TISA BOT không thấy mật khẩu."), h("div", { "class": "hang" }, nut(ban ? "Đang lấy link..." : "Lấy link đăng nhập", layLink))])];
+    if (K.hang === "chatgpt") return [
+      buoc("2", "Chép mã, dán vào trang ChatGPT", [h("div", { "class": "ma" }, K.ma), h("div", { "class": "hang" }, h("button", { type: "button", "class": "nut phu", bam: function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(K.ma).then(function () { b.textContent = "Đã chép"; }, function () {}); } }, "Chép mã"), link("Mở trang ChatGPT", K.link))]),
+      buoc("3", ban ? "Đang hỏi thử ChatGPT..." : "Đang đợi anh/chị đăng nhập", [h("p", null, ban ? "Chờ khoảng nửa phút." : "Xong bên trang ChatGPT là ở đây tự chạy tiếp. Trang báo chưa bật mã thiết bị thì vào ChatGPT, Settings, Security, bật Device code authorization rồi lấy mã mới."), h("div", { "class": "hang" }, nut("Lấy mã mới", layLink, 1))])];
+    return [
+      buoc("2", "Mở trang Claude, bấm đồng ý", [h("p", null, "Đăng nhập đúng tài khoản đang trả tiền. Xong, Claude hiện một dòng mã, bấm chép."), h("div", { "class": "hang" }, link("Mở trang Claude", K.link), nut("Lấy link mới", layLink, 1))]),
+      buoc("3", "Dán mã vào đây", [h("p", null, "Mã chỉ dùng một lần, chuyển thẳng cho Claude Code trên VPS."), h("input", { "class": "nhap", type: "text", id: "ma", autocomplete: "off", spellcheck: "false", value: K.dan, placeholder: "Dán mã ở đây", "aria-label": "Mã Claude đưa", go: function () { K.dan = this.value; } }), h("div", { "class": "hang" }, nut(ban ? "Đang hỏi thử Claude..." : "Đăng nhập và thử", guiMa))])];
+  }
+  function cacBuocKhoa(g) {
+    var ten = TEN[K.hang], l = (g.link || {})[K.hang] || {};
+    return [
+      buoc("2", "Lấy khóa ở trang " + ten, [h("p", null, K.hang === "gemini" ? "Đăng nhập Gmail, bấm Create API key, rồi chép khóa." : "Đăng nhập, nạp tiền (5 USD là đủ dùng thử), bấm " + (K.hang === "claude" ? "Create key, đặt tên TISA BOT, ô Scope chọn Default workspace, ô hạn dùng chọn Never" : "Create new secret key, đặt tên TISA BOT") + ", rồi chép khóa. Khóa chỉ hiện một lần. Tiền trả thẳng cho hãng, dùng tới đâu trả tới đó."), h("div", { "class": "hang" }, link("Mở trang lấy khóa", l.lay), link(K.hang === "gemini" ? "Xem mức dùng" : "Nạp tiền", l.nap, 1))]),
+      buoc("3", "Dán khóa vào đây", [h("p", null, "Khóa được mã hóa trên VPS của anh/chị. Đừng gửi khóa cho ai qua Zalo hay tin nhắn."), h("input", { "class": "nhap", type: "password", id: "khoa", autocomplete: "off", spellcheck: "false", value: K.khoa, "aria-label": "Khóa API " + ten, go: function () { K.khoa = this.value; } }), h("div", { "class": "hang" }, nut(ban ? "Đang hỏi thử " + ten + "..." : "Gắn và thử", ganKhoa))])];
+  }
+
+  async function lam(ham) { if (ban) return; ban = true; LOI = ""; ve(); try { await ham(); } catch (e) { LOI = e.message; } ban = false; ve(); hienLoi(); }
+  function hienLoi() { var n = goc.querySelector(".loi"); if (n) n.scrollIntoView({ block: "center" }); }
+  function gioNguyen(hang) { return K.hang === hang && K.cach === "goi"; }
+  function layLink() {
+    var hang = K.hang; thoiLink();
+    return lam(async function () {
+      var j = await ai("goi-mo", { hang: hang });
+      if (!gioNguyen(hang)) return;
+      if (j.cho) { K.cho = j.chu; hen = setTimeout(function () { if (gioNguyen(hang) && K.cho) layLink(); }, 6000); return; }
+      K.link = j.link; K.ma = j.ma || ""; henXem(hang);
+    });
+  }
+  function henXem(hang) {
+    clearTimeout(hen);
+    hen = setTimeout(async function () {
+      if (!gioNguyen(hang) || !K.link) return;
+      if (ban || document.hidden) return henXem(hang);
+      try {
+        var j = await ai("goi-xem", { hang: hang });
+        if (!gioNguyen(hang) || !K.link || ban) return;
+        if (j.xong) return xongGoi();
+        if (j.loi) { LOI = j.loi; thoiLink(); return ve(); }
+      } catch (e) {}
+      henXem(hang);
+    }, 4000);
+  }
+  function guiMa() {
+    if (!K.dan.trim()) { LOI = "Dán mã Claude vừa đưa vào ô trước đã."; ve(); return hienLoi(); }
+    var ok = false;
+    return lam(async function () { await ai("goi-ma", { hang: K.hang, ma: K.dan }); ok = true; }).then(function () { if (ok) xongGoi(); });
+  }
+  async function duoc(j) { thoiLink(); K.mo = false; K.khoa = ""; BAO = j.chu; await nap(true); scrollTo(0, 0); }
+  function xongGoi() { clearTimeout(hen); return lam(async function () { try { await duoc(await ai("goi-xong", { hang: K.hang, muc: K.muc })); } catch (e) { thoiLink(); await nap(true); throw e; } }); }
+  function ganKhoa() { if (!K.khoa.trim()) { LOI = "Dán khóa API vào ô trước đã."; ve(); return hienLoi(); } return lam(async function () { await duoc(await ai("khoa", { hang: K.hang, khoa: K.khoa, muc: K.muc })); }); }
+  function lamChinh() { return lam(async function () { await goi("/tisa-nhieu-may/api/che-do", { che_do: "chu" }); DOI = true; BAO = ""; setTimeout(doiChinh, 5000); }); }
+  async function doiChinh() { try { S = await ai("tinh-trang"); if (S.chinh && !S.cho_doi) DOI = false; ve(); } catch (e) {} if (DOI) setTimeout(doiChinh, 5000); }
+  async function nap(im) { try { S = await ai("tinh-trang"); } catch (e) { if (!im) LOI = e.message; } if (!im) ve(); }
+  nap();
+})();
+</script>
+</body>
+</html>

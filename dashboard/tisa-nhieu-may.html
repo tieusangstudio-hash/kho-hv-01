@@ -220,6 +220,10 @@ details[open] summary { margin-bottom: 8px; }
 
   <!-- ===================== CHƯA BẬT ===================== -->
   <div id="chuaNoi" class="an">
+    <div class="the" id="moiVps">
+      <div class="dau"><h2 style="margin:0">Trả lời khách cả khi tắt máy tính</h2><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a></div>
+      <p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA BOT chỉ cách thuê từng nút, thuê xong thì tự cài hết, kể cả bật Nhiều máy.</p>
+    </div>
     <div class="the">
       <h2>Máy này là máy chính</h2>
       <p class="mo">Làm một lần duy nhất. Kho nằm trong tài khoản Cloudflare của anh/chị, dữ liệu được khóa trước khi đưa lên.</p>
@@ -279,6 +283,7 @@ details[open] summary { margin-bottom: 8px; }
 
   <!-- ===================== ĐÃ BẬT ===================== -->
   <div id="daNoi" class="an">
+    <div class="the an" id="theVps"></div>
     <div class="the">
       <div class="dau"><h2 style="margin:0">Các máy</h2><button class="nut cam" id="nutThem">Thêm máy</button></div>
       <div class="ds-may" id="cacMay"></div>
@@ -345,7 +350,7 @@ details[open] summary { margin-bottom: 8px; }
             <div class="tt" id="moiChu"></div>
             <div class="hang an" id="moiLai"><button class="nut phu" id="nutMoiLai">Thử lại</button></div></div></li>
         <li class="b" data-b="8"><span class="stt">8</span><h3 id="deCuoi">Ở máy mới, đăng nhập Claude và ChatGPT</h3>
-          <div class="than"><div id="cuoiVps" class="an"><p>Ở danh sách <b>Các máy</b> phía trên, dòng VPS:</p><p>1. Bấm <b>Mở máy này</b>, vào <b>Hệ thống</b>, <b>Models</b>, đăng nhập Claude hoặc ChatGPT.</p><p>2. Quay lại đây, bấm <b>Cho làm máy chính</b>.</p><p class="mo">Từ đó VPS trả lời khách và chạy lịch, tắt máy tính vẫn chạy. Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính: muốn VPS giữ thì đổi ở mục Máy nào giữ kết nối nào.</p></div><p id="cuoiMay">TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
+          <div class="than"><div id="cuoiVps" class="an"><p>Ở danh sách <b>Các máy</b> phía trên, dòng VPS:</p><p>1. Bấm <b>Gắn AI</b>, đăng nhập gói Claude, ChatGPT hoặc dán khóa API. Trang mở ra chỉ từng nút.</p><p>2. Quay lại đây, bấm <b>Cho làm máy chính</b>.</p><p class="mo">Từ đó VPS trả lời khách và chạy lịch, tắt máy tính vẫn chạy. Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính: muốn VPS giữ thì đổi ở mục Máy nào giữ kết nối nào.</p></div><p id="cuoiMay">TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
             <p class="mo">Tài khoản này không tự sang được, vì hai máy dùng chung một lượt đăng nhập sẽ làm nhau bị văng. HeyGen, SnapGen, Canva cũng vậy: dùng tới thì đăng nhập.</p>
             <button class="nut" id="nutMoiXong">Xong, đóng hướng dẫn</button></div></li>
       </ol>
@@ -478,7 +483,7 @@ details[open] summary { margin-bottom: 8px; }
 
   function ve() {
     var nhan = S.nhan || {}, dangNhan = !S.bat && ["cho_goi", "tai", "giai_nen", "khoi_dong_lai", "loi"].indexOf(nhan.gd) >= 0;
-    hien("dangNhan", dangNhan); hien("chuaNoi", !S.bat && !dangNhan); hien("daNoi", S.bat);
+    hien("dangNhan", dangNhan); hien("chuaNoi", !S.bat && !dangNhan); hien("moiVps", S.he !== "linux"); hien("daNoi", S.bat);
     if (S.link_token) $("linkToken").href = S.link_token;
     if (dangNhan) veNhan(nhan);
     if (!dangNhan && lucChon !== S.luc_chon) { lucChon = S.luc_chon; taiChon(); }      // lần đầu mở trang, hoặc máy khác vừa đổi lựa chọn
@@ -725,7 +730,18 @@ details[open] summary { margin-bottom: 8px; }
     lam(s, async function () { await TISALink.goi("/nhan-vien", { may_id: m.id }); bao("Link nhân viên giờ vào máy " + m.ten + ". Link vẫn như cũ.", "ok"); }); };
 
   /* ---- danh sách máy ---- */
+  var vpsDaVe = "", aiMay = null;
+  function veVps() {                   // chưa có VPS thì mời cài, đang ngồi trên VPS chưa có AI thì nhắc gắn
+    var coVps = (S.may || []).some(function (m) { return m.he === "linux"; }), tren = S.he === "linux", kieu = tren ? (aiMay && aiMay.vps ? (aiMay.ai || {}).chay ? "co" : "chua" : "") : S.may && S.may.length && !coVps ? "moi" : "";
+    if (tren && !aiMay) { aiMay = {}; fetch("/tisa-cai-vps/ai/tinh-trang", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { aiMay = j; veVps(); }, function () {}); }
+    hien("theVps", !!kieu);
+    if (kieu === vpsDaVe) return;
+    vpsDaVe = kieu;
+    $("theVps").innerHTML = kieu === "moi" ? '<div class="dau"><h2 style="margin:0">Trả lời khách cả khi tắt máy tính</h2><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a></div><p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA BOT chỉ cách thuê từng nút, thuê xong thì tự cài hết.</p>'
+      : kieu ? '<div class="dau"><h2 style="margin:0">AI trả lời trên VPS này</h2><a class="nut' + (kieu === "co" ? " phu" : " cam") + '" href="/tisa-cai-vps/ai">' + (kieu === "co" ? "Đổi AI" : "Gắn AI") + '</a></div><p class="mo" style="margin-top:8px">' + (kieu === "co" ? "Đã gắn, VPS trả lời khách được." : "Chưa có. Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API.") + "</p>" : "";
+  }
   function veMay() {
+    veVps();
     $("cacMay").innerHTML = (S.may || []).slice().sort(function (a, b) { return (vaiCua(b.id).chinh ? 1 : 0) - (vaiCua(a.id).chinh ? 1 : 0); }).map(function (m) {
       var vm = vaiCua(m.id), nay = m.id === S.may_id, lamDo = dangLam(m), pt = (/(\d+)%/.exec(m.ban || "") || [])[1];
       var phu = !m.dang_bat ? "Đang tắt, thấy lần cuối " + truoc(m.lan_cuoi) : lamDo ? m.ban : vm.y;
@@ -736,6 +752,7 @@ details[open] summary { margin-bottom: 8px; }
         '<div class="nut-may">' +
         (!vm.chinh && m.dang_bat && !lamDo ? '<button class="nut phu nho" data-chinh="' + esc(m.id) + '">Cho làm máy chính</button>' : "") +
         (!nay && m.dang_bat && !lamDo ? '<a class="nut nho" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + esc(m.id) + '">Mở máy này</a>' : "") +
+        (!nay && m.he === "linux" && m.dang_bat && !lamDo ? '<a class="nut phu nho" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + esc(m.id) + '?den=gan-ai">Gắn AI</a>' : "") +
         (nay ? '<button class="nut phu nho" data-ten="1">Đổi tên</button>' : "") +
         (!nay && !vm.chinh ? '<button class="nut do nho" data-go="' + esc(m.id) + '">Gỡ</button>' : "") +
         "</div></div>";

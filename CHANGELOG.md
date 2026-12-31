@@ -6,6 +6,14 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.21] - 2026-12-31
+### Thêm mới
+- **Bộ TISA V6.21: gắn VPS dễ hơn, làm trọn trong một trang.** Vào Hệ thống, Nhiều máy, bấm **Cài VPS giúp tôi**. Trang chỉ cách thuê từng nút, thuê xong TISA BOT tự cài, rồi chỉ tiếp cách gắn AI và cho VPS trực khách.
+- **Gắn AI cho VPS từng bước.** Đăng nhập gói Claude, ChatGPT đang trả tiền ngay trên VPS, hoặc dán khóa API Claude, ChatGPT, Gemini. TISA BOT hỏi thử một câu, chạy được mới báo xong.
+### Cải thiện
+- Chưa bật Nhiều máy vẫn cài VPS được, trang có nút bật giúp ngay tại chỗ.
+- Danh sách máy có nút Gắn AI ở dòng VPS. Đạt Đấu Nối biết chỉ cách gắn AI cho VPS.
+
 ## [0.900.20] - 2026-12-31
 ### Sửa lỗi
 - **Bộ TISA V6.20: máy chuyển sang tài khoản khác thì địa chỉ web của tài khoản trước tắt ngay.** Trước đây có máy đổi tài khoản rồi mà link cũ vẫn mở được vào máy đó. Máy nào đang gặp thì cập nhật xong là tự hết. Tên miền riêng anh/chị tự gắn vẫn giữ nguyên.

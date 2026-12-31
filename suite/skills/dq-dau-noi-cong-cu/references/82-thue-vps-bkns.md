@@ -23,6 +23,13 @@ VPS MMO6: 4 CPU, 8 GB RAM, 60 GB, đặt ở Việt Nam. 250.000 đ cộng 10% t
 7. Anh báo đã trả: mở `https://my.bkns.net/clientarea/services/cheap-vps/`, chờ gói ghi **Hoạt động** (vài phút).
 8. Mở trang Cài VPS giúp tôi của TISA BOT, bấm **Tôi có VPS rồi**. Chỉ anh chỗ chép địa chỉ IP và mật khẩu ở trang VPS MMO6, anh tự dán rồi bấm **Cài VPS giúp tôi**.
 
+## Cài xong: gắn AI cho VPS
+Trang Cài VPS giúp tôi tự nhảy tới bước 4, chỉ anh bấm theo thứ tự:
+1. **Gắn AI cho VPS.** Mở ra màn chọn hãng: đăng nhập gói Claude hoặc ChatGPT đang trả tiền, hoặc dán khóa API (Gemini chỉ dùng khóa API). Anh tự đăng nhập, tự dán mã, tự dán khóa. Em không đọc, không gõ giúp mã hay khóa.
+2. **Cho VPS làm máy chính** (có ở bản dùng Nhiều máy). Bấm sau khi đã gắn AI. Hai máy tự khởi động lại khoảng 1 phút.
+VPS mở ra trang chính thay vì màn gắn AI: đăng nhập, vào **Hệ thống**, **Nhiều máy**, bấm **Gắn AI** ở khung đầu trang.
+Trang Cài VPS có khung **Chuẩn bị một lần** ở đầu thì bấm **Bật giúp tôi** trước: đó là kho riêng trên Cloudflare miễn phí của anh, dùng để chuyển bộ não sang VPS.
+
 ## Hay vướng
 - Cổng SSH của BKNS là **26266**, cổng 22 đóng. Trang Cài VPS giúp tôi tự dò, không cần điền. Muốn vào bằng tay thì `ssh -p 26266 root@địa-chỉ-IP`.
 - Quên đổi hệ điều hành: ở trang VPS có nút cài lại hệ điều hành, chọn Ubuntu-24-x64. Cài lại là xóa sạch VPS, hỏi anh trước.

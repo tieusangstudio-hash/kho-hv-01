@@ -767,6 +767,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
             return loi(e)
 
     app.add_middleware(ChiNhanVien)
+    DEN = {"gan-ai": "/tisa-cai-vps/ai"}                            # nơi được mở thẳng ở máy kia, ngoài danh sách này thì về trang chính
 
     @app.get("/tisa-nhieu-may/api/link")
     async def _link(req: Request):
@@ -803,7 +804,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
         return await lam(doi_ten, str(b.get("may_id") or ""), str(b.get("ten") or ""))
 
     @app.get("/tisa-nhieu-may/mo/{may_id}")
-    async def _mo(req: Request, may_id: str):
+    async def _mo(req: Request, may_id: str, den: str = ""):
         """Mở một máy ở thẻ mới. Đang đăng nhập ở đây thì vào thẳng máy kia."""
         import config as cfgmod
         s = so()
@@ -813,10 +814,10 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
         goc = link_cua(m, s)
         if not goc:                                                     # chưa có link riêng: đi qua Trạm như trước
             return RedirectResponse(f"{nm.cau_hinh().get('tram')}/_tram/chon/{urllib.parse.quote(may_id)}", status_code=302)
-        ve = ""
+        ve, den = "", den if den in DEN else ""
         if (s["may"].get(may_id) or {}).get("ve") and cfgmod.valid_session(req.cookies.get("tisa_session", "")):
             ve = await asyncio.to_thread(tao_ve, may_id)
-        return RedirectResponse(goc + ("/tisa-nhieu-may/nhan/mo?ve=" + ve if ve else "/"), status_code=302, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        return RedirectResponse(goc + ("/tisa-nhieu-may/nhan/mo?ve=" + ve + ("&den=" + den if den else "") if ve else DEN.get(den, "/")), status_code=302, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
     # ---- không cần đăng nhập: máy tự xưng dấu của mình (để kiểm link trỏ đúng máy), và nhận vé vào thẳng
     @app.get("/tisa-nhieu-may/nhan/may")
@@ -824,9 +825,9 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
         return JSONResponse({"may": dau_may(toi())}, headers={"Cache-Control": "no-store"})
 
     @app.get("/tisa-nhieu-may/nhan/mo")
-    async def _nhan_ve(req: Request, ve: str = ""):
+    async def _nhan_ve(req: Request, ve: str = "", den: str = ""):
         import config as cfgmod
-        r = RedirectResponse("/", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        r = RedirectResponse(DEN.get(den, "/"), status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
         if cap_phien and not cfgmod.valid_session(req.cookies.get("tisa_session", "")) and len(ve) < 2000 and await asyncio.to_thread(dung_ve, ve):
             return cap_phien(req, r)
         return r

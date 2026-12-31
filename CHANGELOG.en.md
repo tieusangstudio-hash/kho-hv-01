@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.21] - 2026-12-31
+### Added
+- **TISA V6.21: adding a VPS is easier and happens on one page.** Open System, Multiple machines, and press **Install my VPS**. The page shows how to rent one, button by button. TISA BOT then installs itself and guides you through connecting an AI and letting the VPS answer customers.
+- **Step-by-step AI setup on the VPS.** Sign in with the Claude or ChatGPT plan you already pay for, or paste a Claude, ChatGPT or Gemini API key. TISA BOT asks one test question and reports success only when the AI answers.
+### Improved
+- You can start before turning on Multiple machines: the page has a button to turn it on for you.
+- The machine list has a Connect AI button for the VPS, and Dat Dau Noi can explain the steps.
+
 ## [0.900.20] - 2026-12-31
 ### Fixed
 - **TISA V6.20: when a computer moves to another account, the previous account's web address closes at once.** Some computers kept answering on the old link after switching. Affected computers are fixed by updating. A domain you connected yourself is left as it is.

@@ -83,6 +83,7 @@ summary { cursor: pointer; font-weight: 700; }
   <h1>Cài VPS giúp tôi</h1>
   <p class="mo">VPS là máy tính thuê theo tháng, bật suốt ngày đêm. Có VPS thì TISA BOT vẫn trả lời khách khi anh/chị tắt máy tính. Anh/chị thuê VPS, còn cài đặt thì TISA BOT tự làm.</p>
   <div class="canh an" id="chuaSan"></div>
+  <div class="canh an" id="batKho" aria-live="polite"></div>
 
   <ol class="cac-buoc" id="buoc">
     <li class="b" data-b="1"><span class="stt">1</span>
@@ -209,7 +210,7 @@ summary { cursor: pointer; font-weight: 700; }
   $("hienMk").onclick = function () { var h = $("mk").type === "password"; $("mk").type = h ? "text" : "password"; this.textContent = h ? "Ẩn" : "Hiện"; this.setAttribute("aria-pressed", h); };
   ["ip", "mk", "cong", "ten"].forEach(function (k) { $(k).addEventListener("keydown", function (e) { if (e.key === "Enter") $("cai").click(); }); $(k).addEventListener("input", function () { loi2(""); }); });
 
-  var S = {}, B = 1, NHAP = null, dangGui = false, choMa = false, hen = 0, boQuaXong = false, daVe4 = "";
+  var S = {}, B = 1, NHAP = null, dangGui = false, choMa = false, hen = 0, boQuaXong = false, daVe4 = "", daMo = false;
   function sang(k) {
     B = k;
     document.querySelectorAll("#buoc > .b").forEach(function (n) { var x = Number(n.getAttribute("data-b")); n.classList.toggle("nay", x === k); n.classList.toggle("xong", x < k); });
@@ -274,8 +275,9 @@ summary { cursor: pointer; font-weight: 700; }
   function ve() {
     var v = S.viec || {}, kho = Number(v.phan_tram || 0);
     $("veLai").href = S.he === 2 ? "/tisa-tai-khoan/" : "/tisa-nhieu-may/"; $("veLai").textContent = S.he === 2 ? "Về trang Tài khoản TISA" : "Về trang Nhiều máy";
-    hien("chuaSan", !S.san);
-    if (!S.san) $("chuaSan").innerHTML = S.he === 2 ? 'Máy này chưa nối tài khoản tisaagent.com nên chưa cài VPS được. <a href="/tisa-tai-khoan/">Nối tài khoản trước</a>, rồi quay lại đây.' : 'Máy này chưa bật Nhiều máy nên chưa cài VPS được. <a href="/tisa-nhieu-may/">Bật Nhiều máy trước</a>, rồi quay lại đây.';
+    hien("chuaSan", !S.san && S.he === 2);
+    if (S.he === 1) veBat();
+    if (!S.san) $("chuaSan").innerHTML = S.he === 2 ? 'Máy này chưa nối tài khoản tisaagent.com nên chưa cài VPS được. <a href="/tisa-tai-khoan/">Nối tài khoản trước</a>, rồi quay lại đây.' : "";
     $("cai").disabled = !S.san || dangGui;
     if (choMa && S.co_lenh && NHAP && !v.dang_chay) return cai();
     if (v.dang_chay && B < 3) sang(3);
@@ -286,16 +288,61 @@ summary { cursor: pointer; font-weight: 700; }
       else if (v.gd === "loi") veLoi(v);
     }
     if (v.gd === "xong" && !boQuaXong && B !== 4) sang(4);
+    else if (!daMo && B === 1 && S.he === 1 && (S.vps || {}).id && !v.dang_chay && v.gd !== "loi") sang(4);       // đã có VPS trong nhóm: vào thẳng phần còn phải làm
+    daMo = true;
     if (B === 4) ve4();
   }
+  /* ---- bản Nhiều máy: máy tính và VPS chuyển bộ não cho nhau qua kho riêng của chủ trên Cloudflare. Bật ngay tại đây, làm một lần (V6.21) ---- */
+  var daVeBat = "", daCho = false;
+  function veBat() {
+    var b = S.bat_may || {}, chay = !!b.dang_chay, n = $("batKho"), khoa = JSON.stringify([S.san, S.dang_ghep, chay, b.gd, b.chu, b.loi, b.link, b.ma, b.phan_tram]);
+    hien("batKho", !S.san || daCho);
+    if (khoa === daVeBat) return;
+    daVeBat = khoa;
+    if (S.san) { if (daCho) n.innerHTML = "<b>Đã xong phần chuẩn bị.</b><p>Kho riêng của anh/chị đã sẵn sàng. Làm tiếp bước 1 và bước 2 ở dưới.</p>"; return; }
+    if (S.dang_ghep) { n.innerHTML = "<b>Máy này đang nhận dữ liệu từ máy chính.</b><p>Đợi xong rồi mở lại trang này. Nên cài VPS từ máy chính.</p>"; return; }
+    if (!chay) {
+      n.innerHTML = "<b>Chuẩn bị một lần: bật kho riêng để chuyển bộ não sang VPS</b><p>Kho nằm trong tài khoản Cloudflare miễn phí của anh/chị, dữ liệu được khóa trước khi đưa lên. Bấm nút, trang Cloudflare tự mở, anh/chị đăng nhập rồi bấm <b>Authorize</b>. Chưa có tài khoản thì bấm <b>Sign up</b>.</p>" +
+        (b.gd === "loi" ? '<div class="loi" role="alert">' + esc(b.loi) + "</div>" : "") + '<div class="hang"><button class="nut" id="batNut">' + (b.gd === "loi" ? "Thử lại" : "Bật giúp tôi") + '</button><a class="nut phu" href="/tisa-nhieu-may/">Máy này là máy phụ</a></div>';
+      $("batNut").onclick = batKho;
+      return;
+    }
+    daCho = true;
+    n.innerHTML = "<b>" + (b.gd === "cho_r2" ? "Bật kho R2 trên Cloudflare" : b.gd === "dung" ? "Đang dựng kho, máy tự làm" : b.gd === "cho_dat" ? "Cần Đạt Đấu Nối lấy quyền giúp" : "Đăng nhập Cloudflare, bấm Authorize") + "</b><p>" + esc(b.chu) + "</p>" +
+      (b.ma ? "<p>Gõ mã này vào trang Cloudflare: <b>" + esc(b.ma) + "</b></p>" : "") + '<div class="thanh"><i style="width:' + Number(b.phan_tram || 0) + '%"></i></div><div class="hang">' +
+      (b.gd === "cho_dat" ? '<a class="nut" href="/tisa-nhieu-may/">Mở trang Nhiều máy, nhờ Đạt</a>' : b.link ? '<a class="nut" target="_blank" rel="noopener noreferrer" href="' + esc(b.link) + '">' + (b.gd === "cho_r2" ? "Mở trang bật kho R2" : "Mở trang Cloudflare") + "</a>" : "") + '<button class="nut phu" id="batDung">Dừng lại</button></div>';
+    $("batDung").onclick = function () { nm("bat-huy", {}).then(nap, nap); };
+  }
+  async function nm(viec, d) {
+    var r = await fetch("/tisa-nhieu-may/api/" + viec, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d || {}) }), j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || "TISA BOT chưa trả lời, thử lại sau ít phút.");
+    return j;
+  }
+  function batKho() {
+    var n = this; n.disabled = true; daCho = true;
+    nm("bat", {}).then(nap, function (e) { n.disabled = false; daVeBat = ""; S.bat_may = { gd: "loi", loi: e.message }; veBat(); });
+  }
+  var DOI = 0;
+  function choChinh() {                 // giao việc trực khách cho VPS ngay ở đây, khỏi về trang Nhiều máy
+    var n = this; n.disabled = true; n.textContent = "Đang chuyển...";
+    nm("che-do", { che_do: "phu", may_chu: (S.vps || {}).id }).then(function () { DOI = Date.now(); daVe4 = ""; nap(); }, function (e) { n.disabled = false; n.textContent = "Cho VPS làm máy chính"; $("loi4").textContent = e.message; hien("loi4", true); });
+  }
+  function ve4Nhieu(m) {
+    var mo = m.id ? "/tisa-nhieu-may/mo/" + esc(m.id) : "", cho = !m.id || m.dang_nhan || !m.dang_bat;
+    return "<p><b>VPS đã cài xong.</b> " + (cho ? "VPS đang nhận cộng sự, kỹ năng, bộ não từ máy này. Để máy tính mở thêm một lúc, trang này tự cập nhật." : "VPS đã nhận cộng sự, kỹ năng, bộ não từ máy này. Còn hai việc, làm một lần.") + "</p>" +
+      '<ol class="viec-ds"><li><b>Gắn AI cho VPS.</b> Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Trang mở ra chỉ từng nút.' + (mo ? '<div class="hang"><a class="nut' + (m.chinh ? " phu" : "") + '" target="_blank" rel="noopener" href="' + mo + '?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + mo + '">Mở VPS</a></div><p class="mo">VPS mở ra trang chính thì vào Hệ thống, Nhiều máy, bấm Gắn AI.</p>' : "") + "</li>" +
+      "<li>" + (m.chinh ? "<b>VPS đang là máy chính.</b> Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách." : DOI && Date.now() - DOI < 180000 ? "<b>Đang chuyển việc sang VPS.</b> Hai máy tự khởi động lại, khoảng 1 phút." : "<b>Cho VPS làm máy chính.</b> VPS nhận khách, chạy lịch, giữ tên miền. Máy tính lui về dự phòng, vẫn dùng như thường. Gắn AI xong rồi mới bấm." + (cho ? "" : '<div class="hang"><button class="nut phu" id="choChinh">Cho VPS làm máy chính</button></div>')) + '<div class="loi an" id="loi4" role="alert"></div></li></ol><div class="hang"><a class="nut phu" href="/tisa-nhieu-may/">Xem các máy</a></div>';
+  }
   function ve4(coSan) {
-    var m = S.vps || {}, khoa = [S.he, m.id, m.dang_bat, coSan].join();
+    var m = S.vps || {}, khoa = [S.he, m.id, m.dang_bat, m.chinh, m.dang_nhan, DOI && Date.now() - DOI < 180000, coSan].join();
     if (khoa === daVe4) return;
     daVe4 = khoa; NHAP = null; $("mk").value = "";
     $("than4").innerHTML = (S.he === 2
       ? '<p><b>VPS đã cài xong.</b> Để TISA BOT trên máy tính này mở thêm khoảng 15 phút, VPS đang lấy bộ não thẳng từ máy này.</p><ol class="viec-ds"><li>Bấm <b>Gắn AI cho VPS</b>. Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Đã dán khóa API trên máy tính rồi thì VPS dùng chung, bỏ qua việc này.</li><li>Ở trang Tài khoản TISA, dòng VPS ghi <b>Máy chính</b> là VPS đang trực. Từ đó tắt máy tính vẫn có TISA BOT trả lời khách.</li></ol><div class="hang"><a class="nut" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=vps">Mở VPS</a><a class="nut phu" href="/tisa-tai-khoan/">Xem các máy</a></div>'
-      : '<p><b>VPS đã cài xong</b> và đã nhận cộng sự, kỹ năng, bộ não từ máy này.</p><ol class="viec-ds"><li>Bấm <b>Mở VPS</b>. TISA BOT của VPS hiện ra y như trên máy này.</li><li>Trong đó vào <b>Hệ thống</b>, <b>Models</b>, đăng nhập hoặc dán khóa API của Claude hay ChatGPT. Làm một lần.</li><li>Chat thử một câu. Trả lời được thì về trang Nhiều máy, bấm <b>Cho làm máy chính</b> ở dòng VPS. Từ đó tắt máy tính vẫn có TISA BOT trả lời khách.</li></ol><div class="hang">' + (m.id ? '<a class="nut" target="_blank" rel="noopener" href="/tisa-nhieu-may/mo/' + esc(m.id) + '">Mở VPS</a>' : "") + '<a class="nut' + (m.id ? " phu" : "") + '" href="/tisa-nhieu-may/">Về trang Nhiều máy</a></div>') +
+      : ve4Nhieu(m)) +
       '<p class="mo" style="margin-top:16px">Nhớ gia hạn VPS trước ngày hết hạn. VPS hết hạn là TISA BOT trên đó dừng.</p><button class="nut-chu" id="vpsKhac">Cài thêm VPS khác</button>';
+    if ($("choChinh")) $("choChinh").onclick = choChinh;
     $("vpsKhac").onclick = function () { boQuaXong = true; daVe4 = ""; $("ip").value = ""; sang(1); veHinh(0); };
   }
 
@@ -304,7 +351,7 @@ summary { cursor: pointer; font-weight: 700; }
   async function nap() {
     try { S = await api("tinh-trang"); ve(); $("chuaSan").classList.remove("loi"); }
     catch (e) { if (B < 3) { $("chuaSan").textContent = e.message; hien("chuaSan", true); } }
-    if ((S.viec || {}).dang_chay || choMa) theo(1500); else if (!S.san || (B === 4 && S.he === 1 && !(S.vps || {}).id)) theo(4000);
+    if ((S.viec || {}).dang_chay || choMa) theo(1500); else if ((S.bat_may || {}).dang_chay) theo(2000); else if (!S.san || (B === 4 && S.he === 1 && !(S.vps || {}).chinh)) theo(5000);
   }
   veHinh(0); sang(1);
   nap().then(function () { var v = S.viec || {}; if (v.gd !== "loi" || v.dang_chay || Date.now() / 1000 - (v.luc || 0) > 7200) return; sang(v.ma_loi === "da_co" ? 4 : 3); ve(); });

@@ -575,6 +575,12 @@ def huy() -> dict:
     return tinh_trang()
 
 
+def _may_chinh(t: dict) -> str:
+    """Mã máy đang nhận khách, theo tình trạng của Nhiều máy."""
+    x = (t.get("vai") or {}).get("cong")
+    return str((x.get("may_id") if isinstance(x, dict) else x) or "")
+
+
 def tinh_trang() -> dict:
     with _khoa:
         v, co_ma = dict(_viec), bool(_xin.get("ma")) and _xin.get("het", 0) > time.time()
@@ -597,10 +603,38 @@ def tinh_trang() -> dict:
             ds = [m for m in t.get("may") or [] if m.get("he") == "linux" and m.get("id") != t.get("may_id")]
             m = next((m for m in ds if ten and ten in str(m.get("ten") or "").lower()), ds[-1] if ds else None)
             if m:
-                ra["vps"] = {"id": m.get("id"), "ten": m.get("ten"), "dang_bat": bool(m.get("dang_bat"))}
+                ra["vps"] = {"id": m.get("id"), "ten": m.get("ten"), "dang_bat": bool(m.get("dang_bat")), "chinh": bool(m.get("id")) and _may_chinh(t) == m.get("id"),
+                             "dang_nhan": str(m.get("ban") or "").startswith("Đang")}
+            if not ra["san"]:                                  # bật Nhiều máy ngay trong trang này, khỏi đi vòng
+                t = nm.tinh_trang()
+                ra.update(bat_may=t.get("bat_may") or {}, dang_ghep=(t.get("nhan") or {}).get("gd") in ("cho_goi", "khoi_dong_lai"))
         except Exception:  # noqa: BLE001
             ra["san"] = False
     return ra
+
+
+# ================================================================ gắn AI ngay trên VPS (V6.21, cho bản Nhiều máy)
+def tinh_trang_ai() -> dict:
+    """Trang /tisa-cai-vps/ai: VPS đang trả lời bằng AI nào, đã là máy chính chưa."""
+    import tisa_gan_ai as ga
+    ra = {"ok": True, "vps": ga.la_vps(), "ai": ga.dang_dung(), "nhieu_may": False, "chinh": False, "ten_may": ""}
+    try:
+        import tisa_nhieu_may as nm
+        t = nm.tinh_trang() if nm.dang_bat() else {}
+        ra.update(nhieu_may=bool(t), chinh=bool(t) and _may_chinh(t) == t.get("may_id"), ten_may=t.get("ten_may") or "", cho_doi=bool(t.get("cho_doi")))
+    except Exception:  # noqa: BLE001 - bản không có Nhiều máy vẫn gắn AI được
+        pass
+    return ra
+
+
+def viec_ai(viec: str, b: dict) -> dict:
+    import tisa_gan_ai as ga
+    c = lambda ten, dai: str(b.get(ten) or "")[:dai]          # noqa: E731
+    lam = {"goi-mo": lambda: ga.goi_mo(c("hang", 10)), "goi-xem": lambda: ga.goi_xem(c("hang", 10)), "goi-ma": lambda: ga.goi_ma(c("hang", 10), c("ma", 400)),
+           "goi-xong": lambda: ga.goi_xong(c("hang", 10), c("muc", 12)), "khoa": lambda: ga.gan(c("hang", 10), c("khoa", 400), c("muc", 12))}.get(viec)
+    if not lam:
+        raise ValueError("Không có việc này.")
+    return lam()
 
 
 # ================================================================ lệnh cài của tisaagent.com (hệ mới)
@@ -638,7 +672,7 @@ def gan(app, chu=None, tai_may=None) -> None:
     import asyncio
 
     from fastapi import Request
-    from fastapi.responses import HTMLResponse, JSONResponse
+    from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
     globals()["Request"] = Request                 # `from __future__ import annotations` làm FastAPI tìm tên này ở cấp tệp
     chu = chu or (lambda r: True)
     tai_may = tai_may or (lambda r: False)
@@ -698,6 +732,33 @@ def gan(app, chu=None, tai_may=None) -> None:
         except (LoiVps, ValueError) as e:
             return loi(e)
         return loi("Không có việc này.", 404)
+
+    @app.get("/tisa-cai-vps/ai")
+    async def _cv_ai(request: Request):
+        if _he_moi():                                          # hệ tisaagent.com đã có màn này ở trang Tài khoản
+            return RedirectResponse("/tisa-tai-khoan/?ai=1", status_code=302)
+        try:
+            return HTMLResponse((ROOT / "dashboard" / "tisa-gan-ai.html").read_text(encoding="utf-8"), headers={"cache-control": "no-cache"})
+        except OSError:
+            return HTMLResponse("Thiếu trang", status_code=500)
+
+    @app.get("/tisa-cai-vps/ai/tinh-trang")
+    async def _cv_ai_tt(request: Request):
+        if not duoc(request):
+            return loi("Chỉ chủ máy dùng được phần này.", 403)
+        return JSONResponse(await asyncio.to_thread(tinh_trang_ai), headers={"cache-control": "no-store"})
+
+    @app.post("/tisa-cai-vps/ai/{viec}")
+    async def _cv_ai_viec(viec: str, request: Request):
+        if not cung_goc(request) or not duoc(request):
+            return loi("Chỉ chủ máy dùng được phần này.", 403)
+        if not kin(request):                                   # khóa API, mã đăng nhập chỉ đi trên đường kín
+            return loi("Trang này đang mở qua đường không khóa. Mở VPS bằng nút Mở VPS rồi làm lại.", 403)
+        import tisa_tai_khoan as tk
+        try:
+            return JSONResponse(await asyncio.to_thread(viec_ai, viec, await than(request)), headers={"cache-control": "no-store"})
+        except (tk.LoiCong, ValueError) as e:
+            return loi(e)
 
     @app.get("/tisa-cai-vps/ve")
     async def _cv_ve(request: Request):
