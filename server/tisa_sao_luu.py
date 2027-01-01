@@ -68,7 +68,7 @@ NHOM_MO_TA = {
     "skill": "Skill và công cụ đã cài trong bộ não (kể cả skill anh tự tạo)",
 }
 BO_THU_MUC = {"__pycache__", "node_modules", ".git", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".Trash", ".cache"}
-BO_MAY = {"cache", ".staging", "cat-khi-cap-nhat", "bin", "connector-home", "trinh-duyet", "local-ear", "giong-viet", "sao-luu", ".khoi-phuc-cho",
+BO_MAY = {"cache", ".staging", "cat-khi-cap-nhat", "bin", "connector-home", "trinh-duyet", "local-ear", "giong-viet", "do-nghe", "sao-luu", ".khoi-phuc-cho",
           "branding-cache", "tmp", "temp", "thung-rac-tisa", "tai-khoan",   # V4.65: thùng rác TISA (tisa_don_dep) không lên Drive
           "connector-cred"}   # V6.38: phiên đăng nhập Google của các kết nối (và auth.json bên dưới) trước đây lọt vào gói dù trang nói là không lưu
 DUOI_BO = (".log", ".pyc", ".pyo", ".part", ".tmp", ".orig", ".lock", "-wal", "-shm", "-journal", ".swp")

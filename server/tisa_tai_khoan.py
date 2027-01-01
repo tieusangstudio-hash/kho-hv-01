@@ -55,7 +55,7 @@ GIO_CAT = (1, 6)              # cất két trong khoảng 1 đến 6 giờ sáng
 # Két chỉ giữ phần nhẹ. Video, kết quả, trình duyệt, tệp dựng lại được: không cất.
 KET_BO_TIEN_TO = tuple("trang-thai/" + x + "/" for x in (
     "accounts",                # đăng nhập các tài khoản AI phụ: mỗi máy một lượt đăng nhập riêng
-    "trinh-duyet", "local-ear", "giong-viet", "nhieu-may", "chuyen-may", "sao-luu", "video", "kich_hoat", "tai-khoan", "cat-khi-cap-nhat", "bin",
+    "trinh-duyet", "local-ear", "giong-viet", "do-nghe", "nhieu-may", "chuyen-may", "sao-luu", "video", "kich_hoat", "tai-khoan", "cat-khi-cap-nhat", "bin",
     "branding-cache", "thung-rac-tisa", "temp", ".khoi-phuc-cho"))
 KET_BO_THU_MUC = {"04-ket-qua", "03 - ket qua", "output", "node_modules", ".git", "cache", "code cache", "gpucache", "service worker",
                   "cachestorage", "crashpad", "shadercache", "grshadercache", "dawncache", "optimization_guide_model_store", "component_crx_cache"}

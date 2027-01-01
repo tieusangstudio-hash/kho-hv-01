@@ -1575,7 +1575,7 @@ def _chay_nen(loai, ham, *a):
     threading.Thread(target=chay, name="tisa-nm-" + loai, daemon=True).start()
 
 
-BO_TIEN_TO_GOI = ("trang-thai/trinh-duyet/", "trang-thai/local-ear/", "trang-thai/giong-viet/", "trang-thai/nhieu-may/", "trang-thai/chuyen-may/",
+BO_TIEN_TO_GOI = ("trang-thai/trinh-duyet/", "trang-thai/local-ear/", "trang-thai/giong-viet/", "trang-thai/do-nghe/", "trang-thai/nhieu-may/", "trang-thai/chuyen-may/",
                   "trang-thai/accounts/")       # (V5.08) đăng nhập các tài khoản AI phụ: mỗi máy một lượt đăng nhập riêng
 
 

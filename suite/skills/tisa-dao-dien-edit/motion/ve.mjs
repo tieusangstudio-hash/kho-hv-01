@@ -12,6 +12,9 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
+// Thư viện nằm ngoài skill (VPS của TISA BOT) thì gói sẵn cũng để cạnh đó, không làm nặng bộ não.
+const NM = path.join(GOC, 'node_modules');
+const SAN = fs.lstatSync(NM, {throwIfNoEntry: false})?.isSymbolicLink() ? path.join(fs.realpathSync(NM), '..', 'goi-san') : path.join(GOC, '.goi-san');
 const viec = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 
 const maNguon = (dir) => {
@@ -32,7 +35,7 @@ const daGoi = {};
 async function layGoi(ten) {
   if (daGoi[ten]) return daGoi[ten];
   const dir = path.join(GOC, 'goi', ten);
-  const ra = path.join(GOC, '.goi-san', `${ten}-${maNguon(dir)}`);
+  const ra = path.join(SAN, `${ten}-${maNguon(dir)}`);
   if (!fs.existsSync(path.join(ra, 'index.html'))) {
     process.stderr.write(`  gói ${ten}…\n`);
     await bundle({
