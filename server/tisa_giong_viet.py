@@ -229,13 +229,30 @@ def bat_dau(viec: str = "install") -> bool:
     return True
 
 
+def _may_chu_dang_cai() -> bool:
+    """VPS đang cài tuần tự các công cụ (bộ giọng cũng nằm trong lượt đó): đợi, khỏi dồn hai lượt tải vào một máy nhỏ."""
+    try:
+        import tisa_do_nghe
+        return tisa_do_nghe.dang_cai()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 async def _tu_tai() -> None:
     """Sau khi khởi động một lúc: máy đủ sức mà chưa có bộ giọng thì tải ngầm. Hỏng thì vài giờ sau thử lại."""
     await asyncio.sleep(float(os.getenv("TISA_GIONG_VIET_CHO") or 75))
-    cho = 1800.0
+    cho, do_lai = 1800.0, False
     while not os.getenv("TISA_SKIP_GIONG_VIET"):
         if da_co() and cham() and sys.platform == "linux" and not la_nhe() and not DA_GO.exists():
             (BO / "nhe").touch()                         # bản đủ đọc không kịp trên máy này: tải thêm bản nhẹ (165 MB) rồi đo lại
+        if not _viec["dang_tai"] and not DA_GO.exists() and await asyncio.to_thread(_may_chu_dang_cai):
+            await asyncio.sleep(30)
+            continue
+        if da_co() and cham() and la_nhe() and not do_lai and not _viec["dang_tai"] and not DA_GO.exists():
+            do_lai = True                                # lần đo trước có thể rơi vào lúc máy chủ đang bận
+            bat_dau("do")
+            await asyncio.sleep(60)
+            continue
         if (da_co() and not _viec["dang_tai"]) or DA_GO.exists():
             return
         if not _viec["dang_tai"] and not await asyncio.to_thread(_khong_hop):
