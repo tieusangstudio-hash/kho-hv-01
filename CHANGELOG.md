@@ -13,6 +13,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Cải thiện
 - Dựng video trên VPS nhỏ thì tự chạy chậm lại và dùng ít bộ nhớ, TISA BOT vẫn trả lời trong lúc dựng. Video 1 phút có thể mất 15 đến 30 phút.
 ### Sửa lỗi
+- VPS đang khởi động lại hay vừa cập nhật thì hiện màn chờ rồi tự vào lại, thay cho trang lỗi 1033 của Cloudflare.
 - Bộ dựng video ngắn không còn báo lỗi ở bước nghe lời nói trên máy vừa cài mới.
 
 ## [0.900.43] - 2027-01-01

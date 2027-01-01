@@ -15,6 +15,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Improved
 - Rendering on a small VPS slows itself down and uses less memory, so TISA BOT keeps answering meanwhile. A 1 minute video can take 15 to 30 minutes.
 ### Fixed
+- While the VPS restarts or has just updated, a waiting screen appears and lets you back in by itself, instead of the Cloudflare 1033 error page.
 - The short video builder no longer fails at the speech recognition step on a freshly installed machine.
 
 ## [0.900.43] - 2027-01-01
