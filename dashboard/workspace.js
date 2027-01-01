@@ -656,9 +656,12 @@
       // đây chỉ ghi câu lỗi vào .loi rồi để step_done đè trạng thái thành "xong", nên cột
       // phải hiện tích xanh cho đúng cái bước vừa chết.
       if (st.buoc[i]) { st.buoc[i].trang_thai = "loi"; st.buoc[i].loi = ev.content || st.buoc[i].loi; }
+    } else if (ev.type === "step_warn") {
+      // Khối "Gửi kết quả" không gửi được: các bước vẫn chạy tiếp, chỉ ghi lý do ngay dưới khối đó.
+      if (st.buoc[i]) st.buoc[i].loi = ev.content || "";
     } else if (ev.type === "wait_user") {
       st.trang_thai = "cho";
-      st.cho_duyet = { node: ev.node || "", prompt: ev.prompt || "", task_id: ev.task_id || "", code: ev.code || "" };
+      st.cho_duyet = { node: ev.node || "", prompt: ev.prompt || "", task_id: ev.task_id || "", code: ev.code || "", khoi: ev.khoi || "", noi_dung: ev.content || "" };
     } else if (ev.type === "error") {
       st.trang_thai = "loi";
       // Lỗi của một BƯỚC mang sẵn số bước; lỗi chung (luồng đứt) thì không, lúc đó đánh dấu
@@ -1884,16 +1887,47 @@
         esc(t("ws.manage")) + '" aria-label="' + esc(t("ws.manage")) + '">' + ic("ellipsis-vertical") + '</button>') +
       info + '</div>';
   }
+  // Bảng mô tả cộng sự TISA (mo-ta-cong-su.js, tạo từ suite/mo-ta-cong-su.json). Bản nhân bản sang công ty khác dùng bảng của bản gốc.
+  function moTaCua(x) {
+    var b = (typeof window !== "undefined" && window.TISAMoTa) || {}, goc = String(x.nhan_ban_tu || "").split("/").pop().replace(/\.md$/, "");
+    return Object.prototype.hasOwnProperty.call(b, x.slug) ? b[x.slug] : goc && Object.prototype.hasOwnProperty.call(b, goc) ? b[goc] : null;
+  }
+  function moTaHtml(x, mt) {
+    return '<p class="ws-info-role">' + esc(mt.viec) + '.</p><p class="ws-info-h">' + esc(t("ws.mt_lam")) + '</p><ul class="ws-info-lam">' +
+      mt.lam.map(function (y) { return "<li>" + esc(y) + "</li>"; }).join("") + '</ul><p class="ws-info-h">' + esc(t("ws.mt_giao")) + '</p>' +
+      '<button type="button" class="ws-info-giao" data-mt-giao="' + esc(x.slug) + '">' + esc(mt.giao) + '<small>' + esc(t("ws.mt_dung")) + '</small></button>' +
+      '<p class="ws-info-can"><b>' + esc(t("ws.mt_can")) + ":</b> " + esc(mt.can) + "</p>";
+  }
+  // Bấm câu mẫu: mở cộng sự đó rồi đặt câu vào ô chat, KHÔNG tự gửi. Ô đang có chữ thì nối xuống dòng dưới, không xoá chữ của người dùng.
+  async function dungCauMau(slug) {
+    var x = (danhSach() || []).find(function (m) { return m.slug === slug; }), mt = x && moTaCua(x);
+    if (!mt) return;
+    if (window.TISAInfo) window.TISAInfo.close(false);
+    if (!dangChon() || dangChon().slug !== slug || !ready) {
+      S.chon[S.loai] = slug; luuChon(); veDanhSach();
+      if (!await moPhien(dangChon(), false)) return;
+    }
+    if (heptLai()) S.el.querySelector("#wsPage").classList.remove("left-open");
+    var o = document.getElementById("chatInput");
+    if (!o) return;
+    o.value = o.value.trim() ? o.value.replace(/\s+$/, "") + "\n" + mt.giao : mt.giao;
+    o.dispatchEvent(new Event("input", { bubbles: true })); o.focus();
+  }
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-mt-giao]");
+    if (b) dungCauMau(b.dataset.mtGiao);
+  });
   // The (i) on an assistant card: top right, on the name's row, above the Auto switch. Outside the select button (no
   // button inside a button); info-tip.js opens the hidden block in a popup. No role and no tags means no button.
   function agentInfoHtml(x, tg) {
     var J = typeof window !== "undefined" && window.TISAInfo;
     var role = String(x.role || "").trim();
-    if (!J || (!role && !tg.length)) return "";
+    var mt = moTaCua(x);
+    if (!J || (!role && !tg.length && !mt)) return "";
     return '<span class="ws-item-info">' + J.btn(t("ws.about_agent", { ten: x.name || x.slug })) +
       J.body('<p class="ws-info-name"><strong>' + esc(x.name || x.slug) + '</strong></p>' +
-        (role ? '<p class="ws-info-role">' + esc(role) + '</p>' : "") +
-        (tg.length ? '<p class="ws-info-tags">' + esc(t("ws.tags_aria")) + ": " + esc(tg.join(", ")) + '</p>' : "")) +
+        (mt ? moTaHtml(x, mt) : role ? '<p class="ws-info-role">' + esc(role) + '</p>' : "") +
+        (tg.length && !mt ? '<p class="ws-info-tags">' + esc(t("ws.tags_aria")) + ": " + esc(tg.join(", ")) + '</p>' : "")) +
       '</span>';
   }
   // Nối dây cho các nút vừa vẽ. Gọi lại sau MỖI lần vẽ: innerHTML mới là node mới, handler cũ
@@ -2224,7 +2258,7 @@
     if (!window.TISAStudio) return;
     var xong = { onSaved: async function () { await sauLuu(item, S.loai); } };
     if (S.loai === "agent") window.TISAStudio.editAgent(item, xong);
-    else window.TISAStudio.editWorkflow(item, xong);
+    else window.TISAStudio.editWorkflow(item, noiBanRap(xong.onSaved));
   }
   async function xoaMuc(item) {
     var hoi = S.loai === "agent" ? t("studio.del_ag", { ten: item.name })
@@ -2428,16 +2462,28 @@
     var el = S.el && S.el.querySelector("#wsIdentity"); if (!el) return;
     el.querySelectorAll(".ws-err, #wsRetry").forEach(function (n) { n.remove(); });
   }
-  async function chayQuyTrinh() {
+  async function chayQuyTrinh(deBai) {      // deBai: chữ gõ ở bàn ráp khối ("Lưu và chạy"); bấm nút Chạy thì lấy chữ trong ô nhập
     var item = dangChon();
-    if (!ready || S.loai !== "workflow" || !item || !window.TISASend) return;
+    if (!ready || S.loai !== "workflow" || !item || !window.TISASend) return false;
     var td = tienDoHienTai(item);
-    if (td.trang_thai === "dang" || td.cho_duyet) return;
+    if (td.trang_thai === "dang" || td.cho_duyet) return false;
     var input = document.getElementById("chatInput");
     // Cờ wfRun: bấm nút Chạy là ý định chạy đã nói rõ bằng một cú bấm, nên server
     // không xét lại xem câu trong ô nhập có phải đang nói về chính quy trình không.
-    window.TISASend((input && input.value.trim()) || t("ws.run_default"), { wfRun: true });
+    window.TISASend((typeof deBai === "string" && deBai) || (input && input.value.trim()) || t("ws.run_default"), { wfRun: true });
+    return true;
   }
+  // Nối bàn ráp khối (quy-trinh.js) với trang này: `sau(saved)` mở đúng quy trình vừa lưu, rồi mới chạy hay đặt lịch.
+  function noiBanRap(sau) {
+    return { choChay: true,
+      onSaved: async function (saved, y) {
+        await sau(saved);
+        if (y && typeof y.chay === "string" && !(await chayQuyTrinh(y.chay))) window.alert(L("Đã lưu. Quy trình đang chạy dở hoặc đang chờ anh duyệt nên chưa chạy lần mới.", "Saved. A run is still open, so no new run was started."));
+      },
+      phien: function (slug) { return dangMoQuyTrinh(slug) && window.TISASessions ? window.TISASessions.current() || "" : ""; },
+      sauLich: function (slug) { if (dangMoQuyTrinh(slug)) veLichChay(dangChon()); } };
+  }
+  function dangMoQuyTrinh(slug) { var x = dangChon(); return !!(active && S.loai === "workflow" && x && x.slug === slug); }
   function veLoi(msg) { var el = S.el && S.el.querySelector("#wsIdentity"); if (el) {
     el.innerHTML += '<small class="ws-err">' + esc(msg) + '</small><button type="button" class="ws-btn" id="wsRetry">' + esc(t("ws.retry_session")) + '</button>';
     el.querySelector("#wsRetry").onclick = lamLai;
@@ -2715,6 +2761,7 @@
   function vePhai(item) {
     var host = S.el && S.el.querySelector("#wsRightSet"); if (!host) return;
     S.phaiCua = khoaPhai(item); S.phaiEl = S.el;
+    if (S.loai !== "workflow" || !item) boThanhDuyet();
     // TRẢ cây thư mục về trước khi vẽ lại cột phải. Vẽ lại chỉ ghi vào khung Cài đặt, nhưng
     // cây là node mượn và chỉ có một bản: trả rồi mượn lại theo tab đang mở là luật gọn nhất,
     // khỏi phải nhớ chỗ nào được phép ghi đè chỗ nào không.
@@ -2758,10 +2805,11 @@
         '<div class="ws-acts"><button type="button" class="ws-btn" id="wsEditWf">' + esc(t("ws.edit_steps")) + '</button>' +
         '<button type="button" class="ws-btn" id="wsExport">' + esc(t("studio.export")) + '</button>' +
         '<button type="button" class="ws-btn danger" id="wsDel">' + esc(t("common.delete")) + '</button></div>';
-      host.querySelector("#wsRun").onclick = chayQuyTrinh;
+      host.querySelector("#wsRun").onclick = function () { chayQuyTrinh(); };
       veBuoc(item, td);
       veLichChay(item);
-      host.querySelector("#wsEditWf").onclick = function () { var moi = dangChon() || item; window.TISAStudio && window.TISAStudio.editWorkflow(moi, { onSaved: async function () { await sauLuu(moi, "workflow"); } }); };
+      docChoDuyet(item);
+      host.querySelector("#wsEditWf").onclick = function () { var moi = dangChon() || item; window.TISAStudio && window.TISAStudio.editWorkflow(moi, noiBanRap(function () { return sauLuu(moi, "workflow"); })); };
       host.querySelector("#wsExport").onclick = function () { window.TISAStudio && window.TISAStudio.exportItem("workflow", item.slug); };
       host.querySelector("#wsDel").onclick = async function () {
         if (!(await window.TISAHoi(t("studio.del_wf", { ten: item.name })))) return;
@@ -2805,8 +2853,28 @@
     if (sid && S.tienDo[sid]) return S.tienDo[sid];
     var buocs = cacBuoc(item);
     var td = tienDoMoi(buocs.length);
-    td.buoc.forEach(function (b, i) { b.agent = tenAgent((buocs[i] || {}).agent); });
+    td.buoc.forEach(function (b, i) { b.agent = tenKhoi(buocs[i]) || tenAgent((buocs[i] || {}).agent); });
     return td;
+  }
+  // Khối không có cộng sự trong quy trình ráp (quy-trinh.js): "" = bước do người làm.
+  function tenKhoi(b) {
+    if (!b || !b.khoi) return "";
+    return b.khoi === "duyet" ? L("Đợi anh duyệt", "Wait for approval") : b.khoi === "gui" ? L("Gửi kết quả", "Send result") : L("Khối khác", "Other block");
+  }
+  // Lần chạy đang dừng ở khối duyệt nằm trong kho của máy chủ: tải lại trang, hay lần chạy do lịch gọi, vẫn phải hiện lại nút Duyệt.
+  async function docChoDuyet(item) {
+    var r = null;
+    try { r = await api("/workflows/cho-duyet?brain=" + encodeURIComponent(brain()) + "&slug=" + encodeURIComponent(item.slug)); } catch (e) { return; }
+    var sid = window.TISASessions ? window.TISASessions.current() : null;
+    if (!conDangXem(item) || !sid) return;
+    var c = ((r && r.cho) || []).filter(function (x) { return x.session_id === sid || !x.session_id; })[0], td = S.tienDo[sid];
+    if (!c || (td && (td.trang_thai === "dang" || td.cho_duyet))) return;
+    td = S.tienDo[sid] = tienDoMoi(cacBuoc(item).length);
+    var i = Number(String(c.task_id).split(":")[1]), buocs = cacBuoc(item);
+    td.buoc.forEach(function (b, k) { b.agent = tenKhoi(buocs[k]) || tenAgent((buocs[k] || {}).agent); if (k < i) b.trang_thai = "xong"; });
+    td.hien_tai = i; if (td.buoc[i]) td.buoc[i].trang_thai = "dang";
+    td.cho_duyet = { node: "", prompt: String((buocs[i] || {}).task || ""), task_id: c.task_id, code: "", khoi: "duyet", noi_dung: c.noi_dung || "" };
+    veBuoc(item, td);
   }
   function nhanTienDo(td) {
     if (td.trang_thai === "dang") return t("ws.running_step", { a: td.hien_tai + 1, b: td.buoc.length });
@@ -2816,19 +2884,44 @@
     if (td.cho_duyet) return t("ws.waiting");
     return t("ws.ready");
   }
+  // Nút Duyệt nằm ngay trên ô nhập: cột phải đang đóng, hay đang dùng điện thoại, vẫn thấy và bấm được.
+  function boThanhDuyet() { var c = document.getElementById("wsThanhDuyet"); if (c) c.remove(); }
+  function veThanhDuyet(item, td) {
+    var c = td && td.cho_duyet, cu = document.getElementById("wsThanhDuyet"), o = document.getElementById("hudVoice");
+    if (!c || !c.khoi || !o || !S.el.contains(o)) return boThanhDuyet();
+    if (cu && cu.dataset.ma === c.task_id && cu.nextElementSibling === o) return;      // đang gõ góp ý thì không vẽ lại
+    boThanhDuyet();
+    var h = document.createElement("div"); h.id = "wsThanhDuyet"; h.dataset.ma = c.task_id;
+    h.innerHTML = "<p><b>" + esc(L("Chờ anh duyệt", "Waiting for you")) + "</b>" + (c.prompt ? ": " + esc(c.prompt) : "") + '</p><textarea hidden placeholder="' + esc(L("Ghi chỗ cần sửa, ví dụ: bài 2 viết ngắn lại", "What should change?")) + '"></textarea>' +
+      '<div><button type="button" class="ws-btn primary" data-viec="duyet">' + esc(L("Duyệt", "Approve")) + '</button><button type="button" class="ws-btn" data-viec="sua">' + esc(L("Cần sửa", "Ask for changes")) + '</button>' +
+      '<button type="button" class="ws-btn" data-viec="bo">' + esc(L("Dừng", "Stop")) + "</button></div>";
+    h.onclick = function (e) {
+      var n = e.target.closest("[data-viec]"), g = h.querySelector("textarea"), sid = window.TISASessions ? window.TISASessions.current() : null; if (!n || !sid || !window.TISAWsSend) return;
+      var viec = n.dataset.viec;
+      if (viec === "sua" && (g.hidden || !g.value.trim())) { g.hidden = false; g.focus(); n.textContent = L("Làm lại theo góp ý", "Redo"); return; }
+      window.TISAWsSend({ action: "wf_resume", session_id: sid, task_id: c.task_id, node: c.node, code: "", viec: viec, gop_y: viec === "sua" ? g.value.trim() : "", brain: brain() });
+      td.cho_duyet = null; td.trang_thai = viec === "bo" ? "dung" : "dang"; boThanhDuyet(); veBuoc(item, td);
+    };
+    o.before(h);
+  }
   function veBuoc(item, td) {
     var host = S.el && S.el.querySelector("#wsSteps"); if (!host) return;
     var buocs = cacBuoc(item);
     host.innerHTML = td.buoc.map(function (b, i) {
       var step = buocs[i] || {};
-      var task = (step.name || step.title || step.task || "").replace(/\{\{input\}\}/g, t("ws.input_label")).replace(/\{\{prev\}\}/g, t("ws.previous_result"));
+      var khoi = tenKhoi(step), viec = /^VIỆC CẦN LÀM:\s*([\s\S]*?)(?:\n\n(?:ĐẦU VÀO|QUY TẮC|KẾT QUẢ MONG MUỐN):|$)/.exec(step.task || "");
+      var task = (khoi || step.name || step.title || (viec && viec[1]) || step.task || "").replace(/\{\{input\}\}/g, t("ws.input_label")).replace(/\{\{prev\}\}/g, t("ws.previous_result"));
       var agent = agentOf(step.agent || b.agent);
       var nhan = { cho: t("ws.step_wait"), dang: t("ws.step_doing"), xong: t("ws.step_done"), loi: t("ws.step_err") }[b.trang_thai];
       return '<div class="ws-step ' + b.trang_thai + '"><span class="ws-num">' + (b.trang_thai === "xong" ? ic("check") : (i + 1)) + '</span>' +
         '<strong>' + esc(task.slice(0, 80) || t("ws.step_n", { n: i + 1 })) + '</strong><small>' + esc(nhan) + (b.loi ? ": " + esc(b.loi) : "") + '</small>' +
-        '<div class="ws-who">' + avatar(agent, 26, b.trang_thai === "dang" ? "thinking" : "idle") + ' ' + esc(agent.name || b.agent || step.agent) + '</div></div>';
-    }).join("") + (td.cho_duyet ? '<div class="ws-wait">' + esc(t("studio.wait1")) + ' "' + esc(td.cho_duyet.node) + '"' + (td.cho_duyet.prompt ? ": " + esc(td.cho_duyet.prompt) : "") +
+        '<div class="ws-who">' + (khoi ? '<span class="ws-khoi">' + ic(step.khoi === "duyet" ? "check" : "send") + '</span> ' + esc(step.khoi === "gui" ? ({ telegram: "Telegram", zalo: "Zalo", kho: L("Kho tệp", "Files") }[step.noi] || "") : L("Anh", "You"))
+          : avatar(agent, 26, b.trang_thai === "dang" ? "thinking" : "idle") + ' ' + esc(agent.name || b.agent || step.agent)) + '</div></div>';
+    }).join("") + (td.cho_duyet && td.cho_duyet.khoi ? '<div class="ws-wait"><b>' + esc(L("Chờ anh duyệt", "Waiting for you")) + '</b>' + (td.cho_duyet.prompt ? ": " + esc(td.cho_duyet.prompt) : "") +
+      (td.cho_duyet.noi_dung ? '<div class="ws-xem">' + esc(td.cho_duyet.noi_dung) + '</div>' : "") + '</div>'
+      : td.cho_duyet ? '<div class="ws-wait">' + esc(t("studio.wait1")) + ' "' + esc(td.cho_duyet.node) + '"' + (td.cho_duyet.prompt ? ": " + esc(td.cho_duyet.prompt) : "") +
       '<div><button type="button" class="ws-btn primary" id="wsApprove">' + esc(t("studio.approve")) + ' ' + esc(td.cho_duyet.code) + '</button><small>' + esc(t("studio.wait_warn")) + '</small></div></div>' : "");
+    veThanhDuyet(item, td);
     var ap = host.querySelector("#wsApprove");
     if (ap) ap.onclick = function () {
       ap.disabled = true;
@@ -2871,10 +2964,11 @@
       : '<div class="ws-empty">' + esc(L("Chưa có lịch. Đặt giờ bên dưới, hoặc nhắn: \"chạy mỗi ngày lúc 6h sáng\".", "No schedule yet. Set a time below, or send: \"chạy mỗi ngày lúc 6h sáng\".")) + '</div>') +
       '<div class="ws-lich-form"><input type="time" id="wsLichGio" value="' + (l ? ("0" + (String(l.cron).split(" ")[1] || "6")).slice(-2) + ":" + ("0" + (String(l.cron).split(" ")[0] || "0")).slice(-2) : "06:00") + '">' +
       '<select id="wsLichNgay"><option value="moi_ngay">' + esc(L("Mỗi ngày", "Every day")) + '</option><option value="t2_t6">' + esc(L("Thứ 2 đến thứ 6", "Mon to Fri")) +
-      '</option><option value="t7_cn">' + esc(L("Thứ 7, Chủ nhật", "Weekends")) + '</option></select>' +
+      '</option><option value="t7_cn">' + esc(L("Thứ 7, Chủ nhật", "Weekends")) + '</option>' + [["t2", "Thứ 2", "Mon"], ["t3", "Thứ 3", "Tue"], ["t4", "Thứ 4", "Wed"], ["t5", "Thứ 5", "Thu"], ["t6", "Thứ 6", "Fri"], ["t7", "Thứ 7", "Sat"], ["cn", "Chủ nhật", "Sun"]]
+        .map(function (x) { return '<option value="' + x[0] + '">' + esc(L(x[1] + " hằng tuần", "Every " + x[2])) + '</option>'; }).join("") + '</select>' +
       '<button type="button" class="ws-btn primary" id="wsLichDat">' + esc(l ? L("Đổi lịch", "Update") : L("Đặt lịch", "Schedule")) + '</button></div>' +
       '<div class="ws-lich-loi" id="wsLichLoi"></div>';
-    if (l) { var dw = String(l.cron).split(" ")[4] || "*"; box.querySelector("#wsLichNgay").value = dw === "1-5" ? "t2_t6" : (dw === "6,0" ? "t7_cn" : "moi_ngay"); }
+    if (l) { var dw = String(l.cron).split(" ")[4] || "*"; box.querySelector("#wsLichNgay").value = { "1-5": "t2_t6", "6,0": "t7_cn", "0": "cn", "1": "t2", "2": "t3", "3": "t4", "4": "t5", "5": "t6", "6": "t7" }[dw] || "moi_ngay"; }
     var bo = box.querySelector("#wsLichBo");
     if (bo) bo.onclick = async function () {
       bo.disabled = true;
@@ -2885,7 +2979,7 @@
       var g = (box.querySelector("#wsLichGio").value || "06:00").split(":");
       var sid = window.TISASessions ? window.TISASessions.current() : "";
       var r = await fetch("/workflows/lich", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brain: brain(), slug: item.slug, gio: parseInt(g[0], 10), phut: parseInt(g[1] || "0", 10),
+        body: JSON.stringify({ brain: brain(), slug: item.slug, text: (l && l.text) || "", gio: parseInt(g[0], 10), phut: parseInt(g[1] || "0", 10),
                                ngay: box.querySelector("#wsLichNgay").value, session_id: sid || "" }) }).then(function (x) { return x.json(); }).catch(function () { return {}; });
       if (r && r.ok) veLichChay(item); else { var e = box.querySelector("#wsLichLoi"); if (e) e.textContent = (r && r.loi) || L("Chưa đặt được lịch.", "Could not schedule."); }
     };
@@ -3036,7 +3130,7 @@
     // Không truyền `host`: tạo mới vẫn mở modal của Studio (cột phải đang là form của mục
     // đang chọn, vẽ đè lên đó thì người dùng tưởng mình đang sửa mục cũ).
     if (loai === "agent") window.TISAStudio.editAgent(null, { onSaved: sau });
-    else window.TISAStudio.editWorkflow(null, { onSaved: sau });
+    else window.TISAStudio.editWorkflow(null, noiBanRap(sau));
   }
 
   // Rời trang: trả ô nhập về lời mời chung. veGiua() đổi placeholder thành "Nhắn cho <trợ lý>",

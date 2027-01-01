@@ -208,7 +208,7 @@ def allow_patterns():
 # Its op=browser (2026-11-21) puts a sign-in into the Playwright browser; `discover_all` then also keeps that
 # browser's own tools away from a bot.
 OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "tisa_team", "tisa_memory",
-                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_youtube_do", "tisa_hoi_nhom_do", "tisa_don_dep", "tisa_so_viec", "tisa_qc_bat_tat", "tisa_qc_ket_noi", "tisa_qc_so_lieu", "tisa_qc_canh", "tisa_qc_tai_video", "tisa_qc_tep_khach",
+                              "tisa_watch", "tisa_login", "tisa_browser_look", "tisa_browser_do", "tisa_desktop_look", "tisa_desktop_do", "tisa_drive_do", "tisa_youtube_do", "tisa_nghien_cuu", "tisa_hoi_nhom_do", "tisa_don_dep", "tisa_so_viec", "tisa_qc_bat_tat", "tisa_qc_ket_noi", "tisa_qc_so_lieu", "tisa_qc_canh", "tisa_qc_tai_video", "tisa_qc_tep_khach",
                               # 0.403.0: changes which notices reach the owner. A customer must never mute the owner.
                               "tisa_notify",
                               # 2026-11-04: renames TISA Core in the owner's brain. Not a customer's call.
@@ -535,6 +535,14 @@ def _guard(ent, fn, mode):
                                                   {"url": (ent.get("spec") or {}).get("url") or conn.get("url")})
 
     async def _call(args):
+        try:      # quét mạng xã hội bằng Apify phải qua tisa_nghien_cuu; Actor khác luôn có trần chi phí
+            import tisa_nghien_cuu
+            chan, args = tisa_nghien_cuu.loc_goi_apify({"url": (ent.get("spec") or {}).get("url") or conn.get("url")}, tool, args)
+        except Exception as e:                     # noqa: BLE001
+            print(f"[tisa_nghien_cuu] không kiểm được lượt gọi: {type(e).__name__}: {e}", file=sys.stderr)
+            chan = ""
+        if chan:
+            return "ERROR: " + chan
         cls = mcp_catalog.classify(connector, tool, args)
         ok, why = mcp_catalog.allowed(connector, conn.get("perm"), mode, tool, args)
         gated_ask = False
@@ -1640,6 +1648,11 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         tisa_youtube.dang_ky_hub(add, vault_root)
     except Exception as e:                         # noqa: BLE001
         print(f"[tisa_youtube] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
+    try:
+        import tisa_nghien_cuu    # cửa quét của Thám Thị Trường: báo giá, trần tiền, kho chống quét lại
+        tisa_nghien_cuu.dang_ky_hub(add, vault_root)
+    except Exception as e:                         # noqa: BLE001
+        print(f"[tisa_nghien_cuu] không đăng ký được vào hub: {type(e).__name__}: {e}", file=sys.stderr)
     try:
         import tisa_hoi_nhom_noi  # menu Hội nhóm: cộng sự Hân làm việc bằng đúng hàm của các nút trên trang
         tisa_hoi_nhom_noi.dang_ky_hub(add, vault_root)

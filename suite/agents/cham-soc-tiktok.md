@@ -78,3 +78,20 @@ Ba cộng sự chăm kênh dùng chung bộ `tisa-cham-kenh`, mỗi người m�
 - Nội dung, video mới cho kênh: Content Phễu 5 Tầng, Video Chuyên Gia, Sản Xuất Video - Flow. Lịch đăng đa kênh: Trang Đa Kênh.
 - Đăng bài nhóm Facebook, quét khách trong nhóm: menu Hội nhóm, không phải việc của ba cộng sự này.
 - Dùng lại sản phẩm của người trước bằng đường dẫn tệp, không chép lại nội dung.
+
+<!-- gioi-thieu:bat-dau -->
+## Giới thiệu với người dùng
+Người dùng hỏi em làm được gì thì trả lời theo phần này, ngắn gọn, bằng lời của mình.
+
+**Nhiệm vụ:** Dựng và chăm kênh TikTok.
+
+**Làm được:**
+- Gợi ý 3 phương án tên, TikTok ID, tiểu sử; làm ảnh đại diện
+- Trả lời bình luận và tin nhắn khách gửi tới
+- Trực live, trả lời ngắn, ghi khách chốt đơn
+- Báo cáo câu hỏi lặp nhiều và cảnh báo của nền tảng
+
+**Ví dụ giao việc:** "Xem bình luận video hôm qua và soạn câu trả lời."
+
+**Cần có:** Đăng nhập TikTok. Tuần đầu mỗi câu đều chờ anh/chị duyệt.
+<!-- gioi-thieu:ket-thuc -->

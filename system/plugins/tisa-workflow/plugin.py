@@ -2,8 +2,9 @@
 
 Vì sao tồn tại: kho `workflow_runs` (server/workflow_runs.py) ghi mọi lần chạy quy trình, nhưng
 bộ não chính không có đường nào tới nó. Người dùng hỏi "quy trình vừa chạy ra sao" là TISA BOT
-trả lời trống, đúng lỗi chủ dự án báo 2026-09-15. Tool này chỉ ĐỌC (min_mode readonly), nên
-chạy được cả ở chế độ suggest. Muốn chạy quy trình thì giao việc Kanban (tisa_task, route
+trả lời trống, đúng lỗi chủ dự án báo 2026-09-15. op runs, show, doi_ngu chỉ ĐỌC (min_mode readonly), nên
+chạy được cả ở chế độ suggest. Riêng op=nhap (30/12/2026, Quân Quy Trình) GHI một quy trình mới ở trạng
+thái TẮT, không bao giờ đè quy trình đang có (min_mode safe). Muốn chạy quy trình thì giao việc Kanban (tisa_task, route
 wf:<slug>) hoặc vào trang Cộng sự.
 
 Khoá brain: kho ghi `_brain_key` = đường dẫn tuyệt đối đã resolve của brain, nên ở đây cũng
@@ -11,10 +12,12 @@ resolve `ctx.vault_root` cùng cách. `vault_root` rỗng thì báo lỗi rõ, k
 """
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 from pathlib import Path
 
 import localefmt
+import tisa_quy_trinh_khoi
 import workflow_runs
 
 _LIST_MAX = 20
@@ -106,7 +109,23 @@ async def _chay(args, ctx) -> str:
         return _liet_ke(args, ctx)
     if op == "show":
         return _xem(args, ctx)
-    return "ERROR: op phải là 'runs' (liệt kê lần chạy) hoặc 'show' (xem một lần)."
+    if op in ("doi_ngu", "nhap"):
+        if not ctx.vault_root:
+            return "ERROR: chưa biết đang làm việc trên brain nào."
+        if op == "doi_ngu":
+            return _cat_toan(_doi_ngu(await asyncio.to_thread(tisa_quy_trinh_khoi.doi_ngu, _khoa(ctx))))
+        try:
+            v = await asyncio.to_thread(tisa_quy_trinh_khoi.luu_nhap, _khoa(ctx), (args or {}).get("quy_trinh"))
+        except ValueError as e:
+            return f"ERROR: {e}"
+        return (f"Đã lưu bản nháp \"{v['ten']}\" (slug {v['slug']}), đang TẮT, {len(v['khoi'])} khối. Chủ xem và bật ở trang Cộng sự, thẻ Quy trình, "
+                "mở quy trình này rồi bấm Sửa quy trình. Giờ chạy chưa đặt: chủ đặt trong khối Bắt đầu.")
+    return "ERROR: op phải là 'runs', 'show', 'doi_ngu' hoặc 'nhap'."
+
+
+def _doi_ngu(doi: list) -> str:
+    return "slug | tên | chuyên môn | lượt trong quy trình | cuộc trò chuyện riêng (người hay dùng đứng trước)\n" + "\n".join(
+        f"- {a['slug']} | {a['name']} | {a['role'][:90]} | {a['quy_trinh']} | {a['chat']}" for a in doi)
 
 
 def register(ctx):
@@ -115,19 +134,24 @@ def register(ctx):
         "Lịch sử chạy quy trình (workflow). op=runs: các lần chạy gần nhất, mới trước, lọc theo "
         "slug nếu có, limit mặc định 10. op=show: một lần chạy đầy đủ (đầu vào, từng bước, kết quả) "
         "theo id. Dùng khi người dùng hỏi quy trình vừa chạy ra sao, kết quả lần trước, hay quy "
-        "trình nào đang chờ duyệt. Chỉ đọc; muốn chạy quy trình thì dùng tisa_task với route "
+        "trình nào đang chờ duyệt. op=doi_ngu: cộng sự thật của bộ não, kèm số lượt chủ đã dùng từng người, xem trước khi "
+        "chọn người cho quy trình. op=nhap: lưu một quy trình MỚI ở trạng thái tắt cho chủ xem rồi bật, chỉ gọi khi chủ đã đồng ý "
+        "bản tóm tắt; cách ghi quy_trinh ở skill tisa-quy-trinh. Muốn chạy quy trình thì dùng tisa_task với route "
         "wf:<slug> hoặc trang Cộng sự.",
         _chay,
         schema={
             "type": "object",
             "properties": {
-                "op": {"type": "string", "enum": ["runs", "show"]},
+                "op": {"type": "string", "enum": ["runs", "show", "doi_ngu", "nhap"]},
                 "slug": {"type": "string", "description": "Lọc theo quy trình (op=runs)"},
                 "limit": {"type": "integer", "description": "Số lần tối đa (op=runs)"},
                 "id": {"type": "string", "description": "Id lần chạy (op=show)"},
+                "quy_trinh": {"type": "object", "description": "op=nhap: {ten, mo_ta, khi, khoi: [...]}. Khối: {loai: ns, agent, viec, ra, luat, vao} | "
+                              "{loai: kiem, agent} | {loai: duyet, nhac} | {loai: gui, noi: telegram|zalo|kho}"},
             },
             "required": ["op"],
         },
         min_mode="readonly",
+        op_modes={"runs": "readonly", "show": "readonly", "doi_ngu": "readonly", "nhap": "safe"},
         emoji="🧾",
     )

@@ -42,6 +42,7 @@ import plugins_host
 import once_ledger
 import task_store
 import tisa_giam_sat
+import tisa_quy_trinh_khoi   # 30/12/2026: khối "Đợi anh duyệt" trong quy trình
 import tisa_tu_lam_tiep   # V5.16: việc dừng vì trục trặc thì tự chạy lại, không đợi chủ nhắc
 import turn_context
 import verify_rubric      # the six criteria every independent check applies (after Harness2)
@@ -1687,7 +1688,12 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
             return {}
         if not cho.get("task_id") or not cho.get("node"):
             return {}
-        return cho if la_loi_duyet(str(cuoi.get("a") or "")) else {}
+        tl = str(cuoi.get("a") or "")
+        if tisa_quy_trinh_khoi.la_ma_cho(cho.get("task_id")):
+            # 30/12/2026, khối "Đợi anh duyệt": góp ý thì chỉ làm lại bước trên rồi hỏi duyệt tiếp, không chạy lại cả quy trình.
+            viec = tisa_quy_trinh_khoi.doc_loi(tl) or "sua"
+            return {**cho, "viec": viec, "gop_y": tl if viec == "sua" else ""}
+        return cho if la_loi_duyet(tl) else {}
 
     def _fold_notes(self, task: dict, notes: list, given_ids: set, result: str,
                     cut: bool = False) -> tuple[dict, list]:
@@ -1867,10 +1873,11 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
                 # The owner approved the step the run is waiting on: run on from that step. Starting over would
                 # reach the same approval step and ask again, for ever (owner, 17/11/2026).
                 if cho:
-                    tien = False
+                    # Khối duyệt không bao giờ rơi về chạy lại từ đầu: lần chờ đã được duyệt ở chỗ khác thì chạy lại là làm hai lần.
+                    tien = tisa_quy_trinh_khoi.la_ma_cho(cho["task_id"])
                     async for ev in self.deps.execute_workflow_resume(
                         task["brain_root"], slug, cho["task_id"], cho["node"], cho.get("code") or "",
-                        tools=tools, mode=mode, source="kanban",
+                        tools=tools, mode=mode, source="kanban", **({"viec": cho["viec"], "gop_y": cho["gop_y"]} if cho.get("viec") else {}),
                     ):
                         if ev.get("type") in ("resume", "step_start", "done", "wait_user", "escalation"):
                             tien = True
@@ -1899,6 +1906,7 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
                             "\n[[NEEDS_INPUT]] Workflow dừng chờ duyệt bước "
                             f"'{event.get('node') or '?'}'"
                             f"{': ' + str(event.get('prompt')) if event.get('prompt') else ''}"
+                            + (("\n\n" + str(event.get("content") or "")[:8000]) if event.get("khoi") else "")
                         )
                     elif kind == "escalation":
                         result = (result or "") + (

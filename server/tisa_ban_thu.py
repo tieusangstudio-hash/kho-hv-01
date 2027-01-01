@@ -198,6 +198,8 @@ def _mang_sang() -> None:
         moi["auth"] = {k: a[k] for k in ("username", "password_hash", "salt", "algo", "iterations") if k in a}
     m = cu.get("model") if isinstance(cu.get("model"), dict) else {}
     moi["model"] = {k: v for k, v in m.items() if isinstance(v, str) and v and (_KHOA_AI.search(k) or k == "claude_oauth_token")}
+    if moi["model"].get("claude_oauth_token") and m.get("claude_auth") == "token":     # thiếu dòng này thì có khóa mà bản thử không dùng, AI im
+        moi["model"].update(claude_auth="token", claude_oauth_token_at=m.get("claude_oauth_token_at") or 0)
     moi["schedules_off_here"] = False
     if (STATE_DIR / ".secret_key").exists():            # khóa API đang mã hóa bằng khóa này
         shutil.copy2(STATE_DIR / ".secret_key", dich / ".secret_key")

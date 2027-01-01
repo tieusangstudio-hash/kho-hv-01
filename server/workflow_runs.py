@@ -28,11 +28,11 @@ NHAN_TRANG_THAI = {"running": "đang chạy", "done": "xong", "error": "lỗi", 
 NHAN_TRANG_THAI_EN = {"running": "running", "done": "done", "error": "error", "waiting": "awaiting review"}
 
 # Trần ký tự. Kết quả tool đi thẳng vào ngữ cảnh chat (engine API cắt 8000), nên kho giữ đủ
-# để đọc lại chứ không giữ nguyên bản: đầu vào 4000, việc mỗi bước 2000, kết quả mỗi bước
-# 20000, kết quả cuối 20000, tóm tắt trong danh sách 200.
-TRAN_INPUT = 4000
+# để đọc lại chứ không giữ nguyên bản: đầu vào 20000, việc mỗi bước 2000, kết quả mỗi bước
+# 60000, kết quả cuối 20000, tóm tắt trong danh sách 200.
+TRAN_INPUT = 20000   # (30/12) trước là 4000: chạy tiếp sau khối duyệt đọc lại đề bài từ đây
 TRAN_TASK = 2000
-TRAN_OUT_BUOC = 20000   # (24/11) trước là 4000: bài content dài bị cắt giữa chừng, chủ đòi xem không đọc đủ
+TRAN_OUT_BUOC = 60000   # (24/11) trước là 4000; (30/12) 20000 lên 60000: khối Đợi anh duyệt chạy tiếp bằng đúng bản lưu ở đây, cắt là mất chữ
 TRAN_OUT_CUOI = 20000
 TRAN_TOM_TAT = 200
 
@@ -135,6 +135,33 @@ class WorkflowRunStore:
                  _cat(error, TRAN_OUT_BUOC), str(task_id or ""), str(task_id or ""), run_id))
             self._db.commit()
 
+    def nhan_cho(self, run_id: str, task_id: str, status: str = "running", error: str = "") -> bool:
+        """Đưa một lần chạy đang `waiting` sang trạng thái khác, ĐÚNG MỘT LẦN: hai cú bấm Duyệt cùng lúc thì chỉ một cú nhận True, nên
+        bước sau khối duyệt (đăng bài, gửi khách) không bao giờ chạy hai lần."""
+        with self._lock:
+            c = self._db.execute(
+                "UPDATE workflow_runs SET status=?, error=?, finished_at=? WHERE id=? AND status='waiting' AND task_id=?",
+                (status if status in TRANG_THAI else "error", _cat(error, TRAN_OUT_BUOC), 0 if status == "running" else time.time(),
+                 str(run_id), str(task_id)))
+            self._db.commit()
+            return c.rowcount == 1
+
+    def cac_brain(self) -> List[str]:
+        with self._lock:
+            return [r[0] for r in self._db.execute("SELECT DISTINCT brain FROM workflow_runs").fetchall()]
+
+    def luot_theo_cong_su(self, brain: str) -> Dict[str, int]:
+        """Mỗi cộng sự (slug) đã làm bao nhiêu bước trong các quy trình của bộ não này."""
+        ra: Dict[str, int] = {}
+        with self._lock:
+            rows = self._db.execute("SELECT steps_json FROM workflow_runs WHERE brain=?", (str(brain),)).fetchall()
+        for r in rows:
+            for b in json.loads(r["steps_json"] or "[]"):
+                slug = str(b.get("agent_slug") or "")
+                if slug and b.get("output"):
+                    ra[slug] = ra.get(slug, 0) + 1
+        return ra
+
     def close_cut(self, before: float, error: str) -> List[Dict[str, Any]]:
         """Runs still `running` that started before `before` (this process's start): the process that ran them is
         gone, so they are closed as `error` with the reason instead of showing "running" for ever. Returns the rows
@@ -160,6 +187,7 @@ class WorkflowRunStore:
                                   NHAN_TRANG_THAI_EN.get(d["status"], d["status"]))
         if not day_du:
             d["output_tom_tat"] = _cat(d.pop("output"), TRAN_TOM_TAT)
+            d["input"] = _cat(d["input"], 4000)
             d["steps"] = [{"i": s.get("i"), "agent": s.get("agent"), "verified": s.get("verified"),
                            "error": bool(s.get("error"))} for s in d["steps"]]
         return d

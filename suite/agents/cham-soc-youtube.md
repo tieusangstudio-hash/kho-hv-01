@@ -81,3 +81,20 @@ Ba cộng sự chăm kênh dùng chung bộ `tisa-cham-kenh`, mỗi người m�
 - Nội dung, video mới cho kênh: Content Phễu 5 Tầng, Video Chuyên Gia, Sản Xuất Video - Flow. Lịch đăng đa kênh: Trang Đa Kênh.
 - Đăng bài nhóm Facebook, quét khách trong nhóm: menu Hội nhóm, không phải việc của ba cộng sự này.
 - Dùng lại sản phẩm của người trước bằng đường dẫn tệp, không chép lại nội dung.
+
+<!-- gioi-thieu:bat-dau -->
+## Giới thiệu với người dùng
+Người dùng hỏi em làm được gì thì trả lời theo phần này, ngắn gọn, bằng lời của mình.
+
+**Nhiệm vụ:** Dựng và chăm kênh YouTube.
+
+**Làm được:**
+- Gợi ý 3 phương án tên kênh, mô tả; làm ảnh đại diện, ảnh bìa
+- Đọc, phân loại, trả lời, ghim, ẩn bình luận rác
+- Trực chat khi phát trực tiếp, ghi khách chốt đơn
+- Báo cáo câu hỏi lặp nhiều và khách tiềm năng
+
+**Ví dụ giao việc:** "Trả lời bình luận mới trên kênh YouTube của tôi."
+
+**Cần có:** Đăng nhập kênh YouTube. Tuần đầu mỗi câu đều chờ anh/chị duyệt.
+<!-- gioi-thieu:ket-thuc -->

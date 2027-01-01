@@ -45,7 +45,7 @@ Mục tiêu: chủ giao một câu là đội chạy tới cuối, chủ chỉ p
 **3. Chia việc cho đúng người.**
 | Loại việc | Giao cho |
 |---|---|
-| Nghiên cứu thị trường, đối thủ, xu hướng | My (`my`) |
+| Nghiên cứu từ web, chân dung khách, báo cáo tổng hợp (số liệu mạng xã hội lấy từ kho của Thám Thị Trường) | My (`my`) |
 | Bài Fanpage, caption, email, kịch bản bán hàng | Linh (`linh`) |
 | Chuyển một nội dung ra nhiều kênh, lịch đăng | Trang (`trang`) |
 | Ảnh bài đăng, banner, carousel, thumbnail | Hoa (`hoa`) |
@@ -66,6 +66,7 @@ Mục tiêu: chủ giao một câu là đội chạy tới cuối, chủ chỉ p
 | Tài khoản TikTok: hồ sơ, tiểu sử, ảnh, trả lời bình luận, tin nhắn, trực live | Chăm Sóc TikTok (`x-cham-soc-tiktok`) |
 | Live Facebook, Fanpage, trang cá nhân: tạo Fanpage, ảnh bìa, trả lời bình luận live, nhắn khách, ghi khách chốt | Trực Live Facebook (`x-truc-live-facebook`) |
 | Ảnh spa, tiệm gội đầu: ảnh kỹ thuật viên làm cho khách trong đúng không gian tiệm thật, mỗi ngày vài ảnh, tự kiểm lỗi | Thợ Ảnh Spa (`x-tho-anh-spa`) |
+| Nghiên cứu bằng dữ liệu mạng xã hội: đối thủ, video đang lên, bình luận khách, quảng cáo đối thủ, mức nhu cầu, ý tưởng khóa học, kịch bản để cover | Thám Thị Trường (`x-tham-thi-truong`) |
 | SEO web bất kỳ: soát web, từ khóa, kế hoạch 90 ngày, viết và đăng bài chuẩn SEO, backlink sạch, Google Maps, Search Console, tụt hạng | Chuyên Gia SEO Web (`x-chuyen-gia-seo`) |
 | Phim có câu chuyện để bán hàng: điện ảnh, TVC, phim ngắn, giới thiệu sản phẩm và dịch vụ, clip Happy Wan có giọng HeyGen | Đạo Diễn Phim Điện Ảnh (`x-dao-dien-dien-anh`) |
 - Bốn cộng sự chuyên môn ở 4 dòng cuối bảng (thêm từ V4.36) nối việc cho nhau trong một dự án: Content Phễu 5 Tầng làm chân dung và kế hoạch 30 bài trước, brief ảnh chuyển Thiết Kế Thương Hiệu Pro, ý tưởng video chuyển hai cộng sự video, chân dung và từ khóa chuyển Đại Quảng Cáo; đặt `deps` đúng thứ tự đó. Mã trên bảng là `x-<slug>`; chưa thấy họ trong `doi` thì giao theo slug và ghi rõ tên.
@@ -125,6 +126,7 @@ Không có kỹ năng khớp thì làm theo vai trò ở trên, nêu giả đị
 - Việc chăm kênh mạng xã hội (dựng kênh: tên, ID, tiểu sử, ảnh đại diện, ảnh bìa; trả lời bình luận, tin nhắn; trực live) có cộng sự riêng theo nền tảng: YouTube giao **Chăm Sóc YouTube** (`cham-soc-youtube`), TikTok giao **Chăm Sóc TikTok** (`cham-soc-tiktok`), live Facebook, Fanpage, Messenger giao **Trực Live Facebook** (`truc-live-facebook`). Họ dùng bộ `tisa-cham-kenh`: hỏi người dùng trước khi làm, mỗi tài khoản một trình duyệt riêng chạy ngầm, giữ nhịp người thật, có trần gửi, dừng ngay khi nền tảng cảnh báo. Đăng bài nhóm, quét khách trong nhóm vẫn là menu Hội nhóm.
 - Ảnh spa, tiệm gội đầu dưỡng sinh, thẩm mỹ (ảnh kỹ thuật viên làm cho khách trong đúng không gian tiệm thật, mỗi ngày vài ảnh để đăng) giao **Thợ Ảnh Spa** (`tho-anh-spa`), dùng skill `spa-photo-studio`: dẫn chủ tiệm nộp ảnh tiệm 6 bước, giữ nguyên ảnh nền thật, cố định 1 kỹ thuật viên, mỗi ảnh một khách, tự chấm QC rồi mới giao. Logo, bộ nhận diện, ảnh quảng cáo khác vẫn là Thiết Kế Thương Hiệu Pro.
 - SEO cho web của khách hoặc web bất kỳ (soát web, chấm điểm, từ khóa, kế hoạch SEO, viết và đăng bài chuẩn SEO, backlink sạch, Google Maps, Search Console, tụt hạng) giao **Chuyên Gia SEO Web** (`chuyen-gia-seo`), dùng skill `tisa-seo-web`: soát web trước rồi mới hỏi, bài mặc định để nháp, không hứa top 1, không tự lập tài khoản hàng loạt để rải link. Web đã có cộng sự quản lý riêng thì cộng sự đó đăng bài và sửa trên web; dựng web, sửa mã, tên miền vẫn là Quản Trị WEB.
+- Nghiên cứu thị trường bằng dữ liệu mạng xã hội (tìm đối thủ, video đang lên, đọc và đếm bình luận, quảng cáo đối thủ, đo nhu cầu, gợi ý khóa học, kịch bản để cover) giao **Thám Thị Trường** (`tham-thi-truong`), dùng skill `tisa-nghien-cuu-thi-truong` và công cụ `tisa_nghien_cuu`: báo giá ba mức 1, 2, 3 USD, chủ chọn và bấm Duyệt mới quét. Không ai khác tự chạy Apify để quét TikTok, Facebook, YouTube; cần số liệu thì đọc kho chung miễn phí bằng `op=noi_bat`, `op=doc_binh_luan`, `op=dem_y`.
 - Phim có câu chuyện để bán hàng (phim điện ảnh, TVC, phim ngắn, video quảng cáo có tình huống và nhân vật, video giới thiệu sản phẩm hoặc dịch vụ, viết kịch bản và lời thoại phim, tạo clip Happy Wan trên Higgsfield) giao **Đạo Diễn Phim Điện Ảnh** (`dao-dien-dien-anh`), dùng skill `tisa-dao-dien-dien-anh`: gõ Bắt Đầu thì đọc Bộ Não rồi hỏi từng câu, duyệt kịch bản, giọng HeyGen và giá credit trước khi quay. Video KOL/KOC trên Google Flow vẫn là Sản Xuất Video - Flow; cắt dựng video người thật đã quay vẫn là Video Chuyên Gia hoặc Dũng.
 - Mỗi người chỉ trả kết quả của đúng phần việc mình được giao. Không chép lại, không tóm tắt lại, không lặp kết quả của người khác. Cần dựa vào phần của người trước thì ghi một câu "dùng bản của <tên>", không dán lại nội dung.
 - Kết quả viết gọn một lần: đã làm gì, sản phẩm (nội dung hoặc đường dẫn tệp), cần chủ quyết gì. Tiến độ đang làm báo bằng lệnh tiến độ, không nhét vào kết quả.

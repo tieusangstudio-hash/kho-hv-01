@@ -26,6 +26,7 @@ from typing import Any, Awaitable, Callable, Dict, Optional, Tuple
 
 import tisa_core
 import localefmt
+import tisa_quy_trinh_khoi
 
 TRAN_KET_QUA_TRUOC = 8000
 _LOAI = ("agent", "workflow")
@@ -281,6 +282,8 @@ async def chay(events, emit: Callable[[dict], Awaitable[None]]) -> Dict[str, Any
             elif t == "step_timing":
                 if isinstance(ev.get("timing"), dict):
                     kq["timing"].append(ev["timing"])
+            elif t == "step_warn":
+                kq.setdefault("canh_bao", []).append(str(ev.get("content") or ""))
             elif t == "step_auto_retry":
                 await emit({"type": "status", "content": tin_thu_lai(
                     int(ev.get("i") or 0), int(ev.get("attempt") or 1), int(ev.get("of") or 1), int(ev.get("wait") or 0))})
@@ -457,23 +460,28 @@ def khoi_quy_trinh_dang_mo(ten: str, slug: str, duong_dan: str, so_buoc: int,
             f"File quy trình: {duong_dan}"]
     for i, b in enumerate(buoc or []):
         t = str((b or {}).get("task") or "").strip().replace("\n", " ")
-        dong.append(f"  B{i + 1}. {(b or {}).get('agent') or '?'}: {t[:120]}")
+        dong.append(f"  B{i + 1}. {tisa_quy_trinh_khoi.ten_buoc(b)}: {t[:120]}")
     dong.append("Người dùng đang nói VỀ quy trình này, không phải đặt một đề bài cho nó. Đọc "
                 "file trên trước khi trả lời; được yêu cầu sửa/gộp/thêm/bớt bước thì ghi thẳng "
-                "vào chính file đó rồi nói đã đổi những gì. KHÔNG tự chạy quy trình.]")
+                "vào chính file đó rồi nói đã đổi những gì. KHÔNG tự chạy quy trình. Trong `steps`, bước "
+                "`khoi: duyet` là chỗ dừng chờ chủ bấm Duyệt, `khoi: gui` (noi: telegram | zalo | kho) là gửi kết quả về cho "
+                "chủ; hai loại này không có `agent`. Không bỏ khối duyệt đứng trước bước đăng bài hay gửi khách khi chủ chưa bảo.]")
     return "\n".join(dong)
 
 
 # ============================================================
 # Lịch chạy quy trình (26/11/2026, chủ yêu cầu): "chạy mỗi ngày lúc 6h sáng", "tắt lịch"
 # ============================================================
-NGAY_LICH = {"moi_ngay": "*", "t2_t6": "1-5", "t7_cn": "6,0"}
+NGAY_LICH = {"moi_ngay": "*", "t2_t6": "1-5", "t7_cn": "6,0", "t2": "1", "t3": "2", "t4": "3", "t5": "4", "t6": "5", "t7": "6", "cn": "0"}
 TEN_NGAY_LICH = {"moi_ngay": ("mỗi ngày", "every day"), "t2_t6": ("thứ 2 đến thứ 6", "Monday to Friday"),
-                 "t7_cn": ("thứ 7 và chủ nhật", "weekends")}
+                 "t7_cn": ("thứ 7 và chủ nhật", "weekends"), "t2": ("thứ 2 hằng tuần", "every Monday"),
+                 "t3": ("thứ 3 hằng tuần", "every Tuesday"), "t4": ("thứ 4 hằng tuần", "every Wednesday"),
+                 "t5": ("thứ 5 hằng tuần", "every Thursday"), "t6": ("thứ 6 hằng tuần", "every Friday"),
+                 "t7": ("thứ 7 hằng tuần", "every Saturday"), "cn": ("chủ nhật hằng tuần", "every Sunday")}
 
 
 def cron_lich(gio: int, phut: int, ngay: str) -> str:
-    """Biểu thức cron 5 trường cho giờ:phút và kiểu ngày (moi_ngay | t2_t6 | t7_cn)."""
+    """Biểu thức cron 5 trường cho giờ:phút và kiểu ngày (khoá của NGAY_LICH)."""
     gio, phut = int(gio), int(phut)
     if not (0 <= gio <= 23 and 0 <= phut <= 59):
         raise ValueError(localefmt.chu("Giờ không hợp lệ", "Invalid time"))
@@ -481,7 +489,7 @@ def cron_lich(gio: int, phut: int, ngay: str) -> str:
 
 
 _LICH_TU = re.compile(r"\b(?:moi ngay|hang ngay|moi sang|moi toi|moi trua|moi chieu|lich chay|lich|hen gio|dat gio|tu dong chay|"
-                      r"ngay thuong|ngay lam viec|cuoi tuan|thu 2 den thu 6|t2 den t6|t2 t6)\b")
+                      r"ngay thuong|ngay lam viec|cuoi tuan|thu 2 den thu 6|t2 den t6|t2 t6|hang tuan|moi tuan|moi thu [2-7]|moi chu nhat)\b")
 _LICH_TAT = re.compile(r"\b(?:tat|bo|huy|xoa|ngung|dung)\s+(?:het\s+)?(?:lich|hen gio|chay tu dong|lich chay)\b")
 _LICH_GIO = re.compile(r"\b(\d{1,2})\s*(?:h|g|gio|:)\s*(\d{1,2})?\b")
 
@@ -510,6 +518,11 @@ def doc_lenh_lich(user_message: str) -> Optional[Dict[str, Any]]:
         ngay = "t2_t6"
     elif re.search(r"\b(?:cuoi tuan|thu 7 va chu nhat|t7 va cn)\b", d):
         ngay = "t7_cn"
+    elif re.search(r"\bchu nhat\b", d):
+        ngay = "cn"
+    else:
+        thu = re.search(r"\bthu ([2-7])\b", d)      # "thứ 2 hằng tuần lúc 8h" (30/12/2026)
+        ngay = "t" + thu.group(1) if thu else ngay
     return {"gio": gio, "phut": phut, "ngay": ngay}
 
 

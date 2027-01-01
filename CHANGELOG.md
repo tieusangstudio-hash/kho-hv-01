@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.45] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.45: đủ 30 cộng sự, ai cũng có bảng mô tả.** Bấm nút (i) cạnh tên cộng sự là thấy người đó làm được gì, cần chuẩn bị gì và một câu giao việc mẫu. Bấm câu mẫu thì câu đó vào sẵn ô chat, anh chị sửa lại rồi mới gửi.
+- **Quân Quy Trình:** biến việc lặp lại mỗi ngày thành quy trình đội tự làm. Quân hỏi vài câu rồi ráp các bước, anh chị xem và chỉnh bằng cách kéo thả khối, có chỗ dừng chờ duyệt, có lịch tự chạy, gửi kết quả về Telegram, Zalo hoặc Kho tệp.
+- **Thám Thị Trường:** nghiên cứu nhu cầu thật từ video và bình luận của khách. Nguồn miễn phí dùng được ngay. Quét sâu qua tài khoản Apify của anh chị thì luôn báo giá trước, anh chị duyệt mới quét.
+### Cải thiện
+- Hỏi thẳng cộng sự "em làm được gì" thì cộng sự trả lời đúng theo bảng mô tả.
+- Cập nhật bản này không đè lên hồ sơ cộng sự anh chị đã tự sửa, cũng không đụng cộng sự anh chị tự tạo.
+
 ## [0.900.44] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.44: VPS tự cài ngầm đủ bộ edit video.** Cài xong VPS là TISA BOT tự lấy thêm phần đồ hoạ động và trình duyệt dựng hình cho cả ba bộ dựng đi kèm: dựng video ngắn (`/ts-dung-video`), Đạo Diễn Edit Video và Sản Xuất Video. Nhắn cộng sự là dựng được luôn: cắt khoảng lặng, phụ đề bám lời, đồ hoạ động, xuất MP4. Không phải gõ "cài đi", không phải dán lệnh nào. VPS đang chạy thì bấm Cập nhật là tự cài thêm.

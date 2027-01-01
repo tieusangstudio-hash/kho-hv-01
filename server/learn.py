@@ -1869,6 +1869,10 @@ class LearnFeature:
                                if s["agent"] not in written_agents
                                and not (ag_dir / f"{s['agent']}.md").exists()
                                and not (legacy_ag / f"{s['agent']}.md").exists()]
+                    if upd and any(isinstance(x, dict) and x.get("khoi") for x in (old_fm.get("steps") or [])):
+                        # Bản tự học chỉ viết được bước có agent: ghi đè là mất khối "Đợi anh duyệt", bài sẽ đăng mà chủ chưa xem (30/12/2026).
+                        rep["blocked"].append(f"workflow '{slug}': có khối duyệt hoặc gửi, chỉ chủ sửa")
+                        continue
                     if missing:
                         rep["blocked"].append(
                             f"workflow '{slug}': tham chiếu agent chưa có ({', '.join(sorted(set(missing))[:3])})")

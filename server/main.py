@@ -274,6 +274,7 @@ import agent_tags   # tag của agent (0.100.0): nhiều tag, nhóm cũ thành m
 import cli_autoinstall   # trạng thái agy/grok do container Docker tự cài (0.85.1)
 import agent_assets      # tài liệu & link gắn vào MỘT trợ lý (lưu trong frontmatter agent)
 import agent_recall      # an assistant's memory loaded by search instead of whole (2026-11-27)
+import tisa_quy_trinh_khoi     # khối Đợi anh duyệt, Gửi kết quả và Quân Quy Trình (30/12/2026)
 import workflow_chat     # persona_cua_phien: kênh agent:/workflow: đổi cách _do_turn chạy lượt
 import tisa_core        # TISA Core (0.185.0): system assistant pinned in every brain
 import main_prompt_rendering  # pure shared prompt blocks; no live reads
@@ -3530,10 +3531,10 @@ def _rewrite_low_effort_codex(cli) -> None:
 transcript_fix.wire(ask=_transcript_rewrite_ask)
 
 
-async def _qc_ask(he_thong: str, cau_hoi: str) -> str:
-    """Một lượt chỉ chữ trên bộ não chính cho trang Quảng Cáo (tisa_quang_cao_ai.py, V2.78)."""
-    base = _reply_policy_sandbox_engine(he_thong, "quang-cao-ai", cwd_name="quang_cao_ai_cwd")
-    cli = aux_engine.swap(base, mode="suggest", tag="quang-cao-ai", spec=aux_engine.main_spec(), codex_profile=_write_codex_profile)
+async def _qc_ask(he_thong: str, cau_hoi: str, nhan: str = "quang-cao-ai") -> str:
+    """Một lượt chỉ chữ trên bộ não chính cho trang Quảng Cáo (tisa_quang_cao_ai.py, V2.78) và Quân Quy Trình (tisa_quy_trinh_khoi.py)."""
+    base = _reply_policy_sandbox_engine(he_thong, nhan, cwd_name="quang_cao_ai_cwd")
+    cli = aux_engine.swap(base, mode="suggest", tag=nhan, spec=aux_engine.main_spec(), codex_profile=_write_codex_profile)
     cli = aux_engine.strip_tools(cli, base)
     if not cli.is_available():
         raise RuntimeError("main brain not ready")
@@ -17085,12 +17086,13 @@ async def _execute_workflow_raw(brain, slug, input="", tools=None, session_id=""
         yield {"type": "error", "content": "workflow not found"}
         return
     start_at = max(0, int(start_at or 0))
+    _co_khoi = any(tisa_quy_trinh_khoi.loai_khoi(b) for b in (_read_md(wf_file)[0].get("steps") or []))
     # Phase 10 canary: mặc định allocation 0 nên vòng lặp cũ vẫn là đường duy nhất.
     # Lỗi ở đường mới không được cướp lượt chạy - rơi về runner cũ.
     emitted = False
     try:
         async for event in (execute_workflow_graph(brain, slug, input, tools, session_id, mode)
-                            if not start_at else _khong_co_su_kien()):
+                            if not (start_at or _co_khoi) else _khong_co_su_kien()):
             emitted = True
             yield event
         if emitted:
@@ -17124,7 +17126,7 @@ async def _execute_workflow_raw(brain, slug, input="", tools=None, session_id=""
     _mo_san = _WfMoSan()
     try:
         async for _ev in _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent_sysprompt, _log,
-                                      _learn, _mo_san):
+                                      _learn, _mo_san, ten_qt=meta.get("name", slug)):
             yield _ev
     finally:
         _mo_san.don()
@@ -17139,7 +17141,7 @@ def _wf_dau_vao(agent_sysprompt, step):
     return agent_name, (sysprompt, agent_model, agent_prov, tuple(extra or ()), tuple(sorted((kw or {}).items())))
 
 
-async def _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent_sysprompt, _log, _learn, _mo_san):
+async def _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent_sysprompt, _log, _learn, _mo_san, ten_qt=""):
     """Vòng các bước của `_execute_workflow_raw` (tách ra 26/11/2026 để dọn tiến trình mở sẵn khi lần chạy dừng)."""
     prev = ""
     _kt = ke_thua or {}
@@ -17150,6 +17152,13 @@ async def _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent
             prev = _o
             yield {"type": "step_done", "i": i, "agent": str((_kt.get("agents") or [""] * (i + 1))[i] or "")
                    if i < len(_kt.get("agents") or []) else "", "output": _o, "verified": None, "reused": True}
+            continue
+        if tisa_quy_trinh_khoi.loai_khoi(step):
+            # 30/12/2026: khối không có cộng sự. "duyet" dừng cả lần chạy chờ chủ bấm Duyệt, "gui" gửi kết quả bước trên rồi đi tiếp.
+            async for _ev in tisa_quy_trinh_khoi.chay_khoi(brain, slug, str(ten_qt or slug), i, step, prev or (input if i == 0 else "")):
+                yield _ev
+                if _ev["type"] == "wait_user":
+                    return
             continue
         agent_slug = step.get("agent", "")
         task = step.get("task", "")
@@ -17162,7 +17171,7 @@ async def _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent
         # 26/11/2026: tiến trình `claude` đã mở sẵn cho bước này (lúc bước trước chạy), rồi mở sẵn cho bước sau.
         _san = [await _mo_san.lay(i, (sysprompt, agent_model, agent_prov, tuple(step_extra or ()),
                                       tuple(sorted((_kw_buoc or {}).items()))))]
-        if i + 1 < len(steps) and _WfMoSan.bat():
+        if i + 1 < len(steps) and not tisa_quy_trinh_khoi.loai_khoi(steps[i + 1]) and _WfMoSan.bat():
             try:
                 _ten_sau, _dv_sau = _wf_dau_vao(_agent_sysprompt, steps[i + 1])
                 _mo_san.chuan_bi(i + 1, _dv_sau,
@@ -17189,6 +17198,7 @@ async def _wf_cac_buoc(brain, slug, input, steps, start_at, ke_thua, _mk, _agent
 
         # 2026-11-27: the passages of the step agent's own memory that match its task (agent_recall.py).
         cur_prompt = await asyncio.to_thread(_agent_recall_block, brain, agent_slug, task_f) + task_f
+        cur_prompt = tisa_quy_trinh_khoi.them_gop_y(cur_prompt, _kt.get("gop_y"), i)     # chủ xem ở khối duyệt rồi bảo làm lại bước này
         out = ""
         verified = None
         attempt = 0
@@ -17356,7 +17366,10 @@ async def _ghi_lich_su(gen, *, brain, slug, name, input, source, session_id, run
                             agent_slug=_aslug, agent_key=_akey)
             elif t == "step_done":
                 st.ghi_buoc(rid, int(ev.get("i", 0)), output=ev.get("output", ""), verified=ev.get("verified"),
-                            **({"agent": ev.get("agent", "")} if ev.get("reused") else {}))   # V3.57: bước giữ lại từ lần chạy lỗi
+                            **({"agent": ev.get("agent", "")} if ev.get("reused") else {}),   # V3.57: bước giữ lại từ lần chạy lỗi
+                            **({"error": ""} if ev.get("khoi") else {}))
+            elif t == "step_warn":
+                st.ghi_buoc(rid, int(ev.get("i", 0)), error=ev.get("content", ""))
             elif t == "step_timing":
                 st.ghi_buoc(rid, int(ev.get("i", 0)), timing=ev.get("timing"))
             elif t == "step_error":
@@ -17545,9 +17558,13 @@ async def _execute_workflow_resume_raw(brain, slug, task_id, node_id, code, tool
 
 
 async def execute_workflow_resume(brain, slug, task_id, node_id, code, tools=None,
-                                  session_id="", source="other", mode=None):
+                                  session_id="", source="other", mode=None, viec="duyet", gop_y=""):
     """Chạy tiếp lần đang chờ duyệt, ghi vào ĐÚNG bản ghi lịch sử đang `waiting`."""
     import workflow_runs
+    if tisa_quy_trinh_khoi.la_ma_cho(task_id):      # khối "Đợi anh duyệt" của quy trình ráp khối, không phải node của đồ thị
+        async for ev in execute_workflow_duyet(brain, slug, task_id, viec, gop_y, tools, session_id, source, mode):
+            yield ev
+        return
     cu = workflow_runs.get_store().tim_theo_task(task_id)
     wf_file = _workflows_dir(brain) / f"{slug}.md"
     meta, _ = _read_md(wf_file) if wf_file.exists() else ({}, "")
@@ -17559,9 +17576,36 @@ async def execute_workflow_resume(brain, slug, task_id, node_id, code, tools=Non
         yield ev
 
 
+async def execute_workflow_duyet(brain, slug, task_id, viec="duyet", gop_y="", tools=None, session_id="", source="web", mode=None):
+    """Chủ đã quyết ở khối "Đợi anh duyệt" (30/12/2026): `duyet` = chạy tiếp bước sau, `sua` = làm lại bước trên theo góp ý rồi chờ duyệt
+    lần nữa. Ghi vào đúng bản ghi lịch sử đang chờ, và mỗi lần chờ chỉ chạy tiếp được một lần (workflow_runs.nhan_cho)."""
+    import workflow_runs
+    st = workflow_runs.get_store()
+    cu = st.tim_theo_task(task_id)
+    if cu and (cu["brain"] != _brain_key(brain) or cu["slug"] != slug):
+        cu = None
+    meta, _ = _read_md(_workflows_dir(brain) / f"{slug}.md")
+    if viec == "bo":
+        yield {"type": "done", "result": tisa_quy_trinh_khoi.bo_cho(st, cu, task_id)}
+        return
+    try:
+        ke = tisa_quy_trinh_khoi.ke_hoach(cu, list((meta or {}).get("steps") or []), viec, gop_y)
+        if not st.nhan_cho(cu["id"], task_id):
+            raise ValueError(tisa_quy_trinh_khoi.DA_QUYET)
+    except ValueError as e:
+        yield {"type": "error", "needs_input": True, "content": str(e)}
+        return
+    async for ev in _ghi_lich_su(
+            _execute_workflow_raw(brain, slug, cu["input"] + (_session_block(session_id) if session_id else ""), tools, session_id, mode,
+                                  start_at=ke["start"], ke_thua=ke["ke_thua"]),
+            brain=_brain_key(brain), slug=slug, name=meta.get("name", slug), input=cu["input"], source=source, session_id=session_id,
+            run_id=cu["id"]):
+        yield ev
+
+
 @app.get("/workflows/resume")
 async def resume_workflow(task_id: str = Query(...), node: str = Query(...),
-                          code: str = Query(...), slug: str = Query(...),
+                          code: str = Query(""), slug: str = Query(...),
                           brain: str = Query("brain")):
     """Duyệt một node đang chờ rồi chạy tiếp. Mã sai thì workflow đứng yên."""
     def sse(obj):
@@ -18880,16 +18924,20 @@ async def _lich_chay_quy_trinh(brain, slug, text, level):
     """26/11/2026: một lần chạy quy trình THEO LỊCH chủ đặt (nhắc kiểu "workflow"). Như _webhook_run_workflow nhưng nguồn "lich": chủ
     đã chủ động hẹn giờ cho đúng quy trình này nên không đòi công tắc "chạy nền" của quy trình phải bật. Trả (kết quả, lỗi, cần_chủ)."""
     tools = None if level == "full" else (SAFE_FILE_TOOLS if level == "auto" else READONLY_TOOLS)
-    result, error, needs_input = "", "", False
+    result, error, needs_input, canh_bao = "", "", False, ""
     async for ev in execute_workflow(_brain_root(brain), slug, text, tools, source="lich", mode=level):
         kind = ev.get("type")
         if kind == "done":
-            result = ev.get("result") or result
+            result = (ev.get("result") or result) + canh_bao
+        elif kind == "step_warn":
+            canh_bao += "\n\nLưu ý: " + str(ev.get("content") or "")
         elif tasks_mod.workflow_stops_for_owner(ev):
             # Lấy từ lõi (issue 1841): lỗi của bước ngay trước chính là lần dừng này, kể ở dòng của bước. Không tính là lỗi.
             needs_input, error = True, ""
             result = (result + "\n" if result else "") + str(
                 ev.get("content") or ev.get("reason") or ev.get("prompt") or ev.get("node") or "")
+            if ev.get("khoi"):
+                result += "\n\nMở quy trình này trong TISA BOT rồi bấm Duyệt để chạy tiếp, hoặc ghi chỗ cần sửa."
         elif kind in ("error", "step_error"):
             error = ev.get("content") or error
     return result, error, needs_input
@@ -24597,7 +24645,9 @@ async def _luot_sua_buoc(store, conv_sid, user_message, brain, slug, emit, sua, 
                 "step_tools": workflow_graph.step_tools, "loi_het_luot": _loi_het_luot_cua_buoc}
         cho = _QTS.doc_cho(wf_dir, slug, conv_sid) or {}
         i = int(sua.get("i") or 0)
-        if kieu == "ap_dung" and cho:
+        if 0 <= i < len(steps) and tisa_quy_trinh_khoi.loai_khoi(steps[i]):
+            text = "Bước %d là khối %s, không có nội dung để sửa. Anh nói em bước cần sửa nhé." % (i + 1, tisa_quy_trinh_khoi.ten_khoi(steps[i]))
+        elif kieu == "ap_dung" and cho:
             i = int(cho.get("i") or 0)
             kq = await _QTS.sua_mot_buoc(deps, run, steps, ten_qt, i, _QTS.gop_y_ap_dung(cho.get("gop_y") or [], cho.get("mau") or ""), emit)
             if kq.get("ok"):
@@ -24709,6 +24759,17 @@ async def _luot_quy_trinh(store, conv_sid, user_message, brain, slug, emit, resu
             brain, slug, tiep["input"] + _session_block(conv_sid), session_id=conv_sid, source="web",
             input_luu=tiep["input"], start_at=tiep["start"],
             ke_thua={"outs": tiep.get("outs"), "agents": tiep.get("agents")})
+    elif resume and tisa_quy_trinh_khoi.la_ma_cho(resume["task_id"]):
+        if resume.get("viec") == "bo":
+            _cho = st.tim_theo_task(resume["task_id"])
+            text = tisa_quy_trinh_khoi.bo_cho(
+                st, _cho if _cho and _cho["brain"] == _brain_key(brain) and _cho["slug"] == slug else None, resume["task_id"])
+            await emit({"type": "wf_event", "event": {"type": "stopped"}})
+            await emit({"type": "stream", "content": text})
+            await _persist_turn(store, conv_sid, brain, user_message, text, turn_started=t0)
+            return text
+        events = globals()["execute_workflow_duyet"](
+            brain, slug, resume["task_id"], str(resume.get("viec") or "duyet"), str(resume.get("gop_y") or ""), session_id=conv_sid)
     elif resume:
         events = globals()["execute_workflow_resume"](
             brain, slug, resume["task_id"], resume["node"], resume["code"],
@@ -24731,9 +24792,12 @@ async def _luot_quy_trinh(store, conv_sid, user_message, brain, slug, emit, resu
     if kq["trang_thai"] == "done":
         so_lan = st.dem_theo_phien(conv_sid) or 1
         text = workflow_chat.tin_xong(so_lan, kq["so_buoc"], giay, kq["ket_qua"])
+        if kq.get("canh_bao"):      # khối "Gửi kết quả" không gửi được: nói ra, không để chủ tưởng tin đã đi
+            text += "\n\nLưu ý: " + "\n".join(kq["canh_bao"])
     elif kq["trang_thai"] == "waiting":
         w = kq["wait"] or {}
-        text = workflow_chat.tin_cho_duyet(str(w.get("node") or ""), str(w.get("prompt") or ""))
+        text = (tisa_quy_trinh_khoi.tin_cho_duyet(w) if w.get("khoi")
+                else workflow_chat.tin_cho_duyet(str(w.get("node") or ""), str(w.get("prompt") or "")))
     else:
         loi = kq["loi"] or {}
         text = workflow_chat.tin_loi(loi.get("i"), loi.get("agent", ""), loi.get("content", ""))
@@ -27952,7 +28016,10 @@ async def _chat_socket(ws):
                             "Quy trình đang chạy, đợi xong đã.", "The workflow is running, wait for it to finish.")})
                         continue
                     _node = str(payload.get("node") or "")
-                    _msg = f"Đã duyệt bước \"{_node}\"."
+                    _viec_d, _gop_d = str(payload.get("viec") or "duyet"), str(payload.get("gop_y") or "").strip()[:4000]
+                    _msg = (f"Làm lại giúp anh: {_gop_d}" if _viec_d == "sua" else "Không duyệt, dừng ở đây." if _viec_d == "bo"
+                            else "Duyệt, chạy tiếp." if tisa_quy_trinh_khoi.la_ma_cho(payload.get("task_id"))
+                            else f"Đã duyệt bước \"{_node}\".")
                     store.append_message(_sid, "user", _msg)
                     _brain_r = _row.get("brain") or payload.get("brain") or "brain"
                     _tag = f"chat:{_sid[:12]}:{uuid.uuid4().hex[:8]}"
@@ -27960,7 +28027,7 @@ async def _chat_socket(ws):
                     task = asyncio.create_task(run_workflow_turn(
                         _sid, _msg, _brain_r, _tag, _trace, _pers[1],
                         resume={"task_id": str(payload.get("task_id") or ""), "node": _node,
-                                "code": str(payload.get("code") or "")}))
+                                "code": str(payload.get("code") or ""), "viec": _viec_d, "gop_y": _gop_d}))
                     _CHAT_RUNTIME.register_job(_sid, task, _tag,
                         runtime_task_id=_trace.task_id if _trace else "",
                         runtime_step_id=_trace.step_id if _trace else "")
@@ -28208,6 +28275,18 @@ async def _chat_socket(ws):
                         _CHAT_RUNTIME.register_job(conv_sid, task, turn_tag,
                                                    runtime_task_id=runtime_trace.task_id if runtime_trace else "",
                                                    runtime_step_id=runtime_trace.step_id if runtime_trace else "")
+                        continue
+                    # 30/12/2026: đang dừng ở khối "Đợi anh duyệt" mà chủ gõ "duyệt" / "sửa lại đoạn mở đầu" / "dừng": hiểu như bấm nút.
+                    _cho_qt = None if payload.get("wf_run") else await asyncio.to_thread(
+                        tisa_quy_trinh_khoi.cho_cua_phien, _brain_key(brain), _pers[1], conv_sid, _agent_run_task_text(user_message), user_message)
+                    if _cho_qt:
+                        task = asyncio.create_task(run_workflow_turn(
+                            conv_sid, user_message, brain, turn_tag, runtime_trace, _pers[1], resume=_cho_qt, goc_chat=_goc))
+                        _CHAT_RUNTIME.register_job(conv_sid, task, turn_tag,
+                                                   runtime_task_id=runtime_trace.task_id if runtime_trace else "",
+                                                   runtime_step_id=runtime_trace.step_id if runtime_trace else "")
+                        if _pending_voice_receipt:
+                            await send_client(_pending_voice_receipt)
                         continue
                     _viec, _msg_wf = workflow_chat.quyet_dinh_luot(
                         user_message, ep_chay=bool(payload.get("wf_run")))
@@ -42053,6 +42132,64 @@ try:
     tisa_giao_may.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_giao_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Quy trình ráp bằng khối và Quân Quy Trình (server/tisa_quy_trinh_khoi.py, 30/12/2026) ----
+async def _qtk_gui(brain, slug, ten_qt, noi, noi_dung) -> str:
+    """Khối "Gửi kết quả": gửi nội dung về Telegram, Zalo của chủ hoặc lưu vào Kho tệp. Trả "" khi xong, câu lý do khi chưa gửi được."""
+    if not str(noi_dung or "").strip():
+        return "bước trên chưa có kết quả nào để gửi"
+    if noi == "kho":
+        def _luu():
+            goc = Path(_brain_root(brain))
+            thu_muc = next((d for d in sorted(goc.iterdir()) if d.is_dir() and re.fullmatch(r"(\d+-)?ket-qua", d.name)), goc / "04-ket-qua")
+            thu_muc.mkdir(parents=True, exist_ok=True)
+            tep = thu_muc / f"{time.strftime('%Y-%m-%d-%H%M%S')}-{slug}.md"
+            _atomic_write_text(tep, f"# {ten_qt}\n\n{noi_dung}\n")
+        await asyncio.to_thread(_luu)
+        return ""
+    dia_chi = _owner_telegram_id() if noi == "telegram" else ZALO_CHAT_PREFIX + "admin" if noi == "zalo" else ""
+    if not dia_chi:
+        return ("chưa biết Telegram nào là của anh, vào trang Kênh nối Telegram trước" if noi == "telegram"
+                else "khối này chưa chọn nơi gửi")
+    ok, loi = await _gui_qua_kenh(dia_chi, f"Kết quả quy trình \"{ten_qt}\":\n\n{noi_dung}")
+    return "" if ok else str(loi or "kênh không nhận tin")
+
+
+def _qtk_kenh() -> dict:
+    try:
+        import tisa_zalo_admin
+        zalo = bool(tisa_zalo_admin.nguoi_nhan())
+    except Exception:  # noqa: BLE001
+        zalo = False
+    return {"telegram": bool(_owner_telegram_id()), "zalo": zalo, "kho": True}
+
+
+def _qtk_luu_moi(brain, ten, mo_ta, steps) -> str:
+    goc = _ascii_slug(ten)[:60] or "quy-trinh"
+    slug, n = goc, 1
+    while (_workflows_dir(brain) / f"{slug}.md").exists():
+        n += 1
+        slug = f"{goc}-{n}"
+    _write_md(_workflows_dir(brain) / f"{slug}.md",
+              {"type": "workflow", "name": ten, "slug": slug, "status": "off", "group": NHOM_MAC_DINH, "description": mo_ta, "steps": steps,
+               "updated": _today()}, mo_ta)
+    return slug
+
+
+def _qtk_ghi_nho(brain) -> str:
+    try:
+        nho = (_brain_memory_dir(brain) / "MEMORY.md").read_text(encoding="utf-8")
+    except OSError:
+        nho = ""
+    return memory_control.profile_block()[:2000] + "\n" + nho[:4000]
+
+
+tisa_quy_trinh_khoi.wire(
+    gui=_qtk_gui, kenh=_qtk_kenh, luu_moi=_qtk_luu_moi, ghi_nho=_qtk_ghi_nho, brain_key=_brain_key, brain_keys=_brain_keys,
+    agents=lambda brain: agents_index(brain, kem_prompt=False), workflows=workflows_index,
+    dem_kenh=lambda khoa: get_store().dem_theo_kenh(tisa_quy_trinh_khoi.cung_nao(khoa, get_store()._distinct_brains()), "agent:"), ask=lambda ht, ch: _qc_ask(ht, ch, "quan-quy-trinh"))
+tisa_quy_trinh_khoi.gan(app)
 
 
 # ---- Giữ máy chủ mượt: canh vòng lặp bị đứng (ghi tisa_cham.log) và tự cắt tisa.log quá lớn (server/tisa_do_cham.py, V3.53) ----

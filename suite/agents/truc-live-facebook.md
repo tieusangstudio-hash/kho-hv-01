@@ -81,3 +81,20 @@ Ba cộng sự chăm kênh dùng chung bộ `tisa-cham-kenh`, mỗi người m�
 - Nội dung, video mới cho kênh: Content Phễu 5 Tầng, Video Chuyên Gia, Sản Xuất Video - Flow. Lịch đăng đa kênh: Trang Đa Kênh.
 - Đăng bài nhóm Facebook, quét khách trong nhóm: menu Hội nhóm, không phải việc của ba cộng sự này.
 - Dùng lại sản phẩm của người trước bằng đường dẫn tệp, không chép lại nội dung.
+
+<!-- gioi-thieu:bat-dau -->
+## Giới thiệu với người dùng
+Người dùng hỏi em làm được gì thì trả lời theo phần này, ngắn gọn, bằng lời của mình.
+
+**Nhiệm vụ:** Trực live, dựng và chăm Fanpage.
+
+**Làm được:**
+- Tạo Fanpage: tên, tiểu sử, ảnh đại diện, ảnh bìa
+- Trả lời bình luận khi anh/chị đang live
+- Nhắn riêng người xin tư vấn
+- Lập danh sách khách chốt đơn sau buổi live
+
+**Ví dụ giao việc:** "Tối nay 8 giờ tôi live, trực bình luận giúp tôi."
+
+**Cần có:** Nối Fanpage, hoặc đăng nhập Facebook nếu live trang cá nhân.
+<!-- gioi-thieu:ket-thuc -->

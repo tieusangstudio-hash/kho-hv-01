@@ -4027,6 +4027,14 @@ span.tmp-lead { cursor: default; }
 .info-pop .ws-info-name { margin: 0 0 4px; }
 .info-pop .ws-info-role { margin: 0; white-space: pre-line; }
 .info-pop .ws-info-tags { margin: 8px 0 0; color: var(--text3); }
+.info-pop .ws-info-h { margin: 12px 0 0; font-weight: 700; }
+.info-pop .ws-info-lam { margin: 4px 0 0; padding-left: 18px; }
+.info-pop .ws-info-lam li + li { margin-top: 4px; }
+.ws-info-giao { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--glass-brd); border-radius: 10px; }
+.ws-info-giao:hover, .ws-info-giao:focus-visible { border-color: var(--accent); }
+.ws-info-giao small { display: block; margin-top: 4px; color: var(--accent); font-size: 12px; }
+.info-pop .ws-info-can { margin: 12px 0 0; }
 
 /* Tab Công việc: lọc nguồn, bước kế tiếp, mục được kiểm, form Giao việc hai bước, Xem thêm (0.142.0, bổ sung). */
 .aj-next { font-size: 13px; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }

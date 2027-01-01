@@ -2125,6 +2125,16 @@ class SessionStore:
                         out[ch] = max(out.get(ch, 0.0), float(rows[0][0] or 0))
         return out
 
+    def dem_theo_kenh(self, brain: Any, tien_to: str) -> List[tuple]:
+        """[(kênh, số cuộc trò chuyện có tin)] cho các kênh bắt đầu bằng `tien_to`, vd "agent:". Quân Quy Trình đọc để biết chủ hay dùng ai."""
+        _, keys = loc_brain(brain)
+        out: Dict[str, int] = {}
+        for b in (keys or self._distinct_brains()):
+            for r in self._read("SELECT channel, COUNT(*) FROM sessions WHERE brain=? AND channel>=? AND channel<? AND msg_count>0 GROUP BY channel",
+                                (b, tien_to, tien_to + "\uffff")):
+                out[r[0]] = out.get(r[0], 0) + int(r[1] or 0)
+        return list(out.items())
+
     def _channels_with_prefix(self, brain_key: str, prefix: str) -> List[str]:
         """The channels `brain_key` has chats on that start with `prefix` (as written: channel names are lowercase), by
         seeks on idx_sessions_scope, never a walk over the chats."""

@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.45] - 2027-01-01
+### Added
+- **TISA V6.45: all 30 teammates, each with a description card.** Press the (i) button next to a teammate to see what they can do, what they need from you and a sample request. Press the sample and it is placed in the chat box for you to edit before sending.
+- **Quân Quy Trình (workflows):** turns work you repeat every day into a workflow your team runs for you. Quân asks a few questions and puts the steps together. You adjust them by dragging blocks, add a stop for your approval, set a schedule, and send results to Telegram, Zalo or the file library.
+- **Thám Thị Trường (market research):** finds real demand in videos and customer comments. Free sources work right away. Deep scans through your own Apify account always show the price first and run only after you approve.
+### Improved
+- Ask a teammate "what can you do?" and the answer now follows their description card.
+- This update does not overwrite teammate profiles you have edited, and leaves teammates you created untouched.
+
 ## [0.900.44] - 2027-01-01
 ### Added
 - **TISA suite V6.44: the VPS installs the whole video editing kit by itself, in the background.** Once the VPS is set up, TISA BOT also fetches the motion graphics libraries and the rendering browser for all three bundled kits: short video builder (`/ts-dung-video`), Video Edit Director and Video Production. Just ask a teammate: silence cutting, captions that follow the speech, motion graphics, MP4 export. Nothing to confirm, no command to paste. On a VPS that is already running, press Update and it installs the rest.
