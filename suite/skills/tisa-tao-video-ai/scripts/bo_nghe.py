@@ -49,19 +49,32 @@ def co_mo_hinh(ten="small"):
     return None
 
 
-def vua_suc(ten):
-    """Mô hình lớn cần nhiều bộ nhớ: VPS dưới 6 GB thì dùng bản small đã có sẵn, khỏi tải 1,6 GB rồi hết bộ nhớ giữa chừng."""
+def _may_nho():
+    """VPS Linux dưới 6 GB bộ nhớ (tính cả giới hạn đặt cho Docker)."""
+    if not sys.platform.startswith("linux"):
+        return False
     try:
         gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3
     except (AttributeError, ValueError, OSError):
-        return ten
-    return "small" if sys.platform.startswith("linux") and gb < 5.5 and ten != "small" and co_mo_hinh("small") and not co_mo_hinh(ten) else ten
+        return False
+    try:
+        gb = min(gb, int(Path("/sys/fs/cgroup/memory.max").read_text()) / 1024 ** 3)
+    except (OSError, ValueError):
+        pass
+    return gb < 5.5
+
+
+def vua_suc(ten):
+    """Mô hình lớn cần nhiều bộ nhớ: VPS nhỏ thì dùng bản small đã có sẵn, khỏi tải 1,6 GB rồi hết bộ nhớ giữa chừng."""
+    return "small" if ten != "small" and _may_nho() and co_mo_hinh("small") else ten
 
 
 def mo(ten="small", device="cpu", compute_type="auto", **kw):
     if not san_sang():
         raise ImportError("Chưa có bộ nghe faster-whisper")
     from faster_whisper import WhisperModel
+    if compute_type == "auto" and device == "cpu" and _may_nho():
+        compute_type = "int8"       # nhẹ bộ nhớ nhất, cùng kiểu với bộ nghe của TISA BOT
     kho = None if os.path.isdir(ten) else co_mo_hinh(ten)
     if kho:
         kw["download_root"] = kho

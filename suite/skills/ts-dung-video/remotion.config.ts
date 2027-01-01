@@ -9,8 +9,10 @@ Config.setCodec("h264");
 if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
   try { os.setPriority(10); } catch { /* not allowed: keep the normal priority */ }
   Config.setChromiumOpenGlRenderer("swangle");
-  if (os.totalmem() < 6 * 1024 ** 3 || os.cpus().length <= 2) {
+  const ram = Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity); // Docker memory limit counts too
+  if (ram < 6 * 1024 ** 3 || os.cpus().length <= 2) {
     Config.setConcurrency(1);
-    Config.setOffthreadVideoCacheSizeInBytes(256 * 1024 * 1024);
+    Config.setOffthreadVideoCacheSizeInBytes(128 * 1024 * 1024);
+    Config.setDisallowParallelEncoding(true); // draw all frames first, encode afterwards: one heavy job at a time
   }
 }

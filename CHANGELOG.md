@@ -14,7 +14,7 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 - **VPS 4 GB có giọng Việt VieNeu.** Trước đây bộ giọng cần máy từ 6 GB. Nay VPS tự tải bản nhẹ (khoảng 300 MB) rồi dùng, mỗi cộng sự một giọng như trên máy tính. Lúc máy chủ gần hết bộ nhớ thì tạm đọc bằng giọng miễn phí để không làm chậm việc.
 ### Cải thiện
 - Máy chủ đọc không kịp bằng bộ giọng đủ thì tự chuyển sang bản nhẹ.
-- Dựng video trên VPS nhỏ thì tự chạy chậm lại và dùng ít bộ nhớ, TISA BOT vẫn trả lời trong lúc dựng. Video 1 phút có thể mất 15 đến 30 phút.
+- Dựng video trên VPS nhỏ thì tự chạy chậm lại và dùng ít bộ nhớ, TISA BOT vẫn trả lời trong lúc dựng. Video 1 phút có thể mất từ 10 phút đến gần 1 giờ, càng nhiều đồ hoạ càng lâu.
 ### Sửa lỗi
 - VPS đang khởi động lại hay vừa cập nhật thì hiện màn chờ rồi tự vào lại, thay cho trang lỗi 1033 của Cloudflare.
 - Gói sao lưu của VPS không còn mang theo thư viện của các công cụ tự cài, nên nhẹ hơn.

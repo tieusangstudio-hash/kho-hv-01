@@ -16,7 +16,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - **A 4 GB VPS now has the VieNeu Vietnamese voices.** The voice pack used to need 6 GB. Small servers now download a light version (about 300 MB) and give each teammate its own voice, as on a computer. When the server is nearly out of memory it reads with the free voice for a while, so work is not slowed down.
 ### Improved
 - A server that cannot keep up with the full voice pack switches to the light version by itself.
-- Rendering on a small VPS slows itself down and uses less memory, so TISA BOT keeps answering meanwhile. A 1 minute video can take 15 to 30 minutes.
+- Rendering on a small VPS slows itself down and uses less memory, so TISA BOT keeps answering meanwhile. A 1 minute video can take from 10 minutes to almost an hour; more graphics take longer.
 ### Fixed
 - While the VPS restarts or has just updated, a waiting screen appears and lets you back in by itself, instead of the Cloudflare 1033 error page.
 - VPS backups no longer carry the libraries of self-installed tools, so they are smaller.
