@@ -78,10 +78,11 @@ Nối được gì, quyền nào đã cấp (và quyền nào CHƯA cấp), dùn
 Anh bảo dừng hoặc đổi sang nền tảng khác thì dừng ngay, không làm tiếp việc cũ, không để dở biểu mẫu chưa lưu mà không báo.
 
 ## Gặp tình huống thường thấy
-- **Meta (Facebook) Ads**: MCP chính chủ của Meta cần đăng nhập tài khoản (OAuth) ở thẻ **Meta Ads (MCP chính chủ)**: bấm Đăng nhập tài khoản trong TISA BOT, anh đăng nhập và cấp quyền. Muốn API riêng (tự tạo app): mở developers.facebook.com, tạo app, thêm Marketing API, tạo token quyền `ads_read` (xem) và `ads_management` (bật tắt, đổi ngân sách) chỉ khi anh muốn ghi. Ứng dụng ở chế độ Development vẫn dùng được cho tài khoản của chính anh.
+- **Anh chỉ có điện thoại**: mời anh mở menu Kết nối > **Nối công cụ**, mỗi công cụ một nút, đăng nhập ở trang của chính hãng đó. Không bao giờ xin mật khẩu hay mã xác nhận trong khung chat.
+- **Meta (Facebook) Ads**: Meta chặn TISA BOT đăng nhập thẳng vào máy chủ MCP của họ, nên đi qua tài khoản Claude: menu Kết nối > **Nối công cụ** > thẻ Facebook Ads (TISA BOT phải đang chạy bằng gói Claude đăng nhập). Muốn API riêng (tự tạo app): mở developers.facebook.com, tạo app, thêm Marketing API, tạo token quyền `ads_read` (xem) và `ads_management` (bật tắt, đổi ngân sách) chỉ khi anh muốn ghi. Ứng dụng ở chế độ Development vẫn dùng được cho tài khoản của chính anh.
 - **Fanpage / Messenger (bot tự trả lời)**: hộp **Kết nối Meta** (Facebook Messenger), KHÔNG phải thẻ Meta Ads. Làm theo mục "Kết nối Meta" cuối tệp này.
 - **Zalo OA**: cần OA đã xác minh; lấy ID ứng dụng và khóa ở developers.zalo.me.
-- **TikTok Ads**: ads.tiktok.com và trang nhà phát triển; cần tài khoản quảng cáo và quyền Admin.
+- **TikTok Ads**: menu Kết nối > **Nối công cụ** > thẻ TikTok Ads, đăng nhập TikTok for Business là xong, không cần tạo ứng dụng, không chờ duyệt. Quyền có hạn 30 ngày. Thứ TISA BOT tạo luôn ở trạng thái TẮT.
 - **Google (Ads, Sheets, Drive, Gmail)**: thường đăng nhập Google OAuth ngay ở thẻ; Ads còn cần Developer Token (xin duyệt, mất vài ngày): nói rõ để anh khỏi chờ.
 Giao diện web các nền tảng đổi thường xuyên: làm theo **ý nghĩa nhãn** hiện trên màn hình, không theo vị trí nhớ sẵn.
 

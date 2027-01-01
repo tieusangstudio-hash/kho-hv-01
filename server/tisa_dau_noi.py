@@ -266,7 +266,13 @@ def link_bat_api(the: str, cid: str = "") -> str:
 
 def _thu_muc_tai() -> list:
     # Chrome ngoài và trình duyệt riêng (Chrome với hồ sơ trinh-duyet/ho-so) tải về ~/Downloads; khung trình duyệt bảng phụ tải về browser-panel/downloads-*.
+    # (V6.41) Trên VPS, trình duyệt của TISA tải về thư mục riêng (THU_MUC_TAI): thiếu chỗ này thì nút "Lấy tệp vừa tải về" không bao giờ thấy tệp.
     ds = [Path.home() / "Downloads"]
+    try:
+        import tisa_browser
+        ds.append(tisa_browser.THU_MUC_TAI)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         ds += [p for p in (ROOT / "server" / "browser-panel").glob("downloads-*") if p.is_dir()]
     except OSError:

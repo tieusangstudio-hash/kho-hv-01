@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nối công cụ</title>
+<style>
+/* Trang Nối công cụ (/tisa-noi-cong-cu/, V6.41): mỗi công cụ một nút, làm trọn trên điện thoại. server/tisa_noi_cong_cu.py làm phần việc. Kiểu chữ, màu, thẻ bước theo trang Gắn AI cho VPS. */
+:root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; }
+:root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--chu); font: 15px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 26px 24px 60px; }
+h1 { margin: 4px 0 0; font-size: 26px; text-wrap: balance; }
+h3 { margin: 0; font-size: 17px; }
+p { margin: 6px 0; max-width: 66ch; }
+a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
+.mo { color: var(--mo); font-size: 14px; }
+.an { display: none !important; }
+.hang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.nut { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--nhan), #ff3d7f); color: #fff; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.nut.phu { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nut:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tim) 55%, transparent); outline-offset: 2px; }
+.canh, .loi, .duoc { padding: 12px 14px; border-radius: 12px; margin-top: 14px; border: 1px solid color-mix(in srgb, var(--nhan) 45%, var(--vien)); background: color-mix(in srgb, var(--nhan) 9%, var(--the)); }
+.loi { border-color: color-mix(in srgb, var(--do) 45%, var(--vien)); background: color-mix(in srgb, var(--do) 8%, var(--the)); }
+.duoc { border-color: color-mix(in srgb, var(--xanh) 45%, var(--vien)); background: color-mix(in srgb, var(--xanh) 9%, var(--the)); }
+.cac-buoc { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+.b { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px; border: 1px solid var(--vien); border-radius: 16px; background: var(--the); }
+.b .stt { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--nhan); color: #fff; }
+:root.toi .b .stt { color: #1a0d06; }
+.b.xong .stt { background: var(--xanh); color: #fff; font-size: 0; } .b.xong .stt::before { content: "✓"; font-size: 18px; }
+:root.toi .b.xong .stt { color: #06281c; }
+.b h3 { min-height: 38px; display: flex; align-items: center; }
+.b .than { grid-column: 2; }
+.nhom { margin-top: 10px; } .nhom > .hang { margin-top: 5px; }
+.nut.chon { background: color-mix(in srgb, var(--tim) 14%, var(--the)); border: 2px solid var(--tim); color: var(--chu); font-weight: 800; }
+.nut.khong { background: transparent; border: 1px solid var(--vien); color: var(--chu); font-weight: 700; }
+.nhap { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--vien); border-radius: 11px; background: var(--nen); font-weight: 600; margin-top: 8px; }
+@media (max-width: 640px) { .wrap { padding: 18px 14px 50px; } .b { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; padding: 12px; } .b .stt { width: 30px; height: 30px; font-size: 15px; } .b h3 { min-height: 30px; } .b .than { grid-column: 1 / -1; } }
+h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
+.ds { border: 1px solid var(--vien); border-radius: 16px; background: var(--the); overflow: hidden; }
+.cc + .cc { border-top: 1px solid var(--vien); }
+.dau { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 11px 16px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.dau:focus-visible { outline-offset: -3px; border-radius: 16px; }
+.dau > span:first-child { flex: 1; min-width: 0; } .dau b { display: block; font-size: 16px; } .dau .mo { display: block; line-height: 1.4; }
+.tt { flex: none; max-width: 42%; font-size: 13px; font-weight: 700; color: var(--mo); text-align: right; line-height: 1.35; }
+.tt.xong { color: var(--xanh); } .tt.can { color: color-mix(in srgb, var(--nhan) 78%, var(--chu)); }
+.than-cc { padding: 0 16px 16px; }
+.than-cc .cac-buoc { margin-top: 4px; } .than-cc .b { background: var(--nen); }
+.than-cc .b .nhap { background: var(--the); }
+.qr { display: block; width: min(260px, 100%); height: auto; margin: 10px 0 0; border: 10px solid #fff; border-radius: 12px; background: #fff; }
+.dong-y { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; cursor: pointer; } .dong-y input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--nhan); }
+@media (max-width: 640px) { .dau { padding: 11px 14px; } .than-cc { padding: 0 12px 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="goc"><p class="mo">Đang mở...</p></div>
+<script>
+(function () {
+  "use strict";
+  var goc = document.getElementById("goc"), S = null, ban = "", LOI = null, BAO = null, hen = 0, cha = null;
+  var K = { mo: "", dn: null, dan: "", khoa: "", zalo: null, hieu: false, quet: 0 }, KHOA = "tisa.noi.cong.cu";
+  try { if (window.parent !== window && window.parent.document) cha = window.parent; } catch (e) {}
+  try { var cu = JSON.parse(sessionStorage.getItem(KHOA) || "null"); if (cu && Date.now() - cu.t < 20 * 60000) { K.mo = cu.mo || ""; K.dn = cu.dn || null; K.hieu = !!cu.hieu; K.coZalo = !!cu.zalo; } } catch (e) {}
+  function nho() { try { sessionStorage.setItem(KHOA, JSON.stringify({ t: Date.now(), mo: K.mo, dn: K.dn, hieu: K.hieu, zalo: !!K.zalo })); } catch (e) {} }
+  (function () {
+    var g = null;
+    try { g = cha && cha.document.documentElement; } catch (e) {}
+    function theo() { document.documentElement.classList.toggle("toi", g ? g.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    theo(); if (g) new MutationObserver(theo).observe(g, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+
+  async function goi(duong, body) {
+    var o = { credentials: "same-origin", cache: "no-store" }, r, j = {};
+    if (body) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
+    try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được TISA BOT. Kiểm tra mạng rồi bấm lại."); }
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "TISA BOT chưa trả lời, đợi một phút rồi bấm lại."));
+    return j;
+  }
+  function api(viec, d) { return goi("/tisa-noi-cong-cu/api/" + viec, d); }
+  function h(t, a) {
+    var n = document.createElement(t), i, x;
+    for (i in a || {}) { x = a[i]; if (i === "bam") n.addEventListener("click", x); else if (i === "go") n.addEventListener("input", x); else if (i === "disabled" || i === "checked") n[i] = !!x; else if (x != null && x !== false) n.setAttribute(i, x); }
+    [].slice.call(arguments, 2).forEach(function them(c) { if (Array.isArray(c)) c.forEach(them); else if (c || c === 0) n.appendChild(c.nodeType ? c : document.createTextNode(c)); });
+    return n;
+  }
+  function p(t, mo) { return h("p", mo ? { "class": "mo" } : null, t); }
+  function hang() { return h("div", { "class": "hang" }, [].slice.call(arguments)); }
+  function nut(chu, bam, phu) { return h("button", { type: "button", "class": "nut" + (phu ? " phu" : ""), bam: bam, disabled: ban }, chu); }
+  function link(chu, den, phu) { return h("a", { "class": "nut" + (phu ? " phu" : ""), href: den, target: "_blank", rel: "noopener noreferrer" }, chu); }
+  function nutChep(chu, gi) { return h("button", { type: "button", "class": "nut phu", bam: function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(gi).then(function () { b.textContent = "Đã chép"; setTimeout(function () { b.textContent = chu; }, 2000); }, function () {}); } }, chu); }
+  function buoc(so, ten, than, xong) { return h("li", { "class": "b" + (xong ? " xong" : "") }, h("span", { "class": "stt" }, so), h("h3", null, ten), h("div", { "class": "than" }, than)); }
+  function nhap(nhan, cu, khi, kin) { return h("input", { "class": "nhap", type: kin ? "password" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": nhan, placeholder: nhan, value: cu, go: function () { khi(this.value); } }); }
+  function theo(id) { return S.ds.filter(function (x) { return x.id === id; })[0]; }
+
+  /* ---------- vẽ ---------- */
+  var CHU = { xong: "Đã nối", may_khac: "Máy khác giữ", tat: "Đang tắt", loi: "Đang lỗi", can_dang_nhap: "Cần đăng nhập", chua: "Chưa nối" };
+  function ve() {
+    var o = document.activeElement, dang = o && o.classList && o.classList.contains("nhap") ? [o.getAttribute("aria-label"), o.selectionStart] : null;
+    goc.textContent = "";
+    if (!S) return goc.appendChild(h("p", { "class": LOI ? "loi" : "mo" }, LOI ? LOI.chu : "Đang mở..."));
+    goc.appendChild(h("h1", null, "Nối công cụ"));
+    goc.appendChild(p("Bấm vào công cụ cần nối, làm được hết trên điện thoại. Mật khẩu chỉ gõ trên trang của chính hãng đó, TISA BOT không hỏi mật khẩu.", 1));
+    var nhom = "", ds = null;
+    S.ds.forEach(function (x) {
+      if (x.nhom !== nhom) { nhom = x.nhom; goc.appendChild(h("h2", null, nhom)); ds = goc.appendChild(h("div", { "class": "ds" })); }
+      ds.appendChild(the(x));
+    });
+    if (dang) { var n = [].filter.call(goc.querySelectorAll(".nhap"), function (x) { return x.getAttribute("aria-label") === dang[0]; })[0]; if (n) { n.focus(); try { n.setSelectionRange(dang[1], dang[1]); } catch (e) {} } }
+  }
+  function the(x) {
+    var mo = K.mo === x.id, xong = x.tt === "xong";
+    var o = h("div", { "class": "cc", id: "cc-" + x.id }, h("button", { type: "button", "class": "dau", "aria-expanded": mo ? "true" : "false", bam: function () { doi(x.id); } },
+      h("span", null, h("b", null, x.ten), h("span", { "class": "mo" }, x.viec)), h("span", { "class": "tt" + (xong ? " xong" : x.tt === "chua" || x.tt === "may_khac" ? "" : " can") }, x.kieu === "khac" ? "" : CHU[x.tt] || "")));
+    if (!mo) return o;
+    var t = o.appendChild(h("div", { "class": "than-cc" }));
+    if (BAO && BAO.id === x.id) t.appendChild(h("div", { "class": "duoc", role: "status" }, BAO.chu));
+    if (LOI && LOI.id === x.id) t.appendChild(h("div", { "class": "loi", role: "alert" }, LOI.chu));
+    if (xong) {
+      t.appendChild(p(x.dem ? "Đang dùng " + x.dem + "." : x.qua_claude ? "Đang dùng qua tài khoản Claude." : (x.tai_khoan || []).length ? "Đang dùng: " + x.tai_khoan.join(", ") + "." : "Đang dùng được."));
+      if (x.chu) t.appendChild(p(x.chu, 1));
+      if (x.sau && !K.them) t.appendChild(sauNoi(x));
+      if (x.id === "facebook-ads" && !K.them) t.appendChild(chayQc());
+      if (x.id === "fanpage") { t.appendChild(hang(nut("Thêm Fanpage", function () { raNgoai("mcp"); }), nut("Nhờ Đạt nối thêm", function () { nhoDat(x); }, 1))); return o; }
+      if (!K.them) { t.appendChild(hang(nut(x.kieu === "khoa" ? "Thay khóa" : x.kieu === "zalo" || x.kieu === "youtube" ? "Nối thêm tài khoản" : "Nối lại", function () { K.them = true; BAO = null; ve(); }, 1))); return o; }
+    } else if (x.chu) t.appendChild(p(x.chu, 1));
+    if (x.tt === "may_khac") return o;
+    (KIEU[x.kieu] || KIEU.dat)(x).forEach(function (n) { t.appendChild(n); });
+    if (x.kieu !== "dat" && x.kieu !== "khac") t.appendChild(hang(nut("Bị kẹt? Nhờ Đạt", function () { nhoDat(x); }, 1)));
+    return o;
+  }
+  function doi(id) { thoiZalo(); K.mo = K.mo === id ? "" : id; K.dn = null; K.dan = K.khoa = ""; K.them = false; K.quet = 0; LOI = BAO = null; nho(); ve(); var n = K.mo && document.getElementById("cc-" + id); if (n) n.scrollIntoView({ block: "nearest" }); }
+  function cac(ds) { return [h("ol", { "class": "cac-buoc" }, ds)]; }
+
+  var KIEU = {
+    dang_nhap: function (x) {
+      var d = K.dn;
+      return (x.luu_y ? [p(x.luu_y, 1)] : []).concat(cac([
+        buoc("1", "Đăng nhập " + x.ten, [p(x.cach || "Trang của " + x.ten + " mở ra. Đăng nhập, rồi bấm nút cho phép (Allow, Authorize)."),
+          d ? hang(link("Mở trang " + x.ten, d.url), nut("Lấy link mới", function () { dangNhap(x); }, 1)) : hang(nut(ban === "dn" ? "Đang mở trang " + x.ten + "..." : "Đăng nhập " + x.ten, function () { dangNhap(x); }))]),
+        d && d.dan_link ? danLink(x, "goi") : buoc("2", "Quay lại đây", p("Xong bên trang " + x.ten + " là ở đây tự hiện Đã nối."))].concat(x.sau ? [buoc("3", x.sau.ten, p(x.sau.chu))] : [])));
+    },
+    youtube: function (x) {
+      if (!x.co_khoa) return [p("Google bắt mỗi người có khóa riêng trước khi cho đọc kênh. Đạt lấy khóa này một lần, sau đó đăng nhập kênh ở đây."), hang(nut("Nhờ Đạt lấy khóa", function () { nhoDat(x); }))];
+      var d = K.dn;
+      return cac([
+        buoc("1", "Đăng nhập YouTube", [p("Chọn đúng kênh, đánh dấu đủ các ô quyền, bấm Cho phép. Google báo chưa xác minh thì bấm Nâng cao, rồi Tiếp tục."),
+          d ? hang(link("Mở trang Google", d.url), nut("Lấy link mới", function () { dangNhap(x); }, 1)) : hang(nut(ban === "dn" ? "Đang mở trang Google..." : "Đăng nhập YouTube", function () { dangNhap(x); }))]),
+        danLink(x, "youtube")]);
+    },
+    khoa: function (x) {
+      var g = x.id === "gemini";
+      return cac([
+        buoc("1", "Lấy khóa ở trang " + (g ? "Google" : x.ten), [p(g ? "Đăng nhập Gmail, bấm Create API key, rồi chép khóa." : "Đăng nhập Composio, mở Connect my agent, chép khóa bắt đầu bằng ck_."), hang(link("Lấy khóa", x.lay))]),
+        buoc("2", "Dán khóa vào đây", [p("Khóa được mã hóa trong TISA BOT của anh/chị. Đừng gửi khóa cho ai qua tin nhắn."), nhap("Khóa " + x.ten, K.khoa, function (v) { K.khoa = v; }, 1), hang(nut(ban ? "Đang thử khóa..." : "Thử và lưu", function () { luuKhoa(x); }))])]);
+    },
+    zalo: function (x) {
+      var z = K.zalo;
+      if (!z) return [p("Zalo chưa có cổng chính thức cho nick cá nhân. Nối kiểu này Zalo có thể hạn chế hoặc khóa nick, nên dùng nick phụ và đừng nhắn hàng loạt."),
+        h("label", { "class": "dong-y" }, h("input", { type: "checkbox", checked: K.hieu, bam: function () { K.hieu = this.checked; nho(); ve(); } }), h("span", null, "Tôi hiểu và muốn nối nick này")),
+        h("div", { "class": "hang" }, h("button", { type: "button", "class": "nut", disabled: ban || !K.hieu, bam: function () { moZalo(x); } }, ban ? "Đang lấy mã..." : "Hiện mã QR"))];
+      if (z.tt === "scanned") return [p("Zalo đã nhận mã. Bấm Đồng ý đăng nhập trong ứng dụng Zalo.")];
+      if (!z.qr) return [p(z.buoc || "Đang lấy mã QR từ Zalo. Lần đầu có thể mất 1 đến 3 phút, cứ để trang này mở.")];
+      return cac([
+        buoc("1", "Lưu mã này vào ảnh", [h("img", { "class": "qr", src: z.qr, alt: "Mã QR đăng nhập Zalo" }), p("Mã đổi sau khoảng một phút rưỡi, nên lưu xong mở Zalo ngay. Không thấy nút lưu thì nhấn giữ vào ảnh, chọn Lưu hình ảnh.", 1), hang(nut("Lưu ảnh mã", function () { luuAnh(z.qr); }))]),
+        buoc("2", "Mở Zalo, quét ảnh vừa lưu", p("Trong Zalo bấm biểu tượng quét mã QR, chọn ảnh từ thư viện, bấm Đồng ý đăng nhập. Zalo không nhận ảnh thì mở trang này trên một máy khác rồi quét thẳng màn hình.")),
+        buoc("3", "Quay lại đây", p("Nối xong là trang tự báo."))]);
+    },
+    claude: function (x) {
+      var c = S.claude, url = "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Meta%20Ads&connectorUrl=https%3A%2F%2Fmcp.facebook.com%2Fads";
+      var co = c.da_vao && c.engine_la_claude;
+      return [p("Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA BOT dùng qua gói Claude đó.", 1)].concat(cac([
+        buoc("1", co ? "TISA BOT đang dùng gói Claude" : "Cho TISA BOT dùng gói Claude", co ? p("Ở bước 2, đăng nhập đúng tài khoản Claude này.") : [p(c.da_vao ? "Gói Claude đã đăng nhập nhưng TISA BOT đang trả lời bằng AI khác. Chọn Claude làm AI chính." : "Cần gói Claude Pro hoặc Max. Dán khóa API thì không mượn được Facebook Ads."),
+          hang(S.vps ? h("a", { "class": "nut", href: "/tisa-cai-vps/ai" }, "Nối gói Claude") : nut("Mở trang Models", function () { raNgoai("models"); }))], co),
+        buoc("2", "Thêm Facebook Ads ở Claude", [p("Tên và địa chỉ đã điền sẵn. Bấm Add (Thêm), rồi Connect (Kết nối). Chữ trên nút có thể hơi khác."), p("Đăng nhập Facebook có quyền chạy quảng cáo, chọn Trang và doanh nghiệp, bấm lưu."),
+          hang(link("Mở Claude", url), nutChep("Chép link", url)), p("Điện thoại nhảy sang ứng dụng Claude mà không thấy chỗ thêm: bấm Chép link, mở Safari hoặc Chrome rồi dán vào.", 1)]),
+        buoc("3", "Kiểm tra", [p("TISA BOT hỏi lại Claude, mất khoảng một phút."), hang(nut(K.quet ? "Đang kiểm tra..." : "Kiểm tra", kiemClaude))])]));
+    },
+    dat: function (x) {
+      var n = x.nhanh;
+      return (n ? [p(n.chu), hang(nut("Dùng " + theo(n.id).ten, function () { doi(n.id); }))] : []).concat([p(x.ly_do),
+        p("Đạt mở trình duyệt ngay trong TISA BOT và làm các bước. Tới chỗ mật khẩu hay mã xác nhận, anh/chị tự gõ vào trình duyệt đó."), hang(nut("Nhờ Đạt nối giúp", function () { nhoDat(x); }, n ? 1 : 0))]);
+    },
+    khac: function (x) {
+      return [p("Gõ tên công cụ hoặc trang web. Đạt tìm cách nối, tới chỗ mật khẩu thì anh/chị tự gõ."), nhap("Tên công cụ", K.khoa, function (v) { K.khoa = v; }),
+        hang(nut("Nhờ Đạt nối", function () { var t = K.khoa.replace(/\s+/g, " ").trim().slice(0, 60); if (!t) { LOI = { id: x.id, chu: "Gõ tên công cụ trước đã." }; return ve(); } nhoDat({ ten: t }); }))];
+    }
+  };
+  // Nối xong Facebook Ads thì việc tiếp theo là chạy quảng cáo: trang Quảng Cáo mở sẵn phiên với Đại Quảng Cáo (đọc tisa.qc.viec trong 60 giây).
+  function chayQc() {
+    function mo(viec) { return function () { try { sessionStorage.setItem("tisa.qc.viec", JSON.stringify({ viec: viec, luc: Date.now() })); } catch (e) {} raNgoai("dq-quang-cao"); }; }
+    return h("ol", { "class": "cac-buoc" }, [
+      buoc("4", "Lên chiến dịch", [p("Đại Quảng Cáo hỏi từng câu rồi dựng chiến dịch Facebook ở trạng thái tắt. Anh/chị xem, gõ duyệt thì mới chạy."), hang(nut("Bắt đầu cùng Đại", mo("len")))]),
+      buoc("5", "Để Đại tự canh", [p("Đặt số tiền mỗi ngày và giá tối đa một kết quả. Đại kiểm tra theo giờ, tự tắt chiến dịch đắt, tăng ngân sách chiến dịch tốt trong mức đã đặt rồi báo lại."), hang(nut("Bật canh tự động", mo("canh"), 1))])]);
+  }
+  function sauNoi(x) { return h("ol", { "class": "cac-buoc" }, buoc("3", x.sau.ten, [p(x.sau.chu), hang(link(x.sau.nut, x.sau.link))])); }
+  function danLink(x, viec) {
+    return buoc("2", "Dán địa chỉ trang cuối", [p("Bấm cho phép xong, điện thoại hiện trang lỗi không vào được, vậy là đúng. Bấm vào thanh địa chỉ, chép hết dòng bắt đầu bằng http://127.0.0.1 rồi dán vào đây."),
+      nhap("Dán địa chỉ ở đây", K.dan, function (v) { K.dan = v; }), hang(nut(ban === "dan" ? "Đang nối..." : "Nối", function () { guiDan(x, viec); }))]);
+  }
+
+  /* ---------- việc ---------- */
+  async function lam(x, ten, ham) {
+    if (ban) return; ban = ten; LOI = BAO = null; ve();
+    try { await ham(); } catch (e) { LOI = { id: x.id, chu: e.message }; }
+    ban = ""; ve(); var n = goc.querySelector(".loi"); if (n) n.scrollIntoView({ block: "center" });
+  }
+  function dangNhap(x) {
+    var w = null; try { w = window.open("", "_blank"); } catch (e) {}      // mở ngay trong cú bấm: iPhone chặn cửa sổ mở sau khi chờ mạng
+    if (w) try { w.document.write("<p style='font:17px/1.5 system-ui;padding:24px'>Đang mở trang " + x.ten.replace(/[<&]/g, "") + "...</p>"); } catch (e) {}
+    return lam(x, "dn", async function () {
+      try {
+        var j = await api(x.kieu === "youtube" ? "youtube" : "dang-nhap", { id: x.id });
+        K.dn = { id: x.id, url: j.url, dan_link: j.dan_link, dau: JSON.stringify(x.dau || []) + (x.tai_khoan || []).length }; K.dan = ""; nho(); nhip(4000);
+        if (w) w.location = j.url;
+      } catch (e) { if (w) w.close(); throw e; }
+    });
+  }
+  function guiDan(x, viec) {
+    if (!K.dan.trim()) { LOI = { id: x.id, chu: "Dán địa chỉ vào ô trước đã." }; return ve(); }
+    return lam(x, "dan", async function () {
+      var j = viec === "youtube" ? await api("youtube-dan", { link: K.dan }) : await goi("/connect/oauth/dan", { url: K.dan });
+      if (j.retry_url) { K.dn = { id: x.id, url: j.retry_url, dan_link: true }; K.dan = ""; throw new Error(x.ten + " cần đăng nhập lại một lần nữa. Bấm Mở trang " + x.ten + "."); }
+      await xong(x);
+    });
+  }
+  async function xong(x, chu) { K.dn = null; K.dan = K.khoa = ""; K.them = false; K.quet = 0; nho(); S = await api("xem"); BAO = { id: x.id, chu: chu || "Đã nối " + x.ten + ". TISA BOT dùng được ngay." }; }
+  function luuKhoa(x) {
+    if (!K.khoa.trim()) { LOI = { id: x.id, chu: "Dán khóa vào ô trước đã." }; return ve(); }
+    return lam(x, "khoa", async function () {
+      if (x.id === "gemini") await api("gemini", { khoa: K.khoa });
+      else if (x.ket_noi) { await goi("/connect/update", { id: x.ket_noi, fields: { api_key: K.khoa.trim() } }); await goi("/connect/test", { id: x.ket_noi }); }
+      else await goi("/connect/add", { connector_id: x.id, fields: { api_key: K.khoa.trim() } });
+      await xong(x);
+    });
+  }
+  function moZalo(x) {
+    return lam(x, "zalo", async function () {
+      var j = await goi("/connect/zalo/start", x.tt === "can_dang_nhap" && x.ket_noi ? { conn_id: x.ket_noi } : {});
+      K.zalo = { sid: j.sid, tt: "starting" }; nho(); hoiZalo();
+    });
+  }
+  async function hoiZalo() {
+    clearTimeout(hoiZalo.h); var z = K.zalo; if (!z) return;
+    try {
+      var j = await (await fetch("/connect/zalo/status?sid=" + encodeURIComponent(z.sid), { cache: "no-store" })).json(), x = theo("zalo");
+      if (K.zalo !== z) return;
+      if (j.state === "done") { K.zalo = null; await xong(x, "Đã nối Zalo" + (j.label ? " " + j.label : "") + "."); return ve(); }
+      if (j.state === "error") { K.zalo = null; nho(); LOI = { id: "zalo", chu: j.error || "Chưa nối được Zalo, bấm Hiện mã QR để làm lại." }; return ve(); }
+      if (j.state !== z.tt || (j.qr || "") !== (z.qr || "") || (j.buoc || "") !== (z.buoc || "")) { z.tt = j.state; z.qr = j.qr; z.buoc = j.buoc; ve(); }
+    } catch (e) {}
+    hoiZalo.h = setTimeout(hoiZalo, 2000);
+  }
+  function thoiZalo() { var z = K.zalo; if (!z) return; K.zalo = null; clearTimeout(hoiZalo.h); goi("/connect/zalo/cancel", { sid: z.sid }).catch(function () {}); }
+  function luuAnh(u) {
+    var m = /^data:(image\/\w+);base64,(.+)$/.exec(u), tep = null;
+    if (m) try { tep = new File([Uint8Array.from(atob(m[2]), function (c) { return c.charCodeAt(0); })], "ma-zalo.png", { type: m[1] }); } catch (e) {}
+    if (tep && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [tep] })) return navigator.share({ files: [tep] }).catch(function () {});      // iPhone: bảng chia sẻ có Lưu hình ảnh, vào thẳng thư viện
+    var a = h("a", { href: tep ? URL.createObjectURL(tep) : u, download: "ma-zalo.png" }); document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function kiemClaude() {
+    if (K.quet) return; K.quet = Date.now(); LOI = BAO = null; ve();
+    try {
+      await goi("/tisa-claude-mcp/quet", {});
+      for (;;) {
+        await new Promise(function (r) { setTimeout(r, 3000); });
+        if (K.mo !== "facebook-ads" || !K.quet) return;
+        S = await api("xem"); if (!S.claude.dang_quet || Date.now() - K.quet > 100000) break;
+      }
+      var x = theo("facebook-ads"); K.quet = 0;
+      if (x.tt === "xong") BAO = { id: x.id, chu: "Đã nối Facebook Ads. Làm tiếp bước 4 để chạy quảng cáo." };
+      else LOI = { id: x.id, chu: x.tt === "tat" ? x.chu : x.qua_claude ? "Claude đã có Facebook Ads nhưng chưa đăng nhập. Mở Claude, bấm Connect ở dòng Meta Ads." : "Chưa thấy Facebook Ads trong tài khoản Claude. Kiểm tra bước 2 đã bấm Add và Connect, đúng tài khoản Claude đang dùng ở TISA BOT." };
+    } catch (e) { K.quet = 0; LOI = { id: "facebook-ads", chu: e.message }; }
+    ve();
+  }
+  function raNgoai(trang) { if (cha && cha.Alpine) cha.Alpine.store("nav").go(trang); else location.href = "/#p=" + trang; }
+  function nhoDat(x) {
+    var ten = x.dat || x.ten;
+    if (cha && typeof cha.TISADatNoiGiup === "function") return cha.TISADatNoiGiup(ten).then(function (ok) { if (ok) raNgoai("chat"); });
+    try { sessionStorage.setItem("tisa.noi.giup", JSON.stringify({ ten: ten, luc: Date.now() })); } catch (e) {}
+    location.href = "/";
+  }
+
+  /* ---------- tự cập nhật ---------- */
+  async function nap(im) {
+    try {
+      var j = await api("xem"), d = K.dn, truoc = JSON.stringify(S); S = j;
+      var x = d && theo(d.id);
+      if (x && !ban && x.tt === "xong" && !x.qua_claude && (!K.them || JSON.stringify(x.dau || []) + (x.tai_khoan || []).length !== d.dau)) { await xong(x); return ve(); }
+      if (x && x.loi_dn && !ban) LOI = { id: x.id, chu: "Chưa nối được: " + x.loi_dn };
+      if (!im || JSON.stringify(j) !== truoc) ve();
+    } catch (e) { if (!im) { LOI = { chu: e.message }; ve(); } }
+  }
+  function nhip(ms) { clearTimeout(hen); hen = setTimeout(async function () { if (K.dn && !document.hidden) await nap(true); if (K.dn) nhip(4000); }, ms); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (K.zalo) hoiZalo(); else if (S) nap(true); } });
+  addEventListener("pagehide", nho);
+  nap().then(function () { if (K.dn) nhip(4000); if (K.coZalo && K.mo === "zalo" && S && K.hieu) moZalo(theo("zalo")); });
+})();
+</script>
+</body>
+</html>

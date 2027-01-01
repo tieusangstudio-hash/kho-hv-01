@@ -117,6 +117,7 @@ THANH_BEN = [
         ("tasks", "Nhiệm vụ", "tisa-danh-sach", "viec", ""),
     ]},
     {"nhom": "Kết nối", "icon": "tisa-ket-noi", "muc": [
+        ("dq-noi-cong-cu", "Nối công cụ", "tisa-cam", None, _AD + ": tài khoản dịch vụ của admin"),
         ("mcp", "Ứng dụng, API", "tisa-cam", None, _AD + ": khoá API"),
         ("dq-drive", "Google Drive", "tisa-drive", None, _AD + ": tài khoản Google Drive của admin"),
         ("channels", "Kênh Admin", "tisa-kenh", None, _AD),
@@ -146,7 +147,7 @@ NC_KHOA = {
     "models": _AD + ": gói AI, khoá API", "settings": _AD + ": khoá API, cài đặt máy", "mcp": _AD + ": khoá API",
     "logins": _AD + ": phiên đăng nhập", "packs": _AD + ": cài thêm vào máy", "channels": _AD + ": kênh của admin",
     "webhooks": _AD + ": khoá bí mật", "account": _AD + ": mật khẩu", "dq-nhan-vien": _AD + ": phân quyền",
-    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-giam-sat": _AD + ": thấy và duyệt mọi việc của admin", "dq-kho-tep": _AD + ": xem và xoá mọi tệp cộng sự làm ra", "dq-drive": _AD + ": tài khoản Google Drive của admin", "dq-cuoc-hop": _AD + ": ghi âm cuộc họp", "dq-tai-khoan": _AD, "dq-ban-thu": _AD,
+    "dq-chuyen-may": _AD, "dq-nhieu-may": _AD, "dq-giam-sat": _AD + ": thấy và duyệt mọi việc của admin", "dq-kho-tep": _AD + ": xem và xoá mọi tệp cộng sự làm ra", "dq-noi-cong-cu": _AD + ": tài khoản dịch vụ của admin", "dq-drive": _AD + ": tài khoản Google Drive của admin", "dq-cuoc-hop": _AD + ": ghi âm cuộc họp", "dq-tai-khoan": _AD, "dq-ban-thu": _AD,
 }
 NC_TAT_MAC_DINH = ["dq-coach", "dq-video"]          # Coach 1:1, Dựng video mặc định tắt với nhân viên, admin bật mới có
 # Mục thêm sau khi đã có tài khoản nhân viên: tài khoản lưu từ trước (chưa có dấu nc_biet) coi như TẮT tới khi admin mở ra và lưu lại.
@@ -269,7 +270,7 @@ QUY_TAC = [(m, set(pt.split("|")), re.compile(d + r"\Z"), can) for m, pt, d, can
 # Không bao giờ cấp cho nhân viên, dù mức gì. Kiểm trước QUY_TAC.
 CHI_ADMIN = re.compile(
     r"/(auth|tisa-nv|backup|update|restore|claude|runtime|plan-accounts|oauth|terminal|logins|account|provider|models"
-    r"|connect|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-tu-chon|tisa-mo-tep/may-nay|brains/(delete|new|import|export|default)"
+    r"|connect|tisa-noi-cong-cu|hub|token|tokens|api-keys|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-tu-chon|tisa-mo-tep/may-nay|brains/(delete|new|import|export|default)"
     r"|kanban/(run|task/retry|task/grant|task/followup|task/answer|orchestration|purge|clear|stop)|loops/(run-now|toggle)"
     r"|reminders/(run-now|scripts)|chatbots/[^/]+/delete|chatbots/verify-token|channels/accounts/.+|settings/.+)(/.*)?\Z")
 
@@ -825,7 +826,7 @@ def _chen_khung(html, nv):
 # Không bao giờ cho nhân viên Nâng cao, mọi phương thức: tài khoản, mật khẩu, quyền nhân viên, khoá API, sao lưu,
 # cập nhật/khôi phục, chuyển máy, tạo/xoá/nhập/xuất bộ não, số dư và tài khoản gói AI, nhật ký và cập nhật các CLI (V5.21).
 NC_CHAN = re.compile(
-    r"/(auth|tisa-nv|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-tu-chon|tisa-mo-tep/may-nay|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
+    r"/(auth|tisa-nv|tisa-noi-cong-cu|tisa-chuyen-may|tisa-nhieu-may|tisa-cai-vps|tisa-sao-luu|tisa-tai-khoan|tisa-tu-noi|tisa-giam-sat|tisa-kho-tep|tisa-drive|tisa-kho-drive/api/(client|dang-nhap|dang-nhap-xem|ngat)|tisa-don-dep|tisa-tu-chon|tisa-mo-tep/may-nay|account|api-keys|token|tokens|backup|restore|update|plan-accounts"
     r"|oauth|provider|plan-limits/(account|use)|codex/logs|cli|brains/(delete|new|import|export|default)|chatbots/verify-token|chatbots/[^/]+/delete)(/.*)?\Z")
 # Xem được (giao diện cần) nhưng không đổi được: cài đặt máy, gói AI, kết nối khoá API, cookies, cài thêm, kênh admin.
 # V5.21: thêm các kênh (cho phép một chat lạ thành chat của chủ ở /telegram/allow, /zalo-bot/allow là quyền admin), gói AI, truy cập từ xa.

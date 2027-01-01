@@ -41772,6 +41772,13 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_don_dep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: Nối công cụ, mỗi công cụ một nút, làm trọn trên điện thoại (server/tisa_noi_cong_cu.py, trang /tisa-noi-cong-cu/, V6.41) ----
+try:
+    import tisa_noi_cong_cu
+    tisa_noi_cong_cu.gan(app)
+except Exception as e:  # noqa: BLE001
+    print(f"[tisa_noi_cong_cu] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
 # ---- Bộ TISA: Google Drive, một kết nối dùng chung cho mọi phần (server/tisa_drive_chung.py, trang /tisa-drive/) ----
 try:
     import tisa_drive_chung

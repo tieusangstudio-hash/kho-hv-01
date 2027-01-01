@@ -36,8 +36,13 @@ Sáng hôm sau em tự bật lại những chiến dịch đã tắt **chỉ vì
    Công cụ không nhận `chat_id`: đặt lịch ngay trong khung chat Zalo admin (lịch tự gửi về đó), hoặc nhờ anh/chị chọn nơi nhận ở trang Việc.
 3. Ghi luật vào hồ sơ quảng cáo (mục 4) và báo lịch kế tiếp.
 
+## Facebook nối qua tài khoản Claude (không có API)
+- Máy không tự lấy được số hôm nay. `op=kiem` trả `CAN_NAP_SO` kèm cách làm: đọc số bằng `ads_get_ad_entities` cho hôm nay và cho số ngày xét, rồi gọi lại `op=kiem` với `so={...}`. Máy chấm, em không tự tính nhẩm. Chưa nạp số thì không tắt, không tăng gì.
+- Lịch canh phải chạy bằng Claude, mức Toàn quyền (mặc định): AI khác không thấy kết nối của Claude. Trước khi đặt lịch, gọi thử `ads_get_ad_accounts`; không có công cụ này thì nói anh/chị mở Kết nối > Nối công cụ > Facebook Ads bấm Kiểm tra.
+- Lượt chạy không đọc được số: báo anh/chị một câu, kèm lý do. Không im lặng.
+
 ## Khi lịch canh chạy
-- Tắt, bật lại, tăng ngân sách: `tisa_qc_bat_tat` (doi_tuong = mã); không được thì công cụ ghi của MCP; không có thì Trình duyệt TISA.
+- Tắt, bật lại, tăng ngân sách: `tisa_qc_bat_tat` (doi_tuong = mã); không được thì công cụ ghi của MCP theo `05-bat-tat-ngan-sach.md`; không có thì Trình duyệt TISA.
 - Nhân bản: MCP Meta Ads `ads_duplicate_entity` (bản sao để tạm dừng nếu luật chọn chờ duyệt) hoặc nút Nhân bản trên trình duyệt. Đọc lại trạng thái bản sao.
 - Mỗi việc xong: `tisa_qc_canh op=da_lam cd_id=... hanh_dong=... ly_do=... ket_qua=<trạng thái đọc lại>`.
 - Không làm được việc nào: báo rõ việc đó, lý do, anh/chị cần làm gì.

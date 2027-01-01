@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import re
 import threading
 import time
 
@@ -120,17 +121,137 @@ def _dang_chay(c) -> bool:
     return TU._dang_chay(c)
 
 
-def cham(luat: dict = None, hom_nay: dict = None, cua_so: dict = None, nk: list = None, bay_gio: float = None) -> dict:
-    """Chấm luật. Truyền sẵn số (để thử) hoặc để trống thì tự đọc số thật. Trả {viec: [...], ghi_chu: [...], tien_te}."""
+# ---- (V6.41) Nền tảng nối qua tài khoản Claude hoặc MCP, không có API: cộng sự đọc số rồi nạp vào, máy chấm luật trên đúng số đó.
+# Số cất từ nút "Lấy số thật qua MCP" là số CẢ KỲ đã lấy, không phải hôm nay: lấy nó chấm luật thì tưởng vượt ngân sách và tắt nhầm.
+def _bo_so_cat(d: dict) -> dict:
+    """Bỏ các dòng lấy từ số MCP đã cất khỏi tổng quan. Chỉ có số MCP thì coi như chưa có số."""
+    d = dict(d or {})
+    d["chien_dich"] = [c for c in d.get("chien_dich") or [] if not str(c.get("nguon") or "").startswith("mcp-")]
+    if d.get("che_do") == "mcp":
+        d.update(co_tai_khoan=False, tong={})
+    elif d.get("so_mcp"):       # tổng đang trộn số cất: cộng lại từ các chiến dịch có số thật
+        d["tong"] = Q._cong(d["chien_dich"])
+    return d
+
+
+def _so(v) -> float:
+    if isinstance(v, bool) or v in (None, ""):
+        raise ValueError
+    if isinstance(v, str) and not re.fullmatch(r"\d+(\.\d{1,2})?", v.strip()):        # "300.000" kiểu Việt: float() đọc thành 300
+        raise ValueError
+    x = float(v)
+    if not 0 <= x < 1e13:
+        raise ValueError
+    return x
+
+
+def _dong_nap(r, nen: str, tk: str, ten_ds: str) -> dict:
+    if not isinstance(r, dict):
+        raise ValueError("so.%s: mỗi dòng là một chiến dịch {cd_id, ten, trang_thai, ngan_sach_ngay, chi_phi, ket_qua}." % ten_ds)
+    ma = str(r.get("cd_id") or "").strip()
+    if not ma or len(ma) > 60:
+        raise ValueError("so.%s: thiếu cd_id (mã chiến dịch)." % ten_ds)
+    c = {"nen": nen, "nguon": "nap-" + nen, "tk_ten": str(r.get("tai_khoan") or tk)[:120], "cd_id": ma, "cd": str(r.get("ten") or ma)[:160], "trang_thai": str(r.get("trang_thai") or "")[:40].upper()}
+    for k, bat_buoc in (("chi_phi", True), ("ket_qua", True), ("ngan_sach_ngay", False), ("hien_thi", False), ("bam", False), ("doanh_thu", False)):
+        try:
+            c[k] = _so(r.get(k)) if bat_buoc or r.get(k) not in (None, "") else 0.0
+        except (TypeError, ValueError):
+            raise ValueError("so.%s, chiến dịch %s: %s phải là số thuần, ví dụ 1250000. Chưa có thì đọc lại, đừng đoán." % (ten_ds, ma, k))
+    if not c["trang_thai"]:
+        raise ValueError("so.%s, chiến dịch %s: thiếu trang_thai (effective_status)." % (ten_ds, ma))
+    return Q._chi_so(c)
+
+
+def _nap(goi) -> dict | None:
+    """Số cộng sự vừa đọc qua MCP -> {nen, tien_te, hom_nay, ky, tuan}. Trống thì None, sai thì ValueError nói rõ chỗ sai."""
+    if isinstance(goi, str) and goi.strip():
+        try:
+            goi = json.loads(goi)
+        except ValueError:
+            raise ValueError("so phải là JSON đúng mẫu.")
+    if not goi:
+        return None
+    if not isinstance(goi, dict):
+        raise ValueError("so phải là một khối {nen, tien_te, tai_khoan, hom_nay, ky}.")
+    nen = str(goi.get("nen") or "facebook").lower()
+    if nen not in Q.NEN:
+        raise ValueError("so.nen phải là một trong: %s." % ", ".join(Q.NEN))
+    for k in ("hom_nay", "ky"):
+        if not isinstance(goi.get(k), list):
+            raise ValueError("so.%s phải là danh sách chiến dịch (không có chiến dịch nào thì [])." % k)
+    tk, ra = str(goi.get("tai_khoan") or "")[:120], {"nen": nen, "tien_te": str(goi.get("tien_te") or "VND").upper()[:5]}
+    for k in ("hom_nay", "ky", "tuan"):
+        ds = [_dong_nap(r, nen, tk, k) for r in goi.get(k) or []]
+        if len({c["cd_id"] for c in ds}) != len(ds):
+            raise ValueError("so.%s có chiến dịch lặp lại: mỗi chiến dịch một dòng." % k)
+        ra[k] = ds if isinstance(goi.get(k), list) else None
+    nay = {c["cd_id"]: c for c in ra["hom_nay"]}
+    thap = [c["cd_id"] for c in ra["ky"] if c["cd_id"] in nay and c["chi_phi"] < nay[c["cd_id"]]["chi_phi"] * 0.98]
+    if thap:
+        raise ValueError("so.ky phải gồm cả hôm nay nên không thể chi ít hơn hôm nay (chiến dịch %s). Kiểm tra lại khoảng ngày." % ", ".join(thap[:3]))
+    return ra
+
+
+def _ghep(goc: dict, nap: dict | None, ten_ds: str) -> dict:
+    """Số API (nếu có) cộng với số vừa nạp. Nền tảng đã có API thì giữ số API, không cộng hai lần."""
+    d = _bo_so_cat(goc)
+    that = bool(d.get("co_tai_khoan")) and d.get("che_do") != "mau"
+    if not that:
+        d.update(chien_dich=[], tong={})
+    if nap is None or nap.get(ten_ds) is None:
+        return d
+    if that and any(c["nen"] == nap["nen"] for c in d["chien_dich"]):
+        return d
+    if that and d["chien_dich"] and (d.get("tien_te") or "VND") != nap["tien_te"]:
+        raise ValueError("Tài khoản nối API dùng %s còn số vừa nạp là %s: đổi số nạp về %s rồi gọi lại." % (d.get("tien_te"), nap["tien_te"], d.get("tien_te")))
+    d["chien_dich"] = d["chien_dich"] + nap[ten_ds]
+    d.update(che_do="that", co_tai_khoan=True, tien_te=nap["tien_te"] if not that else d.get("tien_te"), tong=Q._cong(d["chien_dich"]))
+    return d
+
+
+def _can_nap() -> list:
+    """Nền tảng chỉ nối bằng MCP (kể cả qua tài khoản Claude), chưa có API: phải nạp số mới chấm được."""
+    try:
+        import tisa_quang_cao_thiet_lap as TL
+        kn = TL.ket_noi()
+    except Exception:  # noqa: BLE001
+        return []
+    return [n for n, k in kn.items() if not k.get("api") and any(m.get("bat") and not m.get("can_dang_nhap") for m in k.get("mcp") or [])]
+
+
+def cach_nap(nen: list, L: dict) -> str:
+    h = _dt.date.today()
+    tu = h - _dt.timedelta(days=int(L["so_ngay_xet"]) - 1)
+    return ("CAN_NAP_SO (%s): nền tảng này nối qua MCP nên máy chưa có số của hôm nay. Chưa nạp thì KHÔNG tắt, bật lại, tăng hay nhân bản gì trên nền tảng này.\n"
+            "1. Facebook: ads_get_ad_accounts lấy ad_account_id, currency, currency_offset. Rồi gọi ads_get_ad_entities level=campaign, fields=[id, name, effective_status, daily_budget, "
+            "amount_spent, results, impressions, clicks] hai lần, lật hết trang: lần 1 date_preset=today, lần 2 time_range={\"since\":\"%s\",\"until\":\"%s\"}. "
+            "Nền tảng khác: công cụ đọc tương ứng, đúng hai khoảng ngày đó.\n"
+            "2. Gọi lại tisa_qc_canh op=kiem so={\"nen\":\"facebook\",\"tien_te\":\"VND\",\"tai_khoan\":\"tên\",\"hom_nay\":[{\"cd_id\":\"...\",\"ten\":\"...\",\"trang_thai\":\"ACTIVE\","
+            "\"ngan_sach_ngay\":300000,\"chi_phi\":120000,\"ket_qua\":4}],\"ky\":[...]}. Bỏ các chiến dịch vừa đang tắt vừa không chi đồng nào. Nhiều tài khoản cùng loại tiền: gộp vào một so, mỗi dòng thêm \"tai_khoan\":\"tên (mã)\". Số đọc ra là tiền thật, không chia cho currency_offset. Không có results thì ghi 0; không đọc được thì dừng và báo, đừng đoán.\n"
+            "Lượt này không có công cụ ads_* nghĩa là đang chạy bằng AI khác Claude, hoặc Facebook Ads trong tài khoản Claude đã hết đăng nhập: báo anh/chị mở Kết nối > Nối công cụ > Facebook Ads bấm Kiểm tra."
+            % (", ".join(Q.NEN.get(n, n) for n in nen), tu.isoformat(), h.isoformat()))
+
+
+CACH_META = ("Chiến dịch nạp qua MCP Meta Ads, làm bằng công cụ ads_* (client_conversation_id tự tạo 20 ký tự, scheduled_task_run=true khi chạy theo lịch):\n"
+             "- TẮT: ads_update_entity entity_type=campaign fields={\"status\":\"PAUSED\"}. KHÔNG gọi ads_activate_entity sau đó, gọi là bật lại. Đọc lại effective_status bằng ads_get_ad_entities.\n"
+             "- BẬT LẠI: ads_activate_entity entity_type=campaign, đúng chiến dịch trong danh sách.\n"
+             "- TĂNG NGÂN SÁCH: ads_update_entity fields={\"daily_budget\": số mới nhân currency_offset} (VND nhân 1, USD nhân 100). Trả is_draft=true nghĩa là CHƯA có hiệu lực: "
+             "gọi ads_activate_entity với object_ids chỉ gồm mã chiến dịch đó, rồi đọc lại daily_budget.\n"
+             "- NHÂN BẢN: ads_duplicate_entity copy_requests=[{\"entity_id\": mã}]. Bản sao ở trạng thái tắt hoặc nháp; chỉ bật khi luật ghi BẬT luôn.\n"
+             "Luật canh anh/chị đã lưu là lời cho phép cho đúng các việc trong danh sách trên, không thêm việc nào khác.\n")
+
+
+def cham(luat: dict = None, hom_nay: dict = None, cua_so: dict = None, nk: list = None, bay_gio: float = None, nap: dict = None) -> dict:
+    """Chấm luật. Truyền sẵn số (để thử) hoặc để trống thì tự đọc số thật; nap = số cộng sự vừa đọc qua MCP (_nap). Trả {viec: [...], ghi_chu: [...], tien_te}."""
     L = luat or doc_luat()
     bay_gio = bay_gio or time.time()
     nk = _nk() if nk is None else nk
     if hom_nay is None:
-        hom_nay = Q.tong_quan("hom-nay", lam_moi=True, cap="chien-dich")
+        hom_nay = _ghep(Q.tong_quan("hom-nay", lam_moi=True, cap="chien-dich"), nap, "hom_nay")
     if cua_so is None:
         n = int(L["so_ngay_xet"])
         h = _dt.date.today()
-        cua_so = Q.tong_quan("tuy-chon", (h - _dt.timedelta(days=n - 1)).isoformat(), h.isoformat(), cap="chien-dich")
+        cua_so = _ghep(Q.tong_quan("tuy-chon", (h - _dt.timedelta(days=n - 1)).isoformat(), h.isoformat(), cap="chien-dich"), nap, "ky")
     tt = hom_nay.get("tien_te") or "VND"
     ghi = []
     if hom_nay.get("che_do") == "mau" or not hom_nay.get("co_tai_khoan"):
@@ -233,14 +354,16 @@ TEP_CB = Q.KHO / "canh-canh-bao.json"
 _LOI_TT = ("DISAPPROV", "REJECT", "WITH_ISSUES", "ERROR", "TU_CHOI", "BI_TU_CHOI", "ACCOUNT_DISABLED", "IN_PROCESS_FAILED")
 
 
-def bat_thuong(hom_nay: dict = None, tuan: dict = None, gio: float = None, luat: dict = None) -> list:
+def bat_thuong(hom_nay: dict = None, tuan: dict = None, gio: float = None, luat: dict = None, nap: dict = None) -> list:
     """Dò số liệu bất thường hôm nay so với trung bình 7 ngày trước. Trả [{khoa, muc, noi_dung}] (muc: do = gấp, vang = cần xem)."""
     L = luat or doc_luat()
     if hom_nay is None:
-        hom_nay = Q.tong_quan("hom-nay", lam_moi=True, cap="chien-dich")
+        hom_nay = _ghep(Q.tong_quan("hom-nay", lam_moi=True, cap="chien-dich"), nap, "hom_nay")
     if tuan is None:
         h = _dt.date.today()
-        tuan = Q.tong_quan("tuy-chon", (h - _dt.timedelta(days=7)).isoformat(), (h - _dt.timedelta(days=1)).isoformat(), cap="chien-dich")
+        tuan = _ghep(Q.tong_quan("tuy-chon", (h - _dt.timedelta(days=7)).isoformat(), (h - _dt.timedelta(days=1)).isoformat(), cap="chien-dich"), nap, "tuan")
+        if nap and nap.get("tuan") is None:      # hôm nay có Facebook mà 7 ngày trước thì không: so với nhau là báo động giả
+            tuan = {"chien_dich": [], "tong": {}}
     if gio is None:
         t = time.localtime()
         gio = t.tm_hour + t.tm_min / 60
@@ -286,9 +409,9 @@ def bat_thuong(hom_nay: dict = None, tuan: dict = None, gio: float = None, luat:
     return ra
 
 
-def bat_thuong_moi(lap_lai: bool = False) -> list:
+def bat_thuong_moi(lap_lai: bool = False, nap: dict = None) -> list:
     """Chỉ trả cảnh báo CHƯA báo hôm nay (để lịch kiểm mỗi vài giờ không gửi Zalo lặp lại)."""
-    ds = bat_thuong()
+    ds = bat_thuong(nap=nap)
     hom = _dt.date.today().isoformat()
     with _khoa:
         da = _doc(TEP_CB, {})
@@ -300,9 +423,14 @@ def bat_thuong_moi(lap_lai: bool = False) -> list:
     return moi
 
 
-def bat_thuong_chu(lap_lai: bool = False) -> str:
-    moi = bat_thuong_moi(lap_lai)
+def bat_thuong_chu(lap_lai: bool = False, so=None) -> str:
+    nap = _nap(so)
+    can = [n for n in _can_nap() if not nap or n != nap["nen"]]
+    moi = bat_thuong_moi(lap_lai, nap)
     if not moi:
+        if can:
+            return ("CHUA_DO_DUOC %s: nền tảng này nối qua MCP. Gọi luôn tisa_qc_canh op=kiem rồi nạp số theo hướng dẫn ở đó; muốn dò bất thường thì nạp thêm tuan "
+                    "(7 ngày trước hôm nay) và gọi lại op=bat_thuong với cùng so." % ", ".join(Q.NEN.get(n, n) for n in can))
         return "KHONG_CO_BAT_THUONG: không có gì mới cần báo (không gửi Zalo, không làm phiền anh/chị)."
     dong = ["BẤT THƯỜNG MỚI (%d): gửi Zalo admin ngay, ngắn gọn, mỗi dòng một việc, kèm đề xuất xử lý" % len(moi)]
     for x in sorted(moi, key=lambda x: x["muc"] != "do"):
@@ -334,15 +462,25 @@ def luat_chu(L: dict = None) -> str:
         ", ".join(L["nen"]) or "tất cả", "tự làm rồi báo" if L["phuong_thuc"] == "tu_lam" else "báo và chờ anh/chị đồng ý", int(L["tan_suat_gio"]))
 
 
-def kiem_chu() -> str:
+def kiem_chu(so=None) -> str:
     L = doc_luat()
-    kq = cham(L)
+    nap = _nap(so)
+    kq = cham(L, nap=nap)
+    can = [n for n in _can_nap() if (not nap or n != nap["nen"]) and (not L.get("nen") or n in L["nen"])]
     tt = kq["tien_te"]
     dong = [luat_chu(L)]
     if not L["bat"]:
         dong.append("\nChế độ canh ĐANG TẮT: chỉ xem thử, không tự làm gì.")
+    if not can and not nap and any(x.startswith("CHUA_CO_SO_THAT") for x in kq["ghi_chu"]) and (not L.get("nen") or "facebook" in L["nen"]):
+        can = ["facebook"]          # chưa quét xong kết nối của Claude: vẫn chỉ đường nạp số, không để AI tự tính nhẩm
+    if can:
+        dong += ["", cach_nap(can, L)]
+        kq["ghi_chu"] = [x for x in kq["ghi_chu"] if not x.startswith("CHUA_CO_SO_THAT")]
+        kq["viec"] = [v for v in kq["viec"] if v["hanh_dong"] != "bat_lai"]      # chưa biết hôm nay đã chi bao nhiêu: nạp số xong mới bật lại
     dong += [""] + kq["ghi_chu"]
-    if not kq["viec"]:
+    if not kq["viec"] and can:
+        dong.append("Chưa nạp số thì chưa kết luận được gì cho nền tảng trên.")
+    elif not kq["viec"]:
         dong.append("KHÔNG CÓ VIỆC: mọi chiến dịch đang trong luật.")
     else:
         dong.append("VIỆC CẦN LÀM (%d), %s:" % (len(kq["viec"]), "làm ngay theo thứ tự rồi gọi tisa_qc_canh op=da_lam cho từng việc"
@@ -355,6 +493,8 @@ def kiem_chu() -> str:
                 them = " → bản sao %s%s" % ("BẬT luôn" if v.get("bat_ngay") else "để TẠM DỪNG", (", ngân sách %s" % _tien(v["ngan_sach_ban_sao"], tt)) if v.get("ngan_sach_ban_sao") else "")
             dong.append("%d. %s [%s] %s (mã %s, tài khoản %s): %s%s" % (i, TEN_HD[v["hanh_dong"]], Q.NEN.get(v.get("nen"), v.get("nen") or "?"), v.get("cd") or "?",
                                                                     v["cd_id"], v.get("tai_khoan") or "?", v["ly_do"], them))
+    if nap and nap["nen"] == "facebook" and kq["viec"]:
+        dong.append("\n" + CACH_META)
     dong.append("\nCách làm: TẮT, BẬT LẠI, TĂNG NGÂN SÁCH bằng tisa_qc_bat_tat (doi_tuong = mã); không được thì công cụ ghi của MCP; không có thì Trình duyệt TISA. "
                 "NHÂN BẢN: MCP Meta Ads (ads_duplicate_entity) hoặc Trình duyệt TISA (nút Nhân bản), đọc lại trạng thái bản sao. "
                 "Làm xong mỗi việc gọi tisa_qc_canh op=da_lam cd_id=<mã> hanh_dong=<việc> ly_do=<lý do> ket_qua=<trạng thái đọc lại>.")
@@ -376,9 +516,9 @@ def dang_ky_hub(add) -> None:
             if op == "luu":
                 return "ĐÃ LƯU.\n" + luat_chu(await asyncio.to_thread(luu_luat, a))
             if op == "kiem":
-                return await asyncio.to_thread(kiem_chu)
+                return await asyncio.to_thread(kiem_chu, a.get("so"))
             if op == "bat_thuong":
-                return await asyncio.to_thread(bat_thuong_chu, bool(a.get("lap_lai")))
+                return await asyncio.to_thread(bat_thuong_chu, bool(a.get("lap_lai")), a.get("so"))
             if op == "da_lam":
                 await asyncio.to_thread(ghi_da_lam, str(a.get("cd_id") or ""), str(a.get("hanh_dong") or ""), str(a.get("ly_do") or ""),
                                         str(a.get("ten") or ""), str(a.get("ket_qua") or ""))
@@ -393,6 +533,8 @@ def dang_ky_hub(add) -> None:
         "bật lại, tăng ngân sách, nhân bản kèm lý do và con số), op=bat_thuong (dò số bất thường hôm nay so với 7 ngày: tiêu nhanh, vượt ngày, không tiêu, "
         "CPA tăng, kết quả giảm, bị từ chối, tỉ lệ bấm giảm; chỉ trả cảnh báo mới), op=da_lam (ghi việc đã làm). Không tự bật, tắt gì: làm việc bằng tisa_qc_bat_tat, MCP hoặc trình duyệt.",
         {"op": {"type": "string", "description": "xem | luu | kiem | bat_thuong | da_lam"},
+         "so": {"type": "object", "description": "kiem, bat_thuong: số vừa đọc qua MCP (Facebook nối qua tài khoản Claude...) khi kết quả trả CAN_NAP_SO. "
+                "{nen, tien_te, tai_khoan, hom_nay: [{cd_id, ten, trang_thai, ngan_sach_ngay, chi_phi, ket_qua}], ky: [...] (số ngày xét, gồm hôm nay), tuan: [...] (7 ngày trước, tùy chọn)}"},
          "lap_lai": {"type": "boolean", "description": "bat_thuong: true để báo lại cả cảnh báo đã báo hôm nay"},
          "bat": {"type": "boolean", "description": "luu: bật/tắt chế độ canh"},
          "ngan_sach_ngay": dict(so, description="luu: mục tiêu tổng tiền quảng cáo một ngày"),

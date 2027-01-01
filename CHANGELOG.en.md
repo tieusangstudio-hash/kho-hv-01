@@ -14,6 +14,22 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - When an update cannot finish, the screen says why and what to do. A computer that has not been updated for a long time can use the one command at tisaagent.com/cap-nhat to go straight to the newest version; your data is kept.
 - **If an update goes wrong, TISA BOT goes back to the version you were using.** When the new version does not start, stops soon after, shows an error on the main page, or the computer goes off during the update, TISA BOT returns to the old version and keeps running, with your data and your own edits intact. The screen says why. If the disk is nearly full it tells you first and leaves the running version alone.
 
+## [0.900.41] - 2027-01-01
+### Added
+- **TISA V6.41: connect your tools entirely from a phone.** The Connections menu has a new Connect tools page: Meta, Zernio, Zalo, SnapGen, HeyGen, Higgsfield, Gemini, Facebook Ads, TikTok Ads, Google, YouTube channel, Apify, Cloudflare and Composio, one button each with short steps. You sign in on the vendor's own page and the page tells you when it is done.
+- **TikTok Ads connects by signing in, with no developer app and no review.** Anything TISA BOT creates on TikTok starts switched off until you say so.
+- **Post and answer Page messages without creating a Meta app:** sign in to Zernio once and connect your Page, Instagram, TikTok and YouTube there. Ads created through Zernio also start switched off.
+- **Facebook Ads connects through your Claude account,** with a link that fills in the name and address for you. Once connected, buttons take you to a new campaign with your ads teammate or to automatic monitoring.
+- With only one phone you can still connect Zalo: save the QR image, then pick it in Zalo's scanner.
+- For a tool that is not listed, type its name and Dat finds a way to connect it. Every tool has an Ask Dat button. For Fanpage messages and Google Ads, Dat does the steps and you only type your own password.
+### Fixed
+- **Ad monitoring no longer pauses campaigns by mistake when Facebook is connected only through Claude.** Figures for a whole saved period were counted as today's, so it looked over budget. The teammate now reads fresh figures from Facebook before the rules are checked.
+- Raising a Facebook budget through Claude is now published and read back, not reported as done while still a draft.
+- Signing in to a YouTube channel from a phone or a VPS no longer gets stuck on an error page: paste that page's address to finish.
+- The Facebook Ads guide on the Ads page pointed to a route that does not work.
+- Reconnect on iPhone no longer has its sign-in window blocked.
+- Connections that list their tools over several pages are now read in full.
+
 ## [0.900.40] - 2027-01-01
 ### Added
 - **TISA V6.40: Facebook group posting now runs right on your VPS, no computer needed.** Open Groups in the menu, tap Sign in to Facebook and type your account, password and verification code in the window that appears, on a phone too. Do it once and the VPS posts, asks to join groups and runs your posting schedule even while your computer is off. TISA BOT never reads or stores the password.
