@@ -88,7 +88,7 @@ jobs:
       - name: Trial run
         shell: bash
         run: |
-          docker run -d --name tisa-thu --restart on-failure -e TISA_ADMIN_PASSWORD=chi-de-thu-2027 -p 127.0.0.1:17777:7777 tisa-thu:moi
+          docker run -d --name tisa-thu --restart on-failure -e TISA_ADMIN_PASSWORD=chi-de-thu-2027 -e TISA_KICH_HOAT_MAY_CHU=http://127.0.0.1:9 -p 127.0.0.1:17777:7777 tisa-thu:moi
           hong() { echo "::error::$1"; docker logs --tail 80 tisa-thu; exit 1; }
           hoi() { curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:17777$1" || true; }
           for i in $(seq 1 60); do [ "$(hoi /health)" = 200 ] && break; sleep 3; done
