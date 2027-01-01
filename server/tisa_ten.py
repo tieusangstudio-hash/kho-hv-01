@@ -11,6 +11,21 @@ def nan(ten: str) -> str:
     """Tên đã lưu từ trước trùng đúng tên mặc định cũ thì coi như tên mặc định mới; tên người dùng tự đặt giữ nguyên."""
     return TEN if str(ten or "").strip() == TEN_CU else ten
 
+# Thông báo do chính phần mềm viết (không phải lời của AI hay của người dùng), theo ô `source` của hòm thư
+NGUON_HE_THONG = {"engine", "connections", "connect", "models", "env", "security", "cost", "may", "may-tinh", "don-dep", "sao-luu-dem",
+                  "cat-drive", "giam-sat", "voice", "github", "incident", "probe", "history"}
+
+
+def sua_thu(thu: dict) -> dict:
+    """Thông báo phần mềm đã ghi vào hòm thư trước khi đổi tên: mở ra thấy tên mới. Tên thư mục trên Drive ("TISA BOT - ...") giữ nguyên
+    vì thư mục thật vẫn mang tên đó. Câu trả lời của AI và của người dùng không đụng."""
+    if isinstance(thu, dict) and thu.get("source") in NGUON_HE_THONG:
+        for o in ("title", "text", "body", "summary"):
+            if isinstance(thu.get(o), str) and TEN_CU in thu[o]:
+                thu[o] = thu[o].replace(TEN_CU + " - ", "\0").replace(TEN_CU, TEN).replace("\0", TEN_CU + " - ")
+    return thu
+
+
 # Một câu trong lời dặn gốc: bộ nhớ, ghi chú, tin nhắn cũ của người dùng còn ghi tên cũ nên phải nói rõ là cùng một thứ.
 KHOI_PROMPT = (f"\n\nPhần mềm này tên là {TEN} (trước 01/01/2027 tên là {TEN_CU}, cùng một thứ). Bộ nhớ, ghi chú, tin nhắn cũ còn ghi "
                f"tên cũ thì hiểu là {TEN}. Khi nhắc tới phần mềm hoặc xưng tên mặc định, luôn nói {TEN}.\n")

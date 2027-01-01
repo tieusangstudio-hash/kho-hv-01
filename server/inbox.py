@@ -38,6 +38,7 @@ import uuid
 from pathlib import Path
 
 from config import STATE_DIR
+import tisa_ten
 from notice_text import plain_links  # a title keeps a markdown link's words only (22/11/2026)
 
 STORE = STATE_DIR / "inbox.json"
@@ -79,6 +80,8 @@ def _load() -> dict:
     d.setdefault("version", 1)
     if not isinstance(d.get("items"), list):
         d["items"] = []
+    for thu in d["items"]:
+        tisa_ten.sua_thu(thu)
     return d
 
 
