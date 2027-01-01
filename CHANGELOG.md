@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.46] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.46: VPS của tài khoản tisaagent.com tự sao lưu mỗi đêm.** TISA BOT kích hoạt kiểu cũ không có phần này nên chỉ đổi số phiên bản cho khớp.
+
 ## [0.900.45] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.45: đủ 30 cộng sự, ai cũng có bảng mô tả.** Bấm nút (i) cạnh tên cộng sự là thấy người đó làm được gì, cần chuẩn bị gì và một câu giao việc mẫu. Bấm câu mẫu thì câu đó vào sẵn ô chat, anh chị sửa lại rồi mới gửi.
