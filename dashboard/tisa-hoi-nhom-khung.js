@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var D = document, R = window.TKD_RIENG = { chat: "" }, TEP = "/static/tisa-khung-trinh-duyet.js?v=20", nap = null, hen = 0;
-  var V = { id: "", ten: "", co: false, xong: null, luot: 0 };
+  var V = { id: "", ten: "", co: false, san: false, xong: null, luot: 0 };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var st = D.createElement("style");
   st.textContent = ".hnk-dau,.hnk-chan{display:flex;align-items:center;gap:12px;padding:12px 16px;flex:none;background:var(--n);color:var(--chu)}.hnk-dau{padding-bottom:10px}.hnk-dau div,.hnk-chan div{flex:1;min-width:0}" +
@@ -26,6 +26,7 @@
     var c = el.querySelector(".hnk-chan"); if (!c) return;
     c.classList.toggle("co", V.co);
     c.innerHTML = R.xem ? "<div>Đang xem trực tiếp. Muốn dừng việc thì đóng khung này rồi bấm Dừng.</div><button type='button' class='tkd-nut hnk-nut' data-hnk>Đóng</button>"
+      : V.co && V.san ? "<div><b>Đang đăng nhập Facebook.</b></div><button type='button' class='tkd-nut cam hnk-nut' data-hnk>Đóng</button>"
       : V.co ? "<div><b>Đã đăng nhập Facebook.</b><small>Facebook có hỏi lưu thiết bị này thì bấm Lưu, lần sau đỡ phải xác minh.</small></div><button type='button' class='tkd-nut cam hnk-nut' data-hnk>Xong</button>"
       : "<div>Chờ đăng nhập. Xong là dòng này tự đổi màu xanh.<small>Mật khẩu đi thẳng vào Facebook, TISA không đọc và không lưu.</small></div><button type='button' class='tkd-nut hnk-nut' data-hnk>Để sau</button>";
   }
@@ -35,8 +36,9 @@
       el.insertBefore(d, el.firstChild); el.appendChild(c);
       el.addEventListener("click", function (e) { if (e.target.closest("[data-hnk]")) window.TISAKhungTD.dong(); });
     }
-    el.setAttribute("aria-label", R.xem ? "Xem trình duyệt của VPS" : "Đăng nhập Facebook"); el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", R.xem ? "Xem trình duyệt của VPS" : V.san ? "Facebook trên VPS" : "Đăng nhập Facebook"); el.setAttribute("role", "dialog");
     el.querySelector(".hnk-dau").innerHTML = R.xem ? "<div><h2>TISA đang làm trên Facebook</h2><p>Hình trực tiếp từ trình duyệt ngầm của VPS.</p></div>"
+      : V.san ? "<div><h2>Facebook" + (V.ten ? ": " + esc(V.ten) : "") + "</h2><p>Trình duyệt ngầm của VPS. Bấm và gõ như trên Facebook bình thường.</p></div>"
       : "<div><h2>Đăng nhập Facebook" + (V.ten ? ": " + esc(V.ten) : "") + "</h2><p>Gõ tài khoản, mật khẩu và mã xác thực ngay trên trang bên dưới. Chỉ cần làm một lần.</p></div>";
     chan(el);
     clearTimeout(hen); if (!R.xem) hen = setTimeout(hoi, 2500);
@@ -56,7 +58,7 @@
   R.da = function (u) { return /^https:\/\/([a-z0-9-]+\.)*facebook\.com\//.test(u || ""); };
 
   window.HNKhung = {
-    dangNhap: function (o, xong) { V.id = o.id; V.ten = o.ten; V.co = false; V.xong = xong; V.luot++; R.chat = o.khung; R.xem = false; return napKhung().then(function (K) { K.mo(); }); },
+    dangNhap: function (o, xong) { V.id = o.id; V.ten = o.ten; V.san = !!o.san; V.co = false; V.xong = xong; V.luot++; R.chat = o.khung; R.xem = false; return napKhung().then(function (K) { K.mo(); }); },
     xem: function (khung) { V.xong = null; V.co = false; V.luot++; R.chat = khung; R.xem = true; return napKhung().then(function (K) { K.mo(); }); },
     dong: function () { if (window.TISAKhungTD) window.TISAKhungTD.dong(); }
   };

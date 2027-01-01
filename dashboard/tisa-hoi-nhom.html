@@ -182,7 +182,7 @@ table.nk td { vertical-align: top; } tr.nk-loi td { background: color-mix(in srg
 .tk-vong { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tk-o { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: var(--the); border: 1px solid var(--vien); }
 .tk-o.ke { border-color: var(--xanh); box-shadow: 0 0 0 1px var(--xanh) inset; } .tk-o .nut { padding: 1px 7px; } .tk-mui { color: var(--mo); font-weight: 800; }
-.cd-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; } .cd-luoi > .the { margin: 0; }
+.cd-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; } .cd-luoi > .the { margin: 0; }
 .cd-o { display: grid; grid-template-columns: 1fr 90px; gap: 4px 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--vien); }
 .cd-o:last-of-type { border-bottom: 0; } .cd-o .mo { grid-column: 1 / -1; }
 .tl-loc { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding: 12px; border-radius: 12px; background: var(--nen2); margin: 10px 0; }
@@ -1724,7 +1724,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   }
   function moDn(khung, id, ten) {
     var coRoi = st.tk.some(function (y) { return y.id === id && y.fb === "co"; });
-    return window.HNKhung.dangNhap({ khung: khung, id: id, ten: st.tk.length > 1 || ten ? ten || tenTk(id) : "" }, function (co) {
+    return window.HNKhung.dangNhap({ khung: khung, id: id, san: coRoi, ten: st.tk.length > 1 || ten ? ten || tenTk(id) : "" }, function (co) {
       if (co && !coRoi) toast("Đã đăng nhập Facebook trên VPS. Từ giờ VPS tự đăng bài và chạy lịch.");
       nap();
     }).catch(function (e) { toast(e.message, true); nap(); });
