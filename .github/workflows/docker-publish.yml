@@ -70,6 +70,34 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Máy Docker kéo :latest là thay luôn bản đang chạy, không có bước tự quay về như máy cài thường. Nên dựng xong phải chạy thử đã:
+      # không lên, lên rồi tắt, hay trang chính báo lỗi máy chủ thì dừng ở đây, :latest vẫn là bản cũ.
+      - name: Build for the trial run
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          build-args: |
+            CODEX_CLI_VERSION=${{ env.CODEX_CLI_VERSION }}
+            CLAUDE_CLI_VERSION=${{ env.CLAUDE_CLI_VERSION }}
+            TISA_IMAGE_SOURCE=${{ env.IMAGE }}
+          tags: tisa-thu:moi
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trial run
+        shell: bash
+        run: |
+          docker run -d --name tisa-thu --restart on-failure -e TISA_ADMIN_PASSWORD=chi-de-thu-2027 -p 127.0.0.1:17777:7777 tisa-thu:moi
+          hong() { echo "::error::$1"; docker logs --tail 80 tisa-thu; exit 1; }
+          hoi() { curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:17777$1" || true; }
+          for i in $(seq 1 60); do [ "$(hoi /health)" = 200 ] && break; sleep 3; done
+          [ "$(hoi /health)" = 200 ] || hong "image does not start"
+          sleep 20
+          [ "$(docker inspect -f '{{.RestartCount}}' tisa-thu)" = 0 ] || hong "image started, then stopped"
+          for d in /health / /auth/status; do m="$(hoi $d)"; echo "$d $m"; [ "$m" -ge 200 ] && [ "$m" -lt 500 ] || hong "$d answers $m"; done
+          docker rm -f tisa-thu >/dev/null
+
       - name: Build & push
         uses: docker/build-push-action@v6
         with:

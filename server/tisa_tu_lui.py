@@ -55,13 +55,22 @@ def bi_ngat(d: Path, cho=time.sleep) -> bool:
 
 def _goi_thu_xep(d: Path, cong: int) -> bool:
     st = _so(d)
-    (d / "update_nhip").write_text(str(time.time()), encoding="utf-8")       # nhận việc: lần bật kế tiếp thấy nhịp mới thì không gọi thêm
+    dau = str(time.time())
+    (d / "update_nhip").write_text(dau, encoding="utf-8")       # nhận việc: lần bật kế tiếp thấy nhịp mới thì không gọi thêm
     args = [sys.executable, str(GOC / "server" / "updater.py"), "--hoan-tat", "--old-sha", str(st["old_sha"]),
             "--old-version", str(st.get("old_version") or ""), "--target", str(st.get("target_version") or ""),
             "--port", str(cong), "--server-pid", str(os.getpid())]
     print("[tisa_tu_lui] lượt cập nhật trước bị ngắt giữa chừng, đang thu xếp", flush=True)
     kieu = {"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32" else {"start_new_session": True}
     subprocess.Popen(args, cwd=str(GOC), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kieu)   # noqa: TISA_CONSOLE
+    # VPS: bộ thu xếp phải kịp tách khỏi dịch vụ trước khi main.py nạp tiếp (bản mới thiếu thư viện thì main.py tắt ngay, kéo theo nó).
+    for _ in range(16):
+        time.sleep(.5)
+        try:
+            if (d / "update_nhip").read_text(encoding="utf-8").strip() not in ("", dau):
+                break
+        except OSError:
+            break
     return True
 
 

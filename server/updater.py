@@ -1266,7 +1266,8 @@ def _quay_ve(a, mode, cause="", vi_sao=None):
     stash_oid, hong, stash_note = DANG.get("stash") or "", [], ""
     us.write_state({"phase": "rolling_back", "cause": cause or None})
     # Bản mới có thể đang chạy dở (lên tiến trình nhưng /health đỏ): dừng hẳn trước khi đổi mã, kẻo nó giữ tệp (Windows) và giữ cổng.
-    stop_server(mode, 0, a.port)
+    # --hoan-tat: máy chủ vừa gọi mình có thể còn đang nạp, chưa mở cổng, nên phải dừng theo PID nó đưa.
+    stop_server(mode, a.server_pid if a.hoan_tat else 0, a.port)
     time.sleep(2)
     if not a.old_sha:
         start_server(mode, a.port)
