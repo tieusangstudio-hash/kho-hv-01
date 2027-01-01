@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.40] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.40: đăng hội nhóm Facebook chạy ngay trên VPS, không cần máy tính.** Mở menu Hội nhóm, bấm Đăng nhập Facebook rồi tự gõ tài khoản, mật khẩu, mã xác thực trong khung hiện ra, làm được cả trên điện thoại. Chỉ cần làm một lần, sau đó VPS tự đăng bài, xin vào nhóm và chạy lịch tự đăng cả lúc tắt máy tính. TISA BOT không đọc và không lưu mật khẩu.
+- Nút Xem trực tiếp: đang đăng thì bấm để xem TISA làm tới đâu trên Facebook.
+- Thêm được nhiều tài khoản Facebook trên VPS, mỗi tài khoản một trình duyệt riêng.
+- Tài khoản có cả VPS và máy tính: Hội nhóm vẫn chạy ở máy tính như trước, có nút chuyển sang VPS và chuyển về. Lịch bật ở máy nào thì máy đó chạy, không đăng trùng.
+### Sửa lỗi
+- Đếm đúng số nhóm đã đăng trong ngày khi chưa chọn tài khoản mặc định, để giới hạn mỗi ngày được giữ đúng.
+- Mục Cài đặt của trang Hội nhóm không còn tràn ngang trên điện thoại.
+
 ## [0.900.39] - 2027-01-01
 ### Cải thiện
 - **Bộ TISA V6.39: cộng sự nói bằng giọng người, không còn giọng máy.** Đạt Đấu Nối, Hân Hội Nhóm, Dũng, Tâm, Sếp, Thư Ký, Coach và Nói là làm đều đọc bằng bộ giọng Việt, mỗi người một giọng riêng, bắt đầu nói nhanh hơn trước.
