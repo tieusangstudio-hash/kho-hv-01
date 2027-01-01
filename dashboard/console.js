@@ -8621,6 +8621,7 @@
     try { a = await (await fetch("/auth/status")).json(); } catch (e) {
       head.innerHTML = WARN_ICON + " " + esc(window.t("cs.tfa_read_err")); return;
     }
+    if (!body.isConnected) return;      // đã sang trang khác trong lúc chờ dữ liệu
     const bao = (m, loi) => { if (st) st.innerHTML = (loi ? WARN_ICON : OK_ICON) + " " + esc(m); };
 
     // 2FA bật trong cấu hình nhưng máy chủ KHÔNG giải mã được khoá (mất/đổi file
