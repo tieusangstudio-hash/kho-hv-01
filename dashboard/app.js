@@ -2546,8 +2546,8 @@ function canhTepTheoSau(sid) {
   const thoi = () => { if (_tepSau === sid) _tepSau = ""; };
   const xem = () => {
     if (_tepSau !== sid || savedSessionId !== sid || !pendingAttachments.length) return thoi();
-    const con = pendingAttachments.filter(a => a.uploading);
-    if (con.length) { Promise.all(con.map(a => a.xong || Promise.resolve())).then(() => setTimeout(xem, 50)); return; }
+    // Nhìn lại thanh đính kèm theo nhịp, không đợi lời hứa của từng tệp: tệp bị gỡ giữa chừng thì lời hứa đó còn treo rất lâu, tệp mới phải nằm chờ.
+    if (pendingAttachments.some(a => a.uploading)) { setTimeout(xem, 400); return; }
     if ((turns[sid] && turns[sid].running) || (handsFree && (turn.state === "user_speaking" || turn.processing || voice.isSpeaking() || _cauChoLuot.length))) { setTimeout(xem, 400); return; }
     thoi();
     if (pendingAttachments.some(a => !a.path)) {
