@@ -4061,7 +4061,7 @@ span.tmp-lead { cursor: default; }
 @media (max-height: 740px) { .bd-lam { display: none; } }
 @media (max-height: 560px) { .bd-trong .agent-avatar { display: none; } }
 /* Bảng mô tả cộng sự dài hơn các ô giải thích khác: nới khung cho thấy trọn, khỏi cuộn. */
-.info-pop:has(.ws-info-lam) { max-height: min(84vh, 640px); }
+.info-pop:has(.ws-info-lam) { max-height: min(88vh, 720px); }
 .info-pop .ws-info-name { margin: 0 0 4px; }
 .info-pop .ws-info-role { margin: 0; white-space: pre-line; }
 .info-pop .ws-info-tags { margin: 8px 0 0; color: var(--text3); }
