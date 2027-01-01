@@ -27368,7 +27368,7 @@ async def _chat_socket(ws):
             import tisa_nghe_y
             _cho_anh, _thu = _lenh["cho"], tisa_nghe_y.chan_giao(_vua_noi, _giao[0][1]) if len(_giao) == 1 and not (_noi_them or _tat) else ""
             if _thu:
-                _giao, _cho_anh = [], f"anh gửi {_thu}"
+                _giao, _cho_anh = [], _thu
             if not (_giao or _noi_them or _tat or _cho_anh):
                 try:
                     import tisa_giong_lam_that
@@ -27388,9 +27388,9 @@ async def _chat_socket(ws):
                 _them_cho = {"cho": _cho_anh} if _cho_anh else {}      # thanh gọi ghi "Đang chờ: ..." thay vì để anh tưởng em đang làm
                 _noi_nua = ""
                 if _thu:
-                    _noi_nua = f"Anh gửi {_thu} xong là em bắt đầu ạ."
+                    _noi_nua = localefmt.chu(f"Có {_thu} là bắt đầu được ngay ạ.", "I will start as soon as you send it.")
                 elif not clean:
-                    _noi_nua = "Dạ, em nghe đây, anh cứ nói tiếp ạ." if _cho_anh else localefmt.chu(
+                    _noi_nua = localefmt.chu("Dạ, cứ nói tiếp ạ.", "Go on, I am listening.") if _cho_anh else localefmt.chu(
                         "Em nghe chưa rõ, anh nói lại giúp em nhé.", "I did not catch that, please say it again.")
                 await _xong_luot((clean + " " + _noi_nua).strip(), _nao, brain_obj.model, doc=(" " + _noi_nua if _noi_nua else ""), **_them_cho)
                 return
