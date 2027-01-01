@@ -126,6 +126,13 @@ Name: "brains"; Description: "{cm:BrainsTask}"
 Source: "bootstrap.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\tisa.ico"; DestDir: "{app}"; Flags: ignoreversion
 
+[InstallDelete]
+; Shortcuts of the former name (before 01/01/2027): the new ones below take their place, so one icon is left.
+Type: files; Name: "{autoprograms}\TISA BOT.lnk"
+Type: files; Name: "{autodesktop}\TISA BOT.lnk"
+Type: files; Name: "{autoprograms}\Stop TISA BOT.lnk"
+Type: files; Name: "{autoprograms}\Tắt TISA BOT.lnk"
+
 [Icons]
 ; wscript + open-tisa.vbs: no console window, and a second click only reopens the window
 ; instead of restarting the server (see the header of open-tisa.vbs).

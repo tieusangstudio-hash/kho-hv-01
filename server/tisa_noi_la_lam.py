@@ -38,6 +38,7 @@ import tisa_noi_lenh as L
 import tisa_noi_ve as VE
 import tisa_noi_web as W
 import tisa_noi_tai as T
+import tisa_ten
 
 MAC = sys.platform == "darwin"
 MODEL = os.getenv("TISA_NOI_MODEL", "gpt-6.2-sol")     # đo 20/12/2026: đúng 12/12, lệnh đầu 1,8 s; gpt-6-luna nhanh hơn một chút nhưng bấm nhầm số
@@ -48,7 +49,7 @@ LUOT_TOI_DA = 30        # mức chặn an toàn: số lần nhìn lại màn hì
 GIAO_SAU = 8            # việc còn dang dở sau ngần này lượt thì giao bộ não chính làm tiếp tới cùng (chủ duyệt 21/12/2026)
 TEP_NHO = D.DIR / "noi-la-lam-nho.json"         # điều anh dặn em nhớ ("shop của anh tên...", "Chrome anh hay dùng"): đưa vào mọi lượt AI và mọi việc giao bộ não chính
 TUOI_MAN = 6.0          # ảnh cây nút đọc sẵn còn dùng được bao lâu
-_BO_APP = {"Window Server", "Dock", "Freefall", "SystemUIServer", "Control Center", "Notification Center", "WindowManager", "Spotlight", "TISA BOT"}
+_BO_APP = {"Window Server", "Dock", "Freefall", "SystemUIServer", "Control Center", "Notification Center", "WindowManager", "Spotlight", *tisa_ten.CA_HAI}
 _CFG = {"ask": None, "lon": None, "oauth": None, "xem": None}
 _LUAT = """Bạn là tay chân điều khiển máy tính theo lời nói tiếng Việt. Người dùng cần NHANH: chỉ viết các dòng lệnh, mỗi dòng một lệnh, không giải thích, không lời chào.
 
@@ -192,7 +193,7 @@ _TITLE = {"tisa": "TISA BOT"}
 
 def _la_trang_tisa(w: dict) -> bool:
     t = L.nfc(w.get("tieu_de"))
-    return bool(t) and ("TISA BOT" in t or (_TITLE["tisa"] and _TITLE["tisa"] in t))
+    return bool(t) and (any(x in t for x in tisa_ten.CA_HAI) or (_TITLE["tisa"] and _TITLE["tisa"] in t))
 
 
 _VIDEO_NOI = re.compile(r"picture.?in.?picture|hình trong hình|ảnh trong (?:hình|ảnh)", re.I)

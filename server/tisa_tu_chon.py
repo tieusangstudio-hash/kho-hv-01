@@ -177,7 +177,7 @@ def _tu(s: str) -> list:
 
 _CHAO = {"chao", "hi", "hello", "alo", "hey", "cam", "camon", "thanks", "thank", "thankyou", "bye", "tks"}
 _CHAO_KEM = _CHAO | set("em oi anh chi buoi sang trua chieu toi on you nhe nha nhieu tam biet a ban cac cho hihi haha "
-                        "tisa bot tot lam qua gioi hay nhi ngu ngon vui ve".split())
+                        "tisa bot agent tot lam qua gioi hay nhi ngu ngon vui ve".split())
 _LAM_DI = set("u uh um ua ok oke okay okie duoc dc dung roi vang da lam di em anh nhe nha tiep tuc trien khai tien hanh chay "
               "luon dong y duyet chot yes go continue giup voi nghe thoi the vay a ha chon phuong an so cai thu buoc viec tat ca "
               "het cu do nay kia nhat hai ba mot b c d".split())
@@ -195,7 +195,7 @@ _NANG = re.compile(r"chiến lược|kế hoạch|số liệu|phân tích|nghiê
 
 
 # Chỉ tin của máy: người dùng cũng hay tự gõ "[Gấp] ..." ở đầu câu.
-_NOI_BO = re.compile(r"^\[(?:TISA BOT|việc chạy nền|việc nền)\b", re.IGNORECASE)
+_NOI_BO = re.compile(r"^\[(?:TISA (?:BOT|Agent)|việc chạy nền|việc nền)\b", re.IGNORECASE)
 
 
 def luat(loi: str, truoc: dict = None):

@@ -16495,7 +16495,7 @@ def _agent_identity_block(name) -> str:
     X" fact pulled the same way. Answering with the engine stays right when the owner asks which MODEL it runs on."""
     return (
         "\n# Bạn là ai\n"
-        f"- Bạn là {name}, một cộng sự (trợ lý chuyên trách) trong TISA BOT, hệ trợ lý AI cá nhân của chủ. TISA BOT là "
+        f"- Bạn là {name}, một cộng sự (trợ lý chuyên trách) trong TISA BOT (tên cũ: TISA BOT), hệ trợ lý AI cá nhân của chủ. TISA BOT là "
         "hệ thống bạn chạy bên trong: cùng brain, cùng kết nối và công cụ, nhưng vai, giọng và bộ nhớ là của bạn.\n"
         f"- Hỏi bạn là ai thì trả lời bạn là {name}, cộng sự trong TISA BOT của chủ, kèm vai của mình. KHÔNG tự nhận là "
         "ChatGPT, Claude, Gemini, Grok hay một trợ lý AI chung chung. Chỉ khi chủ hỏi rõ đang chạy model hay engine "
@@ -34650,7 +34650,7 @@ def _agent_name_key(s) -> str:
 
 
 # What `@...` or `/agent ...` call TISA BOT itself (the main assistant, not an agent of the brain).
-_TG_TISA_KEYS = frozenset({"tisa", "tisa", "tisabot", "tisa bot", _agent_name_key(tisa_core.NAME), _agent_name_key(tisa_core.SLUG)})
+_TG_TISA_KEYS = frozenset({"tisa", "tisabot", "tisa bot", "tisaagent", "tisa agent", _agent_name_key(tisa_core.NAME), _agent_name_key(tisa_core.SLUG)})
 _TG_AGENT_OFF = frozenset({"off", "tat", "huy", "none", "stop"}) | _TG_TISA_KEYS
 
 

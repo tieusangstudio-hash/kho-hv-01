@@ -105,7 +105,8 @@ def doc():
     except Exception:  # noqa: BLE001
         g = {}
     out = dict(MAC_DINH)
-    ten = str(g.get("ten") or "").strip()
+    import tisa_ten
+    ten = tisa_ten.nan(str(g.get("ten") or "").strip())
     if ten:
         out["ten"] = ten[:60]
     for k in ("mau_nhan", "mau_chinh"):

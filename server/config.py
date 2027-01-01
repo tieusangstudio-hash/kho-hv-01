@@ -982,6 +982,8 @@ def read_settings():
     tu_bak = _DOC_TU_BAK[0]
     _deep_merge(cfg, data)
     _ui_lang_ban_cu(cfg, data)
+    import tisa_ten
+    cfg["workspace_name"] = tisa_ten.nan(cfg.get("workspace_name") or "")      # máy lưu sẵn tên cũ thì hiện tên mới
     _nan_provider_da_go(cfg)
     _no_rong_pham_vi_bo_nao(cfg)
     _ap_muc_mac_dinh(cfg)

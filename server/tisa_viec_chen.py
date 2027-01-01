@@ -58,7 +58,7 @@ def _loi(text) -> str:
     return _NGU_CANH.sub("", unicodedata.normalize("NFC", str(text or ""))).strip()
 
 
-_XUNG = r"(?:em|anh|chị|chi|a|e|c|bạn|ban|bot|tisa|tisa bot|mình|cô|chú|ad)"
+_XUNG = r"(?:em|anh|chị|chi|a|e|c|bạn|ban|bot|tisa|tisa bot|tisa agent|mình|cô|chú|ad)"
 _DEM = re.compile(rf"^(?:{_XUNG}|ơi|oi|ê|này|nè|thôi|khoan|đã|ok|oke|okay|à|ừ|ừm|uh|dạ|alo|gấp|từ từ|hãy|cho|giúp|please|hey|wait|\s)+$")
 _DONG_TU_DUNG = r"(?:tạm dừng|tạm ngưng|dừng|ngừng|ngưng|stop|pause|(?:hủy|huỷ) (?:việc|lệnh|lượt)|(?:đừng|khỏi|không cần|không) (?:làm|chạy) (?:nữa|tiếp nữa|tiếp))"
 _DUOI = (r"(?:lại|đi|ngay|luôn|liền|hết|đã|nha|nhé|nhen|nghen|nghe|nè|với|giúp|cho|ạ|thôi|chút|xíu|tí|tay|làm|chạy|việc|công việc|lệnh|lượt|cái|"

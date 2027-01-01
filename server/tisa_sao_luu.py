@@ -40,6 +40,8 @@ import time
 import zipfile
 from pathlib import Path
 
+import tisa_ten
+
 try:
     import config as _cfg
     STATE_DIR = Path(_cfg.STATE_DIR)
@@ -55,6 +57,7 @@ PHAN_TOI_DA = int(os.getenv("TISA_SAO_LUU_PHAN_MB", "1024")) * 1024 * 1024
 CHUA_LAI = int(os.getenv("TISA_SAO_LUU_CHUA_MB", "3072")) * 1024 * 1024      # ổ phải còn trống chừng này trong lúc đóng gói
 CHO_LEN = 3600           # ổ sắp đầy thì đợi ứng dụng Google Drive đưa bớt lên mạng, tối đa chừng này giây
 TEN_THU_MUC = "TISA BOT - Sao lưu"
+CAC_TEN_THU_MUC = tuple(t + " - Sao lưu" for t in tisa_ten.CA_HAI)        # bản sao lưu có từ trước khi đổi tên vẫn tìm thấy
 RE_GOI = re.compile(r"goi-\d{4}-phan-\d{2}\.zip$")
 DOC_TRUOC = ("Bản sao lưu TISA BOT.\nKhôi phục: mở TISA BOT > Sao lưu dữ liệu > Khôi phục. Có thể tải cả thư mục này về (Drive nén thành .zip)"
              " rồi thả vào ô Khôi phục từ tệp.\nGói 1 là gói gốc, các gói sau chỉ chứa phần mới. Đừng xóa bớt gói ở giữa.\n")
@@ -408,7 +411,7 @@ def tim_ban() -> list:
     ra = {}
 
     def dung_ten(p):
-        return unicodedata.normalize("NFC", p.name).startswith(TEN_THU_MUC)
+        return unicodedata.normalize("NFC", p.name).startswith(CAC_TEN_THU_MUC)
     for x in dm.do_tim():
         goc = Path(x["duong"])
         try:
@@ -435,7 +438,8 @@ def _thu_muc_chuoi(t: dict, c: dict, moi: bool) -> dict:
     ch = t.get("chuoi") or {}
     if not moi and ch.get("id_drive") and ch.get("thu_muc") == c["thu_muc"].get("id"):
         return ch
-    goc = d.tao_thu_muc(TEN_THU_MUC + " (%s)" % (socket.gethostname().split(".")[0] or "may"), c["thu_muc"]["id"])
+    import tisa_drive_chung
+    goc = tisa_drive_chung.thu_muc_goc(d, TEN_THU_MUC + " (%s)" % (socket.gethostname().split(".")[0] or "may"), c["thu_muc"]["id"])
     ten = "Chuoi-" + time.strftime("%Y%m%d-%H%M%S")
     f = d.tao_thu_muc(ten, goc["id"])
     try:
@@ -749,7 +753,7 @@ def _tim_chuoi_drive(d, D, ma: str) -> str:
     if chuoi:
         return chuoi[-1]["id"]
     for f in ds:
-        if f.get("mimeType") == D.FOLDER and f.get("name", "").startswith("TISA BOT - Sao lưu"):
+        if f.get("mimeType") == D.FOLDER and f.get("name", "").startswith(CAC_TEN_THU_MUC):
             con = sorted([x for x in d.liet_ke(f["id"]) if x.get("mimeType") == D.FOLDER and x.get("name", "").startswith("Chuoi-")],
                          key=lambda x: x["name"])
             if con:

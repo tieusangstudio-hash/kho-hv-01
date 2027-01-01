@@ -54,7 +54,7 @@ def _bang(sid, mo=False) -> dict:
     return b
 
 
-_DAU_THUA = re.compile(r"^(?:anh|chị|sếp|chủ|người dùng|khách)?\s*(?:vừa\s+)?(?:nhờ|muốn|cần|bảo|yêu cầu)\s+(?:em|bạn|tisa bot)?\s*|^(?:hãy|giúp (?:anh|chị|mình)|em)\s+", re.I)
+_DAU_THUA = re.compile(r"^(?:anh|chị|sếp|chủ|người dùng|khách)?\s*(?:vừa\s+)?(?:nhờ|muốn|cần|bảo|yêu cầu)\s+(?:em|bạn|tisa bot|tisa agent)?\s*|^(?:hãy|giúp (?:anh|chị|mình)|em)\s+", re.I)
 
 
 def ten_gon(yeu_cau, dai: int = 56) -> str:

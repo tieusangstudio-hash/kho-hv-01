@@ -213,15 +213,16 @@ cai_moi() {
 }
 
 bieu_tuong() {   # bieu tuong TISA BOT trong Applications, hong thi thoi
-  local dich="/Applications" tam mnt
+  local dich="/Applications" tam mnt nguon
   [ "${TISA_KHONG_BIEU_TUONG:-0}" = "1" ] && return 0
-  [ -d "/Applications/TISA BOT.app" ] || [ -d "$HOME/Applications/TISA BOT.app" ] && return 0
+  ls -d /Applications/TISA*.app "$HOME"/Applications/TISA*.app 2>/dev/null | grep -q . && return 0      # ten cu hay ten moi deu la bieu tuong nay
   [ -w "$dich" ] || { dich="$HOME/Applications"; mkdir -p "$dich"; }
   tam="$(mktemp -d)"
   if curl -fsL -m 300 -o "$tam/t.dmg" "https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-macOS.dmg"; then
     mnt="$(hdiutil attach -nobrowse -readonly "$tam/t.dmg" 2>/dev/null | awk -F'\t' '/\/Volumes\//{print $NF}')"
-    if [ -d "$mnt/TISA BOT.app" ]; then
-      cp -R "$mnt/TISA BOT.app" "$dich/" 2>/dev/null && xattr -dr com.apple.quarantine "$dich/TISA BOT.app" 2>/dev/null
+    nguon="$(ls -d "$mnt"/TISA*.app 2>/dev/null | head -1)"
+    if [ -d "$nguon" ]; then
+      cp -R "$nguon" "$dich/TISA BOT.app" 2>/dev/null && xattr -dr com.apple.quarantine "$dich/TISA BOT.app" 2>/dev/null
     fi
     [ -n "$mnt" ] && hdiutil detach -quiet "$mnt" 2>/dev/null
   fi

@@ -54,6 +54,8 @@ import uuid
 import zipfile
 from pathlib import Path
 
+import tisa_ten
+
 try:    # ở cấp module: FastAPI đọc chú thích kiểu dạng chuỗi (from __future__ import annotations) theo tên toàn cục
     from fastapi import Request
 except Exception:  # noqa: BLE001 - dòng lệnh không cần FastAPI
@@ -89,7 +91,7 @@ DUOI_CHU = (".json", ".jsonl", ".md", ".yaml", ".yml", ".txt", ".env", ".toml", 
 
 # Chương trình KHÔNG đi trong gói. Đúng cả khi máy không có git (bản cài từ bộ cài, git theo dõi rỗng).
 GOC_CHUONG_TRINH = {"server", "dashboard", "suite", "system", "docs", "packaging", "tools", "pilot", "cli", "bin", "third_party", "docker",
-                    "changelog.d", ".github", ".claude", "TISA BOT.app", ".venv", "venv", "node_modules"}
+                    "changelog.d", ".github", ".claude", *(t + ".app" for t in tisa_ten.CA_HAI), ".venv", "venv", "node_modules"}
 GOC_TEP_DU_LIEU = {".env"}
 DUOI_MA_NGUON = (".py", ".pyc", ".pyo", ".pyd", ".so", ".dylib", ".dll", ".exe", ".html", ".js", ".mjs", ".cjs", ".css", ".map",
                  ".sh", ".bat", ".ps1", ".vbs", ".command", ".service")

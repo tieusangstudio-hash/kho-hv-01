@@ -26,14 +26,17 @@ echo ""
 echo "  TISA BOT: dang tai bo cai... (downloading)"
 curl -fL --progress-bar -o "${TMP}/TISA-BOT-macOS.dmg" "${URL}"
 MNT="$(hdiutil attach -nobrowse -readonly "${TMP}/TISA-BOT-macOS.dmg" | awk -F'\t' '/\/Volumes\//{print $NF}')"
-[ -d "${MNT}/TISA BOT.app" ] || { echo "The disk image has no TISA BOT.app"; exit 1; }
+# The disk image may be the one built before the rename (01/01/2027) or after it: take the app it holds.
+NGUON="$(ls -d "${MNT}"/TISA*.app 2>/dev/null | head -1)"
+[ -d "${NGUON}" ] || { echo "The disk image has no TISA BOT.app"; exit 1; }
 
 # /Applications when it is writable (an admin account), else ~/Applications.
 DEST="/Applications"
 [ -w "${DEST}" ] || { DEST="${HOME}/Applications"; mkdir -p "${DEST}"; }
 # Replace only the app bundle; the brain lives in ~/TISABot and is never touched here.
-rm -rf "${DEST}/TISA BOT.app"
-cp -R "${MNT}/TISA BOT.app" "${DEST}/"
+# The launcher of the former name goes away too, so one icon is left.
+for cu in "TISA"" BOT" "TISA BOT"; do rm -rf "${DEST}/${cu}.app"; done
+cp -R "${NGUON}" "${DEST}/TISA BOT.app"
 xattr -dr com.apple.quarantine "${DEST}/TISA BOT.app" 2>/dev/null || true
 echo "  Da chep TISA BOT vao ${DEST} (copied to ${DEST})"
 

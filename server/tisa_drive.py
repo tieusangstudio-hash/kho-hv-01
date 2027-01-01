@@ -25,6 +25,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import tisa_ten
+
 try:
     import config as _cfg
     STATE_DIR = Path(_cfg.STATE_DIR)
@@ -552,7 +554,7 @@ def thuc_hien(a: dict, turn) -> str:
         if op == "kiem_noi":
             r = C.kiem_noi()
             _nk(kenh, op, "ok")
-            return _tom({"ket_qua": "DAT", "tai_khoan": r["email"], "cach": r["cach"], "thu_muc": "TISA BOT", "link": r["link"], "dat_san_cho": r["dat_san"]})
+            return _tom({"ket_qua": "DAT", "tai_khoan": r["email"], "cach": r["cach"], "thu_muc": r.get("thu_muc") or tisa_ten.TEN, "link": r["link"], "dat_san_cho": r["dat_san"]})
         if op == "dang_nhap":
             k = _duyet(a, "dang_nhap", "Cho TISA BOT quyền đọc và ghi Google Drive của anh (OAuth, khóa cất trong Keychain)")
             if k:

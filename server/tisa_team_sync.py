@@ -21,6 +21,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import tisa_ten
+
 HE_THONG = {"tisa-core"}    # hồ sơ do TISA BOT tự tạo để nhận báo cáo, lõi không cho vào nhóm nên không đồng bộ lên bảng
 BAT_DAU = "<!-- dong-bo-doi-quan:bat-dau -->"
 KET_THUC = "<!-- dong-bo-doi-quan:ket-thuc -->"
@@ -475,7 +477,7 @@ class Sync:
             # Skill đăng ký trên bảng (bang.py ky-nang) mà chưa có trong hồ sơ thì thêm vào hồ sơ.
             for it in reg.get(ma) or []:
                 folder = Path(str(it.get("duong_dan") or "")).name
-                if it.get("nguon") != "TISA BOT" and folder and (self.skills / folder).is_dir() and folder not in skills:
+                if it.get("nguon") not in tisa_ten.CA_HAI and folder and (self.skills / folder).is_dir() and folder not in skills:
                     skills.append(folder)
             rec = known.get(ma) or {}
             sb = sig_of(a)

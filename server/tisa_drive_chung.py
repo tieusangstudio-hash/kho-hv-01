@@ -31,6 +31,7 @@ import urllib.request
 from pathlib import Path
 
 import tisa_drive as D
+import tisa_ten
 
 STATE_DIR = D.STATE_DIR
 TEP = STATE_DIR / "drive-chung.json"
@@ -563,11 +564,19 @@ def _con_mo_duoc(d, ma: str) -> bool:
         return not re.search(r"Drive trả 40[34]|không thấy mục này", str(e))
 
 
+def thu_muc_goc(d, ten: str = TEN_THU_MUC, cha: str = "root") -> dict:
+    """Thư mục gốc trên Drive. Drive đã có thư mục mang tên cũ của phần mềm thì dùng tiếp đúng thư mục đó, không tạo thêm cái thứ hai."""
+    cu = ten.replace(tisa_ten.TEN, tisa_ten.TEN_CU)
+    for f in d.liet_ke(cha, "name = '%s' and mimeType = '%s'" % (cu.replace("\\", "\\\\").replace("'", "\\'"), D.FOLDER)) if cu != ten else []:
+        return f
+    return d.tao_thu_muc(ten, cha)
+
+
 def kiem_noi(dat_san: bool = True) -> dict:
     """Kiểm THẬT: tạo (hoặc thấy) thư mục "TISA BOT", ghi một tệp, đọc lại đúng nội dung. Đạt thì đặt sẵn thư mục cho phần nào chưa có.
     Không bật tự động gì: chỉ chọn chỗ, tải lên hay chép về vẫn do chủ bật."""
     d = mo()
-    t = d.tao_thu_muc(TEN_THU_MUC)
+    t = thu_muc_goc(d)
     tam = D.DIR / ("drive-kiem-%d" % os.getpid())
     tam.mkdir(parents=True, exist_ok=True)
     try:
@@ -589,11 +598,11 @@ def kiem_noi(dat_san: bool = True) -> dict:
                 continue
             ten = CON.get(khoa)
             m = d.tao_thu_muc(ten, t["id"]) if ten else t
-            ghi({"id": m["id"], "ten": m["name"], "duong": " › ".join(["Drive của tôi", TEN_THU_MUC] + ([ten] if ten else []))})
+            ghi({"id": m["id"], "ten": m["name"], "duong": " › ".join(["Drive của tôi", t["name"]] + ([ten] if ten else []))})
             dat.append(khoa)
     tk = tai_khoan(True)
     _luu(kiem_luc=time.time(), kiem_cach=cach())
-    return {"ok": True, "cach": cach(), "email": tk["email"], "dat_san": dat, "link": d.thong_tin(t["id"]).get("webViewLink", "")}
+    return {"ok": True, "cach": cach(), "email": tk["email"], "dat_san": dat, "thu_muc": t["name"], "link": d.thong_tin(t["id"]).get("webViewLink", "")}
 
 
 # ---------------------------------------------------------------- trạng thái cho trang
