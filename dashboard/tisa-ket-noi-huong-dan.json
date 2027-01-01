@@ -1,5 +1,5 @@
 {
- "cap_nhat": "2026-12-21",
+ "cap_nhat": "2027-01-01",
  "chung": [
   "Làm bằng ĐÚNG trình duyệt TISA BOT đang chạy (đầu việc tisa_browser_look op=profiles, nói tên). TRƯỚC KHI mở web: tisa_browser_look op=tabs; nền tảng đã có tab mở sẵn (đã đăng nhập) thì switch_tab dùng luôn, không mở Chrome mới, không bắt anh đăng nhập lại. Chưa có tab thì mở tab mới trong cùng trình duyệt (hoi_mo tự chuyển sang tab có sẵn nếu có). Trang đổi thì look lại trước khi bấm tiếp.",
   "Việc trong TISA BOT (mở thẻ, chọn ô, bấm Kết nối/Lưu) làm bằng tisa_browser_do op=ui_tisa (lenh=mo_the ten=<tên thẻ> | chon_o truong=<nhãn ô> | bam nhan=<chữ nút> | xem). Không mở TISA BOT trong trình duyệt, không bắt anh đăng nhập lại TISA BOT.",
@@ -213,6 +213,7 @@
     "Hỏi anh có muốn bật chế độ Live để khách thật nhắn được không. Anh đồng ý rõ ràng thì mới gạt Live; không thì để chế độ Phát triển (chỉ quản trị viên, người thử nghiệm nhắn được)."
    ],
    "luu_y": [
+    "Anh chỉ cần đăng bài, đọc và trả lời khi anh bảo, hoặc chỉ có điện thoại: gợi ý Zernio (menu Kết nối > Nối công cụ), không phải tạo ứng dụng Meta. Cần bot tự trả lời ngay khi khách nhắn thì làm thẻ này.",
     "QUY TRÌNH 6 CỔNG (V4.56): làm theo cổng, cổng chưa xanh thì không đi tiếp, tự kiểm tra sau mỗi cổng. 0 máy (khung Tình huống và Meta gọi tới được đều xanh), 1 tài khoản Facebook (quản trị viên Fanpage, đã đăng ký nhà phát triển), 2 app (App ID đọc trên thanh địa chỉ developers.facebook.com/apps/<App ID>/, App secret qua dan_vao_tisa), 3 cài đặt app (URI, Miền ứng dụng chép từ khung Tình huống, hai công tắc OAuth, URL chính sách, xóa dữ liệu, Hạng mục), 4 đủ 8 quyền Sẵn sàng thử nghiệm, 5 anh đăng nhập chọn Fanpage, nối, Kiểm tra xanh, gắn bot và bật, 6 Live (hỏi anh MỘT lần ngay lúc bắt đầu, đồng ý thì gạt Live ở cuối). Ngắt giữa chừng thì làm tiếp từ cổng xanh cuối.",
     "BẢNG LỖI (V4.06, TISA BOT ghi mọi lỗi kết nối Meta vào mục \"Lỗi gần đây\"; mỗi cách sửa thử tối đa 2 lần rồi báo anh nguyên văn): \"Địa chỉ quay về không khớp\" hoặc trang Facebook báo URL bị chặn: làm lại bước Địa chỉ quay về với đúng địa chỉ trong lỗi. \"Không thể tải URL\" / miền không có trong miền của ứng dụng: làm lại bước Miền ứng dụng. \"Invalid Scopes: <quyền>\": thêm đúng quyền đó ở bước QUYỀN, đóng tab lỗi, Đăng nhập Facebook lại. \"App secret không khớp\" / \"App ID hoặc App secret không đúng\": chuyển lại App secret bằng dan_vao_tisa. \"Meta không gọi được địa chỉ https\" / dòng webhook đỏ: đợi 1 phút, ở Trang đã nối bấm Kiểm tra > Sửa, KHÔNG cần đăng nhập lại. \"Không quản lý Fanpage nào\": tài khoản Facebook đang dùng phải là quản trị viên Trang; đăng nhập lại và tick đủ Trang. Bot trả lời được anh nhưng khách lạ không nhận (lỗi 200): app còn Chế độ phát triển, hỏi anh có bật Live không.",
     "Kết nối Instagram: tài khoản Instagram phải là Business/Creator và liên kết với đúng Fanpage trong Cài đặt Trang. Threads thêm bằng nút + Threads trên thẻ sau khi nối Fanpage.",
@@ -245,7 +246,7 @@
     "https://dash.cloudflare.com/"
    ],
    "buoc": [
-    "Thẻ có hai cách: \"Cloudflare (đăng nhập web)\" một chạm, không tạo token (đủ cho xem và quản lý thường ngày), và \"Cloudflare\" dán API token (cần cho Tunnel, DNS, gói Cloudflare Deploy/Wrangler). Anh không nói rõ thì dùng đăng nhập web: mở thẻ đó, bấm Kết nối, anh đăng nhập và đồng ý.",
+    "Thẻ có hai cách: \"Cloudflare (đăng nhập web)\" một chạm, không tạo token (đủ cho xem và quản lý thường ngày), và \"Cloudflare\" dán API token (cần cho Tunnel, DNS, gói Cloudflare Deploy/Wrangler). Anh không nói rõ thì dùng đăng nhập web: mở thẻ đó, bấm Kết nối, anh đăng nhập và đồng ý. Trên điện thoại: trang Nối công cụ > Cloudflare. Ở mục Base scopes của trang Cloudflare anh chọn Full access thì mới sửa được tên miền, đưa web lên; để Minimal thì gần như không làm được gì. Chữ \"Unverified client\" là bình thường, anh kiểm tra Redirect destination đúng địa chỉ TISA BOT của mình.",
     "Cần API token: mở thẳng link tạo token ĐÃ CHỌN SẴN QUYỀN ở mục TRANG WEB (Workers, Pages, KV, R2, D1, Tunnel, DNS Edit; Zone và Account Settings Read; mọi tài khoản, mọi tên miền; tên TISA BOT). KHÔNG tự chọn từng quyền.",
     "Trang mở ra ở bước xem quyền: kéo xuống bấm \"Continue to summary\" rồi \"Create Token\". Trang hiện ra trống không có quyền nào (link không ăn) thì mới chọn tay: Create Custom Token, thêm các quyền như danh sách ở bước 2.",
     "Token CHỈ HIỆN MỘT LẦN: ui_tisa lenh=mo_the ten=\"Cloudflare\" truong=\"API token\", rồi dan_vao_tisa từ khối chứa token. Ô Account ID để trống (chỉ cần khi token thấy nhiều tài khoản; khi đó lấy ở dash.cloudflare.com > menu ba chấm cạnh tên tài khoản > Copy account ID).",
@@ -298,7 +299,8 @@
     "Anh quét xong, đọc lại thẻ: đèn xanh là nối được. Gói tool Zalo đi kèm hiện ngay sau khi đăng nhập thì cài luôn."
    ],
    "luu_y": [
-    "Nếu Zalo hỏi xác minh thêm trên điện thoại thì anh tự bấm. Mỗi lần quét chỉ đăng nhập một tài khoản Zalo."
+    "Nếu Zalo hỏi xác minh thêm trên điện thoại thì anh tự bấm. Mỗi lần quét chỉ đăng nhập một tài khoản Zalo.",
+    "Anh chỉ có một điện thoại: bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), thẻ Zalo cá nhân, bấm Lưu ảnh mã, rồi trong Zalo bấm quét mã QR và chọn ảnh từ thư viện. Mã đổi sau khoảng 90 giây nên lưu xong mở Zalo ngay."
    ]
   },
   {
@@ -385,11 +387,12 @@
    ]
   },
   {
-   "id": "tiktok",
+   "id": "tiktok-api",
    "khop": [
-    "tiktok"
+    "tiktok api",
+    "tiktok access token"
    ],
-   "ten": "TikTok (quảng cáo)",
+   "ten": "TikTok API for Business (cách cũ, phải chờ duyệt ứng dụng)",
    "muc_tieu": "lấy ADVERTISER ID và ACCESS TOKEN của TikTok API for Business để dán vào TISA BOT",
    "can_lay": [
     "Advertiser ID",
@@ -417,18 +420,44 @@
     "zernio"
    ],
    "ten": "Zernio",
-   "muc_tieu": "nối Zernio (đăng bài nhiều mạng xã hội) bằng API key",
-   "can_lay": [
-    "API key (Zernio)"
-   ],
+   "muc_tieu": "nối Zernio để đăng bài và trả lời tin nhắn, bình luận trên Facebook, Instagram, TikTok, YouTube, Threads mà không phải tạo ứng dụng Meta",
+   "can_lay": [],
    "trang": [
-    "https://github.com/tieusangstudio-hash/tisa-store/blob/main/huong-dan/zernio.md"
+    "https://zernio.com/dashboard/connections"
    ],
    "buoc": [
-    "Mở trang hướng dẫn kèm theo (đường dẫn ở mục trang) và đọc đúng các bước lấy API key trên trang Zernio; đăng nhập Zernio thì dừng cho anh.",
-    "Lấy API key, dán thẳng vào ô của thẻ bằng dan_vao_tisa, bấm Kết nối rồi Kiểm tra."
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ Zernio, bấm \"Đăng nhập Zernio\". Trang của Zernio mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "Anh vào https://zernio.com/dashboard/connections nối từng kênh (Fanpage, Instagram, TikTok, YouTube). Muốn trả lời khách thì cho phép cả tin nhắn và bình luận. Anh tự đăng nhập từng mạng.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (liệt kê tài khoản: list_accounts) để chắc là dùng được."
    ],
-   "luu_y": []
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh.",
+    "Zernio miễn phí 2 tài khoản mạng xã hội đầu, từ tài khoản thứ 3 tính tiền hằng tháng (zernio.com/pricing). Nói anh biết trước khi nối thêm.",
+    "Zernio mặc định CHẠY quảng cáo ngay khi tạo, nên TISA BOT luôn đặt PAUSED lúc tạo. Đưa anh xem rồi anh bảo bật mới bật.",
+    "Zernio trả lời khi anh bảo hoặc theo lịch hẹn. Muốn bot tự trả lời ngay lúc khách nhắn thì nối thẻ Kết nối Meta.",
+    "Kết nối cũ dùng API key ở https://mcp.zernio.com/mcp vẫn chạy: không gỡ. Từ 7/3/2027 địa chỉ đó chuyển sang API v2, tên công cụ đổi (posts_create thành create_post)."
+   ]
+  },
+  {
+   "id": "apify",
+   "khop": [
+    "apify"
+   ],
+   "ten": "Apify",
+   "muc_tieu": "nối Apify để quét dữ liệu công khai (Facebook, TikTok, Google Maps) cho nghiên cứu thị trường, Coach 1:1",
+   "can_lay": [],
+   "trang": [],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ Apify, bấm \"Đăng nhập Apify\". Trang của Apify mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản) để chắc là dùng được."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh.",
+    "Apify tính tiền theo lượng quét: báo anh số tiền ước tính trước khi chạy lượt lớn.",
+    "Anh đã có API token thì dùng thẻ Apify MCP dán token như cũ, không bắt đăng nhập lại."
+   ]
   },
   {
    "id": "substack",
@@ -519,6 +548,152 @@
     "Mở trang quản lý của dịch vụ trong trình duyệt đã chọn để tạo API key (đăng nhập thì dừng cho anh), dán thẳng vào ô bằng dan_vao_tisa, điền các ô còn lại, Kết nối và Kiểm tra."
    ],
    "luu_y": []
+  },
+  {
+   "id": "tiktok",
+   "khop": [
+    "tiktok",
+    "tiktok ads"
+   ],
+   "ten": "TikTok Ads",
+   "muc_tieu": "nối TikTok Ads để xem, tạo, bật tắt quảng cáo TikTok",
+   "can_lay": [],
+   "trang": [],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ TikTok Ads, bấm \"Đăng nhập TikTok Ads\". Trang của TikTok Ads mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản, số dư) để chắc là dùng được."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh.",
+    "Cần tài khoản TikTok for Business, không cần tài khoản nhà phát triển, không phải chờ duyệt ứng dụng.",
+    "Quyền có hạn 30 ngày. Hết hạn thì đăng nhập lại đúng tài khoản cũ.",
+    "TikTok mặc định BẬT thứ vừa tạo, nên TISA BOT luôn tạo ở trạng thái TẮT. Đưa anh xem rồi anh bảo bật mới bật."
+   ]
+  },
+  {
+   "id": "heygen",
+   "khop": [
+    "heygen"
+   ],
+   "ten": "HeyGen",
+   "muc_tieu": "nối HeyGen để làm video người ảo, giọng nói",
+   "can_lay": [],
+   "trang": [],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ HeyGen, bấm \"Đăng nhập HeyGen\". Trang của HeyGen mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản, số dư) để chắc là dùng được."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh.",
+    "Mỗi lần tạo video trừ vào credit của gói HeyGen: báo anh trước khi tạo nhiều."
+   ]
+  },
+  {
+   "id": "snapgen",
+   "khop": [
+    "snapgen"
+   ],
+   "ten": "SnapGen",
+   "muc_tieu": "nối SnapGen để tạo ảnh, video AI",
+   "can_lay": [],
+   "trang": [],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ SnapGen, bấm \"Đăng nhập SnapGen\". Trang của SnapGen mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản, số dư) để chắc là dùng được."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh.",
+    "Trang SnapGen báo Client ID not found thì bấm Lấy link mới trên thẻ."
+   ]
+  },
+  {
+   "id": "higgsfield",
+   "khop": [
+    "higgsfield"
+   ],
+   "ten": "Higgsfield",
+   "muc_tieu": "nối Higgsfield để tạo ảnh, video AI",
+   "can_lay": [],
+   "trang": [],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ Higgsfield, bấm \"Đăng nhập Higgsfield\". Trang của Higgsfield mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.",
+    "Thẻ hiện ô \"Dán địa chỉ trang cuối\" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.",
+    "wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản, số dư) để chắc là dùng được."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu, mã xác nhận của anh."
+   ]
+  },
+  {
+   "id": "facebook-ads",
+   "khop": [
+    "facebook ads",
+    "meta ads mcp"
+   ],
+   "ten": "Facebook Ads (qua tài khoản Claude)",
+   "muc_tieu": "cho TISA BOT xem, tạo, bật tắt quảng cáo Facebook qua máy chủ MCP của Meta",
+   "can_lay": [],
+   "trang": [
+    "https://claude.ai/customize/connectors"
+   ],
+   "buoc": [
+    "Meta chặn TISA BOT đăng nhập thẳng vào https://mcp.facebook.com/ads, chỉ cho một số ứng dụng AI trong đó có Claude. ĐỪNG thử thêm địa chỉ này vào trang Ứng dụng, API.",
+    "TISA BOT phải đang trả lời bằng gói Claude đăng nhập (Pro, Max), không phải khóa API. Chưa có thì bảo anh nối gói Claude trước: trên VPS ở trang Gắn AI, trên máy tính ở trang Models.",
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), thẻ Facebook Ads, bấm Mở Claude: trang Claude hiện sẵn tên và địa chỉ, anh bấm Add rồi Connect, đăng nhập Facebook có quyền chạy quảng cáo, chọn Trang và doanh nghiệp, bấm lưu. Phải đúng tài khoản Claude đang dùng ở TISA BOT.",
+    "wait_user. Anh bấm Kiểm tra trên thẻ, hoặc em đợi một phút rồi hỏi danh sách tài khoản quảng cáo bằng công cụ của Meta."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu Facebook, Claude.",
+    "Một số tài khoản quảng cáo Meta chưa mở cho MCP, nối lại cũng không được: khi đó dùng cách mã truy cập ở trang Quảng Cáo."
+   ]
+  },
+  {
+   "id": "youtube",
+   "khop": [
+    "youtube",
+    "kênh youtube"
+   ],
+   "ten": "Kênh YouTube",
+   "muc_tieu": "nối kênh YouTube để trả lời bình luận, xem số liệu",
+   "can_lay": [
+    "OAuth client Google loại Desktop app (làm một lần)"
+   ],
+   "trang": [
+    "https://console.cloud.google.com/"
+   ],
+   "buoc": [
+    "Gọi tisa_youtube_do op=trang_thai. Đã có OAuth client thì sang bước 3.",
+    "Chưa có: làm theo skill dq-ho-tro-ket-noi phần YouTube trong trình duyệt của TISA (tạo dự án, bật YouTube Data API v3, tạo OAuth client loại Desktop app, cất kín bằng tisa_browser_do op=luu_keychain). Anh chỉ đăng nhập Google.",
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), thẻ Kênh YouTube, bấm Đăng nhập YouTube, chọn đúng kênh, đánh dấu đủ quyền, bấm Cho phép. Dùng điện thoại thì trang cuối báo không vào được: anh chép nguyên địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô trên thẻ rồi bấm Nối.",
+    "wait_user, rồi gọi tisa_youtube_do op=dang_nhap_xem để chắc kênh đã nối."
+   ],
+   "luu_y": [
+    "Không xin mật khẩu Google của anh.",
+    "Mỗi lần đăng nhập nối một kênh."
+   ]
+  },
+  {
+   "id": "gemini",
+   "khop": [
+    "gemini"
+   ],
+   "ten": "Gemini",
+   "muc_tieu": "cất khóa API Gemini vào TISA BOT",
+   "can_lay": [
+    "Khóa API của Google AI Studio"
+   ],
+   "trang": [
+    "https://aistudio.google.com/apikey"
+   ],
+   "buoc": [
+    "Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), thẻ Gemini, bấm Lấy khóa, đăng nhập Gmail, bấm Create API key, chép khóa, quay lại dán vào ô rồi bấm Thử và lưu. TISA BOT thử với Google trước khi lưu."
+   ],
+   "luu_y": [
+    "Không dán khóa vào khung chat."
+   ]
   }
  ],
  "phu": {

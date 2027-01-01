@@ -58,7 +58,7 @@ Gõ DUYỆT TẤT CẢ để bật hết · hoặc duyệt C1 / duyệt C2 / duy
 ## Công cụ theo nền tảng
 | Cấp | Facebook (Meta Ads MCP) | Đã nối API (`tisa_qc_bat_tat`) | TikTok, Google, chưa nối |
 |---|---|---|---|
-| Bài quảng cáo | `ads_activate_entity` / `ads_update_entity` trạng thái ACTIVE | không bật được cấp bài: dùng MCP hoặc trình duyệt | Trình duyệt: công tắc từng bài |
+| Bài quảng cáo | `ads_activate_entity` (đang ở bản nháp thì kèm `object_ids` và `publish_as_active=true` cho phần được duyệt) | không bật được cấp bài: dùng MCP hoặc trình duyệt | Trình duyệt: công tắc từng bài |
 | Nhóm | như trên | `cap=nhom` | công tắc từng nhóm |
 | Chiến dịch | như trên | `cap=chien-dich` | công tắc chiến dịch |
 TikTok và Google trên trình duyệt: theo `dq-chay-qc-tren-trinh-duyet` (TikTok bật công tắc 3 cấp; Google: chiến dịch, nhóm, quảng cáo cùng "Đã bật").

@@ -138,7 +138,7 @@
     // page (old links, voice commands) but is hidden from the rail, see RAIL_AN.
     { id: "nang_luc", get label() { return t("nav.group.nang_luc"); },    icon: GICON.nang_luc,    ids: ["skills", "plugins", "packs", "browser", "terminal"] },
     { id: "viec", get label() { return t("nav.group.viec"); },        icon: GICON.viec,        ids: ["dq-giam-sat", "tasks"] },     // V5.16 (chủ 28/12): bảng Giám sát nằm trong nhóm Việc cho gọn
-    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["mcp", "dq-drive", "channels", "logins", "webhooks"] },     // (30/12) Google Drive: một chỗ nối cho mọi phần
+    { id: "ket_noi", get label() { return t("nav.group.ket_noi"); },     icon: GICON.ket_noi,     ids: ["dq-noi-cong-cu", "mcp", "dq-drive", "channels", "logins", "webhooks"] },     // (30/12) Google Drive: một chỗ nối cho mọi phần
     { id: "he_thong", get label() { return t("nav.group.he_thong"); },    icon: GICON.he_thong,    ids: ["models", "settings", "account", "dq-nhan-vien", "dq-tai-khoan", "dq-kich-hoat", "dq-nhieu-may", "dq-chuyen-may", "dq-ban-thu", "dq-sao-luu", "share"], foot: true },
   ];
   // V4.21: nhân viên không mở khung chat của chủ (AI chính chạy được lệnh trên máy, máy chủ cũng chặn). Hỏi nhanh và
@@ -6315,6 +6315,14 @@
   // `ctx` comes only from the account menu ("sign in again / change key"): there an OAuth account whose form takes a
   // client ID and secret (every Google OAuth service) opens a form to change or borrow the key first. The red
   // "Reconnect" chip passes no ctx and keeps its one-tap sign-in.
+  // Lưu ảnh mã QR: trên điện thoại mở bảng chia sẻ (có Lưu hình ảnh), trên máy tính thì tải tệp về.
+  async function luuAnhMa(src) {
+    let tep = null;
+    try { const b = await (await fetch(src)).blob(); tep = new File([b], "ma-qr.png", { type: b.type || "image/png" }); } catch (e) {}
+    if (tep && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [tep] })) return navigator.share({ files: [tep] }).catch(() => {});
+    const a = document.createElement("a"); a.href = tep ? URL.createObjectURL(tep) : src; a.download = "ma-qr.png";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
   function reconnectAccount(el, c, con, ctx) {
     // Kết nối TỰ THÊM không có ô key khai trong catalog để "thay key", nên kết nối lại chính là
     // mở lại form của nó ở chế độ Sửa (đổi URL, header, lệnh, env).
@@ -6323,9 +6331,10 @@
     if (con && con.auth_type === "qr" && !con.qr_login) { closeConnModal(); return openQrFlow(el, con, false, c); }
     if (ctx && con && con.auth_type === "oauth" && hasClientFields(con)) return openOauthReKey(el, c, con, ctx);
     if ((c.auth || "") === "oauth" || (con && con.auth_type === "oauth")) {
+      const w = window.open("", "_blank");      // mở ngay trong cú bấm: iPhone chặn cửa sổ mở sau khi chờ mạng
       postJson("/connect/oauth/start", { id: c.id }).then(r => {
-        if (!r || r.ok === false) { alert(window.t("cs.cn_signin_fail") + " " + ((r && r.error) || window.t("cs.cn_error_low"))); return; }
-        window.open(r.url, "_blank");
+        if (!r || r.ok === false) { if (w) w.close(); alert(window.t("cs.cn_signin_fail") + " " + ((r && r.error) || window.t("cs.cn_error_low"))); return; }
+        if (w) w.location = r.url; else window.open(r.url, "_blank");
         oauthDanLink(r, () => renderConnect(el));
         // Đăng nhập xong quay lại tab này: vẽ lại để đèn và nút "Kết nối lại" cập nhật ngay.
         window.addEventListener("focus", () => renderConnect(el), { once: true });
@@ -6408,11 +6417,12 @@
       const fields = {};
       m.querySelectorAll("[data-f]").forEach(i => { if (i.value.trim()) fields[i.dataset.f] = i.value.trim(); });
       go.disabled = true; err.textContent = "";
+      const w = window.open("", "_blank");
       const r = await postJson("/connect/oauth/start", { id: c.id, connector_id: c.connector_id, fields: fields,
-        reuse_from: m._reuseFrom || "" });
+        reuse_from: m._reuseFrom || "" }).catch(() => null);
       go.disabled = false;
-      if (!r || r.ok === false) { err.textContent = (r && r.error) || window.t("app.err_cap"); return; }
-      window.open(r.url, "_blank");
+      if (!r || r.ok === false) { if (w) w.close(); err.textContent = (r && r.error) || window.t("app.err_cap"); return; }
+      if (w) w.location = r.url; else window.open(r.url, "_blank");
       if (openOauthPaste(el, r)) return;
       err.textContent = window.t("cs.cn_oauth_after");
       oauthDanLink(r, () => renderConnect(el));
@@ -6685,8 +6695,13 @@
           zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(st.buoc)
             + (st.cho ? " (" + esc(String(st.cho)) + "s)" : "") + '</div>';
         } else if (st.state === "qr" && st.qr) {
+          const cu = zone.querySelector(".qr-img");
+          if (cu && cu.getAttribute("src") === st.qr) return;      // chưa đổi mã thì để yên cho người dùng nhấn giữ lưu ảnh
           zone.innerHTML = '<img class="qr-img" src="' + esc(st.qr) + '"><div class="mp-note">'
-            + esc(window.t(generic ? "cs.cn_qr_howto_app" : "cs.cn_qr_howto")) + '</div>';
+            + esc(window.t(generic ? "cs.cn_qr_howto_app" : "cs.cn_qr_howto")) + '</div>'
+            + (generic ? "" : '<div class="mp-note">Chỉ có một điện thoại: lưu ảnh mã, mở Zalo bấm quét mã QR rồi chọn ảnh vừa lưu. Mã đổi sau khoảng một phút rưỡi.</div>')
+            + '<button type="button" class="mp-btn" data-luu-qr style="margin-top:8px">Lưu ảnh mã</button>';
+          zone.querySelector("[data-luu-qr]").onclick = () => luuAnhMa(st.qr);
         } else if (st.state === "scanned") {
           zone.innerHTML = '<div class="mp-note" style="margin-top:8px">' + esc(window.t("cs.cn_qr_scanned")) + '</div>';
         } else if (st.state === "done") {
@@ -6936,11 +6951,12 @@
       const missing = missingField(m, con);
       if (missing) { err.textContent = window.t("cs.cn_missing") + " " + missing; return; }
       go.disabled = true; err.textContent = "";
+      const w = window.open("", "_blank");
       const r = await postJson("/connect/oauth/start", { connector_id: con.id, fields: fieldsVal,
-        reuse_from: m._reuseFrom || "" });
+        reuse_from: m._reuseFrom || "" }).catch(() => null);
       go.disabled = false;
-      if (!r.ok) { err.textContent = r.error || window.t("app.err_cap"); return; }
-      window.open(r.url, "_blank");
+      if (!r || !r.ok) { if (w) w.close(); err.textContent = (r && r.error) || window.t("app.err_cap"); return; }
+      if (w) w.location = r.url; else window.open(r.url, "_blank");
       if (openOauthPaste(el, r)) return;
       err.textContent = window.t("cs.cn_oauth_after");
       oauthDanLink(r, null);

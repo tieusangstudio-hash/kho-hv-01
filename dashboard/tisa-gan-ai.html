@@ -106,6 +106,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
       (K.cach === "goi" ? cacBuocGoi(vao) : cacBuocKhoa(g)).forEach(function (x) { ds.appendChild(x); });
     }
     goc.appendChild(ds);
+    if (xong) goc.appendChild(h("div", { "class": "hang" }, h("a", { "class": "nut phu", href: "/tisa-noi-cong-cu/" }, "Nối công cụ: SnapGen, HeyGen, Zalo, quảng cáo")));
     if (!xong && K.cach === "goi") goc.appendChild(h("p", { "class": "mo", style: "margin-top:14px" }, "Gói tháng có hạn mức, và hãng tính cho việc dùng cá nhân thông thường. " + (K.hang === "claude" ? "Đã có một người dùng TISA BOT bị Claude khóa tài khoản khi để chạy nền trên VPS bằng gói. " : "") + "Đông khách, chạy suốt ngày đêm thì nên dùng khóa API."));
     if (K.mo) goc.appendChild(h("div", { "class": "hang" }, nut("Thôi, giữ AI đang dùng", function () { K.mo = false; LOI = ""; thoiLink(); ve(); }, 1)));
   }

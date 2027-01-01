@@ -1086,7 +1086,7 @@
   var HDKN = null;
   function taiHdKn() {
     if (HDKN) return Promise.resolve(HDKN);
-    return fetch("/static/tisa-ket-noi-huong-dan.json?v=1", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { HDKN = j || {}; return HDKN; })
+    return fetch("/static/tisa-ket-noi-huong-dan.json?v=641", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { HDKN = j || {}; return HDKN; })
       .catch(function () { return { chung: [], dich_vu: [], phu: {} }; });
   }
   function nfc(t) { return String(t || "").normalize("NFC").toLowerCase(); }
@@ -1098,7 +1098,7 @@
     return best;
   }
   var SO_TAY = { "meta-ads": "30-meta-facebook-ads.md", "facebook-pages": "30-meta-facebook-ads.md", "ket-noi-meta": "30-meta-facebook-ads.md", "cloudflare": "70-cloudflare-deploy-web.md",
-    "zalo": "50-zalo-telegram.md", "google-oauth": "20-google-workspace.md", "notebooklm": "20-google-workspace.md", "tiktok": "40-tiktok.md",
+    "zalo": "50-zalo-telegram.md", "google-oauth": "20-google-workspace.md", "notebooklm": "20-google-workspace.md", "tiktok": "40-tiktok.md", "tiktok-api": "40-tiktok.md", "facebook-ads": "30-meta-facebook-ads.md", "youtube": "20-google-workspace.md",
     "google-workspace": "20-google-workspace.md", "google-ads-analytics": "20-google-workspace.md", "google-search-console": "20-google-workspace.md", "google-sheets": "20-google-workspace.md" };
   function loiKetNoiTuDong(j, ten) {
     var d = timHdKn(j, ten), L = [];
@@ -1135,6 +1135,13 @@
     W.TISATroLyNoi.bat("Kết nối " + ten, false, { buoc: BUOC_KN, goi: true,
       chao: "Chào anh, em là Đạt Đấu Nối. Em nối " + ten + " cho anh, khoảng " + BUOC_KN.length + " bước, chừng vài phút. Em tự làm hết; tới bước cần anh đăng nhập hay bấm Cho phép em sẽ nói. Anh muốn hỏi gì cứ nói với em." });
   }
+  // (V6.41) Trang Nối công cụ gọi Đạt cho đúng một công cụ, không đi vòng qua trang Ứng dụng, API. Trang đó mở riêng một tab thì để lời nhắn lại, về đây làm tiếp.
+  function datNoiGiup(ten) { return taiHdKn().then(function (j) { return nhoAI(loiKetNoiTuDong(j, ten), "Kết nối " + ten, undefined, function () { moTroLyKn(ten); }); }); }
+  W.TISADatNoiGiup = datNoiGiup;
+  W.addEventListener("load", function () {
+    var t = null; try { t = JSON.parse(sessionStorage.getItem("tisa.noi.giup") || "null"); sessionStorage.removeItem("tisa.noi.giup"); } catch (e) {}
+    if (t && t.ten && Date.now() - t.luc < 60000) setTimeout(function () { datNoiGiup(String(t.ten).slice(0, 60)); }, 1500);
+  });
   W.TISAKetNoiTuDong = { loi: function (ten) { return taiHdKn().then(function (j) { return loiKetNoiTuDong(j, ten); }); } };
   function tenTheKn(e) { var n = e && e.firstChild ? String(e.firstChild.textContent || "").trim() : String((e && e.textContent) || "").trim(); return n; }
   function chenAutoKn() {

@@ -235,17 +235,38 @@ Tự tạo từ hướng dẫn trong app (cập nhật 2026-11-19). Giao diện 
 
 ## Zernio
 
-**Mục tiêu:** nối Zernio (đăng bài nhiều mạng xã hội) bằng API key
-
-**Cần lấy:** API key (Zernio)
-
-**Trang web:** https://github.com/tieusangstudio-hash/tisa-store/blob/main/huong-dan/zernio.md
+**Mục tiêu:** nối Zernio để đăng bài và trả lời tin nhắn, bình luận trên Facebook, Instagram, TikTok, YouTube, Threads mà không phải tạo ứng dụng Meta
 
 **Từ khóa khớp:** zernio
 
 **Các bước:**
-1. Mở trang hướng dẫn kèm theo (đường dẫn ở mục trang) và đọc đúng các bước lấy API key trên trang Zernio; đăng nhập Zernio thì dừng cho anh.
-2. Lấy API key, dán thẳng vào ô của thẻ bằng dan_vao_tisa, bấm Kết nối rồi Kiểm tra.
+1. Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ Zernio, bấm "Đăng nhập Zernio". Trang của Zernio mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.
+2. Thẻ hiện ô "Dán địa chỉ trang cuối" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.
+3. Anh vào https://zernio.com/dashboard/connections nối từng kênh (Fanpage, Instagram, TikTok, YouTube). Muốn trả lời khách thì cho phép cả tin nhắn và bình luận. Anh tự đăng nhập từng mạng.
+4. wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (liệt kê tài khoản: list_accounts) để chắc là dùng được.
+
+**Luu y:**
+- Không xin mật khẩu, mã xác nhận của anh.
+- Zernio miễn phí 2 tài khoản mạng xã hội đầu, từ tài khoản thứ 3 tính tiền hằng tháng (zernio.com/pricing). Nói anh biết trước khi nối thêm.
+- Zernio mặc định CHẠY quảng cáo ngay khi tạo, nên TISA BOT luôn đặt PAUSED lúc tạo. Đưa anh xem rồi anh bảo bật mới bật.
+- Zernio trả lời khi anh bảo hoặc theo lịch hẹn. Muốn bot tự trả lời ngay lúc khách nhắn thì nối thẻ Kết nối Meta.
+- Kết nối cũ dùng API key ở https://mcp.zernio.com/mcp vẫn chạy: không gỡ. Từ 7/3/2027 địa chỉ đó chuyển sang API v2, tên công cụ đổi (posts_create thành create_post).
+
+## Apify
+
+**Mục tiêu:** nối Apify để quét dữ liệu công khai (Facebook, TikTok, Google Maps) cho nghiên cứu thị trường, Coach 1:1
+
+**Từ khóa khớp:** apify
+
+**Các bước:**
+1. Bảo anh mở trang Nối công cụ của TISA BOT (menu Kết nối > Nối công cụ), bấm thẻ Apify, bấm "Đăng nhập Apify". Trang của Apify mở ra ngay trên máy hay điện thoại anh đang cầm: anh đăng nhập và bấm Cho phép (Allow, Authorize). Không mở trang này trong trình duyệt của TISA rồi bắt anh gõ mật khẩu vào đó.
+2. Thẻ hiện ô "Dán địa chỉ trang cuối" (chỉ gặp khi TISA BOT không mở bằng địa chỉ https công khai) là bình thường: bấm cho phép xong, trang báo không vào được, anh chép nguyên dòng địa chỉ bắt đầu bằng http://127.0.0.1 dán vào ô đó, bấm Nối. Không dán dòng này vào khung chat.
+3. wait_user. Anh báo xong thì gọi tisa_connections xem kết nối đã xanh chưa, rồi gọi thử một công cụ ĐỌC (xem tài khoản) để chắc là dùng được.
+
+**Luu y:**
+- Không xin mật khẩu, mã xác nhận của anh.
+- Apify tính tiền theo lượng quét: báo anh số tiền ước tính trước khi chạy lượt lớn.
+- Anh đã có API token thì dùng thẻ Apify MCP dán token như cũ, không bắt đăng nhập lại.
 
 ## Substack
 

@@ -11,6 +11,7 @@ Ngày: 19/11/2026. Tài liệu TikTok chủ yếu là trang JavaScript nên mộ
 Chi tiết MCP ads: `35-mcp-ads.md`. Phần này tập trung hai API còn lại.
 
 ## 2. Ads MCP - tóm tắt
+- **Với TISA BOT (01/01/2027):** menu Kết nối > Nối công cụ > thẻ TikTok Ads, bấm đăng nhập là xong. TikTok mặc định BẬT thứ vừa tạo; TISA BOT luôn tạo ở trạng thái TẮT, chủ bảo bật mới bật.
 - Endpoint flat `https://business-api.tiktok.com/open_mcp/tt-ads-mcp-flat`, layer `.../tt-ads-mcp-layer`. OAuth trên trình duyệt bằng tài khoản TikTok for Business. Hướng dẫn kỹ thuật chính hãng: https://business-api.tiktok.com/portal/docs/tiktok-ads-mcp-server/v1.3 (không đọc được trong đợt này).
 - Hết ủy quyền sau 30 ngày theo [BLOG 17/08/2026]; cần xác minh.
 

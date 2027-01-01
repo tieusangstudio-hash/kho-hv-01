@@ -314,14 +314,17 @@ def dang_nhap_bat_dau(chuyen_huong_cong: int = 0, tgian_cho: int = 300) -> dict:
 
     sv = HTTPServer(("127.0.0.1", chuyen_huong_cong), H)
     port = sv.server_port
-    _dn.update({"ket_qua": "cho", "kenh": "", "loi": ""})
+    cu = _dn.get("may_chu")
+    if cu is not None and _dn["ket_qua"] == "cho":       # bấm Đăng nhập lần nữa: thôi chờ lượt cũ, link cũ hết dùng
+        _dn["ket_qua"] = "bo"
+    _dn.update({"ket_qua": "cho", "kenh": "", "loi": "", "may_chu": sv})
 
     def chay():
         sv.timeout = 1.0
         t0 = time.time()
-        while _dn["ket_qua"] == "cho" and time.time() - t0 < tgian_cho:
+        while _dn["ket_qua"] == "cho" and _dn.get("may_chu") is sv and time.time() - t0 < tgian_cho:
             sv.handle_request()
-        if _dn["ket_qua"] == "cho":
+        if _dn["ket_qua"] == "cho" and _dn.get("may_chu") is sv:
             _dn["ket_qua"] = "het_gio"
         sv.server_close()
 
@@ -329,6 +332,30 @@ def dang_nhap_bat_dau(chuyen_huong_cong: int = 0, tgian_cho: int = 300) -> dict:
     url = AUTH_URL + "?" + urllib.parse.urlencode({"client_id": client_id, "redirect_uri": "http://127.0.0.1:%d" % port, "response_type": "code", "scope": SCOPE,
                                                     "access_type": "offline", "prompt": "consent select_account", "include_granted_scopes": "true", "state": state})
     return {"url": url, "cong": port, "client_tu": nguon}
+
+
+def dan_link(link: str) -> dict:
+    """(V6.41) Mở TISA BOT bằng điện thoại hay máy khác thì Google quay về 127.0.0.1 của máy đó và trang báo không vào được. Dán nguyên địa chỉ ấy vào đây,
+    máy chủ tự chuyển cho cổng đang chờ của chính nó. Chỉ nhận đúng cổng, chỉ lấy code, state, error."""
+    u = urllib.parse.urlparse(str(link or "").strip())
+    q = urllib.parse.parse_qs(u.query)
+    sv = _dn.get("may_chu")
+    try:
+        cong = u.port
+    except ValueError:
+        cong = None
+    if u.hostname not in ("127.0.0.1", "localhost") or not q.get("state") or not (q.get("code") or q.get("error")):
+        raise LoiYT("Địa chỉ chưa đúng. Sau khi bấm Cho phép, chép nguyên địa chỉ bắt đầu bằng http://127.0.0.1 trên thanh địa chỉ.")
+    if _dn["ket_qua"] != "cho" or sv is None or cong != sv.server_port:
+        raise LoiYT("Lượt đăng nhập này đã hết giờ. Bấm Đăng nhập YouTube để làm lại.")
+    gui = {k: q[k][0] for k in ("state", "code", "error") if q.get(k)}
+    try:
+        urllib.request.urlopen("http://127.0.0.1:%d/?%s" % (cong, urllib.parse.urlencode(gui)), timeout=60).read()
+    except OSError as e:
+        raise LoiYT("Chưa chuyển được mã đăng nhập, bấm Đăng nhập YouTube để làm lại.") from e
+    if _dn["ket_qua"] != "ok":
+        raise LoiYT("Chưa nối được kênh: %s" % (_dn.get("loi") or "Google không nhận mã này, bấm Đăng nhập YouTube để làm lại."))
+    return {"ok": True, "kenh": _dn.get("kenh") or ""}
 
 
 # ---------------------------------------------------------------- việc
@@ -650,6 +677,7 @@ def thuc_hien(a: dict, turn) -> str:
             return ("Mở địa chỉ này bằng Trình duyệt TISA của ĐÚNG tài khoản Google sở hữu kênh (tisa_browser_look op=open url=...). Trên trang Google: chọn tài khoản, "
                     "chọn đúng KÊNH nếu tài khoản có nhiều kênh, tick đủ các ô quyền, bấm Cho phép. Gặp \"Google chưa xác minh ứng dụng này\" thì bấm Nâng cao rồi "
                     "Đi tới (ứng dụng của chính anh). Đây là bước người thật làm: gọi tisa_browser_do op=wait_user ly_do=\"bấm Cho phép trên trang Google\". "
+                    "Anh dùng điện thoại, hoặc mở TISA BOT từ máy khác: bảo anh mở trang Nối công cụ (menu Kết nối), thẻ Kênh YouTube, bấm Đăng nhập YouTube rồi dán link ở đó. "
                     "Xong gọi tisa_youtube_do op=dang_nhap_xem. Địa chỉ (hết hạn sau 5 phút): %s" % r["url"])
         if op == "dang_nhap_xem":
             kq = _dn.get("ket_qua") or "chua_bat_dau"

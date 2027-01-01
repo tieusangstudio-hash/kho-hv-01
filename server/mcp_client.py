@@ -302,8 +302,16 @@ class McpHttpSession:
 
     async def list_tools(self):
         await self.ensure_init()
-        res = await self._rpc("tools/list")
-        return ((res or {}).get("result") or {}).get("tools", []) or []
+        ra, tiep = [], None
+        for _ in range(20):           # V6.41: máy chủ nhiều công cụ (TikTok Ads khoảng 400) trả từng trang, kèm nextCursor
+            res = await (self._rpc("tools/list", {"cursor": tiep}) if tiep else self._rpc("tools/list"))
+            kq = (res or {}).get("result") or {}
+            ra += kq.get("tools") or []
+            moi = kq.get("nextCursor")
+            if not moi or moi == tiep:
+                break
+            tiep = moi
+        return ra
 
     async def call_tool(self, name, arguments):
         await self.ensure_init()
