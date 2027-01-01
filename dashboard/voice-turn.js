@@ -156,6 +156,7 @@
     this.background = 0;
     this.slow = false;
     this.deferred = [];
+    this.xen = [];             // câu đáp GIỮA lúc đang làm việc dài: đọc ngay khi loa rảnh, không chờ hết lượt
     this.interruptedAt = "";   // câu TISA BOT đọc tới lúc bị ngắt, đi vào tin kế tiếp
     this.history = [];
     this.turnAt = 0;           // mốc ms lượt hiện tại bắt đầu xử lý (V3: câu tiến độ)
@@ -179,6 +180,7 @@
     this.state = s;
     if (s !== prev) this.history.push(s);
     var acts = [{ type: "state", state: s, prev: prev, tool: this.tool }];
+    if (this.xen.length && (this.canSpeakNow() || this.state === "processing")) { acts.push({ type: "flush_deferred", texts: this.xen }); this.xen = []; }
     if (this.deferred.length && this.canSpeakNow()) acts.push({ type: "flush_deferred", texts: this.takeDeferred() });
     return acts;
   };
@@ -360,8 +362,8 @@
   };
 
   // Tin nền (frame push) chỉ được đọc khi người dùng không đang nói.
-  VoiceTurn.prototype.defer = function (text) {
-    if (text) this.deferred.push(String(text));
+  VoiceTurn.prototype.defer = function (text, xen) {
+    if (text) (xen ? this.xen : this.deferred).push(String(text));
   };
   VoiceTurn.prototype.takeDeferred = function () {
     var d = this.deferred; this.deferred = []; return d;

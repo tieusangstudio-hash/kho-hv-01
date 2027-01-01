@@ -125,6 +125,16 @@ def phan_loai(ngu_canh: dict) -> tuple[str, str]:
 
 
 # ---------------------------------------------------------------- nhiều trình duyệt (mỗi trình duyệt một hồ sơ riêng, đăng nhập tài khoản riêng)
+def _co_tin_moi(tu: float) -> bool:
+    """Người dùng vừa nhắn vào lượt của ô chat này sau mốc `tu`, và lượt đọc được tin ngay ở bước kế."""
+    try:
+        import steer_inbox
+        sid = chat_hien_tai()
+        return bool(sid) and steer_inbox.INBOX.moi_toi(sid, tu)
+    except Exception:  # noqa: BLE001 - không biết thì cứ chờ như trước
+        return False
+
+
 def chat_hien_tai() -> str:
     """Mã phiên của ô chat đang gọi ("" ngoài ô chat: kênh khác, lịch, việc nền không giao từ ô chat: dùng tab chung như cũ).
 
@@ -3489,6 +3499,10 @@ async def _thao_tac_goc(op: str, a: dict, p: _Phien, t: dict) -> str:
                         return "DA_DUNG: Anh đã bấm Dừng ngay."
                     if _tt.pop("nguoi_xong", False):          # (V3.04) anh bấm "Tôi làm xong rồi" ở cửa sổ trợ lý nổi
                         return "Anh báo đã làm xong (bấm Tôi làm xong rồi). Gọi look để kiểm tra trang."
+                # (01/01/2027) Anh nói hay nhắn thêm trong lúc mình đứng chờ: quay lại ngay để đáp, trước đây tin nằm im tới khi hết giờ chờ.
+                if _co_tin_moi(t0):
+                    return ("Anh vừa nói thêm trong lúc chờ (lời anh nằm trong tin nhắn đi kèm). Đáp lời anh trước, một hai câu ngắn. "
+                            "Nếu vẫn cần anh làm bước này thì gọi wait_user lại với cùng ly_do.")
                 try:
                     now = await p.js("({u: location.href, t: document.body ? document.body.innerText.slice(0, 6000) : ''})", timeout=5)
                 except RuntimeError:

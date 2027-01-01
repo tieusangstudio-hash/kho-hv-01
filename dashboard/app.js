@@ -250,7 +250,10 @@ const voice = new TISAVoice({
   // tiếng Việt chép tiếng Anh thành "clash", "cloud Play". Chủ dự án 27/09: "lần trước có bản
   // nhận đúng Việt Anh, tuyệt vời lắm, giờ không tái hiện được" - chính là bản trước 0.64.32.
   // Chữ Chrome vẫn hiện TẠM lúc đang nói; câu chốt gửi đi là chữ Groq (Groq lỗi thì chữ Chrome).
-  onPlaybackError: () => ghiChuThoang(window.t("app.voice_playback_failed")),
+  onPlaybackError: () => {
+    ghiChuThoang(window.t("app.voice_playback_failed"));
+    try { if (window.TISATroLyNoi && window.TISATroLyNoi.bao) window.TISATroLyNoi.bao(window.t("app.voice_playback_failed")); } catch (e) {}
+  },
   // Đang đọc tạm bằng giọng khác vì giọng đã chọn không ra tiếng: nói ra một lần, không đổi giọng ngầm.
   onVoiceBackup: (chinh, tam) => ghiChuThoang(tam ? window.t("app.voice_backup", { voice: chinh, backup: tam }) : window.t("app.voice_backup_browser")),
   acceptTranscript: (text) => !handsFree || attention.accept(text),
@@ -623,7 +626,7 @@ let _goiTrong = false;   // cuộc gọi bấm lúc khung chat còn trống, ch�
 function guiTuCuocGoi(text) {
   const msg = String(text || "").trim(), sid = _callSid;
   if (!msg || !sid) return;
-  if ((turns[sid] && turns[sid].running) || !ws || ws.readyState !== WebSocket.OPEN) { xepCauChoLuot(msg); return; }
+  if ((turns[sid] && turns[sid].running) || !ws || ws.readyState !== WebSocket.OPEN) { if (!noiChenVaoLuot(sid, msg)) xepCauChoLuot(msg); return; }
   if (!dangThua()) { voice.stopSpeaking(); thuaNgay(msg); }      // đang thưa câu này thì đừng cắt
   cum.reset();
   ketThucTheoLoi(false);
@@ -631,7 +634,7 @@ function guiTuCuocGoi(text) {
   lamNongDoc();
   nhapGiong("");
   _goiTrong = false;
-  turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
+  turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq, giong: true };
   setSessionRunning(sid, true);
   runActions(turn.turnStart(0, vuaThua()));
   const payload = { message: boiNguCanh(msg, true, layThua()), brain: currentBrainPath(), session_id: sid, voice: true, origin_chat: "",
@@ -1602,12 +1605,12 @@ function handleMessage(data) {
       // chen một bản tin vào giữa câu người dùng là cắt ngang họ. Hoãn tới lúc rảnh.
       // Khối thẻ mục tiêu (Resonance M4, chat-resonance.js) đã vẽ ở bong bóng trên: bóc khỏi bản dùng để ĐỌC.
       if (window.TISAResonance) data.content = window.TISAResonance.tach(data.content || "").clean;
-      if (coTieng && data.tts !== false) docTinDay(data.content || "", el);
+      if (coTieng && data.tts !== false) docTinDay(data.content || "", el, data.chen);
       try { if (el) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
     } else {
       try { nudgeCheck(data.session_id, data.content || ""); } catch (e) {}
       // Kết quả việc nền của cộng sự đang gọi, lúc anh đang xem chỗ khác: vẫn đọc cho anh nghe.
-      if (coTieng && data.tts !== false && !daGoi && !/TISA_NHO/.test(data.content || "")) docTinDay(window.TISAResonance ? window.TISAResonance.tach(data.content || "").clean : (data.content || ""), null);
+      if (coTieng && data.tts !== false && !daGoi && !/TISA_NHO/.test(data.content || "")) docTinDay(window.TISAResonance ? window.TISAResonance.tach(data.content || "").clean : (data.content || ""), null, data.chen);
     }
     // Đang xem phiên KHÁC thì tin vẫn nằm trong kho phiên (server ghi trước khi bắn), chỉ là
     // không hiện ở khung đang mở. Làm tươi Lịch sử để phiên đó nổi lên - không thì kết quả
@@ -1980,6 +1983,32 @@ function xepCauChoLuot(text, opts) {
   if (opts) _cauChoOpts = opts;
   try { nhapGiong(_cauChoLuot.join(" ")); } catch (e) {}
 }
+// ---- Nói với cộng sự đang làm một lượt dài (01/01/2027) ----
+// Chủ, lúc Đạt đang nối Composio: "không nghe âm thanh Đạt nói chuyện với mình". Lượt của Đạt chạy cả chục phút, kể cả lúc đứng chờ anh
+// đăng nhập; lời nói xếp hàng ở trên nên im suốt chừng đó. Nay máy chủ nhận lời ngay (action "steer", giong: true): câu hỏi có câu trả lời
+// riêng, "xong rồi" thì làm tiếp, lời khác thì cộng sự đọc ở bước kế. Lượt ngắn của đường gọi thì máy chủ trả "doi": xếp hàng như cũ.
+const _noiChen = {};
+function noiChenVaoLuot(sid, msg) {
+  const t = turns[sid];
+  if (!t || !t.running || t.giong || !handsFree || voiceMode === "live" || !ws || ws.readyState !== WebSocket.OPEN) return false;
+  const cid = "nc" + (++_boSungSeq) + "-" + Date.now().toString(36);
+  _noiChen[cid] = { sid, msg, hen: setTimeout(() => nhanNoiChen({ client_id: cid, mode: "doi" }), 8000) };   // rớt mạng giữa chừng: đừng làm mất lời
+  ws.send(JSON.stringify({ action: "steer", session_id: sid, message: msg, client_id: cid, giong: true }));
+  return true;
+}
+function nhanNoiChen(data) {
+  const c = _noiChen[data.client_id];
+  if (!c) return false;
+  delete _noiChen[data.client_id];
+  clearTimeout(c.hen);
+  if (data.mode === "doi") { xepCauChoLuot(c.msg); guiCauChoLuot(); return true; }
+  try { nhapGiong(""); } catch (e) {}
+  if (c.sid === savedSessionId) veTinChen(data.client_id, c.msg, []);
+  if (turns[c.sid]) turns[c.sid].imLoa = false;      // anh vừa cắt lời để nói câu này: phần cộng sự nói tiếp theo phải nghe được
+  runActions(turn.turnDone());                       // đã giao xong lời này: trở lại nghe, và tin đáp được đọc ngay
+  if (data.mode !== "xong" && data.mode !== "stopped") { if (!dangThua()) thuaNgay(c.msg); layThua(); }
+  return false;
+}
 function guiCauChoLuot() {
   if (!_cauChoLuot.length || !handsFree) return;
   const sid = sidTieng();
@@ -1991,7 +2020,7 @@ function guiCauChoLuot() {
   else sendMessage(t, opts || undefined);
 }
 // Tin việc nền: đọc ngay nếu loa rảnh, không thì để dành. Bỏ khối ẩn TISA_VIEC, chỉ đọc phần chữ.
-function docTinDay(content, el) {
+function docTinDay(content, el, chen) {
   if (!voice.ttsEnabled) return;
   const _tach = window.TISAViec ? window.TISAViec.tach(content) : { clean: content, viec: null };
   let doc = _tach.clean;
@@ -2001,8 +2030,8 @@ function docTinDay(content, el) {
     if (!doc) return;
   }
   if (handsFree && voiceMode === "live") { try { if (el) el.dataset.live = "1"; } catch (e) {} docQuaLive(doc); }   // đang gọi Live: chỉ giọng của cuộc gọi đọc, không giọng Edge chồng lên
-  else if (turn.canSpeakNow()) voice.enqueueSpeak(doc, { uncounted: true });
-  else turn.defer(doc);
+  else if (turn.canSpeakNow() || (chen && turn.state === "processing")) voice.enqueueSpeak(doc, { uncounted: true });   // chen: câu đáp giữa lúc đang làm, chờ xong lượt mới đọc thì muộn
+  else turn.defer(doc, chen);
 }
 // Lượt bị bấm Dừng (hay bị câu nói chen ngang dừng) mà chưa nhận turn_done: sid -> id lượt.
 // turn_done về sau khi lượt MỚI đã chạy thì thuộc về lượt cũ, không được xoá trạng thái lượt mới.
@@ -2340,7 +2369,12 @@ function sendMessage(text, opts) {
     // Đang gọi (0.65.28): KHÔNG dừng lượt đang chạy. Câu mới xếp hàng, gửi khi lượt cũ xong và
     // loa đọc xong. Chủ dự án báo 02/10: nói chen một câu là "Đã dừng lượt này", mô hình bị
     // cắt liên tục nên không liền mạch; cuộc gọi chỉ được dừng khi bấm lại nút mic.
-    if (handsFree) { xepCauChoLuot(msg, opts); return; }
+    // 01/01/2027: lượt đang chạy là lượt DÀI (giao bằng chữ, như Đạt đang nối công cụ) thì lời nói đi thẳng vào lượt đó như tin gõ.
+    if (handsFree) {
+      if (!atts.length && !(opts && opts.adaptive) && noiChenVaoLuot(sid, msg)) _tuGiong = false;
+      else xepCauChoLuot(msg, opts);
+      return;
+    }
     stopCurrent();
     datTinCho(msg, opts);   // gửi khi lượt cũ dừng HẲN, không gửi ngay (xem chú thích ở datTinCho)
     return;
@@ -2433,7 +2467,7 @@ function sendMessage(text, opts) {
 
   chatInput.value = ""; chatInput.style.height = "auto";
   clearAttachments();
-  turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
+  turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq, giong: !!(_tuGiong || _goiO) };
   setSessionRunning(sid, true);
   if (sid === sidTieng()) runActions(turn.turnStart(0, vuaThua()));
   showActivity(window.t("app.act_thinking"));   // hiện NGAY trong khung chat, không đợi server báo
@@ -3420,9 +3454,16 @@ function guiBoSung(msg, atts, goal) {
   const cid = "bs" + (++_boSungSeq) + "-" + Date.now().toString(36);
   chatInput.value = ""; chatInput.style.height = "auto";
   if (tep.length) clearAttachments();
+  veTinChen(cid, msg, tep, chu);
+  ws.send(JSON.stringify({ action: "steer", session_id: sid, message: chu, client_id: cid, goal: !!goal }));
+  syncActiveUI();
+  return true;
+}
+// Bong bóng của một tin chen giữa lượt, kèm dòng trạng thái "đã gửi, đã đọc".
+function veTinChen(cid, msg, tep, chu) {
   appendUserMessage(msg, tep);
   const _ds = chatArea.querySelectorAll(".msg-user"), div = _ds[_ds.length - 1];
-  recordTurn("user", chu, tep);
+  recordTurn("user", chu || msg, tep);
   if (div) {
     div.classList.add("msg-steer");
     const note = document.createElement("div");
@@ -3431,9 +3472,6 @@ function guiBoSung(msg, atts, goal) {
     div.appendChild(note);
     _boSungEl[cid] = note;
   }
-  ws.send(JSON.stringify({ action: "steer", session_id: sid, message: chu, client_id: cid, goal: !!goal }));
-  syncActiveUI();
-  return true;
 }
 function trangThaiBoSung(data) {
   const ghi = (el, key) => { if (el) el.textContent = window.t(key); };
@@ -3454,7 +3492,9 @@ function trangThaiBoSung(data) {
     el.appendChild(nut);
   };
   if (data.type === "steer_ack") {
+    if (nhanNoiChen(data)) return;
     const el = _boSungEl[data.client_id];
+    if (data.mode === "xong") { ghi(el, "app.steer_read"); return; }
     if (el) el._clientId = data.client_id;
     if (el && data.steer_id) { _boSungEl["s" + data.steer_id] = el; el._steerId = data.steer_id; }
     if (data.mode === "stopped") {
