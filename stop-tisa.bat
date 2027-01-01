@@ -7,5 +7,6 @@ REM KHONG dung timeout o day: chay an qua VBS se loi "Input redirection is not s
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0stop-tisa.ps1"
 REM Don cua so CMD den "TISA Agent" kieu cu con sot (flow moi chay an, khong tao cua so nay).
 taskkill /F /FI "IMAGENAME eq cmd.exe" /FI "WINDOWTITLE eq TISA BOT*" >nul 2>&1
+taskkill /F /FI "IMAGENAME eq cmd.exe" /FI "WINDOWTITLE eq TISA Agent*" >nul 2>&1
 echo Xong.
 exit /b 0
