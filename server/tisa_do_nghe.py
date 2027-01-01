@@ -359,6 +359,8 @@ def _lam(ds: List[str], ep: bool = False, bao: Optional[Callable[[str], None]] =
 
 
 def _xong(mon: str) -> None:
+    _nho["co"][mon] = True             # bảng tiến độ đổi sang "đã có" ngay, khỏi đợi lần soi sau
+    _nho["vua"][mon] = time.time()
     _tt["loi"].pop(mon, None)
     _tt["bo_qua"].pop(mon, None)
     da = _doc_so().get("da_co") or []
@@ -421,7 +423,7 @@ def yeu_cau() -> bool:
     return True
 
 
-_nho = {"luc": 0.0, "co": {}}
+_nho = {"luc": 0.0, "co": {}, "vua": {}}
 
 
 def trang_thai(moi: bool = False) -> dict:
@@ -429,7 +431,10 @@ def trang_thai(moi: bool = False) -> dict:
     if not la_may_chu():
         return {"may_chu": False, "ds": [], "du": True, "dang": False, "phan_tram": 100}
     if moi or time.time() - _nho["luc"] > 20:
-        _nho.update(co={m[0]: _co(m[0]) for m in MON}, luc=time.time())
+        luc = time.time()
+        co = {m[0]: _co(m[0]) for m in MON}
+        co.update({m: True for m, t in _nho["vua"].items() if t >= luc})       # món vừa xong ngay giữa lúc đang soi
+        _nho.update(co=co, luc=luc)
     ds = []
     for i, ten, d in MON:
         t = "co" if _nho["co"].get(i) else "dang" if _tt["mon"] == i else "loi" if i in _tt["loi"] else "bo_qua" if i in _tt["bo_qua"] or _bo_qua(i) else "cho"
