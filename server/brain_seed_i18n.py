@@ -173,3 +173,33 @@ def doi_ngon_ngu(root, ma: str) -> list:
         except Exception:
             continue
     return doi
+
+
+def doi_ten_cu(root) -> list:
+    """01/01/2027: sản phẩm đổi tên. Bộ não có từ trước còn vài ghi chú mẫu do máy viết mang tên cũ; đổi đúng những DÒNG
+    máy đã viết (trùng từng chữ với bản mẫu), dòng người dùng viết hay đã sửa giữ nguyên. Trả danh sách tệp đã đổi."""
+    import meta_tools
+    import tisa_ten
+    root = Path(root)
+    mau = [b for h in HAT_GIONG.values() for b in h.values()] + [meta_tools._VAULT_SCHEMA]
+    try:
+        mau.append((Path(__file__).resolve().parent.parent / "suite/brain-template/04-ket-qua/_gioi-thieu.md").read_text(encoding="utf-8"))
+    except OSError:
+        pass
+    doi = {d.replace(tisa_ten.TEN, tisa_ten.TEN_CU): d for b in mau for d in b.split("\n") if tisa_ten.TEN in d}
+    ra = []
+    for p in [root / "CLAUDE.md", root / "AGENTS.md", root / "04-ket-qua" / "_gioi-thieu.md", *_vi_tri(root).values()]:
+        try:
+            if p.is_symlink() or not p.is_file():
+                continue
+            b = p.read_bytes()
+            if tisa_ten.TEN_CU.encode() not in b:
+                continue
+            ds = b.decode("utf-8").split("\n")
+            moi = [(doi.get(d.rstrip("\r"), d.rstrip("\r")) + ("\r" if d.endswith("\r") else "")) for d in ds]
+            if moi != ds:
+                p.write_bytes("\n".join(moi).encode("utf-8"))
+                ra.append(p.name)
+        except (OSError, UnicodeDecodeError):
+            continue
+    return ra

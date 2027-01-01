@@ -448,6 +448,12 @@ def desktop_shortcut():
         note("Lối tắt Desktop", True, "máy không có Desktop, bỏ qua")
         return
     lt = desk / DESKTOP_LINK
+    cu = desk / ("TISA" + " BOT - Kết quả")      # lối tắt mang tên trước 01/01/2027: chỉ gỡ khi đúng là lối tắt tới thư mục này
+    try:
+        if os.path.lexists(cu) and os.path.realpath(cu) == str(dich.resolve()):
+            os.unlink(cu) if cu.is_symlink() or os.name != "nt" else os.rmdir(cu)
+    except OSError:
+        pass
     try:
         if os.path.lexists(lt):
             try:

@@ -47,7 +47,7 @@ B="{{BANG}}"
 2. Trong `--out-file` ghi **tên tệp**, tệp đó là gì, và những điểm chính bên trong để anh nắm được mà chưa cần mở tệp.
 3. **Tài liệu, trang tính, slide, PDF: đưa lên Google Drive** nếu TISA Agent đang nối Google Drive và có quyền tạo tệp:
    - Chạy `drive JOB tep` để lấy đúng **thư mục Drive** và **tên tệp** (không tự đặt khác). Cấu trúc cố định: `TISA Agent - Kết quả đội AI / 01 Tài liệu | 02 Trang tính | 03 Trình chiếu | 04 PDF / năm / tháng`.
-   - Thư mục nào chưa có thì tạo đúng tên đó (tìm trước, có rồi thì dùng, không tạo trùng). Tải tệp lên, lấy link chia sẻ nội bộ của tệp.
+   - Thư mục nào chưa có thì tạo đúng tên đó (tìm trước, có rồi thì dùng, không tạo trùng). Riêng thư mục gốc: Drive đã có thư mục mang tên `thu_muc_goc_cu` thì để tiếp vào đó, đừng tạo thư mục gốc thứ hai. Tải tệp lên, lấy link chia sẻ nội bộ của tệp.
    - Chạy `link JOB --phan N --title ... --url <link Drive> --kind doc|sheet|file` để link hiện trên đầu kết quả.
    - Tệp trên Drive ghi thêm mã việc `JOB` vào mô tả để sau này tìm lại.
 4. **Chưa nối Google Drive hoặc thiếu quyền**: vẫn `ban-giao` tệp trên máy, và ghi thẳng một dòng "Chưa đưa lên Drive vì chưa nối Google Drive" vào phần bàn giao. Không được nói đã lên Drive khi chưa có link thật.

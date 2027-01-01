@@ -10,3 +10,7 @@ CA_HAI = (TEN, TEN_CU)
 def nan(ten: str) -> str:
     """Tên đã lưu từ trước trùng đúng tên mặc định cũ thì coi như tên mặc định mới; tên người dùng tự đặt giữ nguyên."""
     return TEN if str(ten or "").strip() == TEN_CU else ten
+
+# Một câu trong lời dặn gốc: bộ nhớ, ghi chú, tin nhắn cũ của người dùng còn ghi tên cũ nên phải nói rõ là cùng một thứ.
+KHOI_PROMPT = (f"\n\nPhần mềm này tên là {TEN} (trước 01/01/2027 tên là {TEN_CU}, cùng một thứ). Bộ nhớ, ghi chú, tin nhắn cũ còn ghi "
+               f"tên cũ thì hiểu là {TEN}. Khi nhắc tới phần mềm hoặc xưng tên mặc định, luôn nói {TEN}.\n")

@@ -526,7 +526,9 @@ def cmd_drive(a):
     ngay = str(j.get('date') or time.strftime('%Y-%m-%d'))[:10]
     y, ym = ngay[:4], ngay[:7]
     ten = '%s - %s - %s' % (ngay, _ten_gon(j.get('title')), p.name)
-    out({'thu_muc': ['TISA Agent - Kết quả đội AI', ten_vi, y, ym], 'ten_tep': ten,
+    goc = ' - Kết quả đội AI'
+    out({'thu_muc': ['TISA Agent' + goc, ten_vi, y, ym], 'ten_tep': ten,
+         'thu_muc_goc_cu': 'TISA' + ' BOT' + goc,      # Drive đã có thư mục gốc tên cũ thì dùng tiếp, không tạo thư mục thứ hai
          'link_loai': 'sheet' if loai.startswith('02') else 'doc', 'ma_viec': a.job})
 
 

@@ -36,6 +36,7 @@ import github_gate
 import github_repos
 import github_store
 import localefmt
+import tisa_ten
 from github_api import GitHubError
 
 MAX_FIX_ROUNDS = 3          # spec 9.4, owner 2026-10-27
@@ -46,6 +47,7 @@ POLL_SLOW_S = 120
 FAST_WINDOW_S = 600
 LOG_TAIL = 6000
 FIX_MARKER = "[TISA Agent GitHub]"
+FIX_MARKER_CU = "[" + tisa_ten.TEN_CU + " GitHub]"      # tin đã lưu trước khi đổi tên
 
 Notify = Callable[[str, str, bool], Awaitable[Any]]
 StartTurn = Callable[[str, str], Awaitable[bool]]
@@ -528,7 +530,7 @@ async def after_turn(sid: str, brain: str, user_message: str = "") -> List[Dict[
     if not repos:
         return []
     # A turn the person started (not a fix round) resets the round count: it is a new instruction.
-    if user_message and not str(user_message).lstrip().startswith(FIX_MARKER):
+    if user_message and not str(user_message).lstrip().startswith((FIX_MARKER, FIX_MARKER_CU)):
         for r in repos:
             if st().get(sid, r["full_name"]):
                 st().update(sid, r["full_name"], fix_rounds=0)
@@ -1658,7 +1660,7 @@ async def rerun_ci(sid: str, full_name: str) -> Dict[str, Any]:
 
 def _is_review_turn(user_message: str) -> bool:
     s = str(user_message or "").lstrip()
-    return s.startswith(f"{FIX_MARKER} Review chéo")
+    return s.startswith((f"{FIX_MARKER} Review chéo", f"{FIX_MARKER_CU} Review chéo"))
 
 
 # ============================================================

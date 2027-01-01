@@ -39,6 +39,7 @@ import reaction_values as RV
 import team_migration
 import subscription_context_store
 import sqlite_tune
+import tisa_ten
 
 # DB nằm cùng nơi settings.json/.sessions.json (TISA_STATE_DIR, mặc định server/).
 _STATE_DIR = Path(os.getenv("TISA_STATE_DIR", str(Path(__file__).parent)))
@@ -3046,7 +3047,7 @@ class SessionStore:
         sess = self.get_session(session_id)
         if not sess or (sess.get("title") or "").strip():
             return None
-        if str(first_user_message or "").startswith("[TISA Agent]") or len(str(first_user_message or "").split()) <= 3:
+        if str(first_user_message or "").startswith(("[TISA Agent]", "[" + tisa_ten.TEN_CU + "]")) or len(str(first_user_message or "").split()) <= 3:
             # 31/12/2026: the first turn was cut short, so the first answer belongs to a later message: one that waited
             # behind it, wrapped in a note for the model (steer_inbox.followup_prompt), or just "go on". The chat is named
             # after what the owner typed first.

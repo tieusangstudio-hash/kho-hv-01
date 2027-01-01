@@ -1,4 +1,4 @@
-"""Vá giao diện CRM (gói Web CRM + Lead Page) trước khi đóng vào TISA Agent.
+"""Vá giao diện CRM (gói Web CRM + Lead Page) trước khi đóng vào TISA BOT.
 
 Chủ yêu cầu 10/11/2026: bảng Data Zalo / FB có cột STT đầu tiên, rồi Ngày đăng ký (ngày/tháng/năm + giờ), rồi Khách...
 Mỗi mục: (tệp trong crm-source.zip, [(chuỗi cũ, chuỗi mới), ...]). Chuỗi cũ phải có đúng 1 lần, không thì build dừng.

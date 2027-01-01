@@ -276,6 +276,7 @@ import agent_assets      # tài liệu & link gắn vào MỘT trợ lý (lưu t
 import agent_recall      # an assistant's memory loaded by search instead of whole (2026-11-27)
 import tisa_quy_trinh_khoi     # khối Đợi anh duyệt, Gửi kết quả và Quân Quy Trình (30/12/2026)
 import workflow_chat     # persona_cua_phien: kênh agent:/workflow: đổi cách _do_turn chạy lượt
+import tisa_ten         # tên sản phẩm, một chỗ duy nhất
 import tisa_core        # TISA Core (0.185.0): system assistant pinned in every brain
 import main_prompt_rendering  # pure shared prompt blocks; no live reads
 import main_attachment_rendering  # pure shared attachment templates; no live reads
@@ -1587,6 +1588,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     try:
         import tisa_thuc_thi
         base += tisa_thuc_thi.khoi_prompt()
+        base += tisa_ten.KHOI_PROMPT
     except Exception:  # noqa: BLE001 - thiếu file thì lượt chạy như cũ
         pass
     if include_memory and mem.strip():
@@ -11386,6 +11388,7 @@ def _sync_system_all_brains():
         for p in sorted(base.iterdir()):
             if p.is_dir() and not p.name.startswith("."):
                 system_sync.ensure_synced(p)
+                brain_seed_i18n.doi_ten_cu(p)      # ghi chú mẫu có từ trước khi đổi tên
     except Exception as e:
         print(f"[system sync all] {e}", file=__import__('sys').stderr)
 
@@ -37172,7 +37175,7 @@ def _github_session_info(sid: str) -> dict:
             if m.get("role") != "user":
                 continue
             text = chat_recall.strip_block(str(m.get("content") or "")).strip()
-            if text and not text.startswith("[TISA Agent GitHub]"):
+            if text and not text.startswith(("[TISA Agent GitHub]", "[" + tisa_ten.TEN_CU + " GitHub]")):
                 task = text
                 break
     except Exception:  # noqa: BLE001
