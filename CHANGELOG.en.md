@@ -8,10 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
-## [0.900.41] - 2027-01-01
+## [0.900.42] - 2027-01-01
 ### Improved
-- **TISA V6.41: Update now downloads the new version straight from tisaagent.com.** The whole version is downloaded first and TISA BOT only stops to switch, so it is offline for less time. If the network drops, the next press carries on from where it stopped and your current version keeps running. No sign-in and nothing to fill in again.
+- **TISA V6.42: Update now downloads the new version straight from tisaagent.com.** The whole version is downloaded first and TISA BOT only stops to switch, so it is offline for less time. If the network drops, the next press carries on from where it stopped and your current version keeps running. No sign-in and nothing to fill in again.
 - When an update cannot finish, the screen says why and what to do. A computer that has not been updated for a long time can use the one command at tisaagent.com/cap-nhat to go straight to the newest version; your data is kept.
+- **If an update goes wrong, TISA BOT goes back to the version you were using.** When the new version does not start, stops soon after, shows an error on the main page, or the computer goes off during the update, TISA BOT returns to the old version and keeps running, with your data and your own edits intact. The screen says why. If the disk is nearly full it tells you first and leaves the running version alone.
 
 ## [0.900.40] - 2027-01-01
 ### Added

@@ -6,10 +6,11 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
-## [0.900.41] - 2027-01-01
+## [0.900.42] - 2027-01-01
 ### Cải thiện
-- **Bộ TISA V6.41: bấm Cập nhật là tải bản mới thẳng từ tisaagent.com.** Tải xong trọn bản mới rồi TISA BOT mới tắt để đổi, nên thời gian tắt ngắn hơn. Mạng đứt giữa chừng thì lần bấm sau tải tiếp, máy vẫn chạy bản đang dùng. Không phải đăng nhập hay điền lại gì.
+- **Bộ TISA V6.42: bấm Cập nhật là tải bản mới thẳng từ tisaagent.com.** Tải xong trọn bản mới rồi TISA BOT mới tắt để đổi, nên thời gian tắt ngắn hơn. Mạng đứt giữa chừng thì lần bấm sau tải tiếp, máy vẫn chạy bản đang dùng. Không phải đăng nhập hay điền lại gì.
 - Cập nhật không được thì màn hình nói rõ lý do và cách xử lý. Máy để lâu chưa cập nhật có thêm một lệnh ở tisaagent.com/cap-nhat để lên thẳng bản mới nhất, dữ liệu giữ nguyên.
+- **Cập nhật gặp lỗi thì TISA BOT tự quay về bản đang dùng.** Bản mới không lên được, lên rồi tắt, trang chính báo lỗi, hay máy tắt giữa lúc cập nhật đều tự quay về và chạy lại như cũ, dữ liệu và phần sửa riêng giữ nguyên. Màn hình nói rõ vì sao. Ổ đĩa gần đầy thì báo trước, chưa đụng gì tới bản đang chạy.
 
 ## [0.900.40] - 2027-01-01
 ### Thêm mới
