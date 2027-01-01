@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.49] - 2027-01-01
+### Added
+- **TISA V6.49: every partner has a Start button.** Press it and the partner says hello, explains what it can do, then asks one question at a time. Most questions come with choices to tap, and "Suggest for me" helps when you are not sure. After the questions the partner sums up and starts on the first job.
+- **Partners read your second brain before they speak.** When your profile already holds your business, your customers and your tone of voice, the partner uses them and only asks for what is missing, so the answers fit your business.
+- **When the brain is still empty, Hà Hồ Sơ fills it with you first.** Hà asks a few easy questions and saves the answers to your business profile, so the whole team knows them. Other partners offer to send you to Hà when they see an empty profile.
+### Improved
+- **TISA Agent is the new name (former name TISA BOT)**, matching the address tisaagent.com. Your data, sign-in, chat history and private address stay the same and there is nothing you need to do. The desktop icon may keep the old name until you run the new installer once.
+- A partner's description (the i button) now fits in one view without scrolling.
+### Fixed
+- Thám Thị Trường on Windows no longer loses its scan log while antivirus software is holding the file.
+- Switching pages very quickly no longer causes hidden errors on the Connections, Channels and Account pages.
+
 ## [0.900.47] - 2027-01-01
 ### Improved
 - **TISA V6.47: version number changed to match the tisaagent.com edition.** Nothing changes for TISA Agent with the earlier activation and there is nothing you need to do.
