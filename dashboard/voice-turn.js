@@ -161,6 +161,7 @@
     this.turnAt = 0;           // mốc ms lượt hiện tại bắt đầu xử lý (V3: câu tiến độ)
     this.spoke = false;        // lượt này đã có chữ THẬT ra loa chưa
     this.fillerDone = false;   // câu tiến độ chỉ nói MỘT lần mỗi lượt
+    this.choTienDo = 0;        // 01/01/2027: loa vừa thưa ngay rồi thì câu tiến độ chờ ít nhất chừng này ms
   }
 
   VoiceTurn.prototype._recompute = function () {
@@ -241,9 +242,10 @@
     return acts.concat(this._recompute());
   };
 
-  VoiceTurn.prototype.turnStart = function (now) {
+  VoiceTurn.prototype.turnStart = function (now, daThua) {
     this.processing = true; this.tool = "";
     this.turnAt = now || Date.now();
+    this.choTienDo = daThua ? 9000 : 0;
     this.spoke = false; this.fillerDone = false;
     return this._recompute();
   };
@@ -262,7 +264,7 @@
   // sớm hơn vì chắc chắn còn lâu. Hàm chỉ quyết ĐẾN LÚC chưa; nói câu gì là việc của app.js.
   VoiceTurn.prototype.fillerCheck = function (now) {
     if (!this.processing || this.spoke || this.fillerDone || !this.turnAt) return [];
-    var wait = this.tool ? this.opts.fillerToolMs : this.opts.fillerMs;
+    var wait = Math.max(this.choTienDo, this.tool ? this.opts.fillerToolMs : this.opts.fillerMs);
     if ((now || Date.now()) - this.turnAt < wait) return [];
     this.fillerDone = true;
     return [{ type: "speak_filler" }];

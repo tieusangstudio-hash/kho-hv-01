@@ -12,7 +12,7 @@
   function bo_nao() { try { return W.currentBrainPath() || "brain"; } catch (e) { return "brain"; } }
   function hoi(u, d) {
     var o = d ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) } : { cache: "no-store" };
-    return W.fetch(u, o).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || t("giong.fail")); return j; }); });
+    return W.fetch(u, o).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || t("giong.fail")); if (d && /^\/settings\//.test(u)) { try { W.TISAVoiceMode.voice.quenSan(); } catch (e) {} } return j; }); });
   }
   // Bảng chung {kieu, chinh, bo, giong}. Máy chủ bản cũ hay người không có quyền: null, chỗ gọi vẽ như trước.
   function tai(moi) {

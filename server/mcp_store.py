@@ -24,6 +24,7 @@ import secrets_store
 import source_address
 import config as cfgmod
 from config import STATE_DIR
+import tep_nho
 
 # Registry bị ghi từ cả event-loop (endpoint) lẫn thread thường (zalo_login) →
 # khoá quanh mọi chu trình load-modify-save để không lost-update.
@@ -75,7 +76,7 @@ def _doc_tep(path):
         if lan:
             time.sleep(0.04 * lan)
         try:
-            chu = path.read_text(encoding="utf-8")
+            chu = tep_nho.doc(path)
             if not chu.strip():
                 raise ValueError("tệp rỗng")        # mất điện lúc đang ghi hay để lại tệp 0 byte: là hỏng, không phải danh sách trống
             d = json.loads(chu)

@@ -45,6 +45,7 @@ import urllib.request
 from pathlib import Path
 
 import tisa_chuyen_may as cm
+import tep_nho
 
 # Bộ cài thử (launchd) đặt PATH thiếu /usr/sbin: `screencapture` (chụp màn hình) và `scutil` nằm ở đó nên AI không chụp được
 # màn hình, không đọc được tên máy (thấy 21/11/2026 trên M4 của chủ). Bổ sung ngay lúc nạp, mọi tiến trình con (kể cả AI) đều nhận.
@@ -279,7 +280,7 @@ _luong = {"chay": False}
 # ================================================================ tiện ích
 def _doc(p: Path, mac_dinh=None):
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(tep_nho.doc(p))
     except (OSError, ValueError):
         return mac_dinh
 

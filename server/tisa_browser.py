@@ -38,6 +38,7 @@ from pathlib import Path
 
 import tisa_bieu_mau as BM
 import tisa_thao_tac_web as TT
+import tep_nho
 
 try:   # đứng ở đầu tệp: FastAPI đọc chú thích kiểu theo tên toàn cục
     from fastapi import Request
@@ -317,7 +318,7 @@ def tab_cua_chat(ds: list, c=None) -> list:
 
 def _doc_hs() -> dict:
     try:
-        d = json.loads(TEP_HS.read_text(encoding="utf-8"))
+        d = json.loads(tep_nho.doc(TEP_HS))
         if isinstance(d.get("ds"), list) and d["ds"]:
             for x in d["ds"]:
                 if x.get("khung") and x.get("ten") == TEN_NGAM_CU:

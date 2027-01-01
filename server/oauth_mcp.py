@@ -28,6 +28,7 @@ import localefmt
 import secrets_store
 from config import STATE_DIR
 from pathlib import Path
+import tep_nho
 
 _STORE_PATH = STATE_DIR / ".oauth_mcp.json"
 _pending = {}    # state -> {conn_id, verifier, token_endpoint, client_id, redirect_uri, ts}
@@ -53,7 +54,7 @@ def _doc_kho() -> dict:
         if lan:
             time.sleep(0.04 * lan)
         try:
-            d = json.loads(_STORE_PATH.read_text(encoding="utf-8"))
+            d = json.loads(tep_nho.doc(_STORE_PATH))
             d = d if isinstance(d, dict) else {}
             _BAN_TOT[0] = d
             return json.loads(json.dumps(d))

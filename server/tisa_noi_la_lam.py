@@ -33,6 +33,7 @@ from fastapi import Request
 import tisa_ad as A
 import tisa_desktop as D
 import tisa_lop_phu as LP
+import tisa_noi_giong as G
 import tisa_noi_lenh as L
 import tisa_noi_ve as VE
 import tisa_noi_web as W
@@ -677,6 +678,7 @@ def _tai_khoan() -> str:
 
 
 AI = None
+_CLAUDE = {"ai": None, "co": False, "luc": 0.0}
 
 
 def _ai() -> AINhanh:
@@ -684,6 +686,30 @@ def _ai() -> AINhanh:
     if AI is None:
         AI = AINhanh()
     return AI
+
+
+def _ai_claude() -> G.AIClaude:
+    if _CLAUDE["ai"] is None:
+        _CLAUDE["ai"] = G.AIClaude(_LUAT)
+    return _CLAUDE["ai"]
+
+
+def _co_claude() -> bool:
+    if time.time() - _CLAUDE["luc"] > 30:
+        _CLAUDE.update(luc=time.time(), co=G.co_claude())
+    return _CLAUDE["co"]
+
+
+def _lan_ai() -> list:
+    """AI nào hiểu lệnh, theo thứ tự. Chọn giọng Claude thì Claude trước; còn lại ChatGPT trước, hỏng hay chưa nối thì Claude đỡ ngay."""
+    ra = [_ai()] + ([_ai_claude()] if _co_claude() else [])
+    return ra[::-1] if _doc().get("kieu_giong") == "claude" else ra
+
+
+async def _mo_san():
+    for ai in _lan_ai():
+        if time.time() >= ai.nghi:
+            return await ai.chuan_bi()
 
 
 # ---------------------------------------------------------------- câu quen: AI hiểu cùng một câu giống nhau hai lần thì lần sau làm luôn, khỏi hỏi
@@ -776,8 +802,8 @@ class Viec:
     # ---- nghĩ trước: người dùng vừa ngưng lời, chưa chắc đã nói xong, AI cứ bắt đầu; nói xong thì lệnh đã có sẵn
     async def nghi_truoc(self):
         LP.cho_hop(LP.goi_hop(self.cau))
-        ai = _ai()
-        if self.san or not _doc().get("dong_y") or time.time() < ai.nghi:
+        ai = next((x for x in _lan_ai() if time.time() >= x.nghi), None)
+        if self.san or not _doc().get("dong_y") or ai is None:
             return
         m = await self.lay_man()
         if not m.w or "không đọc" in m.loi or self.san:
@@ -2691,8 +2717,10 @@ class Viec:
         return ""
 
     async def _dong(self, nhac, anh):
-        ai, co = _ai(), False
-        if time.time() >= ai.nghi:
+        co = False
+        for ai in _lan_ai():
+            if time.time() < ai.nghi:
+                continue
             try:
                 async for d in ai.dong(nhac, anh):
                     co = True
@@ -2706,6 +2734,7 @@ class Viec:
                 print("[noi_la_lam] AI nhanh lỗi: %s" % ai.loi, file=sys.stderr)
                 if co:
                     raise RuntimeError("AI dừng giữa chừng, anh ra lệnh lại giúp em")
+        ai = _lan_ai()[0]
         if not _CFG["ask"] and not (anh and _CFG["xem"]):
             raise RuntimeError("AI chưa sẵn sàng: %s" % (ai.loi or "chưa nối ChatGPT"))
         await self.gui({"t": "cham", "chu": "Đang dùng bộ não chính nên chậm hơn (%s)." % (ai.loi or "AI nhanh đang nghỉ")})
@@ -3576,7 +3605,7 @@ def khoi_chay(v: Viec, gui_ngay, nguon: str = "") -> asyncio.Task:
             gui_ngay({"t": "het", "dau": round(v.t_dau, 2), "tong": tong, "ai": v.dung_ai, "buoc": v.dem})
             _ghi_nk({"luc": time.strftime("%Y-%m-%d %H:%M:%S"), "cau": v.cau[:200], "nguon": nguon, "ai": v.dung_ai, "buoc": [x[:90] for x in v.da[:8]], "ket": v.ket[:200], "vet": v.vet[:8], "dau": round(v.t_dau, 2), "tong": tong})
             if _doc().get("dong_y"):
-                asyncio.ensure_future(_im(_ai().chuan_bi()))
+                asyncio.ensure_future(_im(_mo_san()))
     task = asyncio.create_task(chay())
     _DANG.update(viec=v, task=task)
     return task
@@ -3724,7 +3753,7 @@ class DieuPhoi:
         self.so_san = 0
         _doc_san(self.p)
         if _doc().get("dong_y"):
-            asyncio.ensure_future(_im(_ai().chuan_bi()))
+            asyncio.ensure_future(_im(_mo_san()))
 
     def _cho(self, c) -> Viec:
         if self.san is None or self.san.goc != c:
@@ -3907,10 +3936,13 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
             co, ly = await asyncio.to_thread(codex_realtime.realtime_available, config.read_settings())
         except Exception:  # noqa: BLE001
             co, ly = False, "loi"
+        d, claude = _doc(), await asyncio.to_thread(_co_claude)
+        kieu, viet = G.kieu(d, co, claude), await asyncio.to_thread(G.bang, d)
         return JSONResponse({"ok": True, "ho_tro": bool(p), "he": p.ten if p else "", "tro_nang": (not MAC) or bool(q.get("tro_nang")), "man_hinh": q.get("ghi_man_hinh") is not False,
                              "muc": D.muc_hien_tai(), "dung": bool(D._tt["dung"]), "dong_y": bool(_doc().get("dong_y")), "chatgpt": co, "chatgpt_ly_do": ly, "ai_loi": _ai().loi if time.time() < _ai().nghi else "",
                              "may": D._MAY_NAY if hasattr(D, "_MAY_NAY") else "",
-                             "song": co, "dong_y_song": bool(_doc().get("dong_y_song")), "giong": _giong(), "cac_giong": T.GIONG})
+                             "song": kieu == "chatgpt", "kieu_giong": kieu, "co_chatgpt": co, "co_claude": claude, **viet,
+                             "dong_y_song": bool(d.get("dong_y_song")), "giong": _giong(), "cac_giong": T.GIONG})
 
     @app.post("/noi-la-lam/api/cho-phep")
     async def nll_cp(request: Request):
@@ -3937,7 +3969,7 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
         if _tay_win() is not None:          # bật sẵn con chuột cam: lần bấm đầu tiên là thấy ngay
             asyncio.ensure_future(_im(asyncio.to_thread(D._mod_chuot(p)._tao_con_tro)))
         if _doc().get("dong_y"):
-            asyncio.ensure_future(_im(_ai().chuan_bi()))
+            asyncio.ensure_future(_im(_mo_san()))
         return JSONResponse({"ok": True})
 
     @app.post("/noi-la-lam/api/dung")
@@ -4015,7 +4047,7 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
                 except Exception as e:  # noqa: BLE001
                     yield json.dumps({"t": "nghi", "ly_do": "loi", "chu": T.loi_de_hieu("%s %s" % (type(e).__name__, e))}, ensure_ascii=False) + "\n"
                     return
-                t = asyncio.ensure_future(_im(_ai().chuan_bi()))
+                t = asyncio.ensure_future(_im(_mo_san()))
                 if d.get("chao"):
                     dp.phien.noi(str(d["chao"])[:120])
                 while True:
@@ -4072,7 +4104,15 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
     async def nll_giong(request: Request):
         if not duoc(request):
             return cam()
-        g = str((await than(request)).get("giong") or "")
-        if g in T.GIONG:
-            _ghi(giong=g)
-        return JSONResponse({"ok": g in T.GIONG, "giong": _giong()})
+        d = await than(request)
+        moi = {}
+        if d.get("giong") in T.GIONG:
+            moi["giong"] = d["giong"]
+        if d.get("kieu") in G.KIEU:
+            moi["kieu_giong"] = d["kieu"]
+        if any(x["id"] == d.get("giong_viet") for x in G.bang({})["cac_giong_viet"]):
+            moi["giong_viet"] = d["giong_viet"]
+        if moi:
+            _ghi(**moi)
+            asyncio.ensure_future(_im(_mo_san()))
+        return JSONResponse({"ok": bool(moi), "giong": _giong()})

@@ -341,7 +341,7 @@ class _May:
             # Trình duyệt xin sẵn vài khúc một lúc, máy đọc làm lần lượt: còn câu trước đang ra tiếng thì chưa phải là treo.
             while True:
                 try:
-                    dau = await asyncio.wait_for(h.get(), CHO_TIENG)
+                    dau = await _cho(h, CHO_TIENG)
                     break
                 except asyncio.TimeoutError:
                     if min(self.hang) == i or not self.song():
@@ -357,7 +357,7 @@ class _May:
                 k = dau
                 while k[0] == "am":
                     yield k[1]
-                    k = await asyncio.wait_for(h.get(), CHO_TIENG)
+                    k = await _cho(h, CHO_TIENG)
             finally:
                 self._bo(i)
         return _ra()
@@ -369,6 +369,17 @@ class _May:
                 self._gui({"huy": i})
             except Exception:  # noqa: BLE001
                 pass
+
+
+async def _cho(h: asyncio.Queue, giay: float):
+    """Chờ máy đọc, đếm theo từng nhịp nửa giây. Cả máy chủ đứng 9 giây thì chỉ tính là một nhịp: trước đây nó tính đủ 9 giây, cho là máy đọc treo
+    rồi bỏ câu đang đọc dở, trong khi tiếng đã nằm sẵn trong ống (nghe giọng khác đọc lại nguyên câu, 01/01/2027)."""
+    for _ in range(max(1, round(giay * 2))):
+        try:
+            return await asyncio.wait_for(h.get(), 0.5)
+        except asyncio.TimeoutError:
+            pass
+    raise asyncio.TimeoutError
 
 
 _MAY = _May()
@@ -609,8 +620,8 @@ def quyet(text: str, voice: str, sid: str, brain: str, en: str, cfg: dict, ai: s
     return {"viet": "", "edge": EDGE[gioi], "thay": ""} if rieng and nha in ("edge", "viet") or nha == "viet" else {}
 
 
-async def cho_tts(text: str, voice: str, rate: str, en: str, sid: str, brain: str, cfg: dict, ai: str = ""):
-    """Cho GET /tts: (generator mp3 hoặc None, giọng Edge phải dùng thay hoặc "")."""
+async def cho_tts(text: str, voice: str, rate: str, en: str, sid: str, brain: str, cfg: dict, ai: str = "", tu: float = 0.0, cat: bool = False):
+    """Cho GET /tts: (generator mp3 hoặc None, giọng Edge phải dùng thay hoặc ""). `tu`, `cat`: xem tisa_giong_giu."""
     try:
         q = await asyncio.to_thread(quyet, text, voice, sid, brain, en, cfg, ai)
     except Exception as e:  # noqa: BLE001 - chọn giọng hỏng thì đọc như trước, không được câm
@@ -618,7 +629,9 @@ async def cho_tts(text: str, voice: str, rate: str, en: str, sid: str, brain: st
         return None, "" if not voice.startswith("viet:") else EDGE["f"]
     if q.get("viet"):
         try:
-            gen = await doc(text, q["viet"], rate)
+            import tisa_giong_giu as giu
+            k = ("viet", q["viet"], str(rate), _sach(text))
+            gen = await giu.mo(k, lambda: doc(text, q["viet"], rate), tu, giu.tep_thua(k) if cat else None)
             if q.get("thay"):
                 import tisa_giong_du_phong as dp
                 dp.bao_thay(q["thay"], THEO_ID[q["viet"]]["ten"])

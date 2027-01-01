@@ -22906,6 +22906,8 @@ async def tts(
     sid: str = Query(""),
     brain: str = Query("brain"),
     ai: str = Query(""),
+    tu: float = Query(0.0, ge=0, le=3600),
+    thua: str = Query(""),
 ):
     """Sinh audio đúng nhà cung cấp đã chọn; lỗi không được âm thầm đổi giọng (giọng Việt miễn phí có giọng dự phòng, trình duyệt
     hiện một dòng báo khi đang đọc tạm: tisa_giong_du_phong).
@@ -22914,7 +22916,8 @@ async def tts(
     answer is read in English, a Vietnamese one keeps the Vietnamese way of saying English words.
 
     `sid`, `brain`: hội thoại đang đọc, để biết cộng sự nào đang nói (tisa_giong_viet: mỗi cộng sự một giọng).
-    `ai`: mã cộng sự đang nói, cho các trang không có hội thoại (tisa-doc.js: lời chào của Đạt, Hân ở Hội nhóm, Tâm ở Đội Quân)."""
+    `ai`: mã cộng sự đang nói, cho các trang không có hội thoại (tisa-doc.js: lời chào của Đạt, Hân ở Hội nhóm, Tâm ở Đội Quân).
+    `tu`: đọc tiếp từ giây thứ mấy của câu (loa khựng giữa câu). `thua` = "1": câu thưa ngay, cất tiếng trên đĩa (tisa_giong_giu)."""
     import sys
     from fastapi import HTTPException, Response
     if voice == "auto":
@@ -22929,7 +22932,7 @@ async def tts(
     # Range trên một stream không có Content-Length.
     _stream_headers = {"Cache-Control": "no-cache", "Accept-Ranges": "none"}
     import tisa_giong_viet as _gv
-    _viet, _edge_thay = await _gv.cho_tts(text, voice, rate, en, sid[:120], brain[:400], cfg, ai[:120])
+    _viet, _edge_thay = await _gv.cho_tts(text, voice, rate, en, sid[:120], brain[:400], cfg, ai[:120], tu, thua == "1")
     if _viet is not None:
         return StreamingResponse(_viet, media_type="audio/mpeg", headers=_stream_headers)
     if _edge_thay:
@@ -22946,8 +22949,13 @@ async def tts(
         if _gdp.ap_dung(doc, spoken_voice):
             kieu, gen = await _gdp.doc(doc, spoken_voice, rate)
             return StreamingResponse(gen, media_type=kieu, headers=_stream_headers)
-        _first, gen = await _tts_edge_stream(doc, spoken_voice, rate)
-        return StreamingResponse(gen, media_type="audio/mpeg", headers=_stream_headers)
+        import tisa_giong_giu as _giu
+        _k = ("edge", spoken_voice, rate, doc)
+
+        async def _edge_moi():
+            return (await _tts_edge_stream(doc, spoken_voice, rate))[1]
+        return StreamingResponse(await _giu.mo(_k, _edge_moi, tu, _giu.tep_thua(_k) if thua == "1" else None),
+                                 media_type="audio/mpeg", headers=_stream_headers)
 
     audio = b""
     try:
@@ -22965,6 +22973,13 @@ async def tts(
     if not audio:
         raise HTTPException(502, localefmt.chu("TTS không trả audio.", "TTS returned no audio."))
     return Response(content=audio, media_type="audio/mpeg", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/tts/thua-ngay")
+def tts_thua_ngay(lang: str = Query("vi")):
+    """Các câu loa thưa ngay khi người dùng vừa nói xong, trước khi bộ não trả lời (dashboard/tisa-thua-ngay.js)."""
+    import tisa_giong_giu
+    return {"ok": True, "cau": tisa_giong_giu.cau_thua(anh=tisa_giong_giu.la_tieng_anh(lang))}
 
 
 # ============================================
@@ -24801,11 +24816,12 @@ async def _persist_turn(store, conv_sid, brain, user_message, final_text, turn_s
     # A Bàn với Agent turn: the conversation log and self-learning read this as the owner's own words, so the
     # customer's messages in its block stay out of them (inbox_agent_chat.owner_words).
     user_message = inbox_agent_chat.owner_words(user_message)
-    log_conversation(brain, user_message, clean)
+    await asyncio.to_thread(log_conversation, brain, user_message, clean)
     # 0.188.0 (spec 12.3): a memory the model wrote during this turn without a source gets one: this chat, today.
     try:
-        memory_control.stamp_new_facts(_brain_memory_dir(brain), since=turn_started or time.time() - 1800,
-                                       source=f"chat {time.strftime('%Y-%m-%d')} ({str(conv_sid)[:8]})")
+        await asyncio.to_thread(lambda: memory_control.stamp_new_facts(
+            _brain_memory_dir(brain), since=turn_started or time.time() - 1800,
+            source=f"chat {time.strftime('%Y-%m-%d')} ({str(conv_sid)[:8]})"))
     except Exception as _e:  # noqa: BLE001
         print(f"[memory stamp] {type(_e).__name__}: {_e}", file=sys.stderr)
     # Rewire: đưa lượt vào hàng đợi học. `enqueue` chỉ đọc config + cộng bộ đếm dưới khoá
@@ -24907,6 +24923,7 @@ async def _chat_socket(ws):
     # không huỷ job; kết nối mới nhận snapshot để xem hoặc Stop tiếp.
     conn_tag = f"chat:{uuid.uuid4().hex[:8]}"
     client_id = uuid.uuid4().hex
+    _cua = str((getattr(ws, "query_params", None) or {}).get("cua") or client_id)[:60]      # mã cửa sổ: nối lại vẫn là nó (app.js)
     _real_ws = ws                       # ws THẬT; mỗi lượt dùng proxy (bơm session_id + khoá ghi)
     store = get_store()
 
@@ -24935,7 +24952,7 @@ async def _chat_socket(ws):
         # reconnects and resyncs from `hello` instead of hanging on a half-dead connection.
         asyncio.ensure_future(_real_ws.close(code=1011))
 
-    _CHAT_RUNTIME.add_client(client_id, send_client, _drop_client)
+    _CHAT_RUNTIME.add_client(client_id, send_client, _drop_client, _cua)
     await send_client({
         "type": "hello",
         "stop_tag": conn_tag,
@@ -27091,12 +27108,13 @@ async def _chat_socket(ws):
                 """Khép lượt nói: `doc` là phần chưa đọc ra loa, `luu` là bản ghi vào kho phiên (mặc định y như câu nói)."""
                 if doc:
                     await send_raw({"type": "stream", "content": doc, "session_id": conv_sid, "lane": "voice"})
+                # 01/01/2027: gửi câu trả lời TRƯỚC rồi mới ghi kho và trí nhớ. Máy bận thì bước ghi mất nhiều giây, loa phải chờ theo.
+                await send_raw({"type": "response", "content": cau, "session_id": conv_sid,
+                                "lane": "voice", "engine": nao, "model": model, **them})
                 try:
                     await _persist_turn(store, conv_sid, brain, user_message, luu or cau)
                 except Exception:
                     pass
-                await send_raw({"type": "response", "content": cau, "session_id": conv_sid,
-                                "lane": "voice", "engine": nao, "model": model, **them})
                 await send_raw({"type": "turn_done", "session_id": conv_sid})
                 _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
 
@@ -27987,6 +28005,8 @@ async def _chat_socket(ws):
                 user_message = payload.get("message", "").strip()
                 if not user_message:
                     continue
+                if payload.get("voice") or payload.get("loa"):      # cửa sổ vừa gửi là cửa sổ đọc trả lời, các cửa sổ khác chỉ hiện chữ
+                    _CHAT_RUNTIME.giu_loa(str(payload.get("session_id") or ""), _cua)
                 # Owner, 06/11/2026: a message typed on the phone, then the app swiped away, vanished from the chat and from
                 # History. It had gone into a socket the phone had already let die, so the server never got it. The page
                 # now keeps each typed message until `chat_ack` comes back and sends it again on the next socket; the id

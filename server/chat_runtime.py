@@ -48,6 +48,7 @@ class _Client:
     pending: Optional[asyncio.Future] = None
     since: float = 0.0
     backlog: deque = field(default_factory=deque)
+    cua: str = ""           # the browser window behind this socket: the same across reconnects
 
 
 @dataclass
@@ -108,10 +109,29 @@ class ChatRuntime:
     def __init__(self) -> None:
         self._clients: Dict[str, _Client] = {}
         self._jobs: Dict[str, ChatJob] = {}
+        self._loa: Dict[str, str] = {}      # session -> the window that talks with it, see giu_loa
 
-    def add_client(self, client_id: str, writer: Writer, on_drop: Optional[Callable[[], None]] = None) -> None:
+    def add_client(self, client_id: str, writer: Writer, on_drop: Optional[Callable[[], None]] = None, cua: str = "") -> None:
         """`on_drop()` closes the page's socket when the runtime gives up on it (stuck sends)."""
-        self._clients[client_id] = _Client(writer, on_drop)
+        self._clients[client_id] = _Client(writer, on_drop, cua=cua or client_id)
+
+    def giu_loa(self, session_id: str, cua: str) -> None:
+        """The window that just SPOKE in this chat is the one that reads its answers aloud (01/01/2027).
+
+        Owner: "two voices answer, a man first, then a woman repeats the same sentence three seconds later". Every open
+        window of the same chat with its speaker on used to read the answer, each with its own voice."""
+        if session_id and cua:
+            self._loa.pop(session_id, None)
+            self._loa[session_id] = cua
+            while len(self._loa) > 300:
+                self._loa.pop(next(iter(self._loa)))
+
+    def _im_loa(self, session_id: str, event: dict) -> tuple:
+        """(window that reads this event, the same event with the speaker off for the others), ("", None) when anyone may read."""
+        loa = self._loa.get(session_id, "") if event.get("type") in ("stream", "response", "push") else ""
+        if not loa or event.get("tts") is False or not any(c.cua == loa for c in self._clients.values()):
+            return "", None
+        return loa, {**event, "tts": False}
 
     def remove_client(self, client_id: str) -> None:
         c = self._clients.pop(client_id, None)
@@ -259,7 +279,10 @@ class ChatRuntime:
             return
         now = asyncio.get_running_loop().time()
         sends = []
+        goi = event
+        loa, im = self._im_loa(session_id, event)
         for cid, c in list(self._clients.items()):
+            event = im if loa and c.cua != loa else goi
             if c.pending is not None or c.backlog:
                 # This page is still busy with an earlier event (`pending` clears only once the next one is taken
                 # from the backlog, so order holds): queue behind it, or give up on it.

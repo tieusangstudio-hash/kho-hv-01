@@ -134,8 +134,8 @@ NGUONG_KHOP_AM = 0.6
 NGUONG_KHOP_TU = 0.4
 
 
-def khop_ban_nhap(nhap, nghe) -> tuple:
-    """(có dùng được chữ Groq không, độ giống theo chữ, độ giống theo âm).
+def khop_ban_nhap(nhap, nghe, byte: int = 0) -> tuple:
+    """(có dùng được chữ Groq không, độ giống theo chữ, độ giống theo âm). `byte`: cỡ bản ghi, 0 = không biết.
 
     Bản nháp rỗng thì không có gì để đối chiếu: dùng Groq như cũ.
     """
@@ -155,6 +155,10 @@ def khop_ban_nhap(nhap, nghe) -> tuple:
         am = difflib.SequenceMatcher(None, ka, kb, autojunk=False).ratio() if ka and kb else 0.0
     except Exception:
         pass
+    # 01/01/2027: trình duyệt chỉ kịp chép một hai chữ ("đỡ") mà tai nghe trọn câu thì bản nháp quá ngắn để làm bằng chứng: tin tai,
+    # miễn là bản ghi đủ dài cho chừng ấy chữ (Whisper bịa lời trên bản ghi ngắn thì không đủ).
+    if len(wa) <= 2 and 5 <= len(wb) <= 30 and byte >= len(wb) * 900:
+        return True, round(tu, 2), round(am, 2)
     return (tu >= NGUONG_KHOP_TU or am >= NGUONG_KHOP_AM), round(tu, 2), round(am, 2)
 
 

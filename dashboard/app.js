@@ -1,6 +1,15 @@
 // Lấy host động → mở từ máy khác / đổi cổng vẫn chạy (không hardcode localhost)
 const WS_ORIGIN = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}`;
-const WS_URL = `${WS_ORIGIN}/ws`;
+// 01/01/2027: mã của cửa sổ này. Máy chủ nhờ nó biết cửa sổ nào vừa nói để CHỈ cửa sổ đó đọc trả lời (hai cửa sổ cùng đọc là nghe hai giọng
+// nối nhau). Tải lại trang vẫn là mã cũ; nhân đôi thẻ thì ra mã mới, vì chỉ ghi lúc rời trang và đọc xong là xoá.
+const CUA_SO = (() => {
+  let m = "";
+  try { m = sessionStorage.getItem("tisa.cua") || ""; sessionStorage.removeItem("tisa.cua"); } catch (e) {}
+  m = m || Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try { addEventListener("pagehide", () => { try { sessionStorage.setItem("tisa.cua", m); } catch (e) {} }); } catch (e) {}
+  return m;
+})();
+const WS_URL = `${WS_ORIGIN}/ws?cua=${CUA_SO}`;
 let ws = null;
 let isProcessing = false;      // = phiên ĐANG XEM có lượt chạy không (dẫn xuất từ turns[savedSessionId])
 let cancelledTurn = false;     // (giữ để tương thích - không còn dùng)
@@ -271,6 +280,7 @@ const voice = new TISAVoice({
     text = veTinTuGiong(text);   // luật CHỜ / DỪNG của đạo diễn: trả "" khi không gửi
     if (text) sendMessage(text);
   },
+  onChotCau: (text) => { _thua = null; thuaNgay(text); },   // vừa dứt lời: thưa liền, chưa chờ tai nghe lại
   onEnd: () => {
     voiceBtn.classList.remove("recording");
     // Hands-free: giữ trạng thái chờ nghe lại, đừng reset về SẴN SÀNG cho đỡ nháy.
@@ -537,6 +547,32 @@ function runActions(acts) {
   });
 }
 
+// ---- Thưa ngay (01/01/2027, tisa-thua-ngay.js) ----
+// Chủ: "anh đặt câu hỏi thì phản hồi lại ngay là dạ anh Sang, em đang phân tích và để em làm cho anh, tí nữa quét được thì mới trả lời tiếp".
+// Chỉ dùng câu đã tải sẵn tiếng: chưa có sẵn mà chờ dựng thì câu thưa lại chắn trước câu trả lời.
+let _thua = null;   // { cau, luc, cho }; cho: lời vừa thưa chưa gửi đi
+const thuaBo = window.TISAThuaNgay ? new window.TISAThuaNgay.Bo({
+  url: c => voice.duongThua(c), dem: voice.sanCo,
+  lang: () => { try { return window.TISAI18n ? window.TISAI18n.lang() : "vi"; } catch (e) { return "vi"; } },
+}) : null;
+function sanThua(moi) {
+  if (!thuaBo || voiceMode === "live") return;
+  if (moi) voice.quenSan();
+  thuaBo.chuanBi(() => !handsFree || turn.processing || voice.isSpeaking());
+}
+function dangThua() { return !!(_thua && _thua.cho && Date.now() - _thua.luc < 60000); }
+function vuaThua() { return !!(_thua && Date.now() - _thua.luc < 20000); }
+function layThua() { const c = dangThua() ? _thua.cau : ""; if (_thua) _thua.cho = false; return c; }
+function thuaNgay(text) {
+  if (!thuaBo || !handsFree || voiceMode === "live" || !voice.ttsEnabled || voice.isSpeaking()) return;
+  const V = window.TISAVoiceTurn, sid = sidTieng();
+  if (V.isWaitPhrase(text) || V.isStopPhrase(text)) return;
+  const cau = thuaBo.chon(text, sid && turns[sid] && turns[sid].running ? "chung" : "");
+  if (!cau) return;
+  _thua = { cau, luc: Date.now(), cho: true };
+  voice.enqueueSpeak(cau, { uncounted: true });
+}
+
 // Chữ nghe xong -> đạo diễn quyết: gửi (trả lại chữ), chờ, hay dừng (trả "").
 function veTinTuGiong(text) {
   const acts = turn.endpoint(text || "");
@@ -588,7 +624,7 @@ function guiTuCuocGoi(text) {
   const msg = String(text || "").trim(), sid = _callSid;
   if (!msg || !sid) return;
   if ((turns[sid] && turns[sid].running) || !ws || ws.readyState !== WebSocket.OPEN) { xepCauChoLuot(msg); return; }
-  voice.stopSpeaking();
+  if (!dangThua()) { voice.stopSpeaking(); thuaNgay(msg); }      // đang thưa câu này thì đừng cắt
   cum.reset();
   ketThucTheoLoi(false);
   voice.resetSpokenWords();
@@ -597,8 +633,8 @@ function guiTuCuocGoi(text) {
   _goiTrong = false;
   turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
   setSessionRunning(sid, true);
-  runActions(turn.turnStart());
-  const payload = { message: boiNguCanh(msg, true), brain: currentBrainPath(), session_id: sid, voice: true, origin_chat: "",
+  runActions(turn.turnStart(0, vuaThua()));
+  const payload = { message: boiNguCanh(msg, true, layThua()), brain: currentBrainPath(), session_id: sid, voice: true, origin_chat: "",
                     voice_input: true, voice_turn_id: String(turns[sid].id), wf_run: false, client_msg_id: newSid() };
   _trackUnacked(sid, msg, [], payload);
   _sendUnacked(_unacked[_unacked.length - 1]);
@@ -1566,12 +1602,12 @@ function handleMessage(data) {
       // chen một bản tin vào giữa câu người dùng là cắt ngang họ. Hoãn tới lúc rảnh.
       // Khối thẻ mục tiêu (Resonance M4, chat-resonance.js) đã vẽ ở bong bóng trên: bóc khỏi bản dùng để ĐỌC.
       if (window.TISAResonance) data.content = window.TISAResonance.tach(data.content || "").clean;
-      if (coTieng) docTinDay(data.content || "", el);
+      if (coTieng && data.tts !== false) docTinDay(data.content || "", el);
       try { if (el) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
     } else {
       try { nudgeCheck(data.session_id, data.content || ""); } catch (e) {}
       // Kết quả việc nền của cộng sự đang gọi, lúc anh đang xem chỗ khác: vẫn đọc cho anh nghe.
-      if (coTieng && !daGoi && !/TISA_NHO/.test(data.content || "")) docTinDay(window.TISAResonance ? window.TISAResonance.tach(data.content || "").clean : (data.content || ""), null);
+      if (coTieng && data.tts !== false && !daGoi && !/TISA_NHO/.test(data.content || "")) docTinDay(window.TISAResonance ? window.TISAResonance.tach(data.content || "").clean : (data.content || ""), null);
     }
     // Đang xem phiên KHÁC thì tin vẫn nằm trong kho phiên (server ghi trước khi bắn), chỉ là
     // không hiện ở khung đang mở. Làm tươi Lịch sử để phiên đó nổi lên - không thì kết quả
@@ -1640,7 +1676,7 @@ function handleMessage(data) {
   if (data.type === "status") {
     if (t) t.running = true;
     setSessionRunning(sid, true);
-    if (coTieng) runActions(turn.turnStart());
+    if (coTieng) runActions(turn.turnStart(0, vuaThua()));
     if (isActive) { showActivity(escapeHtml(data.content || "")); syncActiveUI(); }
   } else if (data.type === "tool_call") {
     if (t && window.TISASteps) t.buoc = window.TISASteps.nhan(t.buoc, data);
@@ -2317,12 +2353,14 @@ function sendMessage(text, opts) {
   }
   const _goiO = handsFree && !goiNgoaiManHinh();   // tin này thuộc cuộc gọi; gõ cho cộng sự KHÁC lúc đang gọi thì là tin thường
   if (_goiO || !handsFree) {
-    voice.stopSpeaking();
+    if (!(_goiO && _tuGiong && dangThua())) voice.stopSpeaking();      // đang thưa chính câu này thì đừng cắt
     cum.reset();
     ketThucTheoLoi(false);       // bong bóng trước vẽ đủ
     voice.resetSpokenWords();    // lượt mới đếm từ đã đọc lại từ 0
     lamNongDoc();
     nhapGiong("");               // bong bóng nháp (chữ đang nghe) nhường chỗ cho tin thật
+    // Chữ nháp quá ngắn nên chưa thưa, mà tai nghe ra trọn câu: thưa lúc gửi.
+    if (_goiO && _tuGiong && !dangThua() && !(opts && opts.adaptive)) thuaNgay(msg);
   }
   // Voice V3: đang ở phiên Live mà GÕ chữ thì đẩy thẳng vào phiên Live (cùng một cuộc nói
   // chuyện, TISA BOT đáp bằng giọng), không mở lượt chat riêng. Có file đính kèm thì đi đường thường.
@@ -2391,13 +2429,13 @@ function sendMessage(text, opts) {
   // ngắt lời. Đứng SAU khối file ghim và TRƯỚC câu hỏi; rỗng thì không chèn gì.
   // `voice`: đang nói chuyện bằng giọng (tin từ mic, HAY gõ chữ khi mic rảnh tay đang bật):
   // câu trả lời sẽ đọc ra loa nên model phải trả lời ngắn như người đang nói (V3).
-  outMsg = boiNguCanh(outMsg, _tuGiong || _goiO);
+  outMsg = boiNguCanh(outMsg, _tuGiong || _goiO, _tuGiong ? layThua() : "");
 
   chatInput.value = ""; chatInput.style.height = "auto";
   clearAttachments();
   turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq };
   setSessionRunning(sid, true);
-  if (sid === sidTieng()) runActions(turn.turnStart());
+  if (sid === sidTieng()) runActions(turn.turnStart(0, vuaThua()));
   showActivity(window.t("app.act_thinking"));   // hiện NGAY trong khung chat, không đợi server báo
   syncActiveUI();
   // Server đóng dấu model đang chạy cho phiên ngay từ tin đầu -> bar hiện "ghim" tại chỗ.
@@ -2412,7 +2450,7 @@ function sendMessage(text, opts) {
   delete _gocCongSu[sid];
   const adaptiveMeta = adaptiveCapable && opts && opts.adaptive;
   const payload = { message: outMsg, voice_text: adaptiveMeta ? msg : undefined, brain: currentBrainPath(), session_id: sid,
-                          voice: _tuGiong || _goiO, origin_chat: _goc,
+                          voice: _tuGiong || _goiO, loa: !!voice.ttsEnabled, origin_chat: _goc,
                           voice_input: _tuGiong, voice_turn_id: String(turns[sid].id),
                           wf_run: !!(opts && opts.wfRun), ...(adaptiveMeta || {}) };
   if(adaptiveMeta) { adaptiveCurrent.set(sid,adaptiveMeta.utterance_id);adaptiveOutbox.set(adaptiveMeta.utterance_id,{payload,element:userElement,since:performance.now()}); }
@@ -2441,6 +2479,7 @@ function sendMessage(text, opts) {
   const _w = _pinWait; _pinWait = null;
   if (_w) _w.then(_send, _send); else _send();
   _tuGiong = false;
+  if (_goiO) setTimeout(sanThua, 1500);   // hội thoại vừa có mã: câu thưa của lần sau theo đúng giọng cộng sự
 }
 // Khối "[File đính kèm để ĐỌC ...]" đứng trước câu người dùng gõ. Dùng chung cho lượt chat thường
 // và tin có file gửi lúc đang gọi Live (0.236.0), để F5 dựng lại bong bóng ảnh y như nhau.
@@ -2458,10 +2497,10 @@ function tinDocFile(atts, than) {
 }
 // Ngữ cảnh giao diện (trang, đoạn bôi đen, câu bị ngắt lời) rồi file đang ghim, bọc NGOÀI tin.
 // Thứ tự này chuNguoiGo gỡ ngược lại được, nên bong bóng vẫn chỉ hiện đúng câu người dùng gõ.
-function boiNguCanh(outMsg, voice) {
+function boiNguCanh(outMsg, voice, thua) {
   try {
     const ctxUi = window.TISAUiContext ? window.TISAUiContext.build({
-      page: nguCanhTrang(), selection: nguCanhChon(), interruptedAt: _ngatLoiTai, voice: voice,
+      page: nguCanhTrang(), selection: nguCanhChon(), interruptedAt: _ngatLoiTai, voice: voice, thua: thua || "",
     }) : "";
     if (ctxUi) outMsg = `${ctxUi}\n\n${outMsg}`;
   } catch (e) {}
@@ -5461,6 +5500,7 @@ voiceBtn.addEventListener("click", () => {
     adaptive.start();
     voice.startListening();
     sanGoi();
+    sanThua(true);
   } else {
     tatRanhTay();
   }

@@ -273,7 +273,7 @@ async def transcribe_upload(cfg: dict, data: bytes, filename: str = "voice.webm"
             break
         # Log chỉ ghi SỐ ĐO (độ dài, độ giống), không ghi lời người dùng.
         if draft:
-            ok, word_sim, sound_sim = stt.khop_ban_nhap(draft, text)
+            ok, word_sim, sound_sim = stt.khop_ban_nhap(draft, text, len(data))
             print(f"[stt] tai={name} audio={len(data) // 1024}KB nhap={len(draft.split())}tu tai={len(text.split())}tu "
                   f"giong_tu={word_sim} giong_am={sound_sim} -> {'tai' if ok else 'GIU NHAP'}", file=sys.stderr)
             if not ok:

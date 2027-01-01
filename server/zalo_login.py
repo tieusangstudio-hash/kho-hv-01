@@ -25,6 +25,7 @@ import mcp_store
 import localefmt
 import winproc
 from config import STATE_DIR
+import tep_nho
 
 _TIMEOUT = 180        # QR Zalo sống ngắn - quá 3 phút coi như hết hạn
 _SESS_TTL = 900
@@ -94,8 +95,7 @@ def _qr_from_event(obj, home):
 def _registry(home) -> dict:
     """ownId -> display name from the CLI's `accounts.json` in one session folder; {} when absent or half written."""
     try:
-        with open(os.path.join(str(home or ""), ".zalo-agent-cli", "accounts.json"), encoding="utf-8") as f:
-            data = json.load(f)
+        data = json.loads(tep_nho.doc(os.path.join(str(home or ""), ".zalo-agent-cli", "accounts.json")))
     except (OSError, ValueError):
         return {}
     rows = data.get("accounts") if isinstance(data, dict) else data
@@ -165,8 +165,7 @@ def _read_registry_raw(home):
     """The CLI's `accounts.json` in one folder as (rows, wrapped): its account list, and whether the file keeps it under
     an "accounts" key. ([], False) when absent or unreadable."""
     try:
-        with open(os.path.join(str(home or ""), ".zalo-agent-cli", "accounts.json"), encoding="utf-8") as f:
-            data = json.load(f)
+        data = json.loads(tep_nho.doc(os.path.join(str(home or ""), ".zalo-agent-cli", "accounts.json")))
     except (OSError, ValueError):
         return [], False
     if isinstance(data, dict):

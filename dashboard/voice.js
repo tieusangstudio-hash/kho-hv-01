@@ -39,6 +39,7 @@ class TISAVoice {
   // Khúc audio đứng im bao nhiêu giây thì coi là TREO (xem _canhTreo).
   static TREO_CHUA_PHAT = 12;   // chưa ra tiếng lần nào: chờ rộng tay cho mạng chậm
   static TREO_DANG_PHAT = 6;    // đang phát mà đứng im: stream đứt, cắt sớm
+  static THU_LAI_DO = 4;        // đã nghe một phần: xin đọc tiếp cùng giọng tối đa chừng này lần
 
   // Mẫu đo trong lúc nhá tiếng có phải giọng NGƯỜI không. Thuần, không đụng DOM, để test
   // được bằng node: vọng của loa tụt theo âm lượng, giọng người giữ nguyên mức.
@@ -138,6 +139,9 @@ class TISAVoice {
     // onTranscript ở đây để onend của recognition không phải biết gì về chuyện này.
     this.sttUpload = false;                            // app.js bật khi cài đặt stt_provider = groq
     this.sttUrl = "/stt";
+    this.onChotCau = opts.onChotCau || null;           // 01/01/2027: vừa chốt chữ nháp, TRƯỚC khi tai nghe lại: app.js cho loa thưa ngay
+    this.sanCo = new Map();                            // đường /tts -> tiếng đã tải sẵn (câu thưa ngay)
+    this.cauThua = new Set();                          // các câu thưa, đã dọn như lúc đọc
     this.sttSession = null;                            // app.js: () => id of the open chat, so its model's ear hears
     this._rec = null;
     this._recChunks = [];
@@ -156,6 +160,7 @@ class TISAVoice {
         return;
       }
       this._quaStt(text, _userTranscript);
+      if (this.onChotCau) { try { this.onChotCau(text); } catch (e) {} }
     };
 
     // Audio analysis - cho hiệu ứng phát sáng theo âm thanh
@@ -1253,7 +1258,19 @@ class TISAVoice {
   // answer. Decided per message, so one chunk of an English answer that names "Hội thoại" stays English.
   _chunkUrl(text, en = this._msgEnglish, ai = this._ai) {
     const flag = en ? `&en=${encodeURIComponent(en)}` : "";
-    return `${this.ttsBackend}?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(this._voiceFor(text))}&rate=${encodeURIComponent(this.ttsRate)}${flag}${ai || ""}`;
+    return `${this.ttsBackend}?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(this._voiceFor(text))}&rate=${encodeURIComponent(this.ttsRate)}${flag}${ai || ""}${this.cauThua.has(text) ? "&thua=1" : ""}`;
+  }
+
+  // Đường tải của một câu thưa, y như lúc phát (đúng giọng cộng sự đang gọi), để _duongTieng tìm ra tiếng đã tải sẵn.
+  duongThua(cau) {
+    const c = this._cleanForTTS(cau);
+    this.cauThua.add(c);
+    return this._chunkUrl(c, this._englishFlag(c), this.layAi ? this.layAi() : "");
+  }
+  // Đổi giọng hay gọi cộng sự khác: bỏ tiếng đã tải sẵn.
+  quenSan() {
+    this.sanCo.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    this.sanCo.clear();
   }
 
   _englishFlag(text) {
@@ -1282,6 +1299,7 @@ class TISAVoice {
 
   // Cắt câu ĐẦU ra riêng cho ngắn (phát nhanh), phần còn lại gộp chunk lớn cho liền mạch.
   _splitForLatency(text) {
+    if (this.cauThua.has(text)) return [text];
     const sentences = this._sentences(text);
     let first = (sentences.shift() || "").trim();
     // Câu đầu vẫn dài → cắt tại dấu phẩy đầu tiên cho audio đầu ra thật nhanh.
@@ -1296,7 +1314,9 @@ class TISAVoice {
     return chunks.filter(c => c.length > 0);
   }
 
-  _playChunk(i, retry) {
+  // `retry`: lần thử lại thứ mấy (0 là lần đầu). `tu`: đọc tiếp từ giây thứ mấy của khúc, để không lặp phần người dùng đã nghe.
+  _playChunk(i, retry, tu) {
+    retry = +retry || 0; tu = +tu || 0;
     const epoch = this._ttsEpoch;
     // Hết chunk của đoạn này → chuyển sang đoạn kế trong hàng đợi (không tự dừng).
     if (!this.ttsChunks || i >= this.ttsChunks.length) { this._pumpQueue(); return; }
@@ -1304,13 +1324,13 @@ class TISAVoice {
       // Đường iOS: một phần tử Audio dùng lại, KHÔNG preload, KHÔNG nối qua AudioContext
       // (createMediaElementSource trên WebKit hay làm câm tiếng khi context chưa chạy).
       const a = this._iosAudio || (this._iosAudio = new Audio());
-      a.onended = null; a.onerror = null;
-      a.src = this._chunkUrl(this.ttsChunks[i]) + (retry ? "&retry=1" : "");
+      a.onended = null; a.onerror = null; this._nhoToi(a);
+      a.src = this._duongTieng(this._chunkUrl(this.ttsChunks[i]), retry, tu);
       this.currentAudio = a;
       this._apAmLuong(a);      // đang nhá tiếng thăm dò thì khúc mới cũng phải nhỏ theo
       this._chunkIndex = i;
       let done = false;
-      const onFail = () => { if (done || epoch !== this._ttsEpoch) return; done = true; a.onerror = null; this._chunkFailed(i, retry); };
+      const onFail = () => { if (done || epoch !== this._ttsEpoch) return; done = true; a.onerror = null; this._chunkFailed(i, retry, tu, a); };
       a.onended = () => {
         if (done || epoch !== this._ttsEpoch) return;
         done = true;
@@ -1328,7 +1348,7 @@ class TISAVoice {
     // tạo mới (retry = tạo mới, tránh cache lỗi).
     const url = this._chunkUrl(this.ttsChunks[i]);
     let audio = (!retry && this._preloaded && this._preloaded.url === url) ? this._preloaded.audio
-              : new Audio(url + (retry ? "&retry=1" : ""));
+              : new Audio(this._duongTieng(url, retry, tu));
     this._preloaded = null;
     this.currentAudio = audio;
     this._apAmLuong(audio);    // đang nhá tiếng thăm dò thì khúc mới cũng phải nhỏ theo
@@ -1339,6 +1359,7 @@ class TISAVoice {
     // Đo mạng: từ lúc gọi play() tới lúc thật sự phát. Quá slowMs thì báo "mạng chậm" - đây là
     // số đo thật, không phải trạng thái vẽ cho có (spec Voice V1 mục 4).
     const _t0 = Date.now();
+    this._nhoToi(audio);
     audio.onplaying = () => {
       if (!this._audioActuallyStarted(epoch)) return;
       const cham = (Date.now() - _t0) > 2500;
@@ -1372,7 +1393,7 @@ class TISAVoice {
       if (handled || epoch !== this._ttsEpoch) return;
       handled = true;
       audio.onerror = null;
-      this._chunkFailed(i, retry);   // thử lại cùng giọng, vẫn lỗi thì báo lên giao diện
+      this._chunkFailed(i, retry, tu, audio);   // thử lại cùng giọng từ chỗ dở, vẫn lỗi thì báo lên giao diện
     };
     audio.onended = () => {
       if (handled || epoch !== this._ttsEpoch) return;
@@ -1412,18 +1433,48 @@ class TISAVoice {
     }, 1000);
   }
 
+  _nhoToi(audio) {
+    audio.__toi = 0;
+    audio.ontimeupdate = () => { if (audio.currentTime > audio.__toi) audio.__toi = audio.currentTime; };
+  }
+
   _huyCanhTreo() {
     if (this._treoTimer) { clearInterval(this._treoTimer); this._treoTimer = null; }
   }
 
-  // Retry the selected voice once. Still nothing: this browser's own Vietnamese voice reads the rest, and the owner is told
-  // (31/12/2026: the free Vietnamese voices can go silent for hours, and a call must not go silent with them).
-  _chunkFailed(i, retry) {
+  _duongTieng(url, retry, tu) {
+    return (!retry && this.sanCo.get(url)) || url + (retry ? "&retry=" + retry : "") + (tu > 0 ? "&tu=" + tu.toFixed(2) : "");
+  }
+
+  // 01/01/2027 (chủ: "giọng nam trả lời trước, khoảng 3 giây sau có giọng nữ nhắc lại câu đó"). Khúc tắc giữa chừng trước đây đọc lại TỪ
+  // ĐẦU, tắc lần nữa thì giọng nữ có sẵn của trình duyệt đọc lại nguyên khúc. Nay đọc TIẾP từ giây đang dở bằng đúng giọng đó, thử vài lần.
+  // Giọng trình duyệt chỉ dùng khi khúc này CHƯA ra tiếng lần nào (31/12/2026: giọng miễn phí có lúc câm cả giờ, cuộc gọi không được câm theo).
+  _chunkFailed(i, retry, tu, audio) {
     if (!this.ttsChunks || i >= this.ttsChunks.length) { this._pumpQueue(); return; }
-    if (!retry) { this._playChunk(i, true); return; }
+    let t = 0;      // tiếng lỗi thì trình duyệt trả currentTime về 0: lấy mốc nghe được xa nhất
+    try { t = Math.max((audio && audio.currentTime) || 0, (audio && audio.__toi) || 0); } catch (e) {}
+    const daNghe = (tu || 0) + t;
+    // Tắt hẳn bản đang khựng: để đó thì máy chủ vừa tỉnh là nó phát tiếp, chồng lên bản đọc tiếp.
+    if (audio) { try { audio.onended = audio.onerror = audio.ontimeupdate = null; audio.pause(); if (audio !== this._iosAudio) { audio.removeAttribute("src"); audio.load(); } } catch (e) {} }
+    // Không nhìn `duration` để đoán đã hết khúc: tiếng về dần thì con số đó chỉ là phần ĐÃ TẢI. Hết thật thì máy chủ trả một mẩu lặng cuối câu.
+    if (daNghe > 0.2 && retry < TISAVoice.THU_LAI_DO) {
+      const epoch = this._ttsEpoch, tiep = () => { if (epoch === this._ttsEpoch) this._playChunk(i, retry + 1, Math.max(0, daNghe - 0.15)); };
+      if (retry) setTimeout(tiep, 500 * retry); else tiep();
+      return;
+    }
+    if (daNghe <= 0.2 && !retry) { this._playChunk(i, 1, 0); return; }
+    if (daNghe > 0.2) { this._khucXong(i); return; }        // đã nghe một phần: bỏ phần còn lại của khúc, không đổi giọng đọc lại
     if (this._docBangTrinhDuyet(i)) return;
     this.stopSpeaking();
     this.onPlaybackError("tts-unavailable");
+  }
+
+  _khucXong(i) {
+    this._huyCanhTreo();
+    try { if (this.currentAudio) { this.currentAudio.onended = this.currentAudio.onerror = null; this.currentAudio.pause(); } } catch (e) {}
+    this._spokenChunks.push(this.ttsChunks[i]);
+    if (this._countThis) this._wordsDone += TISAVoice.demTu(this.ttsChunks[i]);
+    this._playChunk(i + 1);
   }
 
   _docBangTrinhDuyet(i) {

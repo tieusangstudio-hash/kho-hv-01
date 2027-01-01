@@ -116,7 +116,7 @@
       ic("an", "Ẩn khung, micro vẫn nghe", "<path d='M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.5 6.6A16.5 16.5 0 0 0 2.5 12s3.5 7 9.5 7a9.5 9.5 0 0 0 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2'/>") + "</div>" +
       "<div class='nll-song' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>" +
       "<div data-o='phep' hidden></div>" +
-      "<div class='nll-chinh' data-o='chinh' hidden><label data-o='lg'>Giọng nói <select data-o='giong'></select></label><label>Em đọc trả lời <button type='button' data-a='am'></button></label><small class='nll-chan' data-o='may'></small><details class='nll-rieng'><summary>Quyền điều khiển &amp; riêng tư</summary><ul class='gy nll-chan' data-o='ct'></ul></details><button type='button' data-a='tat'>Tắt hẳn, ngừng nghe</button></div>" +
+      "<div class='nll-chinh' data-o='chinh' hidden><label data-o='lk'>Nói bằng <select data-o='kieu'></select></label><label data-o='lg'>Giọng <select data-o='giong'></select></label><small class='nll-chan' data-o='gk' role='status'></small><label>Em đọc trả lời <button type='button' data-a='am'></button></label><small class='nll-chan' data-o='may'></small><details class='nll-rieng'><summary>Quyền điều khiển &amp; riêng tư</summary><ul class='gy nll-chan' data-o='ct'></ul></details><button type='button' data-a='tat'>Tắt hẳn, ngừng nghe</button></div>" +
       "<div class='nll-cau mo' data-o='cau' aria-live='polite'></div>" +
       "<div class='nll-hoi' data-o='hoi' role='alertdialog' aria-label='Cần anh trả lời' hidden><p></p><div class='nll-hang'><button type='button' class='chinh' data-a='co'>Có, làm đi</button><button type='button' data-a='khong'>Không</button></div><small class='nll-hoi-goi'>Hoặc nói \"ừ, làm đi\" / \"không\"</small></div>" +
       "<ul class='nll-ds' data-o='ds' aria-live='polite'></ul>" +
@@ -137,10 +137,9 @@
       else if (a === "lai") xem();
       else if (a === "am") { S.am = !S.am; localStorage.setItem("tisa.nll.am", S.am ? "1" : "0"); if (!S.am) imLang(); if (S.song && S.song.loa) S.song.loa.muted = !S.am; ve(); }
     });
-    k.querySelector("select").addEventListener("change", function (e) {
-      var g = e.target.value; S.tt.giong = g;
-      json("giong", { giong: g }).then(function () { tatMic(); batMic("Dạ, giọng mới của em đây."); });
-    });
+    // (01/01/2027, chủ: "ai muốn dùng giọng nào thì người ta chọn cái đó") đổi kiểu: nối lại từ đầu. Đổi giọng Việt: đọc thử ngay, micro giữ nguyên.
+    k.querySelector("[data-o=kieu]").addEventListener("change", function (e) { datGiong({ kieu: e.target.value }); });
+    k.querySelector("[data-o=giong]").addEventListener("change", function (e) { datGiong(S.tt.song ? { giong: e.target.value } : { giong_viet: e.target.value }); });
     k.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); var i = k.querySelector("input"), v = i.value.trim(); if (v) { i.value = ""; nhan(v); } });
     k.querySelector("input").addEventListener("focus", function () { chuanBi(true); });
     return k;
@@ -152,10 +151,8 @@
     var m = $(".nll-mic"); m.className = "nll-mic" + (S.ban ? " lam" : S.nghe && !S.tamDung ? " nghe" : ""); m.setAttribute("aria-pressed", S.nghe && !S.tamDung);
     var td = $("[data-a=tdm]"), tdt = S.tamDung ? "Nghe lại" : "Tạm dừng mic, việc vẫn chạy";
     td.hidden = !(S.san && S.nghe); td.setAttribute("aria-pressed", !!S.tamDung); td.title = tdt; td.setAttribute("aria-label", tdt); S.khung.classList.toggle("tam", !!S.tamDung);
-    var gs = $("[data-o=giong]"); $("[data-o=lg]").hidden = !(S.tt.song && S.san);
-    if (!gs.options.length && S.tt.cac_giong) S.tt.cac_giong.forEach(function (g) { var o = D.createElement("option"); o.value = g; o.textContent = TEN_GIONG[g] || g; gs.appendChild(o); });
-    if (S.tt.giong) gs.value = S.tt.giong;
-    var tt = S.song && !S.song.san ? "Đang nối..." : S.hoi ? "Em hỏi anh" : S.ban ? "Đang làm..." : S.tamDung ? "Mic tạm dừng" : S.nghe ? "Đang nghe" : "Micro đang tắt";
+    veGiong();
+    var tt = S.song && !S.song.san ? "Đang nối ChatGPT..." : S.hoi ? "Em hỏi anh" : S.ban ? "Đang làm..." : S.tamDung ? "Mic tạm dừng" : S.nghe ? "Đang nghe" : "Micro đang tắt";
     $("[data-o=tt]").textContent = tt;
     S.khung.classList.toggle("gon", !!S.gon && S.san !== false); S.khung.classList.toggle("hoi", !!S.hoi); S.khung.classList.toggle("cd", !!S.chinh && !S.hoi);
     $("[data-a=chinh]").setAttribute("aria-expanded", !!S.chinh); $("[data-o=chinh]").hidden = !S.chinh; $("[data-a=tat]").hidden = !S.san; var rg = $(".nll-rieng"); if (rg && S.chinh && !S.san) rg.open = true;
@@ -169,6 +166,39 @@
     var h = $("[data-o=hoi]"); h.hidden = !S.hoi; if (S.hoi) h.querySelector("p").textContent = S.hoi.chu;
   }
   var TEN_GIONG = { juniper: "Juniper", maple: "Maple", spruce: "Spruce", ember: "Ember", vale: "Vale", breeze: "Breeze", arbor: "Arbor", sol: "Sol", cove: "Cove" };
+  // ---- chọn giọng: Claude, VieNeu hay ChatGPT
+  var KIEU = [["claude", "Claude, giọng Việt"], ["viet", "VieNeu, giọng Việt"], ["chatgpt", "ChatGPT"]];
+  function veGiong() {
+    var t = S.tt, k = t.kieu_giong, ks = $("[data-o=kieu]"), gs = $("[data-o=giong]"), co = { claude: t.co_claude, viet: true, chatgpt: t.co_chatgpt };
+    $("[data-o=lk]").hidden = $("[data-o=lg]").hidden = $("[data-o=gk]").hidden = !(k && S.san);
+    if (!k) return;
+    var dau = [k, co.claude, co.chatgpt].join();
+    if (ks.getAttribute("data-v") !== dau) {
+      ks.setAttribute("data-v", dau);
+      ks.innerHTML = KIEU.map(function (x) { return "<option value='" + x[0] + "'" + (co[x[0]] ? "" : " disabled") + ">" + x[1] + (co[x[0]] ? "" : " (chưa nối)") + "</option>"; }).join("");
+      var op = function (v, chu) { return "<option value='" + esc(v) + "'>" + esc(chu) + "</option>"; };
+      gs.innerHTML = t.song ? (t.cac_giong || []).map(function (g) { return op(g, TEN_GIONG[g] || g); }).join("") : [["f", "Nữ"], ["m", "Nam"]].map(function (n) {
+        return "<optgroup label='" + n[1] + "'>" + (t.cac_giong_viet || []).filter(function (g) { return g.gioi === n[0]; }).map(function (g) { return op(g.id, g.ten + ", miền " + g.mien); }).join("") + "</optgroup>";
+      }).join("");
+    }
+    ks.value = k; gs.value = t.song ? t.giong : t.giong_viet || "";
+    var c = S.hongSong && t.song ? S.hongSong + ". Em đang nghe và trả lời bằng giọng Việt. Chọn lại ChatGPT để thử nối lại."
+      : k === "claude" ? "Claude hiểu lệnh, giọng Việt trên máy đọc trả lời. Không cần ChatGPT."
+      : k === "viet" ? "Giọng Việt chạy ngay trên máy, không tốn tiền, không cần ChatGPT." : "ChatGPT nghe và nói trực tiếp, cần gói ChatGPT.";
+    if (!t.song && !t.giong_viet_san) c += " Bộ giọng trên máy chưa sẵn sàng nên em đọc tạm bằng giọng miễn phí cùng giới.";
+    $("[data-o=gk]").textContent = c;
+  }
+  function datGiong(d) {
+    var thu = "Dạ, giọng mới của em đây.", viet = !!d.giong_viet;
+    if (viet) S.tt.giong_viet = d.giong_viet; else if (d.giong) S.tt.giong = d.giong;
+    if (!S.song && window.TISADoc) TISADoc.moKhoa();                     // còn trong cú bấm: mở khóa loa cho giọng Việt
+    json("giong", d).then(function (r) {
+      if (!r.ok) { dong1("Em chưa đổi được giọng, anh chọn lại giúp em.", "hong"); return xem(); }
+      if (viet) { imLang(); noi(thu); return; }
+      S.hongSong = ""; S.lanNoi = 0; S.chaoMoi = thu; tatMic(); imLang();
+      return xem();
+    }).catch(function () { dong1("Mất kết nối, chưa đổi được giọng.", "hong"); });
+  }
   function cau(t, mo) { var c = $("[data-o=cau]"); if (c) { c.textContent = t; c.classList.toggle("mo", !!mo); S.chuNgan = mo ? "" : t; ngan(); } }
   function ngan() { var e = $("[data-o=ngan]"); if (e) e.textContent = S.hoi ? S.hoi.chu : S.chuNgan || "Nói là làm"; }       // dòng chữ khi khung thu thành một thanh
   function dong1(t, lop) { var d = $("[data-o=ds]"); if (!d) return; if (lop !== "nll-chan") { S.chuNgan = t; ngan(); } var l = D.createElement("li"); l.textContent = t; if (lop) l.className = lop; d.appendChild(l); while (d.children.length > 14) d.removeChild(d.firstChild); d.scrollTop = d.scrollHeight; }
@@ -231,14 +261,15 @@
         var m = !t.tro_nang ? ["tro-nang", "Trợ năng"] : ["man-hinh", "Ghi màn hình"];
         h = "<p><b>Còn một bước: bật quyền " + m[1] + "</b></p><p class='nll-chan'>Bấm nút dưới, gạt bật dòng của TISA BOT trong bảng hiện ra, rồi quay lại bấm Kiểm tra lại.</p><div class='nll-hang' style='margin-top:8px'><button type='button' class='chinh' data-a='quyen' data-m='" + m[0] + "'>Mở bảng quyền</button><button type='button' data-a='lai'>Kiểm tra lại</button></div>";
       } else if (!t.dong_y || (t.song && !t.dong_y_song) || t.muc === "tat" || t.dung) {
-        S.chiTiet = "<li>" + (t.song ? "Khi micro bật, tiếng nói được gửi thẳng tới ChatGPT (gói ChatGPT của anh) để nghe hiểu và trả lời bằng giọng ChatGPT. Trình duyệt cũng nghe song song để bắt chữ nhanh hơn (Chrome dùng dịch vụ của Google). Tắt micro là ngừng gửi cả hai." : "Giọng nói được trình duyệt đổi thành chữ (Chrome dùng dịch vụ của Google).") + "</li><li>Các câu lệnh gần đây được ghi lại trên máy này để xem lại khi có lỗi.</li><li>Tên các nút, chữ trong ô nhập và khi cần là ảnh của cửa sổ đang mở được gửi cho AI anh đang dùng (ChatGPT hoặc Claude) để biết bấm vào đâu.</li><li>Gửi, đăng, xóa: luôn hỏi lại anh trước. Tiền và mật khẩu: không đụng tới.</li>";      // (21/12/2026, chủ: "gom phần xác nhận cho gọn vào nút cài đặt") lời giải thích dài nằm trong ⚙ Cài đặt
+        S.chiTiet = "<li>" + (t.song ? "Khi micro bật, tiếng nói được gửi thẳng tới ChatGPT (gói ChatGPT của anh) để nghe hiểu và trả lời bằng giọng ChatGPT. Trình duyệt cũng nghe song song để bắt chữ nhanh hơn (Chrome dùng dịch vụ của Google). Tắt micro là ngừng gửi cả hai." : "Giọng nói được trình duyệt đổi thành chữ (Chrome dùng dịch vụ của Google). Câu trả lời đọc bằng giọng Việt trên máy này.") + "</li><li>Các câu lệnh gần đây được ghi lại trên máy này để xem lại khi có lỗi.</li><li>Tên các nút, chữ trong ô nhập và khi cần là ảnh của cửa sổ đang mở được gửi cho AI anh đang dùng (ChatGPT hoặc Claude) để biết bấm vào đâu.</li><li>Gửi, đăng, xóa: luôn hỏi lại anh trước. Tiền và mật khẩu: không đụng tới.</li>";      // (21/12/2026, chủ: "gom phần xác nhận cho gọn vào nút cài đặt") lời giải thích dài nằm trong ⚙ Cài đặt
         h = "<div class='nll-phep'><span class='nll-khoa' aria-hidden='true'>🔒</span><span class='nll-phep-chu'><b>Cho TISA BOT làm theo lời anh?</b><small>Gửi, đăng, xóa luôn hỏi trước · <button type='button' class='nll-lk' data-a='chinh'>Chi tiết</button></small></span><button type='button' class='chinh' data-a='phep'>Cho phép</button></div>";
       }
       if (!S.chiTiet) S.chiTiet = "<li>" + (t.song ? "Khi micro bật, tiếng nói được gửi tới ChatGPT (gói ChatGPT của anh) để nghe hiểu và trả lời. Chrome cũng nghe song song để bắt chữ nhanh hơn." : "Giọng nói được trình duyệt đổi thành chữ.") + "</li><li>Câu lệnh gần đây được ghi trên máy này để xem lại khi có lỗi.</li><li>Tên nút, chữ và khi cần là ảnh cửa sổ đang mở được gửi cho AI để biết bấm vào đâu.</li><li>Gửi, đăng, xóa: luôn hỏi lại anh trước. Tiền và mật khẩu: không đụng tới.</li>";
       var ct = $("[data-o=ct]"); if (ct) ct.innerHTML = S.chiTiet;
       p.innerHTML = h; p.hidden = !h; $("[data-o=cau]").hidden = !!h; $("[data-o=f]").hidden = !!h;
       S.san = !h; ve();
-      if (S.san) { chuanBi(true); if (!S.nghe) batMic(); }
+      var chao = S.chaoMoi; S.chaoMoi = "";
+      if (S.san) { chuanBi(true); if (!S.nghe) { batMic(chao); if (chao && !S.song) noi(chao); } }
       else if (!lanDau) tatMic();
     }).catch(function () { cau("Chưa nối được máy chủ TISA BOT. Anh thử tải lại trang.", true); });
   }
@@ -323,6 +354,7 @@
     ve();
   }
 
+  var CHO_NOI = 10000;
   // ---------------------------------------------------------------- giọng ChatGPT: âm thanh đi thẳng trình duyệt - OpenAI, máy chủ chỉ chuyển gói bắt tay và đưa sự kiện
   function moSong(chao) {
     var g = S.song = { san: false, huy: new AbortController() };
@@ -334,6 +366,8 @@
     (dev && dev.getMic ? dev.getMic(audio) : navigator.mediaDevices.getUserMedia({ audio: audio })).then(function (m) {
       if (!con()) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
       g.mic = m;
+      // (01/01/2027) chờ có hạn: máy bận hay mạng chặn thì trước đây khung đứng ở "Đang nối..." hơn một phút mà không báo gì
+      g.hen = setTimeout(function () { if (con() && !g.san) matSong(g, "cham", "ChatGPT chưa nối được sau " + CHO_NOI / 1000 + " giây"); }, CHO_NOI);
       if (S.tamDung) m.getAudioTracks().forEach(function (t) { t.enabled = false; });      // nối lại trong lúc đang tạm dừng: vẫn câm
       var pc = g.pc = new RTCPeerConnection();
       pc.addTransceiver(m.getAudioTracks()[0], { direction: "sendrecv", streams: [m] });
@@ -345,7 +379,7 @@
       };
       pc.onconnectionstatechange = function () {
         if (!con()) return;
-        if (pc.connectionState === "connected") { if (S.tamDung) json("tam-dung", { co: true }).catch(function () {}); g.san = true; S.lanNoi = 0; cau(GOI_Y, true); ve(); ngheNhanh(g); if (SR) doTieng(g); }
+        if (pc.connectionState === "connected") { clearTimeout(g.hen); if (S.tamDung) json("tam-dung", { co: true }).catch(function () {}); g.san = true; S.lanNoi = 0; cau(GOI_Y, true); ve(); ngheNhanh(g); if (SR) doTieng(g); }
         else if (pc.connectionState === "failed") matSong(g, "ngat", "");
       };
       return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () {
@@ -403,7 +437,7 @@
     } catch (e) {}
   }
   function dongSong() {
-    var g = S.song; if (!g) return; S.song = null;
+    var g = S.song; if (!g) return; S.song = null; clearTimeout(g.hen);
     if (g.sr) { try { g.sr.abort(); } catch (e) {} g.sr = null; }
     if (g.ac) try { g.ac.close(); } catch (e) {}
     try { g.huy.abort(); } catch (e) {}
@@ -417,9 +451,9 @@
     dongSong(); S.ban = false; S.hoi = null;
     if (ly === "im_lau") { S.nghe = false; cau("Lâu rồi không nghe anh nói nên em tắt micro. Bấm micro để nói tiếp.", true); ve(); return; }
     S.lanNoi = (S.lanNoi || 0) + 1;
-    if (ly !== "loi" && S.lanNoi <= 3) { moSong(); ve(); return; }
+    if (g.san && ly !== "loi" && S.lanNoi <= 3) { moSong(); ve(); return; }      // đang nói mà rớt thì nối lại; chưa nối được lần nào thì không bắt chờ thêm
     S.hongSong = chu || "Chưa nối được giọng ChatGPT"; S.nghe = false; S.lanNoi = 0;
-    dong1(S.hongSong + ", em tạm nghe và đọc bằng trình duyệt.", "hong");
+    dong1(S.hongSong + ", em chuyển sang giọng Việt. Anh cứ nói đi.", "hong"); cau(GOI_Y, true);
     batMic(); ve();
   }
   function docDong(r, f) {
@@ -442,7 +476,7 @@
     if (S.song || !S.am || !t || !window.TISADoc) return;      // đang có giọng ChatGPT thì máy chủ đưa câu cho ChatGPT đọc
     S.noi = true; nghiMic();
     var lan = ++S.lan;
-    TISADoc.doc(t.slice(0, 260), { toc: "+8%" }).then(function () { if (lan !== S.lan) return; S.noi = false; if (S.nghe) hen(chay, 180); });
+    TISADoc.doc(t.slice(0, 260), { toc: "+8%", giong: S.tt.giong_viet || "" }).then(function () { if (lan !== S.lan) return; S.noi = false; if (S.nghe) hen(chay, 180); });
   }
 
   // ---------------------------------------------------------------- làm
