@@ -26,6 +26,8 @@ import time
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
+from fastapi import Request
+
 from config import STATE_DIR
 
 GOC = STATE_DIR / "do-nghe"
@@ -446,7 +448,6 @@ def tom_tat() -> Optional[dict]:
 
 
 def gan(app, chu) -> None:
-    from fastapi import Request
     from fastapi.responses import JSONResponse
     dung_kho()
 
