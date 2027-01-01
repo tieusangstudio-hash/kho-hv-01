@@ -1921,7 +1921,7 @@
   // Chủ: "tạo thêm một cái nút bắt đầu để cho các người mới họ sẽ bấm bắt đầu và cộng sự sẽ bắt đầu tương tác và giới thiệu".
   // Khung chat trống hiện thẻ chào của cộng sự; bấm là gửi câu "Bắt đầu", phần còn lại do máy chủ dặn (server/tisa_bat_dau.py).
   // Thẻ đứng NGAY SAU #chatArea và chỉ hiện khi #chatArea rỗng (console.css), nên có tin đầu tiên là tự nhường chỗ.
-  var HA = "ha-ho-so", _bdDang = false;
+  var HA = "ha-ho-so", _bdDang = false, _bdHoi = null;      // _bdHoi: thẻ đang đợi máy chủ nói đã nối AI chưa
   function goTheBatDau() { document.querySelectorAll(".bd-the, .bd-dai").forEach(function (n) { n.remove(); }); }
   function nutHa(lop) {
     return '<button type="button" class="' + lop + '" data-bd="' + HA + '">' + ic("database") + esc(t("ws.bd_ha")) + '</button>';
@@ -1956,12 +1956,15 @@
       }
     };
     ve("");                                       // có nút ngay, không đợi máy chủ
+    var xong, toi = _bdHoi = { slug: item.slug, p: new Promise(function (x) { xong = x; }) };
     // Chưa nối AI nào (mọi bộ não AI đều báo hỏng) thì bấm Bắt đầu chỉ ra câu lỗi: mời nối AI trước. Hỏi mới (no-store):
     // fetch-gop.js giữ câu trả lời cũ, người vừa nối AI hay vừa nạp hồ sơ xong sẽ thấy thẻ cũ.
     var hoi = await Promise.all([api("/tisa-bat-dau/trang-thai?brain=" + encodeURIComponent(brain()) + "&slug=" + encodeURIComponent(item.slug), { cache: "no-store" }).catch(function () { return null; }),
       api("/connect/health", { cache: "no-store" }).catch(function () { return null; })]), r = hoi[0], e = (hoi[1] && hoi[1].engines) || {};
     var ma = Object.keys(e), matAI = ma.length > 0 && ma.every(function (x) { return e[x] && e[x].ok === false; });
     if (active && conDangXem(item) && (matAI || (r && r.ok))) ve((r && r.ok && r.muc) || "", matAI);
+    if (_bdHoi === toi) _bdHoi = null;
+    xong(matAI);
   }
   function daTatDai() { try { return sessionStorage.getItem("tisa_bd_tat") === "1"; } catch (e) { return false; } }
   async function batDauVoi(slug) {
@@ -1970,6 +1973,9 @@
     _bdDang = true;
     try {
       if (window.TISAInfo) window.TISAInfo.close(false);
+      // Máy chậm, bấm trước khi biết đã nối AI chưa: đợi câu trả lời đang về (tối đa 4 giây). Chưa nối thì thẻ vừa đổi sang mời nối AI, không gửi để khỏi ra câu lỗi.
+      if (_bdHoi && _bdHoi.slug === slug && document.querySelector(".bd-the") && !document.querySelector("#chatArea > *") &&
+        await Promise.race([_bdHoi.p, new Promise(function (x) { setTimeout(x, 4000, false); })])) return;
       var cu = dangChon(), khac = S.loai !== "agent" || !cu || cu.slug !== slug;
       if (khac) { S.loai = "agent"; S.chon.agent = slug; luuChon(); veDanhSach(); }
       var khung = document.getElementById("chatArea");
