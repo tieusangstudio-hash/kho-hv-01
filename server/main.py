@@ -16299,6 +16299,15 @@ def _workflow_agent_helpers(brain, tools, mode=None):
         if _ct:
             _cut = sysprompt.find("\n\nSkills khả dụng:")
             sysprompt = (sysprompt[:_cut] + _ct + sysprompt[_cut:]) if _cut > 0 else (sysprompt + _ct)
+        # Nút Bắt đầu (01/01/2027): cộng sự nào cũng biết người dùng làm nghề gì, bán gì, cho ai. Bộ não trống thì rỗng.
+        try:
+            import tisa_bat_dau
+            _dn = tisa_bat_dau.khoi_doanh_nghiep(_brain_root(brain), ameta)
+        except Exception:  # noqa: BLE001
+            _dn = ""
+        if _dn:
+            _cut = sysprompt.find("\n\nSkills khả dụng:")
+            sysprompt = (sysprompt[:_cut] + _dn + sysprompt[_cut:]) if _cut > 0 else (sysprompt + _dn)
         return (ameta.get("name", aslug), sysprompt,
                 (ameta.get("model") or "").strip() or None,
                 (ameta.get("model_provider") or "").strip())
@@ -16461,7 +16470,21 @@ def _agent_chat_prompt(brain, slug, channel="dashboard", conv_sid="", skill_serv
             "Answer as in a conversation, in the language the owner is using; no task-style report unless you were "
             "given a specific job. When the owner gives, adjusts or confirms a job, carry it out in this turn as "
             "\"Thực thi đến đích\" says, not just acknowledge it." + phien
-            + (_DM_REACT_HINT if channel == "dashboard" and conv_sid else ""))
+            + (_DM_REACT_HINT if channel == "dashboard" and conv_sid else "")
+            + _khoi_bat_dau(brain, slug, conv_sid, channel))
+
+
+def _khoi_bat_dau(brain, slug, conv_sid, channel) -> str:
+    """Kịch bản nút Bắt đầu, chỉ khi cuộc trò chuyện này mở bằng câu "Bắt đầu" (tisa_bat_dau.py). Lỗi gì cũng trả rỗng."""
+    if not conv_sid or channel == "inbox":
+        return ""
+    try:
+        import tisa_bat_dau
+        return tisa_bat_dau.khoi_luot(_brain_root(brain), slug, _read_md(_agents_dir(brain) / f"{slug}.md")[0],
+                                      get_store(), conv_sid, channel)
+    except Exception as e:  # noqa: BLE001
+        print(f"[tisa_bat_dau] {type(e).__name__}: {e}", file=sys.stderr)
+        return ""
 
 
 def _agent_identity_block(name) -> str:
@@ -41785,6 +41808,14 @@ try:
     tisa_ho_so.gan(app)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_ho_so] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+# ---- Bộ TISA: nút Bắt đầu của cộng sự (server/tisa_bat_dau.py, 01/01/2027) ----
+try:
+    import tisa_bat_dau
+    tisa_bat_dau.gan(app, agents_dir=_agents_dir, brain_root=_brain_root, read_md=_read_md)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_bat_dau] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 # ---- Bộ TISA: gọi nhanh hơn và đo thời gian từng chặng (server/tisa_goi_nhanh.py, V3.05) ----

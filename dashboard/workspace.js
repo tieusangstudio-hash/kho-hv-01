@@ -1917,6 +1917,73 @@
     var b = e.target && e.target.closest && e.target.closest("[data-mt-giao]");
     if (b) dungCauMau(b.dataset.mtGiao);
   });
+  // ---------- nút Bắt đầu (01/01/2027) ----------
+  // Chủ: "tạo thêm một cái nút bắt đầu để cho các người mới họ sẽ bấm bắt đầu và cộng sự sẽ bắt đầu tương tác và giới thiệu".
+  // Khung chat trống hiện thẻ chào của cộng sự; bấm là gửi câu "Bắt đầu", phần còn lại do máy chủ dặn (server/tisa_bat_dau.py).
+  // Thẻ đứng NGAY SAU #chatArea và chỉ hiện khi #chatArea rỗng (console.css), nên có tin đầu tiên là tự nhường chỗ.
+  var HA = "ha-ho-so", _bdDang = false;
+  function goTheBatDau() { document.querySelectorAll(".bd-the, .bd-dai").forEach(function (n) { n.remove(); }); }
+  function nutHa(lop) {
+    return '<button type="button" class="' + lop + '" data-bd="' + HA + '">' + ic("database") + esc(t("ws.bd_ha")) + '</button>';
+  }
+  async function veTheBatDau(item) {
+    goTheBatDau();
+    var khung = document.getElementById("chatArea");
+    if (!khung || !item || S.loai !== "agent") return;
+    var coHa = S.agents.some(function (a) { return a.slug === HA; });
+    if (item.system && !coHa) return;
+    var ve = function (muc, matAI) {
+      goTheBatDau();
+      var trong = muc === "trong", mt = moTaCua(item), la = item.slug === HA;
+      if (item.system && !trong) return;
+      var the = document.createElement("div"); the.className = "bd-the";
+      the.innerHTML = '<div class="bd-trong">' + avatar(item, 56) +
+        '<h3>' + esc(item.system ? t("ws.bd_chao_chung") : t("ws.bd_chao", { ten: item.name || item.slug })) + '</h3>' +
+        '<p class="bd-viec">' + esc(item.system ? t("ws.bd_chung") : mt ? mt.viec + "." : String(item.role || "").trim()) + '</p>' +
+        (mt && !item.system ? '<ul class="bd-lam">' + mt.lam.slice(0, 3).map(function (y) { return "<li>" + ic("check") + "<span>" + esc(y) + "</span></li>"; }).join("") + '</ul>' : "") +
+        (matAI ? '<p class="bd-viec">' + esc(t("ws.bd_mat_ai")) + '</p><button type="button" class="bd-nut" data-bd-ai>' + ic("plug") + esc(t("ws.bd_noi_ai")) + '</button>'
+          : '<button type="button" class="bd-nut" data-bd="' + esc(item.system ? HA : item.slug) + '">' + ic("play") + esc(t("ws.bd_nut")) + '</button>' +
+            '<p class="bd-y">' + esc(t("ws.bd_y")) + '</p>') +
+        (matAI || item.system || la || !muc ? "" : trong && coHa ? '<div class="bd-nao"><span>' + esc(t("ws.bd_trong")) + '</span>' + nutHa("bd-phu") + '</div>'
+          : trong ? "" : '<p class="bd-biet">' + ic("check") + esc(t("ws.bd_biet")) + '</p>') + '</div>';
+      khung.insertAdjacentElement("afterend", the);
+      // Đã vào trò chuyện mà bộ não vẫn trống: còn một dải nhắc mỏng trên ô chat, tắt được.
+      if (trong && coHa && !la && !item.system && !daTatDai()) {
+        var dai = document.createElement("div"); dai.className = "bd-dai";
+        dai.innerHTML = '<span>' + esc(t("ws.bd_trong_ngan")) + '</span>' + nutHa("bd-phu") +
+          '<button type="button" class="bd-tat" aria-label="' + esc(t("common.close")) + '">' + ic("x") + '</button>';
+        the.insertAdjacentElement("afterend", dai);
+      }
+    };
+    ve("");                                       // có nút ngay, không đợi máy chủ
+    // Chưa nối AI nào (mọi bộ não AI đều báo hỏng) thì bấm Bắt đầu chỉ ra câu lỗi: mời nối AI trước. Hỏi mới (no-store):
+    // fetch-gop.js giữ câu trả lời cũ, người vừa nối AI hay vừa nạp hồ sơ xong sẽ thấy thẻ cũ.
+    var hoi = await Promise.all([api("/tisa-bat-dau/trang-thai?brain=" + encodeURIComponent(brain()) + "&slug=" + encodeURIComponent(item.slug), { cache: "no-store" }).catch(function () { return null; }),
+      api("/connect/health", { cache: "no-store" }).catch(function () { return null; })]), r = hoi[0], e = (hoi[1] && hoi[1].engines) || {};
+    var ma = Object.keys(e), matAI = ma.length > 0 && ma.every(function (x) { return e[x] && e[x].ok === false; });
+    if (active && conDangXem(item) && (matAI || (r && r.ok))) ve((r && r.ok && r.muc) || "", matAI);
+  }
+  function daTatDai() { try { return sessionStorage.getItem("tisa_bd_tat") === "1"; } catch (e) { return false; } }
+  async function batDauVoi(slug) {
+    var x = (S.agents || []).find(function (m) { return m.slug === slug; });
+    if (!x || _bdDang) return;
+    _bdDang = true;
+    try {
+      if (window.TISAInfo) window.TISAInfo.close(false);
+      var cu = dangChon(), khac = S.loai !== "agent" || !cu || cu.slug !== slug;
+      if (khac) { S.loai = "agent"; S.chon.agent = slug; luuChon(); veDanhSach(); }
+      var khung = document.getElementById("chatArea");
+      if (khac || !ready || (khung && khung.childElementCount)) { if (!await moPhien(dangChon(), true)) return; }
+      if (heptLai()) S.el.querySelector("#wsPage").classList.remove("left-open");
+      if (window.TISASend) window.TISASend(t("ws.bd_cau"));
+    } finally { _bdDang = false; }
+  }
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("click", function (e) {
+    var c = e.target && e.target.closest, b = c && e.target.closest("[data-bd]");
+    if (b) { e.preventDefault(); batDauVoi(b.dataset.bd); return; }
+    if (c && e.target.closest("[data-bd-ai]")) { location.hash = "#p=models"; return; }
+    if (c && e.target.closest(".bd-tat")) { try { sessionStorage.setItem("tisa_bd_tat", "1"); } catch (e2) {} document.querySelectorAll(".bd-dai").forEach(function (n) { n.remove(); }); }
+  });
   // The (i) on an assistant card: top right, on the name's row, above the Auto switch. Outside the select button (no
   // button inside a button); info-tip.js opens the hidden block in a popup. No role and no tags means no button.
   function agentInfoHtml(x, tg) {
@@ -1926,6 +1993,7 @@
     if (!J || (!role && !tg.length && !mt)) return "";
     return '<span class="ws-item-info">' + J.btn(t("ws.about_agent", { ten: x.name || x.slug })) +
       J.body('<p class="ws-info-name"><strong>' + esc(x.name || x.slug) + '</strong></p>' +
+        (x.system ? "" : '<button type="button" class="bd-nut bd-nho" data-bd="' + esc(x.slug) + '">' + ic("play") + esc(t("ws.bd_nut")) + '</button>') +
         (mt ? moTaHtml(x, mt) : role ? '<p class="ws-info-role">' + esc(role) + '</p>' : "") +
         (tg.length && !mt ? '<p class="ws-info-tags">' + esc(t("ws.tags_aria")) + ": " + esc(tg.join(", ")) + '</p>' : "")) +
       '</span>';
@@ -2333,7 +2401,7 @@
   // gần nhất của cộng sự, hoặc mở cuộc mới khi `moiHan`.
   async function moPhien(item, moiHan, sidChiDinh) {
     var ticket = ++opening;
-    chatReady(false); veGiua(item);
+    chatReady(false); veGiua(item); goTheBatDau();
     // The reads below belong to this open, not to the chat that is leaving the screen (fetch-gop.js endMoment).
     try { if (window.TISAFetchGop && window.TISAFetchGop.endMoment) window.TISAFetchGop.endMoment("chat"); } catch (e) {}
     if (!item) return false;
@@ -2423,6 +2491,7 @@
       // recounts). The whole partner is no longer marked read here, which left dots on its other chats unexplained.
       if (S.loai === "workflow") veBuoc(item, tienDoHienTai(item));
       else ganCongHuong(item, id);
+      veTheBatDau(item);
       return true;
     } catch (e) {
       if (still()) { clearOpenError(); veLoi(t("ws.err_session")); if (window.TISASessions) window.TISASessions.new(); }
@@ -2513,7 +2582,9 @@
       if (nhac) { var o = document.getElementById("chatInput"); if (o) o.placeholder = nhac; }
       return;
     }
-    el.innerHTML = (S.loai === "agent" ? avatar(item, 24) : ic("workflow")) + '<div><strong>' + esc(item.name) + '</strong></div>';
+    el.innerHTML = (S.loai === "agent" ? avatar(item, 24) : ic("workflow")) + '<div><strong>' + esc(item.name) + '</strong></div>' +
+      (S.loai === "agent" && !item.system ? '<button type="button" class="bd-nut bd-dau" data-bd="' + esc(item.slug) + '" title="' +
+        esc(t("ws.bd_y")) + '">' + ic("play") + esc(t("ws.bd_nut")) + '</button>' : "");
     var inp = document.getElementById("chatInput");
     if (inp) inp.placeholder = S.loai === "agent" ? t("ws.ph_agent", { ten: item.name }) : t("ws.ph_workflow");
   }
