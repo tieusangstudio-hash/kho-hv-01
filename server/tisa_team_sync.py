@@ -7,6 +7,7 @@
 Hai bên cùng sửa một người trong một vòng thì TISA BOT thắng. Xoá trên bảng chỉ chuyển hồ sơ vào agents/_da-xoa/, không mất hẳn.
 Chỉ đồng bộ phần đội hình, không đụng vào lời dặn riêng học viên viết trong hồ sơ.
 """
+import copy
 import hashlib
 import json
 import os
@@ -146,17 +147,46 @@ def de_xuat_phong(a, team):
 
 
 # ---------------------------------------------------------------- hồ sơ cộng sự trên đĩa
-def read_agent(path):
+# (01/01/2027) Mỗi 10 giây đọc lại mọi hồ sơ và skill, kể cả khi không ai sửa gì: VPS 2 nhân mất hơn 10% một nhân suốt ngày, trang
+# web phải chờ theo. Tệp chưa đổi (giờ sửa và cỡ như cũ) thì dùng bản đã đọc. Tệp mới sửa dưới 2 giây không nhớ: hai lần ghi sát
+# nhau có thể cùng giờ, cùng cỡ.
+_DA_DOC = {}
+
+
+def _nho_tep(loai, path, doc):
+    st = os.stat(path)
+    khoa, dau = (loai, str(path)), (st.st_mtime_ns, st.st_size, st.st_ino)
+    cu = _DA_DOC.get(khoa)
+    if cu and cu[0] == dau:
+        return cu[1]
+    kq = doc(path)
+    if abs(time.time() - st.st_mtime) > 2:
+        if len(_DA_DOC) > 4000:
+            _DA_DOC.clear()
+        _DA_DOC[khoa] = (dau, kq)
+    else:
+        _DA_DOC.pop(khoa, None)
+    return kq
+
+
+def _doc_agent(path):
     import yaml
+
+    import fastyaml
     text = path.read_text(encoding="utf-8")
     m = re.match(r"---\r?\n(.*?)\r?\n---\r?\n?", text, re.S)
     meta = {}
     if m:
         try:
-            meta = yaml.safe_load(m.group(1)) or {}
+            meta = fastyaml.safe_load(m.group(1)) or {}
         except yaml.YAMLError:
             meta = {}
     return {"meta": meta if isinstance(meta, dict) else {}, "text": text, "body": text[m.end():] if m else text}
+
+
+def read_agent(path):
+    kq = _nho_tep("agent", path, _doc_agent)
+    return dict(kq, meta=copy.deepcopy(kq["meta"]))      # nơi gọi sửa meta thì bản đã nhớ vẫn nguyên
 
 
 def write_agent(path, cur, a, room, skills):
@@ -198,9 +228,13 @@ def new_skill_file(folder, a, room):
 
 def skill_info(skills_dir, name):
     try:
-        text = (skills_dir / name / "SKILL.md").read_text(encoding="utf-8")
+        return _nho_tep("skill", skills_dir / name / "SKILL.md", _doc_skill)
     except OSError:
         return ""
+
+
+def _doc_skill(path):
+    text = path.read_text(encoding="utf-8")
     m = re.search(r'^description:\s*"?(.*?)"?\s*$', text, re.M)
     return re.sub(r"^Gọi bằng /[\w-]+\.\s*", "", (m.group(1) if m else "").replace('\\"', '"'))[:200]
 

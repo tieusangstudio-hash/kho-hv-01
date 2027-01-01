@@ -14,6 +14,8 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - If the page reloads or you switch devices halfway, the screen shows the same code again so you can carry on.
 - After connecting one provider, a button lets you add the second one.
 ### Fixed
+- **When the server restarts, the page waits and reconnects by itself.** It used to give up after about 10 seconds, while a small VPS needs over a minute to restart after an update, so it looked like being kicked out. The page now waits up to 2 minutes and tells you to keep it open.
+- **Lighter on a 2-core VPS.** The partner sync with the AI Team no longer re-reads every profile every 10 seconds, only the ones that changed.
 - **On a newly installed VPS, connecting a Claude plan now uses the newest model right away.** TISA BOT could pick the older Sonnet 4.6 before. If your VPS was connected earlier, choose the model once more on the Models page.
 - Opening the Connect AI page inside Zalo or Facebook now shows a reminder to use a browser, because Google does not allow sign-in there.
 

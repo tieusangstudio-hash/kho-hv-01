@@ -12,6 +12,8 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 - Lỡ tải lại trang hay đổi sang máy khác giữa chừng thì màn Nối AI hiện lại đúng mã cũ để làm tiếp.
 - Nối xong một hãng thì có nút nối thêm hãng thứ hai.
 ### Sửa lỗi
+- **Máy chủ khởi động lại thì trang tự chờ rồi tự vào lại.** Trước đây trang chỉ thử khoảng 10 giây rồi báo lỗi, trong khi VPS nhỏ cần hơn 1 phút để khởi động lại sau khi cập nhật, nên trông như bị văng. Giờ trang chờ tối đa 2 phút, có câu nhắc cứ để trang mở.
+- **VPS 2 nhân nhẹ máy hơn.** Phần đồng bộ cộng sự với Đội Quân AI không đọc lại toàn bộ hồ sơ mỗi 10 giây nữa, chỉ đọc hồ sơ vừa thay đổi.
 - **VPS mới cài, nối gói Claude thì dùng ngay mô hình mới nhất.** Trước đây TISA BOT có thể chọn bản cũ Sonnet 4.6. VPS đã nối từ trước thì vào trang Models chọn lại một lần.
 - Mở trang Nối AI bên trong Zalo hoặc Facebook thì có lời nhắc mở bằng trình duyệt, vì Google không cho đăng nhập ở đó.
 

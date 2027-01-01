@@ -7816,6 +7816,7 @@
   "hp.cerr_clear": "Xoá danh sách",
   "hp.cerr_intro": "Lỗi xảy ra trên trình duyệt của bất kỳ ai dùng TISA BOT này (máy tính, điện thoại) được tự gửi về đây, gom theo nhóm. Chỉ có thông tin kỹ thuật (thông báo lỗi, file, dòng, loại máy), không có nội dung chat. Gặp lỗi lạ thì chụp phần này gửi nhà phát triển là đủ để sửa.",
   "net.reconnecting": "Đang kết nối lại máy chủ…",
+  "net.waiting": "TISA BOT đang khởi động lại hoặc mạng đang yếu. Cứ để trang mở, tự vào lại sau khoảng 1 đến 2 phút.",
   "dict.denied_ios": "Safari chưa cho TISA BOT dùng micro. Bấm nút aA trên thanh địa chỉ, chọn Cài đặt trang web, đặt Micrô thành Cho phép rồi thử lại. Vẫn không được thì mở Cài đặt, Ứng dụng, Safari, Micrô và chọn Hỏi.",
   "dict.service_ios": "iPhone đang tắt Đọc chính tả nên Safari không nghe được. Mở Cài đặt, Cài đặt chung, Bàn phím, bật Đọc chính tả rồi thử lại.",
   "dict.service": "Dịch vụ nhận giọng nói của trình duyệt đang tắt. Bật nhận giọng nói trong cài đặt máy hoặc trình duyệt rồi thử lại.",

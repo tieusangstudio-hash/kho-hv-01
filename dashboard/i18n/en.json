@@ -7816,6 +7816,7 @@
   "hp.cerr_clear": "Clear list",
   "hp.cerr_intro": "Errors that happen in the browser of anyone using this TISA BOT (computer or phone) are sent here automatically, grouped. Only technical details (error message, file, line, device type), never chat content. If something odd happens, a screenshot of this section is enough for the developer to fix it.",
   "net.reconnecting": "Reconnecting to the server…",
+  "net.waiting": "TISA BOT is restarting or the network is weak. Keep this page open, it reconnects by itself in 1 to 2 minutes.",
   "dict.denied_ios": "Safari has not let TISA BOT use the microphone. Tap aA in the address bar, choose Website Settings, set Microphone to Allow and try again. If it still fails, open Settings, Apps, Safari, Microphone and choose Ask.",
   "dict.service_ios": "Dictation is off on this iPhone, so Safari cannot listen. Open Settings, General, Keyboard, turn on Enable Dictation and try again.",
   "dict.service": "The browser's speech service is off. Turn on speech recognition in the device or browser settings and try again.",

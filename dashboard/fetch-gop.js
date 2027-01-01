@@ -17,7 +17,10 @@
      máy chủ) thì tự thử lại sau 0,5, 1, 2, 3, 4 giây (tổng khoảng 10 giây) trước khi trả lỗi cho chỗ gọi;
    - lượt GHI không bao giờ tự gửi lại: gửi trùng một lệnh là làm hai lần;
    - 500 là lỗi thật của code, không thử lại; lượt tự lo việc chờ (`cache: no-store`, có `signal`) cũng không đụng;
-   - đang thử lại thì hiện một dải nhỏ "Đang kết nối lại máy chủ" ở đầu trang, có câu trả lời tốt là tự ẩn.
+   - đang thử lại thì hiện một dải nhỏ "Đang kết nối lại máy chủ" ở đầu trang, có câu trả lời tốt là tự ẩn;
+   - (01/01/2027) hết 10 giây vẫn chưa tới được thì CHỜ tiếp tối đa 2 phút: VPS 2 nhân khởi động lại sau khi cập nhật mất
+     hơn 1 phút, bỏ cuộc sớm là trang báo lỗi khắp nơi, người dùng tưởng bị văng. Mọi lượt đang chờ dùng CHUNG một câu hỏi
+     /health mỗi 3 giây, máy chủ vừa dậy không bị dồn.
 
    gopDuoc, khoaGop, thuLaiDuoc, maTam là hàm thuần để node test chạy được. */
 (function () {
@@ -150,6 +153,7 @@
   }
 
   var CHO_THU_LAI = [500, 1000, 2000, 3000, 4000];
+  var CHO_MAY_CHU_MS = 120000, HOI_LAI_MS = 3000;
 
   // Mã trả về cho thấy máy chủ CHƯA tới được (đang khởi động, đường hầm chập chờn), không phải lỗi của chính yêu cầu.
   function maTam(status) { return status === 502 || status === 503 || status === 504 || (status >= 520 && status <= 530); }
@@ -176,7 +180,7 @@
     return u.pathname.indexOf("/auth/") !== 0;
   }
 
-  var api = { khoaGop: khoaGop, gopDuoc: gopDuoc, thuLaiDuoc: thuLaiDuoc, maTam: maTam, CHO_THU_LAI: CHO_THU_LAI, GIU_MS: GIU_MS,
+  var api = { khoaGop: khoaGop, gopDuoc: gopDuoc, thuLaiDuoc: thuLaiDuoc, maTam: maTam, CHO_THU_LAI: CHO_THU_LAI, CHO_MAY_CHU_MS: CHO_MAY_CHU_MS, GIU_MS: GIU_MS,
     isSessionLost: isSessionLost,
     swrKey: swrKey, keepsCopies: keepsCopies, SWR_MAX_AGE_MS: SWR_MAX_AGE_MS,
     batchPath: batchPath, toTemplate: toTemplate, fromTemplate: fromTemplate, BATCH_MAX: BATCH_MAX };
@@ -205,6 +209,8 @@
         }
         // Từ điển chưa về (máy chủ đang khởi động thì nó cũng đang thử lại) thì chỉ hiện dấu chấm, không hiện mã khoá.
         var chu = window.t ? window.t("net.reconnecting") : "";
+        var lau = dangCho && window.t ? window.t("net.waiting") : "";
+        if (lau && lau !== "net.waiting") chu = lau;
         dai.textContent = chu && chu !== "net.reconnecting" ? chu : "…";
         if (!dai.isConnected && document.body) document.body.appendChild(dai);
       } else if (dai && dai.isConnected) {
@@ -223,6 +229,25 @@
   // máy chủ vừa chậm lại, làm nó càng chậm.
   function lech(ms) { return Math.round(ms * (0.7 + Math.random() * 0.6)); }
 
+  // Một câu hỏi chung cho mọi lượt đang chờ. Trả true khi máy chủ dậy, false khi quá hạn.
+  var dangCho = null;
+  function choMayChu() {
+    if (dangCho) return dangCho;
+    var het = Date.now() + CHO_MAY_CHU_MS;
+    dangCho = new Promise(function (xong) {
+      function hoi() {
+        gocThat("/health", { cache: "no-store" }).then(function (r) { return !maTam(r.status); }, function () { return false; })
+          .then(function (duoc) {
+            if (!duoc && Date.now() < het) { setTimeout(hoi, lech(HOI_LAI_MS)); return; }
+            dangCho = null;
+            xong(duoc);
+          });
+      }
+      setTimeout(hoi, lech(HOI_LAI_MS));
+    });
+    return dangCho;
+  }
+
   // fetch thật, kèm thử lại cho lượt đọc khi máy chủ chưa tới được.
   function goc(input, init) {
     if (!thuLaiDuoc(input, init, location.origin)) {
@@ -232,10 +257,22 @@
         return r;
       });
     }
-    var lan = 0, dangBao = false;
+    var lan = 0, dangBao = false, daCho = false;
     function bao(on) {
       if (on && !dangBao) { dangBao = true; dangThu++; veDai(true); }
       if (!on && dangBao) { dangBao = false; dangThu--; if (dangThu <= 0) { dangThu = 0; veDai(false); } }
+    }
+    // Chờ máy chủ dậy rồi thử lại từ đầu (rải trong 1,5 giây); quá hạn thì trả đúng lỗi cũ cho chỗ gọi.
+    function cho(hetHan) {
+      daCho = true;
+      bao(true);
+      var p = choMayChu();
+      veDai(true);
+      return p.then(function (duoc) {
+        if (!duoc) return hetHan();
+        lan = 0;
+        return ngu(Math.round(Math.random() * 1500)).then(thu);
+      });
     }
     function thu() {
       return gocThat(input, init).then(function (r) {
@@ -243,6 +280,7 @@
           bao(true);
           return ngu(lech(CHO_THU_LAI[lan++])).then(thu);
         }
+        if (maTam(r.status) && !daCho) return cho(function () { bao(false); return r; });
         bao(false);
         reportSessionLost(input, r);
         return r;
@@ -251,6 +289,7 @@
           bao(true);
           return ngu(lech(CHO_THU_LAI[lan++])).then(thu);
         }
+        if (!daCho) return cho(function () { bao(false); throw loi; });
         bao(false);
         throw loi;
       });
