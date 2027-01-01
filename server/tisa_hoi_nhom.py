@@ -128,6 +128,39 @@ def _thu_muc(brain: str = "brain") -> Path:
     return p
 
 
+# ---- (V6.40) Máy không có màn hình (VPS): Hội nhóm chạy bằng trình duyệt ngầm ngay trên máy đó, người dùng đăng nhập Facebook trong khung xem trực tiếp.
+CD_RIENG = ("tai_khoan", "xoay_tk")      # mã trình duyệt chỉ có nghĩa trên đúng máy đó ("chinh" máy nào cũng có): VPS giữ riêng, không đè lên lựa chọn của máy tính trong sổ chung
+
+
+def khong_man() -> bool:
+    try:
+        return not _B().co_man_hinh()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _doc_rieng() -> dict:
+    """Phần của riêng VPS: tài khoản đang chọn, xoay tua, lần kiểm đăng nhập gần nhất. Nằm ngoài bộ não nên không chép sang máy khác."""
+    try:
+        d = json.loads((_B().DIR / "hoi-nhom-may-nay.json").read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _ghi_rieng(**k) -> None:
+    with _khoa:
+        cu = _doc_rieng()
+        d = dict(cu, **k)
+        if d == cu:
+            return
+        try:
+            _B().DIR.mkdir(parents=True, exist_ok=True)
+            _thay_tep(_B().DIR / "hoi-nhom-may-nay.json", json.dumps(d, ensure_ascii=False))
+        except OSError as e:
+            print("[tisa_hoi_nhom] không ghi được lựa chọn tài khoản của máy này: %s" % e)
+
+
 def _doc_json(brain="brain") -> dict:
     f = _thu_muc(brain) / "hoi-nhom.json"
     d = {}
@@ -159,6 +192,10 @@ def _doc_json(brain="brain") -> dict:
     d.setdefault("nhat_ky", [])
     d.setdefault("nhom_them", {})
     d["cai_dat"] = dict(CAI_DAT_GOC, **(d.get("cai_dat") or {}))
+    if khong_man():
+        d["_chung"] = {k: d["cai_dat"][k] for k in CD_RIENG}
+        rieng = _doc_rieng()
+        d["cai_dat"].update({k: rieng.get(k) or CAI_DAT_GOC[k] for k in CD_RIENG})
     d.setdefault("khoa_den", 0)
     d.setdefault("lich", [])
     d.setdefault("nhom_tim", [])
@@ -180,6 +217,9 @@ def _ghi_json(d: dict, brain="brain") -> None:
     d["nhom_tim"] = d.get("nhom_tim", [])[-500:]
     d["khach"] = d.get("khach", [])[-1500:]
     f = _thu_muc(brain) / "hoi-nhom.json"
+    if "_chung" in d:
+        _ghi_rieng(**{k: d["cai_dat"].get(k) for k in CD_RIENG})
+        d = {k: v for k, v in d.items() if k != "_chung"} | {"cai_dat": dict(d["cai_dat"], **d["_chung"])}
     try:
         _thay_tep(f, json.dumps(d, ensure_ascii=False, indent=1))
     except OSError as e:
@@ -272,10 +312,17 @@ def _hom_nay() -> str:
     return time.strftime("%Y-%m-%d")
 
 
+def _tk_mac(d: dict) -> str:
+    """Tài khoản mặc định THẬT. Chưa ai chọn mặc định thì là trình duyệt đang dùng: trước 01/01/2027 chỗ này trả rỗng, bài đăng bằng tài khoản đó
+    không được tính vào giới hạn mỗi ngày của nó (thẻ tài khoản hiện 0/20 dù đã đăng)."""
+    mac = d["cai_dat"].get("tai_khoan") or ""
+    return mac if any(x["id"] == mac for x in _ds_dung()) else _B().hs_dang_dung()
+
+
 def _da_dang_hom_nay(d: dict, tk=None) -> int:
     """Số nhóm đã lên hôm nay; tk != None thì chỉ đếm của tài khoản đó (dòng cũ không ghi tk tính cho tài khoản mặc định)."""
     n = _hom_nay()
-    mac = d["cai_dat"].get("tai_khoan") or ""
+    mac = _tk_mac(d)
     return sum(1 for x in d["nhat_ky"] if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro")
                and (tk is None or (x.get("tk") or mac) == tk))
 
@@ -298,7 +345,7 @@ def _thong_ke_bai(d: dict) -> dict:
 
 
 def _dem_tk_hom_nay(d: dict) -> dict:
-    n, mac, r = _hom_nay(), d["cai_dat"].get("tai_khoan") or "", {}
+    n, mac, r = _hom_nay(), _tk_mac(d), {}
     for x in d["nhat_ky"]:
         if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro"):
             k = x.get("tk") or mac
@@ -309,7 +356,7 @@ def _dem_tk_hom_nay(d: dict) -> dict:
 def _ds_xoay(d: dict) -> list:
     """Các tài khoản anh tick để xoay tua, đúng thứ tự, chỉ giữ trình duyệt còn tồn tại."""
     try:
-        co = {x["id"] for x in _B().ds_ho_so()}
+        co = {x["id"] for x in _ds_dung()}
     except Exception:  # noqa: BLE001
         co = set()
     return [x for x in (d["cai_dat"].get("xoay_tk") or []) if x in co]
@@ -1074,10 +1121,32 @@ def trinh_duyet() -> dict:
         return {"ok": False, "error": "Trình duyệt TISA chưa sẵn sàng: %s" % str(e)[:120], "ds": []}
 
 
+def _ds_dung() -> list:
+    """Các trình duyệt dùng được cho Hội nhóm ở máy này. VPS: bỏ Chrome thật và bỏ "Trình duyệt 1" chưa từng đăng nhập (cái đó là cửa sổ, VPS không mở được)."""
+    B = _B()
+    ds = B.ds_ho_so()
+    if not khong_man():
+        return ds
+    B.hs_dang_dung()            # lần đầu: tạo sẵn "Trình duyệt ngầm"
+    return [x for x in B.ds_ho_so() if x.get("loai") != "ngoai" and not (x["id"] == "chinh" and B._chua_dung_chinh())] or B.ds_ho_so()
+
+
+def _khung(tk: str) -> str:
+    """Mã khung của Hội nhóm trong một trình duyệt ngầm (dùng như mã ô chat): việc đăng có tab riêng, không lấy tab của ô chat khác đang dùng chung
+    trình duyệt đó, và người dùng mở đúng khung này là thấy tab ấy để đăng nhập hoặc xem TISA làm."""
+    return "hoi-nhom-" + re.sub(r"[^\w-]", "", tk)
+
+
+def _gan_khung(tk: str) -> str:
+    c = _khung(tk)
+    _B().gan_hs_chat(c, tk)
+    return c
+
+
 def _tk_dung(tk: str = "", brain="brain") -> str:
     """Trình duyệt (tài khoản Facebook) dùng cho việc này: của đợt/lịch, không có thì tài khoản mặc định của menu, cuối cùng là trình duyệt TISA BOT đang dùng."""
     B = _B()
-    co = {x["id"] for x in B.ds_ho_so()}
+    co = {x["id"] for x in _ds_dung()}
     for x in (tk, _doc_json(brain)["cai_dat"].get("tai_khoan")):
         if x and x in co:
             return x
@@ -1088,7 +1157,9 @@ def ds_tai_khoan(brain="brain") -> dict:
     B = _B()
     mac = _tk_dung("", brain)
     ghim = _ghim_chrome()
-    ds, hs = [], B.ds_ho_so()
+    ds, hs, vps = [], _ds_dung(), khong_man()
+    if vps and not _fb_dn:
+        _fb_dn.update(_doc_rieng().get("fb") or {})
     if len(hs) > 1:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(min(8, len(hs))) as nhieu:      # dò cùng lúc: nhiều tài khoản cũng chỉ chờ bằng một
@@ -1098,8 +1169,8 @@ def ds_tai_khoan(brain="brain") -> dict:
     for x, y in zip(hs, dong):
         ds.append({"id": x["id"], "ten": x.get("ten", ""), "ngoai": x.get("loai") == "ngoai", "ho_so_chrome": (x.get("ten_ho_so_chrome") or ((ghim.get("ten") or ghim.get("thu_muc") or "") if not ghim.get("rieng") else "")) if x.get("loai") == "ngoai" else "",
                    "chrome_rieng": bool(x.get("thu_muc_chrome")), "nhap_tu": y.get("nhap_tu", ""), "dang_chay": bool(y.get("dang_chay")),
-                   "mac_dinh": x["id"] == mac, "fb": _fb_dn.get(x["id"], ""), "ngam": bool(x.get("ngam") or x.get("khung")), "khung": bool(x.get("khung"))})
-    return {"ok": True, "ds": ds, "mac_dinh": mac}
+                   "mac_dinh": x["id"] == mac, "fb": _fb_dn.get(x["id"], ""), "ngam": bool(x.get("ngam") or x.get("khung") or vps), "khung": bool(x.get("khung"))})
+    return {"ok": True, "ds": ds, "mac_dinh": mac, "vps": vps}
 
 
 _fb_dn: dict = {}   # id trình duyệt -> "co" / "khong" (lần kiểm gần nhất)
@@ -1111,12 +1182,24 @@ async def kiem_fb(tk: str) -> dict:
         raise ValueError("Không còn trình duyệt này.")
     tok = B._HS.set(tk)
     try:
+        if khong_man() and not B.thieu_trinh_duyet() and not await asyncio.to_thread(B._cong_mo, B._cong(tk)):
+            await asyncio.wait_for(B.mo_trinh_duyet("", tk), 60)          # VPS tự tắt trình duyệt lúc rảnh: mở lại mới đọc được, người dùng không có cửa sổ nào để tự mở
         ds = await B.trang_da_dang_nhap(tk)
+    except asyncio.TimeoutError:
+        raise ValueError("Trình duyệt ngầm chưa mở được sau 1 phút. Thử lại sau ít phút.")
     finally:
         B._HS.reset(tok)
     co = any(x["mien"] == "facebook.com" and x["phien"] for x in ds)
     _fb_dn[tk] = "co" if co else "khong"
+    _nho_dang_nhap(tk, co)
     return {"ok": True, "fb": _fb_dn[tk], "dang_chay": bool(ds) or B._cong_mo(B._cong(tk))}
+
+
+def _nho_dang_nhap(tk: str, co: bool) -> None:
+    """VPS: nhớ tài khoản nào đang đăng nhập, khởi động lại vẫn biết; Facebook tự đăng xuất giữa chừng thì trang hiện đúng ngay."""
+    if khong_man():
+        _fb_dn[tk] = "co" if co else "khong"
+        _ghi_rieng(fb=dict(_fb_dn))
 
 
 def _ghim_chrome() -> dict:
@@ -1186,6 +1269,25 @@ async def _cho_dong(tk: str, giay: float = 15) -> None:
         await asyncio.sleep(0.5)
 
 
+async def _don_tab_cu(tk: str, khung: str) -> int:
+    """VPS cho trình duyệt nghỉ lúc rảnh rồi mở lại đúng các thẻ cũ, nên mỗi lần nghỉ là thừa thêm một thẻ Facebook của đợt trước, VPS ít bộ nhớ chậm dần.
+    Trước mỗi việc: nhận lại một thẻ Facebook không của ô chat nào, đóng các thẻ thừa còn lại. Thẻ của ô chat khác và trang khác không đụng tới."""
+    B = _B()
+    if B.thieu_trinh_duyet() or not await asyncio.to_thread(B._cong_mo, B._cong(tk)):
+        r = await asyncio.wait_for(B.mo_trinh_duyet("", tk), 90)
+        if not r.get("ok"):
+            return 0
+    ds = await asyncio.to_thread(B._trang_dang_co, tk)
+    thua = [t["id"] for t in ds if re.match(r"https://(www\.|web\.|m\.)?facebook\.com/(groups/|\?|$)", str(t.get("url") or "")) and not B.chu_cua_tab(t["id"])]
+    if thua and B._lay_tab(khung) not in {t["id"] for t in ds}:
+        B._dat_tab(thua.pop(0), khung)
+    if thua:
+        async with B._Phien(await B._ws_url_trinh_duyet()) as b:
+            for tid in thua:
+                await b.gui("Target.closeTarget", {"targetId": tid}, timeout=8)
+    return len(thua)
+
+
 async def _dat_tk(tk: str) -> None:
     """(V4.59) Chọn trình duyệt cho việc này, và đưa nó về đúng chế độ anh chọn: bật Chạy ngầm mà cửa sổ đăng nhập còn mở thì đóng cửa sổ đó
     (lệnh mở trang kế tiếp tự bật lại không cửa sổ, đăng nhập giữ nguyên); tắt Chạy ngầm mà đang chạy ngầm thì đóng để bật lại có cửa sổ."""
@@ -1193,6 +1295,15 @@ async def _dat_tk(tk: str) -> None:
     B._HS.set(tk)
     try:
         x = next((y for y in B.ds_ho_so() if y["id"] == tk), None)
+        vps = khong_man()
+        if vps and x:
+            _viec["khung"] = _gan_khung(tk)
+            B._CHAT.set(_viec["khung"])
+            for kh in list(B.NGUOI_XEM.values()):          # còn ai để mở khung đăng nhập (trang đang dàn theo điện thoại): trả trang về cỡ màn hình máy tính trước khi làm
+                if kh.chat == _viec["khung"] and kh.vua:
+                    kh.vua = False
+                    await kh.ap_kich_thuoc()
+            await _don_tab_cu(tk, _viec["khung"])
         if hasattr(B, "_HS_RIENG"):
             # Trình duyệt riêng của TISA, hoặc thẻ MỘT hồ sơ Chrome cụ thể (vd "QUẢNG CÁO FB TISA" = Profile 2): giữ đúng tài khoản này cho việc. Không giữ thì
             # mỗi lệnh trình duyệt kéo về trình duyệt mặc định (hồ sơ Chrome ghim, vd "TiSa"), tab vừa mở đúng Profile 2 bị coi là sai hồ sơ (SAI_HO_SO) và cả đợt dừng
@@ -1201,7 +1312,7 @@ async def _dat_tk(tk: str) -> None:
         hoi = getattr(B, "dang_chay_ngam", None)
         if not x or not hoi or x.get("loai") == "ngoai" or x.get("khung"):
             return
-        muon = bool(x.get("ngam"))
+        muon = bool(x.get("ngam")) or vps          # không có màn hình thì lúc nào cũng chạy ngầm, đừng đóng rồi mở lại trước mỗi việc
         dang = await asyncio.to_thread(hoi, tk)
         if dang is None or dang == muon:
             return
@@ -1235,6 +1346,9 @@ async def mo_tai_khoan(tk: str) -> dict:
         raise ValueError("Không còn trình duyệt này.")
     if _viec["loai"]:
         raise ValueError("Đang có việc chạy, chờ xong hoặc bấm Dừng.")
+    if khong_man():
+        # Không có cửa sổ nào để hiện: trả mã khung, trang Hội nhóm mở khung xem trực tiếp, khung tự bật (hoặc tự tải) trình duyệt rồi vào facebook.com.
+        return {"ok": True, "da_mo": True, "ngam": True, "khung": _gan_khung(tk)}
     xh = next((y for y in B.ds_ho_so() if y["id"] == tk), {})
     ngam = bool(xh.get("ngam")) and xh.get("loai") != "ngoai" and not xh.get("khung")
     if ngam and getattr(B, "dang_chay_ngam", None) and await asyncio.to_thread(B.dang_chay_ngam, tk):
@@ -1403,6 +1517,7 @@ async def _kiem_ten_trang(url: str) -> None:
         t = await B._trang_hien_tai()
         async with B._Phien(t["webSocketDebuggerUrl"]) as p:
             trang, iu, cu = await _doc_ten_fb(p)
+            _nho_dang_nhap(B._hs(), bool(cu))
             _dau_vet("kiem ten trang: %s" % ("DANG DUNG TEN TRANG" if trang else "ten ca nhan" if cu else "chua dang nhap"))
             if not trang:
                 return
@@ -2803,6 +2918,8 @@ def _chay_lich_mot(L: dict, khoa: str, brain="brain") -> str:
         ghi = ""
         if time.time() < float(d.get("khoa_den") or 0):
             ghi = "khoá vì Facebook báo chặn"
+        elif khong_man() and "co" not in (_doc_rieng().get("fb") or {}).values():
+            ghi = "VPS chưa đăng nhập Facebook"
         elif con <= 0:
             ghi = "đủ giới hạn ngày"
         nhom = [] if ghi else _chon_nhom_xoay(d, _doc_nhom(brain), "" if L2.get("nhom_chon") else L2.get("loc", ""), min(int(L2["so_nhom"]), con), set(L2.get("nhom_chon") or []) or None,
@@ -2860,6 +2977,11 @@ async def _vong_lich() -> None:
             if not _viec["loai"] and not tisa_tai_khoan.la_may_phu():
                 x = await asyncio.to_thread(_den_gio_lich)
                 if x:
+                    if khong_man() and "co" not in (_doc_rieng().get("fb") or {}).values():          # đăng nhập ở khung của ô chat chứ không qua trang Hội nhóm: hỏi lại trình duyệt trước khi bỏ lượt
+                        try:
+                            await kiem_fb(_tk_dung("" if x[0].get("tk") == "xoay" else x[0].get("tk", "")))
+                        except Exception as e:  # noqa: BLE001
+                            print("[tisa_hoi_nhom lich] chưa kiểm được đăng nhập: %s" % str(e)[:160])
                     _chay_lich_mot(x[0], x[1])
         except Exception as e:  # noqa: BLE001
             print("[tisa_hoi_nhom lich] %s: %s" % (type(e).__name__, e))
@@ -3065,7 +3187,7 @@ def _xong_viec():
     if _viec.get("loai"):
         _viec["viec_cuoi"] = {"loai": _viec["loai"], "bat_dau": _viec.get("bat_dau", 0), "xong": time.time(), "hang": _viec.get("hang") or [],
                               "kq": _viec.get("kq_lay_nhom", ""), "dung": bool(_viec.get("dung")), "ly_dung": _viec.get("ly_dung", "") if _viec["loai"] == "dang" else ""}
-    _viec.update(loai="", dot="", buoc="", nhom="", duyet_dot="", dung=False, nghi_den=0.0, task=None, tien_do="", hang=[], hang_i=-1, tu_lich=False)
+    _viec.update(loai="", dot="", buoc="", nhom="", duyet_dot="", khung="", dung=False, nghi_den=0.0, task=None, tien_do="", hang=[], hang_i=-1, tu_lich=False)
 
 
 def _bat(loai: str, coro, duyet: str = "") -> dict:
@@ -4407,7 +4529,7 @@ def tong_quan(brain="brain") -> dict:
     return {"ok": True, "nhom": nhom, "bai": [_bai_ra(b, brain) for b in reversed(d["bai"])], "dot": dots, "cai_dat": d["cai_dat"],
             "hom_nay": _da_dang_hom_nay(d), "khoa_den": d.get("khoa_den") or 0,
             "khoa_tk": {k: v for k, v in (d.get("khoa_tk") or {}).items() if float(v or 0) > time.time()}, "xoay_tro": int(d.get("xoay_tro") or 0),
-            "tk_hom_nay": _dem_tk_hom_nay(d), "bai_tk": _thong_ke_bai(d), "viec": trang_thai_viec(), "trinh_duyet": trinh_duyet(),
+            "tk_hom_nay": _dem_tk_hom_nay(d), "bai_tk": _thong_ke_bai(d), "viec": trang_thai_viec(), "trinh_duyet": trinh_duyet(), "vps": khong_man(),
             "nhat_ky": list(reversed(d["nhat_ky"][-800:])), "tt_ten": TT_TEN, "danh_muc": d["danh_muc"],
             "nhom_loai": [{"ten": v.get("ten", ""), "luc": v.get("luc", ""), "link": k} for k, v in sorted(d["nhom_loai"].items(), key=lambda kv: kv[1].get("luc", ""), reverse=True)], "giai_doan": GIAI_DOAN, "bai_that": bai_da_dang_that(brain, d),
             "lich": d["lich"], "nhom_tim": [dict(x, danh_muc=(d["nhom_them"].get(x["link"]) or {}).get("danh_muc", ""), o_so=x["link"] in _so_link) for x in reversed(d["nhom_tim"][-300:])], "khach": list(reversed(d["khach"][-500:])),
@@ -4421,6 +4543,7 @@ def trang_thai_viec() -> dict:
             "kq_cuoi": _viec.get("kq_lay_nhom", ""), "tien_do": _viec.get("tien_do", ""),
             "bat_dau": _viec.get("bat_dau", 0) if _viec["loai"] else 0, "hang": [{k: v for k, v in x.items() if k != "bd"} | ({"da": int(time.time() - x["bd"])} if x.get("tt") == "dang" and x.get("bd") else {})
                                                                           for x in (_viec.get("hang") or [])] if _viec["loai"] else [],
+            "khung": _viec.get("khung", "") if _viec["loai"] and khong_man() else "",
             "uoc_con": _uoc_con(_doc_json()["cai_dat"]) if _viec["loai"] and _viec.get("hang") else 0,
             "viec_cuoi": _viec.get("viec_cuoi") or {}, "kh_them": _viec.get("kh_them", 0) if _viec["loai"] == "quet" else 0}
 
@@ -4450,6 +4573,10 @@ def gan(app, **deps) -> None:
             return tisa_trang_nhanh.tep(request, trang)
         except OSError:
             return HTMLResponse("Thiếu trang Hội nhóm", status_code=500)
+
+    @app.get("/tisa-hoi-nhom/api/noi-chay")
+    async def _noi_chay():
+        return {"ok": True}          # một máy thì không có gì để chọn; VPS có máy tính cùng tài khoản thì tisa_may_chu.py trả lời thay ở đây
 
     @app.get("/tisa-hoi-nhom/api/tong-quan")
     async def _tq():

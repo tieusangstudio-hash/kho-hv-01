@@ -1369,6 +1369,10 @@ async def _v_caidat(yc):
 async def _v_dn(yc):
     tk, ten = _tk(yc.get("tai_khoan"))
     tk = tk or H.ds_tai_khoan()["mac_dinh"]
+    if H.khong_man():       # VPS không có cửa sổ nào để hiện: bấm đúng nút trên trang để khung đăng nhập mở ra trước mặt người dùng
+        await _tay("Mở khung đăng nhập Facebook", [TAY.the("cd"), TAY.bam(TAY.o("data-tk-mo", tk, ".tk-luoi "), "Đăng nhập Facebook")])
+        return ("Khung đăng nhập Facebook của tài khoản %s đã mở trên trang Hội nhóm. Người dùng tự gõ tài khoản, mật khẩu, mã xác thực trong khung đó, thấy dòng xanh "
+                "\"Đã đăng nhập Facebook\" thì bấm Xong rồi báo lại." % ten)
     await H.mo_tai_khoan(tk)
     return "Đã mở Facebook bằng tài khoản %s. Người dùng tự đăng nhập trong cửa sổ đó rồi báo lại." % ten
 

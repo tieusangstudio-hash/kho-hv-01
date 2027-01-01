@@ -182,7 +182,7 @@ table.nk td { vertical-align: top; } tr.nk-loi td { background: color-mix(in srg
 .tk-vong { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tk-o { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: var(--the); border: 1px solid var(--vien); }
 .tk-o.ke { border-color: var(--xanh); box-shadow: 0 0 0 1px var(--xanh) inset; } .tk-o .nut { padding: 1px 7px; } .tk-mui { color: var(--mo); font-weight: 800; }
-.cd-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; } .cd-luoi > .the { margin: 0; }
+.cd-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; } .cd-luoi > .the { margin: 0; }
 .cd-o { display: grid; grid-template-columns: 1fr 90px; gap: 4px 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--vien); }
 .cd-o:last-of-type { border-bottom: 0; } .cd-o .mo { grid-column: 1 / -1; }
 .tl-loc { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding: 12px; border-radius: 12px; background: var(--nen2); margin: 10px 0; }
@@ -343,11 +343,24 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     var xd = xoayDs();
     return '<select ' + attr + '>' + (coMacDinh ? '<option value="">Tài khoản mặc định của menu (' + esc(tenTk(st.tkMac)) + ")</option>" : "") +
       (coMacDinh && xd.length >= 2 ? '<option value="xoay"' + (val === "xoay" ? " selected" : "") + ">🔄 Xoay tua " + xd.length + " tài khoản: " + esc(xd.map(function (x) { return x.ten; }).join(" → ")) + "</option>" : "") + st.tk.map(function (x) {
-      return '<option value="' + esc(x.id) + '"' + (x.id === val ? " selected" : "") + ">" + esc(x.ten) + (x.ngoai ? " (Chrome thật" + (x.ho_so_chrome ? ", hồ sơ " + x.ho_so_chrome : "") + ")" : "") + (x.fb === "co" ? " · đã đăng nhập FB" : x.fb === "khong" ? " · chưa đăng nhập FB" : "") + (x.ngam && !x.ngoai ? " · 🌙 chạy ngầm" : "") + "</option>";
+      return '<option value="' + esc(x.id) + '"' + (x.id === val ? " selected" : "") + ">" + esc(x.ten) + (x.ngoai ? " (Chrome thật" + (x.ho_so_chrome ? ", hồ sơ " + x.ho_so_chrome : "") + ")" : "") + (x.fb === "co" ? " · đã đăng nhập FB" : x.fb === "khong" ? " · chưa đăng nhập FB" : "") + (x.ngam && !x.ngoai && !st.vps ? " · 🌙 chạy ngầm" : "") + "</option>";
     }).join("") + "</select>";
+  }
+  // VPS không có màn hình: luôn chạy ngầm, không có Chrome của người dùng. Chỉ còn một việc là đăng nhập Facebook trong khung.
+  function nutDn(x, cls) { return '<button class="nut nho' + (st.vps && x && x.fb !== "co" ? " cam" : "") + (cls || "") + '" data-tk-mo="' + esc(x ? x.id : st.tkMac) + '">' + (!st.vps ? "Mở để đăng nhập" : x && x.fb === "co" ? "Mở Facebook" : "Đăng nhập Facebook") + "</button>"; }
+  function veTkVps(x) {
+    return '<div class="the tk-bar"><div class="hang"><b>Tài khoản Facebook:</b>' + (st.tk.length > 1 ? chonTk("data-tk-mac", st.tkMac, false) : "") +
+      (x.fb === "co" ? '<span class="nhan xanh">Đã đăng nhập</span>' : '<span class="nhan do">Chưa đăng nhập</span>') + nutDn(x) + (x.fb === "co" ? '<button class="nut nho" data-tk-kiem="' + esc(x.id) + '">Kiểm tra</button>' : "") +
+      '<a href="#" class="nho" data-tab-cd>Thêm hoặc quản lý tài khoản</a>' + homNayTom() + "</div>" +
+      '<div class="nho mo" style="margin-top:4px">' + (x.fb === "co" ? "VPS tự đăng bài và chạy lịch bằng trình duyệt ngầm của nó, tắt máy tính vẫn chạy." : "Đăng nhập một lần ngay tại đây, VPS sẽ tự đăng bài và chạy lịch, không cần mở máy tính.") + noiChay() + "</div></div>";
+  }
+  function noiChay() {      // tài khoản có cả VPS và máy tính: cho đổi nơi chạy. Câu trả lời đến từ VPS (tisa_may_chu.py), chỉ có khi mở trang qua VPS
+    var n = st.noi; if (!n || !n.may) return "";
+    return n.noi === "vps" ? ' <a href="#" data-noi-chay="may_tinh">Chuyển sang chạy ở máy tính ' + esc(n.may) + "</a>" : ' Hội nhóm đang chạy ở máy tính ' + esc(n.may) + '. <a href="#" data-noi-chay="vps">Chuyển sang chạy ngay trên VPS</a>';
   }
   function veTk() {
     var x = st.tk.filter(function (y) { return y.id === st.tkMac; })[0];
+    if (st.vps && x) { document.getElementById("tkbar").innerHTML = veTkVps(x); return; }
     document.getElementById("tkbar").innerHTML = st.tk.length ? '<div class="the tk-bar"><div class="hang"><b>Tài khoản Facebook đang dùng:</b>' + chonTk("data-tk-mac", st.tkMac, false) +
       (x ? (x.fb === "co" ? '<span class="nhan xanh">Đã đăng nhập Facebook</span>' : x.fb === "khong" ? '<span class="nhan do">Chưa đăng nhập Facebook</span>' : '<span class="nhan">Chưa kiểm</span>') : "") +
       '<button class="nut nho" data-tk-kiem="' + esc(st.tkMac) + '">Kiểm tra</button><button class="nut nho" data-tk-mo="' + esc(st.tkMac) + '">Mở để đăng nhập</button>' +
@@ -355,7 +368,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       '<a href="#" class="nho" data-tab-cd>Thêm hoặc quản lý tài khoản</a>' + homNayTom() + "</div>" +
       (x && x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:4px">Chrome thật: khi Chrome hỏi "Cho phép gỡ lỗi từ xa" anh bấm Cho phép. Đổi hồ sơ Chrome ở Cài đặt, mục Dùng hồ sơ Chrome đã đăng nhập sẵn.</div>' : "") +
       (x && x.ngam && !x.ngoai ? '<div class="nho" style="color:#7c3aed;margin-top:4px">🌙 Đang bật chạy ngầm: việc chạy không hiện cửa sổ trình duyệt. Theo dõi ở khung tiến độ dưới nút đã bấm.</div>' : "") +
-      (st.moGiaiNgam ? giaiNgam(x) : "") + "</div>" : "";
+      (st.moGiaiNgam ? giaiNgam(x) : "") + (noiChay() ? '<div class="nho mo" style="margin-top:4px">' + noiChay() + "</div>" : "") + "</div>" : "";
   }
   function congTacNgam(x) {
     var duoc = !x.ngoai && !x.khung;
@@ -378,7 +391,8 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   (function () {
     var cha = null;
     try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
-    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches); }
+    function theo() { document.documentElement.classList.toggle("toi", cha ? cha.getAttribute("data-theme") !== "light" : matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", document.documentElement.classList.contains("toi") ? "dark" : "light"); }
     theo();
     if (cha) new MutationObserver(theo).observe(cha, { attributes: true, attributeFilter: ["data-theme"] });
   })();
@@ -417,8 +431,10 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
   function nap(ly) {      // ly === "hoi": trang tự tải lại vì việc đang chạy đổi bước, không phải do anh bấm
     var som = !st.d && window.__TQ, tq = som || api("tong-quan"); window.__TQ = null;      // lần mở đầu: số liệu đã được xin từ đầu tệp, trong lúc trang còn đang tải
     var tk = api("tai-khoan").then(function (r) {      // danh sách tài khoản phải dò từng trình duyệt nên tới sau, trang không đứng chờ nó
-      if (!r.ok) return; var cu = JSON.stringify([st.tk, st.tkMac]); st.tk = r.ds; st.tkMac = r.mac_dinh;
-      if (st.d && ve.daVe && JSON.stringify([st.tk, st.tkMac]) !== cu) veLai(ly);
+      if (!r.ok) return; var cu = JSON.stringify([st.tk, st.tkMac, st.vps]); st.tk = r.ds; st.tkMac = r.mac_dinh; st.vps = !!r.vps;
+      if (st.d && ve.daVe && JSON.stringify([st.tk, st.tkMac, st.vps]) !== cu) veLai(ly);
+      var xd = st.tk.filter(function (y) { return y.id === st.tkMac; })[0];      // VPS chưa biết đã đăng nhập hay chưa (có thể đăng nhập ở khung của ô chat): hỏi một lần
+      if (st.vps && xd && !xd.fb && !st.daHoiFb) { st.daHoiFb = true; api("tai-khoan/kiem", { id: xd.id }).then(function (k) { if (k.ok && k.fb === "co") nap(); }); }
     });
     return Promise.all([Promise.resolve(tq).then(function (d) { return d && d.ok ? d : som ? api("tong-quan") : d; }).then(function (d) {
       if (!d.ok) {
@@ -544,7 +560,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       h = '<div class="cb chay td">' +
         '<div class="td-dau"><span class="td-quay"></span><b class="td-tieu">' + esc(ten) + "</b>" +
         (n ? '<span class="nhan lam">' + (dangI >= 0 ? "Lượt " + (dangI + 1) : dm.xong + " xong") + " / " + n + " " + don + "</span>" : "") +
-        '<span class="td-gian"></span>' + (v.dung ? '<span class="nhan vang">Đang dừng, chờ xong lượt hiện tại…</span>' : '<button class="nut do" data-dung>Dừng</button>') + "</div>" +
+        '<span class="td-gian"></span>' + (v.khung ? '<button class="nut" data-xem-td="' + esc(v.khung) + '">Xem trực tiếp</button>' : "") + (v.dung ? '<span class="nhan vang">Đang dừng, chờ xong lượt hiện tại…</span>' : '<button class="nut do" data-dung>Dừng</button>') + "</div>" +
         '<div class="td-bay"><b>Đang làm:</b> ' + esc(v.buoc || "Chuẩn bị") + (v.nhom ? ' <span class="mo">·</span> <b>' + esc(v.nhom) + "</b>" : "") +
         (v.nghi_con ? ' <span class="nhan vang">Nghỉ giữa hai lượt: còn ' + Math.floor(v.nghi_con / 60) + ":" + ("0" + (v.nghi_con % 60)).slice(-2) + "</span>" : "") + "</div>" +
         (n ? '<div class="td-thanh"><i style="width:' + pt + '%"></i></div>' : "") +
@@ -1706,6 +1722,18 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       '<div class="mo nho">AI chỉ dùng thông tin này và bài trong kho, không bịa số điện thoại, email. Ô đồng ý nội quy thì AI tick.</div>' +
       "</div></div>" + '<div class="the hang" style="margin-top:14px"><button class="nut chinh" data-luu-cd>Lưu cài đặt</button><span class="mo nho">Lưu cả hai khung nhịp ở trên.</span>' + (st.d.khoa_den * 1000 > Date.now() ? '<button class="nut do" data-mo-khoa>Mở khoá đăng ngay</button>' : "") + "</div>";
   }
+  function moDn(khung, id, ten) {
+    var coRoi = st.tk.some(function (y) { return y.id === id && y.fb === "co"; });
+    return window.HNKhung.dangNhap({ khung: khung, id: id, san: coRoi, ten: st.tk.length > 1 || ten ? ten || tenTk(id) : "" }, function (co) {
+      if (co && !coRoi) toast("Đã đăng nhập Facebook trên VPS. Từ giờ VPS tự đăng bài và chạy lịch.");
+      nap();
+    }).catch(function (e) { toast(e.message, true); nap(); });
+  }
+  function doiNoi(t, noi) {
+    if (!xacNhan(t, noi === "vps" ? "Từ giờ Hội nhóm chạy bằng trình duyệt ngầm của VPS, tắt máy tính vẫn đăng bài. Phải đăng nhập Facebook một lần trên VPS.\nLịch đã bật ở máy tính vẫn do máy tính chạy. Muốn VPS chạy thì tắt lịch rồi bật lại ở đây."
+      : "Từ giờ mở Hội nhóm ở đây là dùng trình duyệt trên máy tính, máy tính phải bật.\nLịch đã bật trên VPS vẫn do VPS chạy. Muốn dừng thì tắt lịch trước khi chuyển.", { tieu_de: noi === "vps" ? "Chạy Hội nhóm trên VPS" : "Chạy Hội nhóm ở máy tính", nut: "Chuyển" })) return;
+    api("noi-chay", { noi: noi }).then(function (r) { if (!r.ok) return toast(r.error, true); location.reload(); });
+  }
   function veQlTk() {
     var d = st.d, c = d.cai_dat, xd = xoayDs(), xid = xd.map(function (x) { return x.id; }), homNay = d.tk_hom_nay || {}, khoa = d.khoa_tk || {};
     var daDn = st.tk.filter(function (x) { return x.fb === "co"; }).length, keTiep = xd.length ? xd[(d.xoay_tro || 0) % xd.length] : null;
@@ -1717,24 +1745,24 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
         return '<div class="tk-the' + (x.mac_dinh ? " mac" : "") + (thu >= 0 ? " xoay" : "") + '">' +
           '<div class="tk-dong"><div class="tk-av" style="background:' + MAU[i % MAU.length] + '">' + esc((x.ten || "?").trim().charAt(0).toUpperCase()) + "</div>" +
           '<div style="flex:1;min-width:0"><input type="text" class="tk-ten" value="' + esc(x.ten) + '" data-tk-ten="' + esc(x.id) + '" title="Bấm để đổi tên gợi nhớ">' +
-          '<div class="mo nho">' + (x.ngoai ? (x.chrome_rieng ? "Hồ sơ Chrome thật của anh" : "Chrome thật của anh" + (x.ho_so_chrome ? ', hồ sơ <b>' + esc(x.ho_so_chrome) + "</b>" : "")) : x.nhap_tu ? "TISA, lấy đăng nhập từ " + esc(x.nhap_tu) : "Trình duyệt riêng của TISA") + (x.ngam && !x.ngoai ? " · 🌙 chạy ngầm" : "") + (x.dang_chay ? ' · <span style="color:var(--xanh)">● đang mở</span>' : "") + "</div></div>" +
+          '<div class="mo nho">' + (x.ngoai ? (x.chrome_rieng ? "Hồ sơ Chrome thật của anh" : "Chrome thật của anh" + (x.ho_so_chrome ? ', hồ sơ <b>' + esc(x.ho_so_chrome) + "</b>" : "")) : x.nhap_tu ? "TISA, lấy đăng nhập từ " + esc(x.nhap_tu) : st.vps ? "Trình duyệt ngầm trên VPS" : "Trình duyệt riêng của TISA") + (x.ngam && !x.ngoai && !st.vps ? " · 🌙 chạy ngầm" : "") + (x.dang_chay ? ' · <span style="color:var(--xanh)">● đang mở</span>' : "") + "</div></div>" +
           (thu >= 0 ? '<span class="tk-so" title="Thứ tự xoay tua">' + (thu + 1) + "</span>" : "") + "</div>" +
           '<div class="hang" style="margin:10px 0 6px">' + (x.fb === "co" ? '<span class="nhan xanh">✓ Đã đăng nhập Facebook</span>' : x.fb === "khong" ? '<span class="nhan do">✕ Chưa đăng nhập</span>' : '<span class="nhan">Chưa kiểm tra</span>') +
           (x.mac_dinh ? '<span class="nhan lam">★ Mặc định</span>' : "") + (bk ? '<span class="nhan do">Nghỉ tới ' + new Date(bk * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + "</div>" +
           '<div class="nho mo">Hôm nay đã đăng <b style="color:var(--chu)">' + n + " / " + c.toi_da_ngay + "</b> nhóm</div>" +
           '<div class="tk-thanh"><i style="width:' + pt + "%;background:" + (pt >= 100 ? "var(--do)" : "var(--xanh)") + '"></i></div>' +
-          '<div class="hang"><button class="nut nho" data-tk-kiem="' + esc(x.id) + '">Kiểm tra</button><button class="nut nho" data-tk-mo="' + esc(x.id) + '">Mở để đăng nhập</button>' +
+          '<div class="hang"><button class="nut nho" data-tk-kiem="' + esc(x.id) + '">Kiểm tra</button>' + nutDn(x) +
           (bk ? '<button class="nut nho do" data-tk-mo-khoa="' + esc(x.id) + '">Mở khoá</button>' : "") +
-          (st.tk.length > 1 ? '<button class="nut nho tk-xoa" data-tk-xoa="' + esc(x.id) + '" title="Xoá tài khoản này khỏi menu">Xoá</button>' : "") + "</div>" +
+          (st.tk.length > 1 && !(st.vps && x.khung) ? '<button class="nut nho tk-xoa" data-tk-xoa="' + esc(x.id) + '" title="Xoá tài khoản này khỏi menu">Xoá</button>' : "") + "</div>" +
           '<div class="tk-chan"><label><input type="radio" name="tkmac" data-tk-chon-mac="' + esc(x.id) + '"' + (x.mac_dinh ? " checked" : "") + "> Mặc định</label>" +
           '<label><input type="checkbox" data-tk-xoay="' + esc(x.id) + '"' + (thu >= 0 ? " checked" : "") + "> Dùng xoay tua</label>" +
-          (!x.ngoai && !x.khung ? '<label title="Bật: việc chạy không hiện cửa sổ trình duyệt"><input type="checkbox" data-tk-ngam="' + esc(x.id) + '"' + (x.ngam ? " checked" : "") + "> 🌙 Chạy ngầm</label>" : "") + "</div>" +
+          (!x.ngoai && !x.khung && !st.vps ? '<label title="Bật: việc chạy không hiện cửa sổ trình duyệt"><input type="checkbox" data-tk-ngam="' + esc(x.id) + '"' + (x.ngam ? " checked" : "") + "> 🌙 Chạy ngầm</label>" : "") + "</div>" +
           (x.ngoai ? '<div class="nho" style="color:var(--vang);margin-top:6px">Chrome thật: khi Chrome hỏi "Cho phép gỡ lỗi từ xa" anh bấm Cho phép.</div>' : "") + "</div>";
       }).join("") +
       '<div class="tk-the tk-them"><div class="tk-dong"><div class="tk-av" style="background:var(--nen2);color:var(--chinh)">+</div><b>Thêm tài khoản Facebook</b></div>' +
-      '<input type="text" data-tk-moi placeholder="Tên gợi nhớ, vd: FB Sang 2" style="width:100%;margin:10px 0 8px"><div class="hang"><button class="nut chinh" data-tk-tao>Tạo trình duyệt mới</button></div>' +
+      '<input type="text" data-tk-moi placeholder="Tên gợi nhớ, vd: FB Sang 2" style="width:100%;margin:10px 0 8px"><div class="hang"><button class="nut chinh" data-tk-tao>' + (st.vps ? "Thêm và đăng nhập" : "Tạo trình duyệt mới") + "</button></div>" + (st.vps ? '<div class="mo nho" style="margin-top:6px">Mỗi tài khoản có một trình duyệt ngầm riêng trên VPS.</div></div>' :
       '<div class="mo nho" style="margin:6px 0 10px">Tạo xong bấm "Mở để đăng nhập" rồi anh tự đăng nhập Facebook trong cửa sổ đó.</div>' +
-      '<button class="nut" data-tk-chrome style="width:100%">Dùng hồ sơ Chrome đã đăng nhập sẵn</button><div class="mo nho" style="margin-top:6px">Chọn một hồ sơ Chrome anh đang đăng nhập Facebook, TISA thao tác luôn trong hồ sơ đó, không phải đăng nhập lại.</div></div>' +
+      '<button class="nut" data-tk-chrome style="width:100%">Dùng hồ sơ Chrome đã đăng nhập sẵn</button><div class="mo nho" style="margin-top:6px">Chọn một hồ sơ Chrome anh đang đăng nhập Facebook, TISA thao tác luôn trong hồ sơ đó, không phải đăng nhập lại.</div></div>') +
       "</div>";
     if (st.chrome) {
       h += '<div id="ds-chrome" class="tk-chrome-ds"><div class="hang" style="justify-content:space-between;margin-bottom:6px"><div><b>Chọn hồ sơ Chrome để TISA dùng luôn</b><div class="mo nho">Bấm "Dùng hồ sơ này": hồ sơ đó thành một thẻ tài khoản ở trên (đặt làm mặc định, tick xoay tua được), TISA mở Facebook ngay trong hồ sơ đó. Lần đầu Chrome hỏi "Cho phép gỡ lỗi từ xa", anh bấm Cho phép.</div></div><button class="nut nho" data-tk-chrome-dong>Đóng</button></div>' +
@@ -1801,7 +1829,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     if (ds.tkMoKhoa) { api("cai-dat", { mo_khoa_tk: ds.tkMoKhoa }).then(function () { toast("Đã mở khoá " + tenTk(ds.tkMoKhoa) + "."); nap(); }); return; }
     if (ds.tkKiem) { t.disabled = true; t.textContent = "Đang kiểm…"; api("tai-khoan/kiem", { id: ds.tkKiem }).then(function (r) {
       if (!r.ok) return toast(r.error, true), nap();
-      toast(r.fb === "co" ? "Tài khoản này đã đăng nhập Facebook." : r.dang_chay ? "Chưa đăng nhập Facebook. Bấm Mở để đăng nhập." : "Trình duyệt này chưa mở. Bấm Mở để đăng nhập.", r.fb !== "co"); nap(); }); return; }
+      toast(r.fb === "co" ? "Tài khoản này đã đăng nhập Facebook." : st.vps ? "Chưa đăng nhập Facebook. Bấm Đăng nhập Facebook." : r.dang_chay ? "Chưa đăng nhập Facebook. Bấm Mở để đăng nhập." : "Trình duyệt này chưa mở. Bấm Mở để đăng nhập.", r.fb !== "co"); nap(); }); return; }
     if (ds.tkXoa) { var tx = st.tk.filter(function (y) { return y.id === ds.tkXoa; })[0] || {};
       if (!xacNhan(t, tx.ngoai ? "Bỏ \"" + tx.ten + "\" khỏi danh sách tài khoản?\nChrome của anh và dữ liệu trong đó giữ nguyên." :
           "Xoá tài khoản \"" + tx.ten + "\"?\nTISA đóng trình duyệt này và xoá phần đăng nhập TISA đã lưu cho nó (phải đăng nhập lại nếu tạo lại). Hồ sơ Chrome gốc của anh không bị đụng tới.",
@@ -1820,12 +1848,17 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
           });
         });
       }).catch(function () { toast("Không gọi được máy chủ TISA.", true); nap(); }); return; }
+    if (ds.noiChay) { doiNoi(t, ds.noiChay); return; }
+    if (ds.xemTd) { window.HNKhung.xem(ds.xemTd).catch(function (e) { toast(e.message, true); }); return; }
     if (ds.tkMo) { t.disabled = true; t.textContent = "Đang mở…"; api("tai-khoan/mo", { id: ds.tkMo }).then(function (r) { if (!r.ok) return toast(r.error, true), nap();
+      if (r.khung) return moDn(r.khung, ds.tkMo);
       toast(r.ngam ? "Đã mở cửa sổ " + tenTk(ds.tkMo) + " để anh đăng nhập Facebook. Tài khoản này bật chạy ngầm: khi bắt đầu việc, TISA tự đóng cửa sổ này rồi chạy ngầm, đăng nhập giữ nguyên."
         : "Đã mở cửa sổ " + tenTk(ds.tkMo) + " với trang Facebook (xem thanh Dock nếu cửa sổ nằm sau). Anh tự đăng nhập, xong bấm Kiểm tra."); nap(); })
       .catch(function () { toast("Không gọi được máy chủ TISA.", true); nap(); }); return; }
     if (ds.tkTao !== undefined) { var tn = document.querySelector("[data-tk-moi]").value.trim(); if (!tn) return toast("Đặt tên gợi nhớ cho tài khoản trước.", true);
-      api("tai-khoan/tao", { ten: tn }).then(function (r) { if (!r.ok) return toast(r.error, true); toast("Đã tạo \"" + r.ten + "\". Bấm Mở để đăng nhập Facebook."); nap(); }); return; }
+      api("tai-khoan/tao", { ten: tn }).then(function (r) { if (!r.ok) return toast(r.error, true);
+        if (st.vps) return api("tai-khoan/mo", { id: r.id }).then(function (m) { nap(); if (!m.ok) return toast(m.error, true); return moDn(m.khung, r.id, r.ten); });
+        toast("Đã tạo \"" + r.ten + "\". Bấm Mở để đăng nhập Facebook."); nap(); }); return; }
     if (ds.tkDungChrome) { var dc0 = ds.tkDungChrome.split("|"); t.disabled = true; t.textContent = "Đang mở Chrome…";
       toast("Đang mở Facebook trong hồ sơ " + dc0[1] + ". Nếu Chrome hỏi \"Cho phép gỡ lỗi từ xa\" anh bấm Cho phép.");
       api("tai-khoan/dung-chrome", { thu_muc: dc0[0] }).then(function (r) { if (!r.ok) { toast(r.error, true); return ve(); }
@@ -2244,6 +2277,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     if (e.target.dataset.loc !== undefined) { st.locNhom = e.target.value; var p = e.target.selectionStart; ve(); var n = document.querySelector("[data-loc]"); n.focus(); n.setSelectionRange(p, p); }
   });
   document.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("dm-ql-the")) st.moQlDm = e.target.open; if (e.target.dataset && e.target.dataset.giaiTim !== undefined) st.moGiaiTim = e.target.open; }, true);
+  api("noi-chay").then(function (r) { if (r.ok && r.may) { st.noi = r; if (st.d) veTk(); } });
   nap();
   window.addEventListener("tisa-khung-hien", function (e) { if (!(window.TISATay && window.TISATay.dang()) && st.d && (!e.detail || e.detail.giay > 2)) nap("hoi"); });      // quay lại từ menu khác: hiện ngay trang cũ rồi lấy số mới
   setInterval(function () {
@@ -2320,6 +2354,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
 })();
 </script>
 <script src="/static/tisa-giong-chatgpt.js?v=4"></script>
+<script src="/static/tisa-hoi-nhom-khung.js?v=1"></script>
 <script src="/static/tisa-hoi-nhom-tay.js?v=2"></script>
 <script src="/static/tisa-doc.js?v=1"></script>
 <script src="/static/tisa-hoi-nhom-noi.js?v=5"></script>

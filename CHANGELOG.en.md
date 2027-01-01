@@ -13,6 +13,16 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - **TISA V6.41: Update now downloads the new version straight from tisaagent.com.** The whole version is downloaded first and TISA BOT only stops to switch, so it is offline for less time. If the network drops, the next press carries on from where it stopped and your current version keeps running. No sign-in and nothing to fill in again.
 - When an update cannot finish, the screen says why and what to do. A computer that has not been updated for a long time can use the one command at tisaagent.com/cap-nhat to go straight to the newest version; your data is kept.
 
+## [0.900.40] - 2027-01-01
+### Added
+- **TISA V6.40: Facebook group posting now runs right on your VPS, no computer needed.** Open Groups in the menu, tap Sign in to Facebook and type your account, password and verification code in the window that appears, on a phone too. Do it once and the VPS posts, asks to join groups and runs your posting schedule even while your computer is off. TISA BOT never reads or stores the password.
+- Watch live: while a post is going out, tap the button to see what TISA is doing on Facebook.
+- Add several Facebook accounts on a VPS, each with its own browser.
+- Accounts with both a VPS and a computer: Groups keeps running on the computer as before, with a button to move it to the VPS and back. A schedule runs only on the machine where it was turned on, so nothing is posted twice.
+### Fixed
+- The number of groups posted to today is counted correctly when no default account is chosen, so the daily limit holds.
+- The Settings section of the Groups page no longer overflows sideways on phones.
+
 ## [0.900.39] - 2027-01-01
 ### Improved
 - **TISA V6.39: teammates now speak with a human voice instead of a robotic one.** Dat, Han, Dung, Tam, Boss, Secretary, Coach and Say-and-do all use the Vietnamese voice pack, each with its own voice, and start speaking sooner.
