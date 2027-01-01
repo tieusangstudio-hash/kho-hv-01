@@ -312,10 +312,17 @@ def _hom_nay() -> str:
     return time.strftime("%Y-%m-%d")
 
 
+def _tk_mac(d: dict) -> str:
+    """Tài khoản mặc định THẬT. Chưa ai chọn mặc định thì là trình duyệt đang dùng: trước 01/01/2027 chỗ này trả rỗng, bài đăng bằng tài khoản đó
+    không được tính vào giới hạn mỗi ngày của nó (thẻ tài khoản hiện 0/20 dù đã đăng)."""
+    mac = d["cai_dat"].get("tai_khoan") or ""
+    return mac if any(x["id"] == mac for x in _ds_dung()) else _B().hs_dang_dung()
+
+
 def _da_dang_hom_nay(d: dict, tk=None) -> int:
     """Số nhóm đã lên hôm nay; tk != None thì chỉ đếm của tài khoản đó (dòng cũ không ghi tk tính cho tài khoản mặc định)."""
     n = _hom_nay()
-    mac = d["cai_dat"].get("tai_khoan") or ""
+    mac = _tk_mac(d)
     return sum(1 for x in d["nhat_ky"] if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro")
                and (tk is None or (x.get("tk") or mac) == tk))
 
@@ -338,7 +345,7 @@ def _thong_ke_bai(d: dict) -> dict:
 
 
 def _dem_tk_hom_nay(d: dict) -> dict:
-    n, mac, r = _hom_nay(), d["cai_dat"].get("tai_khoan") or "", {}
+    n, mac, r = _hom_nay(), _tk_mac(d), {}
     for x in d["nhat_ky"]:
         if str(x.get("luc", "")).startswith(n) and x.get("loai") != "trang" and x.get("tt") in ("da_dang", "cho_duyet", "chua_ro"):
             k = x.get("tk") or mac
@@ -2950,6 +2957,11 @@ async def _vong_lich() -> None:
             if not _viec["loai"] and not tisa_tai_khoan.la_may_phu():
                 x = await asyncio.to_thread(_den_gio_lich)
                 if x:
+                    if khong_man() and "co" not in (_doc_rieng().get("fb") or {}).values():          # đăng nhập ở khung của ô chat chứ không qua trang Hội nhóm: hỏi lại trình duyệt trước khi bỏ lượt
+                        try:
+                            await kiem_fb(_tk_dung("" if x[0].get("tk") == "xoay" else x[0].get("tk", "")))
+                        except Exception as e:  # noqa: BLE001
+                            print("[tisa_hoi_nhom lich] chưa kiểm được đăng nhập: %s" % str(e)[:160])
                     _chay_lich_mot(x[0], x[1])
         except Exception as e:  # noqa: BLE001
             print("[tisa_hoi_nhom lich] %s: %s" % (type(e).__name__, e))

@@ -433,6 +433,8 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
     var tk = api("tai-khoan").then(function (r) {      // danh sách tài khoản phải dò từng trình duyệt nên tới sau, trang không đứng chờ nó
       if (!r.ok) return; var cu = JSON.stringify([st.tk, st.tkMac, st.vps]); st.tk = r.ds; st.tkMac = r.mac_dinh; st.vps = !!r.vps;
       if (st.d && ve.daVe && JSON.stringify([st.tk, st.tkMac, st.vps]) !== cu) veLai(ly);
+      var xd = st.tk.filter(function (y) { return y.id === st.tkMac; })[0];      // VPS chưa biết đã đăng nhập hay chưa (có thể đăng nhập ở khung của ô chat): hỏi một lần
+      if (st.vps && xd && !xd.fb && !st.daHoiFb) { st.daHoiFb = true; api("tai-khoan/kiem", { id: xd.id }).then(function (k) { if (k.ok && k.fb === "co") nap(); }); }
     });
     return Promise.all([Promise.resolve(tq).then(function (d) { return d && d.ok ? d : som ? api("tong-quan") : d; }).then(function (d) {
       if (!d.ok) {

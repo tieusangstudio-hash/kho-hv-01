@@ -104,6 +104,7 @@
       ".tkd-gl p{margin:0;flex:1 1 100%}.tkd-gl[hidden]{display:none}" +
       "@media (max-width:" + MOBI + "px){.tkd{width:100%!important;left:0;border-left:0;z-index:2147481000}.tkd-keo{display:none}body.tkd-mo #cview{right:0!important}body.tkd-mo>.hud,body.tkd-mo.has-rail>.hud{width:100%}.tkd-gl{left:12px;right:12px;bottom:12px;max-width:none}.tkd-dc,.tkd-mk-nhac input,.tkd-may-thanh input,.tkd-hop input{font-size:16px}.tkd-ic{min-width:38px;height:38px}.tkd-nut,.tkd-muc{height:36px}.tkd-chan{padding-bottom:calc(7px + env(safe-area-inset-bottom))}.tkd-dau{padding-top:calc(8px + env(safe-area-inset-top))}}";
     if (RIENG) s.textContent += ".tkd.rieng{left:0;width:100%!important;border-left:0;z-index:2147481000;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}" +
+      ".tkd.rieng .tkd-dc{padding:0 12px 0 33px;background:var(--n2);border-color:var(--vien)}"+
       ".tkd.rieng .tkd-keo,.tkd.rieng .tkd-dau,.tkd.rieng .tkd-chan,.tkd.rieng [data-k=nha],.tkd.rieng [data-k=tab_moi],.tkd.xem .tkd-thanh,.tkd.xem .tkd-tabs,.tkd.xem .tkd-mk-nhac{display:none!important}.tkd.xem .tkd-man canvas{pointer-events:none}" +
       "@media (min-width:" + (MOBI + 1) + "px){.tkd.rieng{inset:22px max(22px,calc(50vw - 620px));width:auto!important;border:1px solid var(--vien);border-radius:18px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(8,12,32,.55),var(--bong)}}";
     D.head.appendChild(s);
