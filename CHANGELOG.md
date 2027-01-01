@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.47] - 2027-01-01
+### Cải thiện
+- **Bộ TISA V6.47: gọi điện cho cộng sự, cộng sự nghe hết ý rồi mới nhận việc.** Anh chị mới nói "lát nữa anh gửi video" hay "anh dặn em từng bước" thì cộng sự đáp là đang nghe và chờ, không nói "em đang làm", không hiện thẻ việc.
+- Thiếu thứ bắt buộc, như chưa có video hay chưa biết gửi cho ai, thì cộng sự hỏi đúng một câu. Lời đã dặn trước đó vẫn được nhớ và đi kèm khi giao việc.
+- Thanh gọi ghi rõ đang chờ gì, ví dụ "Đang chờ: video gốc của anh".
+- Câu thưa đầu tiên không còn hứa "em làm ngay" khi chưa biết việc gì.
+### Sửa lỗi
+- Đang gọi mà tệp lớn còn đang tải lên thì lời nói đi ngay, không phải đợi tệp. Tải xong thì tệp tự gửi sang cộng sự.
+
 ## [0.900.46] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.46: VPS của tài khoản tisaagent.com tự sao lưu mỗi đêm.** TISA BOT kích hoạt kiểu cũ không có phần này nên chỉ đổi số phiên bản cho khớp.
