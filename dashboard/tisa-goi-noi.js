@@ -20,6 +20,7 @@
   var HINH = {   // Lucide (ISC), cùng bộ biểu tượng của bảng điều khiển
     mic: '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
     micTat: '<path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>',
+    viec: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
     dung: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>',
     cup: '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272"/><path d="M22 2 2 22"/><path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473"/>',
     ve: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
@@ -69,6 +70,7 @@
     ".gn-chon{display:grid;gap:6px;padding:9px 10px 6px;border-top:1px solid rgba(255,255,255,.18);margin-top:4px}.gn-chon span{font-size:14px;color:#dbe4ff}",
     ".gn-bang select{width:100%;min-height:42px;margin:0;padding:0 10px;border-radius:10px;border:0;background:#fff;color:#14213d;font:600 15px inherit;font-family:inherit}",
     ".goi-noi.hep .gn-b.gn-giong{flex:0 0 46px}",
+    ".goi-noi .gn-viec[aria-expanded=true]{background:#fff;color:#172f72}.goi-noi.hep .gn-b.gn-viec{flex:0 0 auto;padding:0 12px}",
     /* vừa, nhỏ: bỏ bớt chữ trên nút, luôn giữ chữ Cúp máy */
     ".goi-noi.vua .gn-dung span,.goi-noi.vua .gn-may{display:none}.goi-noi.vua{gap:9px}.goi-noi.vua .gn-b{padding:0 11px}.goi-noi.vua .gn-dung{width:38px;padding:0}.goi-noi.vua .gn-ten{max-width:150px}.goi-noi.vua .gn-tt{width:120px;padding-left:10px}.goi-noi.vua .gn-ve svg{display:none}",
     ".goi-noi.nho .gn-ve span,.goi-noi.nho .gn-mic span{display:none}.goi-noi.nho .gn-ve svg{display:block}.goi-noi.nho .gn-ve{width:34px;padding:0}.goi-noi.nho .gn-mic{width:38px;padding:0}.goi-noi.nho .gn-ten{max-width:130px}",
@@ -107,9 +109,11 @@
     n.cup = nut("gn-cup", "cup", function () { goi("cupMay"); });
     n.giong = nut("gn-giong", "giong", function () { moBang(!n.bang); });
     n.giong.hidden = true; if (W.TISAGiong) W.TISAGiong.tai().then(function (d) { n.giong.hidden = !d; datCho(); }); n.giong.setAttribute("aria-expanded", "false");
+    n.viec = nut("gn-viec", "viec", function () { moViec(!n.bangViec); }); n.viec.hidden = true; n.viec.setAttribute("aria-expanded", "false");
+    if (W.TISABangViec) W.TISABangViec.khiDoi(veViec);
     D.addEventListener("pointerdown", function (e) { if (n.bang && !n.bang.contains(e.target) && !n.giong.contains(e.target)) moBang(false); }, true);
     D.addEventListener("keydown", function (e) { if (n.bang && e.key === "Escape") { e.stopPropagation(); moBang(false); n.giong.focus(); } }, true);
-    [n.mic, n.dung, n.giong, n.cup].forEach(function (b) { n.nut.appendChild(b); });
+    [n.viec, n.mic, n.dung, n.giong, n.cup].forEach(function (b) { n.nut.appendChild(b); });
     n.phu = D.createElement("div"); n.phu.className = "gn-phu"; n.phu.hidden = true; n.phu.innerHTML = "<span></span>";
     [n.ai, n.tt, n.ve, n.nut, n.phu].forEach(function (x) { el.appendChild(x); });
     D.body.appendChild(el);
@@ -119,7 +123,32 @@
     W.addEventListener("resize", datCho);
   }
 
+  /* ---------- bảng việc 1, 2, 3 (tisa-tinh-hinh.js) khi không nhìn thấy khung chat của cuộc gọi ---------- */
+  function moViec(mo) {
+    if (n.bangViec) { n.bangViec.remove(); n.bangViec = null; }
+    n.viec.setAttribute("aria-expanded", mo ? "true" : "false");
+    if (!mo) return;
+    moBang(false); phu("");
+    var o = n.bangViec = D.createElement("div");
+    o.className = "gn-bang gn-viec-bang"; o.setAttribute("role", "region"); o.setAttribute("aria-label", t("goiviec.tieu_de"));
+    W.TISABangViec.veVao(o, goi("sid") || "");
+    el.appendChild(o);
+    o.classList.toggle("tren", el.getBoundingClientRect().bottom + Math.min(460, o.offsetHeight) + 16 > W.innerHeight);
+  }
+  var viecCu = 0;
+  function veViec() {
+    if (!el || !W.TISABangViec) return;
+    var sid = goi("sid") || "", k = !el.hidden && !oKhung() ? W.TISABangViec.so(sid) : null;
+    if (!k) { if (n.bangViec) moViec(false); viecCu = 0; if (!n.viec.hidden) { n.viec.hidden = true; datCho(); } return; }
+    var chu = t("goiviec.nut", { n: k.chay || k.tong });
+    if (n.viec.hidden || n.viec.textContent !== chu) { n.viec.hidden = false; dat(n.viec, chu, t("goiviec.nut_mo_ta")); datCho(); }
+    if (k.tong > viecCu && viecCu !== -1) moViec(true);        // vừa giao thêm việc: thả bảng xuống cho anh thấy đã nhận những gì
+    viecCu = k.tong;
+    if (n.bangViec) W.TISABangViec.veVao(n.bangViec, sid);
+  }
+
   function moBang(mo) {
+    if (mo && n.bangViec) moViec(false);
     if (n.bang) { n.bang.remove(); n.bang = null; }
     n.giong.setAttribute("aria-expanded", mo ? "true" : "false");
     if (!mo) return;
@@ -219,6 +248,7 @@
     dat(n.cup, t("call.hangup"), t("call.pop_hangup_tip"));
     dat(n.giong, t("call.pop_voice"), t("call.pop_voice_tip"));
     if (vuaHien) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+    veViec();
     datCho();
   }
 
@@ -301,6 +331,7 @@
     clearTimeout(henPhu);
     if (!el) return;
     chu = String(chu || "").replace(/\s+/g, " ").trim();
+    if (n.bangViec && !loi) chu = "";          // bảng việc đang thả xuống đúng chỗ đó
     n.phu.hidden = !chu; n.phu.classList.toggle("loi", !!loi);
     if (chu) n.phu.querySelector("span").textContent = chu.length > 220 ? "…" + chu.slice(-218) : chu;
   }

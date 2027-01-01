@@ -6,6 +6,16 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.35] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.35: nói chuyện giao nhiều việc một lúc thì hiện thẻ việc 1, 2, 3.** Mỗi thẻ cho biết việc đang làm, đang chờ hay đã xong, đang ở bước nào và chạy bao lâu. Ba việc chạy cùng lúc, việc thứ tư tự chờ tới lượt.
+- **Tắt việc không cần nữa:** bấm Tắt trên thẻ, bấm Tắt hết, hoặc nói "tắt việc 2". Lỡ tay thì bấm Làm lại. Việc đã xong thì bấm Xem để tới đúng kết quả.
+- Đang làm mà dặn thêm, ví dụ "số liệu lấy bảy ngày gần nhất nha", thì lời dặn vào đúng việc đó, không mở việc mới.
+### Cải thiện
+- Việc xong thì TISA BOT đọc ngắn phần chính, bảng chi tiết nằm trong khung chat. Đang ở trang khác thì xem thẻ việc ngay trong cửa sổ cuộc gọi nổi.
+### Sửa lỗi
+- **Đàm thoại bằng Claude luôn trả lời bằng giọng nói.** Trước đây micro nghe lệch một chữ, ví dụ "Đại ơi" thành "Để ơi", thì câu đó bị chuyển sang trả lời bằng chữ và phải chờ hơn một phút. Câu trả lời bị ngắt giữa chừng cũng không còn làm các câu sau mất tiếng.
+
 ## [0.900.34] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.34: VPS tự cài đủ công cụ, không phải dán lệnh nào.** Cài VPS xong là vào dùng được ngay. Trình duyệt, phông chữ tiếng Việt, bộ cắt ghép và xuất video, bộ tải video, bộ tìm khuôn mặt, bộ nghe lời nói làm phụ đề và giọng đọc Việt được TISA BOT tải tiếp phía sau.

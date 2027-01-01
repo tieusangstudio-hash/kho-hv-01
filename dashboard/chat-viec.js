@@ -72,6 +72,7 @@
       id: String(v.id || "")
     };
     if (acc) card.acceptance_check = acc;
+    if (Number(v.so) > 0) card.so = Number(v.so);      // 01/01/2027: số của việc trên bảng việc cuộc gọi
     var at = Number(v.at);
     if (at > 0) card.at = at;
     return {
@@ -164,7 +165,7 @@
     return '<div class="viec-head">' +
       '<span class="viec-ico">' + icon(iconCua(viec)) + "</span>" +
       '<span class="viec-nhan">' + esc(nhanCua(viec)) + "</span>" +
-      (viec.title ? '<span class="viec-ten" title="' + esc(viec.title) + '">' + esc(viec.title) + "</span>" : "") +
+      (viec.title ? '<span class="viec-ten" title="' + esc(viec.title) + '">' + esc((viec.so ? viec.so + ". " : "") + viec.title) + "</span>" : "") +
       pageButton(trang) + "</div>";
   }
 

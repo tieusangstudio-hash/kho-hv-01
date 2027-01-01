@@ -1175,7 +1175,7 @@ async def _lam_nen(tid, op, chu, m, khoa) -> str:
     if op == "huy":
         t = await asyncio.to_thread(f.store.get_task, tid) or {}
         if t.get("status") == "running" and str(t.get("created_by") or "").startswith("voice") and D.get("dung_giong"):
-            if D["dung_giong"](_sid(t.get("chat_id"))):         # việc giao bằng giọng chạy ngoài hàng việc nền, tự đóng thẻ của nó khi dừng
+            if D["dung_giong"](_sid(t.get("chat_id")), tid):         # việc giao bằng giọng chạy ngoài hàng việc nền, tự đóng thẻ của nó khi dừng
                 return "Đã dừng việc."
         return _kq(await f.cancel(tid), "Đã hủy việc.")
     if op == "cap_quyen":

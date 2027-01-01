@@ -75,7 +75,25 @@ function coTheGuiBoSung() {
 }
 
 // Đồng bộ nút gửi/dừng + cờ isProcessing theo lượt của phiên ĐANG XEM (savedSessionId).
+// Bảng việc của cuộc gọi: mở hội thoại khác hay nối lại mạng thì hỏi máy chủ hội thoại đó còn việc nào (tisa-tinh-hinh.js).
+var _bangViecSid = "";
+function hoiBangViec() {
+  const B = window.TISABangViec, sid = savedSessionId || "";
+  if (!B) return;
+  if (!B._noi) {
+    B._noi = true;
+    B.noi({
+      sid: () => savedSessionId || "", dangGoi: () => (handsFreeActive() ? sidTieng() || "" : ""),
+      gui: (o) => { if (!ws || ws.readyState !== WebSocket.OPEN) return false; ws.send(JSON.stringify(o)); return true; },
+    });
+  }
+  if (sid === _bangViecSid) return;
+  _bangViecSid = sid;
+  B.hoi(sid);
+}
+
 function syncActiveUI() {
+  try { hoiBangViec(); } catch (e) {}
   const t = savedSessionId ? turns[savedSessionId] : null;
   isProcessing = !!(t && t.running);
   // Workspace may lock send while its session is not ready (dataset.wsLock); both reasons count.
@@ -1367,6 +1385,7 @@ function handleMessage(data) {
     // again from this browser's own copy of the chat (restoreSession), so an answer finished while it was closed never
     // showed: only a reconnect used to ask the server. One cheap read of the last message, a reload only when it differs.
     setTimeout(_dongBoNeuLech, 300);
+    setTimeout(() => { _bangViecSid = ""; hoiBangViec(); }, 0);
     _baoDutVeMayChu();
     // Nhóm chat (0.142.0): gói team_message/team_replies lỡ trong lúc mất kết nối không được gửi lại, nên trang Nhóm
     // tự tải lại tin và kết cục lượt trả lời của nhóm đang mở khi socket nối lại.
@@ -1495,6 +1514,11 @@ function handleMessage(data) {
     let _dong = "";
     try { if (window.TISAModelBar && window.TISAModelBar.noteRoute) _dong = window.TISAModelBar.noteRoute(sid, data); } catch (e) {}
     if (isActive && _dong) ghiDoiDuong(_dong);
+    return;
+  }
+  if (data.type === "viec_goi") {
+    // 01/01/2027: bảng việc 1, 2, 3 giao bằng giọng (server/tisa_viec_goi.py, vẽ ở tisa-tinh-hinh.js). Ngoài KHUNG_LUOT.
+    try { if (window.TISABangViec) window.TISABangViec.nhan(data); } catch (e) {}
     return;
   }
   if (data.type === "external_message") {
@@ -1926,7 +1950,13 @@ function guiCauChoLuot() {
 // Tin việc nền: đọc ngay nếu loa rảnh, không thì để dành. Bỏ khối ẩn TISA_VIEC, chỉ đọc phần chữ.
 function docTinDay(content, el) {
   if (!voice.ttsEnabled) return;
-  const doc = window.TISAViec ? window.TISAViec.tach(content).clean : content;
+  const _tach = window.TISAViec ? window.TISAViec.tach(content) : { clean: content, viec: null };
+  let doc = _tach.clean;
+  // Kết quả việc giao bằng giọng: đọc phần trả lời ngắn ở đầu, chi tiết để mắt đọc trong khung chat. Việc anh vừa tắt thì không đọc.
+  if (_tach.viec && _tach.viec.kind === "voice" && window.TISABangViec) {
+    doc = window.TISABangViec.loiDoc(_tach.viec, doc, window.TISABangViec.nhieu(sidTieng()));
+    if (!doc) return;
+  }
   if (handsFree && voiceMode === "live") { try { if (el) el.dataset.live = "1"; } catch (e) {} docQuaLive(doc); }   // đang gọi Live: chỉ giọng của cuộc gọi đọc, không giọng Edge chồng lên
   else if (turn.canSpeakNow()) voice.enqueueSpeak(doc, { uncounted: true });
   else turn.defer(doc);

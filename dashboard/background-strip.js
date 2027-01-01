@@ -191,6 +191,16 @@
     }
   });
 
+  // 01/01/2027: việc giao bằng giọng đã có thẻ 1, 2, 3 ở bảng việc ngay trên khung chat (tisa-tinh-hinh.js) thì dải này thôi nhắc lại.
+  function botViecGiong(d) {
+    var B = window.TISABangViec;
+    if (!d || !d.items || !B || !B.so(sid())) return d;
+    var con = d.items.filter(function (x) { return !(x.giong && x.mine); });
+    if (con.length === d.items.length) return d;
+    var chay = con.filter(function (x) { return x.status === "running"; }).length, dung = con.filter(function (x) { return x.stalled; }).length;
+    return Object.assign({}, d, { items: con, running_count: chay, stalled_count: dung, level: chay ? "run" : dung ? "stall" : "idle" });
+  }
+
   var lastData = null;   // the last answer drawn, to draw it again when the dictionary arrives
   function render(d) {
     var e = el();
@@ -201,7 +211,7 @@
     // Voice V3: số việc nền do BỘ NÃO GIỌNG giao cho chính cuộc nói chuyện này. TISA BOT dùng số
     // này để tự hỏi thăm ("em vẫn đang xem") thay vì bắt người dùng hỏi mới biết.
     try { if (window.TISAOrb && window.TISAOrb.setVoiceJobs) window.TISAOrb.setVoiceJobs((d && d.voice_count) || 0); } catch (err) {}
-    var q = quyetDinh(d);
+    var q = quyetDinh(botViecGiong(d));
     if (!q.hien) { hide(); return; }
 
     // Khoá so sánh: không vẽ lại DOM khi không có gì đổi. Vẽ lại mỗi nhịp làm nháy chấm nhấp

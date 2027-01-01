@@ -45,10 +45,14 @@ NGHE_MARKER = "TISA_NGHE:"
 # nói với TISA BOT thì trả đúng một dòng này. Server bỏ lượt, không đọc loa, không để lại bong
 # bóng (xem run_voice_turn trong main.py).
 BO_QUA_MARKER = "TISA_BO_QUA:"
+# Bảng việc của cuộc gọi (tisa_viec_goi, 01/01/2027): người dùng thấy việc 1, việc 2, việc 3 trên màn hình và gọi theo số.
+THEM_MARKER = "TISA_THEM_VIEC:"     # "<số> | lời dặn thêm": đưa vào đúng việc đang làm
+TAT_MARKER = "TISA_TAT_VIEC:"       # "<số>" hoặc "het": không cần nữa
 # Mọi dòng lệnh: không bao giờ ra loa (split_speakable), luôn bị bóc khỏi câu trả lời.
-MARKERS = (MARKER, UI_MARKER, NGHE_MARKER, BO_QUA_MARKER)
+MARKERS = (MARKER, UI_MARKER, NGHE_MARKER, BO_QUA_MARKER, THEM_MARKER, TAT_MARKER)
 IDLE_S = 300.0
 TURN_TIMEOUT_S = 90.0
+DON_THUA_S = 4.0         # đọc bỏ phần thừa của câu trả lời bị bỏ dở tối đa chừng này rồi mở tiến trình mới
 HISTORY_N = 10
 # Danh sách các ô CHỌN của thẻ "Chế độ và bộ não giọng nói". Đây là NGUỒN DUY NHẤT: trang Cài
 # đặt (GET /voice/options) vẽ từ đây, và đường lưu (POST /settings) cũng nhận đúng những giá trị
@@ -95,8 +99,12 @@ SYSTEM_PROMPT = (
     "câu ngắn nếu đó chỉ là bàn bạc (ví dụ 'Anh muốn em làm luôn không?'); còn lời RA LỆNH làm hay hỏi số liệu thì giao ngay, đừng hỏi lại. Khi giao, trả lời đúng khuôn này: MỘT câu xác nhận ngắn, tự nhiên ở dòng đầu (kiểu 'Ừ, để xem "
     "ngay.', 'Rồi, kiểm tra ngay đây.', xưng hô theo người dùng), rồi một dòng riêng bắt đầu bằng "
     + MARKER + " theo sau là "
-    "yêu cầu ĐẦY ĐỦ, tự đứng được (bộ não chính không nghe cuộc nói chuyện này) để bộ não chính của "
-    "TISA BOT thực hiện. Không viết gì sau dòng đó. Việc đó chạy NỀN như một việc riêng: kết quả tự "
+    "tên việc thật ngắn (3 đến 7 từ), dấu |, rồi yêu cầu ĐẦY ĐỦ, tự đứng được (bộ não chính không nghe cuộc nói chuyện này) để bộ não chính của "
+    "TISA BOT thực hiện. Ví dụ: " + MARKER + " Kiểm tra doanh thu hôm nay | Xem doanh thu hôm nay của cửa hàng, so với hôm qua.\n"
+    "Người dùng giao NHIỀU việc trong một lời (việc một, việc hai, việc ba...) thì mỗi việc MỘT dòng " + MARKER + " riêng, đúng thứ tự họ nói, và câu xác nhận nói gọn "
+    "là đã nhận mấy việc; việc sau phải dùng kết quả việc trước thì gộp chung một dòng. Yêu cầu chỉ ghi ĐÚNG điều họ nhờ ở câu này: không tự thêm hành động "
+    "nào họ không nói, nhất là tắt, bật, đăng, gửi, xoá, tiêu tiền. Không viết gì sau các dòng đó. Mỗi việc chạy NỀN như một việc riêng, hiện thành một thẻ có "
+    "đánh số trên màn hình: kết quả tự "
     "hiện trong khung chat khi xong, còn bạn vẫn trò chuyện tiếp bình thường. Mỗi lời nhờ chỉ giao "
     "MỘT lần: câu nói tiếp, câu nhắc lại, câu hỏi tiến độ hay câu cảm ơn về một việc đã giao thì "
     "KHÔNG giao lại. Người dùng hỏi tiến độ thì nói việc đang chạy, KHÔNG bịa kết quả.\n"
@@ -119,7 +127,7 @@ SYSTEM_PROMPT = (
     "NGOẠI LỆ THỨ HAI, tuyệt đối: khi người dùng bảo DỪNG hay HUỶ việc nền đang chạy (dừng việc "
     "ngầm, tạm dừng tìm kiếm ngầm, huỷ tác vụ...), TUYỆT ĐỐI KHÔNG giao việc mới. Giao việc để đi "
     "dừng một việc khác là đẻ thêm đúng thứ họ đang muốn bỏ. Chỉ trả lời một câu ngắn xác nhận, "
-    "không kèm dòng lệnh nào; hệ thống đã tự huỷ trước khi bạn kịp nói.\n"
+    "không kèm dòng lệnh nào; hệ thống đã tự huỷ trước khi bạn kịp nói. Riêng khi ghi chú hệ thống có BẢNG VIỆC thì theo đúng hướng dẫn ghi trong đó.\n"
     + __import__("tisa_giong_lam_that").NHAC_PROMPT +
     "Chuyện trò thường, hỏi ý kiến, giải thích khái niệm, tính nhẩm, chuyển ngữ: trả lời thẳng.\n"
     "Câu của người dùng đến từ MÁY NGHE GIỌNG NÓI, và họ hay nói lẫn tiếng Việt với tiếng "
@@ -162,6 +170,11 @@ GHI_CHU_CAU_NGHE = (
     "\"em hiểu X là Y\"). Chỉ hỏi lại khi thật sự không đoán được. Việc tác động ra ngoài (gửi "
     "tin, đăng bài, tiêu tiền, xoá) vẫn nói lại ngắn điều sắp làm và hỏi xác nhận trước.]"
 )
+
+# Kèm việc nền khi câu diễn giải bị rào chặn: bộ não chính nhận đúng chữ máy nghe, không nhận điều bộ não giọng đoán.
+# Cố ý không nhắc tên ngôn ngữ nào: lang.detect từng đọc chữ "tiếng Anh" trong ghi chú trên rồi tưởng người dùng xin trả lời tiếng Anh.
+GHI_CHU_NGHE_LECH = ("[Câu trên là chữ của máy nghe giọng nói, có từ bị chép thành từ gần âm. Hiểu theo nghĩa hợp ngữ cảnh nhất rồi làm, "
+                     "không bàn về chuyện nghe nhầm.]")
 
 _MARK_RE = re.compile(r"^[ \t]*" + re.escape(MARKER) + r"[ \t]*(.+?)[ \t]*$", re.M)
 _NGHE_RE = re.compile(r"^[ \t]*" + re.escape(NGHE_MARKER) + r"[ \t]*(.*?)[ \t]*(?:\n|$)", re.M)
@@ -352,6 +365,43 @@ def parse_marker(text: str):
     return filler, m.group(1).strip()
 
 
+_THEM_RE = re.compile(r"^[ \t]*" + re.escape(THEM_MARKER) + r"[ \t]*(.+?)[ \t]*$", re.M)
+_TAT_RE = re.compile(r"^[ \t]*" + re.escape(TAT_MARKER) + r"[ \t]*(.+?)[ \t]*$", re.M)
+TEN_VIEC_DAI = 70
+
+
+def tach_ten_viec(yeu_cau: str):
+    """("tên ngắn", "yêu cầu đầy đủ") từ `tên | yêu cầu`. Model quên tên thì tên rỗng, bảng việc tự rút từ yêu cầu."""
+    dau, gach, sau = str(yeu_cau or "").strip().partition("|")
+    if gach and 0 < len(dau.strip()) <= TEN_VIEC_DAI and len(sau.strip()) >= 3:
+        return dau.strip(" .:-\"'"), sau.strip()
+    return "", str(yeu_cau or "").strip()
+
+
+def parse_viec(text: str) -> dict:
+    """Mọi dòng lệnh về VIỆC trong một câu trả lời: {"noi", "dau": chỗ dòng lệnh đầu tiên, "giao": [(tên, yêu cầu)], "them": [(số, lời)], "tat": [số] | "het"}.
+
+    `noi` là phần nói ra loa: chữ đứng TRƯỚC dòng lệnh đầu tiên (như parse_marker), dòng lệnh không bao giờ lọt vào."""
+    t = str(text or "")
+    giao, them, tat = [], [], []
+    for m in _MARK_RE.finditer(t):
+        ten, yc = tach_ten_viec(m.group(1))
+        if yc and not any(yc == x[1] for x in giao):
+            giao.append((ten, yc))
+    for m in _THEM_RE.finditer(t):
+        k = re.match(r"(?:việc\s*)?(?:số\s*)?(\d+)\s*[|:,.-]?\s*(.+)$", m.group(1), re.I)
+        if k:
+            them.append((int(k.group(1)), k.group(2).strip()))
+    for m in _TAT_RE.finditer(t):
+        so = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if so and tat != "het":
+            tat.extend(x for x in so if x not in tat)
+        elif not so and re.search(r"h[eế]t|tất cả|all", m.group(1), re.I):
+            tat = "het"
+    dau = min([m.start() for r in (_MARK_RE, _THEM_RE, _TAT_RE) for m in [r.search(t)] if m] or [len(t)])
+    return {"noi": t[:dau].strip(), "dau": dau, "giao": giao, "them": them, "tat": tat}
+
+
 def parse_ui(text: str):
     """(câu nói, (action, target) | None) cho dòng `TISA_UI:`.
 
@@ -473,6 +523,22 @@ class VoiceBrain:
     def __init__(self):
         self.last_used = time.time()
         self._lock = asyncio.Lock()
+        self._dang_don = None       # việc dọn phần thừa của câu trả lời bị bỏ dở, xem _bo_do
+
+    def _bo_do(self, don) -> None:
+        """Câu trả lời bị bỏ dở (người dùng nói chen, bấm Dừng, cúp máy). Tiến trình sống lâu vẫn viết nốt câu đó vào ống, nên
+        không dọn thì câu SAU đọc nhầm phần thừa của câu TRƯỚC và mọi câu từ đó lệch một nhịp: trả lời sai câu, rồi bị đẩy hết
+        sang bộ não gõ chữ (chủ báo 01/01/2027: hỏi bằng giọng mà trả lời bằng chữ, chờ hơn một phút). Dọn ở nền để lượt bị
+        dừng kết thúc ngay; câu sau đợi dọn xong (`_cho_don`)."""
+        self._dang_don = asyncio.ensure_future(don)
+
+    async def _cho_don(self) -> None:
+        d, self._dang_don = self._dang_don, None
+        if d is not None and d is not asyncio.current_task():
+            try:
+                await d
+            except Exception:  # noqa: BLE001 - dọn hỏng thì _ensure mở tiến trình mới
+                pass
 
     async def stream(self, text: str, history: List[dict]) -> AsyncIterator[str]:  # pragma: no cover
         raise NotImplementedError
@@ -584,49 +650,60 @@ class AntigravityVoiceBrain(VoiceBrain):
     async def stream(self, text: str, history: List[dict]) -> AsyncIterator[str]:
         self.last_used = time.time()
         async with self._lock:
+            await self._cho_don()
             await self._ensure()
-            content = text if self._seeded else self._seed_text(history, text)
-            self._seeded = True
-            self.turns += 1
-            line = json.dumps({"event": "user", "message": {"role": "user", "content": content}},
-                              ensure_ascii=False) + "\n"
-            self.proc.stdin.write(line.encode("utf-8"))
-            await self.proc.stdin.drain()
-            got_delta = False
-            deadline = time.time() + TURN_TIMEOUT_S
-            while True:
-                left = deadline - time.time()
-                if left <= 0:
-                    await self.close()
-                    raise RuntimeError(localefmt.chu("Antigravity không trả lời trong 90 giây.",
-                                                      "Antigravity did not answer within 90 seconds."))
-                try:
-                    raw = await asyncio.wait_for(self.proc.stdout.readline(), timeout=left)
-                except asyncio.TimeoutError:
-                    await self.close()
-                    raise RuntimeError(localefmt.chu("Antigravity không trả lời trong 90 giây.",
-                                                      "Antigravity did not answer within 90 seconds."))
-                if not raw:
-                    await self.close()
-                    raise RuntimeError(localefmt.chu("Antigravity đóng tiến trình giữa chừng.",
-                                                      "Antigravity closed the process midway."))
-                try:
-                    ev = json.loads(raw.decode("utf-8", "ignore"))
-                except Exception:
-                    continue
-                kind = ev.get("event")
-                if kind == "step_update":
-                    su = ev.get("step_update") or {}
-                    if su.get("step_type") == "agent_response" and su.get("text_delta"):
-                        got_delta = True
-                        yield str(su["text_delta"])
-                elif kind == "result":
-                    r = ev.get("result") or {}
-                    if r.get("status") != "SUCCESS":
-                        raise RuntimeError(str(r.get("error") or localefmt.chu("Antigravity báo lỗi.", "Antigravity reported an error.")))
-                    if not got_delta and r.get("response"):
-                        yield str(r["response"])
-                    return
+            xong = False
+            try:
+                async for chu in self._mot_luot(text, history):
+                    yield chu
+                xong = True
+            finally:
+                if not xong and self.proc is not None:
+                    self._bo_do(self.close())       # agy không có lệnh ngắt: đóng hẳn, câu sau mở lại và mồi lại mạch
+
+    async def _mot_luot(self, text: str, history: List[dict]) -> AsyncIterator[str]:
+        content = text if self._seeded else self._seed_text(history, text)
+        self._seeded = True
+        self.turns += 1
+        line = json.dumps({"event": "user", "message": {"role": "user", "content": content}},
+                          ensure_ascii=False) + "\n"
+        self.proc.stdin.write(line.encode("utf-8"))
+        await self.proc.stdin.drain()
+        got_delta = False
+        deadline = time.time() + TURN_TIMEOUT_S
+        while True:
+            left = deadline - time.time()
+            if left <= 0:
+                await self.close()
+                raise RuntimeError(localefmt.chu("Antigravity không trả lời trong 90 giây.",
+                                                  "Antigravity did not answer within 90 seconds."))
+            try:
+                raw = await asyncio.wait_for(self.proc.stdout.readline(), timeout=left)
+            except asyncio.TimeoutError:
+                await self.close()
+                raise RuntimeError(localefmt.chu("Antigravity không trả lời trong 90 giây.",
+                                                  "Antigravity did not answer within 90 seconds."))
+            if not raw:
+                await self.close()
+                raise RuntimeError(localefmt.chu("Antigravity đóng tiến trình giữa chừng.",
+                                                  "Antigravity closed the process midway."))
+            try:
+                ev = json.loads(raw.decode("utf-8", "ignore"))
+            except Exception:
+                continue
+            kind = ev.get("event")
+            if kind == "step_update":
+                su = ev.get("step_update") or {}
+                if su.get("step_type") == "agent_response" and su.get("text_delta"):
+                    got_delta = True
+                    yield str(su["text_delta"])
+            elif kind == "result":
+                r = ev.get("result") or {}
+                if r.get("status") != "SUCCESS":
+                    raise RuntimeError(str(r.get("error") or localefmt.chu("Antigravity báo lỗi.", "Antigravity reported an error.")))
+                if not got_delta and r.get("response"):
+                    yield str(r["response"])
+                return
 
     async def close(self) -> None:
         p, self.proc = self.proc, None
@@ -855,6 +932,7 @@ class ClaudeVoiceBrain(VoiceBrain):
     async def lam_nong(self) -> None:
         """Mở sẵn tiến trình `claude` lúc vừa bấm gọi (không gửi câu nào, không tốn lượt), để câu nói đầu khỏi chờ."""
         async with self._lock:
+            await self._cho_don()
             await self._ensure()
             self.last_used = time.time()
 
@@ -880,10 +958,26 @@ class ClaudeVoiceBrain(VoiceBrain):
         self._seeded = False
         self.turns = 0
 
+    async def _doc_not(self) -> None:
+        """Ngắt câu đang viết dở rồi đọc bỏ tới hết câu đó, giữ nguyên mạch trò chuyện. Không dọn nổi trong vài giây thì đóng hẳn."""
+        c = self.client
+        if c is None:
+            return
+        async def doc():
+            await c.interrupt()
+            async for _ in c.receive_response():
+                pass
+        try:
+            await asyncio.wait_for(doc(), timeout=DON_THUA_S)
+        except Exception:  # noqa: BLE001
+            await self.close()
+
     async def stream(self, text: str, history: List[dict]) -> AsyncIterator[str]:
         self.last_used = time.time()
         async with self._lock:
+            await self._cho_don()
             await self._ensure()
+            gui, xong = self.client, False
             # System prompt đã đi bằng tuỳ chọn SDK nên lượt đầu chỉ mồi lịch sử.
             content = text if self._seeded else seed_text(history, text, with_prompt=False)
             self._seeded = True
@@ -900,6 +994,7 @@ class ClaudeVoiceBrain(VoiceBrain):
                     try:
                         msg = await asyncio.wait_for(agen.__anext__(), timeout=left)
                     except StopAsyncIteration:
+                        xong = True
                         return
                     for kind, data in claude_pieces(msg):
                         if kind == "delta":
@@ -909,6 +1004,7 @@ class ClaudeVoiceBrain(VoiceBrain):
                             if not got_delta:
                                 yield data
                         elif kind == "result":
+                            xong = True
                             if getattr(data, "is_error", False):
                                 _loi = str(getattr(data, "result", "") or "")
                                 _rest_claude(_loi, self.account)
@@ -926,6 +1022,9 @@ class ClaudeVoiceBrain(VoiceBrain):
             except Exception as e:
                 await self.close()          # client hỏng: lần sau mở lại và mồi lại
                 raise RuntimeError(f"Claude: {type(e).__name__}: {e}")
+            finally:
+                if not xong and self.client is not None and self.client is gui:
+                    self._bo_do(self._doc_not())
 
     async def close(self) -> None:
         c, self.client = self.client, None

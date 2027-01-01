@@ -47,6 +47,7 @@ import os
 import json
 import math
 import asyncio
+import contextlib
 import dataclasses
 import glob
 import hashlib
@@ -17753,7 +17754,7 @@ def khoi_viec(viec) -> str:
     # `acceptance_check` (#1737): "unverified" turns the card's green "done" into a warning in dashboard/chat-viec.js.
     # `at` (2026-12-02): when the result came, for the time on a folded reminder card.
     gon = {k: str(viec.get(k) or "")[:200]
-           for k in ("kind", "status", "title", "id", "call", "acceptance_check", "at") if viec.get(k)}
+           for k in ("kind", "status", "title", "id", "call", "acceptance_check", "at", "so") if viec.get(k)}
     if not gon:
         return ""
     return "<!-- TISA_VIEC: " + json.dumps(gon, ensure_ascii=False).replace("-->", "- ->") + " -->"
@@ -17971,21 +17972,33 @@ def _nho_viec_nen_giong(conv_sid: str, task) -> None:
     task.add_done_callback(_xong)
 
 
-def huy_viec_nen_giong(conv_sid: str) -> int:
-    """Huỷ MỌI việc nền của một phiên nói. Trả về số việc đã huỷ.
+async def _gui_bang_viec(sid: str, viec: list) -> None:
+    await _CHAT_RUNTIME.publish({"type": "viec_goi", "session_id": sid, "viec": viec})
+
+
+try:
+    import tisa_viec_goi      # bảng việc 1, 2, 3 của cuộc gọi (01/01/2027)
+    tisa_viec_goi._BAO["gui"] = _gui_bang_viec
+except Exception as e:  # noqa: BLE001
+    print(f"[tisa_viec_goi] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+def huy_viec_nen_giong(conv_sid: str, the: str = "") -> int:
+    """Huỷ MỌI việc nền của một phiên nói. Trả về số việc đã huỷ. `the`: chỉ tắt việc mang thẻ trang Nhiệm vụ đó.
 
     Đường huỷ trong `_voice_bg_task` lo phần còn lại: gạch tên khỏi sổ, đóng thẻ Việc sang
     CHẶN kèm lý do, và đẩy một câu về khung chat. Nên ở đây chỉ cần cancel.
     Live handoffs left running after their call ended (issue 1315) are in the same registry; their own cancel path
     (`voice_live_ws._ask_brain`) posts the "stopped" line.
     """
-    tasks = list(_VOICE_BG_TASKS.get(str(conv_sid)) or [])
-    n = 0
+    v = tisa_viec_goi.tim(conv_sid, the=str(the)) if the else None
+    if v is not None:
+        return int(tisa_viec_goi.tat(v))
+    tasks = [t for t in _VOICE_BG_TASKS.get(str(conv_sid)) or [] if not t.done()]
+    tisa_viec_goi.tat_het(conv_sid)        # ghi "đã tắt" lên bảng trước: việc chưa kịp chạy nhịp nào thì không tự ghi được
     for t in tasks:
-        if not t.done():
-            t.cancel()
-            n += 1
-    return n
+        t.cancel()
+    return len(tasks)
 
 
 async def _bo_vao_hom_thu(owner_chat, text, *, kind="answer", label="", source="",
@@ -27072,19 +27085,30 @@ async def _chat_socket(ws):
             # vì luật của nó là "cần hành động thì giao bộ não chính", mà dừng việc nghe đúng
             # là một hành động. Nên chốt cứng ở đây: nhận ra câu lệnh là huỷ luôn rồi trả lời,
             # vừa đúng vừa tức thì (không mất một lượt model nào).
-            if voice_brain.la_lenh_dung_viec(user_message):
+            async def _xong_luot(cau, nao="voice:local", model="lenh", doc="", luu="", **them):
+                """Khép lượt nói: `doc` là phần chưa đọc ra loa, `luu` là bản ghi vào kho phiên (mặc định y như câu nói)."""
+                if doc:
+                    await send_raw({"type": "stream", "content": doc, "session_id": conv_sid, "lane": "voice"})
+                try:
+                    await _persist_turn(store, conv_sid, brain, user_message, luu or cau)
+                except Exception:
+                    pass
+                await send_raw({"type": "response", "content": cau, "session_id": conv_sid,
+                                "lane": "voice", "engine": nao, "model": model, **them})
+                await send_raw({"type": "turn_done", "session_id": conv_sid})
+                _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
+
+            _lenh_tat = tisa_viec_goi.lenh_tat(nghe_sua.split_ui_context(user_message)[1])
+            _cau = tisa_viec_goi.tat_theo_loi(conv_sid, _lenh_tat) if _lenh_tat else ""
+            if _cau:
+                await _xong_luot(_cau, doc=_cau)
+                return
+            # Từ hai việc trở lên mà không nói số thì để bộ não giọng nhìn bảng việc rồi chọn (TISA_TAT_VIEC), đừng tắt oan việc khác.
+            if voice_brain.la_lenh_dung_viec(user_message) and len(tisa_viec_goi.dang(conv_sid)) < 2:
                 _n = huy_viec_nen_giong(conv_sid)
                 _cau = (f"Rồi, em dừng {_n} việc nền đang chạy." if _n
                         else "Hiện không có việc nền nào đang chạy đâu.")
-                await send_raw({"type": "stream", "content": _cau, "session_id": conv_sid, "lane": "voice"})
-                try:
-                    await _persist_turn(store, conv_sid, brain, user_message, _cau)
-                except Exception:
-                    pass
-                await send_raw({"type": "response", "content": _cau, "session_id": conv_sid,
-                                "lane": "voice", "engine": "voice:local", "model": "lenh"})
-                await send_raw({"type": "turn_done", "session_id": conv_sid})
-                _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
+                await _xong_luot(_cau, doc=_cau)
                 return
 
             hist = []
@@ -27103,20 +27127,13 @@ async def _chat_socket(ws):
             # Lời người dùng cho tisa_goal: câu gốc, bóc khối ngữ cảnh giao diện (Resonance M2).
             _loi_goc = nghe_sua.split_ui_context(original_message)[1]
 
-            async def _giu_cau_goc():
-                await send_raw({"type": "status", "session_id": conv_sid,
-                                "content": localefmt.chu("TISA BOT đang kiểm tra lại câu vừa nghe...",
-                                                         "TISA BOT is double-checking what it just heard...")})
-                # Kho phiên và bong bóng giữ câu gốc; chỉ lời gửi bộ não chính kèm ghi chú để
-                # nó tự hiểu từ nghe nhầm mà không giải thích ra (voice_brain.GHI_CHU_CAU_NGHE).
-                await run_turn(conv_sid, original_message + "\n\n" + voice_brain.GHI_CHU_CAU_NGHE,
-                               brain, turn_tag, runtime_trace, user_mid=user_mid, user_text=_loi_goc)
-
             async def _ap_dien_giai(nghe):
                 """Nhận câu bộ não giọng HIỂU theo ngữ cảnh, nhưng chỉ khi đó là sửa từ nghe nhầm
                 có căn cứ về âm (voice_brain.safe_transcript_rewrite): không thêm bớt ý, không đổi
                 số, phủ định, lệnh, và từ ngắn như "vâng" không thành tên "Vân". Sửa quá tay thì
-                trả False để bộ não chính nhận nguyên văn.
+                trả False: bong bóng giữ chữ gốc, việc giao đi mang nguyên văn câu gốc, còn câu trả lời
+                vẫn ĐỌC ra loa. Trước 01/01/2027 cả lượt bị đẩy sang bộ não gõ chữ: "Đại ơi" nghe thành
+                "Để ơi" là anh phải chờ 79 giây và nhận một bảng chữ dài, không có tiếng.
 
                 0.64.32 khoá hẳn lớp này, làm TISA BOT mất khả năng hiểu câu theo ngữ cảnh (chủ dự án
                 24/09). Nay mở lại có rào: câu đã sửa thay bong bóng kèm chữ thô bên dưới, không
@@ -27168,25 +27185,26 @@ async def _chat_socket(ws):
                                                                            "TISA BOT is answering quickly..."),
                                 "session_id": conv_sid})
                 # Đang có việc nền thì dặn bộ não giọng (V3): kết quả tự hiện, đừng bịa, đừng giao lại.
-                _dan = [x for x in (voice_brain.pending_note(conv_sid),
+                _dan = [x for x in (tisa_viec_goi.ghi_chu(conv_sid),
                                     voice_brain.GHI_CHU_TAT_LOC)
                         if x]
                 _hoi = "\n\n".join([user_message] + _dan)
-                async for delta in brain_obj.stream(_hoi, hist):
+                async with contextlib.aclosing(brain_obj.stream(_hoi, hist)) as _dong_chu:
+                  async for delta in _dong_chu:
                     text += delta
                     # Dòng đầu là TISA_NGHE (câu đã diễn giải): bóc ra NGAY khi nó khép, trước
                     # mọi lần flush, để bong bóng người dùng đổi trước khi loa bắt đầu đọc và
                     # để mốc sent_upto không bao giờ tính qua dòng đó.
-                    if not _nghe_xong and "\n" in text:
+                    _dau = text.lstrip()
+                    if not _nghe_xong and _dau and not _dau.startswith(voice_brain.NGHE_MARKER) \
+                            and not voice_brain.NGHE_MARKER.startswith(_dau):
+                        _nghe_xong = True          # model quên dòng TISA_NGHE: vẫn đọc câu trả lời, giữ chữ gốc
+                    if not _nghe_xong and "\n" in _dau:
                         _nghe_xong = True
-                        text, _nghe = voice_brain.tach_nghe_dau(text)
+                        text, _nghe = voice_brain.tach_nghe_dau(_dau)
                         if _nghe:
                             _nghe_hop_le = await _ap_dien_giai(_nghe)
-                            if not _nghe_hop_le:
-                                await _giu_cau_goc()
-                                return
-                    # Missing/late markers must be validated before any speech or action.
-                    if _nghe_hop_le:
+                    if _nghe_xong:
                         await _flush()
             except asyncio.CancelledError:
                 await send_raw({"type": "system", "content": localefmt.chu("Đã dừng lượt này.", "Stopped this turn."),
@@ -27227,12 +27245,6 @@ async def _chat_socket(ws):
                 text = _rest
                 if _nghe:
                     _nghe_hop_le = await _ap_dien_giai(_nghe)
-                    if not _nghe_hop_le:
-                        await _giu_cau_goc()
-                        return
-            if not _nghe_hop_le:
-                await _giu_cau_goc()
-                return
             # ĐƯỜNG TẮT giao diện: mở tab, bung nhóm, cuộn. Không cần dữ liệu gì nên không đánh
             # thức bộ não chính (lượt đó mang cả ngữ cảnh hội thoại, có lúc hơn 200 nghìn token,
             # nên "mở trang Models" mất hàng chục giây). Gọi thẳng dashboard ngay tại đây.
@@ -27251,10 +27263,11 @@ async def _chat_socket(ws):
                         res = await ui_bridge.request(act, dung or tgt, session_id=conv_sid)
                     except Exception as e:
                         res = {"ok": False, "detail": f"{type(e).__name__}: {e}"}
+                _da_doc = text[:sent_upto].strip()      # câu xác nhận đã đọc trong lúc chữ chạy: đừng đọc lại lần hai
                 text = noi or ("Xong." if res.get("ok") else "")
                 if not res.get("ok"):
                     text = (noi + " " if noi else "") + f"(chưa làm được: {res.get('detail') or 'dashboard không trả lời'})"
-                sent_upto = 0
+                sent_upto = len(_da_doc) if _da_doc and text.startswith(_da_doc) else 0
                 await _flush(final=True)
                 clean = text.strip()
                 try:
@@ -27267,115 +27280,123 @@ async def _chat_socket(ws):
                 await send_raw({"type": "turn_done", "session_id": conv_sid})
                 _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
                 return
-            filler, ask = voice_brain.parse_marker(text)
-            if ask is None:
+            _lenh = voice_brain.parse_viec(text)
+            # (tên thẻ, yêu cầu, True = làm tiếp một việc đã có trên bảng)
+            _giao, _noi_them, _tat = [(t, y, False) for t, y in _lenh["giao"]], _lenh["them"], _lenh["tat"]
+            _vua_noi = nghe_sua.split_ui_context(user_message)[1].strip()
+            _nao = f"voice:{brain_obj.provider}"
+            if not (_giao or _noi_them or _tat):
                 try:
                     import tisa_giong_lam_that
-                    if tisa_giong_lam_that.nen_giao_viec(user_message, text):
-                        filler, ask = text.strip(), tisa_giong_lam_that.yeu_cau(user_message)
+                    # Đang có việc mà anh chỉ hỏi "tới đâu rồi": câu "em đang kiểm tra" là báo tiến độ, không phải lời hứa mới.
+                    if tisa_giong_lam_that.nen_giao_viec(user_message, text) and (
+                            not tisa_viec_goi.dang(conv_sid) or tisa_giong_lam_that.la_lenh(_vua_noi)):
+                        _giao = [(tisa_viec_goi.ten_gon(_vua_noi), tisa_giong_lam_that.yeu_cau(user_message), False)]
                 except Exception:  # noqa: BLE001
                     pass
-            if ask is None:
-                await _flush(final=True)
-                clean = text.strip()
-                try:
-                    await _persist_turn(store, conv_sid, brain, user_message, clean)
-                except Exception:
-                    pass
-                await send_raw({"type": "response", "content": clean, "session_id": conv_sid,
-                                "lane": "voice", "engine": f"voice:{brain_obj.provider}",
-                                "model": brain_obj.model})
-                await send_raw({"type": "turn_done", "session_id": conv_sid})
-                _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
-                return
-            # Cần bộ não chính: V3 TÁCH NÓI KHỎI LÀM (spec mục 14). Trước đây `await run_turn`
-            # ngay tại đây nên phiên bị khoá tới khi bộ não chính xong (hàng chục giây), người
-            # dùng nói gì cũng bị "phiên đang trả lời". Nay lượt giọng KẾT THÚC NGAY sau câu xác
-            # nhận, phiên rảnh để nói tiếp; yêu cầu chạy nền như một việc riêng (nhiều việc song
-            # song được), xong thì push_to_chat đẩy kết quả vào khung chat và loa đọc khi rảnh.
-            # LƯỚI THỨ HAI: model vẫn cố giao một việc để đi DỪNG việc khác. Giao việc để dừng
-            # việc là đẻ thêm đúng thứ người dùng đang muốn bỏ, nên chặn tại đây chứ không chỉ
-            # dựa vào lời dặn trong prompt.
-            if voice_brain.la_lenh_dung_viec(ask):
-                _n = huy_viec_nen_giong(conv_sid)
-                _cau = (f"Rồi, em dừng {_n} việc nền đang chạy." if _n
-                        else "Hiện không có việc nền nào đang chạy đâu.")
-                sent_upto = 0
-                await _flush(final=True)
-                await send_raw({"type": "stream", "content": _cau, "session_id": conv_sid, "lane": "voice"})
-                try:
-                    await _persist_turn(store, conv_sid, brain, user_message, _cau)
-                except Exception:
-                    pass
-                await send_raw({"type": "response", "content": _cau, "session_id": conv_sid,
-                                "lane": "voice", "engine": f"voice:{brain_obj.provider}",
-                                "model": brain_obj.model})
-                await send_raw({"type": "turn_done", "session_id": conv_sid})
-                _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
-                return
-
-            # LƯỚI THỨ BA (0.64.48): trùng một việc đang chạy, hoặc phiên đã đủ việc nền, thì
-            # KHÔNG giao thêm. Lời dặn "đừng giao lại việc trùng" trong ghi chú gửi model không
-            # đủ chắc: model giọng nghe người dùng nhắc lại hay hỏi tiến độ là giao thêm một
-            # việc y hệt, mỗi lần một thẻ trên trang Việc.
-            _trung = voice_brain.viec_trung(conv_sid, ask)
-            # (24/12/2026) Cùng luật với đường Live: đang có việc thì lời này vào chính việc đó, không mở bộ não thứ hai trên cùng trang.
-            import tisa_mot_viec
-            _vua_noi = nghe_sua.split_ui_context(user_message)[1].strip() or ask
-            if _trung and tisa_mot_viec.dang_chay(conv_sid) and not tisa_mot_viec.lap_nguyen(_trung, _vua_noi):
-                _trung = None          # gần giống mà khác vài chữ là lời SỬA ("phường Bến Thành"), không phải nhắc lại
-            _kieu, _hop = ("chay", "") if _trung else tisa_mot_viec.quyet(conv_sid, _vua_noi, voice_brain.VIEC_NEN_TOI_DA)
-            _gop = _kieu == "gop" and tisa_mot_viec.dua_vao(_hop, _vua_noi)
-            if _trung or _gop or voice_brain.day_viec_nen(conv_sid):
-                _cau = ("Việc này em đang làm rồi, xong là kết quả hiện ngay ở đây."
-                        if _trung else
-                        "Em ghi nhận, em làm theo luôn trong việc đang làm." if _gop else
-                        f"Em đang chạy {voice_brain.VIEC_NEN_TOI_DA} việc nền rồi, "
-                        "đợi xong bớt một việc rồi em nhận tiếp nhé.")
-                sent_upto = 0
-                await send_raw({"type": "stream", "content": _cau, "session_id": conv_sid, "lane": "voice"})
-                try:
-                    await _persist_turn(store, conv_sid, brain, user_message, _cau)
-                except Exception:
-                    pass
-                await send_raw({"type": "response", "content": _cau, "session_id": conv_sid,
-                                "lane": "voice", "engine": f"voice:{brain_obj.provider}",
-                                "model": brain_obj.model})
-                await send_raw({"type": "turn_done", "session_id": conv_sid})
-                _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
-                return
-
-            if not (filler or "").strip():
-                filler = "Ừ, để xem ngay."
-                await send_raw({"type": "stream", "content": filler, "session_id": conv_sid, "lane": "voice"})
+            # Phần nói ra loa đứng trước dòng lệnh đầu tiên; đọc nốt phần chưa đọc.
+            if _lenh["giao"] or _noi_them or _tat:
+                text = text[:_lenh["dau"]]
+                sent_upto = min(sent_upto, len(text))
             await _flush(final=True)
-            clean = filler.strip()
-            try:
-                # Lưu kèm khối TISA_VIEC "giao" để mở lại hội thoại vẫn thấy dòng "Đang làm
-                # nền: ..." dưới câu xác nhận (0.64.48). Trước đây dòng đó chỉ sống trên màn hình.
-                await _persist_turn(store, conv_sid, brain, user_message,
-                                    clean + "\n\n" + khoi_viec({"kind": "voice", "status": "giao",
-                                                                "title": str(ask)[:160]}))
-            except Exception:
-                pass
-            await send_raw({"type": "response", "content": clean, "session_id": conv_sid,
-                            "lane": "voice", "engine": f"voice:{brain_obj.provider}",
-                            "model": brain_obj.model, "background": ask})
-            await send_raw({"type": "turn_done", "session_id": conv_sid})
-            _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
-            voice_brain.note_task_start(conv_sid, ask)
-            # GIỮ REF MẠNH. asyncio chỉ giữ tham chiếu YẾU tới task đang chờ, nên một task thả
-            # trôi như `asyncio.create_task(...)` không gán vào đâu có thể bị gom rác ngay giữa
-            # chừng: việc nền chết lặng, không kết quả, không lỗi, không cả `note_task_done`.
-            # Đúng cảnh chủ dự án gặp 15/09 ("có chạy nền nhưng không thấy nó trả về kết quả",
-            # hai việc treo mãi). Repo đã biết bẫy này ở _UPDATE_TASKS / _PUSH_TASKS, riêng chỗ
-            # này bỏ sót.
-            # Bộ não giọng cũng tự viết lại yêu cầu: ghim ngôn ngữ theo câu người dùng đã nói.
-            _call_lang = lang_mod.call_language(user_message)
-            _nho_viec_nen_giong(conv_sid, asyncio.create_task(_voice_bg_task(ask, conv_sid, brain, call_lang=_call_lang)))
+            clean = "\n".join(d for d in text.split("\n") if not d.lstrip().startswith(voice_brain.MARKERS)).strip()
+            if not (_giao or _noi_them or _tat):
+                if not clean:
+                    clean = localefmt.chu("Em nghe chưa rõ, anh nói lại giúp em nhé.", "I did not catch that, please say it again.")
+                    await _xong_luot(clean, _nao, brain_obj.model, doc=clean)
+                    return
+                await _xong_luot(clean, _nao, brain_obj.model)
+                return
+            # V3 TÁCH NÓI KHỎI LÀM (spec mục 14): lượt giọng KẾT THÚC NGAY sau câu xác nhận, phiên rảnh để nói tiếp; mỗi yêu cầu
+            # là một việc riêng có số trên bảng việc (tisa_viec_goi), xong thì push_to_chat đẩy kết quả về và loa đọc phần tóm tắt.
+            import tisa_mot_viec
+            _bao, _moi = [], []        # câu nói thêm của máy chủ; các việc vừa mở
+            if _tat:
+                _c = tisa_viec_goi.tat_theo_loi(conv_sid, _tat)
+                if not _c:
+                    _bao.append("Việc đó không còn chạy nữa ạ.")
+                elif not clean:
+                    _bao.append(_c)
+            for _so, _loi in _noi_them:
+                v = tisa_viec_goi.tim(conv_sid, so=_so)
+                if v is not None and v["tt"] == "cho":
+                    v["gui"] += "\n\nAnh dặn thêm trước khi em bắt đầu: " + _loi
+                    v["them"] += 1
+                elif v is not None and v["tt"] == "lam" and v["khoa"] and tisa_mot_viec.dua_vao(
+                        tisa_mot_viec.hop_thu(v["khoa"]), _loi, _vua_noi):
+                    v["them"] += 1
+                elif v is not None:        # việc vừa xong: làm tiếp như một việc mới, kèm kết quả cũ
+                    _giao.append((f"{v['ten']} (làm tiếp)", f"Việc trước anh giao: {v['ten']}." + (f" Kết quả đã có: {v['kq'][:1500]}." if v["kq"] else "")
+                                  + f" Bây giờ anh dặn tiếp: {_loi}", True))
+                else:
+                    _giao.append(("", _loi, False))
+                tisa_viec_goi.bao(conv_sid)
+            _nhieu = len(_giao)
+            for _ten, _yc, _tiep in _giao:
+                # Model vẫn cố giao một việc để đi DỪNG việc khác: dừng thật, không đẻ thêm việc.
+                if voice_brain.la_lenh_dung_viec(_yc):
+                    if len(tisa_viec_goi.dang(conv_sid)) < 2:
+                        huy_viec_nen_giong(conv_sid)
+                    else:
+                        _bao.append("Anh muốn tắt việc số mấy ạ?")
+                    continue
+                _cu = tisa_viec_goi.trung(conv_sid, _yc, _ten)
+                if _cu is not None:
+                    _bao.append(f"Việc đó em đang làm rồi, là việc số {_cu['so']} ạ.")
+                    continue
+                if _nhieu == 1 and not _tiep:
+                    _hop = ""
+                    _dm = tisa_viec_goi.la_dan_them(conv_sid, _vua_noi)
+                    if _dm is not None:
+                        _hop = tisa_mot_viec.hop_thu(_dm["khoa"])
+                    elif not tisa_viec_goi.dang(conv_sid):      # lượt gõ chữ của chính khung chat này đang chạy: lời này vào lượt đó
+                        _kieu, _h = tisa_mot_viec.quyet(conv_sid, _vua_noi or _yc, tisa_viec_goi.CHAY_CUNG_LUC)
+                        _hop = _h if _kieu == "gop" else ""
+                    if _hop and tisa_mot_viec.dua_vao(_hop, _vua_noi or _yc):
+                        if _dm is not None:
+                            _dm["them"] += 1
+                            tisa_viec_goi.bao(conv_sid)
+                        _bao.append(f"Em làm luôn trong việc đang làm, việc số {_dm['so']} ạ." if _dm is not None
+                                    else "Em ghi nhận, em làm theo luôn trong việc đang làm.")
+                        continue
+                if tisa_viec_goi.day(conv_sid):
+                    _bao.append(f"Em đang giữ {tisa_viec_goi.TOI_DA} việc rồi, xong bớt em nhận tiếp nhé.")
+                    break
+                _goc = nghe_sua.split_ui_context(original_message)[1].strip()
+                if _nghe_hop_le or _tiep or not _goc:
+                    _gui = _yc + (f"\n\n[Nguyên văn lời anh vừa nói: «{_vua_noi[:1500]}». Yêu cầu ở trên do bộ phận nghe máy viết lại. Hành động tắt, bật, đăng, gửi, "
+                                  "xoá hay tiêu tiền mà lời anh không nhắc, cũng không phải lời đồng ý cho đúng hành động đó, thì không tự làm: báo lại để anh duyệt.]"
+                                  if _vua_noi else "")
+                else:
+                    _gui = f"Anh vừa nói bằng giọng: «{_goc[:1500]}»\n{voice_brain.GHI_CHU_NGHE_LECH}" + (
+                        f"\nPhần việc của em trong lời đó: {_ten or tisa_viec_goi.ten_gon(_yc)}." if _nhieu > 1 else "")
+                if _nhieu > 1:
+                    _gui += f"\n[Anh giao {_nhieu} việc trong một lời. Em chỉ làm đúng việc này, các việc kia đang có người làm.]"
+                # Ghim ngôn ngữ theo câu người dùng đã nói, không theo câu model viết lại.
+                _moi.append(_mo_viec_goi_nen(conv_sid, brain, _ten, _yc, _gui, lang_mod.call_language(user_message)))
+            if not clean and not _bao:
+                _bao.append("Vâng, em làm ngay ạ." if len(_moi) < 2 else f"Vâng, em nhận {len(_moi)} việc, em làm ngay ạ.")
+            _them = " ".join(dict.fromkeys(_bao))
+            _cau = (clean + " " + _them).strip()
+            # Lưu kèm khối TISA_VIEC "giao" để mở lại hội thoại vẫn thấy dòng đã giao những việc gì (0.64.48).
+            _td = " · ".join(f"{v['so']}. {v['ten']}" for v in _moi)
+            await _xong_luot(_cau, _nao, brain_obj.model, doc=(" " + _them if _them else ""),
+                             luu=_cau + ("\n\n" + khoi_viec({"kind": "voice", "status": "giao", "title": _td}) if _moi else ""),
+                             **({"background": _td} if _moi else {}))
 
-        async def _voice_bg_task(request, conv_sid, brain, call_lang=""):
-            """Một việc nền do bộ não giọng giao: chạy bộ não chính rồi đẩy kết quả vào khung chat.
+        def _mo_viec_goi_nen(conv_sid, brain, ten, yeu_cau, gui, call_lang=""):
+            """Mở một việc trên bảng việc của cuộc gọi và cho nó chạy nền (hoặc chờ tới lượt)."""
+            v = tisa_viec_goi.them(conv_sid, yeu_cau, ten)
+            v.update(gui=gui, brain=brain, call_lang=call_lang)
+            # GIỮ REF MẠNH. asyncio chỉ giữ tham chiếu YẾU tới task đang chờ, nên một task thả trôi có thể bị gom rác ngay giữa
+            # chừng: việc nền chết lặng, không kết quả, không lỗi (chủ dự án gặp 15/09).
+            v["task"] = asyncio.create_task(_voice_bg_task(v, conv_sid, brain, call_lang=call_lang))
+            _nho_viec_nen_giong(conv_sid, v["task"])
+            return v
+
+        async def _voice_bg_task(v, conv_sid, brain, call_lang=""):
+            """Một việc nền do bộ não giọng giao (`v`: dòng của nó trên bảng việc): đợi tới lượt, chạy bộ não chính rồi đẩy kết
+            quả vào khung chat.
 
             Khoá phiên RIÊNG cho mỗi việc (`voice:<sid>:<id>`) để hai việc giao liên tiếp chạy
             song song thật, không xếp hàng sau nhau; yêu cầu đã tự đứng được nên không cần mạch
@@ -27395,10 +27416,13 @@ async def _chat_socket(ws):
             # Thẻ tạo thẳng ở trạng thái `running` nên bộ điều phối KHÔNG bao giờ nhặt lên chạy
             # lần nữa: `next_candidate` chỉ lấy triage/ready, còn `reclaim_stale` chỉ đụng thẻ
             # có hạn giữ chỗ (claim_expires_at > 0), mà thẻ này chưa từng được ai giữ chỗ.
+            #
+            # Thẻ tạo ngay cả khi việc còn chờ tới lượt: máy chủ khởi động lại giữa chừng thì việc chờ cũng được chạy lại, không mất.
+            request = v["ten"]
             tid = ""
             try:
-                tid = tasks_feature.store.enqueue(
-                    _brain_root(brain), title=str(request)[:160], intent=str(request),
+                tid = v["the"] = tasks_feature.store.enqueue(
+                    _brain_root(brain), title=request[:160], intent=str(v["yeu_cau"]),
                     status="running", created_by="voice",
                     chat_id=f"{WEB_CHAT_PREFIX}{conv_sid}",
                 )
@@ -27411,51 +27435,71 @@ async def _chat_socket(ws):
                 if not tid:
                     return
                 try:
-                    if hong:
+                    if hong == "anh bảo dừng":          # chủ tự tắt là hủy, không phải việc kẹt cần xem hay tự chạy lại
+                        tasks_feature.store.cancel_running(tid, hong)
+                    elif hong:
                         tasks_feature.store.block(tid, "", "voice_bg", hong[:2000], result=ket_qua[:20000])
                     else:
                         tasks_feature.store.complete(tid, "", ket_qua[:20000])
                 except Exception as e:
                     print(f"[voice bg] không đóng được thẻ Việc: {type(e).__name__}: {e}", file=sys.stderr)
 
+            def _ly_do_dung() -> str:
+                """Chủ tự tắt thì "anh bảo dừng" (hủy thẻ). Lý do khác là việc bị chặn, tisa_tu_lam_tiep sẽ tự chạy lại."""
+                return "anh bảo dừng" if v["tt"] == "tat" else "bị dừng giữa chừng"
+
+            try:
+                await tisa_viec_goi.doi_luot(v)
+            except asyncio.CancelledError:          # tắt lúc còn đang chờ: chưa làm gì nên không để lại bong bóng nào
+                _dong_the("", hong=_ly_do_dung())
+                tisa_viec_goi.xong(v, "tat")
+                raise
+            voice_brain.note_task_start(conv_sid, request)
             # Khoá MẠCH ENGINE của riêng việc này (dùng một lần, để hai việc chạy song song
             # không xếp hàng chung một mạch). Nó KHÔNG phải khoá của cuộc trò chuyện - lượt
             # vẫn ghim vào khung chat đang nói qua `conv_sid`.
-            khoa_mach = f"voice:{conv_sid}:{uuid.uuid4().hex[:8]}"
+            khoa_mach = v["khoa"] = f"voice:{conv_sid}:{uuid.uuid4().hex[:8]}"
             _khoa_luot = luot_dang_chay.bat_dau(f"{WEB_CHAT_PREFIX}{conv_sid}", _brain_root(brain))
             out = ""
             # Trạng thái cho thẻ việc trong khung chat (dashboard/chat-viec.js, 0.64.48).
-            viec = {"kind": "voice", "status": "done", "title": str(request)[:160], "id": tid}
+            viec = {"kind": "voice", "status": "done", "title": request[:160], "id": tid, "so": v["so"]}
             try:
                 import tisa_mot_viec
-                _dan = tisa_mot_viec.dan_viec_tay(request) or (tisa_mot_viec.CHI_DU_LIEU if tisa_mot_viec.dang_lam_tay(conv_sid) else "")
+                _dan = tisa_mot_viec.dan_viec_tay(v["yeu_cau"]) or (tisa_mot_viec.CHI_DU_LIEU if tisa_mot_viec.dang_lam_tay(conv_sid) else "")
                 _hop = tisa_mot_viec.hop_thu(khoa_mach)
 
                 async def _buoc(step):
                     tisa_mot_viec.ghi_buoc(_hop, step)
+                    tisa_viec_goi.ghi_buoc(v, step)
 
                 async def _hoi_nao(chu):
                     return await _voice_ask_tisa(chu, conv_sid, brain, key=khoa_mach, progress=_buoc, call_lang=call_lang,
-                                                 tay=tisa_mot_viec.la_viec_tay(request))
-                out = await asyncio.wait_for(tisa_mot_viec.chay(khoa_mach, conv_sid, request, _dan + str(request), _hoi_nao),
+                                                 tay=tisa_mot_viec.la_viec_tay(v["yeu_cau"]))
+                out = await asyncio.wait_for(tisa_mot_viec.chay(khoa_mach, conv_sid, v["yeu_cau"], _dan + v["gui"] + "\n\n" + tisa_viec_goi.LOI_DOC, _hoi_nao),
                                              timeout=VOICE_BG_TIMEOUT)
             except asyncio.TimeoutError:
                 out = (f"Chạy quá {int(VOICE_BG_TIMEOUT // 60)} phút mà chưa xong nên em dừng lại. "
                        "Anh thử giao lại, hoặc hỏi thẳng ở khung chat để chạy trực tiếp.")
                 viec["status"] = "timeout"
                 _dong_the(out, hong="quá hạn giờ")
+                tisa_viec_goi.xong(v, "loi", out)
             except asyncio.CancelledError:
                 voice_brain.note_task_done(conv_sid, request)
-                _dong_the("", hong="bị dừng giữa chừng")
-                await push_to_chat(conv_sid, "Đã dừng giữa chừng, chưa có kết quả.",
-                                   viec=dict(viec, status="cancelled"))
+                _chu_tat = v["tt"] == "tat"         # chủ tự tắt: thẻ trên bảng việc đã ghi "Đã tắt", khung chat khỏi thêm một bong bóng
+                _dong_the("", hong=_ly_do_dung())
+                tisa_viec_goi.xong(v, "tat")
+                if not _chu_tat:
+                    await push_to_chat(conv_sid, "Đã dừng giữa chừng, chưa có kết quả.",
+                                       viec=dict(viec, status="cancelled"))
                 raise
             except Exception as e:
                 out = f"Chưa làm được việc này. Lỗi gặp phải: {e or type(e).__name__}"
                 viec["status"] = "failed"
                 _dong_the(out, hong=f"{type(e).__name__}: {e}")
+                tisa_viec_goi.xong(v, "loi", out)
             else:
                 _dong_the(out or "(việc nền xong nhưng không có nội dung)")
+                tisa_viec_goi.xong(v, "loi" if str(out or "").startswith("Bộ não chính lỗi:") else "xong", out)
             finally:
                 voice_brain.note_task_done(conv_sid, request)
                 luot_dang_chay.ket_thuc(_khoa_luot)
@@ -27771,6 +27815,19 @@ async def _chat_socket(ws):
                     # ra. Giải future đang đợi trong ui_bridge để tool trả lời model ngay trong lượt.
                     ui_bridge.resolve(str(payload.get("id") or ""), bool(payload.get("ok")),
                                       str(payload.get("detail") or ""), skipped=bool(payload.get("skipped")))
+                    continue
+                if action == "viec_goi":
+                    # Bảng việc của cuộc gọi (tisa_viec_goi): xem, tắt một việc, làm lại việc vừa tắt.
+                    _sid, _op = str(payload.get("session_id") or ""), str(payload.get("op") or "")
+                    _v = tisa_viec_goi.tim(_sid, ma=str(payload.get("id") or "")) if payload.get("id") else None
+                    if _op == "tat":
+                        tisa_viec_goi.tat(_v)
+                    elif _op == "tat_het":
+                        tisa_viec_goi.tat_het(_sid)
+                    elif _op == "lam_lai" and _v is not None and _v["tt"] in ("tat", "loi") and not _v.get("da_lam_lai"):
+                        _v["da_lam_lai"] = True
+                        _mo_viec_goi_nen(_sid, _v["brain"], _v["ten"], _v["yeu_cau"], _v["gui"], _v["call_lang"])
+                    await send_client({"type": "viec_goi", "session_id": _sid, "viec": tisa_viec_goi.xem(_sid)})
                     continue
                 if action == "stop":
                     _sid = payload.get("session_id") or ""

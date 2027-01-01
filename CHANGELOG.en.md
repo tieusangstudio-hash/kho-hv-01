@@ -8,6 +8,16 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.35] - 2027-01-01
+### Added
+- **TISA V6.35: give several tasks in one spoken sentence and see them as numbered cards 1, 2, 3.** Each card shows whether the task is running, waiting or done, which step it is on and for how long. Three tasks run at once, and the fourth waits its turn.
+- **Turn off a task you no longer need:** press Stop on its card, press Stop all, or tell TISA BOT to stop task 2. Press Run again if you stopped it by mistake. When a task is done, press View to jump to its result.
+- Add an instruction while a task is running, such as "use the last seven days", and it goes to that task instead of starting a new one.
+### Improved
+- When a task finishes, TISA BOT reads out the main point and leaves the full table in the chat. On other pages the cards are available in the floating call window.
+### Fixed
+- **Voice calls with Claude now always answer out loud.** Before, if the microphone misheard one word, that sentence was answered in text after more than a minute. An interrupted answer also no longer silences the sentences after it.
+
 ## [0.900.34] - 2027-01-01
 ### Added
 - **TISA V6.34: a VPS now installs all its tools by itself, with no command to paste.** You can start working as soon as the VPS is installed. The browser, Vietnamese fonts, video cutting and export, video download, face finding, speech-to-subtitle and the Vietnamese voices are fetched in the background.

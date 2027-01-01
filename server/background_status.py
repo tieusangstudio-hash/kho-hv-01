@@ -162,6 +162,7 @@ def _task_item(task: dict, chat_id: str) -> dict:
         "status": str(task.get("status") or "triage"),
         "mine": bool(chat_id) and str(task.get("chat_id") or "") == chat_id,
         "khac": _khung_khac(task, chat_id),
+        "giong": str(task.get("created_by") or "").startswith("voice"),      # giao bằng giọng: có thẻ riêng trên bảng việc cuộc gọi
         "born": float(task.get("created_at") or 0),
         "at": float(task.get("updated_at") or task.get("created_at") or 0),
     }
