@@ -561,7 +561,16 @@ def thu_tieng(text: str, en: str = "") -> str:
     return "vi"
 
 
-def quyet(text: str, voice: str, sid: str, brain: str, en: str, cfg: dict) -> dict:
+def _cua_ai(brain: str, ai: str) -> dict:
+    """Giọng của cộng sự theo mã. Chưa có trong bộ não này (Đạt, Hân chưa cài) thì vẫn lấy giọng ghim, khỏi về giọng chung."""
+    import main
+    d = cua(main._brain_root(brain), ai)                            # noqa: SLF001
+    if d or ai not in GHIM:
+        return d
+    return {"giong": GHIM[ai], "gioi": THEO_ID[GHIM[ai]]["gioi"]}
+
+
+def quyet(text: str, voice: str, sid: str, brain: str, en: str, cfg: dict, ai: str = "") -> dict:
     """{"viet": id hoặc "", "edge": giọng Edge dự phòng hoặc "", "thay": giọng Edge đang câm mà bộ này đọc thay}. {} = đi đường cũ."""
     nha = str((cfg.get("voice") or {}).get("tts_provider") or "edge").lower()
     tieng = thu_tieng(text, en)
@@ -570,6 +579,9 @@ def quyet(text: str, voice: str, sid: str, brain: str, en: str, cfg: dict) -> di
         return {"viet": g["id"] if dung_duoc() else "", "edge": EDGE[g["gioi"]], "thay": ""}
     gid = gioi = ""
     rieng = False
+    if ai and not sid and kieu(cfg) == "cong_su":
+        c = _cua_ai(brain, ai)
+        gid, gioi, rieng = c.get("giong", ""), c.get("gioi", ""), bool(c)
     if sid and kieu(cfg) == "cong_su":
         import main
         a = main._voice_agent(sid, brain)                           # noqa: SLF001
@@ -597,10 +609,10 @@ def quyet(text: str, voice: str, sid: str, brain: str, en: str, cfg: dict) -> di
     return {"viet": "", "edge": EDGE[gioi], "thay": ""} if rieng and nha in ("edge", "viet") or nha == "viet" else {}
 
 
-async def cho_tts(text: str, voice: str, rate: str, en: str, sid: str, brain: str, cfg: dict):
+async def cho_tts(text: str, voice: str, rate: str, en: str, sid: str, brain: str, cfg: dict, ai: str = ""):
     """Cho GET /tts: (generator mp3 hoặc None, giọng Edge phải dùng thay hoặc "")."""
     try:
-        q = await asyncio.to_thread(quyet, text, voice, sid, brain, en, cfg)
+        q = await asyncio.to_thread(quyet, text, voice, sid, brain, en, cfg, ai)
     except Exception as e:  # noqa: BLE001 - chọn giọng hỏng thì đọc như trước, không được câm
         print(f"[giong viet] chọn giọng: {type(e).__name__}: {e}", file=sys.stderr)
         return None, "" if not voice.startswith("viet:") else EDGE["f"]

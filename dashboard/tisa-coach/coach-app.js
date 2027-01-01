@@ -3391,13 +3391,13 @@
     var t = chuDoc(md); if (!t) { ngheTL(); return; }
     capNhatNoi("🔊 Trợ lý đang nói… bấm nút đỏ để kết thúc");
     var tiep = function () { NOI.am = null; if (NOI.bat) ngheTL(); };
-    var dungMay = function () {
-      if (!window.speechSynthesis) { tiep(); return; }
-      var u = new SpeechSynthesisUtterance(t); u.lang = "vi-VN"; u.onend = tiep; u.onerror = tiep; speechSynthesis.cancel(); speechSynthesis.speak(u);
-    };
-    var a = new Audio("/tts?text=" + encodeURIComponent(t) + "&voice=vi-VN-HoaiMyNeural"); NOI.am = a;
-    a.onended = tiep; a.onerror = dungMay;
-    a.play().catch(dungMay);
+    if (!window.TISADoc) { tiep(); return; }
+    NOI.am = { pause: function () { TISADoc.im(); } };
+    TISADoc.doc(t, { toc: "+5%" }).then(function (kq) {
+      if (kq === "ngung") return;
+      if (kq === "hong") toast("Chưa phát được thành tiếng, câu trả lời vẫn hiện bằng chữ.", true);
+      tiep();
+    });
   }
   // Đàm thoại bằng ChatGPT Live như khi gọi cộng sự (voice-live.js của TISA BOT): máy nạp vai Trợ lý Coach kèm hồ sơ.
   // Máy không có đường Live (chưa nối ChatGPT, không có key Live) thì dùng cách cũ: nghe, gửi, đọc to.
@@ -3444,7 +3444,7 @@
     NOI.bat = false;
     if (NOI.nghe) { try { NOI.nghe.abort(); } catch (e) {} NOI.nghe = null; }
     if (NOI.am) { try { NOI.am.pause(); } catch (e) {} NOI.am = null; }
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (window.TISADoc) TISADoc.im();
     capNhatNoi("");
   }
   function ganGiongTroLy() {
@@ -3467,7 +3467,7 @@
     n.addEventListener("click", function () {
       if (ADMIN || chiXem) { toast("Chỉ học viên trò chuyện được với trợ lý.", true); return; }
       if (NOI.bat) { tatNoi(); return; }
-      NOI.bat = true; capNhatNoi(); moTroLy(); goiLive();
+      NOI.bat = true; if (window.TISADoc) TISADoc.moKhoa(); capNhatNoi(); moTroLy(); goiLive();
     });
   }
   function anTroLy(an) { document.querySelector(".ca-app").classList.toggle("an-tl", !!an); localStorage.setItem("coach-tl-an", an ? "1" : "0"); }

@@ -87,10 +87,8 @@
 
   // ---------------------------------------------------------------- đọc thành tiếng
   function sachDoc(t) { return String(t || "").replace(/https?:\/\/\S+/g, "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ").replace(/[\[\]{}*_#`"“”|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 700); }
-  var IM = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
-  function moKhoaLoa() { if (MG) MG.moKhoa(); if (T.loa) return; T.loa = new Audio(IM); giongMay(); var p = T.loa.play(); if (p && p.catch) p.catch(function () {}); }      // trình duyệt chỉ cho phát tiếng sau một cú bấm
-  function im() { T.lanDoc++; if (MG) MG.im(); if (T.loa) try { T.loa.pause(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); if (T.noi) { T.noi = false; tt(); } }
-  function giongMay() { return (window.speechSynthesis && speechSynthesis.getVoices().filter(function (x) { return /^vi/i.test(x.lang); })[0]) || null; }
+  function moKhoaLoa() { if (MG) MG.moKhoa(); if (window.TISADoc) { TISADoc.moKhoa(); if (!dungGPT()) TISADoc.nong(); } }      // trình duyệt chỉ cho phát tiếng sau một cú bấm
+  function im() { T.lanDoc++; if (MG) MG.im(); if (window.TISADoc) TISADoc.im(); if (T.noi) { T.noi = false; tt(); } }
   function doc(t, sau) {
     t = sachDoc(t); if (!t || !T.am || !T.mo) return; if (S.phat) return;      // đang xem video thì không nói chen
     im(); var lan = T.lanDoc, xong = false; T.noi = true; tt();
@@ -99,20 +97,16 @@
       if (xong || T.lanDoc !== lan) return; if (!dungGPT()) return docDuPhong(t);
       MG.doc(t).then(function (kq) {
         if (xong || T.lanDoc !== lan || kq === "ngung") return; if (kq === "xong") { loiGiong(""); return het(); } if (kq === "chan") return het();
-        MG.nghiDen = Math.max(MG.nghiDen, Date.now() + 120000); loiGiong((MG.hong || "Giọng ChatGPT chưa nói được").replace(/[.\s]+$/, "") + ". Em tạm nói bằng giọng Hoài My."); docDuPhong(MG.conLai || t);      // hết lượt, rớt mạng: đọc nốt bằng giọng dự phòng, không im
+        MG.nghiDen = Math.max(MG.nghiDen, Date.now() + 120000); loiGiong((MG.hong || "Giọng ChatGPT chưa nói được").replace(/[.\s]+$/, "") + ". Em tạm nói bằng giọng Việt của TISA BOT."); docDuPhong(MG.conLai || t);      // hết lượt, rớt mạng: đọc nốt bằng giọng dự phòng, không im
       });
     });
-    function docDuPhong(t) {
-      var a = T.loa || (T.loa = new Audio()), giong = giongMay();
-      if (giong && T.mangCham > Date.now()) return mayDoc();      // giọng mạng vừa chậm hoặc lỗi: 5 phút tới dùng luôn giọng của máy, khỏi chờ
-      a.onended = het; a.onerror = function () { T.mangCham = Date.now() + 300000; mayDoc(); };
-      a.src = "/tts?voice=vi-VN-HoaiMyNeural&rate=" + encodeURIComponent("+8%") + "&en=0&text=" + encodeURIComponent(t);
-      var p = a.play(); if (p && p.then) p.then(null, function (e) { if (e && e.name === "NotAllowedError") het(); });
-      setTimeout(function () { if (!xong && T.lanDoc === lan && a.currentTime === 0 && a.readyState < 2) { T.mangCham = Date.now() + 300000; try { a.pause(); } catch (e) {} mayDoc(); } }, giong ? 3500 : 14000);
-      function mayDoc() {
-        if (xong || T.lanDoc !== lan) return; var ss = window.speechSynthesis, v = giong || giongMay(); if (!v) return het();
-        a.onended = a.onerror = null; var u = new SpeechSynthesisUtterance(t); u.lang = "vi-VN"; u.voice = v; u.onend = u.onerror = het; T.cau = u; ss.cancel(); ss.speak(u); setTimeout(het, 4000 + t.length * 110);
-      }
+    function docDuPhong(t) {                                   // (01/01/2027) bộ giọng Việt của TISA BOT, giọng của Dũng Dựng Video
+      if (!window.TISADoc) return het();
+      TISADoc.doc(t, { ai: "dq-dung-dung-video", toc: "+8%" }).then(function (kq) {
+        if (kq === "ngung") return;
+        if (kq === "hong") loiGiong("Em chưa phát được thành tiếng, câu trả lời vẫn hiện bằng chữ. Anh chị xem lại mạng giúp em.");
+        het();
+      });
     }
   }
 
@@ -132,7 +126,7 @@
   function veGiong() {
     var g = T.gi || { co: false }, ds = (g.cac_giong || []).slice().sort(function (a, b) { return (NU[b] || 0) - (NU[a] || 0); });
     if (T.giong && T.giong !== "du_phong" && g.co && ds.indexOf(T.giong) < 0) { T.giong = ""; MG.giong = ""; }
-    $("trlGi").innerHTML = (g.co ? ds.map(function (x) { return "<option value=\"" + esc(x) + "\">ChatGPT " + esc(x.charAt(0).toUpperCase() + x.slice(1)) + (NU[x] ? " (nữ)" : " (nam)") + "</option>"; }).join("") : "") + "<option value=\"du_phong\">Hoài My (nữ, không cần ChatGPT)</option>";
+    $("trlGi").innerHTML = (g.co ? ds.map(function (x) { return "<option value=\"" + esc(x) + "\">ChatGPT " + esc(x.charAt(0).toUpperCase() + x.slice(1)) + (NU[x] ? " (nữ)" : " (nam)") + "</option>"; }).join("") : "") + "<option value=\"du_phong\">Giọng Việt (không cần ChatGPT)</option>";
     $("trlGi").value = g.co && T.giong !== "du_phong" ? T.giong || g.giong : "du_phong";
     loiGiong(!g.co && g.ly_do && T.giong !== "du_phong" ? String(g.ly_do) : "");
   }

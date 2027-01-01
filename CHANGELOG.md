@@ -6,6 +6,12 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.39] - 2027-01-01
+### Cải thiện
+- **Bộ TISA V6.39: cộng sự nói bằng giọng người, không còn giọng máy.** Đạt Đấu Nối, Hân Hội Nhóm, Dũng, Tâm, Sếp, Thư Ký, Coach và Nói là làm đều đọc bằng bộ giọng Việt, mỗi người một giọng riêng, bắt đầu nói nhanh hơn trước.
+- 125 câu thoại của Đội Quân AI được thu lại bằng giọng mới.
+- Máy yếu hoặc VPS nhỏ không chạy được bộ giọng Việt thì dùng giọng Việt của Microsoft. Giọng máy của trình duyệt chỉ còn là đường cuối khi cả hai đều không đọc được.
+
 ## [0.900.38] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.38: VPS cất dữ liệu vào Google Drive bằng một chạm, làm được trên điện thoại.** Mở mục Google Drive, bấm Cất dữ liệu vào Google Drive. iPhone thì chọn Drive ở bảng Chia sẻ, Android và máy tính thì bấm nút Lưu của Google. Không cần máy tính, không cần khoá hay cài đặt gì ở Google.

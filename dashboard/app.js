@@ -1121,6 +1121,13 @@ function docQuaLive(text) {
   if (L && L.isOn() && L.read && L.read(text)) return;
   _docChoLive.push(text.slice(0, 1500)); if (_docChoLive.length > 3) _docChoLive.shift();
 }
+// (01/01/2027) Cuộc gọi bằng Claude hoặc đường thường: cửa sổ của Đạt nhờ khung chat đọc, để cùng một hàng đợi và micro biết đường nghỉ.
+window.TISAKieuGoi = () => (handsFree ? voiceMode : "");
+window.TISADocTrongCuocGoi = (text, ai) => {
+  if (!handsFree || voiceMode === "live") return false;
+  if (voice.ttsEnabled) voice.enqueueSpeak(text, { uncounted: true, ai: `&ai=${encodeURIComponent(ai || "")}&brain=${encodeURIComponent(currentBrainPath() || "brain")}` });
+  return true;      // anh đang tắt tiếng thì im, không tìm đường khác để đọc
+};
 function liveDangNoi() {
   try { return voiceMode === "live" && !!window.TISAVoiceLive && window.TISAVoiceLive.isOn() && window.TISAVoiceLive.isSpeaking(); } catch (e) { return false; }
 }
