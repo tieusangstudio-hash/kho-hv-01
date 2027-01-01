@@ -1,14 +1,14 @@
 """The Windows watchdog follows the autostart switch (2026-11-27, PR #1868 follow-up).
 
-`tisa-watchdog.ps1` registers a per-user Task Scheduler task that restarts TISA BOT when /health stops answering.
+`tisa-watchdog.ps1` registers a per-user Task Scheduler task that restarts TISA Agent when /health stops answering.
 `install.ps1` sets it up on a new machine only, so every machine installed before it never got one. Here the server
-keeps it in step with the autostart switch, the one place the owner already said "keep TISA BOT running":
+keeps it in step with the autostart switch, the one place the owner already said "keep TISA Agent running":
 
   - autostart on and no task: register it once at start-up (and when the switch is turned on);
-  - autostart turned off: remove it, a watchdog would otherwise start TISA BOT the owner meant to keep off;
+  - autostart turned off: remove it, a watchdog would otherwise start TISA Agent the owner meant to keep off;
   - `tisa-watchdog.bat uninstall` leaves `watchdog-off` in the state dir, and then nothing here registers it again;
   - autostart on and a task whose action is not the current one: register it again (2026-12-14). A task made before
-    `//B` was added, or one pointing at a folder TISA BOT no longer runs from, makes wscript pop "Can not find script
+    `//B` was added, or one pointing at a folder TISA Agent no longer runs from, makes wscript pop "Can not find script
     file" every minute once that script is gone.
 
 Everything is best effort and never raises: a missing script, an old Windows without the ScheduledTasks module, or a

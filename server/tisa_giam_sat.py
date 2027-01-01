@@ -3,7 +3,7 @@
 Lỗi gốc
 -------
 Chị học viên giao nhiều việc, việc không quan trọng cho chạy ngầm. Chị tưởng máy đang làm; vài ngày sau hỏi lại mới biết
-việc chưa hề chạy hoặc đã kẹt rồi bỏ dở. Tự nhờ TISA BOT làm một bảng theo dõi thì nó chỉ làm được trang HTML rời, phải
+việc chưa hề chạy hoặc đã kẹt rồi bỏ dở. Tự nhờ TISA Agent làm một bảng theo dõi thì nó chỉ làm được trang HTML rời, phải
 chép tay lệnh dán lại vào một khung chat, và nhiều việc dán chung một khung thì lẫn lộn. Bốn nguyên nhân trong mã:
   1. Bộ não mới mặc định TẮT điều phối nên việc đã giao chỉ nằm xếp hàng (sửa ở task_store.next_owner_candidate).
   2. Việc kẹt kỹ thuật báo LẶNG đúng một lần, câu hỏi cho chủ báo một lần rồi thôi; không ai nhắc lại.
@@ -926,7 +926,7 @@ def _gom() -> dict:
 
 
 def _gan_hen(ds: list, now: float, tu_bat: bool, rieng: float, tu: list) -> None:
-    """Việc dừng mà TISA BOT tự chạy lại được (tisa_tu_lam_tiep) thì KHÔNG phải việc kẹt: chuyển sang Đang chờ kèm giờ chạy lại.
+    """Việc dừng mà TISA Agent tự chạy lại được (tisa_tu_lam_tiep) thì KHÔNG phải việc kẹt: chuyển sang Đang chờ kèm giờ chạy lại.
     Hết số lần mà vẫn dừng mới để ở Đang kẹt. `tu` gom các dòng có lịch cho chay_tu."""
     co_hen = set()
     for m in ds:
@@ -937,7 +937,7 @@ def _gan_hen(ds: list, now: float, tu_bat: bool, rieng: float, tu: list) -> None
         if not h:
             continue
         if h["het"]:
-            m["ly_do"] = "\n".join(x for x in (m["ly_do"], f"TISA BOT đã tự chạy lại {h['da']} lần mà vẫn dừng.") if x)
+            m["ly_do"] = "\n".join(x for x in (m["ly_do"], f"TISA Agent đã tự chạy lại {h['da']} lần mà vẫn dừng.") if x)
             continue
         khi = "ngay bây giờ" if h["toi"] <= now + 90 else "lúc " + _tim(h["toi"])
         m["hen"] = h["toi"]
@@ -945,7 +945,7 @@ def _gan_hen(ds: list, now: float, tu_bat: bool, rieng: float, tu: list) -> None
                    "sid": str((m.get("mo") or {}).get("sid") or ""), "team": str((m.get("mo") or {}).get("team") or "")})
         if loai == "can_nguoi":
             m.update(ngan="can_quyet", o_dau="Cần anh/chị gỡ một bước, xong là việc tự chạy tiếp", cau_hoi=m["ly_do"], ly_do="",
-                     de_y=f"Chưa bấm gì thì TISA BOT cũng tự thử lại {khi}")
+                     de_y=f"Chưa bấm gì thì TISA Agent cũng tự thử lại {khi}")
             for n in m["nut"][:1]:
                 n["chu"] = "Đã xong, chạy tiếp"
             continue
@@ -1145,7 +1145,7 @@ async def _tu_mot(x: dict) -> None:
 
         def _do():
             r = api.runner()
-            return r.answer_blocked(ref, chu, text="TISA BOT tự cho làm lại bước vừa dừng.", client_msg_id=f"tu:{ref}:{x['lan']}:{int(x['toi'])}") is not None or r.unblock(ref, "retry")
+            return r.answer_blocked(ref, chu, text="TISA Agent tự cho làm lại bước vừa dừng.", client_msg_id=f"tu:{ref}:{x['lan']}:{int(x['toi'])}") is not None or r.unblock(ref, "retry")
         if not await api.io(_do):
             raise Loi("việc Team không còn ở trạng thái bị dừng")
         api.kick()
@@ -1493,7 +1493,7 @@ MO_TA = (
     "chủ chép dán lệnh vào chat. op=ghi: thêm hoặc sửa các dòng trong `viec` (mỗi dòng: ten, ai, o_dau = đang ở đâu, trang_thai = cho_sep|dang_lam|ket|cho|xong, "
     "cau_hoi, lua_chon = 2-3 hướng [{ma:\"A\",chu:\"...\"}] với hướng khuyên dùng đứng đầu, lien_ket = [{ten,duong}] tới tệp hoặc trang đã làm, viec_nen = mã việc nền "
     "hay mã việc Team nếu đã giao, ghi_chu); dòng có `id` là sửa dòng cũ. op=xem: đọc toàn cảnh mọi việc của máy này (việc nền, Team, Giao dự án, khung chat dở, lời hứa "
-    "chưa thành việc). op=xong / op=bo: đóng dòng theo id. Khi chủ bấm chọn hay ra lệnh trên một dòng, TISA BOT tự mở MỘT việc nền riêng cho đúng dòng đó."
+    "chưa thành việc). op=xong / op=bo: đóng dòng theo id. Khi chủ bấm chọn hay ra lệnh trên một dòng, TISA Agent tự mở MỘT việc nền riêng cho đúng dòng đó."
 )
 
 

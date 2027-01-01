@@ -1,6 +1,6 @@
-# 05 - TISA BOT tự hiểu chính nó (dành cho Đạt Đấu Nối)
+# 05 - TISA Agent tự hiểu chính nó (dành cho Đạt Đấu Nối)
 
-Nguồn: bản dựng `thư mục cài TISA BOT` (VERSION 0.574.0). Trong file này `[app]` = thư mục đó.
+Nguồn: bản dựng `thư mục cài TISA Agent` (VERSION 0.574.0). Trong file này `[app]` = thư mục đó.
 Máy học viên cài bản git clone ở `~/TISABot` (macOS, theo `[app]/packaging/macos/bootstrap.sh`). Đường dẫn bên dưới tính từ `[app]` hoặc từ thư mục cài.
 Quy ước đặt tên: tên công cụ, header, biến môi trường trong bản học viên đều là `tisa_*`, `X-TISA-*`, `TISA_*` (xưởng `build.py` đổi từ TISA, xem `(đường dẫn máy xưởng)`). Vài tài liệu cũ trong `[app]/docs` (06, 07, 20, 25) vẫn ghi "TISA" và `tisa_*`: đọc là `tisa_*`.
 
@@ -8,14 +8,14 @@ Quy ước đặt tên: tên công cụ, header, biến môi trường trong b�
 
 | Phần | Là gì | Nơi nằm |
 |---|---|---|
-| Máy chủ TISA BOT | Một tiến trình Python FastAPI, cổng `7777` (`TISA_PORT`), bind `127.0.0.1` mặc định | `[app]/server/main.py` (rất lớn, tra bằng grep), `ARCHITECTURE.md` |
+| Máy chủ TISA Agent | Một tiến trình Python FastAPI, cổng `7777` (`TISA_PORT`), bind `127.0.0.1` mặc định | `[app]/server/main.py` (rất lớn, tra bằng grep), `ARCHITECTURE.md` |
 | Dashboard | JS thuần, không build, phục vụ ở `/static` | `[app]/dashboard/` (`console.js` giữ thanh bên) |
 | MCP Hub | Cổng công cụ DUY NHẤT cho mọi engine: gộp kết nối, plugin, công cụ file, kiểm quyền cứng, ghi nhật ký | `server/mcp_hub.py`, endpoint `POST /hub/mcp` |
 | Kho kết nối | Mẫu connector (`system/mcp-catalog.json`) + tài khoản đã nối (`mcp_servers.json`) | `server/mcp_catalog.py`, `server/mcp_store.py` |
 | Plugin gói sẵn | Công cụ `tisa_*` viết bằng Python (`plugin.yaml` + `plugin.py`) | `system/plugins/*` (xem file 06) |
 | Trình duyệt TISA / Điều khiển máy | Công cụ `tisa_browser_*`, `tisa_desktop_*`, `tisa_drive_do` | `server/tisa_browser.py`, `tisa_desktop.py`, `tisa_drive.py` |
 | Trang riêng của bộ TISA | Quản lý web, Quảng Cáo, Hồ sơ, Chuyển máy, Tài khoản nhân viên | `server/tisa_web.py` (`/tisa-web/`), `tisa_quang_cao*.py` (`/tisa-quang-cao/`), v.v. |
-| Đội Quân AI | Bảng giao việc riêng, cổng `7788`, là GIAO DIỆN của cùng TISA BOT | `suite/` (`mcp_doi_quan.py`, `setup_suite.py`, `skills/`, `agents/`), `QUICKSTART.md` |
+| Đội Quân AI | Bảng giao việc riêng, cổng `7788`, là GIAO DIỆN của cùng TISA Agent | `suite/` (`mcp_doi_quan.py`, `setup_suite.py`, `skills/`, `agents/`), `QUICKSTART.md` |
 | Skill `/ts-` và `dq-` | 52 skill `ts-*` + 24 skill `dq-*` (cộng sự), đếm trong `suite/skills/` | `suite/skills/`, được `system_sync.py` chép vào mọi brain |
 
 ## 2. Thanh bên (rail) và trang nào làm gì
@@ -65,7 +65,7 @@ Bí mật ngoài settings: macOS Keychain, mục bắt đầu `tisa-bot-` (`tisa
 
 | Cổng/địa chỉ | Là gì | Nguồn |
 |---|---|---|
-| `127.0.0.1:7777` | TISA BOT (dashboard + API + `/hub/mcp`). Ngoài loopback thì tự bắt đăng nhập | `docs/16-cau-hinh-env.md` |
+| `127.0.0.1:7777` | TISA Agent (dashboard + API + `/hub/mcp`). Ngoài loopback thì tự bắt đăng nhập | `docs/16-cau-hinh-env.md` |
 | `127.0.0.1:7788` | Bảng Đội Quân AI | `suite/setup_suite.py` (`TISA_BOARD_PORT`) |
 | `127.0.0.1:9335` đến `+64` | Trình duyệt TISA (Chrome DevTools, `TISA_BROWSER_PORT`), chỉ nghe loopback, mỗi hồ sơ một cổng | `tisa_browser.py` đầu file |
 | `localhost:8000` | Google Workspace/Tasks chạy local: Google trả về cổng này sau khi bấm Đồng ý (Docker phải mở cổng 8000) | `docs/09` mục 4 |
@@ -83,15 +83,15 @@ Webhook Meta, Zalo OA, WeChat, WhatsApp đều cần tên miền HTTPS công kha
 Nguồn: `ARCHITECTURE.md` mục Engines, `docs/10-models-va-engine.md`. 12 provider, hai nhóm:
 - Engine CLI/OAuth: `anthropic-cli` (Claude Code, mặc định), `openai-oauth` (ChatGPT qua `codex`), `grok-cli`, `antigravity-cli`. Có Bash, file, WebSearch/WebFetch riêng của CLI.
 - Engine API: openrouter, anthropic-api, openai, gemini, groq, deepseek, ollama. Chỉ có công cụ qua hub, KHÔNG có Bash, không WebSearch riêng.
-TISA BOT không đọc token đăng nhập Claude, chạy chính binary `claude` qua `claude-agent-sdk` (`server/claude_sdk_engine.py`). Máy PHẢI có `claude` CLI. Đăng nhập: trang Models, thẻ Claude Code, "Đăng nhập Claude" (hoặc `claude auth login --claudeai`).
+TISA Agent không đọc token đăng nhập Claude, chạy chính binary `claude` qua `claude-agent-sdk` (`server/claude_sdk_engine.py`). Máy PHẢI có `claude` CLI. Đăng nhập: trang Models, thẻ Claude Code, "Đăng nhập Claude" (hoặc `claude auth login --claudeai`).
 Lõi lời dặn mọi engine nhận: `CLAUDE.md` gốc + `memory/MEMORY.md` + khối điều khiển trình duyệt/máy của chủ (`server/tisa_cong_cu_ai.py`, giữ TĨNH để cache engine không vỡ).
 
 ## 6. Ba nguồn MCP và cách được nạp
 
 | # | Nguồn | Ai thấy | Nạp thế nào | Xem ở đâu |
 |---|---|---|---|---|
-| 1 | **Kho Kết nối của TISA BOT** (`mcp_store`) | MỌI engine | Hub gộp: engine CLI thấy MỘT server MCP tên `tisa` (`POST /hub/mcp`, file cấu hình `.mcp_hub_<mode>*.json` quyền 600, header `X-TISA-Mode`, `X-TISA-Engine=claude`, `X-TISA-Vault`); engine API gọi `discover_all()` trong tiến trình. Codex: hub tự đẩy sang qua `codex_profile()`. Antigravity: ghi `~/.gemini/config/mcp_config.json` (tắt bằng `TISA_AGY_MCP_HOME=0`). Grok: `<brain>/.grok/config.toml` | Trang Kết nối, khu Đã kết nối |
-| 2 | **MCP của Claude Code trên máy** (`claude mcp add`, `~/.claude.json`, `.mcp.json`) | CHỈ engine Claude | Công tắc `mcp.strict` mặc định False nên Claude nạp luôn. Công cụ tên `mcp__<tên>__*` gọi THẲNG, KHÔNG qua `tisa_run_tool` | Thẻ "Đã nối MCP của Claude Code vào TISA BOT" (`server/tisa_claude_mcp.py`, quét `claude mcp list` mỗi 600 giây, `/tisa-claude-mcp/trang-thai`); khối gập cuối trang Kết nối |
+| 1 | **Kho Kết nối của TISA Agent** (`mcp_store`) | MỌI engine | Hub gộp: engine CLI thấy MỘT server MCP tên `tisa` (`POST /hub/mcp`, file cấu hình `.mcp_hub_<mode>*.json` quyền 600, header `X-TISA-Mode`, `X-TISA-Engine=claude`, `X-TISA-Vault`); engine API gọi `discover_all()` trong tiến trình. Codex: hub tự đẩy sang qua `codex_profile()`. Antigravity: ghi `~/.gemini/config/mcp_config.json` (tắt bằng `TISA_AGY_MCP_HOME=0`). Grok: `<brain>/.grok/config.toml` | Trang Kết nối, khu Đã kết nối |
+| 2 | **MCP của Claude Code trên máy** (`claude mcp add`, `~/.claude.json`, `.mcp.json`) | CHỈ engine Claude | Công tắc `mcp.strict` mặc định False nên Claude nạp luôn. Công cụ tên `mcp__<tên>__*` gọi THẲNG, KHÔNG qua `tisa_run_tool` | Thẻ "Đã nối MCP của Claude Code vào TISA Agent" (`server/tisa_claude_mcp.py`, quét `claude mcp list` mỗi 600 giây, `/tisa-claude-mcp/trang-thai`); khối gập cuối trang Kết nối |
 | 3 | **Connector đồng bộ từ claude.ai** (Meta Ads, Drive, Canva...) | CHỈ engine Claude | Hiện trong `claude mcp list` với tiền tố "claude.ai "; `tisa_connections` liệt kê với `source: claude_account` | Cùng thẻ trên; trạng thái `Needs authentication` = đăng nhập lại ở Claude Code, không phải hỏng |
 
 Hệ quả khi đấu nối:
@@ -110,7 +110,7 @@ Bộ 17 connector dựng sẵn trong `system/mcp-catalog.json`: composio, cloudf
 ## 7. Cộng sự và skill chạy thế nào
 
 - Cộng sự = file `agents/<slug>.md` trong brain: `name, slug, role, skills[], model, model_provider, reasoning`. Đạt Đấu Nối là `suite/agents/tisa-dau-noi.md` (Opus, `anthropic-cli`, reasoning high, skill: `dq-dau-noi-cong-cu`, `dq-ho-tro-ket-noi`, `dq-trinh-duyet`, `dq-dieu-khien-may`, `dq-kho-tu-lieu`, `ts-ket-noi-ung-dung`, `ts-dua-web-len-mang`, `ts-cai-thanh-toan`, `ts-len-camp-facebook`).
-- Đội Quân AI và trang Cộng sự của TISA BOT dùng chung dữ liệu: sửa bên này, bên kia đổi trong vài giây (`QUICKSTART.md` mục 4). Claude giao việc cho đội qua MCP `doi-quan-ai` (`suite/mcp_doi_quan.py`, đọc mã bảng ở `~/.config/doi-quan-ai/.env`). Khởi động lại Claude sau khi cài.  MCP `doi-quan-ai` báo `ENOENT` (không thấy file python) nghĩa là đường python đã ghi vào cấu hình Claude không còn tồn tại: cần xác minh trong mã `setup_suite.py`/bộ cài, rồi chạy lại bộ cài (chạy lại bao nhiêu lần cũng được, `QUICKSTART.md`).
+- Đội Quân AI và trang Cộng sự của TISA Agent dùng chung dữ liệu: sửa bên này, bên kia đổi trong vài giây (`QUICKSTART.md` mục 4). Claude giao việc cho đội qua MCP `doi-quan-ai` (`suite/mcp_doi_quan.py`, đọc mã bảng ở `~/.config/doi-quan-ai/.env`). Khởi động lại Claude sau khi cài.  MCP `doi-quan-ai` báo `ENOENT` (không thấy file python) nghĩa là đường python đã ghi vào cấu hình Claude không còn tồn tại: cần xác minh trong mã `setup_suite.py`/bộ cài, rồi chạy lại bộ cài (chạy lại bao nhiêu lần cũng được, `QUICKSTART.md`).
 - Skill: thư mục `skills/<slug>/SKILL.md`, `description` tối đa 150 ký tự và không mở đầu bằng "Kích hoạt khi..." (`docs/06-skills.md`). Engine nạp theo mô tả: Claude native từ `.claude/skills`, engine khác qua `tisa_use_skill name=<slug>`. `system_sync.py` chép skill hệ thống vào mọi brain, không ghi đè file người dùng đã sửa.
 - Bài học tự ghi: cuối câu trả lời `TISA_LESSON: <công cụ>: <điều học được>` được nạp lại ở lần sau (`suite/skills/dq-dau-noi-cong-cu/SKILL.md`).
 - Chạy nền (Kanban, loop, nhắc hẹn, workflow) bị chặn công cụ theo từng lần gọi; việc nền mức `auto` không bao giờ đụng tiền/đơn/gửi tin.

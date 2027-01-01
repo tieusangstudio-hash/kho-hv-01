@@ -80,7 +80,7 @@
       clearTimeout(goi); if (T.nghi !== lan) return; ngheChu("");
       if (r.ok && r.tra_loi) return traLoi(r.tra_loi, (r.nut || []).map(function (n) { return [n.lam, n.chu]; }), r.lam_luon || "");
       if (san) return traLoi(san.h.dap, san.h.nut);
-      traLoi("Em chưa trả lời được câu này" + (r.error && /đăng nhập/.test(r.error) ? " vì bộ não AI chưa đăng nhập, anh chị vào trang Models của TISA BOT đăng nhập giúp em" : r.cham ? " vì AI đang trả lời chậm" : "") + ". Anh chị chọn một việc bên dưới nhé.", MAC);
+      traLoi("Em chưa trả lời được câu này" + (r.error && /đăng nhập/.test(r.error) ? " vì bộ não AI chưa đăng nhập, anh chị vào trang Models của TISA Agent đăng nhập giúp em" : r.cham ? " vì AI đang trả lời chậm" : "") + ". Anh chị chọn một việc bên dưới nhé.", MAC);
     });
   }
   var MAC = [["tour:dau_tien", "Chỉ tôi từng bước"], ["mo:tat_ca", "Xem tất cả công cụ"], ["trang:huong-dan", "Đọc trang hướng dẫn"]];
@@ -97,10 +97,10 @@
       if (xong || T.lanDoc !== lan) return; if (!dungGPT()) return docDuPhong(t);
       MG.doc(t).then(function (kq) {
         if (xong || T.lanDoc !== lan || kq === "ngung") return; if (kq === "xong") { loiGiong(""); return het(); } if (kq === "chan") return het();
-        MG.nghiDen = Math.max(MG.nghiDen, Date.now() + 120000); loiGiong((MG.hong || "Giọng ChatGPT chưa nói được").replace(/[.\s]+$/, "") + ". Em tạm nói bằng giọng Việt của TISA BOT."); docDuPhong(MG.conLai || t);      // hết lượt, rớt mạng: đọc nốt bằng giọng dự phòng, không im
+        MG.nghiDen = Math.max(MG.nghiDen, Date.now() + 120000); loiGiong((MG.hong || "Giọng ChatGPT chưa nói được").replace(/[.\s]+$/, "") + ". Em tạm nói bằng giọng Việt của TISA Agent."); docDuPhong(MG.conLai || t);      // hết lượt, rớt mạng: đọc nốt bằng giọng dự phòng, không im
       });
     });
-    function docDuPhong(t) {                                   // (01/01/2027) bộ giọng Việt của TISA BOT, giọng của Dũng Dựng Video
+    function docDuPhong(t) {                                   // (01/01/2027) bộ giọng Việt của TISA Agent, giọng của Dũng Dựng Video
       if (!window.TISADoc) return het();
       TISADoc.doc(t, { ai: "dq-dung-dung-video", toc: "+8%" }).then(function (kq) {
         if (kq === "ngung") return;
@@ -111,7 +111,7 @@
   }
 
   // ---------------------------------------------------------------- giọng ChatGPT của gói ChatGPT đã nối (server/tisa_giong_chatgpt.py): chỉ làm miệng, không gửi tiếng của người dùng đi
-  var GOC = ["/tisa-video/api/giong", "/tisa-hoi-nhom/api/noi/giong"];      // đường sau dành cho lúc trang đã mới mà TISA BOT chưa khởi động lại
+  var GOC = ["/tisa-video/api/giong", "/tisa-hoi-nhom/api/noi/giong"];      // đường sau dành cho lúc trang đã mới mà TISA Agent chưa khởi động lại
   var MG = window.TISAGiongChatGPT ? window.TISAGiongChatGPT(GOC[0]) : null, NU = { juniper: 1, maple: 1, sol: 1, vale: 1 };
   if (MG) MG.giong = T.giong === "du_phong" ? "" : T.giong;
   function dungGPT() { return !!(MG && T.giong !== "du_phong" && T.gi && T.gi.co && MG.duoc()); }
@@ -139,7 +139,7 @@
   // ---------------------------------------------------------------- nghe
   function micLoi(e) {
     var n = e && (e.name || e.error); T.nghe = false; T.taiCho = false; tt();
-    ngheChu(n === "NotAllowedError" || n === "not-allowed" || n === "service-not-allowed" ? "Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ trang, cho phép Micro rồi bấm lại." : n === "NotFoundError" ? "Máy này chưa thấy micro nào. Anh chị cắm micro, hoặc gõ câu hỏi giúp em." : !window.isSecureContext ? "Micro chỉ dùng được khi mở trang bằng địa chỉ https hoặc ngay trên máy cài TISA BOT. Anh chị gõ câu hỏi giúp em." : "Em chưa mở được micro. Anh chị gõ câu hỏi giúp em.", true);
+    ngheChu(n === "NotAllowedError" || n === "not-allowed" || n === "service-not-allowed" ? "Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ trang, cho phép Micro rồi bấm lại." : n === "NotFoundError" ? "Máy này chưa thấy micro nào. Anh chị cắm micro, hoặc gõ câu hỏi giúp em." : !window.isSecureContext ? "Micro chỉ dùng được khi mở trang bằng địa chỉ https hoặc ngay trên máy cài TISA Agent. Anh chị gõ câu hỏi giúp em." : "Em chưa mở được micro. Anh chị gõ câu hỏi giúp em.", true);
   }
   function nghe() {
     if (T.nghe) return; im(); noiSan(); T.taiCho = true; T.chu = ""; T.nghe = true; tt();
@@ -153,7 +153,7 @@
     r.onerror = function (e) {
       if (T.rec !== r) return; if (e.error === "no-speech") return;
       T.rec = null; T.nghe = false; clearTimeout(het);
-      if (e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported") { T.boSR = true; T.nghe = true; tt(); return ngheThu(); }      // trình duyệt không nghe hộ được: thu tiếng gửi bộ nghe của TISA BOT
+      if (e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported") { T.boSR = true; T.nghe = true; tt(); return ngheThu(); }      // trình duyệt không nghe hộ được: thu tiếng gửi bộ nghe của TISA Agent
       micLoi(e);
     };
     r.onend = function () { if (T.rec !== r) return; if (coChu) return chot(); T.rec = null; T.nghe = false; T.taiCho = false; tt(); ngheChu("Em chưa nghe thấy gì. Bấm micro rồi nói lại giúp em."); };
@@ -169,7 +169,7 @@
       m.onstop = function () {
         l.getTracks().forEach(function (t) { t.stop(); }); T.thu = null; T.nghe = false; tt(); if (m.bo || Date.now() - dau < 500) return ngheChu("");
         ngheChu("Đang nghe lại lời anh chị…"); var fd = new FormData(); fd.append("file", new Blob(ch, { type: m.mimeType || "audio/webm" }), /mp4/.test(m.mimeType) ? "noi.m4a" : "noi.webm"); fd.append("lang", "vi");
-        fetch("/stt", { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (r) { if (r.ok && r.text) { ngheChu(""); hoi(r.text); } else { T.taiCho = false; ngheChu(r.ly_do === "thieu_key" || r.ly_do === "tai_tat" ? "TISA BOT chưa bật bộ nghe giọng nói. Anh chị mở bằng Chrome, hoặc gõ câu hỏi giúp em." : "Em nghe chưa rõ, anh chị nói lại giúp em.", true); } }, function () { T.taiCho = false; ngheChu("Chưa gửi được tiếng nói, anh chị thử lại giúp em.", true); });
+        fetch("/stt", { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (r) { if (r.ok && r.text) { ngheChu(""); hoi(r.text); } else { T.taiCho = false; ngheChu(r.ly_do === "thieu_key" || r.ly_do === "tai_tat" ? "TISA Agent chưa bật bộ nghe giọng nói. Anh chị mở bằng Chrome, hoặc gõ câu hỏi giúp em." : "Em nghe chưa rõ, anh chị nói lại giúp em.", true); } }, function () { T.taiCho = false; ngheChu("Chưa gửi được tiếng nói, anh chị thử lại giúp em.", true); });
       };
       m.start(); setTimeout(function () { if (T.thu === m) m.stop(); }, 45000);
     }, micLoi);

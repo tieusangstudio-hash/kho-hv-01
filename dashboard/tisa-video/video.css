@@ -472,7 +472,7 @@ a.tv-nut { text-decoration: none; color: inherit; display: inline-block; }
 .ag-buoc b { display: block; font-size: 13px; }
 .ag-buoc span { display: block; font-size: 11.5px; color: var(--mo); line-height: 1.4; margin: 2px 0 7px; }
 .ag-to { width: 100%; padding: 10px !important; font-size: 13.5px !important; background: linear-gradient(135deg, #ff7a1a, #ff4f9a) !important; border: 0 !important; border-radius: 10px !important; }
-/* Cột phải hẹp (mở trong khung TISA BOT): không đủ chỗ cho hai nút thì xuống dòng, không tràn ra ngoài mép. */
+/* Cột phải hẹp (mở trong khung TISA Agent): không đủ chỗ cho hai nút thì xuống dòng, không tràn ra ngoài mép. */
 .ag-hai { display: flex; flex-wrap: wrap; gap: 6px; }
 .ag-hai > * { flex: 1 1 auto; }
 .ag-hai > .ag-to { width: auto; }
@@ -848,7 +848,7 @@ a.tv-nut { text-decoration: none; color: inherit; display: inline-block; }
 html[data-theme="light"] .gd-sang { display: inline; }
 html[data-theme="light"] .gd-toi { display: none; }
 
-/* ===== V4.13: giao diện SÁNG (dùng chung cài đặt tisa.theme của TISA BOT) ===== */
+/* ===== V4.13: giao diện SÁNG (dùng chung cài đặt tisa.theme của TISA Agent) ===== */
 html[data-theme="light"] { --nen: #f3f4f7; --tam: #ffffff; --tam2: #f0f1f5; --vien: #dfe2e8; --chu: #1c1f26; --mo: #5d6470; --nhat: #8a909c; color-scheme: light; }
 html[data-theme="light"] .tv-nut:hover:not(:disabled) { border-color: #c7cbd4; background: #e8eaf0; }
 html[data-theme="light"] .tv-nut.chinh, html[data-theme="light"] .tv-nut.chinh:hover:not(:disabled) { color: #fff; }

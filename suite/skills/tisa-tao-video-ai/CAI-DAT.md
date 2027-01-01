@@ -61,7 +61,7 @@ python -m pip install numpy opencv-python-headless==4.10.0.84 faster-whisper edg
 ### Bộ dựng Remotion (mức C)
 Bộ dựng nằm trong `remotion-kit/kit/`. Làm theo hướng dẫn trong `remotion-kit/README-REMOTION.md`:
 1. Sao chép thư mục `kit` ra thư mục dự án của bạn (đừng chạy ngay trong thư mục skill).
-2. Trong thư mục đã sao chép chạy `npm install` (tải vài trăm MB thư viện). VPS chạy TISA BOT đã tự cài sẵn: làm theo mục VPS trong README-REMOTION, khỏi tải lại.
+2. Trong thư mục đã sao chép chạy `npm install` (tải vài trăm MB thư viện). VPS chạy TISA Agent đã tự cài sẵn: làm theo mục VPS trong README-REMOTION, khỏi tải lại.
 3. Lần render đầu, Remotion tự tải trình duyệt không giao diện để vẽ hình (cần mạng); phông chữ đẹp tải từ Google Fonts nên cần mạng, hoặc dùng phông của bạn.
 
 ### Tùy chọn (chỉ cài khi cần; `kiem_moi_truong.py` liệt kê hết)

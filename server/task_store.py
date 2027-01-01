@@ -1,8 +1,8 @@
-"""Durable SQLite store for the autonomous TISA BOT task queue.
+"""Durable SQLite store for the autonomous TISA Agent task queue.
 
 The queue is runtime state, so SQLite lives in TISA_STATE_DIR instead of inside a
 brain that may be synchronized by Git. A JSON snapshot is still exported by
-``tasks.py`` for portability and backwards compatibility with older TISA BOT builds.
+``tasks.py`` for portability and backwards compatibility with older TISA Agent builds.
 """
 from __future__ import annotations
 
@@ -1152,7 +1152,7 @@ class TaskStore:
 
         Khác archive_old_terminal (chỉ ẩn khỏi bảng, vẫn tra được): đây là dọn thật, dùng
         khi bảng đầy việc rác không còn giá trị tra cứu. Mặc định giữ 'done' vì đó là lịch
-        sử việc TISA BOT làm được; muốn dọn cả thì truyền statuses vào."""
+        sử việc TISA Agent làm được; muốn dọn cả thì truyền statuses vào."""
         allowed = tuple(s for s in statuses if s in self._PURGEABLE)
         if not allowed:
             return 0
@@ -1208,7 +1208,7 @@ class TaskStore:
                 raise
 
     # 0.411.0: a stopped job only the owner can move on (a question, a permission, a result to approve), as opposed
-    # to one TISA BOT handles itself (technical hitch, usage limit). The Work page and the notices split on this.
+    # to one TISA Agent handles itself (technical hitch, usage limit). The Work page and the notices split on this.
     OWNER_BLOCK_KINDS = ("needs_input", "capability", ACCEPTANCE_FAILED)
 
     @classmethod
@@ -1217,8 +1217,8 @@ class TaskStore:
         return st == "review" or (st == "blocked" and str(task.get("block_kind") or "") in cls.OWNER_BLOCK_KINDS)
 
     def archive_attention(self, brain_root: str, owner: bool) -> int:
-        """Wipe one of the two stopped-job areas: `owner=True` the "TISA BOT is asking you" area (review + owner
-        kinds), False the "TISA BOT is handling it" area (every other blocked job). Same rules as archive_by_status."""
+        """Wipe one of the two stopped-job areas: `owner=True` the "TISA Agent is asking you" area (review + owner
+        kinds), False the "TISA Agent is handling it" area (every other blocked job). Same rules as archive_by_status."""
         with self._lock:
             rows = self._db.execute(
                 """SELECT id, status, block_kind FROM tasks WHERE brain_root=? AND lane<>'team'
@@ -2326,7 +2326,7 @@ class TaskStore:
                     self._db.rollback()
                     return False
                 # Người dùng tự kéo việc: bỏ luôn mốc hoãn (họ muốn chạy NGAY, kể cả khi
-                # TISA BOT đang đợi gói thuê bao mở lại).
+                # TISA Agent đang đợi gói thuê bao mở lại).
                 self._db.execute(
                     """UPDATE tasks SET status=?, block_kind='', block_reason='',
                        claimed_by='', claim_expires_at=0, not_before=0, current_run_id='',

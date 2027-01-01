@@ -79,9 +79,9 @@ server/tai-khoan/
 server/accounts/
 # Plan accounts their provider locked (plan_ban.py): runtime state of this machine.
 server/plan_bans.json*
-# Công cụ TISA BOT tự cài ngầm lúc chạy (bản ghim của CLI Zalo tisa-zalo, chạy thẳng bằng Node). Sinh ra lúc chạy, có node_modules nặng.
+# Công cụ TISA Agent tự cài ngầm lúc chạy (bản ghim của CLI Zalo tisa-zalo, chạy thẳng bằng Node). Sinh ra lúc chạy, có node_modules nặng.
 server/tools/
-# Bộ giọng Việt TISA BOT tự tải (tisa_giong_viet.py, chừng 700 MB) và bảng cộng sự nào giọng nào của máy này.
+# Bộ giọng Việt TISA Agent tự tải (tisa_giong_viet.py, chừng 700 MB) và bảng cộng sự nào giọng nào của máy này.
 server/giong-viet/
 server/giong-cong-su.json*
 # cloudflared that Remote access downloads on first use (remote_tunnel.py, 0.242.0): a 40 MB binary per machine.

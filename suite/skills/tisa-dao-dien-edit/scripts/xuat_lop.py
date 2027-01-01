@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XUẤT TỪNG LỚP để sửa trong Trình dựng video (TISA BOT) hoặc phần mềm dựng khác.
+"""XUẤT TỪNG LỚP để sửa trong Trình dựng video (TISA Agent) hoặc phần mềm dựng khác.
 
 Chạy SAU khi đã dựng xong thành phẩm bằng dung.py (dùng lại phần đã cắt, giọng, vị trí graphic):
     python xuat_lop.py --du-an DU_AN --ke-hoach ke-hoach.json [--ra DU_AN/lop] [--bia bia.png] [--thanh-pham xuat/thanh-pham.mp4]
@@ -9,7 +9,7 @@ Ra thư mục `lop/`:
     lop_<id>.webm    mỗi graphic lớp phủ một tệp trong suốt (VP9 có alpha), cắt sát khung bao, đã có kiểu vào 3D / thở / ánh sáng quét / ra
     nhac.wav         nhạc nền đã chỉnh mức, mở/tắt dần
     lop.json         mô tả cho Trình dựng: khung, độ dài, vị trí từng lớp, phụ đề từng chữ (karaoke), từng tiếng SFX (tệp, giây, độ lớn), nhạc, bìa
-Sau đó: `python vao_trinh_dung.py --goi DU_AN/lop --ten "Tên video"` (chạy bằng Python của TISA BOT) để thành một dự án Trình dựng.
+Sau đó: `python vao_trinh_dung.py --goi DU_AN/lop --ten "Tên video"` (chạy bằng Python của TISA Agent) để thành một dự án Trình dựng.
 """
 import argparse, json, os, shutil, subprocess, sys
 

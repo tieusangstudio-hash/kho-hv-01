@@ -12,9 +12,9 @@ Ví dụ:
       --input output/2026-12-17/G2_v1.png --prompt "Fix only the therapist's left hand..."
   python3 generate.py --mode portrait --prompt "..." --variants 4 --out ./ktv
 
-Chỉ cần Pillow (Python của TISA BOT đã có). Gọi thẳng Gemini REST, không cần cài google-genai.
+Chỉ cần Pillow (Python của TISA Agent đã có). Gọi thẳng Gemini REST, không cần cài google-genai.
 Khóa lấy theo thứ tự: GEMINI_API_KEY / GOOGLE_API_KEY, rồi ~/TISABot/server/settings.json
-(model.gemini_api_key, dán ở TISA BOT > Cài đặt > Model). Không bao giờ in khóa.
+(model.gemini_api_key, dán ở TISA Agent > Cài đặt > Model). Không bao giờ in khóa.
 """
 import argparse
 import base64
@@ -136,7 +136,7 @@ def main() -> None:
         sys.exit("Cần --prompt hoặc --prompt-file")
     api_key = lay_khoa()
     if not api_key:
-        sys.exit("Chưa có khóa Gemini. Vào TISA BOT > Cài đặt > Model dán khóa Gemini "
+        sys.exit("Chưa có khóa Gemini. Vào TISA Agent > Cài đặt > Model dán khóa Gemini "
                  "(tạo tại aistudio.google.com/apikey), hoặc đặt biến GEMINI_API_KEY.")
 
     kit_dir = Path(args.kit).expanduser() if args.kit else None

@@ -2,7 +2,7 @@
 
 Vì sao có file này
 ==================
-Chủ repo báo (2026-08-06), kèm ảnh chụp: TISA BOT đáp "Em đang dò code để xem trong nhóm bot có
+Chủ repo báo (2026-08-06), kèm ảnh chụp: TISA Agent đáp "Em đang dò code để xem trong nhóm bot có
 lọc tin nhắn hay không, có kết quả em báo ngay" - rồi im lặng vĩnh viễn. Không có báo cáo nào
 về, và người dùng cũng KHÔNG có cách nào biết là có agent nào đang chạy thật hay không.
 
@@ -12,7 +12,7 @@ Ba gốc rễ tách bạch, file này lo hai cái đầu:
    "báo ngay". Prompt đã cấm kiểu hứa "em sẽ đợi các agent chạy xong rồi tổng hợp", nhưng câu
    trên KHÔNG rơi vào mẫu đó - nó hứa theo kiểu "đang làm, xong báo". Chặn bằng prompt là trò
    đuổi bắt chữ, nên ở đây ta kiểm chứng bằng SỰ THẬT: lượt vừa rồi có tạo được việc nền nào
-   không. Không có mà vẫn hứa thì TISA BOT tự nói ra điều đó ngay dưới câu trả lời, thay vì để
+   không. Không có mà vẫn hứa thì TISA Agent tự nói ra điều đó ngay dưới câu trả lời, thay vì để
    người dùng ngồi đợi một báo cáo không bao giờ tới.
 
 2. **Không thấy gì đang chạy.** Việc nền có thật thì cũng không hiện ở đâu trong khung chat.
@@ -67,7 +67,7 @@ def _norm(value: str) -> str:
 _CODE_FENCE = re.compile(r"```.*?```", re.S)
 _INLINE_CODE = re.compile(r"`[^`\n]*`")
 
-# Mẫu lời hứa "sẽ báo lại sau". Cố ý viết hẹp: bắt nhầm một câu vô hại thì TISA BOT tự dán một
+# Mẫu lời hứa "sẽ báo lại sau". Cố ý viết hẹp: bắt nhầm một câu vô hại thì TISA Agent tự dán một
 # dòng cảnh báo thừa dưới câu trả lời đúng - phiền, và làm người dùng mất tin vào dòng đó.
 # Mẫu lời hứa ĐÃ DỜI sang server/lexicon/<mã>.py (tập PROMISE), một bộ mỗi ngôn ngữ.
 # Cùng lý do với các cổng khác: một luật an toàn có hai bản thì bản bị quên là bản
@@ -78,7 +78,7 @@ def _mau_loi_hua(lang: str = "", _text_goc: str = ""):
     """Mẫu lời hứa cho ngôn ngữ của CÂU TRẢ LỜI.
 
     Không có bộ từ vựng thì trả HỢP của mọi bộ đang có, chứ không trả rỗng. Đây là cổng BẮT
-    LỖI: bắt nhầm thì TISA BOT tự dán thừa một dòng đính chính (phiền), còn bỏ sót thì luật
+    LỖI: bắt nhầm thì TISA Agent tự dán thừa một dòng đính chính (phiền), còn bỏ sót thì luật
     "KHÔNG hứa em sẽ báo lại" trong CLAUDE.md mất hiệu lực mà không ai biết.
     """
     lex = lexicon.get(lang_registry.chuan_hoa(lang) or lang_mod.detect(_text_goc or "")[0])
@@ -112,7 +112,7 @@ def detect_promise(text: str, lang: str = "") -> str:
 def promise_note(orchestration: str = "", tu_lam: bool = False) -> str:
     """Dòng sự thật dán dưới câu trả lời có hứa mà KHÔNG có việc nền nào.
 
-    Viết ở ngôi TISA BOT, bằng lời nói, không bảng và không em dash (luật CLAUDE.md).
+    Viết ở ngôi TISA Agent, bằng lời nói, không bảng và không em dash (luật CLAUDE.md).
 
     NGẮN CÓ CHỦ Ý (chủ repo báo 2026-09-15: "thi thoảng nó thông báo lỗi này không hiểu gì
     luôn"). Bản cũ dài ba đoạn, giải thích cả cơ chế "lượt trả lời đóng lại khi nói xong" -
@@ -121,9 +121,9 @@ def promise_note(orchestration: str = "", tu_lam: bool = False) -> str:
     """
     if tu_lam:      # V5.16 (chủ 28/12/2026: "nó phải tự làm chứ"): đã có hẹn giờ tự làm, không bắt chủ nhắn "làm luôn"
         return localefmt.chu(
-            "Câu trả lời trên hẹn báo lại nhưng chưa có việc nào đang chạy. Vài phút nữa TISA BOT tự làm luôn rồi báo kết quả "
+            "Câu trả lời trên hẹn báo lại nhưng chưa có việc nào đang chạy. Vài phút nữa TISA Agent tự làm luôn rồi báo kết quả "
             "ngay tại đây, không cần nhắc. Muốn thôi thì nhắn \"thôi khỏi\".",
-            "The answer above promises to report back but nothing is running yet. In a few minutes TISA BOT does it by itself "
+            "The answer above promises to report back but nothing is running yet. In a few minutes TISA Agent does it by itself "
             "and reports right here; no reminder needed. To drop it, reply \"no longer needed\".")
     lines = [
         localefmt.chu(
@@ -196,7 +196,7 @@ def _reminder_item(rem: dict, chat_id: str) -> dict:
 
 
 def _job_item(job: dict, chat_id: str) -> dict:
-    """Tiến trình chạy nền mà TISA BOT đang theo dõi (tien_trinh_nen). Luôn là "running": chỉ việc
+    """Tiến trình chạy nền mà TISA Agent đang theo dõi (tien_trinh_nen). Luôn là "running": chỉ việc
     còn sống mới được đưa vào đây, và nó chắc chắn sẽ tự báo về khung chat khi xong."""
     item = {
         "kind": "job",

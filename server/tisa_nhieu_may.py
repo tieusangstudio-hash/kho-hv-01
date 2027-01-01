@@ -1,7 +1,7 @@
-"""tisa_nhieu_may.py - NHIỀU MÁY: một bộ não, nhiều máy chạy TISA BOT, một máy làm chủ (chủ yêu cầu 21/11/2026; có trong bản học viên từ V3.72).
+"""tisa_nhieu_may.py - NHIỀU MÁY: một bộ não, nhiều máy chạy TISA Agent, một máy làm chủ (chủ yêu cầu 21/11/2026; có trong bản học viên từ V3.72).
 
 Chủ muốn: máy yếu lo trả lời khách và viết content, máy mạnh dựng video; đi xa thì tắt máy công ty, bật máy khác làm máy chủ; đổi vai chỉ bằng
-cài đặt trong TISA BOT, tên miền cài một lần, máy phụ nhân bản từ máy chính thật đơn giản, chạy được cả Mac và Windows.
+cài đặt trong TISA Agent, tên miền cài một lần, máy phụ nhân bản từ máy chính thật đơn giản, chạy được cả Mac và Windows.
 
 Cách làm:
   - TRẠM TISA (Cloudflare Worker của chính chủ, tram/tram-tisa.js) giữ sổ máy, vai, kho tệp đã mã hóa, và làm CỔNG cho tên miền.
@@ -799,7 +799,7 @@ def _phan_hoa_thuong() -> bool:
 
 
 def _memory_thuong(rel: str) -> str:
-    """`Não/Memory/x` -> `Não/memory/x`, tệp khác trả chuỗi rỗng. TISA BOT chỉ đọc trí nhớ ở `memory`, và ở Linux nó tự dồn `Memory` vào đó
+    """`Não/Memory/x` -> `Não/memory/x`, tệp khác trả chuỗi rỗng. TISA Agent chỉ đọc trí nhớ ở `memory`, và ở Linux nó tự dồn `Memory` vào đó
     (main._gop_memory_lac_chu_hoa). Nếu đồng bộ không biết hai tên là một thì tưởng người dùng vừa xoá trí nhớ, xoá luôn ở máy Mac."""
     p = rel.split("/")
     return "/".join([p[0], "memory", *p[2:]]) if len(p) > 2 and p[1] == "Memory" else ""
@@ -2000,7 +2000,7 @@ def kho_ma_nguon(mac_dinh: str = "tieusangstudio-hash/tisa-bot") -> str:
 
 
 def _lenh_cai() -> dict:
-    """Lệnh cài TISA BOT cho máy thứ 2, hiện ở bước "Thêm máy". Kho lấy theo nơi bản này được tải về (git remote), để máy phụ cài đúng bản
+    """Lệnh cài TISA Agent cho máy thứ 2, hiện ở bước "Thêm máy". Kho lấy theo nơi bản này được tải về (git remote), để máy phụ cài đúng bản
     của máy chính. Bản mang bộ cài thử nghiệm (packaging/thu-nghiem) cài song song ở cổng 7790; bản thường (học viên, V3.72) dùng bộ cài
     một dòng như lúc cài lần đầu, cổng 7777."""
     thu = (ROOT / "packaging" / "thu-nghiem" / "cai-ban-thu.sh").is_file()
@@ -2131,7 +2131,7 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
         t = cm.truy_cap(req)
         if t["qua_ten_mien"] and not b.get("xac_nhan_may"):
             return _loi(f"Anh đang mở trang này qua {t['host']}. Ghép máy phụ sẽ THAY dữ liệu của máy đang trả lời (tên {t['ten_may']}). "
-                        "Hãy mở TISA BOT ngay trên máy mới (http://localhost:cổng) rồi làm lại, hoặc tick ô xác nhận nếu chắc chắn.")
+                        "Hãy mở TISA Agent ngay trên máy mới (http://localhost:cổng) rồi làm lại, hoặc tick ô xác nhận nếu chắc chắn.")
         try:
             if dang_bat():
                 raise ValueError("Máy này đã ghép với Trạm rồi.")

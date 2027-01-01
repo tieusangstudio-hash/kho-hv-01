@@ -170,7 +170,7 @@
   B.querySelector("button").addEventListener("click", dungLai);
   window.addEventListener("pagehide", function () { try { navigator.sendBeacon(GOC + "roi", new Blob([JSON.stringify({ trang: ID })], { type: "application/json" })); } catch (x) {} });
 
-  window.addEventListener("tisa-khung-hien", function () { hoiTiep(6); });      // khung TISA BOT vừa đưa trang này ra trước mặt: hỏi ngay có việc chờ bấm không
+  window.addEventListener("tisa-khung-hien", function () { hoiTiep(6); });      // khung TISA Agent vừa đưa trang này ra trước mặt: hỏi ngay có việc chờ bấm không
 
   window.TISATay = {
     id: ID, nhan: nhan, dung: dungLai, dang: function () { return !!S.viec; },

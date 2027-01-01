@@ -1,4 +1,4 @@
-"""Nút AI ở ô chat: TISA BOT tự chọn mô hình và mức suy nghĩ cho từng câu (chủ duyệt 31/12/2026, bản thử).
+"""Nút AI ở ô chat: TISA Agent tự chọn mô hình và mức suy nghĩ cho từng câu (chủ duyệt 31/12/2026, bản thử).
 
   Loại việc                                        Claude            ChatGPT (chỉ đổi mức)
   1 nhẹ       chào hỏi, hỏi ngắn, dịch             Sonnet, thấp      thấp
@@ -205,7 +205,7 @@ def luat(loi: str, truoc: dict = None):
     tu = _tu(s)
     if not tu:
         return (NHE, "luat") if not truoc.get("lop") else (truoc["lop"], "giu")
-    if _NOI_BO.match(s):             # khối do TISA BOT tự gửi (việc chạy nền xong, làm tiếp sau khởi động lại)
+    if _NOI_BO.match(s):             # khối do TISA Agent tự gửi (việc chạy nền xong, làm tiếp sau khởi động lại)
         return max(truoc.get("lop") or 0, VIEC), "giu"
     if len(tu) <= 10 and any(t in _CHAO for t in tu) and all(t in _CHAO_KEM for t in tu):
         return NHE, "luat"

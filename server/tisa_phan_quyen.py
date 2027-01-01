@@ -1,13 +1,13 @@
-"""tisa_phan_quyen.py - phân quyền nhân viên trên giao diện chính của TISA BOT.
+"""tisa_phan_quyen.py - phân quyền nhân viên trên giao diện chính của TISA Agent.
 
 Chủ (admin) cấp cho từng nhân viên từng menu ở 4 mức: Ẩn / Xem / Dùng / Cài đặt. Nhân viên đăng nhập ở /nv/ rồi bấm
-"Mở TISA BOT" là vào đúng giao diện chính, nhưng chỉ thấy các menu được cấp, và MÁY CHỦ cũng chặn mọi đường còn lại.
+"Mở TISA Agent" là vào đúng giao diện chính, nhưng chỉ thấy các menu được cấp, và MÁY CHỦ cũng chặn mọi đường còn lại.
 
 Cách chặn (mặc định là CHẶN):
   - Middleware này đứng ngoài `_auth_guard` của main.py. Yêu cầu có phiên chủ (`tisa_session`) thì đi thẳng như cũ.
   - Yêu cầu chỉ có cookie nhân viên (`tisa_nv`): tra bảng QUY_TAC (menu, phương thức, đường, mức cần). Khớp và nhân viên
     đủ mức thì gắn `request.scope["tisa_nv"]` cho `_auth_guard` cho qua; còn lại trả 403. Đường nào không có trong bảng
-    là không được, kể cả khi sau này TISA BOT thêm đường mới.
+    là không được, kể cả khi sau này TISA Agent thêm đường mới.
   - CHI_ADMIN: các phần không bao giờ cấp được (tài khoản và quyền, mật khẩu, khoá API, cập nhật/khôi phục, xoá bộ não,
     AI chạy lệnh trên máy, gói AI). Kiểm TRƯỚC bảng quy tắc nên không quy tắc nào mở nhầm được.
   - WebSocket (trò chuyện, terminal) vẫn đòi phiên chủ (web_security.WebSocketGuard), nhân viên không mở được.
@@ -37,7 +37,7 @@ MENU = [
     # V4.21 (chủ 09/12/2026): ba mục đầu thanh bên. Hỏi nhanh / Hỏi chuyên gia chỉ Ẩn hoặc Dùng (`cac_muc`), lưu ở
     # nv["hoi_nhanh"] / nv["chuyen_gia"] (danh sách chuyên gia) như trang Hỏi đáp /nv/ vẫn dùng; quyen_cua tự suy ra.
     {"id": "hoi_nhanh", "ten": "Hỏi nhanh", "trang": ["chat"], "toi_da": DUNG, "cac_muc": [AN, DUNG],
-     "muc": ["Không thấy", "", "Hỏi bộ não ngay trong TISA BOT (AI chỉ đọc, không chạy lệnh trên máy)"]},
+     "muc": ["Không thấy", "", "Hỏi bộ não ngay trong TISA Agent (AI chỉ đọc, không chạy lệnh trên máy)"]},
     {"id": "chuyen_gia", "ten": "Hỏi chuyên gia", "trang": ["workspace"], "toi_da": DUNG, "cac_muc": [AN, DUNG],
      "muc": ["Không thấy", "", "Hỏi các chuyên gia được chọn bên dưới"]},
     {"id": "du_an", "ten": "Giao dự án", "trang": ["dq-du-an"], "toi_da": CAI,

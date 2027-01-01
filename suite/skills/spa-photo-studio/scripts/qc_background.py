@@ -12,7 +12,7 @@ import json
 
 from PIL import Image, ImageOps
 
-# Python thuần + Pillow, không cần numpy (Python của TISA BOT không kèm numpy).
+# Python thuần + Pillow, không cần numpy (Python của TISA Agent không kèm numpy).
 
 GRID = 16
 TILE_THRESHOLD = 0.80   # độ giống tối thiểu để tính 1 ô là "giữ nguyên"

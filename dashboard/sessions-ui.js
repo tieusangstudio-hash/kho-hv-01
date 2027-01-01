@@ -1,5 +1,5 @@
 // ============================================================
-// TISA BOT - Sidebar "Lịch sử hội thoại" TRONG chat workspace (cột trái khi phóng to chat).
+// TISA Agent - Sidebar "Lịch sử hội thoại" TRONG chat workspace (cột trái khi phóng to chat).
 // chat-zoom.js tạo khung <aside id="chatSide"> và gọi window.TISAChatSide.mount/refresh;
 // module này render nội dung: + Hội thoại mới, tìm kiếm, danh sách nhóm theo thời gian,
 // đổi tên/xoá, highlight phiên đang mở. Mở phiên qua window.TISASessions (app.js).
@@ -23,7 +23,7 @@
   function brain() { try { return (window.TISASessions && window.TISASessions.brain()) || "brain"; } catch (e) { return "brain"; } }
   function currentId() { try { return (window.TISASessions && window.TISASessions.current()) || null; } catch (e) { return null; } }
 
-  // 0.491.0: unread chats. The server marks a chat unread when TISA BOT answered after the owner last looked at it; the
+  // 0.491.0: unread chats. The server marks a chat unread when TISA Agent answered after the owner last looked at it; the
   // chat open on a visible screen counts as read, so its row never shows the dot and the server is told.
   function chatOnScreen() {
     if (document.visibilityState && document.visibilityState !== "visible") return false;
@@ -146,7 +146,7 @@
 
   // 2026-11-30 (owner: "đưa toàn bộ phần quản lý project ở bên khung trò chuyện vào khung lịch sử chat của 1 agent"):
   // each history column keeps its own pick. The Chat page's list and the history of each assistant (Partners page)
-  // are different lists, so picking a project for one assistant must not filter TISA BOT's own chats, nor another
+  // are different lists, so picking a project for one assistant must not filter TISA Agent's own chats, nor another
   // assistant's. The Chat page keeps the key it always had.
   function projKeyFor(channel) { return PROJ_KEY + "." + brain() + (channel ? "|" + channel : ""); }
   function projKey() { return projKeyFor(kenhLoc); }
@@ -154,7 +154,7 @@
     try { return localStorage.getItem(projKey()) || ""; } catch (e) { return ""; }
   }
   // The Chat page's pick, whichever column is mounted. A chat whose id the dashboard mints itself is always one of
-  // TISA BOT's own chats (an assistant's chat is made by the server first), so claim() and the chip read this one.
+  // TISA Agent's own chats (an assistant's chat is made by the server first), so claim() and the chip read this one.
   function mainProject() {
     try { return localStorage.getItem(projKeyFor("")) || ""; } catch (e) { return ""; }
   }
@@ -449,7 +449,7 @@
     // vào đó (TISAProjects.claim). Rồi mở luôn khung project kèm banner chào - một project
     // rỗng thì chưa đổi được gì cho lượt chat nào, phải nói ra chỗ để đổ hướng dẫn vào.
     // An assistant's history opens a new chat with THAT assistant (its page makes the chat in the project, see
-    // TISAProjects.forChannel), never a plain TISA BOT chat.
+    // TISAProjects.forChannel), never a plain TISA Agent chat.
     try {
       if (hamTaoMoi) hamTaoMoi();
       else if (window.TISASessions) window.TISASessions.new();
@@ -470,7 +470,7 @@
   async function delProject(p) {
     // Nói THẲNG hội thoại không mất. Người dùng gom nhóm để đỡ rối, không ai muốn một cú bấm
     // nhầm cuốn theo cả tháng trò chuyện - và cũng không có đường hoàn tác nào.
-    // Every chat of the project, on every page (TISA BOT's own and each assistant's), archived ones too: deleting the
+    // Every chat of the project, on every page (TISA Agent's own and each assistant's), archived ones too: deleting the
     // project unlinks all of them, while `session_count` counts only the column on screen.
     var n = p.total_count != null ? Number(p.total_count) || 0 : (p.session_count || 0);
     if (!(await window.TISAHoi(window.t("sess.proj_del_q", { ten: p.name || "" }) + "\n\n" +
@@ -493,7 +493,7 @@
   //
   // Chip nói về project CỦA LƯỢT CHAT, không phải bộ lọc cột trái. Hai thứ đó khác nhau và
   // server bơm hướng dẫn theo cái thứ nhất (`sessions.project_id`): mở lại một cuộc cũ thuộc
-  // project A trong khi cột trái đang lọc project B thì TISA BOT vẫn nhận hướng dẫn của A. Chip
+  // project A trong khi cột trái đang lọc project B thì TISA Agent vẫn nhận hướng dẫn của A. Chip
   // mà đọc bộ lọc là nó nói dối đúng vào lúc người dùng cần tin nó nhất.
 
   var PROJ_INSTR_MAX = 4000;       // gương của PROJECT_INSTRUCTIONS_MAX (server/sessions.py)
@@ -514,7 +514,7 @@
   /** Project ĐANG CÓ HIỆU LỰC cho lượt chat hiện tại. */
   async function duAnCuaLuot() {
     var sid = currentId();
-    // An unsaved chat is one of TISA BOT's own (an assistant's chat exists on the server before its first message), so
+    // An unsaved chat is one of TISA Agent's own (an assistant's chat exists on the server before its first message), so
     // the Chat page's pick is the one its first message is claimed into. The exception is the Partners page between
     // "New conversation" and the server's answer: that chat will be born in the assistant column's pick.
     var loc = partnersPageOnScreen() ? curProject() : mainProject();
@@ -878,7 +878,7 @@
   // Dùng lại đúng vỏ ngăn kéo của project (đầu khung, tab, thân) chứ không dựng khung thứ
   // hai: hai danh sách này trông giống nhau, hành xử giống nhau, chỉ khác nguồn dữ liệu.
   //
-  // Danh sách của cuộc trộn HAI nguồn: phần TISA BOT tự dò ra từ tin nhắn (`manual: false`,
+  // Danh sách của cuộc trộn HAI nguồn: phần TISA Agent tự dò ra từ tin nhắn (`manual: false`,
   // không gỡ/ghim được vì nó không phải một bản ghi) và phần người dùng TỰ GẮN (`manual:
   // true`, có id nên đủ nút như bên project). Server lo phần trộn; ở đây chỉ chia nhóm.
   var cuocTS = null;      // {files, links, dangTai, loi} của cuộc đang xem
@@ -944,8 +944,8 @@
       return pdNeo ? tabRa.concat([tabDocs, tabHoc]) : [tabDocs].concat(tabRa, [tabHoc]);
     }
     if (pdLaCuoc() || pdLaAgent()) return [tabDocs];
-    // 2026-11-13: what TISA BOT learnt about the project while working in it. Right after the instructions: both are
-    // context that rides on every turn, one written by the owner and one mostly by TISA BOT.
+    // 2026-11-13: what TISA Agent learnt about the project while working in it. Right after the instructions: both are
+    // context that rides on every turn, one written by the owner and one mostly by TISA Agent.
     var tabLearned = { k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: (p.notes || []).length };
     return [{ k: "instr", ico: "scroll-text", nhan: pdT("proj.tab_instr"), n: 0 }, tabLearned, tabDocs];
   }
@@ -1398,8 +1398,8 @@
   function errText(prefix, r) { return pdT(prefix) + ((r && r.error) ? ": " + r.error : ""); }
 
   // ── Tab "Đã học" (2026-11-13) ────────────────────────────────────────────────
-  // What TISA BOT learnt about the project while working in it: short notes (a fact, a settled decision, a term).
-  // TISA BOT writes most of them itself (tool tisa_project); here the owner reads, edits, removes and adds. A note the
+  // What TISA Agent learnt about the project while working in it: short notes (a fact, a settled decision, a term).
+  // TISA Agent writes most of them itself (tool tisa_project); here the owner reads, edits, removes and adds. A note the
   // owner writes or edits becomes theirs: listed first and never dropped to make room.
   // 2026-11-19: 20 notes a page with a search box and a filter by kind; the text shows up to four lines and a tap opens
   // it whole in the edit box; adding and editing use that same box instead of an inline form and prompt().
@@ -1735,7 +1735,7 @@
     await napLaiHoc();
   }
 
-  /** One line saying what an attached file or link holds. TISA BOT writes it when it attaches or reads the document;
+  /** One line saying what an attached file or link holds. TISA Agent writes it when it attaches or reads the document;
    *  the owner can write or fix it here, in the same edit box as a note. Empty removes it. A project and an assistant
    *  keep one; a plain chat does not. */
   async function editAssetDescription(m, isFile) {
@@ -1781,7 +1781,7 @@
   }
 
   function hangMuc(o) {
-    // Hàng TỰ DÒ (chỉ có ở chế độ cuộc): TISA BOT suy ra từ tin nhắn chứ không phải một bản ghi,
+    // Hàng TỰ DÒ (chỉ có ở chế độ cuộc): TISA Agent suy ra từ tin nhắn chứ không phải một bản ghi,
     // nên không có id để gỡ hay ghim. Vẫn mở ra đọc được - đó mới là việc chính của nó.
     if (o.tuDong) {
       return '<div class="pd-row' + (o.mat ? " mat" : "") + '" data-path="' + esc(o.duong || "") + '">' +
@@ -1866,14 +1866,14 @@
 
   /** Files, folders and links in ONE list (owner 13/11/2026: "gom File & Link vào 1 chỗ để tiết kiệm diện tích ... chỉ
    *  cần có biểu tượng riêng để phân biệt file, link, folder"). Pinned rows first, then the rest, files before links
-   *  inside each group; in a chat, what TISA BOT spotted in the messages comes last. */
+   *  inside each group; in a chat, what TISA Agent spotted in the messages comes last. */
   function dsFileHtml(p) {
     var fs = p.files || [], ls = p.links || [];
     var laCuoc = pdLaCuoc();
     // A one-line description (what the document holds) reaches the prompt of a project and of an assistant, so only
     // there can it be written. A plain chat keeps none.
     var descOk = pdCheDo === "project" || pdCheDo === "agent";
-    // Chế độ cuộc: thứ người dùng GẮN TAY (có id) đứng trên, thứ TISA BOT tự dò ra đứng dưới.
+    // Chế độ cuộc: thứ người dùng GẮN TAY (có id) đứng trên, thứ TISA Agent tự dò ra đứng dưới.
     var tay = function (x) { return !laCuoc || x.manual; };
     var veFile = function (f) {
       // Ở chế độ cuộc, file đã dời/đổi tên vẫn ở lại danh sách - chỉ mờ đi và nói rõ. Im lặng
@@ -1883,7 +1883,7 @@
       return hangMuc({ id: f.id, kind: "file", ten: f.label || f.name || f.path,
                        sub: con ? (laCuoc ? (f.brain_path || f.path) : f.path) : pdT("cts.file_gone"),
                        // Chép đường dẫn TRONG BRAIN (brain_path), không phải đường dẫn tuyệt
-                       // đối trên máy chủ: đó mới là chuỗi mọi nơi khác của TISA BOT nhận vào.
+                       // đối trên máy chủ: đó mới là chuỗi mọi nơi khác của TISA Agent nhận vào.
                        sao: f.brain_path || f.path,
                        // A folder: its own icon, a pin that loads its file list, and NO "delete from the brain"
                        // button: one tap here must never remove a whole folder from disk.
@@ -2217,7 +2217,7 @@
     var box = pdEl && pdEl.querySelector(".pd-results");
     if (!box || !p) return;
     var theoDuong = {};
-    // Chỉ file GẮN TAY mới đối chiếu được: file TISA BOT tự dò ra không có id nên không gỡ được,
+    // Chỉ file GẮN TAY mới đối chiếu được: file TISA Agent tự dò ra không có id nên không gỡ được,
     // và người dùng vẫn có quyền gắn tay chính nó để ghim hoặc giữ lại.
     (p.files || []).forEach(function (f) { if (f.id) theoDuong[f.path] = f; });
     box.querySelectorAll(".pd-res").forEach(function (r) {
@@ -2675,7 +2675,7 @@
   }
 
   // 2026-11-30: ô tìm hội thoại không có type nên Chrome coi là ô tên đăng nhập và tự điền
-  // (chủ máy từng lưu mật khẩu cho trang TISA BOT). Lọc theo chữ tự điền làm danh sách hiện đoạn
+  // (chủ máy từng lưu mật khẩu cho trang TISA Agent). Lọc theo chữ tự điền làm danh sách hiện đoạn
   // trích thay cho tên hội thoại. autocomplete="off" một mình không đủ: trình quản lý mật khẩu
   // của Chrome bỏ qua nó, nên thêm type="search", tên riêng, cờ bỏ qua của các trình quản lý mật
   // khẩu phổ biến, và isAutofilled() làm lưới cuối.
@@ -2949,7 +2949,7 @@
       // xuống giữa danh sách thì không còn thấy cái nhãn ấy nữa. Vạch màu bên trái và dấu ghim
       // luôn hiện đi theo từng hàng, đúng khuôn danh sách trợ lý / quy trình của trang Cộng sự
       // (chủ dự án chốt 16/09 sau khi dùng bản 0.59.20).
-      // Red dot for a chat TISA BOT answered after the owner last looked. The chat open on screen is being read right now.
+      // Red dot for a chat TISA Agent answered after the owner last looked. The chat open on screen is being read right now.
       // Project tag: in every column that groups into projects (the Chat page, an assistant's history since
       // 2026-11-30), and only when the list is not already filtered to that very project, where every row would
       // repeat the same name.
@@ -3514,7 +3514,7 @@
     refreshProjects();
   });
   // Chip phải tự sống KHÔNG phụ thuộc cột trái: refresh() thoát sớm khi chưa mount sidebar,
-  // mà chip còn đứng ở màn TISA BOT nơi cột đó chưa bao giờ mount. Đổi phiên là đổi project có
+  // mà chip còn đứng ở màn TISA Agent nơi cột đó chưa bao giờ mount. Đổi phiên là đổi project có
   // hiệu lực, nên bỏ cache rồi vẽ lại.
   window.addEventListener("tisa:sessions-changed", function () {
     quenPhienProj();

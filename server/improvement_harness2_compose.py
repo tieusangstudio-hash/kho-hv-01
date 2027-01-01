@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Independent Harness² prompt definitions; TISA BOT static surface glue below.
+"""Independent Harness² prompt definitions; TISA Agent static surface glue below.
 
 Verbatim definitions extracted from pinned upstream prompts.py. Attribution,
 source hashes and modifications: third_party/harness2/COMPOSE-PROVENANCE.json.
@@ -127,7 +127,7 @@ def compose_round(bp: BenchPrompts, surface: SurfaceSpec | str, *, t: int, k: in
     )
 
 
-# TISA BOT adapter glue: upstream _build_surface_texts is intentionally excluded.
+# TISA Agent adapter glue: upstream _build_surface_texts is intentionally excluded.
 # Static registry cannot select upstream Codex/OpenCode hooks/guardrail surfaces.
 _SURFACE_TEXTS = MappingProxyType({
     "tisa_body": _SurfaceText(

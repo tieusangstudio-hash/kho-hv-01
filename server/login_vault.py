@@ -1,12 +1,12 @@
-"""Login vault (0.251.0): the owner's sign-in cookies, kept encrypted, reused by TISA BOT.
+"""Login vault (0.251.0): the owner's sign-in cookies, kept encrypted, reused by TISA Agent.
 
 The owner signs in on their own browser, exports the cookies of that site and pastes them on the
 "Kho đăng nhập" page. Four shapes are read: a Cookie-Editor JSON export, a Playwright storage state,
-a Netscape cookies.txt and a bare `Cookie:` header. TISA BOT then uses that sign-in to:
+a Netscape cookies.txt and a bare `Cookie:` header. TISA Agent then uses that sign-in to:
 
 - open a page behind it for every engine (plugin tool `tisa_login`, op=fetch),
 - check a page behind it on a schedule (web_watch, a watch with `login_id`), and
-- since 2026-11-21 put it into the browser the Playwright connection drives, so TISA BOT can click and fill forms
+- since 2026-11-21 put it into the browser the Playwright connection drives, so TISA Agent can click and fill forms
   signed in (`tisa_login` op=browser, browser_login.py). Only a sign-in whose "act" switch is on goes there.
 
 Rules this module keeps:
@@ -340,7 +340,7 @@ def looks_signed_out(final_url: str, title: str = "", status: int = 0) -> bool:
 _COLS = ("id", "name", "domains", "cookies_enc", "origins_enc", "count", "allow_ai", "test_url", "status",
          "status_note", "checked_at", "used_at", "uses", "expires_at", "created_at", "updated_at",
          "allow_act", "browser_at")
-# Added after 0.251.0. `allow_act`: TISA BOT may click and fill forms with this sign-in (rows stored under the old
+# Added after 0.251.0. `allow_act`: TISA Agent may click and fill forms with this sign-in (rows stored under the old
 # "read only" promise keep 0 until the owner switches it on). `browser_at`: when this sign-in was last placed in
 # the browser, 0 = not there, or its cookies were replaced since, or another account of the same site took over.
 _ADDED_COLS = {"allow_act": "INTEGER NOT NULL DEFAULT 0", "browser_at": "REAL NOT NULL DEFAULT 0"}
@@ -454,10 +454,10 @@ def _encrypt(obj) -> str:
     try:
         return secrets_store.encrypt_required(json.dumps(obj, ensure_ascii=False))
     except RuntimeError as e:
-        raise VaultError(localefmt.chu("Máy này chưa mã hoá được dữ liệu (thiếu thư viện cryptography), nên TISA BOT "
-                                       "không lưu đăng nhập. Cài lại TISA BOT hoặc chạy: pip install cryptography",
+        raise VaultError(localefmt.chu("Máy này chưa mã hoá được dữ liệu (thiếu thư viện cryptography), nên TISA Agent "
+                                       "không lưu đăng nhập. Cài lại TISA Agent hoặc chạy: pip install cryptography",
                                        "This machine cannot encrypt data (the cryptography library is missing), so "
-                                       "TISA BOT will not store sign-ins. Reinstall TISA BOT or run: pip install cryptography")) from e
+                                       "TISA Agent will not store sign-ins. Reinstall TISA Agent or run: pip install cryptography")) from e
 
 
 def _decrypt(value: str):
@@ -506,17 +506,17 @@ class LoginVault:
         def read_only(row):
             return localefmt.chu(
                 f"Đăng nhập '{row['name']}' đang ở mức chỉ đọc. Chủ bật 'Cho bấm và điền form' ở thẻ đó trong "
-                "trang Cookies thì TISA BOT mới thao tác được.",
-                f"The sign-in '{row['name']}' is read-only. The owner turns on 'Let TISA BOT click and fill forms' on "
-                "its card on the Cookies page before TISA BOT can act with it.")
+                "trang Cookies thì TISA Agent mới thao tác được.",
+                f"The sign-in '{row['name']}' is read-only. The owner turns on 'Let TISA Agent click and fill forms' on "
+                "its card on the Cookies page before TISA Agent can act with it.")
         if login:
             row = self.store.get(login) or self.store.find_name(login)
             if not row:
                 return None, [], localefmt.chu(f"Không có đăng nhập nào tên '{login}' trong trang Cookies.",
                                                f"No sign-in named '{login}' on the Cookies page.")
             if only_allowed and not row.get("allow_ai"):
-                return None, [], localefmt.chu(f"Đăng nhập '{row['name']}' đang tắt quyền cho TISA BOT dùng.",
-                                               f"The sign-in '{row['name']}' is not allowed for TISA BOT.")
+                return None, [], localefmt.chu(f"Đăng nhập '{row['name']}' đang tắt quyền cho TISA Agent dùng.",
+                                               f"The sign-in '{row['name']}' is not allowed for TISA Agent.")
             if act and not row.get("allow_act"):
                 return None, [], read_only(row)
             ck = _decrypt(row["cookies_enc"])
@@ -547,7 +547,7 @@ class LoginVault:
 
     def pick_per_site(self) -> dict:
         """{site: (row, cookies)}: one sign-in per site for the Browser page to preload (browser_panel.py), chosen as
-        pick() chooses (last check signed in, then most recently used). The "Let TISA BOT use" switch is ignored: that
+        pick() chooses (last check signed in, then most recently used). The "Let TISA Agent use" switch is ignored: that
         switch is about the AI, and the Browser page is the owner browsing for themselves."""
         best: dict = {}
         for row in self.store.list():
@@ -731,9 +731,9 @@ class LoginVault:
             await asyncio.to_thread(self.release_browser, row["id"])
             return ""
         return localefmt.chu(
-            f"Đã lưu, nhưng chưa gỡ được phiên '{row['name']}' khỏi trình duyệt của TISA BOT ({why}). Muốn chắc "
+            f"Đã lưu, nhưng chưa gỡ được phiên '{row['name']}' khỏi trình duyệt của TISA Agent ({why}). Muốn chắc "
             "chắn, hãy đăng xuất phiên đó ngay trên trang web.",
-            f"Saved, but the session '{row['name']}' could not be removed from TISA BOT's browser ({why}). To be "
+            f"Saved, but the session '{row['name']}' could not be removed from TISA Agent's browser ({why}). To be "
             "sure, sign that session out on the website itself.")
 
     # ---------- using ----------

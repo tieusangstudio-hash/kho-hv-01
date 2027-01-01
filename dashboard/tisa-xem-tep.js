@@ -1,10 +1,10 @@
-/* TISA BOT: TRÌNH XEM TỆP dạng cửa sổ popup + MENU CHUỘT PHẢI cho tệp (V2.95, chủ yêu cầu 17/11/2026).
+/* TISA Agent: TRÌNH XEM TỆP dạng cửa sổ popup + MENU CHUỘT PHẢI cho tệp (V2.95, chủ yêu cầu 17/11/2026).
    Dùng chung cho khung chat (thẻ tệp "Lưu tại: anh.png"), trang Kết quả của Đội Quân AI và bất kỳ chỗ nào gắn thuộc tính data-xt.
 
    Xem tệp: bấm vào thẻ tệp mở CỬA SỔ popup ngay trên trang (không mở tab mới): ảnh, video, âm thanh, PDF, văn bản. Nhiều tệp cùng nhóm
    (cùng một tin nhắn / cùng một kết quả) thì có mũi tên trái phải, phím mũi tên, dải ảnh thu nhỏ phía dưới và nút "Tải tất cả" (một file .zip).
    Chuột phải vào tệp: Xem, Tải về, Hiện trong thư mục trên máy, Mở bằng app, Đến nơi chứa tệp (trang Tệp tin), Sao chép đường dẫn, Mở tab mới.
-   Mấy mục "trên máy" chỉ hiện khi đang dùng ngay trên máy chạy TISA BOT (GET /tisa-mo-tep/may-chu); dùng từ xa thì xem qua mạng như cũ.
+   Mấy mục "trên máy" chỉ hiện khi đang dùng ngay trên máy chạy TISA Agent (GET /tisa-mo-tep/may-chu); dùng từ xa thì xem qua mạng như cũ.
 
    V6.24 (chủ 31/12/2026): ngồi ngay máy giữ tệp thì bấm video, âm thanh, Word, Excel, slide là MỞ THẲNG bằng ứng dụng trên máy, không phát qua trang
    web; có nút Mở thư mục để kéo tệp vào Zalo, Drive. Ở máy khác, điện thoại, VPS thì vẫn xem tại trang. Lựa chọn "Bấm vào tệp thì" dùng chung với Kho tệp.
@@ -21,8 +21,8 @@
     pdf: /^pdf$/, chu: /^(txt|md|csv|tsv|json|jsonl|log|ya?ml|xml|ini|toml|html?|css|js|ts|py|sh)$/
   };
   var TAI_ZIP_TOI_DA = 300;
-  var mayChu = null;   // true: đang dùng ngay trên máy chạy TISA BOT
-  var ttMay = {};      // {ten, he, gan_duoc, tai_cho} của máy chạy TISA BOT
+  var mayChu = null;   // true: đang dùng ngay trên máy chạy TISA Agent
+  var ttMay = {};      // {ten, he, gan_duoc, tai_cho} của máy chạy TISA Agent
   var MO_APP = /^(mp4|webm|mov|m4v|mkv|avi|mp3|wav|m4a|ogg|flac|pptx?|key|docx?|pages|rtf|xlsx?|csv|numbers)$/;   // bấm là mở bằng ứng dụng; ảnh, PDF xem tại trang vẫn nhanh
   function trongTrang() { try { return localStorage.getItem("tisa-kho-mo") === "web"; } catch (e) { return false; } }   // chủ chọn "xem tại trang" ở Kho tệp
   function moThang(t) { return mayChu === true && !t.ngoai && !trongTrang() && MO_APP.test(t.ext); }
@@ -115,7 +115,7 @@
     ds = trongNao((ds || []).map(chuan)); if (!ds.length) return;
     var d = ds[0].path.split("/").slice(0, -1).join("/"); moMay(ds[0], "thu-muc", false, ds.filter(function (x) { return x.brain === ds[0].brain && x.path.split("/").slice(0, -1).join("/") === d; }));
   }
-  function denNoiChua(t) {   // trang Tệp tin của TISA BOT, tới đúng thư mục chứa tệp (dùng được cả khi truy cập từ xa)
+  function denNoiChua(t) {   // trang Tệp tin của TISA Agent, tới đúng thư mục chứa tệp (dùng được cả khi truy cập từ xa)
     var top = window.top || window;
     dong();
     try { if (typeof top.TISAOpenFiles === "function") { top.TISAOpenFiles(t.path); bao("Đã chuyển tới thư mục chứa tệp ở trang Tệp tin"); return; } } catch (e) {}
@@ -277,7 +277,7 @@
     + ".xt-sh-n.xt-chinh{background:#ff6b35;border-color:#ff6b35;color:#fff}.xt-sh-n.xt-chinh small{color:rgba(255,255,255,.85)}.xt-sh-n:disabled{opacity:.55;cursor:progress}"
     + ".xt-sh-huy{justify-content:center;font-weight:700;font-size:15.5px;margin-top:2px}"
     + "@media (prefers-reduced-motion:reduce){.xt-lop,.xt-sh-lop,.xt-sh{animation:none}.xt-toast{transition:none}}";
-  // Tông sáng/tối theo giao diện đang dùng của TISA BOT (html[data-theme]); không có thì theo hệ thống.
+  // Tông sáng/tối theo giao diện đang dùng của TISA Agent (html[data-theme]); không có thì theo hệ thống.
   function tongSang() {
     var t = ""; try { t = document.documentElement.getAttribute("data-theme") || (window.parent !== window ? window.parent.document.documentElement.getAttribute("data-theme") : "") || ""; } catch (e) {}
     if (!t) t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
@@ -301,7 +301,7 @@
       var san = el.querySelector(".xt-san"); if (!j || !st || st.ds[st.i] !== t || !san) return;
       if (!/^https:\/\//.test(j.tren_drive || "")) {   // V6.24: tệp do máy khác làm, chưa chuyển về; hoặc đã bị dời, xoá
         var k = san.querySelector("img,video,audio,iframe,.xt-van,.xt-khac"), g = document.createElement("div"); g.className = "xt-khac";
-        g.innerHTML = "<b>" + esc(t.name) + "</b><span>Máy đang chạy TISA BOT" + (ttMay.ten ? " (" + esc(ttMay.ten) + ")" : "") + " không có tệp này. Có thể tệp do máy khác làm ra và chưa chuyển về, hoặc đã được dời, đổi tên hay xoá.</span>";
+        g.innerHTML = "<b>" + esc(t.name) + "</b><span>Máy đang chạy TISA Agent" + (ttMay.ten ? " (" + esc(ttMay.ten) + ")" : "") + " không có tệp này. Có thể tệp do máy khác làm ra và chưa chuyển về, hoặc đã được dời, đổi tên hay xoá.</span>";
         if (k) k.replaceWith(g); else san.appendChild(g);
         [].slice.call(el.querySelectorAll('.xt-nut[data-xt-a="thumuc"],.xt-nut[data-xt-a="app"],.xt-nut[data-xt-a="tai"],.xt-mang')).forEach(function (n) { n.remove(); }); return;
       }
@@ -317,7 +317,7 @@
   function boMoi() { try { return localStorage.getItem("tisa-kho-khong-may") === "1"; } catch (e) { return false; } }
   function trongThanhMang() {
     if (ganDo) return '<span><b>Nhìn cửa sổ vừa mở trên máy ' + esc(ttMay.ten || "đó") + '.</b> Đúng số này thì bấm nút xác nhận ở đó.</span><b class="xt-so">' + esc(ganDo.so) + '</b><button class="xt-nut" data-xt-a="gan-thoi">Thôi</button>';
-    return "<span>Đang xem qua mạng nên có thể chậm. Đang ngồi ngay máy <b>" + esc(ttMay.ten || "chạy TISA BOT") + '</b> thì bật một lần, sau đó bấm tệp là mở thẳng trên máy.</span><button class="xt-nut" data-xt-a="gan">Mở thẳng trên máy</button><button class="xt-nut" data-xt-a="gan-thoi">Không phải máy này</button>';
+    return "<span>Đang xem qua mạng nên có thể chậm. Đang ngồi ngay máy <b>" + esc(ttMay.ten || "chạy TISA Agent") + '</b> thì bật một lần, sau đó bấm tệp là mở thẳng trên máy.</span><button class="xt-nut" data-xt-a="gan">Mở thẳng trên máy</button><button class="xt-nut" data-xt-a="gan-thoi">Không phải máy này</button>';
   }
   function thanhMang(t) { return !t.ngoai && mayChu === false && ttMay.gan_duoc && (ganDo || !boMoi()) && cungHe() && (t.kind === "video" || t.kind === "am" || t.kind === "khac") ? '<div class="xt-mang" role="status">' + trongThanhMang() + "</div>" : ""; }
   function veMang() { if (!st) return; var o = st.el.querySelector(".xt-mang"); if (!o) return; if (ganDo || !boMoi()) o.innerHTML = trongThanhMang(); else o.remove(); }

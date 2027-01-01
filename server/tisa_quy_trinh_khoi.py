@@ -304,7 +304,7 @@ def _duoi(khoa: str) -> tuple:
 
 def cung_nao(khoa: List[str], co: List[str]) -> List[str]:
     """Mọi khoá trong kho trỏ về cùng bộ não. Đổi tên người dùng máy tính là đường dẫn đổi theo, lịch sử cũ vẫn ghi đường dẫn cũ:
-    cùng phần đuôi `<thư mục TISA BOT>/brains/<tên>` thì tính chung (máy này 25 lần chạy cũ nằm ở đường dẫn trước khi đổi tên)."""
+    cùng phần đuôi `<thư mục TISA Agent>/brains/<tên>` thì tính chung (máy này 25 lần chạy cũ nằm ở đường dẫn trước khi đổi tên)."""
     duoi = {_duoi(k) for k in khoa} - {()}
     return list(dict.fromkeys(list(khoa) + [k for k in co if _duoi(k) in duoi]))
 
@@ -385,7 +385,7 @@ VIẾT VIỆC CHO TỪNG NGƯỜI
 
 AN TOÀN
 - Bước nào đăng bài, gửi tin cho khách, chạy quảng cáo, tiêu tiền thì phải có khối "duyet" ngay trước nó. Chỉ bỏ khi người dùng nói rõ là làm luôn, không cần duyệt.
-- Khối "gui" chỉ gửi kết quả về cho chính người dùng: "telegram", "zalo" hoặc "kho" (Kho tệp trong TISA BOT). Đăng lên Fanpage hay nhắn khách là việc của một cộng sự (khối "ns"), không phải khối "gui".
+- Khối "gui" chỉ gửi kết quả về cho chính người dùng: "telegram", "zalo" hoặc "kho" (Kho tệp trong TISA Agent). Đăng lên Fanpage hay nhắn khách là việc của một cộng sự (khối "ns"), không phải khối "gui".
 - Kênh đang ghi là chưa nối thì nói cho họ biết và dùng "kho".
 
 CÁC KHỐI, theo thứ tự chạy từ trên xuống
@@ -486,7 +486,7 @@ def luu_nhap(brain, qt: Any) -> dict:
     return {"slug": slug, "ten": qt["ten"], "khi": qt["khi"], "khoi": qt["khoi"]}
 
 
-# ------------------------------------------------------------------ gắn vào TISA BOT
+# ------------------------------------------------------------------ gắn vào TISA Agent
 def gan(app) -> None:
     from fastapi import Body, Query
     from fastapi.responses import JSONResponse

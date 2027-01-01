@@ -8,7 +8,7 @@ Cách dùng:
   {"id", "luc", "ten", "kenh", "noi_dung", "loai"}
 - --tep-da-doc: tệp ghi mã các tin đã in, lần chạy sau bỏ qua tin cũ (dùng cho vòng trực live).
 - Cần thư viện pytchat (MIT, github.com/taizan-hokuto/pytchat). Chưa có thì in câu cài và thoát mã 3.
-  Cài: <python của TISA BOT> -m pip install pytchat
+  Cài: <python của TISA Agent> -m pip install pytchat
   (Đã thử 16/12/2026: pytchat 0.5.5 đọc được chat live; chat-downloader 0.2.8 báo "Unable to parse initial video data".)
 
 Trả lời trong chat live vẫn làm bằng Trình duyệt TISA đã đăng nhập kênh (xem SKILL.md), script này không gửi.

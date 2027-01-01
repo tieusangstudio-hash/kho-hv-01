@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click in Finder to stop TISA BOT.
+# Double-click in Finder to stop TISA Agent.
 cd "$(dirname "$0")" || exit 1
 bash "bin/tisa-stop.sh"
 echo ""

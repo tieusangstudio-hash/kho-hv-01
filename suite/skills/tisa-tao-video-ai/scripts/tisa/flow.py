@@ -279,7 +279,7 @@ def _slug(s):
 
 
 def _goc_mac_dinh():
-    if (Path.cwd() / "04-ket-qua").is_dir():            # đang ở Bộ Não (TISA BOT): kết quả vào 04-ket-qua như mọi việc khác
+    if (Path.cwd() / "04-ket-qua").is_dir():            # đang ở Bộ Não (TISA Agent): kết quả vào 04-ket-qua như mọi việc khác
         return Path.cwd() / "04-ket-qua"
     phim = Path.home() / ("Movies" if sys.platform == "darwin" else "Videos")
     return (phim if phim.is_dir() else Path.home()) / "TISA Video"

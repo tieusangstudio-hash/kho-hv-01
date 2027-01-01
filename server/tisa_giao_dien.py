@@ -1,13 +1,13 @@
-"""tisa_giao_dien.py - Đội Quân AI thành trang con của TISA BOT, và phần tự đổi tên, màu của giao diện.
+"""tisa_giao_dien.py - Đội Quân AI thành trang con của TISA Agent, và phần tự đổi tên, màu của giao diện.
 
-1. /doiquanagent/...: TISA BOT chuyển tiếp sang Bảng giao việc (Node, 127.0.0.1:TISA_BOARD_PORT). Đi qua cổng đăng nhập
-   của TISA BOT nên một tài khoản dùng cho cả hai, một tên miền là đủ. Bảng nhận yêu cầu như thể mở từ chính máy này
+1. /doiquanagent/...: TISA Agent chuyển tiếp sang Bảng giao việc (Node, 127.0.0.1:TISA_BOARD_PORT). Đi qua cổng đăng nhập
+   của TISA Agent nên một tài khoản dùng cho cả hai, một tên miền là đủ. Bảng nhận yêu cầu như thể mở từ chính máy này
    (Host 127.0.0.1, bỏ các header của đường hầm) nên tự vào, không hỏi mật khẩu lần hai.
    Mã bảng gọi máy chủ bằng đường dẫn tuyệt đối ('/api/...'), nên trang và tệp JS của bảng được thêm tiền tố khi đi qua.
 2. /tisa-giao-dien.json, /tisa-giao-dien.css: tên hiển thị và hai màu (màu nhấn, màu chính) người dùng chọn.
    Công khai như /brand-logo vì màn đăng nhập cũng dùng; không chứa gì bí mật.
 
-Lỗi ở đây không được làm hỏng TISA BOT: bảng chưa chạy thì báo 502, cài đặt hỏng thì về màu mặc định.
+Lỗi ở đây không được làm hỏng TISA Agent: bảng chưa chạy thì báo 502, cài đặt hỏng thì về màu mặc định.
 """
 import json
 import os
@@ -24,7 +24,7 @@ from starlette.background import BackgroundTask
 import config as cfgmod
 
 TIEN_TO = "/doiquanagent"
-MAC_DINH = {"ten": "TISA BOT", "mau_nhan": "#ff6b35", "mau_chinh": "#172f72"}
+MAC_DINH = {"ten": "TISA Agent", "mau_nhan": "#ff6b35", "mau_chinh": "#172f72"}
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 # Header của đường hầm, proxy: bỏ đi để bảng coi là yêu cầu từ chính máy này.
 _BO_HEADER = {"host", "content-length", "connection", "accept-encoding", "cookie", "x-forwarded-for", "x-forwarded-host",
@@ -137,7 +137,7 @@ def ghi(data: dict):
 
 
 def css():
-    """Biến màu cho TISA BOT (tisa-tong-mau.css, tisa-giao-dien.css đọc --tisa-*) và cho bảng (--b1, --b2)."""
+    """Biến màu cho TISA Agent (tisa-tong-mau.css, tisa-giao-dien.css đọc --tisa-*) và cho bảng (--b1, --b2)."""
     g = doc()
     n, c = g["mau_nhan"], g["mau_chinh"]
     sang = "color-mix(in srgb, %s 78%%, #ffffff)" % n
@@ -192,7 +192,7 @@ def _va_bang(text: str) -> str:
 
 
 def _cookie(header: str) -> str:
-    """Chỉ chuyển cookie của bảng, không đưa phiên TISA BOT sang tiến trình khác."""
+    """Chỉ chuyển cookie của bảng, không đưa phiên TISA Agent sang tiến trình khác."""
     giu = [c for c in re.split(r";\s*", header or "") if c.startswith("dq_s=")]
     return "; ".join(giu)
 
@@ -200,12 +200,12 @@ def _cookie(header: str) -> str:
 async def chuyen_tiep(request: Request, rest: str = ""):
     rest = rest.lstrip("/")
     nhung = request.query_params.get("nhung") or request.headers.get("sec-fetch-dest") == "iframe"
-    # Mở thẳng /doiquanagent trên thanh địa chỉ: đưa vào khung TISA BOT để có menu, tài khoản, màu chung.
+    # Mở thẳng /doiquanagent trên thanh địa chỉ: đưa vào khung TISA Agent để có menu, tài khoản, màu chung.
     if not rest and request.method == "GET" and not nhung:
         return RedirectResponse("/#doiquan", status_code=302)
     ngoai, khoa_ngoai = _bang_ngoai()
     if ngoai:
-        # Bảng đặt ngoài: TISA BOT đứng giữa, gắn khoá Bearer của máy chủ (chỉ người đã đăng nhập TISA BOT tới được đây),
+        # Bảng đặt ngoài: TISA Agent đứng giữa, gắn khoá Bearer của máy chủ (chỉ người đã đăng nhập TISA Agent tới được đây),
         # nên chủ không phải đăng nhập bảng lần nữa. Origin đặt bằng gốc của bảng để bảng nhận lệnh ghi.
         url = "%s/%s" % (ngoai, rest)
         headers = {k: v for k, v in request.headers.items() if k.lower() not in _BO_HEADER and k.lower() not in ("origin", "referer")}
@@ -217,7 +217,7 @@ async def chuyen_tiep(request: Request, rest: str = ""):
     else:
         cong = _cong_bang()
         url = "http://127.0.0.1:%d/%s" % (cong, rest)
-        # Bỏ Origin/Referer của trình duyệt (cổng TISA BOT, localhost hay IP mạng LAN) rồi đặt bằng gốc của bảng: bảng chỉ nhận lệnh ghi
+        # Bỏ Origin/Referer của trình duyệt (cổng TISA Agent, localhost hay IP mạng LAN) rồi đặt bằng gốc của bảng: bảng chỉ nhận lệnh ghi
         # khi Origin trùng chính nó, nếu không trả 403 "Nguồn không hợp lệ" và nút Giao việc không gửi được (học viên báo 17/11/2026).
         headers = {k: v for k, v in request.headers.items() if k.lower() not in _BO_HEADER and k.lower() not in ("origin", "referer")}
         headers["host"] = "127.0.0.1:%d" % cong
@@ -237,7 +237,7 @@ async def chuyen_tiep(request: Request, rest: str = ""):
     try:
         r = await cli.send(cli.build_request(request.method, url, headers=headers, content=body), stream=True)
     except httpx.HTTPError:
-        return JSONResponse({"error": "Đội Quân AI chưa chạy. Mở lại TISA BOT rồi thử lại sau một phút."}, status_code=502)
+        return JSONResponse({"error": "Đội Quân AI chưa chạy. Mở lại TISA Agent rồi thử lại sau một phút."}, status_code=502)
     tra = {k: v for k, v in r.headers.items() if k.lower() not in _BO_TRA}
     if "location" in tra and tra["location"].startswith("/"):
         tra["location"] = TIEN_TO + tra["location"]
@@ -254,8 +254,8 @@ async def chuyen_tiep(request: Request, rest: str = ""):
                                 '<script src="/static/tisa-doi-quan-nhung.js?v=%s"></script>'
                                 '<script src="/static/tisa-kho-drive.js?v=%s" defer></script>' % (TIEN_TO, _ban_shim(), _ban_kho_drive()), 1)
             if ngoai:
-                # Bảng đặt ngoài có khoá riêng ở phía trình duyệt (dấu "vp-auth"); mở qua TISA BOT là khác tên miền nên dấu đó
-                # không có và bảng hiện màn đăng nhập. Người tới được đây đã đăng nhập TISA BOT và máy chủ bảng đã nhận khoá
+                # Bảng đặt ngoài có khoá riêng ở phía trình duyệt (dấu "vp-auth"); mở qua TISA Agent là khác tên miền nên dấu đó
+                # không có và bảng hiện màn đăng nhập. Người tới được đây đã đăng nhập TISA Agent và máy chủ bảng đã nhận khoá
                 # Bearer, nên đặt sẵn dấu: chung một lần đăng nhập (chủ yêu cầu 10/11/2026).
                 text = text.replace("<head>", '<head><script>try{localStorage.setItem("vp-auth",JSON.stringify({exp:Date.now()+30*864e5}))}catch(e){}</script>', 1)
             text = text.replace("</head>", '<link rel="stylesheet" href="/tisa-giao-dien.css">\n</head>', 1)
@@ -291,7 +291,7 @@ async def _bang_tren_mang(can: str = ""):
 
 
 def gan(app):
-    """Gắn route và lớp chặn vào app của TISA BOT. Gọi một lần lúc nạp main.py."""
+    """Gắn route và lớp chặn vào app của TISA Agent. Gọi một lần lúc nạp main.py."""
 
     try:   # ẩn bớt Fanpage không dùng ở Chatbot (tisa_kenh_an.py, V2.91)
         import tisa_kenh_an
@@ -313,7 +313,7 @@ def gan(app):
         if path == "/tisa-giao-dien.json" and request.method == "GET":
             return JSONResponse(doc(), headers={"cache-control": "no-cache"})
         # Chưa đăng nhập mà mở trang bảng: đưa về màn đăng nhập thay vì trả JSON 401.
-        # Đường ngắn dễ nhớ: tisabot.<tên miền>/doiquanai mở Đội Quân AI ngay trong TISA BOT (chủ yêu cầu 10/11/2026).
+        # Đường ngắn dễ nhớ: tisabot.<tên miền>/doiquanai mở Đội Quân AI ngay trong TISA Agent (chủ yêu cầu 10/11/2026).
         if path.rstrip("/") in ("/doiquanai", "/doi-quan-ai") and request.method == "GET":
             return RedirectResponse("/#doiquan", status_code=302)
         if (path == TIEN_TO or path == TIEN_TO + "/") and request.method == "GET" and cfgmod.gate_active() \
@@ -324,7 +324,7 @@ def gan(app):
 
     @app.get("/tisa-ban")
     async def _tisa_ban(moi: str = ""):
-        """Tên phiên bản hiện cho người dùng (TiSaBot - V2.69). Số nội bộ trong VERSION giữ nguyên cho bộ cập nhật.
+        """Tên phiên bản hiện cho người dùng (TISA Agent - V2.69). Số nội bộ trong VERSION giữ nguyên cho bộ cập nhật.
         moi=<số nội bộ bản mới nhất> (lấy từ /version): tra tên V của bản đó trong TISA_BAN.json trên nhánh main."""
         goc = Path(__file__).resolve().parent.parent
         try:
@@ -352,8 +352,8 @@ def gan(app):
     app.add_api_route(TIEN_TO + "/{rest:path}", chuyen_tiep, methods=methods, include_in_schema=False)
 
     # Ảnh, video, tệp kết quả của bảng (V2.76, chủ báo 10/11/2026: xem kết quả bị lỗi). Dữ liệu bảng lưu sẵn địa chỉ
-    # "/_blob/<mã>"; khung xem ảnh, thẻ video và nút tải gán thẳng địa chỉ đó nên trình duyệt gọi /_blob/ ở gốc TISA BOT,
-    # không qua /doiquanagent. Nhận luôn ở gốc và chuyển tiếp sang bảng (vẫn qua cổng đăng nhập của TISA BOT).
+    # "/_blob/<mã>"; khung xem ảnh, thẻ video và nút tải gán thẳng địa chỉ đó nên trình duyệt gọi /_blob/ ở gốc TISA Agent,
+    # không qua /doiquanagent. Nhận luôn ở gốc và chuyển tiếp sang bảng (vẫn qua cổng đăng nhập của TISA Agent).
     async def _blob_goc(request: Request, rest: str = ""):
         return await chuyen_tiep(request, "_blob/" + rest)
 

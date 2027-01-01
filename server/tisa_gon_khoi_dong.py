@@ -9,7 +9,7 @@ Mỗi lượt gọi model của Claude Code gửi lại phần cố định: l�
 
 Một vòng việc agentic gọi model hàng chục lần, mỗi lần đọc lại toàn bộ phần đó. Mô-đun này bớt phần không dùng:
 
-1. Công cụ Claude Code mà TISA BOT không bao giờ dùng (hẹn giờ trong phiên, worktree, nhóm agent của Claude Code,
+1. Công cụ Claude Code mà TISA Agent không bao giờ dùng (hẹn giờ trong phiên, worktree, nhóm agent của Claude Code,
    Workflow của Claude Code...) bị chặn ở mọi phiên. Bộ Artifact (trang của claude.ai) chỉ giữ ở chat của chủ,
    Telegram và bot; Đội Quân, việc nền, vòng học, chấm điểm... thì bỏ.
 2. Vòng học chỉ đọc (learn.py) chỉ có Read/Glob/Grep và không có danh sách skill: lời dặn của nó đã kèm skill cần biết.
@@ -31,7 +31,7 @@ from pathlib import Path
 
 _MARK = "_tisa_gon_khoi_dong"
 
-# Công cụ Claude Code TISA BOT không dùng ở phiên nào. Hẹn giờ trong phiên chết theo phiên (xem reminders.CONG_CU_HEN_TAM),
+# Công cụ Claude Code TISA Agent không dùng ở phiên nào. Hẹn giờ trong phiên chết theo phiên (xem reminders.CONG_CU_HEN_TAM),
 # TISA có lịch riêng; quy trình, nhóm agent, worktree, thông báo app là của ứng dụng Claude Code, không phải của TISA.
 CHAN_LUON = ("Workflow", "CronCreate", "CronDelete", "CronList", "ScheduleWakeup", "RemoteTrigger",
              "EnterWorktree", "ExitWorktree", "ReportFindings", "PushNotification", "DesignSync", "McpTaskCheck",

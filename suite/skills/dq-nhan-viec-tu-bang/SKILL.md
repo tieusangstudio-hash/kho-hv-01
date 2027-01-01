@@ -32,7 +32,7 @@ B="{{BANG}}"
 - `--append` lúc nộp là **một câu tóm tắt** cho chủ đọc lướt. Lúc đang làm thì `--append` là tiến độ.
 - `xong` bị từ chối khi còn phần chưa làm mà làm được ngay: làm nốt rồi mới chốt.
 
-Bộ não từng nhân sự nằm ở trường `settings` của việc: `model` và `effort` là Claude (chính), `gpt` và `gptEffort` là ChatGPT dự phòng. Khi giao phần cho thành viên, đặt đúng model và mức nỗ lực đó; khi TISA BOT đang chạy bằng ChatGPT vì Claude hết lượt, dùng `gpt` và `gptEffort` của người phụ trách.
+Bộ não từng nhân sự nằm ở trường `settings` của việc: `model` và `effort` là Claude (chính), `gpt` và `gptEffort` là ChatGPT dự phòng. Khi giao phần cho thành viên, đặt đúng model và mức nỗ lực đó; khi TISA Agent đang chạy bằng ChatGPT vì Claude hết lượt, dùng `gpt` và `gptEffort` của người phụ trách.
 
 ## Các bước
 
@@ -52,11 +52,11 @@ Bộ não từng nhân sự nằm ở trường `settings` của việc: `model`
      {"agent":"liem","viec":"Kiểm duyệt 3 bài","dau_ra":"Phiếu kiểm duyệt","deps":[2],"state":"wait"},
      {"agent":"tam","viec":"Gộp bản cuối: 3 bài đã duyệt, kèm nguồn","dau_ra":"KET-QUA.md","deps":[2,3],"state":"wait"}]}
    ```
-   Mã nhân sự trên bảng: `my, linh, hoa, dung, trang, dai, bao, thao, ngoc, phuc, kien, minh, hien, liem, tam`, và `chu` cho việc chỉ chủ làm được (nộp ảnh thật, số liệu, quyết định). Mã skill TISA BOT tương ứng: `dq-<mã>-...` (xem `agents/`). Bốn cộng sự chuyên môn (V4.36) có mã trên bảng: `x-content-pheu-5-tang` (Content Phễu 5 Tầng), `x-thiet-ke-thuong-hieu-pro` (Thiết Kế Thương Hiệu Pro), `x-san-xuat-video-flow` (Sản Xuất Video - Flow), `x-dao-dien-edit-video` (Video Chuyên Gia); ba cộng sự chăm kênh (V4.73): `x-cham-soc-youtube` (Chăm Sóc YouTube), `x-cham-soc-tiktok` (Chăm Sóc TikTok), `x-truc-live-facebook` (Trực Live Facebook); `x-tho-anh-spa` (Thợ Ảnh Spa); `x-tham-thi-truong` (Thám Thị Trường); `x-quan-quy-trinh` (Quân Quy Trình); `x-chuyen-gia-seo` (Chuyên Gia SEO Web); `x-dao-dien-dien-anh` (Đạo Diễn Phim Điện Ảnh); giao qua `tisa_team` thì `assignee` là slug bỏ `x-` (ví dụ `content-pheu-5-tang`). Nhân sự tự thêm (phòng ban mới) có mã `x-...`: xem `"{{PY}}" "$B" doi`, skill riêng ghi ở trường `skill_rieng`.
+   Mã nhân sự trên bảng: `my, linh, hoa, dung, trang, dai, bao, thao, ngoc, phuc, kien, minh, hien, liem, tam`, và `chu` cho việc chỉ chủ làm được (nộp ảnh thật, số liệu, quyết định). Mã skill TISA Agent tương ứng: `dq-<mã>-...` (xem `agents/`). Bốn cộng sự chuyên môn (V4.36) có mã trên bảng: `x-content-pheu-5-tang` (Content Phễu 5 Tầng), `x-thiet-ke-thuong-hieu-pro` (Thiết Kế Thương Hiệu Pro), `x-san-xuat-video-flow` (Sản Xuất Video - Flow), `x-dao-dien-edit-video` (Video Chuyên Gia); ba cộng sự chăm kênh (V4.73): `x-cham-soc-youtube` (Chăm Sóc YouTube), `x-cham-soc-tiktok` (Chăm Sóc TikTok), `x-truc-live-facebook` (Trực Live Facebook); `x-tho-anh-spa` (Thợ Ảnh Spa); `x-tham-thi-truong` (Thám Thị Trường); `x-quan-quy-trinh` (Quân Quy Trình); `x-chuyen-gia-seo` (Chuyên Gia SEO Web); `x-dao-dien-dien-anh` (Đạo Diễn Phim Điện Ảnh); giao qua `tisa_team` thì `assignee` là slug bỏ `x-` (ví dụ `content-pheu-5-tang`). Nhân sự tự thêm (phòng ban mới) có mã `x-...`: xem `"{{PY}}" "$B" doi`, skill riêng ghi ở trường `skill_rieng`.
    Đăng: `ke-hoach JOB plan.json`. Bảng tự tạo thẻ việc cho từng người và văn phòng 3D chạy theo.
 5. **Làm từng phần theo thứ tự phụ thuộc.** Mỗi phần:
    - `phan JOB N --state run --pct 10` khi bắt đầu.
-   - Nếu TISA BOT có nhóm **Đội Quân AI** và công cụ `tisa_team` dùng được: giao phần đó cho đúng thành viên (`op=dispatch`, `assignee` là slug `dq-...`), ghi trong việc giao: mã việc JOB, số phần N, đầu ra, và "nộp kết quả đầy đủ của phần này lên bảng bằng skill dq-bao-cao-bang". Nhận bàn giao xong thì `lay JOB` xem phần đó đã có nội dung hoặc tệp chưa; chưa có thì nộp thay bằng đúng bản họ vừa làm. Thành viên chạy bằng model và skill riêng của mình.
+   - Nếu TISA Agent có nhóm **Đội Quân AI** và công cụ `tisa_team` dùng được: giao phần đó cho đúng thành viên (`op=dispatch`, `assignee` là slug `dq-...`), ghi trong việc giao: mã việc JOB, số phần N, đầu ra, và "nộp kết quả đầy đủ của phần này lên bảng bằng skill dq-bao-cao-bang". Nhận bàn giao xong thì `lay JOB` xem phần đó đã có nội dung hoặc tệp chưa; chưa có thì nộp thay bằng đúng bản họ vừa làm. Thành viên chạy bằng model và skill riêng của mình.
    - Nếu không: tự làm phần đó trong lượt này, đọc và theo đúng skill của người phụ trách (`skills/dq-<người>/SKILL.md`), giữ giọng và tiêu chuẩn của người đó.
    - Xong: lưu file vào `thu_muc` (ảnh trong `thu_muc/tai-nguyen/`), `phan JOB N --state done --out-file ...` (chỉ chứa kết quả của riêng phần N, không chép phần khác; **bản đầy đủ** chủ dùng được ngay, không phải lời kể đã làm gì). Đặt tên tệp theo phần và nội dung (`2-ba-bai-fanpage.md`), mỗi phần một tệp riêng. Ảnh thì `anh JOB tep --phan N`; video, Word, Excel, PDF thì thêm `--tep` hoặc `ban-giao JOB tep --phan N`. Luôn ghi `--phan N` để chủ thấy tệp nằm đúng người làm.
    - Phần cần anh duyệt (đăng bài công khai, nhắn khách, chi tiền, chiến dịch quảng cáo): làm xong bản sẵn sàng, `--state duyet`, không tự đăng, tự gửi, tự chi.
@@ -94,10 +94,10 @@ Chủ nhắn trong khung **Trao đổi** của một việc trên bảng, gửi 
 0c. **Tin là câu trả lời cho điều đội đang hỏi** (phần của anh hoặc phần `owner`, "Cần anh"): đóng phần đó bằng `phan JOB N --state done --append "Anh trả lời: <ý chính>"`, làm tiếp phần đang chờ câu này, sửa và nộp lại phần đã làm mà câu trả lời làm thay đổi, cập nhật `KET-QUA.md`, chốt lại bằng `xong JOB --status cho-duyet --out-file KET-QUA.md`, rồi mới `tra-loi` một câu nói đã đổi gì. Thiếu ý thì hỏi đúng ý còn thiếu, không hỏi lại từ đầu.
 1. **Trả lời bằng đúng giọng người được nhắn.** Đọc `agents/dq-<nhan_su>*.md` và skill của người đó. Xưng "em", gọi "anh".
 2. **Chủ không rành kỹ thuật.** Trả lời ngắn, từng bước đánh số, ghi đúng tên nút, tên mục anh nhìn thấy trên màn hình (in đậm), không dùng từ chuyên môn. Không chắc giao diện ra sao thì mở xem trước rồi mới hướng dẫn.
-3. **`kieu: lam-giup` (nhờ làm giúp trên máy): nhờ Claude điều khiển máy.** TISA BOT không tự bấm chuột trên giao diện. Việc cần thao tác trên màn hình (đăng nhập, bấm nút, kết nối tài khoản, cài đặt trong trang web) thì giao cho **Claude** (app Claude trên máy anh, có điều khiển máy và Claude in Chrome):
-   - Việc làm được bằng lệnh máy thì TISA BOT tự làm luôn, không cần nhờ Claude.
+3. **`kieu: lam-giup` (nhờ làm giúp trên máy): nhờ Claude điều khiển máy.** TISA Agent không tự bấm chuột trên giao diện. Việc cần thao tác trên màn hình (đăng nhập, bấm nút, kết nối tài khoản, cài đặt trong trang web) thì giao cho **Claude** (app Claude trên máy anh, có điều khiển máy và Claude in Chrome):
+   - Việc làm được bằng lệnh máy thì TISA Agent tự làm luôn, không cần nhờ Claude.
    - Còn lại: viết **lời nhờ Claude** bằng tiếng Anh vào `loi-nho-claude.md` theo mẫu dưới, đủ ngữ cảnh để một phiên Claude mới hiểu ngay (việc gì, đang ở bước nào, đội đã tìm ra gì, xong khi nào).
-   - Chạy `"{{PY}}" "$B" nho-claude loi-nho-claude.md --gui`: chép lời nhờ, mở app Claude, mở cuộc trò chuyện mới, dán và gửi. Kết quả `dan: false` nghĩa là máy chưa cho TISA BOT bấm phím: lời nhờ vẫn nằm sẵn trong bộ nhớ tạm và app Claude đã mở.
+   - Chạy `"{{PY}}" "$B" nho-claude loi-nho-claude.md --gui`: chép lời nhờ, mở app Claude, mở cuộc trò chuyện mới, dán và gửi. Kết quả `dan: false` nghĩa là máy chưa cho TISA Agent bấm phím: lời nhờ vẫn nằm sẵn trong bộ nhớ tạm và app Claude đã mở.
    - Trả lời anh kèm lời nhờ: `"{{PY}}" "$B" tra-loi MSG_ID --from <nhan_su> --text-file tra-loi.md --claude-prompt-file loi-nho-claude.md`. Trong `tra-loi.md` nói rõ: "Em đã nhờ Claude làm và gửi sẵn" hoặc "Anh mở app Claude, bấm Cmd+V rồi Enter". Bảng hiện nút **Sao chép lời nhờ** và **Mở app Claude** cho anh.
    - Mẫu lời nhờ:
      ```
@@ -105,7 +105,7 @@ Chủ nhắn trong khung **Trao đổi** của một việc trên bảng, gửi 
 
      TASK: <việc cần làm, cụ thể>
      CONTEXT: <việc gốc trên bảng, phần mấy, đội đã kiểm tra được gì, trang/app cần mở, đường dẫn>
-     DONE WHEN: <dấu hiệu xong, ví dụ: Fanpage doanh nghiệp hiện "Đã kết nối" trong TISA BOT > Kết nối>
+     DONE WHEN: <dấu hiệu xong, ví dụ: Fanpage doanh nghiệp hiện "Đã kết nối" trong TISA Agent > Kết nối>
 
      RULES:
      - Never type passwords, 2FA codes or card numbers. When a sign-in is needed, open the page and ask him to sign in himself, then continue.
@@ -195,7 +195,7 @@ Chủ bấm **Tạo phòng ban mới** ở trang Đội ngũ và gõ (hoặc nó
    - Tên phòng ngắn, rõ việc ("Phòng Chăm Sóc Khách Hàng"). Không trùng phòng đang có; mong muốn trùng việc một phòng cũ thì nói rõ trong tóm tắt và vẫn làm phòng mới chuyên hơn.
    - Nhân sự: tên người Việt dễ nhớ + việc (kiểu Linh Content, Đại Quảng Cáo), không trùng tên người đang có, chức danh, 3 đến 6 việc cụ thể, đầu vào nhận từ ai, đầu ra là gì.
    - **Nối vào quy trình của Tâm**: phòng mới nhận việc từ phòng nào (`sau` = mã phòng đứng trước trong luồng, ví dụ `tu-van`), bàn giao cho ai (mã hoặc tên người), nội dung công khai qua Liêm kiểm duyệt, kết quả về Tâm gom báo cáo.
-3. **Đóng gói kỹ năng cho từng người** trong bộ não TISA BOT:
+3. **Đóng gói kỹ năng cho từng người** trong bộ não TISA Agent:
    - `skills/dq-<mã-ngắn>/SKILL.md` (chép thêm một bản vào `.claude/skills/dq-<mã-ngắn>/SKILL.md`): frontmatter `name`, `description` (khi nào dùng), rồi vai trò, các bước làm, mẫu đầu ra, luật an toàn, cách báo lên bảng bằng skill `dq-bao-cao-bang`. Theo đúng khuôn các skill `dq-...` đang có.
    - Hồ sơ trợ lý `agents/dq-<mã-ngắn>.md` theo khuôn các tệp `agents/dq-...` đang có (giọng, xưng hô, phạm vi, skill dùng).
    - Nếu `tim_tren_github`: tham khảo kỹ năng có sẵn ở kho uy tín, đọc kỹ, ghi nguồn; không chạy mã, không cài gói lạ.
@@ -228,8 +228,8 @@ Chủ gửi ở trang **Nạp kiến thức**: tệp (video, ghi âm, PDF, Word,
    - Bản gốc hoặc bản chép lời vào `raw/` (tên `YYYY-MM-DD-<ten-ngan>.md`, có link nguồn). Không sửa tệp đã có trong `raw/`.
    - Trang tóm tắt nguồn `wiki/sources/YYYY-MM-DD-<ten-ngan>.md`; cập nhật hoặc tạo trang `wiki/concepts/`, `wiki/entities/` liên quan, nối liên kết `[[...]]`; mâu thuẫn với trang cũ thì giữ cả hai và ghi rõ.
    - Thêm vào `index.md` và một dòng `## [YYYY-MM-DD] ingest | ...` vào cuối `log.md`.
-   - Bộ não Obsidian tự chép vào TISA BOT (`Bo nao thu 2 - Desktop`) trong 10 phút.
-5. **Nạp vào bộ não TISA BOT** (`bo_nao_tisa_bot`): ghi trang chắt lọc vào `wiki/Van-phong-AI/kien-thuc/YYYY-MM-DD-<ten-ngan>.md` (bắt buộc có hai mục `## Đã học được gì` và `## Sẽ áp dụng thế nào` ngay sau Thẻ nguồn, rồi ý chính, khung làm ngay, link trang Obsidian). Điều đội phải nhớ lâu (quy tắc, câu trả lời khách, giá, lịch) thì thêm vào bộ nhớ dài hạn của TISA BOT.
+   - Bộ não Obsidian tự chép vào TISA Agent (`Bo nao thu 2 - Desktop`) trong 10 phút.
+5. **Nạp vào bộ não TISA Agent** (`bo_nao_tisa_bot`): ghi trang chắt lọc vào `wiki/Van-phong-AI/kien-thuc/YYYY-MM-DD-<ten-ngan>.md` (bắt buộc có hai mục `## Đã học được gì` và `## Sẽ áp dụng thế nào` ngay sau Thẻ nguồn, rồi ý chính, khung làm ngay, link trang Obsidian). Điều đội phải nhớ lâu (quy tắc, câu trả lời khách, giá, lịch) thì thêm vào bộ nhớ dài hạn của TISA Agent.
 6. **Gửi bản bóc tách lên bảng** để chủ xem và sửa (nút **Xem chi tiết bóc tách**): `"{{PY}}" "$B" boc-tach JOB --tom-tat "<3 đến 5 câu: nguồn nói gì, đã học được gì, sẽ áp dụng vào đâu, bóc bằng mô hình nào và nỗ lực nào>" --tep "obsidian:<đường dẫn đầy đủ trang wiki/sources vừa ghi>" --tep "tisa_bot:<đường dẫn đầy đủ trang wiki/Van-phong-AI/kien-thuc vừa ghi>"`. Thêm `--tep` cho trang concepts quan trọng nếu có.
 7. **Chốt**: kết quả từng phần là bản bóc tách ngắn; `xong JOB --status xong --summary "Đã nạp ...: N ý chính, áp dụng cho ..., trang Obsidian ..."`. Nguồn không đọc được thì nói rõ, không giả là đã nạp.
 8. **Chủ nhắn sửa bản bóc tách** (tin nhắn trong việc này, hoặc anh đã tự sửa và bấm Lưu trên bảng): đọc lại trang hiện có trên máy (có thể đã là bản anh sửa, giữ nguyên phần anh viết), sửa đúng ý anh, ghi lại `log.md`, rồi chạy lại `boc-tach` để bảng hiện bản mới, và `tra-loi` báo anh đã sửa gì.
@@ -240,13 +240,13 @@ Việc này KHÔNG còn tự chạy mỗi đêm (mặc định tắt từ 19/11/
 
 1. **Kế hoạch ngay**, gọn: phần quét hội thoại khách (`thao` hoặc `ngoc`), phần quét việc và hướng dẫn của chủ (`tam`), phần nạp bộ não (`tam`).
 2. **Quét dữ liệu mới từ `tu_luc`**:
-   - Hội thoại với khách: Hộp thư TISA BOT (Fanpage Messenger, Zalo, bình luận), phiên chat của các bot trả lời khách.
-   - Chủ giao và hướng dẫn: việc trên bảng (`hang-doi` không cần; xem kết quả các việc có `updated` sau `tu_luc`), góp ý khi duyệt, tin nhắn trong khung Trao đổi (`"{{PY}}" "$B" doi`, `"{{PY}}" "$B" lay JOB`), các cuộc chat chủ với TISA BOT.
+   - Hội thoại với khách: Hộp thư TISA Agent (Fanpage Messenger, Zalo, bình luận), phiên chat của các bot trả lời khách.
+   - Chủ giao và hướng dẫn: việc trên bảng (`hang-doi` không cần; xem kết quả các việc có `updated` sau `tu_luc`), góp ý khi duyệt, tin nhắn trong khung Trao đổi (`"{{PY}}" "$B" doi`, `"{{PY}}" "$B" lay JOB`), các cuộc chat chủ với TISA Agent.
    - Tài liệu và kiến thức mới đã nạp, kết quả việc đã xong.
 3. **Chưng cất** theo kỹ năng `dq-boc-tach-kien-thuc` (mô hình `opus` nỗ lực cao, không dùng `fable`, có lượt soát lỗi): tối đa 10 điều mới thật sự đáng nhớ, mỗi điều có nguồn (cuộc chat, việc nào, ngày): câu khách hay hỏi và câu trả lời đã chốt được; phản đối mới và cách xử lý; điều chủ thích, không thích, quy tắc mới anh đặt; số liệu mới có ngày đo; lỗi đội đã mắc và cách tránh. Không chép nguyên văn tin nhắn có số điện thoại, địa chỉ, chuyển khoản của khách: chỉ giữ ý.
 4. **Nạp**:
    - Obsidian: một trang `wiki/analyses/YYYY-MM-DD-chung-cat-dem.md` (theo quy tắc trong `so_tay_obsidian`), cập nhật trang `wiki/` liên quan (ví dụ trang tư vấn TISA, câu hỏi thường gặp), thêm `index.md` và một dòng `log.md`.
-   - TISA BOT: cập nhật `wiki/Van-phong-AI/` và bộ nhớ dài hạn; câu trả lời khách mới đã được chủ xác nhận thì thêm vào tài liệu tư vấn mà bot Fanpage, Zalo đọc. Điều chưa được xác nhận thì ghi "chờ chủ xác nhận", không đưa cho bot trả lời khách.
+   - TISA Agent: cập nhật `wiki/Van-phong-AI/` và bộ nhớ dài hạn; câu trả lời khách mới đã được chủ xác nhận thì thêm vào tài liệu tư vấn mà bot Fanpage, Zalo đọc. Điều chưa được xác nhận thì ghi "chờ chủ xác nhận", không đưa cho bot trả lời khách.
 5. Không có gì mới thì vẫn chốt, ghi "Hôm nay không có kiến thức mới đáng nạp".
 6. **Gửi bản chưng cất lên bảng**: `"{{PY}}" "$B" boc-tach JOB --tom-tat "<các điều mới chính>" --tep "obsidian:<trang wiki/analyses vừa ghi>" --tep "tisa_bot:<trang Van-phong-AI vừa ghi>"`.
 7. **Chốt**: `xong JOB --status xong --summary "Đã chưng cất N điều mới: ..."`.

@@ -275,7 +275,7 @@
     h += '<div class="the"><h2>Nội dung bài quảng cáo (sẵn để dùng)</h2>' + (k.noi_dung.tieu_de ? "<p><b>" + esc(k.noi_dung.tieu_de) + "</b></p>" : "") + '<div class="pa-ai" style="margin-top:0">' + esc(k.noi_dung.noi_dung_bai) + "</div>" +
       (k.noi_dung.cta ? '<p class="mo" style="margin:8px 0 0">Nút kêu gọi: <b>' + esc(k.noi_dung.cta) + "</b></p>" : "") + '<p style="margin:10px 0 0"><b>Hình, video cần chuẩn bị:</b> ' + esc(k.hinh_video) + "</p></div>";
     if (k.thieu.length) h += '<div class="the" style="border-color:var(--vang)"><h3>AI cần anh bổ sung thêm</h3><ul style="margin:6px 0 0;padding-left:20px">' + k.thieu.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><p class="mo" style="margin:8px 0 0;font-size:13px">Nói hoặc gõ thêm vào ô bên trên rồi bấm phân tích lại.</p></div>';
-    h += '<div class="the"><h2>Hướng dẫn chi tiết từng bước</h2><p class="sub">Bước có nhãn <b>AI làm được</b> thì TISA BOT hoặc cộng sự làm giúp anh. Bước <b>Anh làm</b> là phần phải do chính anh bấm hoặc quyết.</p><ol class="tk-buoc">' +
+    h += '<div class="the"><h2>Hướng dẫn chi tiết từng bước</h2><p class="sub">Bước có nhãn <b>AI làm được</b> thì TISA Agent hoặc cộng sự làm giúp anh. Bước <b>Anh làm</b> là phần phải do chính anh bấm hoặc quyết.</p><ol class="tk-buoc">' +
       k.buoc.map(function (b) { return "<li><b>" + esc(b.ten) + '</b> <span class="pa-hd ' + (b.ai_lam ? "pa-tang" : "pa-giam") + '">' + (b.ai_lam ? "AI làm được" : "Anh làm") + "</span><br>" + esc(b.chi_tiet) + "</li>"; }).join("") + "</ol>" +
       (k.dau_hieu_tot.length ? '<h3 style="margin-top:12px">Chạy tốt khi</h3><ul style="margin:4px 0 0;padding-left:20px">' + k.dau_hieu_tot.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
       (k.khi_nao_dung ? '<p style="margin:10px 0 0"><b>Khi nào dừng hoặc đổi:</b> ' + esc(k.khi_nao_dung) + "</p>" : "") +
@@ -491,7 +491,7 @@
     return h;
   }
   /* ---------- giao việc cho cộng sự quảng cáo ---------- */
-  var TT_VIEC = { "hang-doi": "Chờ TISA BOT nhận việc", "dang-chay": "Đang làm", "can-sua": "Đang sửa theo góp ý", "da-duyet": "Đã duyệt, đang làm tiếp", "cho-duyet": "Làm xong, chờ anh duyệt", "xong": "Xong", "dung": "Đang tạm dừng", "cho-that": "Chờ thao tác thật" };
+  var TT_VIEC = { "hang-doi": "Chờ TISA Agent nhận việc", "dang-chay": "Đang làm", "can-sua": "Đang sửa theo góp ý", "da-duyet": "Đã duyệt, đang làm tiếp", "cho-duyet": "Làm xong, chờ anh duyệt", "xong": "Xong", "dung": "Đang tạm dừng", "cho-that": "Chờ thao tác thật" };
   var TT_PHAN = { wait: "Chờ", recv: "Đã nhận", run: "Đang làm", done: "Xong", duyet: "Chờ anh duyệt", owner: "Cần anh làm", err: "Kẹt", sua: "Đang sửa", given: "Đã giao", that: "Đang làm thật" };
   async function taiCS() {
     var nen = S.nen; if (!nen || CSDS[nen] !== undefined) return;
@@ -503,7 +503,7 @@
   function giaoHtml() {
     var h = "";
     if (GV) {
-      var st = GV.st || {}, tt = TT_VIEC[st.status] || "Đã gửi, chờ TISA BOT nhận";
+      var st = GV.st || {}, tt = TT_VIEC[st.status] || "Đã gửi, chờ TISA Agent nhận";
       h += '<div class="tl-gv"><div class="hang" style="justify-content:space-between"><b>🚀 Đã giao cho ' + esc(GV.cs.ten) + '</b><span class="nhan-tt ' + (st.xong ? "ok" : "dung") + '">' + (st.xong ? "●" : "◌") + " " + esc(tt) + '</span></div><div class="mo" style="font-size:12.5px">' + esc(GV.cs.chuc_danh || "") + (GV.cs.phong ? " · " + esc(GV.cs.phong) : "") + "</div>";
       if (st.plan && st.plan.length) h += '<div style="margin-top:8px">' + st.plan.map(function (p) { return '<div class="tl-gv-p"><b>' + esc(p.ten || p.agent) + '</b> <span class="mo">' + esc(TT_PHAN[p.state] || p.state || "") + (p.pct && p.state === "run" ? " " + p.pct + "%" : "") + "</span>" + ((p.log && p.log.length) ? '<div class="mo" style="font-size:12.5px">' + esc(p.log[p.log.length - 1]) + "</div>" : "") + "</div>"; }).join("") + "</div>";
       else h += '<div class="mo" style="font-size:13px;margin-top:6px">' + (st.status === "hang-doi" || !st.status ? "Tâm Tổng Quản đang nhận việc và chuyển cho " + esc(GV.cs.ten) + "..." : "Đang chờ kế hoạch từ Tâm...") + "</div>";
@@ -514,7 +514,7 @@
     }
     /* HAI nút lên chiến dịch, anh tự chọn:
        ⚡ AI lên tự động = giao cộng sự quảng cáo làm qua API/MCP (cần kết nối có quyền tạo chiến dịch).
-       🌐 AI bấm trên trình duyệt = TISA BOT mở trang quản lý quảng cáo và tự bấm (luôn dùng được).
+       🌐 AI bấm trên trình duyệt = TISA Agent mở trang quản lý quảng cáo và tự bấm (luôn dùng được).
        Phía trên là khung báo API, MCP, trình duyệt đã sẵn sàng chưa. */
     var dg = duongGiao(), ds = CSDS[S.nen], loi = CS_LOI[S.nen], csOk = !!(ds && ds.length);
     h += '<div class="tl-giao">' + khungKn(dg);
@@ -563,13 +563,13 @@
     var lyDo = mcpGhi ? "đã có kết nối MCP có quyền tạo chiến dịch" : apiOk ? "đã nối bằng API (cần mã có quyền Quản lý chiến dịch, thiếu quyền thì cộng sự báo và anh đổi sang trình duyệt)" : mcpDoc ? "Kết nối MCP mới chỉ đọc số liệu, chưa tạo được chiến dịch" : "Chưa nối API hay MCP cho " + tenTrang;
     return { duong: DUONG_TAY || (san ? "api" : "td"), san: san, lyDo: lyDo };
   }
-  /* Cách 2: lưu phiếu rồi giao thẳng cho TISA BOT (tự cấp Toàn quyền, không xóa tệp) */
+  /* Cách 2: lưu phiếu rồi giao thẳng cho TISA Agent (tự cấp Toàn quyền, không xóa tệp) */
   async function cach2() {
     if (!(Number(S.ngan_sach_ngay) > 0)) { tb("Nhập ngân sách mỗi ngày trước nhé."); return; }
     tb("Đang chuẩn bị phiếu...");
     var j = await luu(); if (!j) return;
     if (!j.lenh_tisabot) { tb("Chưa soạn được lời nhờ. Anh thử lưu nháp rồi bấm lại."); return; }
-    tb("Đã giao cho TISA BOT, xem tiến độ ở khung chat.");
+    tb("Đã giao cho TISA Agent, xem tiến độ ở khung chat.");
     if (window.TisaQC && window.TisaQC.nho) window.TisaQC.nho(j.lenh_tisabot, "Tạo chiến dịch quảng cáo");
   }
   async function giaoViec() {

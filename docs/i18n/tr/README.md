@@ -1,13 +1,13 @@
 <!-- translated-from: README.md sha256:99109aa6e1cd -->
 <div align="center">
 
-<a href="https://tisaos.com"><img src="../../assets/social-preview.png" width="100%" alt="TISA BOT: Yapay Zekâ İş Gücünüz. En iyi yapay zekâyı asla kaçırmayın. Açık kaynaklı, kendi sunucunuzda barındırılan, tisaos.com"></a>
+<a href="https://tisaos.com"><img src="../../assets/social-preview.png" width="100%" alt="TISA Agent: Yapay Zekâ İş Gücünüz. En iyi yapay zekâyı asla kaçırmayın. Açık kaynaklı, kendi sunucunuzda barındırılan, tisaos.com"></a>
 
-# TISA BOT
+# TISA Agent
 
 ### Yapay zekâ iş gücünüz. En iyi yapay zekâyı asla kaçırmayın.
 
-TISA BOT; **Claude, ChatGPT, Gemini, Grok** ve seçtiğiniz modelleri kendi makinenizde veya sunucunuzda 7/24 çalışan tek bir iş gücüne dönüştürür. Her iş arkadaşı bir role sahiptir, aynı belleği ve araçları paylaşır ve arka planda çalışmaya devam eder. Daha iyi bir model çıktığında geçiş yapın ve öğrendikleri her şeyi koruyun.
+TISA Agent; **Claude, ChatGPT, Gemini, Grok** ve seçtiğiniz modelleri kendi makinenizde veya sunucunuzda 7/24 çalışan tek bir iş gücüne dönüştürür. Her iş arkadaşı bir role sahiptir, aynı belleği ve araçları paylaşır ve arka planda çalışmaya devam eder. Daha iyi bir model çıktığında geçiş yapın ve öğrendikleri her şeyi koruyun.
 
 **🌐 Web Sitesi: [tisaos.com](https://tisaos.com)** · Açık kaynaklı · Kendi sunucunuzda · 14 yapay zekâ sağlayıcısı
 
@@ -39,11 +39,11 @@ TISA BOT; **Claude, ChatGPT, Gemini, Grok** ve seçtiğiniz modelleri kendi maki
 
 [🇬🇧 English](../../../README.md) · [🇻🇳 Tiếng Việt](../vi/README.md) · [🇨🇳 简体中文](../zh/README.md) · [🇪🇸 Español](../es/README.md) · [🇯🇵 日本語](../ja/README.md) · [🇮🇳 हिन्दी](../hi/README.md) · [🇧🇷 Português](../pt-BR/README.md) · [🇰🇷 한국어](../ko/README.md) · [🇷🇺 Русский](../ru/README.md) · [🇩🇪 Deutsch](../de/README.md) · [🇫🇷 Français](../fr/README.md) · [🇮🇩 Bahasa Indonesia](../id/README.md) · 🇹🇷 **Türkçe** · [🌍 Çeviriye yardım edin](../../../CONTRIBUTING.md#translations)
 
-[Web Sitesi](https://tisaos.com) · [Hızlı Başlangıç](#-hızlı-başlangıç) · [Neden TISA BOT?](#-neden-tisa) · [Beyinler](#-15-beyin-tek-araç-kutusu) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Belgeler](../../../docs/en/README.md) · [Destek](#-tisa-osu-destekleyin)
+[Web Sitesi](https://tisaos.com) · [Hızlı Başlangıç](#-hızlı-başlangıç) · [Neden TISA Agent?](#-neden-tisa) · [Beyinler](#-15-beyin-tek-araç-kutusu) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Belgeler](../../../docs/en/README.md) · [Destek](#-tisa-osu-destekleyin)
 
 <br>
 
-<img src="../../../docs/assets/screenshots/graph.jpg" alt="1.633 not ve 2.413 bağlantıya sahip gerçek bir beyin üzerinde TISA BOT panosu: solda dosya ağacı, ortada bilgi grafiği ve altta sohbet çubuğu" width="100%">
+<img src="../../../docs/assets/screenshots/graph.jpg" alt="1.633 not ve 2.413 bağlantıya sahip gerçek bir beyin üzerinde TISA Agent panosu: solda dosya ağacı, ortada bilgi grafiği ve altta sohbet çubuğu" width="100%">
 
 </div>
 
@@ -51,7 +51,7 @@ TISA BOT; **Claude, ChatGPT, Gemini, Grok** ve seçtiğiniz modelleri kendi maki
 
 ## ⚡ Hızlı Başlangıç
 
-**Kolay yol: kendi yapay zekânızın kurmasına izin verin.** Makinenizdeki Claude Code veya Codex'e bu depo bağlantısını verin ve *"install TISA BOT for me"* deyin. Yalnızca tek bir komut çalıştırması gerekir:
+**Kolay yol: kendi yapay zekânızın kurmasına izin verin.** Makinenizdeki Claude Code veya Codex'e bu depo bağlantısını verin ve *"install TISA Agent for me"* deyin. Yalnızca tek bir komut çalıştırması gerekir:
 
 | Makine | Tek komut her şeyi kurar |
 |---|---|
@@ -62,17 +62,17 @@ TISA BOT; **Claude, ChatGPT, Gemini, Grok** ve seçtiğiniz modelleri kendi maki
 Ardından **http://localhost:7777** adresini açın. Kurucu; Python'ı, dört abonelik CLI beynini (`claude`, `codex`, `agy`, `grok`) ve bir `.env` dosyasını kurar, ardından sunucuyu başlatır. Her beyine **panonun Models sayfasından** giriş yaparsınız; artık komut yazmanız gerekmez.
 
 > [!NOTE]
-> TISA BOT zaten çalışıyorken ek bir CLI **kurduysanız**, **TISA BOT'i yeniden başlatın.** Çalışan bir süreç başlatıldığı andaki PATH değerini korur, bu nedenle sonradan kurulan bir CLI'ı göremez.
+> TISA Agent zaten çalışıyorken ek bir CLI **kurduysanız**, **TISA Agent'i yeniden başlatın.** Çalışan bir süreç başlatıldığı andaki PATH değerini korur, bu nedenle sonradan kurulan bir CLI'ı göremez.
 
 <p align="center">
-<img src="../../../docs/assets/diagrams/install-terminal.svg" width="100%" alt="Animasyonlu terminal: tek satırlık kurucu Python'ı, dört abonelik CLI beynini ve bir .env dosyasını kurar, ardından TISA BOT'in http://localhost:7777 adresinde çalıştığını bildirir">
+<img src="../../../docs/assets/diagrams/install-terminal.svg" width="100%" alt="Animasyonlu terminal: tek satırlık kurucu Python'ı, dört abonelik CLI beynini ve bir .env dosyasını kurar, ardından TISA Agent'in http://localhost:7777 adresinde çalıştığını bildirir">
 </p>
 
 ---
 
-## 🤔 Neden TISA BOT?
+## 🤔 Neden TISA Agent?
 
-TISA BOT bir sohbet botu **değildir**. Kendi makinenizde veya VPS'inizde çalışan **kendi sunucunuzda barındırılan bir ajan yapay zekâsıdır**: dosyaları okur ve yazar, MCP üzerinden araçları çağırır, becerileri çalıştırır, arka plan işlerini kuyruğa alır ve kendini zamanlar. Tüm bunlar, zamanla bilgi biriktiren bir **İkinci Beyin** (bellek + wiki) ile **sesle kontrol edilen bir panonun** arkasında yer alır.
+TISA Agent bir sohbet botu **değildir**. Kendi makinenizde veya VPS'inizde çalışan **kendi sunucunuzda barındırılan bir ajan yapay zekâsıdır**: dosyaları okur ve yazar, MCP üzerinden araçları çağırır, becerileri çalıştırır, arka plan işlerini kuyruğa alır ve kendini zamanlar. Tüm bunlar, zamanla bilgi biriktiren bir **İkinci Beyin** (bellek + wiki) ile **sesle kontrol edilen bir panonun** arkasında yer alır.
 
 ### Kimsenin sizi uyarmadığı satıcı kilitlenmesi
 
@@ -87,9 +87,9 @@ Bunların hepsi satıcının sunucularında, satıcının biçiminde durur. Sonr
 
 Bu yüzden kalırsınız. Eski model hâlâ en iyisi olduğu için değil, ayrılmak sıfırdan başlamak anlamına geldiği için. Ve satıcı fiyatları artırdığında, limitleri daralttığında, bir modeli emekliye ayırdığında veya hesabınızı kilitlediğinde bir B planınız yoktur.
 
-### TISA BOT bunu tersine çevirir: modeli kiralayın, beyne sahip olun
+### TISA Agent bunu tersine çevirir: modeli kiralayın, beyne sahip olun
 
-TISA BOT'te model, değiştirebileceğiniz bir parçadır. Oluşturduğunuz her şey açabileceğiniz dosyalar olarak sizinle birlikte yaşar:
+TISA Agent'te model, değiştirebileceğiniz bir parçadır. Oluşturduğunuz her şey açabileceğiniz dosyalar olarak sizinle birlikte yaşar:
 
 | Oluşturduğunuz şey | Nerede yaşar | Biçim |
 |---|---|---|
@@ -104,13 +104,13 @@ Bunun size kazandırdıkları:
 
 - **Yeni bir model mi çıktı? Models sayfasından geçin ve devam edin.** Aynı belleği okur, aynı becerileri, ajanları ve iş akışlarını çalıştırır ve MCP Hub üzerinden aynı bağlantıları çağırır. Taşınacak veya yeniden kurulacak hiçbir şey yok.
 - **Aynı anda birden fazla beyin kullanın.** Sohbet için güçlü bir model, arka plan işleri için daha ucuz bir model, gizli notlar için yerel bir Ollama modeli: hepsi aynı beyin üzerinde çalışır.
-- **TISA BOT olmadan da okunabilir.** Beyniniz bir markdown klasörüdür. Obsidian'da veya herhangi bir düzenleyicide açın. TISA BOT yarın ortadan kaybolsa bile bilginiz düz metin olarak hâlâ orada olur.
+- **TISA Agent olmadan da okunabilir.** Beyniniz bir markdown klasörüdür. Obsidian'da veya herhangi bir düzenleyicide açın. TISA Agent yarın ortadan kaybolsa bile bilginiz düz metin olarak hâlâ orada olur.
 - **Sürümlenmiş ve taşınabilir.** Her öğrenme adımı tek dokunuşla geri alabileceğiniz bir git commit'idir ve tüm beyin dizüstü bilgisayarınız ile VPS'iniz arasında paylaşılan kendi özel GitHub deponuza eşitlenebilir.
-- **Verileriniz kendi donanımınızda kalır.** Arada bir TISA BOT bulutu yoktur. Bir istek yalnızca onun için seçtiğiniz model sağlayıcısına gider ve yerel bir Ollama modeliyle makinenizden asla çıkmaz.
+- **Verileriniz kendi donanımınızda kalır.** Arada bir TISA Agent bulutu yoktur. Bir istek yalnızca onun için seçtiğiniz model sağlayıcısına gider ve yerel bir Ollama modeliyle makinenizden asla çıkmaz.
 
-### Sıradan bir sohbet botunun yanında TISA BOT
+### Sıradan bir sohbet botunun yanında TISA Agent
 
-| | Sıradan bir sohbet botu | **TISA BOT** |
+| | Sıradan bir sohbet botu | **TISA Agent** |
 |---|---|---|
 | **Beyin** | Tek bir modele kilitli, ileti başına durumsuz bir API çağrısı | **Değiştirilebilir**: Her biri tam araç setine, MCP'ye, becerilere ve oturumlara sahip 15 sağlayıcı; Ollama üzerinden kendi makinenizde çalışan modeller dahil |
 | **Bellek** | Her oturumdan sonra unutur | Sizi hatırlayan ve her sohbette derinleşen **yaşayan bir İkinci Beyin** |
@@ -120,20 +120,20 @@ Bunun size kazandırdıkları:
 | **İşiniz** | Satıcının sunucularında, satıcının biçiminde kalır | **Makinenizde düz dosyalar**: geçmiş, bellek, beceriler, ajanlar ve iş akışları herhangi bir yeni modele taşınır |
 | **Dağıtım** | Başka birinin bulutu | **Kendi sunucunuzda**: tek tıkla [Hostinger](https://www.hostinger.com?REFERRALCODE=TISAOS), Docker veya herhangi bir VPS |
 
-> 💡 **Felsefe: yetenek modelde değil, TISA BOT'te yaşar.** Her beyin tek bir paylaşılan bağlantı merkezi (MCP Hub) aracılığıyla aynı araç kutusunu alır. Claude'dan Gemini'ye geçmek size yalnızca CLI motorlarının sahip olduğu kabuk erişimi dışında hiçbir şey kaybettirmez.
+> 💡 **Felsefe: yetenek modelde değil, TISA Agent'te yaşar.** Her beyin tek bir paylaşılan bağlantı merkezi (MCP Hub) aracılığıyla aynı araç kutusunu alır. Claude'dan Gemini'ye geçmek size yalnızca CLI motorlarının sahip olduğu kabuk erişimi dışında hiçbir şey kaybettirmez.
 
 <p align="center">
-<img src="../../../docs/assets/diagrams/chat-to-action.svg" width="100%" alt="Animasyonlu diyagram: TISA BOT'e bir sohbet iletisi gelir; TISA BOT doğrudan yanıtlamaktan bir görevi kuyruğa almaya, bir ajan, iş akışı, hatırlatıcı veya döngü oluşturmaya kadar işi bitiren en küçük aracı seçer">
+<img src="../../../docs/assets/diagrams/chat-to-action.svg" width="100%" alt="Animasyonlu diyagram: TISA Agent'e bir sohbet iletisi gelir; TISA Agent doğrudan yanıtlamaktan bir görevi kuyruğa almaya, bir ajan, iş akışı, hatırlatıcı veya döngü oluşturmaya kadar işi bitiren en küçük aracı seçer">
 </p>
 
 ---
 
 ## 🧠 15 beyin, tek araç kutusu
 
-**Models** sayfasından beyni seçin ve istediğiniz zaman değiştirin. TISA BOT bugün **15 sağlayıcıyı** desteklemektedir.
+**Models** sayfasından beyni seçin ve istediğiniz zaman değiştirin. TISA Agent bugün **15 sağlayıcıyı** desteklemektedir.
 
 <p align="center">
-<img src="../../../docs/assets/diagrams/swappable-brain.svg" width="100%" alt="Animasyonlu diyagram: ortada araç kutusuyla (MCP Hub, Beceriler, İkinci Beyin, Görevler, Zamanlamalar, Eklentiler) TISA BOT çekirdeği yer alırken, beyinler sırayla takılır ve her araç yanmaya devam eder">
+<img src="../../../docs/assets/diagrams/swappable-brain.svg" width="100%" alt="Animasyonlu diyagram: ortada araç kutusuyla (MCP Hub, Beceriler, İkinci Beyin, Görevler, Zamanlamalar, Eklentiler) TISA Agent çekirdeği yer alırken, beyinler sırayla takılır ve her araç yanmaya devam eder">
 </p>
 
 | Beyin | Ödeme şekli | Kabuk, web, alt ajanlar |
@@ -142,16 +142,16 @@ Bunun size kazandırdıkları:
 | **ChatGPT** (Codex üzerinden) | ChatGPT planınız | ✅ |
 | **Grok Build** | SuperGrok veya X Premium+ planınız | ✅ |
 | **Antigravity CLI** | Google planınız (Antigravity IDE ile aynı ürün yelpazesi, Claude dahil) | Kabuk ✅ |
-| **OpenRouter** | API anahtarı (tek anahtarın arkasında yüzlerce model) | TISA BOT araçları üzerinden |
-| **OpenAI API** · **Anthropic API** · **Google Gemini** · **Groq** · **DeepSeek** | API anahtarı | TISA BOT araçları üzerinden |
-| **Ollama Cloud** · **Bu makinede Ollama** | API anahtarı veya kendi donanımınızda ücretsiz | TISA BOT araçları üzerinden |
-| **Herhangi bir OpenAI uyumlu veya Anthropic uyumlu uç nokta** | O uç noktanın veya satıcının gerektirdiği şekilde | TISA BOT araçları üzerinden |
-| **Muse** (Meta, Muse Gateway üzerinden) | Yapıştırılmış bir çerezle bağlanan Muse hesaplarınız (resmi değil) | TISA BOT araçları üzerinden |
+| **OpenRouter** | API anahtarı (tek anahtarın arkasında yüzlerce model) | TISA Agent araçları üzerinden |
+| **OpenAI API** · **Anthropic API** · **Google Gemini** · **Groq** · **DeepSeek** | API anahtarı | TISA Agent araçları üzerinden |
+| **Ollama Cloud** · **Bu makinede Ollama** | API anahtarı veya kendi donanımınızda ücretsiz | TISA Agent araçları üzerinden |
+| **Herhangi bir OpenAI uyumlu veya Anthropic uyumlu uç nokta** | O uç noktanın veya satıcının gerektirdiği şekilde | TISA Agent araçları üzerinden |
+| **Muse** (Meta, Muse Gateway üzerinden) | Yapıştırılmış bir çerezle bağlanan Muse hesaplarınız (resmi değil) | TISA Agent araçları üzerinden |
 
 Her beyin bağlı MCP sunucularınızı çağırabilir, beyni okuyup yazabilir, becerileri çalıştırabilir, Kanban işlerini kuyruğa alabilir ve ajanlar, iş akışları, döngüler ve hatırlatıcılar oluşturabilir. CLI motorları ek olarak **kabuk komutları** çalıştırır, **web'i getirip arar** ve **paralel alt ajanlar başlatır**.
 
 > [!WARNING]
-> **Bir aboneliğin arka plan işi yürütmesine izin vermeden önce bir not.** Anthropic, Claude Pro/Ultra planlarını Claude Code'un **olağan kişisel kullanımı** ile sınırlandırır. Sürekli arka plan yürütme (döngüler, hatırlatıcılar, Kanban işleri, sohbet botları), bir VPS üzerinde çalıştırma veya birden fazla kişinin tek bir hesabı paylaşması bu kapsamın dışındadır; bu nedenle TISA BOT'te şu ana kadar bildirilmiş bir vaka olmasa da hesabın **kilitlenmesi** riski vardır. Başınıza gelirse lütfen [Issues](https://git.tisaos.com/tisa-os/issues/new) üzerinden geliştiriciye bildirin. TISA BOT giriş token'ınızı asla okumaz: gerçek `claude` ikili dosyasını çalıştırır, ancak bu 7/24 arka plan kullanımını meşru kılmaz. Güvende kalmak için Models sayfasında Claude Code'u bir **API anahtarı** üzerinde çalışacak şekilde ayarlayın veya **arka plan işi modelini** başka bir sağlayıcıya yönlendirin. Aynı uyarı xAI planı için de geçerlidir. Bkz. `server/claude_auth.py`.
+> **Bir aboneliğin arka plan işi yürütmesine izin vermeden önce bir not.** Anthropic, Claude Pro/Ultra planlarını Claude Code'un **olağan kişisel kullanımı** ile sınırlandırır. Sürekli arka plan yürütme (döngüler, hatırlatıcılar, Kanban işleri, sohbet botları), bir VPS üzerinde çalıştırma veya birden fazla kişinin tek bir hesabı paylaşması bu kapsamın dışındadır; bu nedenle TISA Agent'te şu ana kadar bildirilmiş bir vaka olmasa da hesabın **kilitlenmesi** riski vardır. Başınıza gelirse lütfen [Issues](https://git.tisaos.com/tisa-os/issues/new) üzerinden geliştiriciye bildirin. TISA Agent giriş token'ınızı asla okumaz: gerçek `claude` ikili dosyasını çalıştırır, ancak bu 7/24 arka plan kullanımını meşru kılmaz. Güvende kalmak için Models sayfasında Claude Code'u bir **API anahtarı** üzerinde çalışacak şekilde ayarlayın veya **arka plan işi modelini** başka bir sağlayıcıya yönlendirin. Aynı uyarı xAI planı için de geçerlidir. Bkz. `server/claude_auth.py`.
 
 ---
 
@@ -166,15 +166,15 @@ Her beyin bağlı MCP sunucularınızı çağırabilir, beyni okuyup yazabilir, 
 <td width="50%" valign="top">
 
 ### 🗣️ Onunla konuşun
-- **Eller serbest ses**: konuşun, TISA BOT dinler ve sesli yanıt verir (varsayılan olarak ücretsiz Edge TTS veya OpenAI ve ElevenLabs).
+- **Eller serbest ses**: konuşun, TISA Agent dinler ve sesli yanıt verir (varsayılan olarak ücretsiz Edge TTS veya OpenAI ve ElevenLabs).
 - Kaydedebileceğiniz, yeniden açabileceğiniz ve tam metin arayabileceğiniz **sohbet oturumları**. Uzun oturumlar kesilmek yerine özetlere sıkıştırılır.
-- **Telegram, Slack, WhatsApp, Zalo, bir CLI ve bir web panosu**, hepsi aynı TISA BOT ile konuşur ([Slack ve WhatsApp kurulumu](../../../docs/en/29-slack-whatsapp.md)).
-- **Herhangi bir dil**: TISA BOT yazdığınız dilde yanıt verir. Arayüz İngilizce ve Vietnamca olarak gelir.
+- **Telegram, Slack, WhatsApp, Zalo, bir CLI ve bir web panosu**, hepsi aynı TISA Agent ile konuşur ([Slack ve WhatsApp kurulumu](../../../docs/en/29-slack-whatsapp.md)).
+- **Herhangi bir dil**: TISA Agent yazdığınız dilde yanıt verir. Arayüz İngilizce ve Vietnamca olarak gelir.
 
 ### 🧠 Her şeyi hatırlayın
 - **İkinci Beyin**: uzun süreli bellek, bir Wiki ve ham Kaynaklar (Sources) içeren bir markdown kasası (Obsidian uyumlu).
 - Çevrimdışı çalışan hafif bir tuval üzerinde `[[wikilink]]` ile birleştirilmiş notlarınızın **bilgi grafiği**.
-- **Kendi kendine öğrenme**: her sohbetten sonra TISA BOT anıları, wiki bilgisini ve becerileri damıtır. Her öğrenme adımı bir git commit'idir, bu nedenle **tek dokunuşla geri alınabilir**.
+- **Kendi kendine öğrenme**: her sohbetten sonra TISA Agent anıları, wiki bilgisini ve becerileri damıtır. Her öğrenme adımı bir git commit'idir, bu nedenle **tek dokunuşla geri alınabilir**.
 - **GitHub'a yedekleme**: dizüstü bilgisayarınız ve VPS'iniz arasında paylaşılan özel bir depoya her beynin çift yönlü eşitlenmesi.
 
 </td>
@@ -189,7 +189,7 @@ Her beyin bağlı MCP sunucularınızı çağırabilir, beyni okuyup yazabilir, 
 - **Çok kanallı sohbet botları**: devralabileceğiniz tek bir paylaşılan gelen kutusuyla WhatsApp, Messenger, Instagram, Telegram, Slack, Lark, Threads, WeChat, Zalo ve Zalo OA üzerinde müşterilerinizin karşısına bir iş arkadaşı koyun.
 
 ### 🔌 Her şeyi bağlayın
-- Hizmet başına birden fazla hesap ve TISA BOT'in **kesin olarak uyguladığı** üç izin düzeyiyle **MCP bağlantı deposu**.
+- Hizmet başına birden fazla hesap ve TISA Agent'in **kesin olarak uyguladığı** üç izin düzeyiyle **MCP bağlantı deposu**.
 - **Beceriler ve eklentiler**: her motor için bilgi birikimi (beceri) veya yerel bir Python aracı (eklenti) eklemek üzere bir klasöre bırakın.
 - Zaten oturum açmış olduğunuz ChatGPT planında **görsel üretimi**.
 - **Kullanım takibi**: yazdıklarınız ile kendi kendine çalışanlar arasında ayrılmış olarak günlük, sağlayıcı başına token'lar ve maliyet.
@@ -216,10 +216,10 @@ flowchart LR
     subgraph You
         W[Web panosu<br>ses + grafik]
         T[Telegram]
-        C[TISA BOT CLI]
+        C[TISA Agent CLI]
         Z[Zalo / bot kanalları]
     end
-    subgraph TISA BOT["TISA BOT (FastAPI, kendi sunucunuzda)"]
+    subgraph TISA Agent["TISA Agent (FastAPI, kendi sunucunuzda)"]
         R[Motor yönlendirici]
         H[MCP Hub<br>paylaşılan araç kutusu]
         B[(İkinci Beyin<br>Bellek + Wiki + Kaynaklar)]
@@ -246,9 +246,9 @@ flowchart LR
 ## 🚀 Kurulum
 
 > [!IMPORTANT]
-> TISA BOT, makinede **tam haklara** sahip bir yapay zekâ beyni çalıştırır. Herkese açık çalıştığında (Docker, VPS, Hostinger), TISA BOT **otomatik olarak oturum açmayı zorunlu kılar**: uygulamayı açmak bir hesap oluşturma veya oturum açma ekranı gösterir ve parola olmadan kimse onu yönetemez.
+> TISA Agent, makinede **tam haklara** sahip bir yapay zekâ beyni çalıştırır. Herkese açık çalıştığında (Docker, VPS, Hostinger), TISA Agent **otomatik olarak oturum açmayı zorunlu kılar**: uygulamayı açmak bir hesap oluşturma veya oturum açma ekranı gösterir ve parola olmadan kimse onu yönetemez.
 
-> 💻 **Kendi Windows veya Mac bilgisayarınızda mı?** TISA BOT herhangi bir uygulama gibi kurulur: eksik olanları (Git, Python, Node, yapay zekâ beyinleri) kontrol eder, kurar ve tıklanacak bir TISA BOT simgesi bırakır.
+> 💻 **Kendi Windows veya Mac bilgisayarınızda mı?** TISA Agent herhangi bir uygulama gibi kurulur: eksik olanları (Git, Python, Node, yapay zekâ beyinleri) kontrol eder, kurar ve tıklanacak bir TISA Agent simgesi bırakır.
 >
 > - **Windows 10/11:** [TISAOS-Setup.exe](https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe) dosyasını indirin ve açın.
 > - **macOS 11+:** **Terminal**'i açın (Launchpad, Terminal yazın), bu satırı yapıştırın ve Enter'a basın. Bu şekilde kurulduğunda macOS hiçbir uyarı göstermez:
@@ -262,7 +262,7 @@ flowchart LR
 <details open>
 <summary><b>Seçenek 1: Hostinger Docker Manager (alan adı + HTTPS, tek tık)</b></summary>
 
-> 🛒 **Henüz VPS'iniz yok mu?** [Buradan bir Hostinger VPS edinin](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager yerleşik olarak gelir, böylece TISA BOT tek tıkla kurulur. Hazır olduğunda aşağıdaki adımlara geri dönün.
+> 🛒 **Henüz VPS'iniz yok mu?** [Buradan bir Hostinger VPS edinin](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager yerleşik olarak gelir, böylece TISA Agent tek tıkla kurulur. Hazır olduğunda aşağıdaki adımlara geri dönün.
 
 Hostinger VPS → **Docker Manager → Compose → URL** → Hostinger dosyasını yapıştırın ve **Deploy** düğmesine basın:
 
@@ -270,7 +270,7 @@ Hostinger VPS → **Docker Manager → Compose → URL** → Hostinger dosyasın
 https://raw.githubusercontent.com/blogminhquy/tisa-os/main/docker-compose.hostinger.yml
 ```
 
-**Environment** kutusu yalnızca üç alan gerektirir: `DOMAIN_NAME`, `TISA_ADMIN_USER`, `TISA_ADMIN_PASSWORD`, ayrıca isteğe bağlı bir `TISA_AUTO_UPDATE` (`true` olarak ayarlayın, TISA BOT kendini günlük olarak güncellesin).
+**Environment** kutusu yalnızca üç alan gerektirir: `DOMAIN_NAME`, `TISA_ADMIN_USER`, `TISA_ADMIN_PASSWORD`, ayrıca isteğe bağlı bir `TISA_AUTO_UPDATE` (`true` olarak ayarlayın, TISA Agent kendini günlük olarak güncellesin).
 
 Hostinger'ın Traefik'inin HTTPS vermesi için `DOMAIN_NAME` değerini ayarlayın:
 - **Ücretsiz bağlantı** (alan adı satın almadan): `DOMAIN_NAME=tisa.<vps-hostname>.hstgr.cloud` (hPanel → VPS altındaki ana makine adı, ör. `tisa.srv1562015.hstgr.cloud`).
@@ -317,7 +317,7 @@ chmod +x install.sh && ./install.sh
 
 Betik Python'ı, Node'u ve CLI beyinlerini kurar, bir venv oluşturur, açılışta başlayan bir servis kaydeder ve adresi yazdırır.
 
-🍎 **macOS, bir uygulama gibi açın:** `TISA BOT.app` (veya `Start TISA BOT.command`) dosyasına çift tıklayın. 0.306.0 sürümünden beri `./install.sh` TISA BOT'in oturum açmada başlamasını ve panoyu açmasını sağlar (kapatmak için: `./bin/tisa-autostart.sh uninstall`). Ayrıntılar: [bin/README.md](../../../bin/README.md).
+🍎 **macOS, bir uygulama gibi açın:** `TISA Agent.app` (veya `Start TISA Agent.command`) dosyasına çift tıklayın. 0.306.0 sürümünden beri `./install.sh` TISA Agent'in oturum açmada başlamasını ve panoyu açmasını sağlar (kapatmak için: `./bin/tisa-autostart.sh uninstall`). Ayrıntılar: [bin/README.md](../../../bin/README.md).
 
 </details>
 
@@ -338,12 +338,12 @@ Durdur:                                        stop-tisa.bat
 Pano:                                          http://localhost:7777
 ```
 
-🪟 **Bir uygulama gibi açın:** ilk çalıştırmadan sonra **`TISA BOT.bat`** dosyasına çift tıklayın. Sunucu arka planda başlar ve pano görev çubuğunda kendi girişiyle **kendi penceresinde** açılır. 0.306.0 sürümünden beri kurucu TISA BOT'in oturum açmada başlamasını ve panoyu açmasını sağlar (kapatmak için: `tisa-autostart.bat uninstall` veya Ayarlar'daki düğme).
+🪟 **Bir uygulama gibi açın:** ilk çalıştırmadan sonra **`TISA Agent.bat`** dosyasına çift tıklayın. Sunucu arka planda başlar ve pano görev çubuğunda kendi girişiyle **kendi penceresinde** açılır. 0.306.0 sürümünden beri kurucu TISA Agent'in oturum açmada başlamasını ve panoyu açmasını sağlar (kapatmak için: `tisa-autostart.bat uninstall` veya Ayarlar'daki düğme).
 
 </details>
 
 <details>
-<summary><b>Tek bir VPS üzerinde birden fazla TISA BOT örneği</b></summary>
+<summary><b>Tek bir VPS üzerinde birden fazla TISA Agent örneği</b></summary>
 
 Beyinler, ayarlar ve hesaplar örnek başına tamamen ayrı kalır. Aralarında yalnızca üç değer farklılık gösterir: `TISA_NAME`, `TISA_HOST_PORT`, `DOMAIN_NAME`.
 
@@ -357,16 +357,16 @@ Adım adım: [DEPLOY.en.md](../../../DEPLOY.en.md).
 
 ### 🎬 İlk çalıştırma
 
-TISA BOT'i açın; kurulum sihirbazı tarayıcınızın dilinde size rehberlik edecektir:
+TISA Agent'i açın; kurulum sihirbazı tarayıcınızın dilinde size rehberlik edecektir:
 
 1. **Yönetici hesabı**: yabancıları dışarıda tutmak için herkese açık çalıştırıldığında gereklidir.
 2. **Bir beyin seçin**: bir abonelikle bir kez oturum açın veya bir API anahtarı yapıştırın. Claude Code kartında oturum açılmış planınız ile bir Anthropic API anahtarı arasında **"Runs on"** anahtarı bulunur.
 3. **Bir model seçin**: daha sonra sağlayıcı değiştirmek hiçbir özelliği kaybettirmez (yalnızca CLI motorlarının sahip olduğu kabuk komutları hariç).
-4. **Bağlantıları bağlayın** (isteğe bağlı): **Connections** bölümünü açın, bir servis seçin ve bir anahtar yapıştırın veya QR kodu tarayın. TISA BOT ardından ondan gelen gerçek sayılarla rapor verir.
+4. **Bağlantıları bağlayın** (isteğe bağlı): **Connections** bölümünü açın, bir servis seçin ve bir anahtar yapıştırın veya QR kodu tarayın. TISA Agent ardından ondan gelen gerçek sayılarla rapor verir.
 
 ---
 
-## 📖 TISA BOT'i Kullanma
+## 📖 TISA Agent'i Kullanma
 
 Sol şerit sayfaları **5 grupta** toplar. Her sayfanın [docs/en/](../../../docs/en/README.md) içinde bir kılavuzu vardır.
 
@@ -375,21 +375,21 @@ Sol şerit sayfaları **5 grupta** toplar. Her sayfanın [docs/en/](../../../doc
 | **Brain** | Graph, Chat, Files, Self-learning | [Sohbet ve ses](../../../docs/en/02-chat-and-voice.md) · [Bilgi grafiği](../../../docs/en/03-knowledge-graph.md) · [Oturumlar](../../../docs/en/04-sessions.md) · [Dosya yöneticisi](../../../docs/en/05-file-manager.md) · [Kendi kendine öğrenme](../../../docs/en/22-self-learning.md) |
 | **Capabilities** | Partners (ajanlar ve iş akışları), Chatbot, Skills, Plugins, Terminal | [Ajanlar ve iş akışları](../../../docs/en/07-agents-and-workflows.md) · [Sohbet botları](../../../docs/en/25-chatbots.md) · [Müşteri sohbetleri](../../../docs/en/28-customer-conversations.md) · [Beceriler](../../../docs/en/06-skills.md) · [Eklentiler](../../../docs/en/20-plugins.md) · [Terminal](../../../docs/en/27-code-terminal.md) |
 | **Work** | Tasks, Scheduled | [Görevler (Kanban)](../../../docs/en/21-kanban-work.md) · [Yinelenen işler ve hatırlatıcılar](../../../docs/en/08-recurring-jobs.md) |
-| **Connections** | Connections, TISA BOT Store, Channels, Models | [Bağlantılar ve iş verileri](../../../docs/en/09-connections-and-business-data.md) · [Telegram](../../../docs/en/11-telegram.md) · [Zalo](../../../docs/en/12-zalo-agent-mcp.md) · [Modeller ve motorlar](../../../docs/en/10-models-and-engines.md) |
-| **System** | Settings, Share links, Account | [Başlarken](../../../docs/en/01-getting-started.md) · [Güvenlik ve hesaplar](../../../docs/en/14-security-and-accounts.md) · [Kullanım ve maliyet](../../../docs/en/23-usage-and-cost.md) · [TISA BOT CLI](../../../docs/en/24-cli.md) |
+| **Connections** | Connections, TISA Agent Store, Channels, Models | [Bağlantılar ve iş verileri](../../../docs/en/09-connections-and-business-data.md) · [Telegram](../../../docs/en/11-telegram.md) · [Zalo](../../../docs/en/12-zalo-agent-mcp.md) · [Modeller ve motorlar](../../../docs/en/10-models-and-engines.md) |
+| **System** | Settings, Share links, Account | [Başlarken](../../../docs/en/01-getting-started.md) · [Güvenlik ve hesaplar](../../../docs/en/14-security-and-accounts.md) · [Kullanım ve maliyet](../../../docs/en/23-usage-and-cost.md) · [TISA Agent CLI](../../../docs/en/24-cli.md) |
 
 Daha fazlası: [İkinci Beyin: bellek, Wiki ve INGEST](../../../docs/en/13-second-brain.md) · [GitHub yedekleme](../../../docs/en/18-github-backup.md) · [Notlarda görevler ve Dataview](../../../docs/en/19-tasks-and-dataview.md) · [Markalama ve özel alan adları](../../../docs/en/15-branding-and-domains.md) · [Sorun giderme](../../../docs/en/17-troubleshooting.md)
 
 ### Denenecek birkaç şey
 
-- **Sayıları sorun:** *"Bugünkü gelir dünle karşılaştırıldığında nasıl?"* TISA BOT doğru bağlantıyı çağırır ve gerçek rakamlarla birlikte öneriler sunar.
-- **Bilgiyi özümseyin:** bir dosya veya not bırakın. TISA BOT özetler, içgörü çıkarır, Wiki'ye yazar ve görevler önerir.
+- **Sayıları sorun:** *"Bugünkü gelir dünle karşılaştırıldığında nasıl?"* TISA Agent doğru bağlantıyı çağırır ve gerçek rakamlarla birlikte öneriler sunar.
+- **Bilgiyi özümseyin:** bir dosya veya not bırakın. TISA Agent özetler, içgörü çıkarır, Wiki'ye yazar ve görevler önerir.
 - **Arka plan işini devredin:** **Tasks** → **+ Assign goal** → *"bu haftanın satışlarını özetle, yavaş giden stokları bul, bunu öne çıkarmak için üç başlık taslağı hazırla"*. Yapay zekâ şartnameyi yazar, çalıştırır ve geri bildirir.
 - **Bir şey zamanlayın:** sohbette veya **Scheduled** sayfasında *"her hafta içi saat 8:30'da reklam bütçesini kontrol etmemi hatırlat"*.
-- **Sesinizi kullanın:** mikrofona basın (veya eller serbest modunu açın), konuşun ve TISA BOT sesli yanıt versin.
+- **Sesinizi kullanın:** mikrofona basın (veya eller serbest modunu açın), konuşun ve TISA Agent sesli yanıt versin.
 
 <div align="center">
-<img src="../../../docs/assets/screenshots/mobile.jpg" alt="Telefonda TISA BOT: üstte bilgi grafiği, altta sohbet ve en altta sohbet çubuğu" width="300">
+<img src="../../../docs/assets/screenshots/mobile.jpg" alt="Telefonda TISA Agent: üstte bilgi grafiği, altta sohbet ve en altta sohbet çubuğu" width="300">
 <br><sub>Telefonunuzda da çalışır: ana ekrana ekleyin, bir uygulama gibi açılsın.</sub>
 </div>
 
@@ -397,7 +397,7 @@ Daha fazlası: [İkinci Beyin: bellek, Wiki ve INGEST](../../../docs/en/13-secon
 
 ## ⚙️ Yapılandırma (`.env`)
 
-Her satır boş kalabilir ve TISA BOT yine de çalışır. `env.example` → `.env` kopyalayın ve ihtiyacınız olanı ekleyin. Değişken başına açıklamalı tam liste [docs/en/16-env-configuration.md](../../../docs/en/16-env-configuration.md) dosyasındadır.
+Her satır boş kalabilir ve TISA Agent yine de çalışır. `env.example` → `.env` kopyalayın ve ihtiyacınız olanı ekleyin. Değişken başına açıklamalı tam liste [docs/en/16-env-configuration.md](../../../docs/en/16-env-configuration.md) dosyasındadır.
 
 | Değişken | Anlamı | Varsayılan |
 |---|---|---|
@@ -438,7 +438,7 @@ Uygulamada: yeni derleme bozulursa bir ilerleme çubuğu ve geri alma düğmesiy
 
 | Belirti | Ne yapmalı |
 |---|---|
-| Models sayfası bir CLI'ın kurulu olmadığını söylüyor ama kurulu | **TISA BOT'i yeniden başlatın**: çalışan süreç başlatıldığı zamanki PATH değerini korur. |
+| Models sayfası bir CLI'ın kurulu olmadığını söylüyor ama kurulu | **TISA Agent'i yeniden başlatın**: çalışan süreç başlatıldığı zamanki PATH değerini korur. |
 | 7777 portu dolu ve yeni derleme başlamıyor | Önce eski süreci durdurun (`stop-tisa.bat` veya PID'yi sonlandırın), ardından yeniden başlatın. |
 | Hostinger imajı çekemiyor | GHCR paketini **Public** olarak ayarlayın ve GitHub Action derlemesinin bitmesini bekleyin. |
 | Bir beyin oturum açılmadığını söylüyor | **Models** → o sağlayıcının kartı → oturum açın. |
@@ -460,7 +460,7 @@ tisa-os/
 ├── tests/           # Python + JS test paketi (python tests/run.py)
 ├── install.sh · install.ps1 · update.sh
 ├── Dockerfile · docker-compose*.yml
-└── CLAUDE.md        # TISA BOT'in üzerinde çalıştığı sistem istemi
+└── CLAUDE.md        # TISA Agent'in üzerinde çalıştığı sistem istemi
 ```
 
 ---
@@ -469,7 +469,7 @@ tisa-os/
 
 | Ne | Bugünkü diller |
 |---|---|
-| **TISA BOT'in yanıtları** | Herhangi bir dil: Claude veya ChatGPT gibi yazdığınız dilde yanıt verir. Bir kez her zaman bir dili kullanmasını söyleyin, hatırlar |
+| **TISA Agent'in yanıtları** | Herhangi bir dil: Claude veya ChatGPT gibi yazdığınız dilde yanıt verir. Bir kez her zaman bir dili kullanmasını söyleyin, hatırlar |
 | **Pano ve sunucu iletileri** | 🇬🇧 English · 🇻🇳 Tiếng Việt, cihaz başına: siz birini seçinceye kadar her tarayıcı kendi dilini alır |
 | **Bağlantı deposu, eklentiler, yeni bir beynin başlangıç dosyaları** | 🇬🇧 English · 🇻🇳 Tiếng Việt |
 | **README ve hızlı başlangıç** | 🇬🇧 English · 🇻🇳 Tiếng Việt · 🇨🇳 简体中文 · 🇪🇸 Español · 🇯🇵 日本語 · 🇮🇳 हिन्दी · 🇧🇷 Português · 🇰🇷 한국어 · 🇷🇺 Русский · 🇩🇪 Deutsch · 🇫🇷 Français · 🇮🇩 Bahasa Indonesia · 🇹🇷 Türkçe |
@@ -488,12 +488,12 @@ Hata bildirimleri, fikirler, çeviriler ve pull request'lerin tümü İngilizce 
 | [CONTRIBUTING.md](../../../CONTRIBUTING.md) | Kurulum, testleri çalıştırma (`python tests/run.py`), kod kuralları |
 | [ARCHITECTURE.md](../../../ARCHITECTURE.md) | Parçaların nasıl bir araya geldiği ve sunucu modüllerinin haritası |
 | [docs/dev/GLOSSARY.md](../../../docs/dev/GLOSSARY.md) | Kod tabanı Vietnamca yazılmıştır: `nhac_hen` (hatırlatıcı) gibi adları çözer |
-| [docs/dev/adding-a-language.md](../../../docs/dev/adding-a-language.md) | Adım adım TISA BOT'i kendi dilinize çevirme |
+| [docs/dev/adding-a-language.md](../../../docs/dev/adding-a-language.md) | Adım adım TISA Agent'i kendi dilinize çevirme |
 | [Issue templates](https://git.tisaos.com/tisa-os/issues/new) | Hata bildirimi, özellik isteği, çeviri teklifi |
 
 Lütfen [Davranış Kurallarına](../../../CODE_OF_CONDUCT.md) uyun ve güvenlik sorunlarını [SECURITY.md](../../../SECURITY.md) dosyasında açıklandığı şekilde gizli olarak bildirin.
 
-TISA BOT işinize yarıyorsa depoya verilen bir ⭐ başkalarının da onu bulmasına yardımcı olur.
+TISA Agent işinize yarıyorsa depoya verilen bir ⭐ başkalarının da onu bulmasına yardımcı olur.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=blogminhquy/tisa-os&type=Date)](https://star-history.com/#blogminhquy/tisa-os&Date)
 
@@ -502,7 +502,7 @@ TISA BOT işinize yarıyorsa depoya verilen bir ⭐ başkalarının da onu bulma
 ## 🙏 Teşekkürler
 
 - **Beyinler:** [Claude Code](https://claude.com/claude-code) ve [Claude Agent SDK](https://docs.claude.com/en/api/agent-sdk/overview) (Anthropic), [Codex CLI](https://developers.openai.com/codex/cli) (OpenAI), [Grok Build](https://x.ai) (xAI), [Antigravity](https://antigravity.google) (Google), ayrıca [OpenRouter](https://openrouter.ai), OpenAI, [Google Gemini](https://ai.google.dev), Anthropic, [Groq](https://groq.com) ve [Ollama](https://ollama.com) API'ları.
-- **Araç standardı:** [Model Context Protocol](https://modelcontextprotocol.io). Tüm TISA BOT bağlantı deposu bunun üzerinde çalışır.
+- **Araç standardı:** [Model Context Protocol](https://modelcontextprotocol.io). Tüm TISA Agent bağlantı deposu bunun üzerinde çalışır.
 - İkinci Beyin ve dijital Bullet Journal kalıpları.
 
 ## 📄 Lisans
@@ -513,15 +513,15 @@ TISA BOT işinize yarıyorsa depoya verilen bir ⭐ başkalarının da onu bulma
 
 <div align="center">
 
-## ☕ TISA BOT'u Destekleyin
+## ☕ TISA Agent'u Destekleyin
 
-TISA BOT ücretsiz ve açık kaynaklıdır ve kodu yazan ile test sunucularının ücretini ödeyen hâlâ tek bir kişidir. TISA BOT işinize veya hayatınıza yardımcı oluyorsa, küçük bir bağış hata düzeltmeleri ve yeni özellikler için daha fazla zaman kazandırır.
+TISA Agent ücretsiz ve açık kaynaklıdır ve kodu yazan ile test sunucularının ücretini ödeyen hâlâ tek bir kişidir. TISA Agent işinize veya hayatınıza yardımcı oluyorsa, küçük bir bağış hata düzeltmeleri ve yeni özellikler için daha fazla zaman kazandırır.
 
 - 🌍 **PayPal**: [paypal.me/quy01](https://paypal.me/quy01)
 - 🏦 **MB Bank** (Vietnam): `6636966369`
 - 📱 **MoMo wallet** (Vietnam): `0372752740`
 
-Bağış yapamıyor musunuz? TISA BOT'i kullanmak, geri bildirim göndermek veya bir pull request açmak da destek sayılır.
+Bağış yapamıyor musunuz? TISA Agent'i kullanmak, geri bildirim göndermek veya bir pull request açmak da destek sayılır.
 
 <div align="center">
 <br>

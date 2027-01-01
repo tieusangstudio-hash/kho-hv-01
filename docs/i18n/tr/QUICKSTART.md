@@ -1,44 +1,44 @@
 <!-- translated-from: QUICKSTART.en.md sha256:338011fb77ad -->
-# TISA BOT - Hızlı başlangıç
+# TISA Agent - Hızlı başlangıç
 
 *[English](../../../QUICKSTART.en.md) · [Tiếng Việt](../../../QUICKSTART.md) · [简体中文](../zh/QUICKSTART.md) · [Español](../es/QUICKSTART.md) · [日本語](../ja/QUICKSTART.md) · [हिन्दी](../hi/QUICKSTART.md) · [Português](../pt-BR/QUICKSTART.md) · [한국어](../ko/QUICKSTART.md) · [Русский](../ru/QUICKSTART.md) · [Deutsch](../de/QUICKSTART.md) · [Français](../fr/QUICKSTART.md) · [Bahasa Indonesia](../id/QUICKSTART.md) · **Türkçe***
 
-TISA BOT'u birkaç dakikada çalıştırın. Ayrıntılı kılavuzlar: [docs/en/](../../../docs/en/README.md).
+TISA Agent'u birkaç dakikada çalıştırın. Ayrıntılı kılavuzlar: [docs/en/](../../../docs/en/README.md).
 
 ## Kişisel bilgisayar (Windows, macOS) - yükleyiciyi indirin
 
-TISA BOT'i diğer uygulamalar gibi kurun: tek bir dosya indirin, açın ve her gün tıklayacağınız bir TISA BOT simgesi edinin. Yükleyici bilgisayarda neyin eksik olduğunu (Git, Python, Node, yapay zekâ beyinleri) kontrol eder ve yalnızca onları kurar.
+TISA Agent'i diğer uygulamalar gibi kurun: tek bir dosya indirin, açın ve her gün tıklayacağınız bir TISA Agent simgesi edinin. Yükleyici bilgisayarda neyin eksik olduğunu (Git, Python, Node, yapay zekâ beyinleri) kontrol eder ve yalnızca onları kurar.
 
-- **Windows 10/11:** [TISAOS-Setup.exe](https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe) dosyasını indirin, çift tıklayın ve sonuna kadar İleri'ye basın. Kurulum ilerlemesi adım adım Setup penceresinin içinde görünür (birkaç dakika), ayrı bir siyah pencere açılmaz. Bittiğinde Masaüstünde ve Başlat menüsünde bir TISA BOT simgesi olur.
+- **Windows 10/11:** [TISAOS-Setup.exe](https://git.tisaos.com/dl/desktop/TISAOS-Setup.exe) dosyasını indirin, çift tıklayın ve sonuna kadar İleri'ye basın. Kurulum ilerlemesi adım adım Setup penceresinin içinde görünür (birkaç dakika), ayrı bir siyah pencere açılmaz. Bittiğinde Masaüstünde ve Başlat menüsünde bir TISA Agent simgesi olur.
 - **macOS 11 veya üzeri:** **Terminal**'i açın (Launchpad, Terminal yazın), bu satırı yapıştırın ve Enter'a basın. Bu şekilde kurulduğunda macOS uyarı göstermez:
   ```
   curl -fsSL https://git.tisaos.com/tisa-os/raw/packaging/macos/get-tisa.sh | bash
   ```
-  TISA BOT'i indirir, **TISA BOT**'u **Uygulamalar** klasörüne kopyalar ve doğrudan Terminal penceresinde kurar (bir TISA BOT yönetici hesabı belirlemenizi ve Mac parolanızı bir kez sorabilir). Ardından TISA BOT'u Launchpad'den açın.
+  TISA Agent'i indirir, **TISA Agent**'u **Uygulamalar** klasörüne kopyalar ve doğrudan Terminal penceresinde kurar (bir TISA Agent yönetici hesabı belirlemenizi ve Mac parolanızı bir kez sorabilir). Ardından TISA Agent'u Launchpad'den açın.
 
-  Dosya mı tercih edersiniz? [TISAOS-macOS.zip](https://git.tisaos.com/dl/desktop/TISAOS-macOS.zip) dosyasını indirin, açın, **TISA BOT**'u **Uygulamalar** klasörüne sürükleyin ve Launchpad'den açın. Henüz bir Apple Developer ID ile imzalanmadığı için macOS ilk açılışı engeller: nasıl izin verileceği aşağıdaki "engellendi" bölümünde.
+  Dosya mı tercih edersiniz? [TISAOS-macOS.zip](https://git.tisaos.com/dl/desktop/TISAOS-macOS.zip) dosyasını indirin, açın, **TISA Agent**'u **Uygulamalar** klasörüne sürükleyin ve Launchpad'den açın. Henüz bir Apple Developer ID ile imzalanmadığı için macOS ilk açılışı engeller: nasıl izin verileceği aşağıdaki "engellendi" bölümünde.
 
-Simgeye tıklamak TISA BOT'i kendi penceresinde açar (adres çubuğu yok), TISA BOT bilgisayarla birlikte başlar ve uygulama içindeki **Güncelle** düğmesi her zamanki gibi çalışır. Verileriniz kullanıcı klasörünüzdeki `TISAOS` klasöründe durur; uygulamayı kaldırmak bu klasörü silmez.
+Simgeye tıklamak TISA Agent'i kendi penceresinde açar (adres çubuğu yok), TISA Agent bilgisayarla birlikte başlar ve uygulama içindeki **Güncelle** düğmesi her zamanki gibi çalışır. Verileriniz kullanıcı klasörünüzdeki `TISAOS` klasöründe durur; uygulamayı kaldırmak bu klasörü silmez.
 
-**Windows: uyarı ekranı olmadan kurun (önerilir).** Windows yükleyicisi kod imzalı (yayıncı: SignPath Foundation), ancak yeni yayımlanan dosya henüz az indirildi, bu yüzden tarayıcıdan indirme ilk seferde yine de engellenebilir. Bunun yerine tek bir satır yapıştırın, aynı yükleyiciyi TISA BOT logosuyla ve engelsiz alırsınız: Başlat'a basın, `PowerShell` yazın, açın, bu satırı yapıştırın ve Enter'a basın:
+**Windows: uyarı ekranı olmadan kurun (önerilir).** Windows yükleyicisi kod imzalı (yayıncı: SignPath Foundation), ancak yeni yayımlanan dosya henüz az indirildi, bu yüzden tarayıcıdan indirme ilk seferde yine de engellenebilir. Bunun yerine tek bir satır yapıştırın, aynı yükleyiciyi TISA Agent logosuyla ve engelsiz alırsınız: Başlat'a basın, `PowerShell` yazın, açın, bu satırı yapıştırın ve Enter'a basın:
 ```
 irm https://git.tisaos.com/tisa-os/raw/packaging/windows/get-tisa.ps1 | iex
 ```
 
-Yükleyicilerin bilgisayarınızda neyi değiştirdiği, onları kimin imzaladığı ve TISA BOT'in neyi nereye gönderdiği: [Kod imzalama politikası](../../../docs/code-signing-policy.md) · [Gizlilik politikası](../../../PRIVACY.md).
+Yükleyicilerin bilgisayarınızda neyi değiştirdiği, onları kimin imzaladığı ve TISA Agent'in neyi nereye gönderdiği: [Kod imzalama politikası](../../../docs/code-signing-policy.md) · [Gizlilik politikası](../../../PRIVACY.md).
 
 Dosyayı tarayıcıyla zaten indirdiyseniz ve engellendiyse:
 - Edge veya Chrome "TISAOS-Setup.exe yaygın olarak indirilmiyor" der ve dosyayı kaydetmez: İndirilenler kutusunda o satırın üzerine gelin, üç noktaya tıklayın, **Sakla**'yı, ardından **Daha fazla göster** ve **Yine de sakla**'yı seçin.
 - Windows "Windows bilgisayarınızı korudu" gösterir: **Daha fazla bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın.
-- Antivirüsünüz dosyayı siler veya Windows onu **Yine de çalıştır** düğmesi olmadan engeller (Akıllı Uygulama Denetimi açık): .exe olmadan kurun. [Git](https://git-scm.com/download/win)'i kurun, PowerShell'i açın, bu satırı yapıştırın ve Enter'a basın. Bittiğinde TISA BOT http://localhost:7777 adresinde açılır ve bilgisayarla birlikte başlar:
+- Antivirüsünüz dosyayı siler veya Windows onu **Yine de çalıştır** düğmesi olmadan engeller (Akıllı Uygulama Denetimi açık): .exe olmadan kurun. [Git](https://git-scm.com/download/win)'i kurun, PowerShell'i açın, bu satırı yapıştırın ve Enter'a basın. Bittiğinde TISA Agent http://localhost:7777 adresinde açılır ve bilgisayarla birlikte başlar:
   ```
   git clone https://git.tisaos.com/tisa-os.git "$env:USERPROFILE\TISAOS"; cd "$env:USERPROFILE\TISAOS"; powershell -ExecutionPolicy Bypass -File install.ps1
   ```
-- macOS uygulamayı açamadığını söyler: **Sistem Ayarları → Gizlilik ve Güvenlik**'e gidin, aşağı kaydırın, **Yine de Aç**'a tıklayın, ardından TISA BOT'u yeniden açın.
+- macOS uygulamayı açamadığını söyler: **Sistem Ayarları → Gizlilik ve Güvenlik**'e gidin, aşağı kaydırın, **Yine de Aç**'a tıklayın, ardından TISA Agent'u yeniden açın.
 
 ## Seçenek 1 - Hostinger VPS (Docker Manager, tek tıkla)
 
-> 🛒 **Henüz VPS'iniz yok mu?** [Buradan bir Hostinger VPS alın](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager yerleşik gelir, böylece TISA BOT tek tıkla kurulur. Hazır olduğunda aşağıdaki adımlara dönün.
+> 🛒 **Henüz VPS'iniz yok mu?** [Buradan bir Hostinger VPS alın](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager yerleşik gelir, böylece TISA Agent tek tıkla kurulur. Hazır olduğunda aşağıdaki adımlara dönün.
 
 1. hPanel → VPS → **Docker Manager** → **Compose** → **Compose from URL**.
 2. Bu URL'yi yapıştırın:

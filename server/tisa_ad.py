@@ -40,7 +40,7 @@ def khoa_may() -> str:
 
 
 def duong_dan() -> Path | None:
-    """Tệp chạy agent-desktop của máy này (đi kèm TISA BOT). TISA_AD_BIN để thử bản khác."""
+    """Tệp chạy agent-desktop của máy này (đi kèm TISA Agent). TISA_AD_BIN để thử bản khác."""
     if os.getenv("TISA_AD_BIN"):
         p = Path(os.environ["TISA_AD_BIN"])
         return p if p.is_file() else None
@@ -88,7 +88,7 @@ def chay(doi_so: list, timeout: float = 25, nhap: str | None = None) -> dict:
     """Chạy một lệnh, trả envelope JSON ({"ok":..., "data"|"error"}). Không bao giờ ném lỗi."""
     p = duong_dan()
     if p is None:
-        return {"ok": False, "error": {"code": "KHONG_CO", "message": "Máy này chưa có agent-desktop đi kèm TISA BOT (chỉ có cho macOS và Windows)."}}
+        return {"ok": False, "error": {"code": "KHONG_CO", "message": "Máy này chưa có agent-desktop đi kèm TISA Agent (chỉ có cho macOS và Windows)."}}
     env = dict(os.environ)
     env["AGENT_DESKTOP_HOME"] = str(_STATE)          # ảnh chụp cây (có thể chứa nội dung riêng) nằm trong thư mục trạng thái TISA, không ở ~
     try:

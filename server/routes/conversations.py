@@ -2,7 +2,7 @@
 
 Danh sách hội thoại, lịch sử tin, đánh dấu đã đọc, `mode` để người thật TIẾP QUẢN một cuộc
 chat (bot im) và trả lại cho AI (phần chạy thật nằm ở `chatbot_runtime`, xem `che_do`), và từ
-0.61.0 `reply`: chủ trả lời khách NGAY TỪ TISA BOT qua năng lực gửi của kênh (sổ `channels`).
+0.61.0 `reply`: chủ trả lời khách NGAY TỪ TISA Agent qua năng lực gửi của kênh (sổ `channels`).
 
 Kênh và tài khoản kênh có API riêng ở `routes/channels.py`; hai đường cũ
 `/conversations/channels` và `/conversations/zalo/{id}/watch` giữ làm bí danh cho bookmark cũ.
@@ -71,7 +71,7 @@ _DEPS: "ConversationsDeps" = None   # type: ignore
 
 
 # After the owner leaves a group, its platform posts "X left the group" there a moment later. That notice (and anything
-# else of the same minutes) must not reopen the chat the leave just removed from TISA BOT.
+# else of the same minutes) must not reopen the chat the leave just removed from TISA Agent.
 LEAVE_QUIET_S = 120
 
 
@@ -130,7 +130,7 @@ def file_refusal(c: dict, name: str) -> Optional[dict]:
     if not channels.can_send_file(channel):
         label = channels.nhan_giao_dien(channel)
         return {"ok": False, "code": "unsupported", "error": localefmt.chu(
-            f"{label} chưa gửi được ảnh hay file từ TISA BOT", f"{label} cannot send images or files from TISA BOT yet")}
+            f"{label} chưa gửi được ảnh hay file từ TISA Agent", f"{label} cannot send images or files from TISA Agent yet")}
     return None
 
 
@@ -219,7 +219,7 @@ async def _gui_tin(c: dict, txt: str, tieng_vong: bool = False, reply_to: Option
 
     `tieng_vong=True`: trên Zalo cá nhân phải nhớ câu vừa gửi TRƯỚC khi gửi, y như `Transport._gui`, không thì vòng đọc thấy nó
     quay về như tin của chính chủ (bot tưởng chủ vừa nhắn tay nên im cả quãng) hoặc như tin của một khách (bot tự trả lời chính
-    mình trong nhóm). Câu CHỦ gõ ở Hộp thư cũng bật cờ này (0.108.0): TISA BOT đã tự ghi câu đó, và từ tisa-zalo 1.3.0 tin của
+    mình trong nhóm). Câu CHỦ gõ ở Hộp thư cũng bật cờ này (0.108.0): TISA Agent đã tự ghi câu đó, và từ tisa-zalo 1.3.0 tin của
     chính tài khoản quay về vòng đọc kèm `isSelf`, nên không nhớ thì Hộp thư hiện câu chủ gõ HAI lần.
 
     `reply_to` (tin khách bot đang trả lời): trong nhóm Zalo cá nhân, câu của bot tag đúng người gửi tin đó, y như bot tự trả lời.
@@ -283,7 +283,7 @@ async def owner_reply(conv_id: int, text: str, sender_name: str = "Bạn", via: 
     """Send `text` into conversation `conv_id` as the owner, on whatever channel it lives (Messenger, Instagram,
     Telegram, Zalo...), the same path as typing in the inbox. Records it as a `human` message and takes the chat over
     from its bot. `via` marks who sent it (`"tool"` when an engine called `inbox_reply`). `take_over=False` (the
-    `inbox_reply` tool) leaves the bot running: the owner asked TISA BOT to pass on one message, not to mute the bot for
+    `inbox_reply` tool) leaves the bot running: the owner asked TISA Agent to pass on one message, not to mute the bot for
     that customer. `reply_to` (a message id of this chat, 2026-11-30): in a comment thread, answer under that comment.
     Returns a dict with `ok`."""
     c = conversations.chi_tiet(int(conv_id or 0))
@@ -342,11 +342,11 @@ def _comment_of(c: dict, message_id: int) -> Optional[dict]:
 
 
 async def rename_conversation(conv_id: int, name: str) -> dict:
-    """Rename chat `conv_id` in TISA BOT and, where its platform allows it, on the platform too (owner, 2026-11-27: a name
-    changed in TISA BOT goes back to Zalo, and the other way round).
+    """Rename chat `conv_id` in TISA Agent and, where its platform allows it, on the platform too (owner, 2026-11-27: a name
+    changed in TISA Agent goes back to Zalo, and the other way round).
 
     The platform first (`channels.rename`: a Zalo or Telegram group's name, a Zalo friend's alias). Whatever it answers,
-    TISA BOT keeps the new name: a chat the platform cannot rename (a Messenger customer, a Telegram user) or would not
+    TISA Agent keeps the new name: a chat the platform cannot rename (a Messenger customer, a Telegram user) or would not
     (not a Zalo friend, the bot not a group admin) is still renamed here, and `warning` says why the platform did not
     follow. `remote` is True when the platform took the name."""
     c = conversations.chi_tiet(int(conv_id or 0))
@@ -366,8 +366,8 @@ async def rename_conversation(conv_id: int, name: str) -> dict:
     if kind:
         remote, err = await channels.rename(channel, _send_account(c), str(c.get("external_chat_id") or ""), new, chat_type)
         if not remote:
-            warning = localefmt.chu(f"Đã đổi tên trong TISA BOT, nhưng {channels.nhan_giao_dien(channel)} không nhận: {err}",
-                                    f"Renamed in TISA BOT, but {channels.nhan_giao_dien(channel)} refused: {err}")
+            warning = localefmt.chu(f"Đã đổi tên trong TISA Agent, nhưng {channels.nhan_giao_dien(channel)} không nhận: {err}",
+                                    f"Renamed in TISA Agent, but {channels.nhan_giao_dien(channel)} refused: {err}")
     stored = conversations.rename_conversation(
         int(c["id"]), new, channel_title=new if remote and kind == "title" else None,
         alias=new if remote and kind == "alias" else None)
@@ -977,7 +977,7 @@ def register(app, deps: ConversationsDeps):
     @router.post("/conversations/{conv_id}/pins")
     async def conversations_pin_message(conv_id: int, message_id: int = Form(...), action: str = Form("pin")):
         """Pin a message of this conversation (`action=pin`, it goes to the top), unpin it (`unpin`) or move it to the
-        top (`top`). TISA BOT only: nothing is pinned on the channel itself."""
+        top (`top`). TISA Agent only: nothing is pinned on the channel itself."""
         action = str(action or "").strip().lower()
         if action not in ("pin", "unpin", "top"):
             return JSONResponse({"ok": False, "error": "bad action"}, status_code=400)
@@ -1179,7 +1179,7 @@ def register(app, deps: ConversationsDeps):
 
     @router.post("/conversations/{conv_id}/block")
     async def conversations_block(conv_id: int):
-        """Block on the platform where it allows it (Messenger, a Zalo personal chat), else in TISA BOT only. Either way
+        """Block on the platform where it allows it (Messenger, a Zalo personal chat), else in TISA Agent only. Either way
         the bot stays quiet here, the chat leaves the inbox and new messages from it stay out of sight."""
         import conversation_actions as ca
         c = conversations.chi_tiet(conv_id)
@@ -1215,8 +1215,8 @@ def register(app, deps: ConversationsDeps):
 
     @router.post("/conversations/{conv_id}/leave")
     async def conversations_leave(conv_id: int):
-        """Leave the group on its platform (a Zalo group), then remove the chat from TISA BOT for good (owner, 2026-11-21:
-        "rời khỏi một nhóm thì tự động xoá luôn đoạn chat đấy trên database của TISA BOT"; before that it stayed, marked
+        """Leave the group on its platform (a Zalo group), then remove the chat from TISA Agent for good (owner, 2026-11-21:
+        "rời khỏi một nhóm thì tự động xoá luôn đoạn chat đấy trên database của TISA Agent"; before that it stayed, marked
         and hidden). When the platform refuses, nothing is deleted here either."""
         import conversation_actions as ca
         c = conversations.chi_tiet(conv_id)

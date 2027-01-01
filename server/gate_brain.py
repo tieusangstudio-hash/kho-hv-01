@@ -1,11 +1,11 @@
-"""TISA BOT Gate: which brain an outside AI reads and writes (#1726, owner 2026-11-24).
+"""TISA Agent Gate: which brain an outside AI reads and writes (#1726, owner 2026-11-24).
 
 Why this exists
 ---------------
 claude.ai cannot send headers, so a call through the Gate names no brain and the hub fell back to the "open brain": the
 brain of the most recently updated conversation (`sessions.brain_gan_nhat`). An owner who had last touched a chat in a
 secondary brain got personal notes from claude.ai written there. The owner approved a brain selector for the Gate
-(2026-11-24, "ô chọn brain cho TISA BOT Gate anh đồng ý"):
+(2026-11-24, "ô chọn brain cho TISA Agent Gate anh đồng ý"):
 
 - Every Gate tool that reads or writes a brain takes an optional `brain`: a brain's name (its label, or its folder) or
   its path. It is resolved ONLY against the registered brains (the folders of BRAINS_DIR), never as an arbitrary path,
@@ -55,7 +55,7 @@ def _resolved(p) -> str:
 
 
 def registered() -> List[dict]:
-    """Every brain on this TISA BOT, in the owner's order (the brain picker's): [{"folder", "name", "path"}].
+    """Every brain on this TISA Agent, in the owner's order (the brain picker's): [{"folder", "name", "path"}].
 
     `folder` is the brain's address and never changes; `name` is what the owner sees (brain_label, the folder until
     renamed); `path` is the resolved folder."""
@@ -83,7 +83,7 @@ def registered() -> List[dict]:
 
 
 def _refused(path: str) -> bool:
-    """Defence in depth: a registered brain never points at TISA BOT's own state (mcp_hub.vault_header_refused)."""
+    """Defence in depth: a registered brain never points at TISA Agent's own state (mcp_hub.vault_header_refused)."""
     try:
         import mcp_hub
         return bool(mcp_hub.vault_header_refused(path))
@@ -115,7 +115,7 @@ def resolve(value, brains: Optional[List[dict]] = None) -> Tuple[Optional[dict],
         hit = next((b for b in brains if b["path"] == want), None)
         if hit and not _refused(hit["path"]):
             return hit, ""
-        return None, (f'"{v}" is not the path of a TISA BOT brain. Pass a name or path from tisa_brains. '
+        return None, (f'"{v}" is not the path of a TISA Agent brain. Pass a name or path from tisa_brains. '
                       f"Valid brains: {names_list(brains)}.")
     hits = [b for b in brains if v in (b["name"], b["folder"])]
     if not hits:
@@ -197,9 +197,9 @@ def label_of(raw) -> str:
 # How the brain of one call was chosen, as the result line says it.
 _HOW = {
     "argument": "named in this call",
-    "gate-default": "the default brain for TISA BOT Gate",
-    "phien": "the brain the owner used last (no default brain is set for TISA BOT Gate)",
-    "duy-nhat": "the only brain on this TISA BOT",
+    "gate-default": "the default brain for TISA Agent Gate",
+    "phien": "the brain the owner used last (no default brain is set for TISA Agent Gate)",
+    "duy-nhat": "the only brain on this TISA Agent",
     "header": "set by the client's X-TISA-Vault header",
 }
 
@@ -209,13 +209,13 @@ def result_line(vault_root, how: str) -> str:
     if not vault_root:
         return no_brain_hint()
     why = _HOW.get(how, "")
-    return f'[TISA BOT brain: "{label_of(vault_root)}" ({vault_root})' + (f", {why}" if why else "") + "]"
+    return f'[TISA Agent brain: "{label_of(vault_root)}" ({vault_root})' + (f", {why}" if why else "") + "]"
 
 
 def no_brain_hint() -> str:
-    return ("(TISA BOT Gate could not tell which brain to use: this TISA BOT has more than one brain and none was named. "
+    return ("(TISA Agent Gate could not tell which brain to use: this TISA Agent has more than one brain and none was named. "
             "Call tisa_brains, ask the owner which brain they mean, then pass it as brain. The owner can also pick a "
-            "default brain for TISA BOT Gate on the Connections page.)")
+            "default brain for TISA Agent Gate on the Connections page.)")
 
 
 def listing(last_used_path: str = "") -> dict:
@@ -248,7 +248,7 @@ def listing(last_used_path: str = "") -> dict:
 
 
 def card_state() -> dict:
-    """The TISA BOT Gate card on the Connections page: whether the Gate package is installed, its page, the brains and
+    """The TISA Agent Gate card on the Connections page: whether the Gate package is installed, its page, the brains and
     the default the owner picked ("" = Brain used last)."""
     installed, page = gate_installed()
     brains = registered()
@@ -263,7 +263,7 @@ GATE_PLUGIN = "tisa-gate"
 
 
 def gate_installed() -> Tuple[bool, str]:
-    """(installed and on, its page) for the TISA BOT Gate package. Never raises: a hint on the Connections page."""
+    """(installed and on, its page) for the TISA Agent Gate package. Never raises: a hint on the Connections page."""
     try:
         import packs
         dirs = packs.plugin_dirs()

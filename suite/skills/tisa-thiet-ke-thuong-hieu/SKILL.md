@@ -18,7 +18,7 @@ Mục tiêu: học viên có một **bộ nhận diện dùng được ngay**, �
 8. Xưng "em", gọi "anh/chị", câu ngắn, không thuật ngữ. Thuật ngữ bắt buộc thì giải thích 3 chữ.
 
 ## Chạy script
-Thư mục skill gọi tắt là `$S` (trong TISA BOT: `skills/tisa-thiet-ke-thuong-hieu` của bộ não). Python có Pillow:
+Thư mục skill gọi tắt là `$S` (trong TISA Agent: `skills/tisa-thiet-ke-thuong-hieu` của bộ não). Python có Pillow:
 - macOS/Linux: `~/TISABot/.venv/bin/python` (không có thì `python3`, cần `pip install pillow`).
 - Windows: `%USERPROFILE%\TISABot\.venv\Scripts\python.exe` (không có thì `python`).
 Xuất ảnh/PDF cần Google Chrome hoặc Edge có sẵn trên máy (script tự tìm).
@@ -40,7 +40,7 @@ Xuất ảnh/PDF cần Google Chrome hoặc Edge có sẵn trên máy (script t�
 
 ## Bộ demo cho học viên xem trước
 Học viên hỏi "em làm được gì", "xem demo", "cho xem mẫu", hoặc chưa hình dung được: gửi bộ demo trong `demo/` của skill này, **không cần chạy gì, không tốn credit**.
-- **Gửi cả bộ bằng một dòng đường dẫn thư mục** trong dấu code, tính từ gốc Bộ Não: `skills/tisa-thiet-ke-thuong-hieu/demo/`. Khung chat TISA BOT hiện thẻ đủ 13 trang ảnh + `demo-thiet-ke-thuong-hieu.pdf`, bấm xem từng trang, nút "Tải tất cả". Không ghi tên ảnh lẻ (chỉ hiện 1 ảnh), không ghi đường dẫn khác trong cùng tin.
+- **Gửi cả bộ bằng một dòng đường dẫn thư mục** trong dấu code, tính từ gốc Bộ Não: `skills/tisa-thiet-ke-thuong-hieu/demo/`. Khung chat TISA Agent hiện thẻ đủ 13 trang ảnh + `demo-thiet-ke-thuong-hieu.pdf`, bấm xem từng trang, nút "Tải tất cả". Không ghi tên ảnh lẻ (chỉ hiện 1 ảnh), không ghi đường dẫn khác trong cùng tin.
 - Học viên hỏi riêng một phần (logo, in ấn, ảnh người...) thì ghi thêm đường dẫn đủ của trang đó, ví dụ `skills/tisa-thiet-ke-thuong-hieu/demo/trang-09.jpg` (1 gương mặt, 7 tư thế). Danh sách trang ở `demo/README.md`.
 - Gửi xong hỏi: "Anh/chị muốn em làm cho công ty mình luôn không ạ? Gõ **bắt đầu** nhé." Không tự đi tiếp khi chưa được trả lời.
 - Demo là thương hiệu mẫu cà phê đặc sản **Sương Sớm** (Đà Lạt), người mẫu AI, dự án gốc ở `vi-du/suong-som/` của bộ cài; nói rõ đó là mẫu minh họa, không phải khách thật.
@@ -79,7 +79,7 @@ Khuôn trong `dung.py` cho bộ cơ bản nhanh và đồng bộ. Khi học viê
 4. Mở PNG xem lại: chữ tràn, đè mặt, sai dấu, tương phản kém thì sửa rồi xuất lại.
 
 ## Thư mục dự án
-Trong TISA BOT: `04-ket-qua/<YYYY-MM-DD>-thiet-ke-thuong-hieu-<ten-cong-ty>/` (công ty trong `cong-ty/<tên>/` thì đặt trong `cong-ty/<tên>/04-ket-qua/` nếu có thư mục đó). Ngoài TISA BOT: thư mục học viên chỉ định.
+Trong TISA Agent: `04-ket-qua/<YYYY-MM-DD>-thiet-ke-thuong-hieu-<ten-cong-ty>/` (công ty trong `cong-ty/<tên>/` thì đặt trong `cong-ty/<tên>/04-ket-qua/` nếu có thư mục đó). Ngoài TISA Agent: thư mục học viên chỉ định.
 ```
 thuong-hieu.json      khóa thương hiệu (luôn cập nhật)
 ket-qua.md            tóm tắt các chặng đã chốt (frontmatter theo luật Bộ Não)

@@ -2,7 +2,7 @@
 
 (22/12/2026, chủ: "khi anh dạy Zoom bấm Nói là làm thì bị màn hình Zoom che mất, không thao tác được")
 Chia sẻ màn hình thì Zoom gắn thêm nhiều cửa sổ: một LỚP CHÚ THÍCH trong suốt phủ kín màn hình (tên "Annotation - Zoom"), thanh điều khiển
-chia sẻ, khung video nhỏ nổi. TISA BOT tưởng lớp chú thích là cửa sổ người dùng đang nhìn: chụp nó thì ra ảnh đen, làm việc thì đưa Zoom lên
+chia sẻ, khung video nhỏ nổi. TISA Agent tưởng lớp chú thích là cửa sổ người dùng đang nhìn: chụp nó thì ra ảnh đen, làm việc thì đưa Zoom lên
 trước, che mất trang thật. Ba loại, ba cách xử:
   1. lớp phủ (la_lop_phu): mắt nhìn xuyên, chuột bấm xuyên. Bỏ hẳn khỏi danh sách cửa sổ, coi như không có.
   2. khung nổi (la_khung_hop): khung video, thanh chia sẻ. Không bao giờ là "cửa sổ đang dùng", nhưng vẫn che nút thật nên khi cần thì dời đi.

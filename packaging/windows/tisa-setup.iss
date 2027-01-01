@@ -1,11 +1,11 @@
 ﻿; ============================================================
-; TISA BOT - Windows installer (Inno Setup 6), builds dist\TISA-BOT-Setup.exe
+; TISA Agent - Windows installer (Inno Setup 6), builds dist\TISA-BOT-Setup.exe
 ;
 ;   iscc /DAppVersion=0.439.0 packaging\windows\tisa-setup.iss
 ;
 ; CI builds it in .github/workflows/desktop-installers.yml and publishes it on the
 ; "desktop" release. The .exe stays small: it carries bootstrap.ps1 and the icon only, and
-; bootstrap.ps1 clones the newest TISA BOT and runs install.ps1 (see the header of that file
+; bootstrap.ps1 clones the newest TISA Agent and runs install.ps1 (see the header of that file
 ; for why it is a git clone).
 ;
 ; No black window: bootstrap.ps1 runs hidden and every line it prints shows up in a box on the
@@ -31,13 +31,13 @@
 
 [Setup]
 AppId={{8F3C2A51-5D7E-4C0B-9E61-6A2D4B7C9E10}
-AppName=TISA BOT
+AppName=TISA Agent
 AppVersion={#AppVersion}
-AppVerName=TISA BOT
+AppVerName=TISA Agent
 AppPublisher=Hoc Vien TISA
 AppPublisherURL=https://github.com/tieusangstudio-hash/tisa-bot
 AppSupportURL=https://github.com/tieusangstudio-hash/tisa-bot/issues
-DefaultDirName={localappdata}\Programs\TISA BOT
+DefaultDirName={localappdata}\Programs\TISA Agent
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -45,7 +45,7 @@ OutputDir=..\..\dist
 OutputBaseFilename=TISA-BOT-Setup
 SetupIconFile=..\assets\tisa.ico
 UninstallDisplayIcon={app}\tisa.ico
-UninstallDisplayName=TISA BOT
+UninstallDisplayName=TISA Agent
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -55,15 +55,15 @@ MinVersion=10.0
 CloseApplications=no
 ShowLanguageDialog=no
 LanguageDetectionMethod=none
-; TISA BOT logo in the wizard (packaging/make_icons.py draws them): the tall panel on the first and
+; TISA Agent logo in the wizard (packaging/make_icons.py draws them): the tall panel on the first and
 ; last page, the corner logo on the pages between. One file per display scale, Inno picks the
 ; closest, so the logo stays sharp on a 150% or 200% laptop screen.
 WizardImageFile=..\assets\wizard-100.bmp,..\assets\wizard-125.bmp,..\assets\wizard-150.bmp,..\assets\wizard-175.bmp,..\assets\wizard-200.bmp,..\assets\wizard-225.bmp,..\assets\wizard-250.bmp
 WizardSmallImageFile=..\assets\wizard-small-100.bmp,..\assets\wizard-small-125.bmp,..\assets\wizard-small-150.bmp,..\assets\wizard-small-175.bmp,..\assets\wizard-small-200.bmp,..\assets\wizard-small-225.bmp,..\assets\wizard-small-250.bmp
 WizardImageStretch=no
 VersionInfoCompany=Hoc Vien TISA
-VersionInfoDescription=TISA BOT Setup
-VersionInfoProductName=TISA BOT
+VersionInfoDescription=TISA Agent Setup
+VersionInfoProductName=TISA Agent
 VersionInfoVersion={#AppVersion}
 ; Code signing, only when CI has a certificate (desktop-installers.yml passes /DSign and the
 ; matching /Stisa=... command). Without it the build stays unsigned, exactly as before.
@@ -79,41 +79,41 @@ Name: "vi"; MessagesFile: "Vietnamese.isl"; InfoBeforeFile: "before-install.vi.t
 Name: "en"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "before-install.en.txt"
 
 [CustomMessages]
-en.DesktopIconTask=Put a TISA BOT icon on the Desktop
-en.AutostartTask=Start TISA BOT when I sign in to Windows
+en.DesktopIconTask=Put a TISA Agent icon on the Desktop
+en.AutostartTask=Start TISA Agent when I sign in to Windows
 en.BrainsTask=Install the AI command-line tools from their vendors (Claude Code, Codex, Antigravity, Grok)
-en.LaunchNow=Open TISA BOT now
-en.StopApp=Stop TISA BOT
+en.LaunchNow=Open TISA Agent now
+en.StopApp=Stop TISA Agent
 en.Bootstrapping=Checking this computer and installing what is missing. This takes a few minutes.
 en.StepGit=Step 1 of 5: checking Git
-en.StepClone=Step 2 of 5: downloading TISA BOT
+en.StepClone=Step 2 of 5: downloading TISA Agent
 en.StepPython=Step 3 of 5: checking Python
 en.StepLibs=Step 4 of 5: installing Python libraries (the longest step)
 en.StepBrains=Step 5 of 5: installing the AI brains (Claude Code, Codex, Antigravity, Grok)
 en.StepFinish=Almost done: finishing up
 en.BootstrapFailed=Setup did not finish:%n%n%1%n%nFix it, then run TISA-BOT-Setup.exe again: steps already done are skipped.%n%nFull log: %2
 en.BootstrapNoDetail=One of the install steps reported an error.
-en.NotFinishedTitle=TISA BOT is not installed yet
+en.NotFinishedTitle=TISA Agent is not installed yet
 en.NotFinishedText=One install step did not finish. Run TISA-BOT-Setup.exe again: steps already done are skipped.%n%nLog: %1
-en.DataKept=TISA BOT was removed from this computer.%n%nYour brain (notes, memory, settings) is kept in:%n%1%n%nDelete that folder by hand if you want everything gone.
+en.DataKept=TISA Agent was removed from this computer.%n%nYour brain (notes, memory, settings) is kept in:%n%1%n%nDelete that folder by hand if you want everything gone.
 #if FileExists(AddBackslash(SourcePath) + "Vietnamese.isl")
-vi.DesktopIconTask=Đặt biểu tượng TISA BOT ra Desktop
-vi.AutostartTask=Tự chạy TISA BOT khi tôi đăng nhập Windows
+vi.DesktopIconTask=Đặt biểu tượng TISA Agent ra Desktop
+vi.AutostartTask=Tự chạy TISA Agent khi tôi đăng nhập Windows
 vi.BrainsTask=Cài các công cụ AI dòng lệnh từ chính hãng (Claude Code, Codex, Antigravity, Grok)
-vi.LaunchNow=Mở TISA BOT ngay
-vi.StopApp=Tắt TISA BOT
+vi.LaunchNow=Mở TISA Agent ngay
+vi.StopApp=Tắt TISA Agent
 vi.Bootstrapping=Đang kiểm tra máy và cài những gì còn thiếu. Việc này mất vài phút.
 vi.StepGit=Bước 1/5: kiểm tra Git
-vi.StepClone=Bước 2/5: tải TISA BOT về máy
+vi.StepClone=Bước 2/5: tải TISA Agent về máy
 vi.StepPython=Bước 3/5: kiểm tra Python
 vi.StepLibs=Bước 4/5: cài thư viện Python (bước lâu nhất)
 vi.StepBrains=Bước 5/5: cài các bộ não AI (Claude Code, Codex, Antigravity, Grok)
 vi.StepFinish=Sắp xong: hoàn tất cài đặt
 vi.BootstrapFailed=Cài đặt chưa xong:%n%n%1%n%nSửa xong thì chạy lại TISA-BOT-Setup.exe, các bước đã xong sẽ được bỏ qua.%n%nNhật ký đầy đủ: %2
 vi.BootstrapNoDetail=Một bước cài đặt báo lỗi.
-vi.NotFinishedTitle=TISA BOT chưa cài xong
+vi.NotFinishedTitle=TISA Agent chưa cài xong
 vi.NotFinishedText=Có một bước cài chưa xong. Chạy lại TISA-BOT-Setup.exe, các bước đã xong sẽ được bỏ qua.%n%nNhật ký: %1
-vi.DataKept=Đã gỡ TISA BOT khỏi máy.%n%nBộ não của bạn (ghi chú, trí nhớ, cài đặt) vẫn được giữ ở:%n%1%n%nMuốn xoá sạch thì tự xoá thư mục đó.
+vi.DataKept=Đã gỡ TISA Agent khỏi máy.%n%nBộ não của bạn (ghi chú, trí nhớ, cài đặt) vẫn được giữ ở:%n%1%n%nMuốn xoá sạch thì tự xoá thư mục đó.
 #endif
 
 [Tasks]
@@ -136,8 +136,8 @@ Type: files; Name: "{autoprograms}\Tắt TISA BOT.lnk"
 [Icons]
 ; wscript + open-tisa.vbs: no console window, and a second click only reopens the window
 ; instead of restarting the server (see the header of open-tisa.vbs).
-Name: "{autoprograms}\TISA BOT"; Filename: "{sys}\wscript.exe"; Parameters: "//nologo ""{code:CodeDir}\open-tisa.vbs"""; WorkingDir: "{code:CodeDir}"; IconFilename: "{app}\tisa.ico"
-Name: "{autodesktop}\TISA BOT"; Filename: "{sys}\wscript.exe"; Parameters: "//nologo ""{code:CodeDir}\open-tisa.vbs"""; WorkingDir: "{code:CodeDir}"; IconFilename: "{app}\tisa.ico"; Tasks: desktopicon
+Name: "{autoprograms}\TISA Agent"; Filename: "{sys}\wscript.exe"; Parameters: "//nologo ""{code:CodeDir}\open-tisa.vbs"""; WorkingDir: "{code:CodeDir}"; IconFilename: "{app}\tisa.ico"
+Name: "{autodesktop}\TISA Agent"; Filename: "{sys}\wscript.exe"; Parameters: "//nologo ""{code:CodeDir}\open-tisa.vbs"""; WorkingDir: "{code:CodeDir}"; IconFilename: "{app}\tisa.ico"; Tasks: desktopicon
 Name: "{autoprograms}\{cm:StopApp}"; Filename: "{code:CodeDir}\stop-tisa.bat"; WorkingDir: "{code:CodeDir}"; IconFilename: "{app}\tisa.ico"
 
 [Run]

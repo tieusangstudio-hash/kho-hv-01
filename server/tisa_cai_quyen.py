@@ -1,7 +1,7 @@
 """tisa_cai_quyen.py - Cài đặt quyền điều khiển máy LẦN ĐẦU cho học viên (macOS và Windows) và hướng dẫn TỪNG BƯỚC khi còn thiếu quyền.
 
-Mục tiêu (chủ yêu cầu 18/11/2026): học viên cài TISA BOT xong, ra lệnh cho AI điều khiển máy, AI KHÔNG được trả lời "em chưa đọc được màn hình, chưa bấm được" rồi dừng.
-Vì thế khi TISA BOT khởi động lần đầu (và mỗi khi AI gặp thiếu quyền) nó TỰ làm phần máy làm được, và hướng dẫn người dùng phần còn lại.
+Mục tiêu (chủ yêu cầu 18/11/2026): học viên cài TISA Agent xong, ra lệnh cho AI điều khiển máy, AI KHÔNG được trả lời "em chưa đọc được màn hình, chưa bấm được" rồi dừng.
+Vì thế khi TISA Agent khởi động lần đầu (và mỗi khi AI gặp thiếu quyền) nó TỰ làm phần máy làm được, và hướng dẫn người dùng phần còn lại.
 
 Điều phải nói thật: macOS KHÔNG cho phần mềm tự bật quyền cho chính nó (Trợ năng, Ghi màn hình, Truy cập toàn bộ ổ đĩa, Tự động hóa là do người dùng bấm công tắc).
 Phần máy làm được thay người dùng:
@@ -124,7 +124,7 @@ def trang_thai(p) -> list:
         import tisa_browser_ngoai as N
         co_chrome = N.co_tren_may("chrome")
         cong = N.doc_cong("chrome") if co_chrome else None
-        ds.append({"id": "chrome_tu_xa", "ten": "Google Chrome cho TISA BOT dùng (chrome://inspect/#remote-debugging)", "ok": (bool(cong) if co_chrome else None), "bat_buoc": False})
+        ds.append({"id": "chrome_tu_xa", "ten": "Google Chrome cho TISA Agent dùng (chrome://inspect/#remote-debugging)", "ok": (bool(cong) if co_chrome else None), "bat_buoc": False})
     except Exception:  # noqa: BLE001
         pass
     return ds
@@ -149,20 +149,20 @@ def _buoc_mac(ma: str, chuong_trinh: str) -> list:
         return [
             "Bấm biểu tượng quả táo ở góc TRÊN BÊN TRÁI màn hình, chọn %s." % cd,
             "Ở cột bên trái, kéo xuống chọn \"Quyền riêng tư & Bảo mật\" (Privacy & Security), rồi bấm vào mục \"Trợ năng\" (Accessibility) ở khung bên phải.",
-            "Tìm dòng \"%s\" (hoặc \"TISA BOT\") trong danh sách. Có thì BẬT công tắc sang màu xanh. Chưa có dòng nào: bấm dấu + ở góc dưới danh sách, nhấn Cmd+Shift+G, nhấn Cmd+V (em đã chép sẵn đường dẫn %s), bấm Enter, chọn tệp rồi bấm Mở." % (ten_ct, chuong_trinh),
+            "Tìm dòng \"%s\" (hoặc \"TISA Agent\") trong danh sách. Có thì BẬT công tắc sang màu xanh. Chưa có dòng nào: bấm dấu + ở góc dưới danh sách, nhấn Cmd+Shift+G, nhấn Cmd+V (em đã chép sẵn đường dẫn %s), bấm Enter, chọn tệp rồi bấm Mở." % (ten_ct, chuong_trinh),
             "Macbook hỏi mật khẩu máy hoặc Touch ID thì anh/chị nhập (em không nhìn thấy và không nhập thay được). Bật xong, quay lại nói \"xong\" hoặc đợi em tự nhận ra.",
         ]
     if ma == "man_hinh":
         return [
             "Mở %s > \"Quyền riêng tư & Bảo mật\" > \"Ghi màn hình & Âm thanh hệ thống\" (Screen & System Audio Recording)." % cd,
-            "BẬT công tắc ở dòng \"%s\" (hoặc \"TISA BOT\"). Chưa có dòng: bấm dấu +, Cmd+Shift+G, Cmd+V (đường dẫn %s đã chép sẵn), Enter, chọn Mở." % (ten_ct, chuong_trinh),
-            "Hệ thống hỏi \"Thoát & mở lại\" (Quit & Reopen) thì bấm đồng ý; TISA BOT sẽ tự mở lại. Mở lại xong gõ lại lệnh cho AI.",
+            "BẬT công tắc ở dòng \"%s\" (hoặc \"TISA Agent\"). Chưa có dòng: bấm dấu +, Cmd+Shift+G, Cmd+V (đường dẫn %s đã chép sẵn), Enter, chọn Mở." % (ten_ct, chuong_trinh),
+            "Hệ thống hỏi \"Thoát & mở lại\" (Quit & Reopen) thì bấm đồng ý; TISA Agent sẽ tự mở lại. Mở lại xong gõ lại lệnh cho AI.",
         ]
     if ma == "toan_bo_o_dia":
         return [
             "Mở %s > \"Quyền riêng tư & Bảo mật\" > \"Truy cập toàn bộ ổ đĩa\" (Full Disk Access)." % cd,
-            "BẬT công tắc ở dòng \"%s\" (hoặc \"TISA BOT\"); chưa có dòng thì bấm dấu +, Cmd+Shift+G, Cmd+V (đường dẫn %s), Enter, chọn Mở." % (ten_ct, chuong_trinh),
-            "Làm bước này để AI sao chép, đọc mọi thư mục (không có quyền xóa: TISA BOT vẫn bị chặn xóa tệp). Có thể bỏ qua nếu chỉ dùng Màn hình nền, Tài liệu, Tải xuống.",
+            "BẬT công tắc ở dòng \"%s\" (hoặc \"TISA Agent\"); chưa có dòng thì bấm dấu +, Cmd+Shift+G, Cmd+V (đường dẫn %s), Enter, chọn Mở." % (ten_ct, chuong_trinh),
+            "Làm bước này để AI sao chép, đọc mọi thư mục (không có quyền xóa: TISA Agent vẫn bị chặn xóa tệp). Có thể bỏ qua nếu chỉ dùng Màn hình nền, Tài liệu, Tải xuống.",
         ]
     if ma.startswith("thu_muc_"):
         ten = {"thu_muc_man_hinh_nen": "Màn hình nền (Desktop)", "thu_muc_tai_lieu": "Tài liệu (Documents)", "thu_muc_tai_xuong": "Tải xuống (Downloads)"}[ma]
@@ -179,8 +179,8 @@ def _buoc_mac(ma: str, chuong_trinh: str) -> list:
         return [
             "Mở Google Chrome, gõ vào thanh địa chỉ: chrome://inspect/#remote-debugging rồi nhấn Enter.",
             "BẬT mục \"Allow remote debugging for this browser instance\" (cho phép gỡ lỗi từ xa cho trình duyệt này).",
-            "Chrome hiện hộp hỏi cho TISA BOT nối vào: bấm \"Cho phép\" (Allow). Chỉ cần bấm một lần cho tới khi đóng Chrome.",
-            "Anh/chị có nhiều hồ sơ Chrome: chọn đúng hồ sơ muốn AI dùng (bảng Điều khiển máy tính > Chọn hồ sơ Chrome). TISA BOT chỉ mở trang trong hồ sơ đã chọn.",
+            "Chrome hiện hộp hỏi cho TISA Agent nối vào: bấm \"Cho phép\" (Allow). Chỉ cần bấm một lần cho tới khi đóng Chrome.",
+            "Anh/chị có nhiều hồ sơ Chrome: chọn đúng hồ sơ muốn AI dùng (bảng Điều khiển máy tính > Chọn hồ sơ Chrome). TISA Agent chỉ mở trang trong hồ sơ đã chọn.",
         ]
     return []
 
@@ -189,10 +189,10 @@ def _buoc_win(ma: str) -> list:
     if ma == "chrome_tu_xa":
         return _buoc_mac("chrome_tu_xa", "")
     return [
-        "Windows không có công tắc quyền riêng cho việc điều khiển chuột, bàn phím, chụp màn hình: TISA BOT dùng được ngay.",
+        "Windows không có công tắc quyền riêng cho việc điều khiển chuột, bàn phím, chụp màn hình: TISA Agent dùng được ngay.",
         "Nếu Windows hiện hộp \"Bạn có muốn cho phép ứng dụng này thực hiện thay đổi?\" (UAC) thì bấm \"Có\" (Yes).",
-        "Nếu phần mềm diệt virus hoặc Windows Defender chặn: mở Bảo mật Windows > Bảo vệ khỏi vi-rút & mối đe dọa > Quản lý cài đặt > Loại trừ, thêm thư mục TISA BOT.",
-        "Cửa sổ ứng dụng đang chạy bằng quyền quản trị (Run as administrator) thì TISA BOT chưa bấm vào được: chạy lại ứng dụng đó bình thường, hoặc chạy TISA BOT bằng quyền quản trị.",
+        "Nếu phần mềm diệt virus hoặc Windows Defender chặn: mở Bảo mật Windows > Bảo vệ khỏi vi-rút & mối đe dọa > Quản lý cài đặt > Loại trừ, thêm thư mục TISA Agent.",
+        "Cửa sổ ứng dụng đang chạy bằng quyền quản trị (Run as administrator) thì TISA Agent chưa bấm vào được: chạy lại ứng dụng đó bình thường, hoặc chạy TISA Agent bằng quyền quản trị.",
     ]
 
 
@@ -294,13 +294,13 @@ def _vong_cho(p, bao, bat_dau: float) -> None:
         thieu_bb = thieu(ds, True)
         if not thieu_bb:
             if bao:
-                bao("TISA BOT đã đủ quyền điều khiển máy: xem màn hình, ghi màn hình, điều khiển chuột bàn phím. Anh/chị ra lệnh cho AI được rồi.")
+                bao("TISA Agent đã đủ quyền điều khiển máy: xem màn hình, ghi màn hình, điều khiển chuột bàn phím. Anh/chị ra lệnh cho AI được rồi.")
             _ghi_lan_dau({"luc": time.strftime("%Y-%m-%d %H:%M:%S"), "ket_qua": "đủ quyền bắt buộc", "thieu_nen_bat": [x["id"] for x in thieu(ds)]})
             return
         if not da_gui_thieu and time.time() - bat_dau >= CHO_BAO_THIEU:
             da_gui_thieu = True
             if bao:
-                bao("TISA BOT còn thiếu quyền để điều khiển máy: %s. Mở Cài đặt Hệ thống > Quyền riêng tư & Bảo mật và bật cho TISA BOT; hoặc nhắn AI \"hướng dẫn cấp quyền\" để được chỉ từng bước." % ", ".join(x["ten"].split(" (")[0] for x in thieu_bb))
+                bao("TISA Agent còn thiếu quyền để điều khiển máy: %s. Mở Cài đặt Hệ thống > Quyền riêng tư & Bảo mật và bật cho TISA Agent; hoặc nhắn AI \"hướng dẫn cấp quyền\" để được chỉ từng bước." % ", ".join(x["ten"].split(" (")[0] for x in thieu_bb))
             for x in thieu_bb[:1]:
                 mo_cai_dat(x["id"])
     _ghi_lan_dau({"luc": time.strftime("%Y-%m-%d %H:%M:%S"), "ket_qua": "hết giờ đợi", "con_thieu": [x["id"] for x in thieu(trang_thai(p), True)]})

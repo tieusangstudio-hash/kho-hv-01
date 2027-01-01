@@ -12,7 +12,7 @@ Em trực như một nhân sự ngồi xem live: đọc chữ đang hiện trên
 | `tisa_browser_do op=gui_live text="..." tra_loi_cho="4,6"` | Gửi **một** bình luận vào ô bình luận live: tự tìm ô, gõ, kiểm chữ, Enter, giãn cách 8 đến 18 giây, tính vào trần gửi, xin duyệt đúng câu đó theo mức tự động. `tra_loi_cho` đánh dấu các bình luận `#` mà câu này trả lời. TikTok tối đa 150 ký tự, YouTube 200. |
 | `tisa_browser_look op=tong_ket_live` | Tóm tắt ca: số bình luận, số người, khách chốt đơn (có số điện thoại đầy đủ trong tệp), câu chưa trả lời, các câu em đã gửi. Ghi ra tệp `.md` và trả đường dẫn. |
 
-Các lệnh này chỉ có sau khi TISA BOT khởi động lại ở bản V4.73. Công cụ báo `LOI: op của tisa_browser_look chỉ là ...` (không có `doc_live`) thì báo người dùng khởi động lại TISA BOT; trong lúc chờ, trực theo cách cũ: `op=look` khung bình luận, `op=type` rồi `op=press key=Enter`.
+Các lệnh này chỉ có sau khi TISA Agent khởi động lại ở bản V4.73. Công cụ báo `LOI: op của tisa_browser_look chỉ là ...` (không có `doc_live`) thì báo người dùng khởi động lại TISA Agent; trong lúc chờ, trực theo cách cũ: `op=look` khung bình luận, `op=type` rồi `op=press key=Enter`.
 
 ## Trước live (5 phút)
 

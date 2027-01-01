@@ -1,12 +1,12 @@
 ' ============================================
-'  TISA BOT - open like an app (what the Desktop and Start menu shortcuts run)
+'  TISA Agent - open like an app (what the Desktop and Start menu shortcuts run)
 '
-'  TISA BOT already running: only opens the window. Not running: starts it hidden through
+'  TISA Agent already running: only opens the window. Not running: starts it hidden through
 '  start-tisa.vbs /open, which waits for the server and then opens the window.
 '
 '  Why not point the shortcut straight at start-tisa.vbs: that script ALWAYS stops the old
 '  instance first, so clicking the icon a second time would restart the server and kill every
-'  job running in the background. Same rule as "TISA BOT.bat", minus the black console window.
+'  job running in the background. Same rule as "TISA Agent.bat", minus the black console window.
 '
 '  ASCII only: wscript reads this file with the ANSI codepage.
 ' ============================================
@@ -66,7 +66,7 @@ End Sub
 
 ' V5.08: which browser to open. "web" = the default browser (machine just installed: the student is signed in to
 ' tisaagent.com there and connects with one click). "chrome" / "edge" = the browser this machine was connected from,
-' where the TISA BOT login lives. "" = no answer or an older machine: same order as always. ASCII only.
+' where the TISA Agent login lives. "" = no answer or an older machine: same order as always. ASCII only.
 Function CachMo(goc)
   Dim http, t, m
   CachMo = ""

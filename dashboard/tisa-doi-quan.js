@@ -1,5 +1,5 @@
-/* tisa-doi-quan.js - các trang của Đội Quân AI (/doiquanagent) mở ngay trong khung TISA BOT.
-   Thanh menu TISA BOT là menu duy nhất: "Giao dự án" ở khối trên cùng, nhóm "Đội Quân AI" (Văn phòng, Tiến độ, Kết quả,
+/* tisa-doi-quan.js - các trang của Đội Quân AI (/doiquanagent) mở ngay trong khung TISA Agent.
+   Thanh menu TISA Agent là menu duy nhất: "Giao dự án" ở khối trên cùng, nhóm "Đội Quân AI" (Văn phòng, Tiến độ, Kết quả,
    Đội ngũ, Cài đặt đội), "Nạp kiến thức" trong nhóm Bộ não, "Kho tư liệu" là một thẻ của mục Kho tệp (tisa-menu-gop.js). Mỗi mục là một `launch` (tisa-icons.js)
    gọi TISADoiQuan.mo(trang, mục). Bảng giữ nguyên trạng thái khi qua lại các trang khác; menu riêng của bảng bị ẩn
    (tisa-doi-quan-nhung.js). Bảng báo lại khi tự chuyển trang để menu tô đúng mục, và nhờ mở chat Cộng Sự khi cần. */
@@ -31,7 +31,7 @@
   }
   function khungMoi() {
     var f = document.createElement("iframe");
-    f.title = "TISA BOT";
+    f.title = "TISA Agent";
     f.hidden = true;
     f.setAttribute("allow", "microphone; clipboard-write; autoplay; fullscreen");   // V3.04: trang Quảng Cáo, Hồ sơ... cần ghi âm
     khung.appendChild(f); lapKhung(f); f.__an = true;
@@ -108,7 +108,7 @@
     khung.appendChild(hop);
     return hop;
   }
-  // TISA BOT bị tải lại giữa lúc đang ghi cuộc họp (bấm F5, cập nhật bản mới, trình duyệt tự nạp lại) thì khung ghi mất theo.
+  // TISA Agent bị tải lại giữa lúc đang ghi cuộc họp (bấm F5, cập nhật bản mới, trình duyệt tự nạp lại) thì khung ghi mất theo.
   // Dựng lại khung ở nền ngay lúc mở trang: trang Cuộc họp tự ghi tiếp, hoặc hiện viên "Cuộc họp ghi dở" cho người bấm.
   function dungLaiHop() {
     try {
@@ -118,8 +118,8 @@
   }
   if (document.body) dungLaiHop(); else document.addEventListener("DOMContentLoaded", dungLaiHop);
 
-  // Đặt trang đang mở của TISA BOT là mục dq-... : thanh menu tự tô đúng mục, và bất kỳ lần chuyển trang nào khác của
-  // TISA BOT (thanh menu, thông báo, linh vật, liên kết trong chat) đều đổi giá trị này nên khung tự đóng (xem theoDoi).
+  // Đặt trang đang mở của TISA Agent là mục dq-... : thanh menu tự tô đúng mục, và bất kỳ lần chuyển trang nào khác của
+  // TISA Agent (thanh menu, thông báo, linh vật, liên kết trong chat) đều đổi giá trị này nên khung tự đóng (xem theoDoi).
   function datMuc(muc) {
     var s = nav();
     if (!s || !muc) return;
@@ -245,7 +245,7 @@
       }, 250);
       return;
     }
-    if (d.tisaDoiQuan === "mo-trang" && s) {   // trang bảng đã chuyển sang TISA BOT (Bộ não)
+    if (d.tisaDoiQuan === "mo-trang" && s) {   // trang bảng đã chuyển sang TISA Agent (Bộ não)
       dong();
       s.go(String(d.trang || "home"));
     }
@@ -275,12 +275,12 @@
       });
     }, 6500);
   })();
-  // TISA BOT chuyển sang trang của nó (giá trị active không còn là dq-...): đóng khung bảng.
+  // TISA Agent chuyển sang trang của nó (giá trị active không còn là dq-...): đóng khung bảng.
   (function theoDoi() {
     if (!(window.Alpine && Alpine.effect && nav())) { setTimeout(theoDoi, 200); return; }
     Alpine.effect(function () {
       var a = String(nav().active || "");
-      // V4.21: chỉ đóng khi trang của TISA BOT ĐỔI sau lúc mở khung. Nhân viên vào thẳng Hỏi nhanh (mở khung trước khi
+      // V4.21: chỉ đóng khi trang của TISA Agent ĐỔI sau lúc mở khung. Nhân viên vào thẳng Hỏi nhanh (mở khung trước khi
       // bộ theo dõi này dựng xong) thì lần chạy đầu không được đóng khung vừa mở.
       if (dangMo && a.indexOf("dq-") !== 0 && a !== activeLucMo) dong();
     });

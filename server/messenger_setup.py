@@ -6,7 +6,7 @@ stuck on was everything AROUND it, all of it done by hand on developers.facebook
   - pasting a USER token where a PAGE token is needed (Graph error 100 on check, error 210 when
     the bot subscribes the Page or sends a reply);
   - a short-lived token that dies within the hour;
-  - an app webhook saved without the `messages` field ticked, so Meta never calls TISA BOT and
+  - an app webhook saved without the `messages` field ticked, so Meta never calls TISA Agent and
     the bot looks healthy while hearing nothing;
   - a token without `pages_read_engagement` / `pages_manage_metadata`.
 
@@ -49,7 +49,7 @@ POST_SCOPES = ("pages_manage_posts",)
 IG_SCOPES = ("instagram_basic", "instagram_manage_messages", "instagram_manage_comments")
 # Post and Page insights (reach, saves, clicks; issue 1439), asked on every login since 29/11/2026.
 INSIGHTS_SCOPES = ("read_insights",)
-# Do customers' messages reach TISA BOT (issue #2172): the Page's own inbox, read back and compared with TISA BOT's.
+# Do customers' messages reach TISA Agent (issue #2172): the Page's own inbox, read back and compared with TISA Agent's.
 INBOUND_WINDOW_S = 24 * 3600
 INBOUND_GRACE_S = 600         # a message this fresh may still sit in a bot's quiet wait or turn queue
 INBOUND_SKEW_S = 60           # clock difference between Meta and this server
@@ -169,7 +169,7 @@ async def app_webhook(client, app_id: str, app_secret: str) -> dict:
 
 async def set_app_webhook(client, app_id: str, app_secret: str, callback_url: str, verify_token: str) -> dict:
     """Register (or overwrite) the app's `page` webhook with the fields the bot needs. Meta calls
-    `callback_url` with the verify token while this request is open, so TISA BOT must be reachable
+    `callback_url` with the verify token while this request is open, so TISA Agent must be reachable
     at that address for it to succeed."""
     base = SUBSCRIBED_FIELDS + "," + ECHO_FIELD + "," + REFERRAL_FIELD
     params = {"object": "page", "callback_url": callback_url,
@@ -274,8 +274,8 @@ def echoes_item(app_fields) -> dict:
     has = ECHO_FIELD in (app_fields or [])
     return _item("webhook_echoes", True if has else None,
                  ("Bot thấy tin nhân viên gửi từ Trang", "The bot sees what staff send from the Page"), ECHO_FIELD,
-                 ("Bấm Sửa tự động để TISA BOT bật message_echoes, bot mới đọc được file nhân viên gửi cho khách.",
-                  "Click Repair so TISA BOT turns on message_echoes and the bot can read the files staff send customers."),
+                 ("Bấm Sửa tự động để TISA Agent bật message_echoes, bot mới đọc được file nhân viên gửi cho khách.",
+                  "Click Repair so TISA Agent turns on message_echoes and the bot can read the files staff send customers."),
                  auto=True)
 
 
@@ -351,7 +351,7 @@ async def page_customer_messages(client, page_id: str, page_token: str, app_secr
 
 
 def missed_messages(account_id: str, page_msgs, received=(), now: Optional[float] = None) -> list:
-    """Of the Page's customer messages, those that never reached TISA BOT, oldest first: not seen by the running bot,
+    """Of the Page's customer messages, those that never reached TISA Agent, oldest first: not seen by the running bot,
     not in the inbox by id, and newer than all the inbox holds from that person (a bot's quiet wait files several
     messages as one, under the last one's id). Messages younger than INBOUND_GRACE_S may still be on their way."""
     import conversations
@@ -389,12 +389,12 @@ def catch_up(account_id: str, missed) -> int:
 
 CAUSES_FIX = (
     "Kiểm tra: app Meta đã có quyền nâng cao (Advanced Access) cho pages_messaging chưa; có app khác hoặc Hộp thư Trang "
-    "đang giữ quyền trả lời không (Meta Business Suite, Cài đặt, Tin nhắn nâng cao); TISA BOT có bị tắt hay mất mạng lúc "
+    "đang giữ quyền trả lời không (Meta Business Suite, Cài đặt, Tin nhắn nâng cao); TISA Agent có bị tắt hay mất mạng lúc "
     "khách nhắn không.",
     "Check: does the Meta app have Advanced Access for pages_messaging; does another app or the Page inbox control the "
-    "chats (Meta Business Suite, Settings, Advanced messaging); was TISA BOT off or offline when the customers wrote.")
-CLOCK_FIX = ("Bật tự đồng bộ giờ (NTP) trên máy chủ chạy TISA BOT, ví dụ trên Linux: sudo timedatectl set-ntp true.",
-             "Turn on automatic time sync (NTP) on the server running TISA BOT, for example on Linux: "
+    "chats (Meta Business Suite, Settings, Advanced messaging); was TISA Agent off or offline when the customers wrote.")
+CLOCK_FIX = ("Bật tự đồng bộ giờ (NTP) trên máy chủ chạy TISA Agent, ví dụ trên Linux: sudo timedatectl set-ntp true.",
+             "Turn on automatic time sync (NTP) on the server running TISA Agent, for example on Linux: "
              "sudo timedatectl set-ntp true.")
 MISSED_FIX = ("Bấm Sửa tự động để đưa các tin này vào Hộp thư (bot không tự trả lời tin cũ). " + CAUSES_FIX[0],
               "Click Repair to bring these messages into the inbox (the bot does not answer old messages). "
@@ -404,11 +404,11 @@ MISSED_FIX = ("Bấm Sửa tự động để đưa các tin này vào Hộp th�
 async def inbound_check(client, account_id: str, page_id: str, page_token: str, app_secret: str = "",
                         repair: bool = False, now: Optional[float] = None) -> dict:
     """The checklist row that tests real delivery (issue #2172), not just the settings: the customers' messages of
-    the last 24 hours in the Page's own inbox, compared with what TISA BOT received. `repair` files the missed ones in
+    the last 24 hours in the Page's own inbox, compared with what TISA Agent received. `repair` files the missed ones in
     the inbox (`catch_up`). Returns {"item", "missed", "caught_up"}. Never raises."""
     import channel_accounts
     import conversations
-    label = ("Tin khách vào tới TISA BOT", "Customer messages reach TISA BOT")
+    label = ("Tin khách vào tới TISA Agent", "Customer messages reach TISA Agent")
     try:
         now = time.time() if now is None else float(now)
         since = max(now - INBOUND_WINDOW_S, float((channel_accounts.get_account(account_id) or {}).get("created_at") or 0))
@@ -416,16 +416,16 @@ async def inbound_check(client, account_id: str, page_id: str, page_token: str, 
         page = await page_customer_messages(client, page_id, page_token, app_secret, since)
         if not page.get("ok"):
             return {"item": _item("inbound", None, label, page.get("error", ""), (
-                "TISA BOT chưa đọc được hộp thư của Trang để đối chiếu. Đăng nhập Facebook lại ở thẻ Kết nối Meta và cấp "
-                "đủ quyền.", "TISA BOT could not read the Page's inbox to compare. Log in with Facebook again on the "
+                "TISA Agent chưa đọc được hộp thư của Trang để đối chiếu. Đăng nhập Facebook lại ở thẻ Kết nối Meta và cấp "
+                "đủ quyền.", "TISA Agent could not read the Page's inbox to compare. Log in with Facebook again on the "
                 "Meta card and grant every permission.")), "missed": [], "caught_up": 0}
         missed = await asyncio.to_thread(missed_messages, account_id, page["messages"],
                                          set(getattr(bot, "_seen", None) or ()), now)
         last = await asyncio.to_thread(conversations.last_customer_message_on_account, CHANNEL, account_id)
         caught = await asyncio.to_thread(catch_up, account_id, missed) if repair and missed else 0
-        tail = [localefmt.chu(f"Tin khách gần nhất TISA BOT nhận: {_clock(last)}",
-                              f"Latest customer message TISA BOT got: {_clock(last)}") if last else
-                localefmt.chu("TISA BOT chưa nhận tin khách nào", "TISA BOT has no customer message yet")]
+        tail = [localefmt.chu(f"Tin khách gần nhất TISA Agent nhận: {_clock(last)}",
+                              f"Latest customer message TISA Agent got: {_clock(last)}") if last else
+                localefmt.chu("TISA Agent chưa nhận tin khách nào", "TISA Agent has no customer message yet")]
         if bot is None:
             tail.append(localefmt.chu("Chưa có bot nào đang nghe Trang này", "No bot is listening to this Page"))
         clock = META_CLOCK.warning()    # read just now from the Page inbox answer's `Date`
@@ -439,9 +439,9 @@ async def inbound_check(client, account_id: str, page_id: str, page_token: str, 
         if missed:
             n, m = len(missed), missed[-1]
             head = localefmt.chu(
-                f"{n} tin khách trong 24 giờ qua có trên Trang mà TISA BOT chưa nhận (gần nhất {_clock(m['at'])}"
+                f"{n} tin khách trong 24 giờ qua có trên Trang mà TISA Agent chưa nhận (gần nhất {_clock(m['at'])}"
                 + (f", của {m['name']}" if m.get("name") else "") + ")",
-                f"{n} customer messages of the last 24 hours are on the Page but never reached TISA BOT (latest "
+                f"{n} customer messages of the last 24 hours are on the Page but never reached TISA Agent (latest "
                 f"{_clock(m['at'])}" + (f", from {m['name']}" if m.get("name") else "") + ")")
             return {"item": _item("inbound", False, label, ". ".join([head] + tail), MISSED_FIX, auto=True),
                     "missed": missed, "caught_up": 0}
@@ -468,8 +468,8 @@ async def run_checks(client, page_id: str, page_token: str, app_secret: str, app
                         "The token expired or was revoked. Connect again with a new token.")))
     is_page = info["type"] == "PAGE"
     items.append(_item("token_type", is_page, ("Là token của Trang", "Is a Page token"), info["type"],
-                       ("Đang là token người dùng, Meta sẽ báo lỗi 210 khi gửi tin. Kết nối lại để TISA BOT tự đổi sang token Trang.",
-                        "This is a user token, Meta answers error 210 when sending. Connect again and TISA BOT derives the Page token.")))
+                       ("Đang là token người dùng, Meta sẽ báo lỗi 210 khi gửi tin. Kết nối lại để TISA Agent tự đổi sang token Trang.",
+                        "This is a user token, Meta answers error 210 when sending. Connect again and TISA Agent derives the Page token.")))
     if is_page:
         same = not info["profile_id"] or info["profile_id"] == str(page_id)
         items.append(_item("token_page", same, ("Token đúng Trang", "Token matches the Page"), info["profile_id"],
@@ -502,14 +502,14 @@ async def run_checks(client, page_id: str, page_token: str, app_secret: str, app
             url_ok = wh.get("found") and url.rstrip("/").endswith(WEBHOOK_PATH) and (
                 not webhook_url or url.rstrip("/") == webhook_url.rstrip("/"))
             items.append(_item("webhook", bool(url_ok and wh.get("active")),
-                               ("Webhook của app trỏ về TISA BOT", "App webhook points at TISA BOT"), url,
-                               ("Bấm Sửa tự động để TISA BOT khai lại webhook.", "Click Repair and TISA BOT registers the webhook again."),
+                               ("Webhook của app trỏ về TISA Agent", "App webhook points at TISA Agent"), url,
+                               ("Bấm Sửa tự động để TISA Agent khai lại webhook.", "Click Repair and TISA Agent registers the webhook again."),
                                auto=True))
             lack = [f for f in WEBHOOK_FIELDS if f not in wh.get("fields", [])]
             items.append(_item("webhook_fields", wh.get("found") and not lack,
                                ("Webhook nhận tin nhắn", "Webhook receives messages"),
                                ", ".join(lack) if lack else ", ".join(WEBHOOK_FIELDS),
-                               ("Meta chưa gửi tin sang TISA BOT. Bấm Sửa tự động.", "Meta does not forward messages yet. Click Repair."),
+                               ("Meta chưa gửi tin sang TISA Agent. Bấm Sửa tự động.", "Meta does not forward messages yet. Click Repair."),
                                auto=True))
             if wh.get("found") and not lack:
                 items.append(echoes_item(wh.get("fields", [])))
@@ -559,8 +559,8 @@ async def repair(client, page_id: str, page_token: str, app_id: str, app_secret:
             mk.ghi("dang_ky_webhook", loi, page_id=page_id, app_id=app_id, url=webhook_url)
             notes.append(loi)
     else:
-        notes.append(localefmt.chu("Mở TISA BOT bằng địa chỉ HTTPS rồi bấm lại, Meta chỉ gửi tin tới HTTPS.",
-                                   "Open TISA BOT over its HTTPS address and try again, Meta only calls HTTPS."))
+        notes.append(localefmt.chu("Mở TISA Agent bằng địa chỉ HTTPS rồi bấm lại, Meta chỉ gửi tin tới HTTPS.",
+                                   "Open TISA Agent over its HTTPS address and try again, Meta only calls HTTPS."))
     s = await subscribe_page(client, page_id, page_token)
     if not s.get("ok"):
         notes.append(s.get("error", ""))
@@ -584,8 +584,8 @@ async def connect(page_id: str, app_id: str, app_secret: str, token: str, webhoo
                                                                     "The token is too short, copy the whole EAA... string.")}
     if not str(webhook_url or "").startswith("https://"):
         return {"ok": False, "step": "https", "error": localefmt.chu(
-            "TISA BOT cần địa chỉ HTTPS (Cài đặt, Truy cập từ xa) và bạn phải mở TISA BOT bằng địa chỉ đó.",
-            "TISA BOT needs an HTTPS address (Settings, Remote access) and you must open TISA BOT through it.")}
+            "TISA Agent cần địa chỉ HTTPS (Cài đặt, Truy cập từ xa) và bạn phải mở TISA Agent bằng địa chỉ đó.",
+            "TISA Agent needs an HTTPS address (Settings, Remote access) and you must open TISA Agent through it.")}
     own = client is None
     client = client or httpx.AsyncClient(timeout=25)
     try:

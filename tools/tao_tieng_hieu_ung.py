@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tạo 41 hiệu ứng âm kèm sẵn của mục Dựng video (dashboard/tisa-video/sfx/*.mp3) bằng công thức, không lấy mẫu từ đâu cả.
 
-Tiếng do chính đoạn mã này tổng hợp nên phát hành cùng TISA BOT được, dùng cả cho video quảng cáo.
+Tiếng do chính đoạn mã này tổng hợp nên phát hành cùng TISA Agent được, dùng cả cho video quảng cáo.
 Chạy lại khi muốn chỉnh: python3 tools/tao_tieng_hieu_ung.py [thư-mục-ra]   (cần ffmpeg để nén mp3)
 """
 import json

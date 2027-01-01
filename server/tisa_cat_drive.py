@@ -55,7 +55,7 @@ def _ghi_so(**kw) -> dict:
 
 
 def _cai_san(ky_luong: bool = True):
-    """Hàm (khóa, tệp, kỹ) -> tệp này do TISA BOT tự đặt vào và chưa ai sửa. VPS mới cài xong là có lại, mà tệp .md còn ghi đường dẫn riêng của từng máy nên không được chép sang.
+    """Hàm (khóa, tệp, kỹ) -> tệp này do TISA Agent tự đặt vào và chưa ai sửa. VPS mới cài xong là có lại, mà tệp .md còn ghi đường dẫn riêng của từng máy nên không được chép sang.
     Dựa vào sổ băm của suite/setup_suite.py. kỹ=False: chỉ xem tên, dùng cho ước tính."""
     nha = Path(os.environ.get("DOI_QUAN_HOME") or (Path.home() / ".doi-quan-ai"))
     dau, goc = "nao/Brain Default/", SL.REPO / "suite"
@@ -221,7 +221,7 @@ def nhan_khuc(ma: str, tep: int, tu: int, du_lieu: bytes) -> dict:
 
 
 def nhan_xem(ma: str) -> dict:
-    """Nhận đủ rồi: đọc bên trong xem đúng bản lưu TISA BOT không, của ngày nào, để người dùng quyết định."""
+    """Nhận đủ rồi: đọc bên trong xem đúng bản lưu TISA Agent không, của ngày nào, để người dùng quyết định."""
     d = _nhan(ma)
     so = SL._doc(d / "so.json", [])
     for i, x in enumerate(so):
@@ -233,7 +233,7 @@ def nhan_xem(ma: str) -> dict:
         kq = SL.kiem_goi(goi)
     except ValueError:
         shutil.rmtree(d, ignore_errors=True)
-        raise ValueError("Tệp này không phải bản lưu của TISA BOT. Chọn tệp có tên bắt đầu bằng TISA-BOT trong Google Drive.")
+        raise ValueError("Tệp này không phải bản lưu của TISA Agent. Chọn tệp có tên bắt đầu bằng TISA-BOT trong Google Drive.")
     if not kq["goi"]:
         shutil.rmtree(d, ignore_errors=True)
         raise ValueError("Bản lưu chưa đủ: " + "; ".join(kq["loi"]))
@@ -342,7 +342,7 @@ def can_nhac(bay_gio: float | None = None) -> str:
     if bay_gio - max(cuoi, float(s["tu"])) < (NHAC_SAU if cuoi else 2 * 86400) or bay_gio - float(s.get("nhac_luc") or 0) < NHAC_SAU:
         return ""
     return ("Dữ liệu trên VPS " + ("đã %d ngày" % int((bay_gio - cuoi) // 86400) if cuoi else "chưa") + (" chưa cất thêm vào Google Drive. " if cuoi else " được cất vào Google Drive lần nào. ")
-            + "Mở TISA BOT, vào mục Google Drive, bấm Cất dữ liệu vào Google Drive. Điện thoại làm được, khoảng một phút.")
+            + "Mở TISA Agent, vào mục Google Drive, bấm Cất dữ liệu vào Google Drive. Điện thoại làm được, khoảng một phút.")
 
 
 def _vong_nhac() -> None:

@@ -72,7 +72,7 @@ _CHAT_ID_RE = re.compile(r"^(-?\d{1,20}|(?:zgr-)?[0-9a-fA-F]{8,40}|[CGDUW][A-Z0-
 # có lớp vận chuyển (kind "bot") thì gắn được bot. Thêm kênh = thêm một module ở server/channels.
 #
 # Ba tên dưới giữ nguyên cho chỗ gọi cũ (main.py, test). Chúng là ẢNH của sổ lúc nạp module, nên không dùng để KIỂM một
-# kênh: a Store pack can add a channel while TISA BOT runs (#1633), so `_clean_kenh` asks the live registry.
+# kênh: a Store pack can add a channel while TISA Agent runs (#1633), so `_clean_kenh` asks the live registry.
 KENH = channels.bot_ids()
 # Mặc định vẫn là Telegram: bản ghi bot trước 0.26.5 không có trường `channel` và đều là bot
 # Telegram, nên rơi về Telegram là đọc đúng dữ liệu cũ, không phải ưu ái kênh nào.
@@ -118,7 +118,7 @@ NGUON_DEFAULT = "agent"
 #   "suggest" - chỉ đọc. Không có tool nào cả (xem `main._bot_tra_loi`). MẶC ĐỊNH.
 #   "read_docs" - đọc tài liệu (0.80.0). Vẫn không ghi, không gọi nguồn dữ liệu nào, nhưng bot có
 #               ba tool chỉ-đọc để TỰ tìm và mở tài liệu trong brain của nó (`chatbot_doc_tools`),
-#               thay vì chỉ trông vào vài đoạn TISA BOT khớp chữ sẵn. Riêng mức này không có tên bên
+#               thay vì chỉ trông vào vài đoạn TISA Agent khớp chữ sẵn. Riêng mức này không có tên bên
 #               hub cũ: hub nhận đúng chữ này và trả ba tool đó, không gì khác. Không lấy đi thứ gì
 #               mà phần tra sẵn chưa lấy, nên KHÔNG đòi xác nhận rủi ro.
 #   "auto"    - đọc + GHI file trong brain của chính bot, gọi được MCP đã đấu ở mức đọc/ghi.
@@ -153,7 +153,7 @@ def nhan_muc(muc: str) -> str:
 #
 # Nhưng "nói đúng cái mất được" KHÔNG có nghĩa là kể tên việc của một ngành. Bản đầu viết
 # "tạo đơn, tiêu tiền quảng cáo, đăng bài" - đọc lọt tai với người bán hàng, và vô nghĩa với
-# người dùng TISA BOT để quản lý dự án, chăm sức khoẻ hay dạy học. Tệ hơn: người đó đọc xong
+# người dùng TISA Agent để quản lý dự án, chăm sức khoẻ hay dạy học. Tệ hơn: người đó đọc xong
 # tưởng cảnh báo không áp cho mình. Nên tả theo LOẠI THAO TÁC (gửi đi, thanh toán, đặt/huỷ,
 # xoá, công bố) - đúng cách `mcp_catalog` phân loại, và đúng cho mọi nguồn dữ liệu đấu vào.
 _CANH_BAO = {
@@ -162,7 +162,7 @@ _CANH_BAO = {
         "trong brain đổi thật, không có bước duyệt.",
         "Bot gọi được các nguồn dữ liệu (MCP) bạn đã đấu, ở mức đọc và ghi. Mọi thứ trong "
         "những nguồn đó nằm trong tầm với của người đang chat với bot.",
-        "TISA BOT vẫn CHẶN cứng nhóm thao tác RA NGOÀI ở mức này: không gửi đi, không thanh toán, "
+        "TISA Agent vẫn CHẶN cứng nhóm thao tác RA NGOÀI ở mức này: không gửi đi, không thanh toán, "
         "không đặt hay huỷ, không xoá, không công bố gì.",
         "Bot vẫn KHÔNG thấy brain khác, không chạy lệnh máy, không ra được ngoài máy.",
     ],
@@ -187,7 +187,7 @@ _CANH_BAO_EN = {
         "in the brain really changes, with no review step.",
         "The bot can call the data sources (MCP) you connected, for reading and writing. Everything in "
         "those sources is within reach of whoever is chatting with the bot.",
-        "TISA BOT still hard-BLOCKS OUTSIDE actions at this level: nothing is sent, paid, "
+        "TISA Agent still hard-BLOCKS OUTSIDE actions at this level: nothing is sent, paid, "
         "booked or cancelled, deleted or published.",
         "The bot still CANNOT see other brains, run machine commands or reach outside the machine.",
     ],
@@ -592,7 +592,7 @@ def clean_bat(v: Any) -> bool:
     return v is True or str(v if v is not None else "").strip().lower() in ("1", "true", "yes", "on")
 
 
-DEFAULT_QUIET_WAIT_S = 0  # TISA BOT (gộp lõi 0.704.1): mặc định trả lời ngay như trước (lõi: 5)
+DEFAULT_QUIET_WAIT_S = 0  # TISA Agent (gộp lõi 0.704.1): mặc định trả lời ngay như trước (lõi: 5)
 QUIET_WAIT_MAX_S = 60
 
 
@@ -627,7 +627,7 @@ def quiet_wait_of(cfg: dict, meta: Optional[dict], default: float = DEFAULT_QUIE
 # before it sends, counted from the moment it starts answering (after the quiet wait above), so the time it spends
 # composing counts too: a slow reply is sent as soon as it is ready, never held longer. Unset = 3 to 10 seconds; 0 to 0
 # = answer at once.
-DEFAULT_REPLY_DELAY_S = (0, 0)   # TISA BOT (gộp lõi 0.704.1): mặc định trả lời ngay như trước; chủ tự đặt khoảng chờ
+DEFAULT_REPLY_DELAY_S = (0, 0)   # TISA Agent (gộp lõi 0.704.1): mặc định trả lời ngay như trước; chủ tự đặt khoảng chờ
 REPLY_DELAY_MAX_S = 60
 # Channels where nobody chats on a platform: the internal API answers a caller's HTTP request, which only gets slower.
 NO_REPLY_DELAY_CHANNELS = ("api",)

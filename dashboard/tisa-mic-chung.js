@@ -1,4 +1,4 @@
-/* tisa-mic-chung.js: báo cho Ghi chú cuộc họp biết khi một tính năng khác của TISA BOT đang dùng micro (mic chat, gọi thoại, Nói là làm,
+/* tisa-mic-chung.js: báo cho Ghi chú cuộc họp biết khi một tính năng khác của TISA Agent đang dùng micro (mic chat, gọi thoại, Nói là làm,
    mic trong Coach...). CHỈ chạy trên điện thoại và Safari: ở đó chỉ một nơi được dùng micro cùng lúc, hai nơi cùng mở thì một bên câm. Cuộc họp
    đang ghi sẽ nhường micro ngay trước lúc bên kia mở, bên kia xong thì tự thu lại (dashboard/tisa-cuoc-hop.html, nhuongMic).
    Chrome, Edge trên máy tính dùng chung micro được nên tệp này không đụng gì vào đó.

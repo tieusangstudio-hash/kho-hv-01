@@ -5,7 +5,7 @@ MỘT đường riêng, hẹp, không nới chốt chặn cho thao tác khác:
 
   1. Mật khẩu chỉ lấy từ macOS Keychain (mục `tisa-bot-mo-khoa`, tài khoản = tên người dùng máy). Không nhận mật khẩu qua tham số tool
      (có tham số kiểu mật khẩu là từ chối ngay), không lưu vào tệp, brain, log, chat; không in ra kết quả trả về cho AI.
-  2. Chỉ chạy khi yêu cầu đến từ kênh đã xác thực của anh: dashboard TISA BOT (cuộc chat của chủ với chính TISA BOT) hoặc đúng id Zalo của
+  2. Chỉ chạy khi yêu cầu đến từ kênh đã xác thực của anh: dashboard TISA Agent (cuộc chat của chủ với chính TISA Agent) hoặc đúng id Zalo của
      anh (khai trong dieu-khien-may/mo-khoa-cau-hinh.json, mặc định KHÔNG có ai). Nhóm chat, khách, bot Fanpage, cộng sự, việc nền: từ chối.
   3. Mỗi lần xin duyệt (CAN_DUYET) trừ khi phiên đang Toàn quyền. Tối đa 3 lần thử liên tiếp thất bại rồi dừng 30 phút; mỗi lần gọi chỉ gõ
      MỘT lần (không tự thử lại trong cùng lần gọi), không bao giờ thử mật khẩu khác.
@@ -149,7 +149,7 @@ def kiem_kenh(turn) -> tuple[bool, str, str]:
         return False, kenh, "Yêu cầu không đến từ bề mặt của chủ (khách, bot Fanpage hay bot chuyên trách)."
     if turn.get("bot_id"):
         return False, kenh, "Yêu cầu đến từ một bot chuyên trách, không phải anh."
-    # (19/11/2026) anh nhắn ở ô chat nào trong dashboard TISA BOT cũng được, kể cả chat với cộng sự: đó vẫn là anh đang gõ. Chỉ chặn việc nền / bước việc nhóm (không có anh đang nhắn).
+    # (19/11/2026) anh nhắn ở ô chat nào trong dashboard TISA Agent cũng được, kể cả chat với cộng sự: đó vẫn là anh đang gõ. Chỉ chặn việc nền / bước việc nhóm (không có anh đang nhắn).
     if turn.get("job") or turn.get("team_gate"):
         return False, kenh, "Yêu cầu đến từ việc nền hoặc bước việc nhóm, không có anh đang nhắn."
     if str(turn.get("chat_type") or "") != "private":
@@ -161,9 +161,9 @@ def kiem_kenh(turn) -> tuple[bool, str, str]:
         if sid and sid in _zalo_ids():
             return True, "zalo(%s)" % _che(sid), ""
         _nho_zalo_cho(sid)
-        return False, "zalo(%s)" % _che(sid), ("Tài khoản Zalo này (…%s) chưa được anh xác nhận là Zalo của anh. Em đã ghi lại: anh mở TISA BOT → Điều khiển của AI → tab Máy tính → "
-                                                "mục Mở khóa máy → bấm \"Đây là Zalo của anh\", rồi nhắn lại một lần. Hoặc anh nhắn thẳng ở ô chat trong dashboard TISA BOT thì làm được ngay." % _che(sid)[-4:])
-    return False, kenh, "Kênh này không nằm trong danh sách được mở khóa máy (chỉ ô chat trong dashboard TISA BOT, và Zalo của anh sau khi anh xác nhận ở Cài đặt)."
+        return False, "zalo(%s)" % _che(sid), ("Tài khoản Zalo này (…%s) chưa được anh xác nhận là Zalo của anh. Em đã ghi lại: anh mở TISA Agent → Điều khiển của AI → tab Máy tính → "
+                                                "mục Mở khóa máy → bấm \"Đây là Zalo của anh\", rồi nhắn lại một lần. Hoặc anh nhắn thẳng ở ô chat trong dashboard TISA Agent thì làm được ngay." % _che(sid)[-4:])
+    return False, kenh, "Kênh này không nằm trong danh sách được mở khóa máy (chỉ ô chat trong dashboard TISA Agent, và Zalo của anh sau khi anh xác nhận ở Cài đặt)."
 
 
 # ---------------------------------------------------------------- Keychain
@@ -372,7 +372,7 @@ def _cho_anh(p, kenh: str, bao, ly_do: str) -> str:
     return BA.cho_nguoi_that(het, ly_do, phut=CHO_ANH_PHUT, dung=dung, xong=xong, bao_fn=bao)
 
 
-HUONG_DAN_CAI_DAT = ("Anh mở TISA BOT → Điều khiển của AI → tab Máy tính → mục Mở khóa máy, nhập mật khẩu đăng nhập của máy rồi bật. "
+HUONG_DAN_CAI_DAT = ("Anh mở TISA Agent → Điều khiển của AI → tab Máy tính → mục Mở khóa máy, nhập mật khẩu đăng nhập của máy rồi bật. "
                      "Mật khẩu nhập ở đó được kiểm đúng với máy và cất vào Keychain, không nằm trong chat.")
 
 
@@ -626,7 +626,7 @@ def _mo_khoa_nen(p, a: dict, muc: str, turn, uy_quyen=None, bao=None) -> str:
         con, giay = lan_con_lai()
         if con <= 0:
             _ghi(kenh, "dừng (hết lần thử)", "Đã đủ %d lần thất bại, dừng %d giây" % (TOI_DA, giay))
-            return ("DA_DUNG_THU: Đã thử %d lần không mở được nên TISA BOT dừng để không khóa máy lâu hơn (còn khoảng %d phút mới thử lại được). "
+            return ("DA_DUNG_THU: Đã thử %d lần không mở được nên TISA Agent dừng để không khóa máy lâu hơn (còn khoảng %d phút mới thử lại được). "
                     "Báo anh: anh tự mở khóa, hoặc vào Cài đặt → Mở khóa máy bấm \"Cho thử lại\"." % (TOI_DA, max(1, giay // 60)))
         vt = p.vi_tri_chuot()
         if vt[0] <= 2 and vt[1] <= 2:
@@ -651,20 +651,20 @@ def _mo_khoa_nen(p, a: dict, muc: str, turn, uy_quyen=None, bao=None) -> str:
             if not B.dung_duyet(str((a or {}).get("duyet_id") or ""), "may_mo_khoa", nc):
                 k = B.xin_duyet("may_mo_khoa", nc, "Mở khóa máy Mac bằng mật khẩu trong Keychain (kênh %s)" % kenh)
                 _ghi(kenh, "chờ duyệt", "")
-                return ("CAN_DUYET: Mở khóa máy bằng mật khẩu lưu trong Keychain (kênh %s, còn %d lần thử). Anh phải bấm Duyệt trong TISA BOT (có thẻ nổi). "
+                return ("CAN_DUYET: Mở khóa máy bằng mật khẩu lưu trong Keychain (kênh %s, còn %d lần thử). Anh phải bấm Duyệt trong TISA Agent (có thẻ nổi). "
                         "Nói rõ với anh rồi gọi lại tisa_desktop_do op=mo_khoa duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm. "
                         "(Muốn khỏi phải duyệt mỗi lần: anh bật Toàn quyền ở bảng Điều khiển của AI → Máy tính.)" % (kenh, con, k))
         # 5. Lấy mật khẩu từ Keychain (không in, không ghi) và KIỂM đúng với máy TRƯỚC khi gõ: sai thì không gõ, không tốn lần thử.
         pw = _doc_mat_khau()
         if not pw:
             _ghi(kenh, "lỗi (chưa có mật khẩu Keychain)", "")
-            return "CHUA_CAI_MAT_KHAU: Keychain chưa có mật khẩu mở khóa của TISA BOT (hoặc không đọc được). Báo anh. %s" % HUONG_DAN_CAI_DAT
+            return "CHUA_CAI_MAT_KHAU: Keychain chưa có mật khẩu mở khóa của TISA Agent (hoặc không đọc được). Báo anh. %s" % HUONG_DAN_CAI_DAT
         dung = KIEM_MAT_KHAU(pw)
         if dung is False:
             pw = None
             _ghi(kenh, "dừng (mật khẩu lưu không khớp máy)", "Keychain khác mật khẩu đăng nhập hiện tại của máy")
-            return ("SAI_MAT_KHAU_LUU: Mật khẩu TISA BOT đang lưu KHÔNG khớp mật khẩu đăng nhập hiện tại của máy (có thể anh vừa đổi mật khẩu máy). Em KHÔNG gõ gì và không tốn lần thử nào. "
-                    "Nói với anh: nhập lại mật khẩu máy ở TISA BOT → Điều khiển của AI → Máy tính → Mở khóa máy (có kiểm đúng ngay lúc nhập). Đừng xin mật khẩu trong chat.")
+            return ("SAI_MAT_KHAU_LUU: Mật khẩu TISA Agent đang lưu KHÔNG khớp mật khẩu đăng nhập hiện tại của máy (có thể anh vừa đổi mật khẩu máy). Em KHÔNG gõ gì và không tốn lần thử nào. "
+                    "Nói với anh: nhập lại mật khẩu máy ở TISA Agent → Điều khiển của AI → Máy tính → Mở khóa máy (có kiểm đúng ngay lúc nhập). Đừng xin mật khẩu trong chat.")
         # 6. Đánh thức màn hình (nếu đang trình bảo vệ màn hình), rồi kiểm lại.
         _danh_thuc(p)
         front = str(p.ung_dung_truoc() or "")

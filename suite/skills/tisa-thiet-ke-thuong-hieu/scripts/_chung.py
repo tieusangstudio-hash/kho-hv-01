@@ -210,7 +210,7 @@ def can_pillow():
     try:
         import PIL  # noqa: F401
     except ImportError:
-        in_ra("Thiếu thư viện Pillow. Chạy bằng Python của TISA BOT (<thư mục TISA BOT>/.venv/bin/python,"
+        in_ra("Thiếu thư viện Pillow. Chạy bằng Python của TISA Agent (<thư mục TISA Agent>/.venv/bin/python,"
               " Windows: .venv\\Scripts\\python.exe) hoặc cài: python3 -m pip install pillow")
         sys.exit(2)
 

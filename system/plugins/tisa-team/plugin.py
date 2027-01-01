@@ -2,8 +2,8 @@
 
 Vì sao có tool này
 ==================
-Chủ dự án (2026-10-16) muốn nói trong chat "tạo nhóm thử gồm vài trợ lý, mỗi người một model" là TISA BOT làm luôn: tạo trợ lý
-còn thiếu, lập nhóm, chọn trưởng nhóm. Trước bản này TISA BOT chỉ có route `/teams/*` sau cổng đăng nhập, nên một phiên chat phải
+Chủ dự án (2026-10-16) muốn nói trong chat "tạo nhóm thử gồm vài trợ lý, mỗi người một model" là TISA Agent làm luôn: tạo trợ lý
+còn thiếu, lập nhóm, chọn trưởng nhóm. Trước bản này TISA Agent chỉ có route `/teams/*` sau cổng đăng nhập, nên một phiên chat phải
 điều khiển trình duyệt (Playwright) và vấp lỗi 401. Tool chạy IN-PROCESS qua `team_api.current()`: cùng một lớp `TeamOps` mà
 route của trang Nhóm dùng, nên luật (trợ lý phải có thật, khoá, huỷ việc khi lưu trữ, chạy lại khi mở lại) y như bấm tay.
 
@@ -66,12 +66,12 @@ def _dispatch(ops, root, team, args, turn) -> str:
            f"Mã việc: {got['task_id']}", f"Mã đối chiếu: {got['correlation_id']}",
            "Trạng thái: " + team_dispatch.phase(task, None, team)[1]]
     if got["report_to"]:
-        out.append("Nhóm làm xong, bị chặn hay cần chủ quyết thì TISA BOT tự báo về đúng khung chat này (và hòm thư); "
+        out.append("Nhóm làm xong, bị chặn hay cần chủ quyết thì TISA Agent tự báo về đúng khung chat này (và hòm thư); "
                    "không cần chờ hay hứa báo lại. Xem tiến độ: op=job với task là mã việc.")
     else:
         out.append("Không rõ khung chat để báo, nên kết quả về TISA Core của brain và hòm thư. Xem tiến độ: op=job.")
     if got["quality"]:
-        out.append("Nhóm bật nghiệm thu: việc chỉ tính ĐẠT khi qua kiểm hay chủ xác nhận trên thẻ; TISA BOT không tự duyệt.")
+        out.append("Nhóm bật nghiệm thu: việc chỉ tính ĐẠT khi qua kiểm hay chủ xác nhận trên thẻ; TISA Agent không tự duyệt.")
     if got["paused"]:
         out.append("CẢNH BÁO: nhóm đang tạm dừng nên việc NẰM CHỜ, chưa chạy. Nói rõ với chủ: bật lại nhóm ở trang Nhóm.")
     return "\n".join(out)
@@ -295,7 +295,7 @@ def register(ctx):
         "mã không tạo việc thứ hai). Kết quả TỰ báo về khung chat đang hỏi khi xong, bị chặn hay cần chủ quyết. "
         "op=job: team + task (mã việc hay mã đối chiếu) -> trạng thái, kết quả, nghiệm thu (XONG khác ĐẠT). "
         "team nhận mã nhóm hay tên nhóm. Model riêng: model là tên model (vd sonnet, haiku, opus, gpt-5.5), "
-        "model_provider là nhà chạy (anthropic-cli, openai-oauth, openrouter, ...); bỏ trống provider thì TISA BOT tự suy.",
+        "model_provider là nhà chạy (anthropic-cli, openai-oauth, openrouter, ...); bỏ trống provider thì TISA Agent tự suy.",
         _run,
         schema={
             "type": "object",

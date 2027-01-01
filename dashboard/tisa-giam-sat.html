@@ -152,7 +152,7 @@ dialog h2 { margin-bottom: 6px; }
     var o = { method: body === undefined ? "GET" : "POST", credentials: "same-origin", cache: "no-store", headers: {} };
     if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
     return fetch(G + ten, o).then(function (r) { return r.json().catch(function () { return { ok: false, loi: "Máy chủ trả lời lạ (" + r.status + ")" }; }); })
-      .catch(function () { return { ok: false, loi: "Không nối được TISA BOT. Kiểm tra máy còn mở không." }; });
+      .catch(function () { return { ok: false, loi: "Không nối được TISA Agent. Kiểm tra máy còn mở không." }; });
   }
   var henBao = null;
   function bao(text, loi) {
@@ -237,7 +237,7 @@ dialog h2 { margin-bottom: 6px; }
     });
     if (!hien.length || (!cau.length && !cu.length)) {
       S.dong = {}; th.innerHTML = '<section><div class="bang trong"><b>' + (S.tim || S.nao ? "Không có việc nào khớp" : "Chưa có việc nào") + "</b>" +
-        (S.tim || S.nao ? "Thử từ khác hoặc bỏ bộ lọc." : "Giao việc cho TISA BOT ở Hỏi nhanh, Hỏi chuyên gia hay Giao dự án, việc sẽ hiện ở đây.") + "</div></section>"; return;
+        (S.tim || S.nao ? "Thử từ khác hoặc bỏ bộ lọc." : "Giao việc cho TISA Agent ở Hỏi nhanh, Hỏi chuyên gia hay Giao dự án, việc sẽ hiện ở đây.") + "</div></section>"; return;
     }
     cau.forEach(function (s) {
       var sec = th.querySelector('section[data-s="' + s.id + '"]');
@@ -257,7 +257,7 @@ dialog h2 { margin-bottom: 6px; }
       if (th.lastElementChild !== hop) th.appendChild(hop);
     } else if (hop) hop.remove();
   }
-  function tuChay(dem) { var n = dem.cho.filter(function (v) { return v.hen; }).length; return n ? " " + n + " việc vừa vấp, TISA BOT tự chạy lại, không cần bấm gì." : ""; }
+  function tuChay(dem) { var n = dem.cho.filter(function (v) { return v.hen; }).length; return n ? " " + n + " việc vừa vấp, TISA Agent tự chạy lại, không cần bấm gì." : ""; }
   function chayDuoc(v) { return v.nut.some(function (n) { return n.op === "chay" || n.op === "lam_tiep" || n.op === "lam_luon"; }); }
   function xep(bang, ds, rong) {
     if (!ds.length) { bang.innerHTML = '<div class="trong">' + esc(rong) + "</div>"; return; }
@@ -314,7 +314,7 @@ dialog h2 { margin-bottom: 6px; }
     if (/^https?:\/\//i.test(d)) { window.open(d, "_blank", "noopener"); return; }
     if (/^\/tisa-|^\/static\//.test(d)) { window.open(d, "_blank"); return; }
     try { if (cha && cha.TISAOpenVaultPath) { cha.TISAOpenVaultPath(d); return; } } catch (e) {}
-    bao("Mở tệp này trong TISA BOT, trang Tệp tin: " + d, true);
+    bao("Mở tệp này trong TISA Agent, trang Tệp tin: " + d, true);
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button, a"); if (!b) return;

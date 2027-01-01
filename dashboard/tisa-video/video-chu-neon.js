@@ -1,4 +1,4 @@
-/* TISA BOT, Trình dựng video V4.12: "Chữ hiệu ứng" kiểu CapCut (neon, vàng sang trọng BĐS, viết tay + chữ đậm,
+/* TISA Agent, Trình dựng video V4.12: "Chữ hiệu ứng" kiểu CapCut (neon, vàng sang trọng BĐS, viết tay + chữ đậm,
    nhãn & nút CTA, số liệu, gradient trẻ trung). Mỗi mẫu là nhiều dòng chữ phối font/màu/ánh sáng, có chuyển động riêng
    và đi kèm hiệu ứng âm thanh hợp. Khối nằm ở làn Chữ: k.cn = {mau, chu:[…từng dòng], mau1, mau2}.
    Vẽ bằng canvas nên xem trước và xuất file giống nhau. */

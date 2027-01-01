@@ -1,4 +1,4 @@
-"""tisa_con_tro_win.py - Con chuột màu cam của TISA BOT trên Windows (22/12/2026), cùng dáng với bản Mac.
+"""tisa_con_tro_win.py - Con chuột màu cam của TISA Agent trên Windows (22/12/2026), cùng dáng với bản Mac.
 
 Chạy thành tiến trình riêng: python tisa_con_tro_win.py <tệp vị trí> <tệp cờ đóng>. tisa_chuot_rieng_win ghi vị trí và kiểu thao tác vào tệp, ở đây vẽ theo:
 mũi tên cam sang hồng viền trắng, nhãn nhỏ "Đang bấm", "Đang gõ"..., vòng gợn mỗi lần bấm, viền cam thở nhẹ quanh màn hình. Các lớp đều trong suốt
@@ -280,7 +280,7 @@ def _chay(vt: str, dong: str) -> None:
         cx, cy = cx + (tt["x"] - cx) * bay, cy + (tt["y"] - cy) * bay
         if hien or a_mui > 0.02:
             l_mui.ve(mui, cx - tx, cy - ty, a_mui)
-            t = CHU.get(tt["kieu"], "TISA BOT")
+            t = CHU.get(tt["kieu"], "TISA Agent")
             if t not in nhan:
                 nhan[t] = Hinh(ve_nhan(t, s))
             lau = 6 if tt["kieu"] == "chi" else 2.5

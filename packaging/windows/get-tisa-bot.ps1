@@ -1,5 +1,5 @@
 # ============================================================
-# TISA BOT - one-line install for Windows, no red SmartScreen screen
+# TISA Agent - one-line install for Windows, no red SmartScreen screen
 #
 #   irm https://tisaagent.com/win | iex
 #
@@ -23,7 +23,7 @@
   $url = "https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-Setup.exe"
   $out = Join-Path $env:TEMP "TISA-BOT-Setup.exe"
   Write-Host ""
-  Write-Host "  TISA BOT: dang tai bo cai... (downloading the installer)" -ForegroundColor Cyan
+  Write-Host "  TISA Agent: dang tai bo cai... (downloading the installer)" -ForegroundColor Cyan
   try {
     Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
   } catch {
@@ -31,25 +31,25 @@
     Write-Host "  Kiem tra mang Internet roi chay lai lenh." -ForegroundColor Red
     return
   }
-  Write-Host "  Da tai xong, dang mo trinh cai dat TISA BOT... (opening the setup wizard)" -ForegroundColor Green
+  Write-Host "  Da tai xong, dang mo trinh cai dat TISA Agent... (opening the setup wizard)" -ForegroundColor Green
   if ($env:TISA_SILENT -eq "1") {
-    # Claude Code or a script runs this: no wizard clicks, wait until done, then start TISA BOT.
+    # Claude Code or a script runs this: no wizard clicks, wait until done, then start TISA Agent.
     Write-Host "  Dang cai, khoang 5 den 15 phut. Dung tat cua so nay. Windows hoi quyen thi bam Yes." -ForegroundColor Cyan
     $p = Start-Process -FilePath $out -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" -PassThru
     $null = $p.Handle   # PS 5.1 leaves ExitCode empty unless the handle was read before the exit
     $phut = 0
     while (-not $p.WaitForExit(60000)) { $phut++; Write-Host "  Van dang cai, da $phut phut..." }
-    if ($p.ExitCode -ne 0) { throw "TISA BOT setup failed with code $($p.ExitCode)" }
+    if ($p.ExitCode -ne 0) { throw "TISA Agent setup failed with code $($p.ExitCode)" }
     $dir = Join-Path $env:USERPROFILE "TISABot"
     Start-Process wscript.exe -ArgumentList "//nologo `"$dir\start-tisa.vbs`"" -WorkingDirectory $dir
     Write-Host "  Xong. Trinh duyet tu mo trang noi may, bam Dong y la dung duoc." -ForegroundColor Green
-    Write-Host "  Lan sau: bam dup bieu tuong TISA BOT ngoai man hinh, hoac vao tisaagent.com bam Vao TISA BOT." -ForegroundColor Green
+    Write-Host "  Lan sau: bam dup bieu tuong TISA Agent ngoai man hinh, hoac vao tisaagent.com bam Vao TISA Agent." -ForegroundColor Green
     Write-Host "  Chua thay trang nao mo: vao http://127.0.0.1:7777 (admin / 123456)"
     return
   }
   Start-Process -FilePath $out
-  # The rest happens inside the TISA BOT Setup window, progress included. Say so, or people keep
+  # The rest happens inside the TISA Agent Setup window, progress included. Say so, or people keep
   # watching this console and think the install is stuck.
-  Write-Host "  Moi thu tiep theo hien trong cua so TISA BOT Setup. Co the dong cua so nay." -ForegroundColor Cyan
-  Write-Host "  (Everything else shows in the TISA BOT Setup window. You can close this one.)" -ForegroundColor Cyan
+  Write-Host "  Moi thu tiep theo hien trong cua so TISA Agent Setup. Co the dong cua so nay." -ForegroundColor Cyan
+  Write-Host "  (Everything else shows in the TISA Agent Setup window. You can close this one.)" -ForegroundColor Cyan
 }

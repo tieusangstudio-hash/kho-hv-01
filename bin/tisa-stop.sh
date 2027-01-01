@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT - macOS launcher (stop)
+# TISA Agent - macOS launcher (stop)
 # ============================================================
 set -u
 
@@ -14,4 +14,4 @@ if [ -f "${PIDF}" ]; then
 fi
 # Fallback: kill whatever holds the port
 lsof -ti "tcp:${PORT}" 2>/dev/null | xargs kill 2>/dev/null || true
-echo "TISA BOT stopped."
+echo "TISA Agent stopped."

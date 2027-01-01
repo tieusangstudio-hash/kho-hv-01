@@ -1,7 +1,7 @@
 # 06 - Công cụ nội bộ AI dùng để đấu nối
 
-Nguồn chính: `server/mcp_hub.py` (công cụ lõi), `system/plugins/*/plugin.py` (plugin), `server/tisa_browser.py`, `tisa_desktop.py`, `tisa_drive.py`, `web_tools.py`, `tisa_quang_cao_thao_tac.py`, `server/tisa_cong_cu_ai.py` (lời dặn). `[app]` = `thư mục cài TISA BOT`.
-Mọi công cụ dưới đây là công cụ của TISA BOT, đi qua MCP Hub. Hệ thống không còn chữ `tisa_` ở bản học viên.
+Nguồn chính: `server/mcp_hub.py` (công cụ lõi), `system/plugins/*/plugin.py` (plugin), `server/tisa_browser.py`, `tisa_desktop.py`, `tisa_drive.py`, `web_tools.py`, `tisa_quang_cao_thao_tac.py`, `server/tisa_cong_cu_ai.py` (lời dặn). `[app]` = `thư mục cài TISA Agent`.
+Mọi công cụ dưới đây là công cụ của TISA Agent, đi qua MCP Hub. Hệ thống không còn chữ `tisa_` ở bản học viên.
 
 ## 0. Cách tìm và gọi công cụ (đọc trước)
 
@@ -15,7 +15,7 @@ Mọi công cụ dưới đây là công cụ của TISA BOT, đi qua MCP Hub. H
 Lỗi chung của hub (`mcp_hub.py` ~1700):
 - `ERROR: không có tool '<tên>'. Dùng tisa_search_tools...`: tên không khớp y hệt kết quả tìm. Tìm lại rồi chép đúng.
 - `ERROR: tool arguments must be a JSON object` / `invalid JSON arguments`: tham số phải là object.
-- `Tool '<tên>' bị chặn: thao tác <loại> trong khi kết nối đang đặt mức quyền hạn chế (mức hiệu lực: ...)` (`mcp_catalog.allowed`): đúng thiết kế. Nói anh nâng quyền ở menu chip trang Kết nối (Chỉ đọc, Ghi nháp, Toàn quyền). TISA BOT không tự nâng quyền. Cổng gộp như Composio: báo đúng lệnh con bị chặn (LIST/GET/FETCH/SEARCH vẫn chạy ở Chỉ đọc).
+- `Tool '<tên>' bị chặn: thao tác <loại> trong khi kết nối đang đặt mức quyền hạn chế (mức hiệu lực: ...)` (`mcp_catalog.allowed`): đúng thiết kế. Nói anh nâng quyền ở menu chip trang Kết nối (Chỉ đọc, Ghi nháp, Toàn quyền). TISA Agent không tự nâng quyền. Cổng gộp như Composio: báo đúng lệnh con bị chặn (LIST/GET/FETCH/SEARCH vẫn chạy ở Chỉ đọc).
 - `...loop/chạy nền đang ở chế độ giới hạn`: việc nền `suggest`/`auto`; làm trong chat thường.
 - Kết quả lớn bị gom: kết quả tool lớn được cất mã hoá 24 giờ và model nhận bản gọn kèm mã; đọc lại bằng `tisa_query` (`tool_result_query.py`), không gọi lại tool.
 
@@ -75,7 +75,7 @@ Lỗi chung của hub (`mcp_hub.py` ~1700):
 | `CHUA_MO` | Trình duyệt chưa mở | `tisa_browser_look op=open url=` |
 | `CHUA_BAT_CHROME` / `CHUA_CHO_PHEP` | Chrome thật chưa bật gỡ lỗi từ xa / anh chưa bấm Allow | Nhờ anh mở `chrome://inspect/#remote-debugging`, tích "Allow remote debugging for this browser instance", bấm Allow |
 | `CHUA_DANG_NHAP` | Hồ sơ chưa đăng nhập trang (nhất là Google) | `open` trang, `wait_user` đăng nhập, gọi lại. KHÔNG chạy `<công cụ> login`, `playwright`, `open -a Chrome` |
-| `KHONG_CO_CUA_SO` | `ui_tisa`: không có cửa sổ TISA nhận lệnh trong 25 giây | Nhờ anh mở TISA BOT; mới tới đường dự phòng điều khiển máy |
+| `KHONG_CO_CUA_SO` | `ui_tisa`: không có cửa sổ TISA nhận lệnh trong 25 giây | Nhờ anh mở TISA Agent; mới tới đường dự phòng điều khiển máy |
 | `KHONG_DAN_DUOC` | `dan_vao_tisa` không có ô nhận | `ui_tisa lenh=chon_o` đúng ô, hoặc click vào ô trong cửa sổ TISA rồi gọi lại ngay |
 | `DA_DUNG` | Anh bấm Dừng ngay | Dừng hẳn, không thử lại; anh bấm "Cho AI làm tiếp" mới làm |
 | `CHAM_LAI` | Quá 45 thao tác/phút | Chờ vài giây |

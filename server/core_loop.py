@@ -3,7 +3,7 @@
 "Propose improvements together with TISA Core so that it scales by itself, does not cost performance, and the
 whole becomes a system that improves with time and with how the person uses it."
 
-So nothing that tunes itself brings its own machinery. A part of TISA BOT that wants to improve REGISTERS A KNOB
+So nothing that tunes itself brings its own machinery. A part of TISA Agent that wants to improve REGISTERS A KNOB
 here: its bounds, how to read and write it, and (optionally) a rule that looks at numbers the part already
 keeps and proposes one step. This module does the rest the same way for every knob:
 

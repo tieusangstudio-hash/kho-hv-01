@@ -1,19 +1,19 @@
 ---
-name: TISA BOT Builder
-description: "Tạo hoặc sửa năng lực của TISA BOT: agent, skill, workflow, loop, plugin. Kèm mẫu file chuẩn và luật chống trùng."
-description_en: "Create or edit a TISA BOT capability: agent, skill, workflow, loop, plugin. Ships file templates and the rules against duplicates."
+name: TISA Agent Builder
+description: "Tạo hoặc sửa năng lực của TISA Agent: agent, skill, workflow, loop, plugin. Kèm mẫu file chuẩn và luật chống trùng."
+description_en: "Create or edit a TISA Agent capability: agent, skill, workflow, loop, plugin. Ships file templates and the rules against duplicates."
 group: AI
 ---
 
-# TISA BOT Builder - tạo agent / skill / workflow / loop
+# TISA Agent Builder - tạo agent / skill / workflow / loop
 
 ## Khi nào dùng
 
 Kích hoạt khi người dùng nói những câu như: "tạo agent chuyên X", "thêm kỹ năng Y",
 "dựng workflow nghiên cứu rồi viết", "tạo loop mỗi 2 tiếng làm Z", "viết tool/plugin
-tính ...", "làm cho TISA BOT biết làm ...".
+tính ...", "làm cho TISA Agent biết làm ...".
 
-Khi người dùng muốn TISA BOT có thêm một năng lực, bạn TỰ GHI FILE .md đúng chuẩn dưới đây vào
+Khi người dùng muốn TISA Agent có thêm một năng lực, bạn TỰ GHI FILE .md đúng chuẩn dưới đây vào
 vault (brain đang chọn). Studio / trang tương ứng tự nhận file mới. Luôn báo cáo ngắn sau khi tạo.
 
 ## Quy trình (làm đúng thứ tự)
@@ -50,13 +50,13 @@ slug: <ascii>
 role: <vai trò 1 câu>
 tags: [Marketing, Viết nội dung]   # một hay nhiều tag; ví dụ Marketing, Bán hàng, Nội dung, Vận hành, Tài chính, AI, Năng suất, Cá nhân
 skills: [slug-skill]      # [] nếu chưa gán; chỉ gán skill đã có trong skills/
-model: ""                 # "" = TISA BOT picks one that fits (see below) | a model the owner named, e.g. sonnet, gpt-5.5
+model: ""                 # "" = TISA Agent picks one that fits (see below) | a model the owner named, e.g. sonnet, gpt-5.5
 model_provider: ""        # "" with an empty model | anthropic-cli, openai-oauth, anthropic-api, openai, openrouter, gemini...
 updated: <YYYY-MM-DD>
 ---
 <system prompt: cách làm việc, nguyên tắc, định dạng đầu ra mong muốn>
 ```
-**A new assistant's model: leave `model` empty unless the owner named one.** Right after the turn, TISA BOT gives it a model
+**A new assistant's model: leave `model` empty unless the owner named one.** Right after the turn, TISA Agent gives it a model
 that fits its work from the cards this machine runs (first card of the usage order; heavy work such as code, data, finance,
 law, research gets the strong model, marketing, sales, customer care a mid one, translation, notes, reminders a light one:
 on Claude Opus, Sonnet, Haiku; on ChatGPT, Antigravity, Grok Build the picks made from that account's own list). Never
@@ -92,7 +92,7 @@ soi skill trong `skills/` của brain. Vi phạm chuẩn dưới đây sẽ KHÔ
 skill cứ thế hỏng âm thầm lúc chạy. Bạn là lớp phòng thủ duy nhất.
 
 1. `description` **TỐI ĐA 1.024 ký tự** (chuẩn Agent Skills, `skill_router.SKILL_DESC_MAX`).
-   TISA BOT tìm skill theo TOÀN BỘ mô tả (cùng mục `## Khi nào dùng` trong thân file), nên mô tả
+   TISA Agent tìm skill theo TOÀN BỘ mô tả (cùng mục `## Khi nào dùng` trong thân file), nên mô tả
    nói rõ skill làm gì VÀ khi nào dùng, bằng những chữ người dùng hay nói. Phần vượt 1.024 ký
    tự bị bỏ qua khi tìm, nên viết dài thì ĐẾM lại.
 2. `description` nêu THẲNG năng lực. KHÔNG mở đầu bằng "Kích hoạt khi...", "Sử dụng skill
@@ -180,7 +180,7 @@ Cài thẳng vào app, mọi engine đều gọi được: `tisa_plugin` op=writ
 - Trước khi tạo: op=list xem đã có plugin nào trùng việc chưa; có thì op=read rồi sửa plugin đó.
 - Sửa: op=read lấy file hiện tại, op=write chỉ gửi file đổi; `remove` = danh sách file cần xoá.
 - Tool tự từ chối lỗi cú pháp Python, đường dẫn lạ, đuôi file lạ, slug trùng plugin hệ thống: đọc câu ERROR, sửa, gửi lại.
-- Plugin mới, hoặc bản sửa đổi mã (.py) hay đổi tools/hooks/min_mode, luôn nằm TẮT. TISA BOT KHÔNG bật được;
+- Plugin mới, hoặc bản sửa đổi mã (.py) hay đổi tools/hooks/min_mode, luôn nằm TẮT. TISA Agent KHÔNG bật được;
   nói rõ với người dùng: đọc mã rồi bật ở trang Plugins. Sửa chỉ phần mô tả thì giữ nguyên trạng thái.
 - op=delete chỉ gỡ plugin do chính tool này tạo và đang tắt; còn lại để người dùng gỡ ở trang Plugins.
 
@@ -220,10 +220,10 @@ ctx có `ctx.vault_root`, `ctx.data_dir` (state riêng plugin, không đụng va
 - Skill do engine TỰ HỌC sinh ra -> tạo BẬT sẵn (đánh dấu `origin: tisa-learned`), nhưng KHÔNG ghi
   đè skill đã có và KHÔNG hồi sinh skill user đã tắt; agent tự động -> để nháp chờ duyệt. Skill do
   user yêu cầu trực tiếp -> tạo bật luôn nhưng phải kiểm trùng + `description` nêu rõ năng lực,
-  phân biệt được với skill khác (mô tả mơ hồ làm TISA BOT chọn skill sai). Đừng tạo skill trùng
+  phân biệt được với skill khác (mô tả mơ hồ làm TISA Agent chọn skill sai). Đừng tạo skill trùng
   chức năng skill đã có.
 - Plugin user (toàn cục lẫn vault) chạy CODE PYTHON THẬT trong tiến trình server -> tạo qua `tisa_plugin`
   (tool tự để `enabled: false`), `min_mode` đúng việc tool làm, và NÓI RÕ với user: plugin nằm tắt cho tới khi họ bật nó trong app. Từ 15/10/2026
-  TISA BOT cho tải plugin người dùng mặc định; máy nào muốn chặn hẳn thì đặt env `TISA_ENABLE_USER_PLUGINS=false`
+  TISA Agent cho tải plugin người dùng mặc định; máy nào muốn chặn hẳn thì đặt env `TISA_ENABLE_USER_PLUGINS=false`
   rồi khởi động lại. Plugin làm hành động ra ngoài thì khai `min_mode: full` cho đúng, hub xét theo mức quyền của chỗ gọi.
 - Sau khi tạo, KHÔNG tự chạy thứ có side-effect; để user xem trước.

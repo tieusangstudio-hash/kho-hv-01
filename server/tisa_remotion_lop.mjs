@@ -1,4 +1,4 @@
-// V4.20 TISA BOT: dựng từng graphic Remotion thành MỘT lớp trong suốt riêng (ProRes 4444 có kênh alpha),
+// V4.20 TISA Agent: dựng từng graphic Remotion thành MỘT lớp trong suốt riêng (ProRes 4444 có kênh alpha),
 // để Trình dựng video đặt mỗi graphic thành một khối trên làn Hình: kéo, phóng to thu nhỏ, dời giờ, xoá được.
 // Cách dùng: node tisa_remotion_lop.mjs <thư mục remotion của skill> <S5|S4> <jobs.json>
 //   jobs.json = [{"id": "...", "props": {...props cảnh, alpha: true, els: [một graphic]}, "f0": 12, "f1": 80, "out": "/đường/ra.mov"}]

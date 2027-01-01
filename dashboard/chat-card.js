@@ -1,4 +1,4 @@
-/* chat-card.js - interactive cards inside a TISA BOT answer (0.201.0).
+/* chat-card.js - interactive cards inside a TISA Agent answer (0.201.0).
 
    Idea borrowed from OpenMausBot's chat widgets. An answer may carry hidden blocks
        <!-- TISA_CARD: {"type": "chart" | "stats" | "buttons", ...} -->

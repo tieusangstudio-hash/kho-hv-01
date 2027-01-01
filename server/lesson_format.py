@@ -1,4 +1,4 @@
-"""Evidence-backed lessons: the shape a `TISA_LESSON` line must have before TISA BOT stores it.
+"""Evidence-backed lessons: the shape a `TISA_LESSON` line must have before TISA Agent stores it.
 
 The idea comes from Harness2 (github.com/google-research/harness2: `core/library.py` and the experience prompt in
 `core/prompts.py`). A lesson is written for a LATER run to apply, so it must say three things: the situation it applies

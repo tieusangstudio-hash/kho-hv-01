@@ -1,7 +1,7 @@
 """Plan usage limits (0.329.0): how much of the subscription's 5-hour and weekly allowance is used.
 
 The composer ring shows these two meters for the brains that run on a plan the user already pays
-for: Claude Code signed in to Pro/Max, and ChatGPT through Codex. TISA BOT never reads either login
+for: Claude Code signed in to Pro/Max, and ChatGPT through Codex. TISA Agent never reads either login
 token, so the numbers come from what the two CLIs report on their own:
 
 - Claude Code sends a `rate_limit_event` in its stream after each request (hooked by `cai_vao_claude_sdk`). `rate_limit_info.raw`
@@ -170,7 +170,7 @@ def ghi(brain: str, snap: dict, now: float = None, acc: str = ""):
 
     A report measured AFTER a refusal that shows the plan usable again lifts that refusal (`het`): the owner
     reset the plan on the provider's site, or the window reopened early. Otherwise the ring stayed red and
-    TISA BOT's own work stayed paused until the reset time the old refusal named. A report measured before the
+    TISA Agent's own work stayed paused until the reset time the old refusal named. A report measured before the
     refusal, or in the same second, never lifts it."""
     if not any(k in snap for k in (NAM_GIO, TUAN)):
         return
@@ -212,7 +212,7 @@ def ghi_het(engine: str, reset_epoch: float = 0.0, now: float = None, model: str
     V4.72 (owner's report 16/12/2026): for Claude the mark belongs to the ACCOUNT that was refused (`acc`). Before, it
     went to whichever account `plan_accounts.current` named at that moment: account 2 refused with "resets 5am" after
     account 1 (back at 02:30) had run out, `current` fell back to account 1, and account 1 carried a 05:00 mark. From
-    02:30 the ring stayed red and TISA BOT's own work stayed paused until 05:00 while account 1 had quota again. It also
+    02:30 the ring stayed red and TISA Agent's own work stayed paused until 05:00 while account 1 had quota again. It also
     wiped the meters of the account on record. Now each Claude account keeps its own mark in `claude_het`."""
     brain = BRAIN_THEO_ENGINE.get(str(engine or ""), "")
     if not brain:
@@ -446,7 +446,7 @@ def _doc_rollout(path: str) -> Optional[dict]:
 
 
 def quet_codex(now: float = None) -> Optional[dict]:
-    """Newest Codex rollout files (Codex used inside or outside TISA BOT) -> the latest snapshot, if newer
+    """Newest Codex rollout files (Codex used inside or outside TISA Agent) -> the latest snapshot, if newer
     than what is stored. Only the 3 newest files are opened, and an unchanged file is not reread."""
     now = time.time() if now is None else now
     try:
@@ -482,7 +482,7 @@ BRAIN_THEO_PROVIDER = {"anthropic-cli": "claude", "openai-oauth": "codex", "grok
 
 
 def side_pause(provider: str, now: float = None, model: str = "") -> dict:
-    """Should the work TISA BOT starts on its own (self-learning, suggestions, judges) wait on this plan?
+    """Should the work TISA Agent starts on its own (self-learning, suggestions, judges) wait on this plan?
 
     {"paused": bool, "pct": int, "resets_at": epoch or 0}. Paused while the 5-hour window is at SAT percent or
     more, or while the plan has refused a turn; it lifts by itself when the window resets. That work is the
@@ -564,7 +564,7 @@ def doc(now: float = None) -> dict:
 def ten_goi(raw: str, nha: str = "") -> str:
     """Name a plan CODE the provider sent ("max" -> "Max", "chatgpt_plus" -> "Plus", "SuperGrok" stays).
 
-    No name table in TISA BOT's code (owner, 2026-11-04): vendors rename plans (Anthropic's Max 20x became
+    No name table in TISA Agent's code (owner, 2026-11-04): vendors rename plans (Anthropic's Max 20x became
     Ultra on 2026-10-30 under the same code "max"; OpenAI sells the code "prolite" as Pro), so a table
     here goes stale the day they do. Order: the vendor's own name (callers try `ten_goi_claude` first),
     then tisa-store's catalog for provider `nha` (`plan_names`, refreshed without a release), then the
@@ -613,7 +613,7 @@ def ten_goi_claude(config_dir=None, email: str = "") -> str:
 
     Claude Code fetches the account profile itself and stores `organization.plan_display_name` as
     `oauthAccount.planDisplayName` in its config file `.claude.json`. That file holds no token (the
-    login lives in `.credentials.json` or the OS keyring), so TISA BOT reads only that one field and never
+    login lives in `.credentials.json` or the OS keyring), so TISA Agent reads only that one field and never
     touches a credential. `email`: the account `claude auth status` reports; a config written by a
     different account is ignored instead of naming someone else's plan."""
     for f in _file_claude_json(config_dir):

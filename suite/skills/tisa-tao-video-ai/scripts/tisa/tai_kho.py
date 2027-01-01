@@ -4,7 +4,7 @@
   tai_kho.py trang-thai
   tai_kho.py tai --phan nhac font               # tải gói zip từ Google Drive (mã trong kho-data/nguon.json)
   tai_kho.py tai --phan sfx --dong-y-sfx        # kho SFX chưa rõ bản quyền: phải đồng ý mới tải
-  tai_kho.py tai --tu-thu-muc ~/TISABot/server/video/_kho   # máy có TISA BOT: tạo liên kết, không tải lại
+  tai_kho.py tai --tu-thu-muc ~/TISABot/server/video/_kho   # máy có TISA Agent: tạo liên kết, không tải lại
 """
 import argparse
 import json

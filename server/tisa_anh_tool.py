@@ -1,11 +1,11 @@
 """Cho công cụ trả ẢNH thẳng cho AI nhìn (chủ yêu cầu 17/11/2026: AI điều khiển máy trên Windows không xem được màn hình).
 
-Lỗi gốc: tisa_desktop_look và tisa_browser_look chỉ trả đường dẫn tệp ảnh và dặn AI "đọc bằng công cụ đọc tệp". Công cụ đọc của TISA BOT
+Lỗi gốc: tisa_desktop_look và tisa_browser_look chỉ trả đường dẫn tệp ảnh và dặn AI "đọc bằng công cụ đọc tệp". Công cụ đọc của TISA Agent
 chỉ mở được tệp trong kho brain, còn engine ChatGPT/Codex đọc tệp ảnh ra chữ vô nghĩa, nên AI không thấy gì. Ở đây công cụ ghi một dòng
 đánh dấu "⟦ANH:<đường dẫn>⟧" vào kết quả; hub (mcp_hub) gọi tach_anh() để gỡ dòng đó và đính ảnh thật vào kết quả theo chuẩn MCP
 (content type=image), AI nhìn được ngay như chụp ảnh bằng mắt.
 
-Chỉ nhận ảnh nằm trong thư mục trạng thái của TISA BOT (dieu-khien-may/anh, trinh-duyet/anh...), tối đa 3 ảnh, tối đa ~1.6 MB mỗi ảnh.
+Chỉ nhận ảnh nằm trong thư mục trạng thái của TISA Agent (dieu-khien-may/anh, trinh-duyet/anh...), tối đa 3 ảnh, tối đa ~1.6 MB mỗi ảnh.
 """
 from __future__ import annotations
 

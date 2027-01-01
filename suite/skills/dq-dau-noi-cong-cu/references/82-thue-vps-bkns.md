@@ -1,6 +1,6 @@
-# Thuê VPS ở BKNS giúp anh, rồi để TISA BOT tự cài
+# Thuê VPS ở BKNS giúp anh, rồi để TISA Agent tự cài
 
-Đã đi trọn đường này ngày 30/12/2026. Mục tiêu: anh có một VPS Ubuntu 24.04, sau đó trang **Cài VPS giúp tôi** (`/tisa-cai-vps/`) tự cài TISA BOT lên đó.
+Đã đi trọn đường này ngày 30/12/2026. Mục tiêu: anh có một VPS Ubuntu 24.04, sau đó trang **Cài VPS giúp tôi** (`/tisa-cai-vps/`) tự cài TISA Agent lên đó.
 
 ## Việc chỉ anh làm, em không làm thay
 - Đăng nhập hoặc tạo tài khoản BKNS (có mật khẩu, số căn cước).
@@ -21,7 +21,7 @@ VPS MMO6: 4 CPU, 8 GB RAM, 60 GB, đặt ở Việt Nam. 250.000 đ cộng 10% t
 5. Trang đơn hàng: tổng phải là 275.000 đ, chu kỳ 1 tháng. Cách trả để **Quét QR Code**.
 6. **Dừng ở đây**, nói anh: "Anh điền thông tin (hoặc bấm Tôi đã đăng ký), đọc thỏa thuận, tích ô rồi bấm Hoàn tất. Xong bấm vào số hóa đơn để hiện mã QR và quét."
 7. Anh báo đã trả: mở `https://my.bkns.net/clientarea/services/cheap-vps/`, chờ gói ghi **Hoạt động** (vài phút).
-8. Mở trang Cài VPS giúp tôi của TISA BOT, bấm **Tôi có VPS rồi**. Chỉ anh chỗ chép địa chỉ IP và mật khẩu ở trang VPS MMO6, anh tự dán rồi bấm **Cài VPS giúp tôi**.
+8. Mở trang Cài VPS giúp tôi của TISA Agent, bấm **Tôi có VPS rồi**. Chỉ anh chỗ chép địa chỉ IP và mật khẩu ở trang VPS MMO6, anh tự dán rồi bấm **Cài VPS giúp tôi**.
 
 ## Cài xong: gắn AI cho VPS
 Trang Cài VPS giúp tôi tự nhảy tới bước 4, chỉ anh bấm theo thứ tự:

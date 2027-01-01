@@ -3,9 +3,9 @@
 Làm được gì:
   - TANG: 5 tầng phễu marketing (Nhận biết, Quan tâm, Cân nhắc, Chuyển đổi, Giữ chân và giới thiệu), mỗi tầng có mục tiêu,
     công thức viết, nút kêu gọi gợi ý. Chọn tầng nào thì AI viết đúng tầng đó.
-  - viet_noi_dung: nhờ bộ não AI của TISA BOT (một lượt chỉ chữ, không công cụ, không MCP) viết 1 đến 3 phương án quảng cáo:
+  - viet_noi_dung: nhờ bộ não AI của TISA Agent (một lượt chỉ chữ, không công cụ, không MCP) viết 1 đến 3 phương án quảng cáo:
     chữ, nhiều tấm ảnh (carousel) hoặc kịch bản video theo từng cảnh. Có sửa lại theo yêu cầu.
-  - tao_anh: tạo ảnh quảng cáo bằng gói ChatGPT đang đăng nhập trong TISA BOT (image_gen.py), sửa ảnh theo yêu cầu.
+  - tao_anh: tạo ảnh quảng cáo bằng gói ChatGPT đang đăng nhập trong TISA Agent (image_gen.py), sửa ảnh theo yêu cầu.
   - dung_video: dựng video ngắn từ các ảnh cảnh (chuyển động nhẹ, phụ đề) bằng ffmpeg trên máy, không cần khoá API.
   - ho_so: danh sách Fanpage / kênh / website đã nhập, lần sau chỉ chọn.
   - phan_tich_link: nhận link bài đã đăng (Facebook, TikTok, YouTube), báo loại bài và mã bài để chạy đúng bài đó.
@@ -178,7 +178,7 @@ def _khung_json(kieu: str, so_tam: int, do_dai: int) -> str:
 
 async def viet_noi_dung(d: dict) -> dict:
     if _ASK is None:
-        raise ValueError("Chưa nối được bộ não AI của TISA BOT. Đăng nhập Claude hoặc ChatGPT trong TISA BOT rồi thử lại.")
+        raise ValueError("Chưa nối được bộ não AI của TISA Agent. Đăng nhập Claude hoặc ChatGPT trong TISA Agent rồi thử lại.")
     nen = _cat(d.get("nen"), 12)
     if nen not in Q.NEN:
         raise ValueError("Chọn nền tảng.")
@@ -216,7 +216,7 @@ async def viet_noi_dung(d: dict) -> dict:
     except asyncio.TimeoutError:
         raise ValueError("AI trả lời quá lâu. Thử lại, hoặc rút ngắn mô tả.")
     except Exception as e:  # noqa: BLE001
-        raise ValueError("Bộ não AI chưa trả lời được (%s). Kiểm tra TISA BOT đã đăng nhập Claude hoặc ChatGPT chưa." % str(e)[:120])
+        raise ValueError("Bộ não AI chưa trả lời được (%s). Kiểm tra TISA Agent đã đăng nhập Claude hoặc ChatGPT chưa." % str(e)[:120])
     try:
         j = _json_tu_chu(raw)
     except ValueError as e:
@@ -337,7 +337,7 @@ async def tao_anh(d: dict) -> dict:
         loi = str(res.get("error") or "Tạo ảnh chưa được.")
         chua_noi = "ChatGPT" in loi and ("OAuth" in loi or "account" in loi or "tài khoản" in loi or "Chưa kết nối" in loi)
         if chua_noi:
-            loi = "Chưa tạo được ảnh vì TISA BOT chưa đăng nhập ChatGPT. Vào Cài đặt, Mô hình, đăng nhập ChatGPT rồi bấm tạo lại. Hoặc bấm Giao cộng sự thiết kế làm ảnh này, hoặc tải ảnh có sẵn lên."
+            loi = "Chưa tạo được ảnh vì TISA Agent chưa đăng nhập ChatGPT. Vào Cài đặt, Mô hình, đăng nhập ChatGPT rồi bấm tạo lại. Hoặc bấm Giao cộng sự thiết kế làm ảnh này, hoặc tải ảnh có sẵn lên."
         raise LoiAnh(loi, giao_viec=True)
     t = await asyncio.to_thread(_luu_tep_tu_file, Path(res["abs_path"]), "anh", "AI-" + Path(res["abs_path"]).name)
     return {"ok": True, "tep": t, "so_anh_tham_chieu": len(refs)}
@@ -403,7 +403,7 @@ def _phu_de(img_path: Path, chu: str, ra: Path, rong: int, cao: int) -> None:
 def _dung_video_dong_bo(canh: list, ten: str) -> dict:
     ff = shutil.which("ffmpeg")
     if not ff:
-        raise ValueError("Máy chủ TISA BOT chưa cài ffmpeg nên chưa dựng được video từ ảnh.")
+        raise ValueError("Máy chủ TISA Agent chưa cài ffmpeg nên chưa dựng được video từ ảnh.")
     rong, cao, fps = 1080, 1920, 30
     with tempfile.TemporaryDirectory(prefix="qc-video-") as td:
         td = Path(td)
@@ -452,7 +452,7 @@ _HE_THONG_BC = ("Bạn là trợ lý phân tích quảng cáo cho chủ doanh ng
 
 async def bao_cao(d: dict) -> dict:
     if _ASK is None:
-        raise ValueError("Chưa nối được bộ não AI của TISA BOT. Đăng nhập Claude hoặc ChatGPT trong TISA BOT rồi thử lại.")
+        raise ValueError("Chưa nối được bộ não AI của TISA Agent. Đăng nhập Claude hoặc ChatGPT trong TISA Agent rồi thử lại.")
     kieu = d.get("kieu") if d.get("kieu") in ("hom-qua", "7-ngay", "30-ngay", "thang-nay", "thang-truoc") else "7-ngay"
     nen = d.get("nen") if d.get("nen") in Q.NEN else ""
     r = await asyncio.to_thread(Q.tong_quan, kieu, "", "", nen, bool(d.get("mau")), False, "chien-dich")
@@ -485,7 +485,7 @@ _HE_THONG_TU_VAN = ("Bạn là chuyên gia tối ưu quảng cáo tư vấn cho 
 async def tu_van_toi_uu(d: dict) -> dict:
     """Nhờ AI tư vấn sâu dựa trên đúng số tiền đang chạy thật: tổng, từng nền tảng, từng chiến dịch, 3 phương án phân bổ."""
     if _ASK is None:
-        raise ValueError("Chưa nối được bộ não AI của TISA BOT. Đăng nhập Claude hoặc ChatGPT trong TISA BOT rồi thử lại.")
+        raise ValueError("Chưa nối được bộ não AI của TISA Agent. Đăng nhập Claude hoặc ChatGPT trong TISA Agent rồi thử lại.")
     kieu = d.get("kieu") if d.get("kieu") in ("hom-qua", "7-ngay", "30-ngay", "thang-nay", "thang-truoc") else "7-ngay"
     nen = d.get("nen") if d.get("nen") in Q.NEN else ""
     r = await asyncio.to_thread(Q.tong_quan, kieu, "", "", nen, bool(d.get("mau")), False, "chien-dich")
@@ -518,7 +518,7 @@ _HE_THONG_Y_TUONG = ("Bạn là chuyên gia chạy quảng cáo Facebook, TikTok
                      '"tuoi_tu": số, "tuoi_den": số, "doi_tuong": "mô tả người nên nhắm, sở thích, hành vi", "ngan_sach_ngay": số tiền VND mỗi ngày đề xuất, "ngan_sach_ly_do": "vì sao mức này và nên chạy bao nhiêu ngày", '
                      '"noi_dung": {"tieu_de": "...", "noi_dung_bai": "bài quảng cáo hoàn chỉnh sẵn đăng", "cta": "nút kêu gọi"}, "hinh_video": "hình hoặc video cần chuẩn bị, cụ thể", '
                      '"thieu": ["điều còn thiếu cần hỏi chủ, tối đa 4 câu"], '
-                     '"buoc": [{"ten": "tên bước ngắn", "chi_tiet": "làm gì, bấm đâu, điền gì, đủ cụ thể để người mới làm theo", "ai_lam": true hoặc false (true nếu TISA BOT hoặc AI làm được, false nếu chủ phải tự làm như đăng nhập, thanh toán, duyệt)}], '
+                     '"buoc": [{"ten": "tên bước ngắn", "chi_tiet": "làm gì, bấm đâu, điền gì, đủ cụ thể để người mới làm theo", "ai_lam": true hoặc false (true nếu TISA Agent hoặc AI làm được, false nếu chủ phải tự làm như đăng nhập, thanh toán, duyệt)}], '
                      '"dau_hieu_tot": ["chỉ số nào cho biết chạy tốt, kèm ngưỡng ví dụ"], "khi_nao_dung": "khi nào nên tắt hoặc đổi"}. '
                      "Quy tắc: không bịa số liệu thị trường; ngân sách đề xuất phải hợp lý với sản phẩm và nói là gợi ý; từ 6 đến 10 bước theo thứ tự thật (chuẩn bị, nối tài khoản, tạo chiến dịch ở trạng thái TẠM DỪNG, kiểm tra, duyệt, bật, theo dõi 3 ngày). "
                      "Chiến dịch luôn tạo ở trạng thái tạm dừng, chủ duyệt rồi mới bật. Nếu ý tưởng quá thiếu thì vẫn đề xuất tạm và ghi rõ ở mục thieu.")
@@ -527,7 +527,7 @@ _HE_THONG_Y_TUONG = ("Bạn là chuyên gia chạy quảng cáo Facebook, TikTok
 async def phan_tich_y_tuong(d: dict) -> dict:
     """Chủ nói hoặc gõ ý tưởng quảng cáo; AI phân tích và đưa kế hoạch + hướng dẫn chi tiết từng bước."""
     if _ASK is None:
-        raise ValueError("Chưa nối được bộ não AI của TISA BOT. Đăng nhập Claude hoặc ChatGPT trong TISA BOT rồi thử lại.")
+        raise ValueError("Chưa nối được bộ não AI của TISA Agent. Đăng nhập Claude hoặc ChatGPT trong TISA Agent rồi thử lại.")
     y = str(d.get("y_tuong") or "").strip()
     if len(y) < 8:
         raise ValueError("Anh nói hoặc gõ ý tưởng dài hơn một chút nhé (bán gì, cho ai, ở đâu, khoảng bao nhiêu tiền mỗi ngày).")

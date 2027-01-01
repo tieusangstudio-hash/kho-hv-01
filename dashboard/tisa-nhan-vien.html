@@ -144,8 +144,8 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
   .tin { padding: 14px; }
   .go { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
-/* V4.21: mở trong giao diện chính của nhân viên (?nhung=chat|cg): cột cuộc hỏi sáng như khung chat của TISA BOT, bỏ logo,
-   bỏ Đăng xuất và nút Mở TISA BOT (dải trên cùng của giao diện chính đã có). */
+/* V4.21: mở trong giao diện chính của nhân viên (?nhung=chat|cg): cột cuộc hỏi sáng như khung chat của TISA Agent, bỏ logo,
+   bỏ Đăng xuất và nút Mở TISA Agent (dải trên cùng của giao diện chính đã có). */
 .nhung .thuong-hieu, .nhung #thoat, .nhung .menu-nho .ke, .nhung #tong { display: none !important; }
 .nhung .app { grid-template-columns: 250px minmax(0, 1fr); }
 .nhung .cot { background: var(--the); color: var(--chu); border-right: 1px solid var(--vien); }
@@ -181,7 +181,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
 
 <div class="app an" id="app">
   <nav class="cot" id="cot">
-    <div class="thuong-hieu"><img src="/brand-logo" alt=""><span id="tenApp">TISA BOT</span></div>
+    <div class="thuong-hieu"><img src="/brand-logo" alt=""><span id="tenApp">TISA Agent</span></div>
     <button class="cuoc-moi" id="cuocMoi"><span>＋</span> Cuộc hỏi mới</button>
     <div class="dau-luu an" id="dauLuu"><button id="raLuu" title="Quay lại danh sách" aria-label="Quay lại danh sách"></button><span>Lưu trữ</span><small id="soLuu"></small></div>
     <div class="loc an" id="loc"></div>
@@ -206,7 +206,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
         <div class="chon-ai an" id="chonAi"></div>
       </div>
       <span class="the-mh an" id="moHinh"></span>
-      <a class="mo-tisa an" id="moTisa" href="/">Mở TISA BOT</a>
+      <a class="mo-tisa an" id="moTisa" href="/">Mở TISA Agent</a>
     </div>
     <div class="tin" id="tin"></div>
     <form class="go" id="goForm">
@@ -288,7 +288,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
   }
   var tongDaLuu = "light"; try { tongDaLuu = localStorage.getItem("tisa-nv-tong") || "light"; } catch (e) {}
   datTong(tongDaLuu);
-  // Mở trong giao diện chính: theo tông của TISA BOT (sáng là data-theme="light", tối là không có thuộc tính).
+  // Mở trong giao diện chính: theo tông của TISA Agent (sáng là data-theme="light", tối là không có thuộc tính).
   if (NHUNG) (function () {
     var cha = null;
     try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
@@ -550,7 +550,7 @@ input:focus, textarea:focus { border-color: var(--nhan); box-shadow: 0 0 0 3px c
       datTieuDe(); chao(); await napCuoc(); return;
     }
     if (!TOI.hoi_nhanh && !TOI.chuyen_gia.length) {
-      // Không được hỏi đáp mà được vào TISA BOT: vào thẳng giao diện được cấp.
+      // Không được hỏi đáp mà được vào TISA Agent: vào thẳng giao diện được cấp.
       if (TOI.mo_tisa) { location.href = "/"; return; }
       $("goForm").classList.add("an"); $("cuocMoi").classList.add("an");
       if (TOI.chatbot.length) return chon("cb", TOI.chatbot[0].id);

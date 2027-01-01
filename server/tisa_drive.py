@@ -6,7 +6,7 @@ Khóa: JSON {client_id, client_secret, refresh_token} nằm trong macOS Keychain
   - Quyền xin: https://www.googleapis.com/auth/drive (đọc, ghi, đổi tên, tải lên). Không xóa vĩnh viễn: công cụ này KHÔNG có thao tác xóa.
 
 Tải lên: resumable, mỗi khúc 8 MiB (bội của 256 KiB); đứt giữa chừng thì hỏi Drive đã nhận tới đâu rồi gửi tiếp; địa chỉ phiên được nhớ theo (đường dẫn, dung lượng, giờ sửa)
-nên chạy lại sau khi TISA BOT khởi động lại vẫn tiếp tục. Xong thì kiểm dung lượng (và md5) khớp với tệp gốc.
+nên chạy lại sau khi TISA Agent khởi động lại vẫn tiếp tục. Xong thì kiểm dung lượng (và md5) khớp với tệp gốc.
 Đổi tên hàng loạt: mặc định CHỈ XEM TRƯỚC (danh sách tên cũ, tên mới); chạy thật ghi tệp hoàn tác dieu-khien-may/drive-hoan-tac-<giờ>.json (chỉ có id và tên, không có khóa).
 Chỉ dùng thư viện chuẩn (urllib). Địa chỉ API đổi được bằng biến môi trường TISA_DRIVE_API / TISA_DRIVE_UPLOAD / TISA_DRIVE_TOKEN (kiểm thử dùng máy chủ giả).
 """
@@ -434,7 +434,7 @@ def dang_nhap_bat_dau(client_id: str = "", client_secret: str = "", chuyen_huong
                 if ok:
                     try:
                         import tisa_drive_chung
-                        tisa_drive_chung.dung_api()         # từ đây mọi phần của TISA BOT đi bằng tài khoản vừa đăng nhập
+                        tisa_drive_chung.dung_api()         # từ đây mọi phần của TISA Agent đi bằng tài khoản vừa đăng nhập
                     except Exception:  # noqa: BLE001
                         pass
                 _dn["ket_qua"] = "ok" if ok else "that_bai"
@@ -443,9 +443,9 @@ def dang_nhap_bat_dau(client_id: str = "", client_secret: str = "", chuyen_huong
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>TISA BOT</title>"
+            self.wfile.write(("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>TISA Agent</title>"
                               "<body style='font:17px/1.6 system-ui;display:grid;place-items:center;min-height:90vh;text-align:center;color:#151d33'><div><h2>%s</h2><p>%s</p></div>"
-                              % (("Đã nối Google Drive", "Đóng trang này và quay lại TISA BOT.") if ok else ("Chưa nối được", "Quay lại TISA BOT, bấm Đăng nhập Google để thử lại."))).encode())
+                              % (("Đã nối Google Drive", "Đóng trang này và quay lại TISA Agent.") if ok else ("Chưa nối được", "Quay lại TISA Agent, bấm Đăng nhập Google để thử lại."))).encode())
 
     sv = HTTPServer(("127.0.0.1", chuyen_huong_cong), H)
     port = sv.server_port
@@ -500,7 +500,7 @@ def _duyet(a: dict, op: str, mo_ta: str):
     if B.dung_duyet(str(a.get("duyet_id") or ""), "drive_" + op, nc):
         return None
     k = B.xin_duyet("drive_" + op, nc, mo_ta)
-    return "CAN_DUYET: %s. Anh phải bấm Duyệt trong TISA BOT. Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." % (mo_ta, k)
+    return "CAN_DUYET: %s. Anh phải bấm Duyệt trong TISA Agent. Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." % (mo_ta, k)
 
 
 def _tom(d: dict) -> str:
@@ -527,7 +527,7 @@ def thuc_hien(a: dict, turn) -> str:
             kenh = "việc nền " + str(turn.get("job"))[:30]
         else:
             _nk(kenh, op, "từ chối", ly[:80])
-            return "TU_CHOI: Thao tác Drive này chỉ làm khi chính anh nhắn từ dashboard TISA BOT hoặc Zalo của anh (việc nền do anh giao chỉ được tải lên, liệt kê, kiểm, lấy link). %s" % ly
+            return "TU_CHOI: Thao tác Drive này chỉ làm khi chính anh nhắn từ dashboard TISA Agent hoặc Zalo của anh (việc nền do anh giao chỉ được tải lên, liệt kê, kiểm, lấy link). %s" % ly
     try:
         if op == "trang_thai":
             r = C.nhanh()
@@ -536,7 +536,7 @@ def thuc_hien(a: dict, turn) -> str:
                 return o_vps
             return _tom({"da_noi": r["da_noi"], "cach": r["cach"], "tai_khoan": C.tai_khoan()["email"] if r["da_noi"] else "", "loi": C.tai_khoan()["loi"] if r["da_noi"] else "",
                          "da_kiem": r["da_kiem"], "app_san": [x["email"] or x["goc"] for x in r["app"]], "co_oauth_client": r["co_khoa"], "cai_app": C.cai_app_toi_dau(), "nhat_ky": TEP_NK.name,
-                         "ghi_chu": "Một kết nối dùng chung cho cả TISA BOT, xem ở trang Google Drive trên menu."})
+                         "ghi_chu": "Một kết nối dùng chung cho cả TISA Agent, xem ở trang Google Drive trên menu."})
         if op == "dung_app":
             x = C.dung_app()
             _nk(kenh, op, "ok")
@@ -556,7 +556,7 @@ def thuc_hien(a: dict, turn) -> str:
             _nk(kenh, op, "ok")
             return _tom({"ket_qua": "DAT", "tai_khoan": r["email"], "cach": r["cach"], "thu_muc": r.get("thu_muc") or tisa_ten.TEN, "link": r["link"], "dat_san_cho": r["dat_san"]})
         if op == "dang_nhap":
-            k = _duyet(a, "dang_nhap", "Cho TISA BOT quyền đọc và ghi Google Drive của anh (OAuth, khóa cất trong Keychain)")
+            k = _duyet(a, "dang_nhap", "Cho TISA Agent quyền đọc và ghi Google Drive của anh (OAuth, khóa cất trong Keychain)")
             if k:
                 return k
             r = dang_nhap_bat_dau()

@@ -6,7 +6,7 @@ Chủ tạo tài khoản và chọn quyền (Hệ thống > Tài khoản nhân v
   - nhật ký các Chatbot chủ tích chọn (chỉ xem).
 
 An toàn:
-  - Phiên nhân viên là cookie riêng (`tisa_nv`), KHÔNG phải phiên TISA BOT: mọi đường khác của TISA BOT vẫn đòi phiên
+  - Phiên nhân viên là cookie riêng (`tisa_nv`), KHÔNG phải phiên TISA Agent: mọi đường khác của TISA Agent vẫn đòi phiên
     chủ nên nhân viên không gọi được. Chỉ /nv/ được mở cho cookie này (đăng ký là đường công khai, tự kiểm phiên).
   - Câu trả lời chạy qua đúng bộ trả lời của Chatbot ở mức "Đọc tài liệu": tra được bộ não, không ghi, không chạy
     lệnh máy, không gửi gì ra ngoài. Không ghi vào kho hội thoại của chủ nên Tự học không học từ câu của nhân viên.
@@ -387,7 +387,7 @@ def gan(app):
         r.set_cookie(COOKIE, tok, max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/",
                      secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
         # Một trình duyệt chỉ giữ MỘT tài khoản: đăng nhập nhân viên thì bỏ phiên admin trên trình duyệt này, nếu không
-        # "Mở TISA BOT" sẽ vào giao diện admin (phiên admin luôn được ưu tiên).
+        # "Mở TISA Agent" sẽ vào giao diện admin (phiên admin luôn được ưu tiên).
         if request.cookies.get("tisa_session"):
             r.delete_cookie("tisa_session", path="/")
         return r
@@ -427,7 +427,7 @@ def gan(app):
                 "mo_hinh": str(nv.get("mo_hinh") or "").rpartition("|")[2],
                 "mo_tisa": bool(_pq().trang_cua(nv)), "nang_cao": _pq().kieu_cua(nv) == "nang_cao",
                 "luu_bo_nao": nv.get("luu_bo_nao") or "khong"}
-        # Phiên đăng nhập từ bản trước có cookie chỉ ở /nv: cấp lại cho cả trang để nút "Mở TISA BOT" dùng được.
+        # Phiên đăng nhập từ bản trước có cookie chỉ ở /nv: cấp lại cho cả trang để nút "Mở TISA Agent" dùng được.
         r = JSONResponse(out)
         r.set_cookie(COOKIE, request.cookies.get(COOKIE, ""), max_age=PHIEN_NGAY * 86400, httponly=True, samesite="lax", path="/",
                      secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
@@ -591,7 +591,7 @@ def gan(app):
         _pq().ghi_nhat_ky(nv, "Lưu vào bộ não" if luu == "co" else "Đề xuất lưu vào bộ não", x["tieu_de"])
         return {"ok": True, "cho_duyet": luu == "duyet", "tep": x.get("tep", "")}
 
-    # ---------- quản lý của chủ (đòi phiên TISA BOT như mọi đường khác) ----------
+    # ---------- quản lý của chủ (đòi phiên TISA Agent như mọi đường khác) ----------
     @app.get("/tisa-nv/")
     async def _ql_trang():
         try:
@@ -748,6 +748,6 @@ def gan(app):
 def _ten_app():
     try:
         import tisa_giao_dien
-        return tisa_giao_dien.doc().get("ten") or "TISA BOT"
+        return tisa_giao_dien.doc().get("ten") or "TISA Agent"
     except Exception:  # noqa: BLE001
-        return "TISA BOT"
+        return "TISA Agent"

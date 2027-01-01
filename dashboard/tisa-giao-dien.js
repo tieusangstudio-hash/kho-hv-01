@@ -1,10 +1,10 @@
-/* tisa-giao-dien.js - người dùng tự đặt tên và màu cho TISA BOT (Cài đặt > Chung > Giao diện thương hiệu).
-   Lưu ở máy chủ (/tisa-giao-dien), máy chủ sinh /tisa-giao-dien.css: TISA BOT đọc --tisa-*, Đội Quân AI đọc --b1, --b2.
+/* tisa-giao-dien.js - người dùng tự đặt tên và màu cho TISA Agent (Cài đặt > Chung > Giao diện thương hiệu).
+   Lưu ở máy chủ (/tisa-giao-dien), máy chủ sinh /tisa-giao-dien.css: TISA Agent đọc --tisa-*, Đội Quân AI đọc --b1, --b2.
    Logo dùng lại chức năng tải ảnh có sẵn (ô Ảnh đại diện ngay phía trên).
    Đang kéo chọn màu thì xem trước trên cả trang; chưa bấm Lưu thì tải lại trang là về màu cũ. */
 (function () {
   "use strict";
-  var GOC = { ten: "TISA BOT", mau_nhan: "#ff6b35", mau_chinh: "#172f72" };
+  var GOC = { ten: "TISA Agent", mau_nhan: "#ff6b35", mau_chinh: "#172f72" };
   var MAU_SAN = [
     { ten: "TISA", nhan: "#ff6b35", chinh: "#172f72" },
     { ten: "Đại dương", nhan: "#2563eb", chinh: "#0f1e3d" },
@@ -36,16 +36,16 @@
       el.classList.toggle("rat-dai", ten !== GOC.ten && (dai > 15 || ten.length > 24));
       var kt = el.closest(".rail-brand"); if (kt) kt.classList.toggle("ten-rat-dai", el.classList.contains("rat-dai"));
     }
-    // Giữ tiêu đề gốc của trang ("… TISA BOT") để gõ tới đâu đổi tới đó, không bị kẹt ở chữ đầu tiên.
+    // Giữ tiêu đề gốc của trang ("… TISA Agent") để gõ tới đâu đổi tới đó, không bị kẹt ở chữ đầu tiên.
     var t = document.title, motDong = ten.replace(/\s*\n\s*/g, " ");
-    if (t && t.indexOf("TISA BOT") >= 0) tieuGoc = t;
-    if (tieuGoc) document.title = ten === GOC.ten ? tieuGoc : tieuGoc.split("TISA BOT").join(motDong);
+    if (t && t.indexOf("TISA Agent") >= 0) tieuGoc = t;
+    if (tieuGoc) document.title = ten === GOC.ten ? tieuGoc : tieuGoc.split("TISA Agent").join(motDong);
     window.__TISA_TEN = ten;
   }
   var titleEl = document.querySelector("title");
-  if (titleEl) new MutationObserver(function () { if (window.__TISA_TEN && window.__TISA_TEN !== GOC.ten && document.title.indexOf("TISA BOT") >= 0) apTen(window.__TISA_TEN); }).observe(titleEl, { childList: true });
+  if (titleEl) new MutationObserver(function () { if (window.__TISA_TEN && window.__TISA_TEN !== GOC.ten && document.title.indexOf("TISA Agent") >= 0) apTen(window.__TISA_TEN); }).observe(titleEl, { childList: true });
 
-  /* ---------- Phiên bản hiện cho người dùng: TiSaBot - V2.69 (số nội bộ VERSION giữ cho bộ cập nhật) ---------- */
+  /* ---------- Phiên bản hiện cho người dùng: TISA Agent - V2.69 (số nội bộ VERSION giữ cho bộ cập nhật) ---------- */
   // Chấm xanh: đang chạy bản mới nhất. Có bản mới: chấm cam và nút "Cập nhật lên V2.70" mở Cài đặt → Cập nhật.
   function layJson(u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function moCapNhat() {
@@ -115,7 +115,7 @@
         cap.hidden = !moi;
         cap.querySelector(".tb-cap-chu").textContent = j.ban_moi ? "Cập nhật lên V" + j.ban_moi : "Có bản mới · Cập nhật";
         cap.title = "Mở Cài đặt → Cập nhật";
-        o.querySelector(".tb-dong").title = moi ? "Đang dùng TiSaBot - V" + j.ban + ". Đã có bản mới." : "Đang dùng bản mới nhất: TiSaBot - V" + j.ban;
+        o.querySelector(".tb-dong").title = moi ? "Đang dùng TISA Agent - V" + j.ban + ". Đã có bản mới." : "Đang dùng bản mới nhất: TISA Agent - V" + j.ban;
         o.hidden = false;
       });
     });
@@ -129,7 +129,7 @@
   })(0);
 
   /* ---------- Màu ---------- */
-  // Xem trước đặt biến màu thẳng lên <html> của TISA BOT và của khung Đội Quân AI (nếu đang mở).
+  // Xem trước đặt biến màu thẳng lên <html> của TISA Agent và của khung Đội Quân AI (nếu đang mở).
   var BIEN = ["--tisa-nhan", "--tisa-nhan-sang", "--tisa-nhan-dam", "--tisa-chinh", "--tisa-chinh-dam",
     "--b1", "--b1l", "--b2", "--b2l", "--gold-ink", "--gold-wash", "--gold-line"];
   function docBang() {
@@ -232,8 +232,8 @@
   function veThe(goc) {
     goc.innerHTML =
       '<div class="popover-label">GIAO DIỆN THƯƠNG HIỆU</div>' +
-      '<div class="opt-sub">Đổi tên và màu của TISA BOT theo thương hiệu của bạn. Đội Quân AI đổi theo. Logo đổi ở ô Ảnh đại diện phía trên.</div>' +
-      '<label class="tgd-ten"><span>Tên hiển thị</span><textarea id="tgdTen" rows="1" maxlength="60" placeholder="TISA BOT" spellcheck="false"></textarea>' +
+      '<div class="opt-sub">Đổi tên và màu của TISA Agent theo thương hiệu của bạn. Đội Quân AI đổi theo. Logo đổi ở ô Ảnh đại diện phía trên.</div>' +
+      '<label class="tgd-ten"><span>Tên hiển thị</span><textarea id="tgdTen" rows="1" maxlength="60" placeholder="TISA Agent" spellcheck="false"></textarea>' +
       '<small>Tên dài tự xuống hàng. Muốn tự ngắt dòng thì bấm <kbd>Shift</kbd> + <kbd>Enter</kbd>.</small></label>' +
       '<div class="tgd-nhan">Bộ màu có sẵn</div><div class="tgd-san" id="tgdSan"></div>' +
       '<div class="tgd-nhan">Tự chọn màu</div><div class="tgd-hai" id="tgdHai"></div>' +
@@ -282,7 +282,7 @@
         if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status));
         luu = { ten: j.ten, mau_nhan: j.mau_nhan, mau_chinh: j.mau_chinh }; hien = Object.assign({}, luu);
         napLaiCss(); napLaiBang(); setTimeout(boXemTruoc, 400); apTen(luu.ten); doi();
-        tt.textContent = "Đã lưu. Mọi máy mở TISA BOT này đều thấy giao diện mới.";
+        tt.textContent = "Đã lưu. Mọi máy mở TISA Agent này đều thấy giao diện mới.";
       } catch (e) {
         tt.textContent = "Chưa lưu được: " + (e && e.message ? e.message : e); btLuu.disabled = false;
       }

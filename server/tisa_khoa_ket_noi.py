@@ -507,7 +507,7 @@ def dat(dt: str, may: str, lay_luon: bool = False) -> dict:
     if not any(m["id"] == may for m in _ds_may()):
         raise ValueError("Máy đó không còn trong nhóm.")
     if not _ho_tro(may):
-        raise ValueError(f"Máy {ten_may(may)} chưa có bản biết khóa kết nối. Mở máy đó, cập nhật TISA BOT rồi khóa lại.")
+        raise ValueError(f"Máy {ten_may(may)} chưa có bản biết khóa kết nối. Mở máy đó, cập nhật TISA Agent rồi khóa lại.")
     m0 = _muc(dt)
     if m0 and not tha and m0["may"] == may and not m0.get("cho_nha") and not m0.get("tha"):
         return {"ok": True, "dang_chuyen": bool(m0.get("phien"))}
@@ -517,7 +517,7 @@ def dat(dt: str, may: str, lay_luon: bool = False) -> dict:
     nha = ""
     if cu and cu != may:
         if not _ho_tro(cu):
-            raise ValueError(f"Máy {ten_may(cu)} đang giữ kết nối này nhưng chạy bản cũ nên không tự nhả. Cập nhật TISA BOT ở máy đó trước.")
+            raise ValueError(f"Máy {ten_may(cu)} đang giữ kết nối này nhưng chạy bản cũ nên không tự nhả. Cập nhật TISA Agent ở máy đó trước.")
         if _dang_song(cu):
             nha = cu
         elif not lay_luon:
@@ -567,7 +567,7 @@ def _dat_dn(dt: str, may: str, lay_luon: bool) -> dict:
         if may not in co and not lay_luon:
             cu = m0["may"] if m0 and m0["may"] in co else next(iter(sorted(co, key=lambda x: not _dang_song(x))), "")
             if cu and not _biet_dn(may):
-                raise ValueError(f"Máy {ten_may(may)} đang chạy bản cũ nên chưa nhận được lượt đăng nhập gửi sang. Cập nhật TISA BOT ở máy đó rồi khóa lại.")
+                raise ValueError(f"Máy {ten_may(may)} đang chạy bản cũ nên chưa nhận được lượt đăng nhập gửi sang. Cập nhật TISA Agent ở máy đó rồi khóa lại.")
             if cu and not _dang_song(cu):
                 raise CanLayLuon(f"Máy {ten_may(cu)} đang tắt nên không gửi lượt đăng nhập sang được. Bấm Lấy luôn thì máy {ten_may(may)} giữ ngay, "
                                  "rồi đăng nhập một lần ở máy đó.")

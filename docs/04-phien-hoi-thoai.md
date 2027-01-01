@@ -2,16 +2,16 @@
 
 ***Tiếng Việt** · [English](en/04-sessions.md)*
 
-Mọi cuộc trò chuyện bạn nói với TISA BOT đều được lưu lại tự động. Trang này hướng dẫn cách xem lại, tìm kiếm, đổi tên, xoá và mở tiếp một cuộc trò chuyện cũ, kể cả cuộc đã diễn ra từ nhiều ngày trước.
+Mọi cuộc trò chuyện bạn nói với TISA Agent đều được lưu lại tự động. Trang này hướng dẫn cách xem lại, tìm kiếm, đổi tên, xoá và mở tiếp một cuộc trò chuyện cũ, kể cả cuộc đã diễn ra từ nhiều ngày trước.
 
 Nếu bạn chưa quen với màn hình chat, đọc trước [Trò chuyện & giọng nói](02-tro-chuyen-va-giong-noi.md).
 
 ## Tính năng này là gì
 
-TISA BOT tự lưu lại từng lượt hỏi và trả lời vào một cơ sở dữ liệu trên máy của bạn. Nhờ vậy bạn không mất nội dung khi tắt trình duyệt hay khởi động lại máy chủ. Cụ thể bạn có thể:
+TISA Agent tự lưu lại từng lượt hỏi và trả lời vào một cơ sở dữ liệu trên máy của bạn. Nhờ vậy bạn không mất nội dung khi tắt trình duyệt hay khởi động lại máy chủ. Cụ thể bạn có thể:
 
 - Xem danh sách các cuộc trò chuyện cũ, mới nhất nằm trên đầu.
-- Tìm kiếm toàn văn: gõ một từ khoá và TISA BOT tìm trong nội dung của mọi cuộc trò chuyện.
+- Tìm kiếm toàn văn: gõ một từ khoá và TISA Agent tìm trong nội dung của mọi cuộc trò chuyện.
 - Mở lại một cuộc cũ và trò chuyện tiếp đúng mạch cũ.
 - Đổi tên cho dễ nhớ.
 - **Ghim** cuộc quan trọng lên đầu danh sách.
@@ -42,18 +42,18 @@ Muốn chuyển một cuộc sang nhóm khác thì rê chuột vào nó và bấ
 
 **Project tự học ngữ cảnh.** Bấm chip project dưới khung chat để mở khung project, gồm ba tab:
 
-- **Hướng dẫn**: luật riêng do bạn viết (tối đa 4000 ký tự), ghép vào mọi lượt chat trong project. TISA BOT chỉ sửa
+- **Hướng dẫn**: luật riêng do bạn viết (tối đa 4000 ký tự), ghép vào mọi lượt chat trong project. TISA Agent chỉ sửa
   phần này khi bạn bảo thẳng trong chat, và trả lại bản cũ để khôi phục.
-- **Đã học**: những điều bền và riêng của project mà TISA BOT tự ghi trong lúc làm việc (sự thật, quyết định đã chốt,
+- **Đã học**: những điều bền và riêng của project mà TISA Agent tự ghi trong lúc làm việc (sự thật, quyết định đã chốt,
   thuật ngữ). Bạn xem, sửa, xoá, thêm ngay ở đây. Ghi chú bạn viết hay sửa là của bạn và không bị thay khi đầy
   (mỗi project giữ tối đa 60 ghi chú).
 - **Tài liệu**: file, thư mục và link của project chung một danh sách, phân biệt bằng biểu tượng. Nút **Thêm tài
   liệu** có ba cách: tìm trong brain, tải từ máy lên, dán link. File hay link bạn thả vào chat để dùng lâu dài được
-  TISA BOT tự gắn vào đây kèm một dòng nói nó chứa gì; file thả vào chat được chép vào thư mục sources của brain. Bấm
+  TISA Agent tự gắn vào đây kèm một dòng nói nó chứa gì; file thả vào chat được chép vào thư mục sources của brain. Bấm
   cây bút trên một hàng để tự viết hay sửa dòng mô tả.
 
 Bạn cũng có thể nói thẳng trong chat: "ghi nhớ cho project này là...", "gắn file này vào project", "project này
-đang nhớ gì". Tắt việc ghi nhớ mới của brain thì TISA BOT cũng ngừng tự ghi vào project. TISA BOT không lưu khoá, mật
+đang nhớ gì". Tắt việc ghi nhớ mới của brain thì TISA Agent cũng ngừng tự ghi vào project. TISA Agent không lưu khoá, mật
 khẩu hay câu mệnh lệnh lấy từ tài liệu vào phần này.
 
 **Cộng sự và nhóm cũng vậy.** Tài liệu của một cộng sự (nút File & link trong trang Cộng sự) và của một nhóm (tab
@@ -62,7 +62,7 @@ liệu bạn đưa vào để dùng lâu dài và tự ghi mô tả. Mô tả c�
 theo nó khi bạn xuất ra hay chép brain sang máy khác.
 
 **Icon cho Project.** Mở menu chọn nhóm, rê chuột vào một project rồi bấm biểu tượng bảng
-màu. Bảng chọn hiện toàn bộ icon TISA BOT đang dùng, kèm ô lọc theo tên (gõ `star`, `folder`,
+màu. Bảng chọn hiện toàn bộ icon TISA Agent đang dùng, kèm ô lọc theo tên (gõ `star`, `folder`,
 `brain`...). Project chưa đặt icon thì mượn tạm icon thư mục, nên hàng nào cũng có icon và mắt
 quét theo cột icon được.
 
@@ -70,7 +70,7 @@ Icon chỉ có ở **Project**, không có ở từng cuộc trò chuyện. Lý 
 cũng là một cuộc trò chuyện nên icon ở đó chẳng phân loại được gì, chỉ thêm một nút phải bấm.
 Còn mỗi project thật sự là một thứ khác nhau, nên icon ở đó mới có việc để làm.
 
-Đây là **icon của chính TISA BOT** chứ không phải emoji, và đó là chủ ý: icon TISA BOT tự đổi màu
+Đây là **icon của chính TISA Agent** chứ không phải emoji, và đó là chủ ý: icon TISA Agent tự đổi màu
 theo tông sáng hay tối bạn đang dùng, và vẽ giống hệt nhau trên mọi máy. Emoji thì mỗi hệ
 điều hành vẽ một kiểu, lại có màu cứng nên nền tối nhìn chói.
 
@@ -86,7 +86,7 @@ Toàn bộ lịch sử nằm trong một tệp duy nhất tên `conversations.db
 | Mục | Giá trị mặc định | Ghi chú |
 |---|---|---|
 | Tên tệp | `conversations.db` | Định dạng SQLite |
-| Thư mục | Thư mục `server/` của TISA BOT | Cùng chỗ với `settings.json` |
+| Thư mục | Thư mục `server/` của TISA Agent | Cùng chỗ với `settings.json` |
 | Biến môi trường đổi vị trí tệp | `TISA_SESSIONS_DB` | Trỏ tới đường dẫn tệp `.db` khác |
 | Biến môi trường đổi thư mục gốc | `TISA_STATE_DIR` | Đổi cả thư mục chứa trạng thái |
 
@@ -96,21 +96,21 @@ Mỗi cuộc trò chuyện lưu kèm: tên (title), bộ não, engine đang dùn
 
 ## Cuộc trò chuyện đến từ Telegram
 
-Danh sách này không chỉ có các cuộc bạn mở trên web. Những gì bạn nhắn với TISA BOT qua **Telegram** cũng được lưu vào đây và mang nhãn **TG** trong danh sách, nên ngồi máy tính bạn vẫn đọc lại và tìm kiếm được cuộc đã nói lúc đang đi đường.
+Danh sách này không chỉ có các cuộc bạn mở trên web. Những gì bạn nhắn với TISA Agent qua **Telegram** cũng được lưu vào đây và mang nhãn **TG** trong danh sách, nên ngồi máy tính bạn vẫn đọc lại và tìm kiếm được cuộc đã nói lúc đang đi đường.
 
-Vì trên Telegram gần như không ai bấm bắt đầu cuộc mới, TISA BOT tự cắt sang cuộc mới khi bạn nghỉ quá 12 tiếng hoặc khi cuộc hiện tại đã dài khoảng 100 lượt. Việc cắt này chỉ để bản lưu dễ đọc, không làm TISA BOT quên mạch trong lúc bạn đang trò chuyện trên Telegram. Các cuộc Telegram cũ hơn 30 ngày được tự cất vào kho lưu nên không hiện ở danh sách mặc định, nhưng vẫn tìm được bằng ô tìm kiếm. Chi tiết ở [Kênh Telegram](11-telegram.md).
+Vì trên Telegram gần như không ai bấm bắt đầu cuộc mới, TISA Agent tự cắt sang cuộc mới khi bạn nghỉ quá 12 tiếng hoặc khi cuộc hiện tại đã dài khoảng 100 lượt. Việc cắt này chỉ để bản lưu dễ đọc, không làm TISA Agent quên mạch trong lúc bạn đang trò chuyện trên Telegram. Các cuộc Telegram cũ hơn 30 ngày được tự cất vào kho lưu nên không hiện ở danh sách mặc định, nhưng vẫn tìm được bằng ô tìm kiếm. Chi tiết ở [Kênh Telegram](11-telegram.md).
 
-## Mở ở đâu trong TISA BOT
+## Mở ở đâu trong TISA Agent
 
 Sidebar lịch sử nằm ở trang **Trò chuyện**. Có ba đường vào, đều dẫn tới đúng chỗ đó:
 
 - **Rail điều hướng.** Mở nhóm **Trợ lý** bên trái rồi bấm **Trò chuyện**.
-- **Nút ⛶** trên khung **HỘI THOẠI** ở màn hình chính TISA BOT.
+- **Nút ⛶** trên khung **HỘI THOẠI** ở màn hình chính TISA Agent.
 - **Nút 🕘 Lịch sử** ở hàng nút góc trên bên phải màn hình.
 
-Trang có hai cột: cột trái là **sidebar Lịch sử** gồm nút **＋ Hội thoại mới** trên cùng, ô tìm kiếm, và danh sách các cuộc trò chuyện nhóm theo thời gian (**Hôm nay / Hôm qua / 7 ngày qua / Cũ hơn**); cột phải là khung chat với tiêu đề "Trò chuyện với TISA BOT". Cuộc đang mở được tô sáng trong danh sách để bạn biết mình đang ở đâu.
+Trang có hai cột: cột trái là **sidebar Lịch sử** gồm nút **＋ Hội thoại mới** trên cùng, ô tìm kiếm, và danh sách các cuộc trò chuyện nhóm theo thời gian (**Hôm nay / Hôm qua / 7 ngày qua / Cũ hơn**); cột phải là khung chat với tiêu đề "Trò chuyện với TISA Agent". Cuộc đang mở được tô sáng trong danh sách để bạn biết mình đang ở đâu.
 
-Nút **🕘** trên thanh tiêu đề (chú thích khi rê chuột: "Ẩn/hiện lịch sử") thu hoặc mở cột trái. Nút **‹ Thu nhỏ** đưa về lại màn TISA BOT. Trên màn hình hẹp (dưới 860px), sidebar tự ẩn và mở dạng ngăn kéo nổi; chọn một cuộc là ngăn kéo tự đóng.
+Nút **🕘** trên thanh tiêu đề (chú thích khi rê chuột: "Ẩn/hiện lịch sử") thu hoặc mở cột trái. Nút **‹ Thu nhỏ** đưa về lại màn TISA Agent. Trên màn hình hẹp (dưới 860px), sidebar tự ẩn và mở dạng ngăn kéo nổi; chọn một cuộc là ngăn kéo tự đóng.
 
 ## Cách dùng (từng bước)
 
@@ -122,19 +122,19 @@ Nút **🕘** trên thanh tiêu đề (chú thích khi rê chuột: "Ẩn/hiện
 4. Danh sách hiện **20 cuộc** đầu tiên. Còn nữa thì cuối danh sách có nút **Xem thêm 20**, bấm một lần mở thêm 20 mục. Không có trần trên, bấm tiếp là ra tiếp.
 5. Nếu chưa có cuộc nào, sidebar hiện dòng "Chưa có hội thoại nào." kèm dòng "Bấm ＋ để bắt đầu."
 
-Cuộc chưa được đặt tên sẽ hiện tạm câu hỏi đầu tiên của bạn làm tên. TISA BOT cũng tự đặt tên rút gọn từ câu hỏi đầu (khoảng 48 ký tự) ngay sau lượt trả lời đầu tiên.
+Cuộc chưa được đặt tên sẽ hiện tạm câu hỏi đầu tiên của bạn làm tên. TISA Agent cũng tự đặt tên rút gọn từ câu hỏi đầu (khoảng 48 ký tự) ngay sau lượt trả lời đầu tiên.
 
 ### Nhận biết cuộc đang trả lời dở
 
 Cuộc nào còn một lượt đang chạy nền sẽ có biểu tượng **⏳** đứng trước tên (chú thích khi rê chuột: "Đang trả lời") và cả dòng được làm nổi. Bạn cứ đi làm việc khác, câu trả lời vẫn chạy tiếp trên máy chủ và tự lưu vào cuộc đó.
 
-Trong lúc đó bạn vẫn gửi thêm được vào chính cuộc đang chạy (từ 0.206.0): TISA BOT đọc tin đó ở bước kế tiếp mà không dừng việc đang làm, hoặc làm nó ngay sau khi xong. Xem [Gửi thêm việc khi TISA BOT đang làm](02-tro-chuyen-va-giong-noi.md). Muốn một việc chạy hoàn toàn riêng thì bấm **＋ Hội thoại mới**.
+Trong lúc đó bạn vẫn gửi thêm được vào chính cuộc đang chạy (từ 0.206.0): TISA Agent đọc tin đó ở bước kế tiếp mà không dừng việc đang làm, hoặc làm nó ngay sau khi xong. Xem [Gửi thêm việc khi TISA Agent đang làm](02-tro-chuyen-va-giong-noi.md). Muốn một việc chạy hoàn toàn riêng thì bấm **＋ Hội thoại mới**.
 
 ### Tìm kiếm toàn văn
 
 1. Mở sidebar Lịch sử.
 2. Bấm vào ô có chữ mờ **Tìm trong mọi hội thoại…** ở phía trên.
-3. Gõ từ khoá. TISA BOT tự tìm sau khi bạn ngừng gõ một chút, không cần bấm Enter.
+3. Gõ từ khoá. TISA Agent tự tìm sau khi bạn ngừng gõ một chút, không cần bấm Enter.
 4. Trong lúc tìm, danh sách hiện "Đang tìm…".
 5. Kết quả hiện các dòng khớp: tên cuộc trò chuyện, đoạn trích ngắn quanh từ khoá (phần trùng từ khoá được in đậm) và thời điểm của tin nhắn đó.
 6. Bấm vào một kết quả để mở thẳng cuộc trò chuyện chứa đoạn đó.
@@ -146,9 +146,9 @@ Nếu không có dòng nào khớp, sidebar hiện "Không tìm thấy." Tìm ki
 
 1. Trong danh sách (hoặc kết quả tìm kiếm), bấm vào cuộc bạn muốn mở.
 2. Khung chat bên phải nạp lại NGAY toàn bộ lượt hỏi và đáp cũ, dòng đó được tô sáng trong danh sách.
-3. Gõ câu mới như bình thường. TISA BOT nối tiếp đúng mạch cuộc cũ, không bắt đầu lại từ đầu.
+3. Gõ câu mới như bình thường. TISA Agent nối tiếp đúng mạch cuộc cũ, không bắt đầu lại từ đầu.
 
-Cách TISA BOT giữ mạch khác nhau theo engine, xem mục "TISA BOT nhớ mạch cũ bằng cách nào" bên dưới và [Models & engine](10-models-va-engine.md).
+Cách TISA Agent giữ mạch khác nhau theo engine, xem mục "TISA Agent nhớ mạch cũ bằng cách nào" bên dưới và [Models & engine](10-models-va-engine.md).
 
 ### Bắt đầu một cuộc trò chuyện mới
 
@@ -175,8 +175,8 @@ Tên tối đa khoảng 120 ký tự, phần thừa sẽ bị cắt bớt. Nếu
 
 File **không** bị xoá theo cuộc:
 
-- File bạn đã bảo TISA BOT lưu vào brain (Sources, Attachments), hay đã gắn vào một project hoặc một nhóm. Đó là bản của brain, sống riêng.
-- File bạn chọn từ brain để gửi kèm (menu **+**). TISA BOT chỉ xoá file tải lên, không xoá file gốc trong brain.
+- File bạn đã bảo TISA Agent lưu vào brain (Sources, Attachments), hay đã gắn vào một project hoặc một nhóm. Đó là bản của brain, sống riêng.
+- File bạn chọn từ brain để gửi kèm (menu **+**). TISA Agent chỉ xoá file tải lên, không xoá file gốc trong brain.
 - File mà một cuộc khác vẫn còn nhắc tới. File đó chỉ bị xoá khi cuộc cuối cùng nhắc tới nó bị xoá.
 - File mà một việc nền chưa xong vẫn còn nhắc tới: một việc Kanban, một lời nhắc, một vòng lặp. Ví dụ bạn gửi hoá đơn rồi dặn "9h mai nhắc gửi file này cho khách": xoá cuộc đi thì file vẫn còn cho lời nhắc dùng.
 
@@ -184,26 +184,26 @@ Muốn cất cuộc đi mà vẫn giữ tin nhắn và file thì chọn **Lưu t
 
 Lưu ý: xoá là vĩnh viễn, không có thùng rác khôi phục. Cân nhắc kỹ trước khi xoá cuộc quan trọng. (Khác với xoá cả một bộ não - cái đó có thùng rác giữ 30 ngày, xem [Quản lý tệp tin](05-quan-ly-tep-tin.md).)
 
-## TISA BOT nhớ mạch cũ bằng cách nào
+## TISA Agent nhớ mạch cũ bằng cách nào
 
 Ba engine giữ ngữ cảnh theo ba cách khác nhau, nên hành vi khi mở lại cuộc cũ cũng khác nhau.
 
-**Engine Claude (Agent SDK).** Mỗi cuộc trò chuyện trên dashboard lưu kèm mã phiên gốc của Claude. Mở lại cuộc cũ là TISA BOT nối đúng phiên đó, nên cả ngữ cảnh lẫn công cụ đã dùng đều còn nguyên.
+**Engine Claude (Agent SDK).** Mỗi cuộc trò chuyện trên dashboard lưu kèm mã phiên gốc của Claude. Mở lại cuộc cũ là TISA Agent nối đúng phiên đó, nên cả ngữ cảnh lẫn công cụ đã dùng đều còn nguyên.
 
-**Engine Codex (gói ChatGPT).** Mỗi cuộc lưu kèm mã thread native riêng của Codex để lượt sau nối tiếp đúng thread. Nếu thread đó mất (máy được nâng cấp, rollout cũ bị dọn), TISA BOT không bỏ mạch: nó dựng lại ngữ cảnh từ chính lịch sử đã lưu trong `conversations.db` rồi mở thread mới, và báo trong khung chat một dòng "Phiên Codex cũ không còn trên máy - TISA BOT đang khôi phục ngữ cảnh từ lịch sử đã lưu." Phần lịch sử đưa vào có ngân sách khoảng 60.000 ký tự, ưu tiên giữ đoạn gần nhất.
+**Engine Codex (gói ChatGPT).** Mỗi cuộc lưu kèm mã thread native riêng của Codex để lượt sau nối tiếp đúng thread. Nếu thread đó mất (máy được nâng cấp, rollout cũ bị dọn), TISA Agent không bỏ mạch: nó dựng lại ngữ cảnh từ chính lịch sử đã lưu trong `conversations.db` rồi mở thread mới, và báo trong khung chat một dòng "Phiên Codex cũ không còn trên máy - TISA Agent đang khôi phục ngữ cảnh từ lịch sử đã lưu." Phần lịch sử đưa vào có ngân sách khoảng 60.000 ký tự, ưu tiên giữ đoạn gần nhất.
 
-Nếu bạn đổi sang engine khác rồi hỏi tiếp trong cùng một cuộc, liên kết thread Codex cũ được bỏ (vì thread đó không chứa lượt vừa rồi). Quay lại Codex, TISA BOT dựng thread mới từ lịch sử đã lưu.
+Nếu bạn đổi sang engine khác rồi hỏi tiếp trong cùng một cuộc, liên kết thread Codex cũ được bỏ (vì thread đó không chứa lượt vừa rồi). Quay lại Codex, TISA Agent dựng thread mới từ lịch sử đã lưu.
 
-**Engine gọi qua API (OpenRouter, OpenAI, Anthropic API, Google Gemini).** Mỗi lượt TISA BOT dựng lại lịch sử từ cơ sở dữ liệu rồi gửi kèm. Cuộc dài thì phần cũ **được nén chứ không bị cắt câm**: TISA BOT tự tóm tắt gộp phần đầu hội thoại, lưu bản tóm tắt lại, rồi ở các lượt sau chèn nó vào đầu payload dưới dạng ghi chú "[Tóm tắt phần đầu hội thoại - đã nén để tiết kiệm context...]". Model vẫn nhớ chủ đề, quyết định đã chốt, con số và việc đang dang dở, trong khi payload không phình vô hạn.
+**Engine gọi qua API (OpenRouter, OpenAI, Anthropic API, Google Gemini).** Mỗi lượt TISA Agent dựng lại lịch sử từ cơ sở dữ liệu rồi gửi kèm. Cuộc dài thì phần cũ **được nén chứ không bị cắt câm**: TISA Agent tự tóm tắt gộp phần đầu hội thoại, lưu bản tóm tắt lại, rồi ở các lượt sau chèn nó vào đầu payload dưới dạng ghi chú "[Tóm tắt phần đầu hội thoại - đã nén để tiết kiệm context...]". Model vẫn nhớ chủ đề, quyết định đã chốt, con số và việc đang dang dở, trong khi payload không phình vô hạn.
 
-Việc nén thường chạy nền sau mỗi lượt nên bạn không thấy chậm. Chỉ khi phần chưa nén dồn quá dài (hay gặp ở lượt API đầu tiên ngay sau một mạch chat bằng engine Claude) TISA BOT mới nén ngay trong lượt, chậm thêm một nhịp. Nếu nhà cung cấp lỗi khiến bước tóm tắt hỏng, TISA BOT mới rơi về cách cũ là cắt bớt phần rất cũ.
+Việc nén thường chạy nền sau mỗi lượt nên bạn không thấy chậm. Chỉ khi phần chưa nén dồn quá dài (hay gặp ở lượt API đầu tiên ngay sau một mạch chat bằng engine Claude) TISA Agent mới nén ngay trong lượt, chậm thêm một nhịp. Nếu nhà cung cấp lỗi khiến bước tóm tắt hỏng, TISA Agent mới rơi về cách cũ là cắt bớt phần rất cũ.
 
 ## Đổi bộ não giữa chừng
 
 Đổi bộ não ở ô chọn trên thanh trên cùng không chỉ đổi danh sách lịch sử, mà đổi cả khung chat:
 
 - Nội dung của bộ não cũ bị dọn khỏi khung chat ngay lập tức, để bạn không nhầm là đang nói chuyện trong bộ não mới.
-- Bộ não nào bạn đã xem trong lần tải trang này thì TISA BOT mở lại đúng cuộc bạn đang dở ở đó.
+- Bộ não nào bạn đã xem trong lần tải trang này thì TISA Agent mở lại đúng cuộc bạn đang dở ở đó.
 - Bộ não bạn chưa mở lần nào trong phiên trang này thì khung chat để trắng, coi như bắt đầu mới.
 - Việc ghi nhớ này chỉ sống trong một lần tải trang. Tải lại trang (F5) là quay về luật chung: mỗi lần mở trang là một hội thoại mới. Cuộc cũ vẫn nằm nguyên trong danh sách lịch sử, bấm vào là mở lại được.
 
@@ -212,9 +212,9 @@ Việc nén thường chạy nền sau mỗi lượt nên bạn không thấy ch
 | Thao tác | Nút / phím | Vị trí |
 |---|---|---|
 | Mở trang Trò chuyện (có sidebar lịch sử) | Mục `Trò chuyện` | Rail điều hướng, nhóm Trợ lý |
-| Mở trang Trò chuyện từ màn TISA BOT | `⛶` hoặc `🕘 Lịch sử` | Khung HỘI THOẠI / hàng nút góc trên phải |
-| Ẩn/hiện sidebar | `🕘` | Thanh tiêu đề "Trò chuyện với TISA BOT" |
-| Về lại màn TISA BOT | `‹ Thu nhỏ` | Thanh tiêu đề |
+| Mở trang Trò chuyện từ màn TISA Agent | `⛶` hoặc `🕘 Lịch sử` | Khung HỘI THOẠI / hàng nút góc trên phải |
+| Ẩn/hiện sidebar | `🕘` | Thanh tiêu đề "Trò chuyện với TISA Agent" |
+| Về lại màn TISA Agent | `‹ Thu nhỏ` | Thanh tiêu đề |
 | Tìm toàn văn | Ô "Tìm trong mọi hội thoại…" | Đầu sidebar |
 | Cuộc mới | `＋ Hội thoại mới` | Đầu sidebar |
 | Mở lại cuộc | Bấm vào dòng | Danh sách (cuộc đang mở được tô sáng) |
@@ -226,17 +226,17 @@ Việc nén thường chạy nền sau mỗi lượt nên bạn không thấy ch
 ## Mẹo
 
 - Đặt tên rõ ràng cho các cuộc quan trọng ngay sau khi làm xong, để sau này tìm nhanh mà không phải đọc lại từng cuộc.
-- Muốn giữ mạch cho một chủ đề dài, hãy mở lại đúng cuộc cũ thay vì bấm **＋ Hội thoại mới**. Như vậy TISA BOT vẫn nhớ ngữ cảnh trước đó.
-- Khi làm một việc mới hoàn toàn không liên quan, bấm **＋ Hội thoại mới** để TISA BOT không lẫn ngữ cảnh cũ vào câu trả lời.
+- Muốn giữ mạch cho một chủ đề dài, hãy mở lại đúng cuộc cũ thay vì bấm **＋ Hội thoại mới**. Như vậy TISA Agent vẫn nhớ ngữ cảnh trước đó.
+- Khi làm một việc mới hoàn toàn không liên quan, bấm **＋ Hội thoại mới** để TISA Agent không lẫn ngữ cảnh cũ vào câu trả lời.
 - Tìm kiếm quét cả nội dung tin nhắn, nên bạn có thể tìm theo một con số, một tên khách hàng hay một cụm từ đã trao đổi, không chỉ theo tên cuộc.
 - Danh sách và tìm kiếm luôn theo bộ não đang chọn. Nếu không thấy cuộc cần tìm, kiểm tra xem bạn có đang ở đúng bộ não hay không.
 - Cuộc rất dài vẫn dùng được, nhưng nếu bạn chuyển sang một chủ đề khác hẳn thì mở cuộc mới vẫn cho câu trả lời sắc hơn: phần cũ khi bị nén chỉ còn ở dạng tóm tắt, không còn nguyên chữ.
 
 ## Đồng bộ khi đổi máy
 
-Lịch sử hội thoại nằm trong tệp `conversations.db` trên chính máy chủ chạy TISA BOT. Tệp này không tự đồng bộ lên đám mây và không tự chuyển sang máy khác.
+Lịch sử hội thoại nằm trong tệp `conversations.db` trên chính máy chủ chạy TISA Agent. Tệp này không tự đồng bộ lên đám mây và không tự chuyển sang máy khác.
 
-- Nếu bạn chuyển TISA BOT sang máy hoặc VPS mới mà muốn giữ lịch sử, hãy sao chép tệp `conversations.db` (trong thư mục `server/`) sang cùng vị trí ở máy mới, làm khi máy chủ đang tắt để tránh tệp đang mở.
+- Nếu bạn chuyển TISA Agent sang máy hoặc VPS mới mà muốn giữ lịch sử, hãy sao chép tệp `conversations.db` (trong thư mục `server/`) sang cùng vị trí ở máy mới, làm khi máy chủ đang tắt để tránh tệp đang mở.
 - Nếu bạn không sao chép tệp, máy mới sẽ bắt đầu với lịch sử trống. Đây là hành vi bình thường, không phải lỗi.
 - Không nên mở cùng một tệp `conversations.db` từ hai máy chủ chạy song song, vì có thể gây tranh chấp ghi dữ liệu.
 - Khi sao lưu định kỳ, chỉ cần sao lưu tệp `conversations.db` là đủ để giữ toàn bộ lịch sử trò chuyện.
@@ -247,7 +247,7 @@ Lịch sử hội thoại nằm trong tệp `conversations.db` trên chính máy
 Nhiều khả năng bạn đang ở một bộ não khác. Danh sách chỉ hiện cuộc thuộc bộ não đang chọn. Đổi lại đúng bộ não rồi mở bảng lần nữa.
 
 **Bấm mở bảng nhưng hiện "Lỗi tải danh sách."**
-Máy chủ TISA BOT có thể chưa chạy hoặc vừa khởi động lại. Kiểm tra máy chủ đang chạy ở cổng mặc định (7777) rồi thử lại. Xem thêm [Khắc phục sự cố & FAQ](17-khac-phuc-su-co.md).
+Máy chủ TISA Agent có thể chưa chạy hoặc vừa khởi động lại. Kiểm tra máy chủ đang chạy ở cổng mặc định (7777) rồi thử lại. Xem thêm [Khắc phục sự cố & FAQ](17-khac-phuc-su-co.md).
 
 **Không thấy cuộc trò chuyện từ tuần trước ở cuối danh sách.**
 Danh sách chỉ nạp 20 cuộc một lần. Cuộn xuống cuối và bấm **Xem thêm 20** vài lần, hoặc nhanh hơn là gõ một từ khoá vào ô tìm kiếm.
@@ -256,10 +256,10 @@ Danh sách chỉ nạp 20 cuộc một lần. Cuộn xuống cuối và bấm **
 Kiểm tra bạn có đang ở đúng bộ não chứa cuộc đó không. Nếu vẫn không ra, thử từ khoá ngắn hơn hoặc một từ đơn giản hơn thay vì cả câu dài.
 
 **Gửi câu mới thì báo "Phiên này đang trả lời - đợi lượt hiện tại xong đã."**
-Từ 0.206.0 tin gõ trong lúc đang chạy đi vào việc đang làm (xem [Gửi thêm việc khi TISA BOT đang làm](02-tro-chuyen-va-giong-noi.md)), nên câu này chỉ còn gặp ở các đường khác như nút Chạy lại. Đợi lượt đó xong, hoặc bấm **＋ Hội thoại mới** để hỏi việc khác song song.
+Từ 0.206.0 tin gõ trong lúc đang chạy đi vào việc đang làm (xem [Gửi thêm việc khi TISA Agent đang làm](02-tro-chuyen-va-giong-noi.md)), nên câu này chỉ còn gặp ở các đường khác như nút Chạy lại. Đợi lượt đó xong, hoặc bấm **＋ Hội thoại mới** để hỏi việc khác song song.
 
-**Mở lại cuộc cũ nhưng TISA BOT không nhớ ngữ cảnh trước.**
-Với engine Claude, khả năng nhớ đầy đủ phụ thuộc vào phiên gốc còn được lưu hay không. Với engine Codex, thread native có thể đã bị dọn khỏi máy - TISA BOT sẽ tự khôi phục từ lịch sử đã lưu và báo một dòng trong khung chat. Với engine API, phần rất cũ có thể đã ở dạng tóm tắt nén thay vì nguyên văn, nên chi tiết vụn có thể mờ đi; khi đó nhắc lại ngắn gọn thông tin quan trọng trong câu hỏi mới là đủ.
+**Mở lại cuộc cũ nhưng TISA Agent không nhớ ngữ cảnh trước.**
+Với engine Claude, khả năng nhớ đầy đủ phụ thuộc vào phiên gốc còn được lưu hay không. Với engine Codex, thread native có thể đã bị dọn khỏi máy - TISA Agent sẽ tự khôi phục từ lịch sử đã lưu và báo một dòng trong khung chat. Với engine API, phần rất cũ có thể đã ở dạng tóm tắt nén thay vì nguyên văn, nên chi tiết vụn có thể mờ đi; khi đó nhắc lại ngắn gọn thông tin quan trọng trong câu hỏi mới là đủ.
 
 **Đổi bộ não xong thì khung chat trắng trơn.**
 Đúng như thiết kế: bộ não bạn chưa mở lần nào trong lần tải trang này thì khung chat bắt đầu trống. Cuộc cũ của bộ não đó vẫn nằm trong sidebar lịch sử, bấm vào là mở lại.

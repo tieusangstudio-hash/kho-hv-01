@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
-// Thư viện nằm ngoài skill (VPS của TISA BOT) thì gói sẵn cũng để cạnh đó, không làm nặng bộ não.
+// Thư viện nằm ngoài skill (VPS của TISA Agent) thì gói sẵn cũng để cạnh đó, không làm nặng bộ não.
 const NM = path.join(GOC, 'node_modules');
 const SAN = fs.lstatSync(NM, {throwIfNoEntry: false})?.isSymbolicLink() ? path.join(fs.realpathSync(NM), '..', 'goi-san') : path.join(GOC, '.goi-san');
 const viec = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
@@ -48,7 +48,7 @@ async function layGoi(ten) {
   return (daGoi[ten] = ra);
 }
 
-// VPS (Linux không màn hình): nhường máy cho TISA BOT; máy nhỏ vẽ từng khung một để không hết bộ nhớ.
+// VPS (Linux không màn hình): nhường máy cho TISA Agent; máy nhỏ vẽ từng khung một để không hết bộ nhớ.
 const vps = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
 if (vps) { try { os.setPriority(10); } catch { /* không được phép thì giữ như thường */ } }
 const nhanh = Number(process.env.TISA_LUONG || 0) || (vps && (Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity) < 6 * 1024 ** 3 || os.cpus().length <= 2) ? 1 : undefined);

@@ -1,8 +1,8 @@
 """Where Claude Code input tokens were spent for nothing: the "waste" block of the Usage page (2026-11-27).
 
-The owner looked at a third-party "save tokens" kit and asked which of its ideas TISA BOT lacked. The Usage page already
+The owner looked at a third-party "save tokens" kit and asked which of its ideas TISA Agent lacked. The Usage page already
 shows how much the prompt cache SAVED; it never said how much was LOST and why. This module answers that from data
-TISA BOT already keeps: every Claude Code request, one row per request in `usage_cli_requests` (usage_index.py), with its
+TISA Agent already keeps: every Claude Code request, one row per request in `usage_cli_requests` (usage_index.py), with its
 time, model and the tokens it wrote to the cache.
 
 Three causes, each measured, none estimated:

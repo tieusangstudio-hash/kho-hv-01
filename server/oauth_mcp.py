@@ -1,5 +1,5 @@
 """
-OAuth 2.1 cho remote MCP server (chuẩn MCP Authorization) - TISA BOT TỰ giữ token,
+OAuth 2.1 cho remote MCP server (chuẩn MCP Authorization) - TISA Agent TỰ giữ token,
 mọi engine dùng chung, KHÔNG cần mở terminal gõ /mcp như trước.
 Luồng: discovery (RFC 9728 / .well-known) → DCR (RFC 7591, nếu server hỗ trợ)
 → authorize PKCE S256 → callback → token → tự refresh.
@@ -151,7 +151,7 @@ def _save(d):
     _BAN_TOT[0] = json.loads(json.dumps(d))
 
 
-# (V4.37) MỘT bản TISA BOT giữ quyền gia hạn mỗi kết nối OAuth. HeyGen, Canva... đổi refresh token sau mỗi lần gia hạn và coi việc dùng lại
+# (V4.37) MỘT bản TISA Agent giữ quyền gia hạn mỗi kết nối OAuth. HeyGen, Canva... đổi refresh token sau mỗi lần gia hạn và coi việc dùng lại
 # token cũ là bị đánh cắp: thu hồi CẢ kết nối ("refresh token revoked; re-authorize"). Bản thử chép nguyên STATE_DIR (cùng mã kết nối,
 # cùng refresh token) mà chạy song song với bản chính thì hai bản thay nhau gia hạn và HeyGen văng liên tục (chủ báo 10/12/2026).
 # Sổ chung ở thư mục nhà ghi bản nào là chủ của từng kết nối: bản đăng nhập gần nhất là chủ; chỉ chủ được gia hạn.
@@ -162,7 +162,7 @@ _NGU = {"truoc": 0.0, "day": 0.0}      # nhịp cuối của bản này trước
 
 
 def _con_chay(chu: str, d: dict) -> bool:
-    """Bản TISA BOT giữ quyền còn đang chạy không. (V5.08) Trước đây chỉ xét thư mục còn hay mất: bản cũ bỏ không vẫn giữ quyền, bản
+    """Bản TISA Agent giữ quyền còn đang chạy không. (V5.08) Trước đây chỉ xét thư mục còn hay mất: bản cũ bỏ không vẫn giữ quyền, bản
     đang dùng không bao giờ gia hạn được, vài giờ sau là văng."""
     goc = Path(chu)
     if chu == _toi():
@@ -249,9 +249,9 @@ def _conn(conn_id):
 # Vì sao tồn tại: Google cấp token theo TỪNG scope, và mỗi tool của server MCP chỉ nhận một
 # danh sách scope nhất định. Token thiếu một scope vẫn đăng nhập xanh, tools/list vẫn chạy,
 # validate cũng có thể xanh (list_calendars chỉ cần scope danh sách lịch) - nhưng đúng tool cần
-# scope đó thì Google trả ACCESS_TOKEN_SCOPE_INSUFFICIENT. Trước đây TISA BOT không lưu scope thật
+# scope đó thì Google trả ACCESS_TOKEN_SCOPE_INSUFFICIENT. Trước đây TISA Agent không lưu scope thật
 # nên không phân biệt nổi "chưa đăng nhập" với "đăng nhập rồi mà thiếu quyền", và người dùng xoá
-# đi cài lại mãi vẫn dính vì bản thân danh sách scope TISA BOT xin mới là chỗ sai.
+# đi cài lại mãi vẫn dính vì bản thân danh sách scope TISA Agent xin mới là chỗ sai.
 _SCOPE_ALIAS = {   # xin bằng tên ngắn, Google trả về dạng URL đầy đủ
     "email": "https://www.googleapis.com/auth/userinfo.email",
     "profile": "https://www.googleapis.com/auth/userinfo.profile",
@@ -318,7 +318,7 @@ def _loopback_ip(uri):
     Chủ báo 11/12/2026: nối HeyGen MCP, 2/7 máy bị "Invalid redirect URI". HeyGen trả mọi lần đăng ký tự động (DCR) về một
     client dùng chung (an1xhCM552m7m1AuY7hLlwzM), chép lại địa chỉ quay về nhưng không đăng ký thật; máy chủ nối được bằng
     http://127.0.0.1:7777. RFC 8252 mục 8.3 cũng khuyên dùng IP vòng lặp, không dùng tên 'localhost'. Trang quay về không
-    cần cookie đăng nhập (đối chiếu bằng state), và TISA BOT luôn nghe ở 127.0.0.1, nên đổi host là an toàn."""
+    cần cookie đăng nhập (đối chiếu bằng state), và TISA Agent luôn nghe ở 127.0.0.1, nên đổi host là an toàn."""
     try:
         p = urllib.parse.urlsplit(uri or "")
     except ValueError:
@@ -329,7 +329,7 @@ def _loopback_ip(uri):
 
 
 def _quay_ve_may_nay():
-    """Địa chỉ quay về vòng lặp của chính TISA BOT này (cổng thật nó đang nghe, không phải cổng trình duyệt thấy)."""
+    """Địa chỉ quay về vòng lặp của chính TISA Agent này (cổng thật nó đang nghe, không phải cổng trình duyệt thấy)."""
     cong = os.getenv("TISA_PORT") or os.getenv("PORT") or "7777"
     return f"http://127.0.0.1:{cong}/connect/oauth/callback"
 
@@ -338,10 +338,10 @@ _CIMD_MO = {}   # gốc https -> (lúc kiểm, mở được?)
 
 
 async def _cimd_mo_duoc(client_id):
-    """Máy chủ đăng nhập có tự tải được tài liệu metadata ở `client_id` không: TISA BOT tự tải thử qua mạng công khai.
+    """Máy chủ đăng nhập có tự tải được tài liệu metadata ở `client_id` không: TISA Agent tự tải thử qua mạng công khai.
 
     Tên miền riêng / Cloudflare đặt sau lớp chặn (Cloudflare Access, trang mật khẩu, tunnel đã tắt) thì HeyGen không đọc được
-    tài liệu và trang xin quyền báo lỗi, TISA BOT không bao giờ nhận được lời báo đó. Kiểm trước, không được thì đi đường
+    tài liệu và trang xin quyền báo lỗi, TISA Agent không bao giờ nhận được lời báo đó. Kiểm trước, không được thì đi đường
     vòng lặp 127.0.0.1. Nhớ kết quả 10 phút (được) / 2 phút (không được)."""
     now = time.time()
     cu = _CIMD_MO.get(client_id)
@@ -359,14 +359,14 @@ async def _cimd_mo_duoc(client_id):
 
 
 async def _chon_quay_ve(md, redirect_uri):
-    """(địa chỉ quay về, cần dán link?) cho máy chủ MCP tự thêm, chạy được với mọi cách mở TISA BOT (11/12/2026).
+    """(địa chỉ quay về, cần dán link?) cho máy chủ MCP tự thêm, chạy được với mọi cách mở TISA Agent (11/12/2026).
 
     - localhost / 127.x / [::1]: dùng http://127.0.0.1:<cổng> (HeyGen chỉ nhận IP vòng lặp).
     - https tên miền công khai (tên miền riêng, Cloudflare): giữ nguyên. Máy chủ đăng nhập nhận Client ID Metadata Document
       thì kiểm tài liệu tải được từ ngoài; không được thì đi vòng lặp như dưới.
     - http IP mạng nội bộ (192.168..., chế độ nhiều máy), http tên miền, https nội bộ (.local): máy chủ đăng nhập không nhận
       http ngoài vòng lặp (OAuth 2.1) và đăng ký tự động kiểu HeyGen chỉ nhận vòng lặp. Dùng http://127.0.0.1:<cổng>; trình
-      duyệt ở máy khác sẽ mở trang lỗi có code trong địa chỉ, người dùng dán địa chỉ đó vào TISA BOT (/connect/oauth/dan)."""
+      duyệt ở máy khác sẽ mở trang lỗi có code trong địa chỉ, người dùng dán địa chỉ đó vào TISA Agent (/connect/oauth/dan)."""
     import tisa_oauth_cimd
     uri = _loopback_ip(redirect_uri)
     try:
@@ -618,7 +618,7 @@ async def _discover(url):
     return None
 
 
-# Chọn phạm vi (scope) cho nhánh DISCOVERY (0.175.1). Trước đây TISA BOT xin NGUYÊN danh sách `scopes_supported` của máy chủ
+# Chọn phạm vi (scope) cho nhánh DISCOVERY (0.175.1). Trước đây TISA Agent xin NGUYÊN danh sách `scopes_supported` của máy chủ
 # đăng nhập, tức mọi phạm vi máy đó BIẾT, không phải phạm vi ứng dụng được phép xin. Higgsfield đăng nhập qua Clerk: danh sách
 # có `private_metadata`, ứng dụng tự đăng ký (DCR) không được xin, Clerk trả invalid_scope và không kết nối được (chủ repo
 # 16/10/2026). Thứ tự theo chuẩn MCP: scope trong WWW-Authenticate của máy chủ MCP, rồi `scopes_supported` của protected
@@ -694,11 +694,11 @@ def canonical_resource(url, prm_resource=""):
 
 
 def _dcr_redirect_mismatch(reg, redirect_uri):
-    """True when a registration answer lists its callbacks and TISA BOT's is not among them (#939).
+    """True when a registration answer lists its callbacks and TISA Agent's is not among them (#939).
 
     Some providers answer DCR with a shared, pre-registered client (Spacemail: client_id "starlight.mcp") whose
-    allowlist does not hold the callback TISA BOT asked for. Their sign-in page then fails with a generic error and never
-    returns to TISA BOT, so the only honest place to say so is here, before sending the owner there."""
+    allowlist does not hold the callback TISA Agent asked for. Their sign-in page then fails with a generic error and never
+    returns to TISA Agent, so the only honest place to say so is here, before sending the owner there."""
     uris = (reg or {}).get("redirect_uris")
     if not isinstance(uris, list) or not uris:
         return False
@@ -729,7 +729,7 @@ _CLIENT_BI_QUEN = re.compile(r"invalid_client|unauthorized_client|unknown client
 
 async def _client_bi_quen(authorize_endpoint, client_id, redirect_uri, resource="") -> bool:
     """Máy chủ đăng nhập còn nhận mã ứng dụng đã lưu không? Chủ báo 30/12/2026: SnapGen xoá ứng dụng lâu không dùng, trang của họ chỉ hiện
-    "Client ID ... not found" mà không báo về, nên TISA BOT cứ mở lại đúng mã chết. Hỏi thử một lần, không mang mã đăng nhập nào.
+    "Client ID ... not found" mà không báo về, nên TISA Agent cứ mở lại đúng mã chết. Hỏi thử một lần, không mang mã đăng nhập nào.
     Chỉ trả True khi họ nói thẳng là không biết mã này; mất mạng hay trả lời lạ thì coi như còn, để không đổi mã đang tốt."""
     q = {"response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri, "state": _secrets.token_urlsafe(12),
          "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(_secrets.token_bytes(32)).digest()).rstrip(b"=").decode(),
@@ -805,7 +805,7 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
                 ".well-known metadata found). Use an API key if the provider offers one.")}
         authorize_endpoint = md["authorization_endpoint"]
         token_endpoint = md["token_endpoint"]
-        redirect_uri, dan_link = await _chon_quay_ve(md, redirect_uri)   # mọi cách mở TISA BOT, xem hàm
+        redirect_uri, dan_link = await _chon_quay_ve(md, redirect_uri)   # mọi cách mở TISA Agent, xem hàm
         import tisa_oauth_cimd   # Client ID Metadata Document trước, DCR sau, client nhập tay cuối cùng
         may_chu = tisa_oauth_cimd.khoa_may_chu(md, authorize_endpoint)
         client_id, _nguon_client = tisa_oauth_cimd.chon_client(conn_id, md, redirect_uri, ent, authorize_endpoint)
@@ -821,7 +821,7 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
             try:
                 async with httpx.AsyncClient(timeout=20) as client:
                     r = await client.post(md["registration_endpoint"], json={
-                        "client_name": "TISA BOT", "redirect_uris": [redirect_uri],
+                        "client_name": "TISA Agent", "redirect_uris": [redirect_uri],
                         "grant_types": ["authorization_code", "refresh_token"],
                         "response_types": ["code"], "token_endpoint_auth_method": "none",
                     })
@@ -847,11 +847,11 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
                 dcr_mismatch = False
         if dcr_mismatch:
             return {"ok": False, "error": localefmt.chu(
-                "Nhà cung cấp trả về một ứng dụng đăng nhập dùng chung không chấp nhận địa chỉ quay về của TISA BOT ("
+                "Nhà cung cấp trả về một ứng dụng đăng nhập dùng chung không chấp nhận địa chỉ quay về của TISA Agent ("
                 + redirect_uri + "). Trang đăng nhập của họ sẽ báo lỗi dù bạn nhập đúng mật khẩu, nên đừng thử lại "
                 "mật khẩu. Đây là giới hạn phía nhà cung cấp: cần họ cho tự đăng ký đúng địa chỉ này. Trong lúc chờ, "
                 "dùng API key hoặc cách kết nối khác nếu nhà cung cấp có.",
-                "The provider answered with a shared sign-in app that does not accept TISA BOT's return address ("
+                "The provider answered with a shared sign-in app that does not accept TISA Agent's return address ("
                 + redirect_uri + "). Their sign-in page will fail even with the right password, so retrying the "
                 "password will not help. This is a provider-side limit: they need to allow registering this address. "
                 "Meanwhile, use an API key or another way to connect if the provider offers one.")}
@@ -918,7 +918,7 @@ async def start_auth(conn_id, redirect_uri, _retry=0, after=None, _bo_client_cu=
 # A self-added (custom) connection that answers 401 is usually an OAuth server: the form and the chat tool both used to
 # stop at "check your key". These two pieces let both offer the sign-in instead.
 async def offers_sign_in(url):
-    """True when the MCP `url` publishes OAuth metadata TISA BOT can sign in with (mcp_probe)."""
+    """True when the MCP `url` publishes OAuth metadata TISA Agent can sign in with (mcp_probe)."""
     try:
         return bool(await _discover(url))
     except Exception:
@@ -982,7 +982,7 @@ async def handle_callback(state, code, error="", error_description=""):
             if again.get("ok"):
                 return {"ok": False, "retry_url": again["url"], "conn_id": p["conn_id"]}
     if error:
-        # Nhà cung cấp báo lỗi ngay ở bước xin quyền: KHÔNG có code để đổi. Trước 0.175.1 TISA BOT vẫn đem chuỗi rỗng đi đổi
+        # Nhà cung cấp báo lỗi ngay ở bước xin quyền: KHÔNG có code để đổi. Trước 0.175.1 TISA Agent vẫn đem chuỗi rỗng đi đổi
         # và chỉ hiện "invalid_grant", che mất lỗi thật.
         if error == "invalid_scope" and p.get("discovery") and p.get("retry", 0) < _SCOPE_THU_LAI:
             bad = _scope_bi_tu_choi(error_description)
@@ -1021,10 +1021,10 @@ async def handle_callback(state, code, error="", error_description=""):
                                                   tk["access_token"])
             if not ll:
                 return {"ok": False, "error": localefmt.chu(
-                    f"Facebook không cấp mã dài hạn ({why}). Mã ngắn hạn chỉ dùng được 1-2 giờ nên TISA BOT không "
+                    f"Facebook không cấp mã dài hạn ({why}). Mã ngắn hạn chỉ dùng được 1-2 giờ nên TISA Agent không "
                     f"lưu nó. Kiểm tra App secret khớp đúng app, rồi bấm Kết nối lại.",
                     f"Facebook did not issue a long-lived token ({why}). A short-lived one lasts only 1-2 hours, so "
-                    f"TISA BOT does not keep it. Check the App secret belongs to this app, then press Connect again.")}
+                    f"TISA Agent does not keep it. Check the App secret belongs to this app, then press Connect again.")}
             tk = ll
         else:
             data = {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect_uri"],
@@ -1085,7 +1085,7 @@ async def handle_callback(state, code, error="", error_description=""):
 
 
 # (V5.08) Vì sao lần gia hạn gần nhất hỏng, để trang Kết nối nói đúng: chỉ khi nhà cung cấp thu hồi thật mới bảo đăng nhập lại.
-# kieu: "het" (thu hồi, phải đăng nhập lại) | "tam" (mạng, dịch vụ bận: TISA BOT tự thử lại) | "chu" (bản TISA BOT khác đang giữ).
+# kieu: "het" (thu hồi, phải đăng nhập lại) | "tam" (mạng, dịch vụ bận: TISA Agent tự thử lại) | "chu" (bản TISA Agent khác đang giữ).
 _LOI_GIA_HAN = {}
 _NGHI_HET = 1800      # đăng nhập đã bị thu hồi thì nửa giờ mới hỏi lại một lần, khỏi gọi nhà cung cấp ở mỗi lượt dùng
 _LOI_TAM = ("temporarily_unavailable", "server_error", "slow_down", "internal_error", "timeout", "rate_limit", "too_many")
@@ -1161,7 +1161,7 @@ async def _refresh(conn_id, ent):
     chu = await asyncio.to_thread(_so_chu, conn_id, ent)
     if chu != _toi():
         _ghi_loi(conn_id, "chu", dau)
-        print(f"[oauth refresh] {conn_id}: kết nối do bản TISA BOT khác giữ ({chu}), bản này không gia hạn để khỏi làm nhà cung cấp thu hồi token",
+        print(f"[oauth refresh] {conn_id}: kết nối do bản TISA Agent khác giữ ({chu}), bản này không gia hạn để khỏi làm nhà cung cấp thu hồi token",
               file=sys.stderr)
         return None
     try:
@@ -1245,7 +1245,7 @@ async def _chay_tron(coro):
 
 
 def _doi_xong(giay=8) -> None:
-    """Tắt hay khởi động lại TISA BOT đúng lúc đang gia hạn: đợi nhận xong mã mới rồi mới tắt."""
+    """Tắt hay khởi động lại TISA Agent đúng lúc đang gia hạn: đợi nhận xong mã mới rồi mới tắt."""
     het = time.time() + giay
     while _dang_chay and time.time() < het:
         time.sleep(0.05)

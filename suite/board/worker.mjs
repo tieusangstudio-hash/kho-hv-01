@@ -1,5 +1,5 @@
 // Khung quản lý Đội Quân AI: bảng giao việc cho một doanh nghiệp.
-// Cloudflare Worker + D1 (dữ liệu) + KV (ảnh, tệp). TISA BOT nhận việc qua cầu nối trên máy chủ doanh nghiệp,
+// Cloudflare Worker + D1 (dữ liệu) + KV (ảnh, tệp). TISA Agent nhận việc qua cầu nối trên máy chủ doanh nghiệp,
 // hoặc đội chạy ngay trong trang bằng khóa Claude (đi qua /api/ai, khóa không bao giờ về trình duyệt).
 import { readFileSync } from 'node:fs';
 const BOARD = readFileSync(new URL('./board.html', import.meta.url), 'utf8');
@@ -132,7 +132,7 @@ async function putDoc(env, col, id, data) {
     .bind(col, id, JSON.stringify(d), ver).run();
   return ver;
 }
-// Đọc - sửa - ghi có kiểm tra phiên bản, để nhiều nhân sự TISA BOT báo cùng lúc không đè lên nhau.
+// Đọc - sửa - ghi có kiểm tra phiên bản, để nhiều nhân sự TISA Agent báo cùng lúc không đè lên nhau.
 async function mutate(env, col, id, fn) {
   for (let i = 0; i < 6; i++) {
     const cur = await getDoc(env, col, id);
@@ -160,7 +160,7 @@ async function versions(env) {
 }
 
 
-/* ---------------- Khóa bí mật, cấu hình khung, nhịp TISA BOT ---------------- */
+/* ---------------- Khóa bí mật, cấu hình khung, nhịp TISA Agent ---------------- */
 let secretsReady = false;
 async function ensureSecrets(env) {
   if (secretsReady) return;
@@ -190,7 +190,7 @@ function mergeKit(saved) {
   }
   return K;
 }
-// Đội hình đang bật (đổi tên, tắt, thêm vai trò riêng) cho TISA BOT, cùng luật với core.js
+// Đội hình đang bật (đổi tên, tắt, thêm vai trò riêng) cho TISA Agent, cùng luật với core.js
 function roster(K) {
   const T = K.team || {}, off = T.off || [], ed = T.edits || {}, rn = T.roomNames || {};
   const rooms = {}; (T.rooms || []).concat((T.roomsX || []).filter((r) => r && /^x-[\w-]{2,40}$/.test(r.id))).forEach((r) => { rooms[r.id] = rn[r.id] || r.name; });
@@ -206,7 +206,7 @@ function bizInfo(K) {
     bo_nao: (K.brain || {}).abs || (K.brain || {}).path || '', thu_muc_van_phong: (K.brain || {}).office || '' };
 }
 // V4.06 nhiều công ty trong một bộ não: việc mang congTy thì Tâm chỉ thấy đội hình và hồ sơ của công ty đó.
-// kit.congTy = {goc, ds:[{slug, ten, nganh, thu_muc, ho_so}]}, kit.team.congTyCua = {mã nhân sự: slug} do TISA BOT đồng bộ.
+// kit.congTy = {goc, ds:[{slug, ten, nganh, thu_muc, ho_so}]}, kit.team.congTyCua = {mã nhân sự: slug} do TISA Agent đồng bộ.
 function theoCongTy(K, slug, dn, doi) {
   const C = K.congTy || {}; const ds = Array.isArray(C.ds) ? C.ds : [];
   if (!ds.length) return { dn, doi };
@@ -310,7 +310,7 @@ async function exportAll(env) {
   return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="' + name + '"', 'cache-control': 'no-store' } });
 }
 
-/* ---------------- Việc của TISA BOT ---------------- */
+/* ---------------- Việc của TISA Agent ---------------- */
 const TASK_STATE = { sua: 'dang', run: 'dang', recv: 'dang', that: 'dang', wait: 'cho', owner: 'cho', given: 'xong', duyet: 'duyet', done: 'xong', skip: 'xong', err: 'cho' };
 async function syncTasks(env, jobId, job) {
   const plan = Array.isArray(job.plan) ? job.plan : [];
@@ -400,19 +400,19 @@ async function apiV1(req, env, path, url) {
     const d = await mutate(env, 'results', m[1], (r) => {
       if (!r) return undefined;
       const j = { ...(r.tisa || {}), sentKey: sendKey(r), sentStatus: r.status, sentAt: Date.now(), state: b.state || 'da-gui', note: String(b.note || '').slice(0, 300) };
-      // Báo ngay trên bảng là TISA BOT đã nhận, để chủ không phải chờ trong im lặng.
+      // Báo ngay trên bảng là TISA Agent đã nhận, để chủ không phải chờ trong im lặng.
       const vn = new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 16);
       const sua = r.status === 'can-sua', duyet = r.status === 'da-duyet';
       return { ...r, tisa: j, status: 'dang-chay',
-        summary: sua ? 'TISA BOT đã nhận góp ý lúc ' + vn + ', đang sửa.'
-          : duyet ? 'TISA BOT đã nhận phần anh duyệt lúc ' + vn + ', đang làm bước tiếp theo.'
-          : (r.summary || 'TISA BOT đã nhận lúc ' + vn + '. Tâm đang đọc bộ não và chia việc.') };
+        summary: sua ? 'TISA Agent đã nhận góp ý lúc ' + vn + ', đang sửa.'
+          : duyet ? 'TISA Agent đã nhận phần anh duyệt lúc ' + vn + ', đang làm bước tiếp theo.'
+          : (r.summary || 'TISA Agent đã nhận lúc ' + vn + '. Tâm đang đọc bộ não và chia việc.') };
     });
     return d ? json({ ok: true }) : err(404, 'không có việc này');
   }
   if (path === '/api/v1/kit' && req.method === 'GET') {
     const K = mergeKit(await kitDoc(env)), A = await getDoc(env, 'settings', 'agents'), T = (A && A.data && A.data.tam) || {};
-    // ai_viec: AI chủ đã LƯU cho Tâm trên bảng, để trống thì TISA BOT dùng mặc định (server/tisa_ai_viec_bang.py)
+    // ai_viec: AI chủ đã LƯU cho Tâm trên bảng, để trống thì TISA Agent dùng mặc định (server/tisa_ai_viec_bang.py)
     return json({ doanh_nghiep: bizInfo(K), doi: roster(K), ai_viec: T.model ? { model: T.model, effort: T.effort || '' } : null });
   }
   m = path.match(/^\/api\/v1\/job\/([\w-]+)(?:\/(plan|part|link|patch|done))?$/);
@@ -597,7 +597,7 @@ export default {
       if (path === '/api/ver') return json(await versions(env));
       if (path.startsWith('/_blob/')) return getBlob(env, path.slice(7).replace(/[^\w-]/g, ''));
       if (path === '/api/assets' && req.method === 'POST') return putBlob(req, env, url);
-      if (path.startsWith('/api/v1/')) { if (!isBearer) return err(403, 'Chỉ TISA BOT dùng đường này'); return apiV1(req, env, path, url); }
+      if (path.startsWith('/api/v1/')) { if (!isBearer) return err(403, 'Chỉ TISA Agent dùng đường này'); return apiV1(req, env, path, url); }
 
       const m = path.match(/^\/api\/db\/(\w+)(?:\/([\w.-]+))?$/);
       if (m) {

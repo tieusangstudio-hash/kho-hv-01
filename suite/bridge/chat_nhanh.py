@@ -1,12 +1,12 @@
 """chat_nhanh.py - đường nhanh cho Chat nội bộ trên bảng Đội Quân AI.
 
-Tin chủ nhắn riêng một nhân sự (có `dm`) đi thẳng vào khung chat cộng sự của TISA BOT
+Tin chủ nhắn riêng một nhân sự (có `dm`) đi thẳng vào khung chat cộng sự của TISA Agent
 (POST /chat/stream, đúng agent đó, giữ phiên riêng từng người) thay vì đi webhook chạy việc nặng.
-Trả lời thường chỉ vài giây. Có token TISA BOT loại "Chỉ chat" (TISA_API_TOKEN trong ~/.config/doi-quan-ai/.env) thì đi khung chat cộng sự;
-không có thì gọi thẳng Claude trên máy (cùng tài khoản TISA BOT đang dùng), đóng vai đúng nhân sự, giữ phiên riêng.
+Trả lời thường chỉ vài giây. Có token TISA Agent loại "Chỉ chat" (TISA_API_TOKEN trong ~/.config/doi-quan-ai/.env) thì đi khung chat cộng sự;
+không có thì gọi thẳng Claude trên máy (cùng tài khoản TISA Agent đang dùng), đóng vai đúng nhân sự, giữ phiên riêng.
 Lỗi thì gửi theo đường cũ (webhook), không mất tin.
 
-  python3 chat_nhanh.py dat-khoa      dán token TISA BOT (ẩn khi gõ), lưu vào .env
+  python3 chat_nhanh.py dat-khoa      dán token TISA Agent (ẩn khi gõ), lưu vào .env
   python3 chat_nhanh.py thu tam "..."  hỏi thử một nhân sự, in thời gian trả lời
 """
 import json, os, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
@@ -94,7 +94,7 @@ def _stream(url, token, form, timeout=600):
             elif g.get('type') == 'error':
                 raise RuntimeError(str(g.get('content') or 'lỗi')[:300])
     if not last:
-        raise RuntimeError('TISA BOT không trả lời')
+        raise RuntimeError('TISA Agent không trả lời')
     return last
 
 
@@ -157,7 +157,7 @@ def _alias(model):
 
 
 def hoi_cli(ma, m, brain, log=print):
-    """Không cần token: gọi thẳng Claude trên máy (cùng tài khoản TISA BOT đang dùng), đóng vai đúng nhân sự, giữ phiên riêng."""
+    """Không cần token: gọi thẳng Claude trên máy (cùng tài khoản TISA Agent đang dùng), đóng vai đúng nhân sự, giữ phiên riêng."""
     exe = _claude_bin()
     if not exe:
         raise RuntimeError('không thấy lệnh claude trên máy')
@@ -246,7 +246,7 @@ def _main():
     import getpass
     a = sys.argv[1:]
     if a[:1] == ['dat-khoa']:
-        print('Dán token TISA BOT (bắt đầu bằng jvs_), bấm Enter. Token không hiện trên màn hình.')
+        print('Dán token TISA Agent (bắt đầu bằng jvs_), bấm Enter. Token không hiện trên màn hình.')
         tok = getpass.getpass('Token: ').strip()
         if not tok.startswith('jvs_') or len(tok) < 20:
             sys.exit('Token không đúng dạng (phải bắt đầu bằng jvs_), chưa lưu.')

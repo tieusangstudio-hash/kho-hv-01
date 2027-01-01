@@ -1,11 +1,11 @@
-"""Token Apify dùng chung cho cả TISA BOT, lấy từ phần KẾT NỐI (V3.93).
+"""Token Apify dùng chung cho cả TISA Agent, lấy từ phần KẾT NỐI (V3.93).
 
 Chủ máy kết nối Apify một lần ở phần Kết nối (thẻ Apify, hoặc "Theo dõi Facebook (Apify)" với ô apify_token).
 Từ đó mọi nơi cần Apify dùng lại token này, không hỏi lại:
   - Coach 1:1 (quét bình luận, đối thủ) gọi `tim_token()`.
   - Các kỹ năng AI chạy công cụ Apify (apify CLI, kỹ năng apify-ultimate-scraper, nghiên cứu đối thủ...) đọc biến môi trường
-    APIFY_TOKEN: `dong_bo_env()` đặt biến đó trong tiến trình TISA BOT, nên mọi tiến trình con (bộ não AI, terminal, công cụ) có sẵn.
-Chủ máy tự đặt APIFY_TOKEN riêng thì giữ nguyên của chủ. Gỡ kết nối thì biến do TISA BOT đặt cũng được gỡ theo.
+    APIFY_TOKEN: `dong_bo_env()` đặt biến đó trong tiến trình TISA Agent, nên mọi tiến trình con (bộ não AI, terminal, công cụ) có sẵn.
+Chủ máy tự đặt APIFY_TOKEN riêng thì giữ nguyên của chủ. Gỡ kết nối thì biến do TISA Agent đặt cũng được gỡ theo.
 Token chỉ đọc trong máy chủ, không bao giờ trả ra trình duyệt hay in ra log.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 import time
 
 _dem = {"t": 0.0, "v": ""}
-_cua_ta = {"v": ""}   # giá trị APIFY_TOKEN do TISA BOT đặt (để biết lúc nào được gỡ)
+_cua_ta = {"v": ""}   # giá trị APIFY_TOKEN do TISA Agent đặt (để biết lúc nào được gỡ)
 
 
 def _quet() -> str:

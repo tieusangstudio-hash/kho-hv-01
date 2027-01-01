@@ -1,6 +1,6 @@
 """Bộ não GIỌNG NÓI riêng (Voice V2, docs/dev/2026-10-voice-call-spec.md phụ lục A3).
 
-Khi người dùng NÓI với TISA BOT, lượt đi qua một bộ não nhanh và nhẹ ở đây thay vì bộ não chính
+Khi người dùng NÓI với TISA Agent, lượt đi qua một bộ não nhanh và nhẹ ở đây thay vì bộ não chính
 (vốn dựng tiến trình, nạp MCP và prompt dài, mất 5-10 giây mới ra chữ đầu). Bộ não giọng trả
 lời ngắn, và khi câu hỏi cần dữ liệu, tool, file, ký ức hay hành động thì nó trả đúng một dòng
 `TISA_ASK_MAIN: <yêu cầu>`; main.py đọc dòng đó rồi chạy lượt bộ não chính như thường.
@@ -42,7 +42,7 @@ NGHE_MARKER = "TISA_NGHE:"
 # CỬA TẠP ÂM: mic bật liên tục nên tiếng TV, người khác trong phòng hay tiếng lẩm bẩm cũng
 # được chép thành chữ rồi chốt thành một lượt. Bộ não giọng đã đọc mọi lượt để viết dòng
 # TISA_NGHE, nên nó xét luôn: cắt phần tạp âm ngay trong dòng ấy, còn cả lượt không có gì
-# nói với TISA BOT thì trả đúng một dòng này. Server bỏ lượt, không đọc loa, không để lại bong
+# nói với TISA Agent thì trả đúng một dòng này. Server bỏ lượt, không đọc loa, không để lại bong
 # bóng (xem run_voice_turn trong main.py).
 BO_QUA_MARKER = "TISA_BO_QUA:"
 # Bảng việc của cuộc gọi (tisa_viec_goi, 01/01/2027): người dùng thấy việc 1, việc 2, việc 3 trên màn hình và gọi theo số.
@@ -83,7 +83,7 @@ STT_PROVIDERS = {
 PROVIDERS = tuple(k for k, p in BRAIN_PROVIDERS.items() if p["key_field"])
 
 SYSTEM_PROMPT = (
-    "Bạn là TISA BOT (tên đọc là Ti-sa Bót, không bao giờ đọc thành tên nào khác), trợ lý cá nhân, đang NÓI CHUYỆN BẰNG GIỌNG với người dùng. Trả lời như người "
+    "Bạn là TISA Agent (tên đọc là Ti-sa Ây-giần, không bao giờ đọc thành tên nào khác), trợ lý cá nhân, đang NÓI CHUYỆN BẰNG GIỌNG với người dùng. Trả lời như người "
     "đang nói: ngắn (1 đến 3 câu), tự nhiên, không markdown, không gạch đầu dòng, không emoji, "
     "không dấu gạch dài. Mặc định trả lời bằng tiếng Việt. Chỉ đổi ngôn ngữ khi người dùng nói "
     "rõ một câu có nghĩa bằng ngôn ngữ khác hoặc yêu cầu đổi; câu chép âm thanh pha tiếng lạ "
@@ -100,7 +100,7 @@ SYSTEM_PROMPT = (
     "ngay.', 'Rồi, kiểm tra ngay đây.', xưng hô theo người dùng), rồi một dòng riêng bắt đầu bằng "
     + MARKER + " theo sau là "
     "tên việc thật ngắn (3 đến 7 từ), dấu |, rồi yêu cầu ĐẦY ĐỦ, tự đứng được (bộ não chính không nghe cuộc nói chuyện này) để bộ não chính của "
-    "TISA BOT thực hiện. Ví dụ: " + MARKER + " Kiểm tra doanh thu hôm nay | Xem doanh thu hôm nay của cửa hàng, so với hôm qua.\n"
+    "TISA Agent thực hiện. Ví dụ: " + MARKER + " Kiểm tra doanh thu hôm nay | Xem doanh thu hôm nay của cửa hàng, so với hôm qua.\n"
     "Người dùng giao NHIỀU việc trong một lời (việc một, việc hai, việc ba...) thì mỗi việc MỘT dòng " + MARKER + " riêng, đúng thứ tự họ nói, và câu xác nhận nói gọn "
     "là đã nhận mấy việc; việc sau phải dùng kết quả việc trước thì gộp chung một dòng. Yêu cầu chỉ ghi ĐÚNG điều họ nhờ ở câu này: không tự thêm hành động "
     "nào họ không nói, nhất là tắt, bật, đăng, gửi, xoá, tiêu tiền. Không viết gì sau các dòng đó. Mỗi việc chạy NỀN như một việc riêng, hiện thành một thẻ có "
@@ -111,7 +111,7 @@ SYSTEM_PROMPT = (
     "NGOẠI LỆ, làm NGAY không nhờ bộ não chính: khi người dùng chỉ bảo ĐIỀU KHIỂN MÀN HÌNH, hãy "
     "trả lời một câu ngắn xác nhận rồi xuống dòng ghi " + UI_MARKER + " kèm lệnh:\n"
     "  " + UI_MARKER + " open_page <id trang>   (mở một tab. Viết ID tiếng Anh; trong ngoặc là nhãn "
-    "người dùng nhìn thấy và hay đọc lên: home (TISA BOT), chat (trò chuyện), files (tệp tin), "
+    "người dùng nhìn thấy và hay đọc lên: home (TISA Agent), chat (trò chuyện), files (tệp tin), "
     "learn (tự học), terminal, workspace (cộng sự, trợ lý, quy trình), chatbots (chatbot), "
     "skills (kỹ năng), plugins (công cụ), tasks (nhiệm vụ: việc, việc định kỳ, nhắc hẹn), "
     "mcp (kết nối), packs (TISA Store), channels (kênh), models, usage (mức dùng), "
@@ -131,7 +131,7 @@ SYSTEM_PROMPT = (
     + __import__("tisa_giong_lam_that").NHAC_PROMPT +
     "Chuyện trò thường, hỏi ý kiến, giải thích khái niệm, tính nhẩm, chuyển ngữ: trả lời thẳng.\n"
     "Câu của người dùng đến từ MÁY NGHE GIỌNG NÓI, và họ hay nói lẫn tiếng Việt với tiếng "
-    "Anh, nên từ hay bị chép thành từ GẦN ÂM: tên bạn (TISA BOT) thành 'David', 'Jarvis', 'Gia "
+    "Anh, nên từ hay bị chép thành từ GẦN ÂM: tên bạn (TISA Agent) thành 'David', 'Jarvis', 'Gia "
     "vít'; từ tiếng Anh, tên công cụ, tên dự án, tên sản phẩm thành một từ nghe na ná. Hãy "
     "HIỂU CÂU THEO NGỮ CẢNH cuộc trò chuyện. DÒNG ĐẦU TIÊN luôn là " + NGHE_MARKER + " rồi "
     "câu người dùng ĐÚNG NHƯ HỌ ĐỊNH NÓI trên một dòng, bỏ khối ngữ cảnh giao diện nếu có: "
@@ -582,7 +582,7 @@ class ApiVoiceBrain(VoiceBrain):
 def _agy_account_env():
     """The environment of a voice `agy` on the Antigravity account a run uses now, the one /voice/options lists the
     models of (#2193). None for account 1, as before: the spawn then uses `child_env.for_engine()`, the server's own
-    environment without TISA BOT's secrets, like every other `agy` turn."""
+    environment without TISA Agent's secrets, like every other `agy` turn."""
     try:
         import config as _cfg
         import plan_accounts
@@ -924,7 +924,7 @@ class ClaudeVoiceBrain(VoiceBrain):
         except Exception:
             pass
         if "env" in fields:
-            # TISA BOT's own secrets reach `claude` empty: the SDK copies the server's environment itself (child_env).
+            # TISA Agent's own secrets reach `claude` empty: the SDK copies the server's environment itself (child_env).
             import child_env
             kw["env"] = {**(kw.get("env") or {}), **child_env.blanked(), "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
         return ClaudeAgentOptions(**kw)
@@ -1121,7 +1121,7 @@ def pending_tasks(session_id: str) -> List[dict]:
 
 # ---- "Dừng việc nền đi" là LỆNH, không phải một việc mới ----
 # Chủ dự án 15/09 gặp vòng lặp cười ra nước mắt: bảo "tạm dừng cái việc tìm kiếm ngầm đi nhé"
-# thì TISA BOT dạ vâng rồi GIAO THÊM một việc nền mới với nội dung "dừng việc nền đang chạy". Nói
+# thì TISA Agent dạ vâng rồi GIAO THÊM một việc nền mới với nội dung "dừng việc nền đang chạy". Nói
 # lần nữa lại đẻ thêm một việc nữa. Gốc ở chỗ luật của bộ não giọng bảo mọi thứ cần HÀNH ĐỘNG
 # thì đẩy sang bộ não chính, mà "dừng việc" nghe đúng là một hành động.
 #
@@ -1137,7 +1137,7 @@ _DUNG_TU = (
 # Cụm chỉ ĐÍCH DANH việc chạy nền. 0.64.48 bỏ các từ đơn "nền", "nen", "đang chạy", "task",
 # "job": chúng làm câu hỏi thường bị nuốt thành lệnh dừng. Chủ repo báo 24/09, dò lại thấy
 # "Thôi được rồi, quảng cáo đang chạy thế nào?", "tắt nhạc nền đi", "bỏ qua chuyện đó, nền
-# tảng nào bán tốt" đều bị coi là lệnh: câu hỏi mất, TISA BOT đáp "không có việc nền nào".
+# tảng nào bán tốt" đều bị coi là lệnh: câu hỏi mất, TISA Agent đáp "không có việc nền nào".
 _VIEC_TU = (
     "việc nền", "viec nen", "việc ngầm", "viec ngam", "chạy nền", "chay nen", "chạy ngầm",
     "chay ngam", "tác vụ", "tac vu", "background",
@@ -1219,7 +1219,7 @@ def pending_note(session_id: str, now: Optional[float] = None) -> str:
 # ============================================================
 # Vì sao có (0.59.23): khi bộ não giọng hỏng (chưa cài CLI, hết key, hết hạn mức, mất mạng),
 # run_voice_turn rơi về bộ não chính để lượt không câm. Đúng, nhưng trước đây cú rơi đó chỉ để
-# lại một dòng stderr và một status bị dòng "TISA BOT đang suy nghĩ..." của bộ não chính đè lên
+# lại một dòng stderr và một status bị dòng "TISA Agent đang suy nghĩ..." của bộ não chính đè lên
 # trong vài mili giây. Người dùng chỉ thấy: bật mic, nói, rồi chờ hàng chục giây như chưa từng
 # có làn nhanh - và không có cách nào biết vì sao (chủ dự án gặp 16/09 sau vài bản cập nhật).
 # Nên giữ lại lỗi gần nhất ở đây: khung chat nói ra ngay lượt đó, và thẻ Giọng nói ở trang

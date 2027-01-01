@@ -973,7 +973,7 @@ def _xin_duyet(d: dict, duyet_id: str):
     if B.dung_duyet(str(duyet_id or ""), "nghien_cuu_quet", nc):
         return None
     k = B.xin_duyet("nghien_cuu_quet", nc, mo_ta)
-    return ("CAN_DUYET: %s. Người dùng phải bấm Duyệt trên thẻ duyệt trong TISA BOT (thẻ sống 10 phút). Nói rõ giá với họ, rồi gọi lại op=quet ma=%s duyet_id=\"%s\" sau khi họ duyệt. Chưa duyệt thì KHÔNG quét." % (mo_ta, d["ma"], k))
+    return ("CAN_DUYET: %s. Người dùng phải bấm Duyệt trên thẻ duyệt trong TISA Agent (thẻ sống 10 phút). Nói rõ giá với họ, rồi gọi lại op=quet ma=%s duyet_id=\"%s\" sau khi họ duyệt. Chưa duyệt thì KHÔNG quét." % (mo_ta, d["ma"], k))
 
 
 async def quet(a: dict) -> str:

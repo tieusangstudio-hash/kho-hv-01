@@ -5,7 +5,7 @@ group: Điều hành
 ---
 # Bóc tách, chưng cất kiến thức (bản sâu)
 
-Mục tiêu: biến một nguồn (video, ghi âm, YouTube, PDF, bài viết, văn bản chủ gửi) thành kiến thức **đúng nguồn, mổ xẻ tới tận gốc, dùng được ngay** cho doanh nghiệp, và nói rõ cho chủ hai điều: **đã học được gì** và **sẽ áp dụng thế nào**. Kỹ năng này là bước "Bóc tách" của việc `nap-kien-thuc` và bước "Chưng cất" của việc `chung-cat-dem` (skill `dq-nhan-viec-tu-bang`). Các bước lấy nội dung, ghi Obsidian, ghi TISA BOT, gửi bản bóc tách lên bảng vẫn làm theo skill đó.
+Mục tiêu: biến một nguồn (video, ghi âm, YouTube, PDF, bài viết, văn bản chủ gửi) thành kiến thức **đúng nguồn, mổ xẻ tới tận gốc, dùng được ngay** cho doanh nghiệp, và nói rõ cho chủ hai điều: **đã học được gì** và **sẽ áp dụng thế nào**. Kỹ năng này là bước "Bóc tách" của việc `nap-kien-thuc` và bước "Chưng cất" của việc `chung-cat-dem` (skill `dq-nhan-viec-tu-bang`). Các bước lấy nội dung, ghi Obsidian, ghi TISA Agent, gửi bản bóc tách lên bảng vẫn làm theo skill đó.
 
 ## 1. Chọn mô hình và mức nỗ lực (theo chủ chọn)
 
@@ -76,7 +76,7 @@ Hai mục **Đã học được gì** và **Sẽ áp dụng thế nào** luôn �
 
 Trang khái niệm (`wiki/concepts/`): mỗi trang **một ý**, tên trang là chính ý đó, mở đầu 1 đến 2 câu định vị (là gì, từ nguồn nào, dùng khi nào), có `aliases`, có `[[...]]` về trang nguồn và bản đồ chủ đề.
 
-Trang TISA BOT (`wiki/Van-phong-AI/kien-thuc/`): bản ngắn cho đội làm việc và cho bảng giao việc đọc. **Bắt buộc có đủ hai mục `## Đã học được gì` và `## Sẽ áp dụng thế nào`, đứng đầu trang ngay sau Thẻ nguồn**, kèm link trang Obsidian ở cuối.
+Trang TISA Agent (`wiki/Van-phong-AI/kien-thuc/`): bản ngắn cho đội làm việc và cho bảng giao việc đọc. **Bắt buộc có đủ hai mục `## Đã học được gì` và `## Sẽ áp dụng thế nào`, đứng đầu trang ngay sau Thẻ nguồn**, kèm link trang Obsidian ở cuối.
 
 ## 4. Mẫu lời giao việc cho nhân viên phụ (tiếng Anh)
 
@@ -147,4 +147,4 @@ Mức `xhigh`: thêm lượt phản biện: "Attack the draft: list the three mo
 
 ## 6. Chưng cất đêm (`chung-cat-dem`)
 
-Dùng `opus`, nỗ lực `high` và lượt 5 soát lỗi. Khác ở chỗ nguồn là hội thoại khách, việc và hướng dẫn của chủ trong ngày: chỉ giữ tối đa 10 điều **mới và có ích lâu dài**, mỗi điều có nguồn (cuộc chat, việc, ngày), nhãn MỚI / CỦNG CỐ / MÂU THUẪN, và một dòng "dùng thế nào". Điều chưa được chủ xác nhận thì ghi "chờ chủ xác nhận", không đưa cho bot trả lời khách. Trang TISA BOT vẫn có hai mục `## Đã học được gì` (các điều mới) và `## Sẽ áp dụng thế nào` (mỗi điều dùng ở đâu).
+Dùng `opus`, nỗ lực `high` và lượt 5 soát lỗi. Khác ở chỗ nguồn là hội thoại khách, việc và hướng dẫn của chủ trong ngày: chỉ giữ tối đa 10 điều **mới và có ích lâu dài**, mỗi điều có nguồn (cuộc chat, việc, ngày), nhãn MỚI / CỦNG CỐ / MÂU THUẪN, và một dòng "dùng thế nào". Điều chưa được chủ xác nhận thì ghi "chờ chủ xác nhận", không đưa cho bot trả lời khách. Trang TISA Agent vẫn có hai mục `## Đã học được gì` (các điều mới) và `## Sẽ áp dụng thế nào` (mỗi điều dùng ở đâu).

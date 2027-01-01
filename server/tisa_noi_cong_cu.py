@@ -4,12 +4,12 @@ Trang /tisa-noi-cong-cu/ gom các công cụ hay dùng, mỗi công cụ một n
   dang_nhap  SnapGen, HeyGen, Higgsfield, TikTok Ads, Zernio, Apify, Cloudflare: đăng nhập ngay trên trang của hãng rồi bấm Cho phép. Hãng chỉ nhận quay về 127.0.0.1 thì có ô dán link.
   khoa       Composio, Gemini: chép khóa ở trang của hãng, dán một lần, thử thật rồi mới báo xong.
   zalo       mã QR lưu được về điện thoại, làm với một điện thoại.
-  claude     Facebook Ads: Meta chỉ cho vài ứng dụng đăng nhập thẳng, Claude là một trong số đó. Thêm ở claude.ai rồi TISA BOT mượn qua gói Claude của người dùng.
+  claude     Facebook Ads: Meta chỉ cho vài ứng dụng đăng nhập thẳng, Claude là một trong số đó. Thêm ở claude.ai rồi TISA Agent mượn qua gói Claude của người dùng.
   youtube    đăng nhập kênh, có ô dán link cho điện thoại.
   dat        phần còn nhiều bước ở trang nhà phát triển thì giao Đạt Đấu Nối, kèm đường nhanh hơn nếu có (nhanh: id công cụ làm thay được).
   khac       công cụ không có trong danh sách: gõ tên, Đạt tìm cách nối.
 
-Trang này không giữ gì riêng: kết nối nằm ở mcp_store như trang Ứng dụng, API, nên chỗ nào của TISA BOT cũng thấy. Không nhận mật khẩu của dịch vụ nào.
+Trang này không giữ gì riêng: kết nối nằm ở mcp_store như trang Ứng dụng, API, nên chỗ nào của TISA Agent cũng thấy. Không nhận mật khẩu của dịch vụ nào.
 Không dùng ký tự em dash."""
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ DS = [
     {"id": "gemini", "ten": "Gemini", "nhom": "Làm ảnh, video", "viec": "Khóa Google AI cho các việc cần Gemini", "kieu": "khoa", "lay": "https://aistudio.google.com/apikey"},
     {"id": "fanpage", "ten": "Kết nối Meta", "nhom": "Đăng bài, trả lời khách", "viec": "Fanpage, Messenger, Instagram, Threads", "kieu": "dat", "the": ("facebook-pages",), "dat": "Kết nối Meta (Facebook Messenger)",
      "ly_do": "Muốn bot tự trả lời ngay khi khách nhắn Trang thì Meta bắt tạo một ứng dụng riêng, nên phần này lâu hơn các công cụ khác.",
-     "nhanh": {"id": "zernio", "chu": "Cách nhanh là Zernio: đăng nhập một lần, không phải tạo ứng dụng Meta. TISA BOT đăng bài, đọc và trả lời tin nhắn, bình luận khi anh/chị bảo."}},
+     "nhanh": {"id": "zernio", "chu": "Cách nhanh là Zernio: đăng nhập một lần, không phải tạo ứng dụng Meta. TISA Agent đăng bài, đọc và trả lời tin nhắn, bình luận khi anh/chị bảo."}},
     {"id": "zernio", "ten": "Zernio", "nhom": "Đăng bài, trả lời khách", "viec": "Đăng bài Facebook, Instagram, TikTok, YouTube, Threads", "kieu": "dang_nhap", "url": "https://mcp.zernio.com/v2/mcp", "url_khac": ("https://mcp.zernio.com/mcp",),
      "luu_y": "Zernio miễn phí 2 tài khoản mạng xã hội đầu, từ tài khoản thứ 3 có tính tiền hằng tháng. Quảng cáo tạo qua Zernio luôn ở trạng thái tắt, anh/chị bảo bật mới chạy.",
      "sau": {"ten": "Nối kênh trong Zernio", "chu": "Mở Zernio, nối Fanpage, Instagram, TikTok, YouTube. Muốn trả lời khách thì cho phép cả tin nhắn và bình luận.", "nut": "Mở Zernio", "link": "https://zernio.com/dashboard/connections"}},
@@ -37,7 +37,7 @@ DS = [
     {"id": "facebook-ads", "ten": "Facebook Ads", "nhom": "Chạy quảng cáo", "viec": "Tạo, xem, bật tắt quảng cáo Facebook", "kieu": "claude", "url": "https://mcp.facebook.com/ads"},
     {"id": "tiktok-ads", "ten": "TikTok Ads", "nhom": "Chạy quảng cáo", "viec": "Tạo, xem, bật tắt quảng cáo TikTok", "kieu": "dang_nhap", "url": "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-flat",
      "url_khac": ("https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer",),
-     "luu_y": "Cần tài khoản TikTok for Business. Quyền có hạn 30 ngày, hết hạn thì đăng nhập lại. Quảng cáo TISA BOT tạo luôn ở trạng thái tắt, anh/chị bảo bật mới chạy."},
+     "luu_y": "Cần tài khoản TikTok for Business. Quyền có hạn 30 ngày, hết hạn thì đăng nhập lại. Quảng cáo TISA Agent tạo luôn ở trạng thái tắt, anh/chị bảo bật mới chạy."},
     {"id": "google-ads", "ten": "Google Ads, quảng cáo YouTube", "nhom": "Chạy quảng cáo", "viec": "Xem và quản lý quảng cáo Google, YouTube", "kieu": "dat", "the": ("google-ads",), "dat": "Google Ads",
      "ly_do": "Google bắt tạo khóa riêng và xin quyền quảng cáo, nên phần này lâu hơn các công cụ khác."},
     {"id": "google", "ten": "Google", "nhom": "Kênh và công cụ làm việc", "viec": "Gmail, Lịch, Drive, Docs, Sheets", "kieu": "dat", "the": ("google-workspace-official", "google-workspace", "gmail", "google-calendar"), "dat": "Google Workspace",
@@ -47,8 +47,8 @@ DS = [
     {"id": "apify", "ten": "Apify", "nhom": "Kênh và công cụ làm việc", "viec": "Quét dữ liệu công khai: Facebook, TikTok, Google Maps", "kieu": "dang_nhap", "url": "https://mcp.apify.com",
      "luu_y": "Apify tính tiền theo lượng dữ liệu quét, xem số dư ở trang Apify."},
     {"id": "cloudflare", "ten": "Cloudflare", "nhom": "Kênh và công cụ làm việc", "viec": "Quản lý tên miền, đưa trang web lên mạng", "kieu": "dang_nhap", "url": "https://mcp.cloudflare.com/mcp", "the": ("cloudflare", "cloudflare-oauth"), "moi": "cloudflare-oauth",
-     "cach": "Trang Cloudflare mở ra. Ở mục Base scopes chọn Full access để TISA BOT sửa được tên miền và đưa web lên, chọn Read only nếu chỉ cần xem. Kéo xuống bấm cho phép.",
-     "luu_y": "Cloudflare ghi Unverified client là bình thường. Nhìn dòng Redirect destination, đúng địa chỉ TISA BOT của mình thì bấm tiếp."},
+     "cach": "Trang Cloudflare mở ra. Ở mục Base scopes chọn Full access để TISA Agent sửa được tên miền và đưa web lên, chọn Read only nếu chỉ cần xem. Kéo xuống bấm cho phép.",
+     "luu_y": "Cloudflare ghi Unverified client là bình thường. Nhìn dòng Redirect destination, đúng địa chỉ TISA Agent của mình thì bấm tiếp."},
     {"id": "composio", "ten": "Composio", "nhom": "Kênh và công cụ làm việc", "viec": "Nối Gmail, Lịch, Notion và nhiều ứng dụng khác", "kieu": "khoa", "the": ("composio",), "url": "https://connect.composio.dev/mcp", "lay": "https://dashboard.composio.dev/"},
     {"id": "khac", "ten": "Công cụ khác", "nhom": "Chưa thấy ở trên", "viec": "Gõ tên, Đạt tìm cách nối", "kieu": "khac"},
 ]
@@ -73,7 +73,7 @@ def _khop(x: dict, c: dict) -> bool:
 
 
 def _claude(x: dict, tt: dict) -> dict | None:
-    """Kết nối cùng loại nằm trong tài khoản Claude của người dùng (claude.ai > Connectors), TISA BOT mượn qua gói Claude."""
+    """Kết nối cùng loại nằm trong tài khoản Claude của người dùng (claude.ai > Connectors), TISA Agent mượn qua gói Claude."""
     ds = [s for s in tt.get("may_chu") or [] if s.get("nguon") == "claude.ai"]
     ung = [s for s in ds if (s.get("quang_cao") if x["id"] == "facebook-ads" else
                              _goc(s.get("dia_chi")) == _goc(x.get("url")) and _goc(x.get("url")) or x["ten"].lower() in str(s.get("ten") or "").lower())]
@@ -118,9 +118,9 @@ def xem() -> dict:
         if x["kieu"] in ("dang_nhap", "claude") and m["tt"] != "xong":
             s = _claude(x, cl)
             if s and s["trang_thai"] == "ok" and x["id"] in ("tiktok-ads", "zernio"):       # đường qua Claude không đi qua tisa_tam_dung nên không giữ được trạng thái tắt
-                m["chu"] = m["chu"] or f"Tài khoản Claude đã có {x['ten']}. Đăng nhập thêm ở đây thì TISA BOT mới giữ được quảng cáo mới ở trạng thái tắt."
+                m["chu"] = m["chu"] or f"Tài khoản Claude đã có {x['ten']}. Đăng nhập thêm ở đây thì TISA Agent mới giữ được quảng cáo mới ở trạng thái tắt."
             elif s and s["trang_thai"] == "ok" and not cl["engine_la_claude"]:
-                m.update(tt="tat" if x["kieu"] == "claude" else m["tt"], chu=m["chu"] or "Đã có trong tài khoản Claude, nhưng TISA BOT đang trả lời bằng AI khác nên chưa dùng được.")
+                m.update(tt="tat" if x["kieu"] == "claude" else m["tt"], chu=m["chu"] or "Đã có trong tài khoản Claude, nhưng TISA Agent đang trả lời bằng AI khác nên chưa dùng được.")
             elif s and s["trang_thai"] == "ok":
                 m.update(tt="xong", qua_claude=True, chu="")
             elif s:

@@ -10,7 +10,7 @@ Prompt tự thêm luật của bộ đạo diễn: người Việt/châu Á, b�
 (--phong-cach tisa-edit-07), khung 9:16 hoặc 16:9, không chữ, không logo, không mặt người Tây.
 
 Khóa: biến môi trường SNAPGEN_API_KEY. Không in, không ghi khóa ra đâu.
-Cách gọi SnapGen lấy đúng như TISA BOT (server/tisa_video_broll_ai.py): https://api.snapgen.ai/uapi/v1, header x-api-key,
+Cách gọi SnapGen lấy đúng như TISA Agent (server/tisa_video_broll_ai.py): https://api.snapgen.ai/uapi/v1, header x-api-key,
   /generate_image (nano-banana-2.1) · /video-gen/veo (veo-3.1-lite 8 giây 720p; omni-1.2-flash 3-15 giây) · /uploads · /history/<mã> · /account.
 SnapGen hay đổi luật (12/2026 đã bỏ veo-3.1-fast, nano-banana-2/-pro): script tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày
 bằng tisa-tao-video-ai/scripts/tisa/kiem_snapgen.py (miễn phí), đổi thì in BÁO HỌC VIÊN.
@@ -53,7 +53,7 @@ MO_HINH = {  # loai -> (đường API, model, mô tả)
     "video": ("/video-gen/veo", "veo-3.1-lite", "Video Veo 3.1 Lite, 8 giây, 720p"),
     "omni": ("/video-gen/veo", "omni-1.2-flash", "Video Omni 1.2 Flash, 3-15 giây, đưa thẳng ảnh nhân vật/sản phẩm vào cảnh"),
 }
-CREDIT_ANH = 3          # theo TISA BOT: khoảng 3 credit/ảnh
+CREDIT_ANH = 3          # theo TISA Agent: khoảng 3 credit/ảnh
 def gia_omni(giay):
     """Bảng giá Omni 1.2 Flash của SnapGen: 3 credit/giây tới 10 giây, từ giây 11 là 6 credit/giây (15 giây = 60)."""
     g = int(giay)
@@ -385,7 +385,7 @@ def bao_thieu_khoa():
     print("  • Dán vào máy (thay DAN_KHOA_VAO_DAY):")
     print("      Mac/Linux : echo 'export SNAPGEN_API_KEY=\"DAN_KHOA_VAO_DAY\"' >> ~/.zshrc && source ~/.zshrc")
     print("      Windows   : setx SNAPGEN_API_KEY \"DAN_KHOA_VAO_DAY\"   (rồi mở lại cửa sổ dòng lệnh)")
-    print("  • Trong TISA BOT: dùng mục B-roll AI có sẵn (khóa dán ở Kết nối > snapgen).")
+    print("  • Trong TISA Agent: dùng mục B-roll AI có sẵn (khóa dán ở Kết nối > snapgen).")
     print("  • Chưa có khóa: đưa prompt ở trên cho người dùng tự tạo trên web SnapGen rồi gửi clip vào.")
 
 

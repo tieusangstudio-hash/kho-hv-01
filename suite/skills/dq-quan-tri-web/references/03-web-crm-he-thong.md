@@ -20,7 +20,7 @@ Quy ước: "cần xác minh" = chưa đọc được nguồn gốc, đừng đ�
 - Các CRM tự host lớn (Twenty, EspoCRM, Frappe CRM) cần Postgres/MySQL + Docker/PHP/Python, KHÔNG chạy trên Workers. Quá nặng cho chủ shop không biết kỹ thuật.
 - Mặc định bảo vệ admin bằng Cloudflare Access (không phải tự viết đăng nhập). Nếu tự viết thì băm mật khẩu, cookie HttpOnly, không bao giờ có mật khẩu mặc định.
 - Gói miễn phí đủ cho shop nhỏ (xem mục 5), nhưng phải kiểm tra lại số liệu trên trang Cloudflare mỗi khi báo giá cho học viên.
-- Với TISA BOT: cách đơn giản nhất là cloud là nơi nhận lead 24/7, máy TISA BOT KÉO (pull) lead mới về định kỳ qua API có token. Không mở cổng vào máy của chủ.
+- Với TISA Agent: cách đơn giản nhất là cloud là nơi nhận lead 24/7, máy TISA Agent KÉO (pull) lead mới về định kỳ qua API có token. Không mở cổng vào máy của chủ.
 
 ---
 
@@ -57,7 +57,7 @@ Kết luận chọn lựa:
 ## 3. Sơ đồ hệ thống tối thiểu
 
 ```
-Khách điền form (trang tĩnh Workers Static Assets, hoặc trang của TISA BOT)
+Khách điền form (trang tĩnh Workers Static Assets, hoặc trang của TISA Agent)
    + Turnstile widget + ô ẩn honeypot + UTM từ URL
         |
         v  POST /api/lead  (JSON)
@@ -71,7 +71,7 @@ Khách điền form (trang tĩnh Workers Static Assets, hoặc trang của TISA 
   [Trang admin CRM: bảng khách, lọc theo trạng thái, ghi chú, xuất CSV]
         ^
         |  GET /api/sync/leads?since=...  (token máy-với-máy)
-  [TISA BOT trên máy chủ: kéo lead mới về CRM trên máy]
+  [TISA Agent trên máy chủ: kéo lead mới về CRM trên máy]
 ```
 
 Trang tĩnh phục vụ qua Workers Static Assets: Cloudflare ghi "yêu cầu tới static assets là miễn phí và không giới hạn" (đọc 19/11/2026), chỉ yêu cầu chạy Worker mới tính vào hạn mức.
@@ -192,7 +192,7 @@ Nếu phải tự viết đăng nhập (không Access):
 - Giới hạn đăng nhập sai (rate limit theo email), thêm Turnstile ở trang đăng nhập, bắt buộc HTTPS.
 - Mẫu cloudflare/saas-admin-template dùng user `admin` cố định + token làm mật khẩu: đừng bắt chước.
 
-API máy-với-máy (cho TISA BOT): `Authorization: Bearer <token dài ngẫu nhiên>`, token lưu bằng secret, so sánh bằng `timingSafeEqual`, tách riêng với đăng nhập admin, thay được bằng `wrangler secret put`.
+API máy-với-máy (cho TISA Agent): `Authorization: Bearer <token dài ngẫu nhiên>`, token lưu bằng secret, so sánh bằng `timingSafeEqual`, tách riêng với đăng nhập admin, thay được bằng `wrangler secret put`.
 
 ### 4.5 Bảo vệ dữ liệu cá nhân (nêu ngắn, phải xác minh với người hiểu luật)
 - Cập nhật quan trọng: các nguồn tìm được hôm nay (luatvietnam.vn, lsvn.vn, luatvietan.vn; đều là bài phân tích, chưa đọc văn bản gốc) nói Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (thông qua 26/6/2025) có hiệu lực từ 01/01/2026, và Nghị định 356/2025/NĐ-CP hướng dẫn, thay thế Nghị định 13/2023/NĐ-CP. Cần xác minh trên Công báo/cơ sở dữ liệu pháp luật chính thống trước khi trích số hiệu hay điều khoản cho học viên.
@@ -238,21 +238,21 @@ CPU 10 ms/yêu cầu rất chặt cho việc băm mật khẩu PBKDF2 nặng: th
 
 ## 6. Kênh thông báo và đẩy dữ liệu đi
 - Telegram (khuyên dùng, đơn giản nhất): `POST https://api.telegram.org/bot<token>/sendMessage` với `chat_id` và `text`, trả JSON có `ok`. FAQ chính thức: một chat không nên gửi quá 1 tin/giây, nhóm tối đa 20 tin/phút, broadcast ~30 tin/giây. Giới hạn 4096 ký tự mỗi tin và cách lấy `chat_id`: cần xác minh (trang API quá dài, chỉ đọc được phần đầu).
-- Zalo: chỉ có tài liệu bên thứ ba (SDK) nói endpoint tin tư vấn `https://openapi.zalo.me/v3.0/oa/message/cs`, chỉ gửi được trong 48 giờ kể từ lần khách nhắn OA gần nhất, cần OA được duyệt và access token riêng. TOÀN BỘ cần xác minh trên developers.zalo.me. Với lead mới từ form (khách chưa nhắn OA) thì tin tư vấn có thể không gửi được; ZNS (tin theo mẫu, tính phí) là hướng khác: chưa đọc, cần xác minh. Khuyên: lead mới thông báo cho CHỦ qua Telegram; Zalo để TISA BOT lo trên máy nếu đã có.
+- Zalo: chỉ có tài liệu bên thứ ba (SDK) nói endpoint tin tư vấn `https://openapi.zalo.me/v3.0/oa/message/cs`, chỉ gửi được trong 48 giờ kể từ lần khách nhắn OA gần nhất, cần OA được duyệt và access token riêng. TOÀN BỘ cần xác minh trên developers.zalo.me. Với lead mới từ form (khách chưa nhắn OA) thì tin tư vấn có thể không gửi được; ZNS (tin theo mẫu, tính phí) là hướng khác: chưa đọc, cần xác minh. Khuyên: lead mới thông báo cho CHỦ qua Telegram; Zalo để TISA Agent lo trên máy nếu đã có.
 - Google Sheets: `spreadsheets.values.append` cần `spreadsheetId`, `range`, `valueInputOption` và body `values`; xác thực bằng tài khoản dịch vụ hoặc OAuth. Làm từ Worker phải tự ký JWT tài khoản dịch vụ: phức tạp, nên để bước nâng cao. Cách đơn giản hơn là xuất CSV.
 - Email: hookforms-cloud dùng Resend/SendGrid/Gmail qua Queues; saasmail dùng Cloudflare Email Sending/Resend. Chọn Resend hoặc tương đương nếu cần, chưa đọc giá.
 - Webhook chung: Worker có thể POST JSON sang bất kỳ URL, nhưng KHÔNG nên trỏ về địa chỉ do người dùng nhập tùy ý (nguy cơ SSRF; hookforms-cloud có danh sách chặn SSRF).
 
 ---
 
-## 7. Nối với TISA BOT: thêm đường CRM chạy đám mây
+## 7. Nối với TISA Agent: thêm đường CRM chạy đám mây
 
-Hiện tại (theo mô tả): form -> TISA BOT trên máy -> CRM trên máy; chatbot có công cụ `crm_push_lead`. Tôi chưa đọc mã nguồn gói đó nên các giả định dưới đây cần đối chiếu.
+Hiện tại (theo mô tả): form -> TISA Agent trên máy -> CRM trên máy; chatbot có công cụ `crm_push_lead`. Tôi chưa đọc mã nguồn gói đó nên các giả định dưới đây cần đối chiếu.
 
 ### Phương án A (khuyên dùng, đơn giản nhất): cloud nhận lead, máy KÉO về
 1. Trang lead trỏ form tới `https://<tên miền>/api/lead` của Worker. Lead lưu vào D1, Telegram báo ngay cho chủ. Máy tắt thì lead vẫn vào.
-2. TISA BOT, khi máy bật và định kỳ (ví dụ 5 phút), gọi `GET /api/sync/leads?since=<updated_at cuối cùng>&limit=100` với Bearer token. Với mỗi lead, đối chiếu theo `id` (hoặc `phone`) rồi ghi vào CRM trên máy. Nhập lại nhiều lần không sinh trùng (idempotent).
-3. Sau khi nhập xong, TISA BOT có thể gọi `POST /api/sync/ack` để Worker ghi sự kiện `sync_out`. Không bắt buộc.
+2. TISA Agent, khi máy bật và định kỳ (ví dụ 5 phút), gọi `GET /api/sync/leads?since=<updated_at cuối cùng>&limit=100` với Bearer token. Với mỗi lead, đối chiếu theo `id` (hoặc `phone`) rồi ghi vào CRM trên máy. Nhập lại nhiều lần không sinh trùng (idempotent).
+3. Sau khi nhập xong, TISA Agent có thể gọi `POST /api/sync/ack` để Worker ghi sự kiện `sync_out`. Không bắt buộc.
 Lợi: không mở cổng vào máy chủ, không cần tunnel; máy tắt lead vẫn an toàn. Rủi ro thấp nhất.
 
 ### Phương án B: máy đẩy lên (chatbot -> cloud)
@@ -260,7 +260,7 @@ Lợi: không mở cổng vào máy chủ, không cần tunnel; máy tắt lead 
 - Hai chiều đủ cho hầu hết nhu cầu: web -> cloud -> kéo về máy; chatbot trên máy -> đẩy lên cloud.
 
 ### Phương án C (không khuyên): cloud gọi vào máy
-- Worker POST webhook vào TISA BOT cần máy có địa chỉ công khai (tunnel/cổng mở). Máy tắt là mất tin, lại thêm bề mặt tấn công vào máy chủ shop.
+- Worker POST webhook vào TISA Agent cần máy có địa chỉ công khai (tunnel/cổng mở). Máy tắt là mất tin, lại thêm bề mặt tấn công vào máy chủ shop.
 
 ### Quy tắc tránh xung đột
 - Chọn MỘT nơi là sổ chính cho trạng thái chăm sóc. Mặc định: cloud là sổ chính cho lead đến từ web (khi chủ bật "chạy 24/7"); CRM máy chỉ sao chép + được phép sửa trạng thái thông qua API.
@@ -281,7 +281,7 @@ Lợi: không mở cổng vào máy chủ, không cần tunnel; máy tắt lead 
 2. Tạo Turnstile widget, `wrangler secret put` các khóa, triển khai Worker với `/api/lead`.
 3. Bật Cloudflare Access cho `/admin*`, kiểm token trong Worker.
 4. Gửi lead thử từ trang thật, xác nhận D1 + Telegram.
-5. Thêm `/api/sync/leads` + token máy-với-máy, rồi mới sửa TISA BOT để kéo về.
+5. Thêm `/api/sync/leads` + token máy-với-máy, rồi mới sửa TISA Agent để kéo về.
 6. Ghi lại cho chủ: tên miền, tên database, nơi lưu sao lưu, ai có quyền admin. Không ghi giá trị khóa.
 
 ---
@@ -296,4 +296,4 @@ Lợi: không mở cổng vào máy chủ, không cần tunnel; máy tắt lead 
 - Toàn bộ Zalo OA/ZNS (developers.zalo.me).
 - Văn bản gốc Luật BVDLCN 91/2025/QH15 và NĐ 356/2025/NĐ-CP: nghĩa vụ của shop nhỏ, hồ sơ đánh giá tác động, danh mục dữ liệu nhạy cảm.
 - Giấy phép AGPL của Twenty/EspoCRM/Frappe nếu chủ muốn đóng gói lại.
-- Mã nguồn gói "Web CRM + Lead Page" hiện tại của TISA BOT (tên trường, cách `crm_push_lead` gọi).
+- Mã nguồn gói "Web CRM + Lead Page" hiện tại của TISA Agent (tên trường, cách `crm_push_lead` gọi).

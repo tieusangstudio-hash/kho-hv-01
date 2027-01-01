@@ -1,8 +1,8 @@
-/* install-nudge.js - nhắc thêm TISA BOT vào Màn hình chính, MỖI NGÀY MỘT LẦN.
+/* install-nudge.js - nhắc thêm TISA Agent vào Màn hình chính, MỖI NGÀY MỘT LẦN.
 
-   Vì sao cần: trên điện thoại, TISA BOT mở bằng tab trình duyệt và TISA BOT mở bằng app đã cài là
+   Vì sao cần: trên điện thoại, TISA Agent mở bằng tab trình duyệt và TISA Agent mở bằng app đã cài là
    hai trải nghiệm khác hẳn nhau - và cái khác lớn nhất không nhìn thấy được. iOS CHỈ cho
-   nhận thông báo đẩy khi trang đã được "Thêm vào MH chính" (iOS 16.4+). Ai dùng TISA BOT bằng
+   nhận thông báo đẩy khi trang đã được "Thêm vào MH chính" (iOS 16.4+). Ai dùng TISA Agent bằng
    Safari thường sẽ không bao giờ nhận được kết quả việc nền, mà cũng không có gì nói cho họ
    biết vì sao. Nút "Mở như app" trên thanh trạng thái chỉ hiện ở trình duyệt có
    beforeinstallprompt (Chrome/Edge), tức là đúng iOS - nơi cần nhất - lại không có nút nào.
@@ -26,7 +26,7 @@
 
    Nút "Cài lên điện thoại" ở chân menu (0.450.0, chủ repo 04/11/2026): lời nhắc mỗi ngày
    một lần thì ai đã bấm "Đừng nhắc nữa" hay lỡ đóng mất sẽ không còn đường nào mở lại hướng
-   dẫn. Nút này luôn có trên điện thoại khi TISA BOT CHƯA chạy dạng app, bấm là mở đúng popup ở
+   dẫn. Nút này luôn có trên điện thoại khi TISA Agent CHƯA chạy dạng app, bấm là mở đúng popup ở
    trên. Đã cài (mở từ màn hình chính) thì nút không hiện, cài xong ngay trong phiên thì nút
    tự gỡ. Nút không đọc cờ "Đừng nhắc nữa": cờ đó tắt lời nhắc tự bung, không tắt việc người
    dùng tự đi tìm hướng dẫn.
@@ -115,7 +115,7 @@
       h += '<p class="inud-ghi">' + window.t("instl.pc_da_cai") + "</p>";
     }
     if (!laMayNay()) {
-      // Chủ 27/11/2026: Cloudflare miễn phí có lúc đưa tên miền đi vòng qua châu Âu nên chậm. Ngồi ở chính máy chạy TISA BOT
+      // Chủ 27/11/2026: Cloudflare miễn phí có lúc đưa tên miền đi vòng qua châu Âu nên chậm. Ngồi ở chính máy chạy TISA Agent
       // thì mở thẳng 127.0.0.1 (không qua Internet) rồi cài app từ đó. Cổng lấy từ /remote-access/status (target) khi có.
       h += '<p class="inud-ghi inud-nhanh">' + window.t("instl.pc_nhanh", { dia_chi: '<b class="inud-dc">http://127.0.0.1</b>' }) + "</p>";
     }

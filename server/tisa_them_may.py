@@ -2,12 +2,12 @@
 
 Chủ: "làm sao nó đơn giản nhanh chóng nhất có thể để thêm 1 máy làm máy phụ nữa... các ít bước càng tốt và bấm vô là nó tự làm tự triển khai".
 
-Trước đây: cài TISA BOT ở máy phụ, vào Nhiều máy, chọn máy phụ, tạo dòng ghép ở máy chính (gõ mật khẩu bộ não, chờ đóng cả gói), chép sang, gõ mật
+Trước đây: cài TISA Agent ở máy phụ, vào Nhiều máy, chọn máy phụ, tạo dòng ghép ở máy chính (gõ mật khẩu bộ não, chờ đóng cả gói), chép sang, gõ mật
 khẩu lần nữa. Gói mang cả bộ não và mọi thứ trong thư mục cài, máy của chủ là 33 GB.
 
 Giờ:
   1. Máy chính bấm Thêm máy: có ngay một lệnh. Lệnh mang địa chỉ Trạm, mã ghép dùng một lần (15 phút) và một khóa chỉ dùng cho lần ghép này.
-  2. Máy mới dán lệnh: tự cài TISA BOT (có rồi thì cập nhật), tự ghép, tự nhận, tự mở TISA BOT. Không gõ mật khẩu nào.
+  2. Máy mới dán lệnh: tự cài TISA Agent (có rồi thì cập nhật), tự ghép, tự nhận, tự mở TISA Agent. Không gõ mật khẩu nào.
 Trong lúc đó máy chính đóng GÓI NHẸ (cài đặt, khóa API, kết nối, tin nhắn; của chủ khoảng 230 MB) gửi lên Trạm. Bộ não không nằm trong gói: máy mới
 kéo thẳng từ Trạm bằng nhiều luồng, thứ cần dùng trước (cộng sự, kỹ năng, trí nhớ, wiki) về trước, kết quả cũ về sau.
 
@@ -404,7 +404,7 @@ def dung_the_vao(the: str) -> bool:
 
 
 def ghep_bang_loi_moi(chu: str, ten: str = "", the: str = "") -> dict:
-    """Máy đã có TISA BOT: dán lệnh vào trang Nhiều máy. Dùng mã ngay rồi nhận ở luồng nền."""
+    """Máy đã có TISA Agent: dán lệnh vào trang Nhiều máy. Dùng mã ngay rồi nhận ở luồng nền."""
     x = tach_loi_moi(chu)
     if not x:
         raise ValueError("Chưa thấy lệnh thêm máy. Chép nguyên lệnh ở máy chính rồi dán lại.")
@@ -546,7 +546,7 @@ def trang_thai_nhan() -> dict:
 
 
 def khi_khoi_dong() -> None:
-    """Gọi cuối nm.khi_khoi_dong(), mỗi lần máy chủ TISA BOT khởi động."""
+    """Gọi cuối nm.khi_khoi_dong(), mỗi lần máy chủ TISA Agent khởi động."""
     def lam():
         time.sleep(2)
         try:
@@ -607,7 +607,7 @@ def keo_lan_dau(khoa: bytes, db: dict, chi_muc: dict) -> dict:
     con_giu = set()
     if lan_dau:                                    # tệp đến cùng gói: nhớ dấu, để biết tệp nào máy chính chưa kịp gửi lên Trạm và tệp nào đã bị sửa ở đây
         tu_goi = set(nm._doc(TU_GOI, []) or [])
-        tu_goi |= {nm._memory_thuong(x) for x in tu_goi}     # Linux: TISA BOT vừa dồn Memory vào memory lúc khởi động
+        tu_goi |= {nm._memory_thuong(x) for x in tu_goi}     # Linux: TISA Agent vừa dồn Memory vào memory lúc khởi động
         for remote, (rel, x) in dia.items():
             if rel in tu_goi:
                 con_giu.add(rel)
@@ -952,10 +952,10 @@ def gan(app, tai_may=None, cap_phien=None) -> None:
 
     @app.post("/tisa-nhieu-may/api/nhan-moi")
     async def _nhan_moi(req: Request):
-        """Máy đã có TISA BOT: dán lệnh thêm máy vào trang này thay vì chạy trong cửa sổ lệnh."""
+        """Máy đã có TISA Agent: dán lệnh thêm máy vào trang này thay vì chạy trong cửa sổ lệnh."""
         b = await than(req)
         if not o_day(req) and not b.get("xac_nhan_may"):
-            return loi("Trang này đang mở từ xa. Mở TISA BOT ngay trên máy muốn thêm rồi dán lại.")
+            return loi("Trang này đang mở từ xa. Mở TISA Agent ngay trên máy muốn thêm rồi dán lại.")
         try:
             return await chay(ghep_bang_loi_moi, str(b.get("dong") or ""), str(b.get("ten") or ""),
                               str(b.get("the") or "") if o_day(req) else "")

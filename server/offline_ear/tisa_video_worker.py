@@ -13,8 +13,8 @@ import sys
 import wave
 from pathlib import Path
 
-# Tên riêng hay bị nghe nhầm ("TISA BOT" thành "T-Support"): nhắc trước cho bộ nghe.
-TU_RIENG = "TISA BOT, AI Agent"
+# Tên riêng hay bị nghe nhầm ("TISA Agent" thành "T-Support"): nhắc trước cho bộ nghe.
+TU_RIENG = "TISA Agent, AI Agent"
 
 
 def chon_mo_hinh(ten):

@@ -23,14 +23,14 @@ Prompt gửi cho model tạo ảnh luôn viết bằng tiếng Anh.
 
 ## Thư mục làm việc
 
-Trong TISA BOT, mọi dữ liệu nằm trong Bộ Não Thứ 2 để học viên xem được ảnh ngay trong khung chat:
+Trong TISA Agent, mọi dữ liệu nằm trong Bộ Não Thứ 2 để học viên xem được ảnh ngay trong khung chat:
 `04-ket-qua/tho-anh-spa/<ten-tiem>/` (tính từ gốc bộ não). Tạo bằng:
 
 ```
 {{PY}} skills/spa-photo-studio/scripts/setup_kit.py --name "<ten-tiem>" --root 04-ket-qua/tho-anh-spa
 ```
 
-Ngoài TISA BOT (Claude Code thường) thì bỏ `--root`, kit nằm ở `~/spa-kit/<ten-tiem>/`.
+Ngoài TISA Agent (Claude Code thường) thì bỏ `--root`, kit nằm ở `~/spa-kit/<ten-tiem>/`.
 Ảnh người dùng gửi trong chat: chép vào đúng thư mục con của kit (plates/, scale/, therapist/)
 rồi ghi đường dẫn vào `kit.json → angles` / `therapist.images`.
 Gửi nhiều ảnh cho người dùng xem: ghi đường dẫn THƯ MỤC trong dấu code (vd
@@ -160,11 +160,11 @@ minh họa không gian và trải nghiệm, không ghi là ảnh khách thật.
    Lưu ảnh ra vào `output/<ngày>/` của kit và ghi `log.json` (prompt, công cụ, ảnh tham chiếu, ảnh ra).
 2. Không có ChatGPT: **API SnapGen**: công cụ `snapgen_tao_anh`, hoặc script
    `{{PY}} skills/tisa-thiet-ke-thuong-hieu/scripts/tao_anh_snapgen.py "<prompt>" --ra <tệp.png> --ti-le 3:4 --do-phan-giai 2K --anh-mau <ảnh nền> <ảnh chuẩn tỷ lệ> <ảnh KTV>`
-   (khóa dán ở TISA BOT > Kết nối > snapgen; SnapGen nhận tối đa 4 ảnh tham chiếu). SnapGen chỉ nhận 1:1, 16:9, 9:16, 3:4, 4:3: khung 4:5 thì tạo 3:4 rồi
+   (khóa dán ở TISA Agent > Kết nối > snapgen; SnapGen nhận tối đa 4 ảnh tham chiếu). SnapGen chỉ nhận 1:1, 16:9, 9:16, 3:4, 4:3: khung 4:5 thì tạo 3:4 rồi
    cắt về 4:5 bằng Pillow, cắt bớt mép trên/dưới, không cắt vào người. SnapGen kẹt hàng chờ thì script in mã,
    xem lại bằng `--cho <mã>`. Tốn credit: lượt đầu báo số ảnh và chờ đồng ý.
 3. Không có cả hai: **Gemini Nano Banana Pro** qua `{{PY}} skills/spa-photo-studio/scripts/generate.py`
-   (khóa Gemini dán ở TISA BOT > Cài đặt > Model, tạo tại aistudio.google.com/apikey, cần bật thanh toán).
+   (khóa Gemini dán ở TISA Agent > Cài đặt > Model, tạo tại aistudio.google.com/apikey, cần bật thanh toán).
    Chỉ cần Pillow, không phải cài gì. Model `gemini-3-pro-image-preview` không còn thì script tự chuyển
    `gemini-3.1-flash-image-preview`.
 4. Không có công cụ nào: hướng dẫn người dùng gắn ChatGPT (dễ nhất) hoặc dán khóa SnapGen, chưa làm được thì dừng,

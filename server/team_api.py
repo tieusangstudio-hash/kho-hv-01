@@ -452,7 +452,7 @@ class TeamApi:
         return dict(m, sources_state=team_mandate.sources_view(st, m), observing=self.deps.mandate_deps is not None)
 
     def creator(self, team: dict) -> dict:
-        """Người tạo, quản lý nhóm (0.142.0): người thật, không phải trợ lý. TISA BOT có một tài khoản chủ máy nên mọi nhóm,
+        """Người tạo, quản lý nhóm (0.142.0): người thật, không phải trợ lý. TISA Agent có một tài khoản chủ máy nên mọi nhóm,
         kể cả nhóm tạo trước 0.142.0, thuộc chủ đó; tên lấy từ cấu hình đăng nhập của server, không từ client."""
         name = ""
         if self.deps.owner_name is not None:
@@ -589,7 +589,7 @@ class OpError(Exception):
 
 class TeamOps:
     """Thao tác quản lý nhóm dùng chung cho route `/teams/*` và công cụ `tisa_team` (0.173.0): một chỗ duy nhất giữ luật
-    (kiểm trợ lý có thật, khoá `accept_lock`, huỷ việc khi lưu trữ, chạy lại khi mở lại), nên trang web và TISA BOT trong chat
+    (kiểm trợ lý có thật, khoá `accept_lock`, huỷ việc khi lưu trữ, chạy lại khi mở lại), nên trang web và TISA Agent trong chat
     làm y như nhau. Mọi hàm chạy ở luồng phụ (route qua `api.io`, công cụ qua `asyncio.to_thread`). Lỗi: `OpError` hay
     `TeamError` của kho."""
 
@@ -653,7 +653,7 @@ class TeamOps:
         keys = {slug: self.api.register_agent(root, slug)["agent_key"] for slug in dict.fromkeys(members)}
         tid = team_store.new_team_id()
         sid = self.deps.session_store().create_session(brain=brain, channel=f"team:{tid}", title=name[:120])
-        # Người tạo: luôn là chủ máy đã qua cổng đăng nhập của server (TISA BOT có một tài khoản), không đọc từ client.
+        # Người tạo: luôn là chủ máy đã qua cổng đăng nhập của server (TISA Agent có một tài khoản), không đọc từ client.
         try:
             team = teams.create_team(root, name, str(description or ""), sid, team_id=tid,
                                      members=[(keys[s], s) for s in keys], leader_key=keys[leader] if leader else None,

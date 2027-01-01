@@ -222,7 +222,7 @@ def danh_sach_cong_su(m, brain: str, tru: str = "") -> list:
 
 
 def nguon_cua_phien(m, sid: str):
-    """(slug, tên) của cộng sự đang chat ở phiên này; chat thường thì ('', 'TISA BOT')."""
+    """(slug, tên) của cộng sự đang chat ở phiên này; chat thường thì ('', 'TISA Agent')."""
     ss = m.get_store()
     s = ss.get_session(sid) or {}
     kenh = str(s.get("channel") or "")
@@ -237,7 +237,7 @@ def nguon_cua_phien(m, sid: str):
         except Exception:  # noqa: BLE001
             pass
         return slug, ten
-    return "", "TISA BOT"
+    return "", "TISA Agent"
 
 
 def _sach(t: str) -> str:
@@ -411,7 +411,7 @@ def giao_sync(m, body: dict) -> dict:
     if not viec_duoc_giao(phieu):
         return {"ok": False, "loi": "Chưa tích việc nào để giao."}
     sid_nguon = str(body.get("sid") or "").strip()
-    tu_slug, tu_ten = nguon_cua_phien(m, sid_nguon) if sid_nguon else (str(body.get("tu") or ""), "TISA BOT")
+    tu_slug, tu_ten = nguon_cua_phien(m, sid_nguon) if sid_nguon else (str(body.get("tu") or ""), "TISA Agent")
     if body.get("tu_ten"):
         tu_ten = _chuoi(body.get("tu_ten"), 80)
     if tu_slug and tu_slug == den:
@@ -587,7 +587,7 @@ def gan(app) -> None:
         m = _m()
         if m is None:
             return loi("Máy chủ chưa sẵn sàng.", 503)
-        tu_slug, tu_ten = nguon_cua_phien(m, sid) if sid else ("", "TISA BOT")
+        tu_slug, tu_ten = nguon_cua_phien(m, sid) if sid else ("", "TISA Agent")
         return {"ok": True, "tu": {"slug": tu_slug, "name": tu_ten}, "ds": danh_sach_cong_su(m, _brain(brain), tru=tu_slug)}
 
     @app.post("/tisa-ban-giao/soan")

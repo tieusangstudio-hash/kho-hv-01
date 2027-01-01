@@ -1,4 +1,4 @@
-"""tisa_tu_noi.py - kết nối MCP, API đã dùng được mà bị văng thì TISA BOT tự nối lại (V6.13).
+"""tisa_tu_noi.py - kết nối MCP, API đã dùng được mà bị văng thì TISA Agent tự nối lại (V6.13).
 
 Chủ dặn 30/12/2026: "nếu đã kết nối rồi mà nó bị văng ra thì hệ thống tự xin kết nối lại luôn, không cần người dùng phải tự bấm. Trừ khi
 lỗi nào nặng quá không xin kết nối lại được thì mới hướng dẫn người dùng cách bấm, hoặc nhờ Đạt Đấu Nối kết nối lại giùm".
@@ -414,10 +414,10 @@ def cau_cho_ai(cid) -> str:
     """Câu kèm vào lỗi công cụ để AI nói đúng với người dùng."""
     s = _so.get(str(cid)) or {}
     if s.get("nguoi"):
-        return (" Nguồn này cần anh nối lại, TISA BOT đã tự thử không được. Màn hình TISA BOT đang có thẻ hướng dẫn ở góc phải trên: bấm nút trên thẻ, "
+        return (" Nguồn này cần anh nối lại, TISA Agent đã tự thử không được. Màn hình TISA Agent đang có thẻ hướng dẫn ở góc phải trên: bấm nút trên thẻ, "
                 "hoặc bấm Nhờ Đạt nối giúp. Đừng gọi lại công cụ này cho tới khi anh nối xong.")
     if s.get("hong"):
-        return " TISA BOT đang tự nối lại nguồn này, anh không phải bấm gì. Chờ khoảng nửa phút rồi gọi lại MỘT lần; vẫn lỗi thì làm việc khác trước."
+        return " TISA Agent đang tự nối lại nguồn này, anh không phải bấm gì. Chờ khoảng nửa phút rồi gọi lại MỘT lần; vẫn lỗi thì làm việc khác trước."
     return ""
 
 
@@ -497,7 +497,7 @@ async def _bao_nguoi() -> None:
         _ghi()
     if gui and ds:
         ten = ", ".join(x["ten"] for x in ds[:5]) + (" và %d kết nối nữa" % (len(ds) - 5) if len(ds) > 5 else "")
-        coro = gui("⚠ %s bị văng, TISA BOT đã tự nối lại mà không được. %s Mở TISA BOT: thẻ ở góc phải trên có nút %s và nút Nhờ Đạt nối giúp."
+        coro = gui("⚠ %s bị văng, TISA Agent đã tự nối lại mà không được. %s Mở TISA Agent: thẻ ở góc phải trên có nút %s và nút Nhờ Đạt nối giúp."
                    % (ten, ds[0]["cau"] if len(ds) == 1 else "", ds[0]["nut"]["nhan"] if len(ds) == 1 else "nối lại cho từng cái"))
         if asyncio.iscoroutine(coro):
             await coro
@@ -589,7 +589,7 @@ def huong_dan(cid) -> dict:
     elif ly == "lau":
         cau = "%s không trả lời suốt %d giờ, máy của anh vẫn có mạng. Có thể dịch vụ đang bảo trì." % (dv, max(6, int((time.time() - s["hong"]) / 3600)))
         nut = {"kieu": "thu", "nhan": "Thử nối ngay"}
-        buoc = ["Chờ cũng được, TISA BOT vẫn tự thử và tự nối lại khi dịch vụ chạy.", "Cần gấp thì bấm Thử nối ngay, hoặc nhờ Đạt kiểm địa chỉ và tài khoản."]
+        buoc = ["Chờ cũng được, TISA Agent vẫn tự thử và tự nối lại khi dịch vụ chạy.", "Cần gấp thì bấm Thử nối ngay, hoặc nhờ Đạt kiểm địa chỉ và tài khoản."]
     else:
         cau = "%s báo lỗi lạ: %s" % (dv, s["cau"][:160])
         nut = {"kieu": "thu", "nhan": "Thử nối ngay"}
@@ -629,21 +629,21 @@ def loi_dat(cid) -> str:
     if not h:
         return ""
     ten, ly = h["ten"], h["ly"]
-    L = ["NỐI LẠI \"%s\" (%s) CHO TISA BOT, làm TỚI KHI XONG. Kết nối này ĐÃ CÓ SẴN, mã %s, trước đây dùng tốt, nay bị văng." % (ten, h["dich_vu"], cid),
-         "VÌ SAO: %s TISA BOT đã tự nối lại %d lần không được." % (h["cau"], h["da_thu"]),
+    L = ["NỐI LẠI \"%s\" (%s) CHO TISA Agent, làm TỚI KHI XONG. Kết nối này ĐÃ CÓ SẴN, mã %s, trước đây dùng tốt, nay bị văng." % (ten, h["dich_vu"], cid),
+         "VÌ SAO: %s TISA Agent đã tự nối lại %d lần không được." % (h["cau"], h["da_thu"]),
          "",
          "THẾ NÀO LÀ XONG: tisa_browser_do op=noi_lai ma=%s lenh=kiem trả về \"DAT\". Chưa có chữ đó thì chưa xong, đừng kết thúc lượt." % cid,
          "GIỮ NGUYÊN kết nối cũ: KHÔNG thêm kết nối mới, KHÔNG xóa, không đổi tên, không đổi mức quyền. Bot và cộng sự đang gắn vào mã này.",
          "",
          "CÁC BƯỚC:"]
     if ly in ("dang_nhap", "quyen"):
-        L += ["1. Gọi tisa_browser_do op=noi_lai ma=%s. TISA BOT tự mở đúng trang đăng nhập của kết nối này trong trình duyệt đã chọn rồi trả về nội dung trang." % cid,
+        L += ["1. Gọi tisa_browser_do op=noi_lai ma=%s. TISA Agent tự mở đúng trang đăng nhập của kết nối này trong trình duyệt đã chọn rồi trả về nội dung trang." % cid,
               "2. Trang hỏi chọn tài khoản thì chọn đúng tài khoản đang dùng cho \"%s\". Không chắc là tài khoản nào thì hỏi anh một câu." % ten,
               "3. Trang xin quyền: anh bấm nút Nhờ Đạt là muốn nối lại đúng kết nối này, nên em bấm Cho phép (Allow). Công cụ đòi duyệt thì chờ anh duyệt. "
               "Trang xin quyền liên quan tới thanh toán, hoặc của một ứng dụng khác thì DỪNG và hỏi anh." + (" Tick đủ mọi ô quyền." if ly == "quyen" else ""),
               "4. Cần mật khẩu, mã xác thực, CAPTCHA: op=wait_user, nói đúng một việc anh cần làm; anh xong thì em làm tiếp.",
               "5. Hiện trang \"Đã kết nối thành công\" thì gọi op=noi_lai ma=%s lenh=kiem." % cid,
-              "Trang đăng nhập báo sai địa chỉ quay về (redirect_uri) hoặc không mở được: nhờ anh bấm \"Anh tự làm\" rồi \"Đăng nhập lại\" ở thẻ góc phải trên màn hình TISA BOT."]
+              "Trang đăng nhập báo sai địa chỉ quay về (redirect_uri) hoặc không mở được: nhờ anh bấm \"Anh tự làm\" rồi \"Đăng nhập lại\" ở thẻ góc phải trên màn hình TISA Agent."]
         if h["ghi_chu"]:
             L += ["6. SỬA TẬN GỐC để không bị lặp lại, làm TRƯỚC bước 1: " + h["ghi_chu"] + " Bước Publish app hỏi xác nhận thì nhờ anh bấm."]
     elif ly == "qr":
@@ -657,7 +657,7 @@ def loi_dat(cid) -> str:
     else:
         L += ["1. Gọi op=noi_lai ma=%s lenh=kiem để đọc lỗi mới nhất. Lỗi đang ghi: %s" % (cid, (_so.get(str(cid)) or {}).get("cau", "")[:300]),
               "2. Tìm nguyên nhân: xem tisa_connections, mục gỡ rối dq-dau-noi-cong-cu/references/90-thang-go-roi.md, thiếu chương trình (Node, uv), sai đường dẫn, dịch vụ đổi địa chỉ, dịch vụ đang bảo trì.",
-              "3. Sửa đúng chỗ hỏng rồi kiểm lại. Dịch vụ đang bảo trì thì nói anh biết, TISA BOT tự nối lại khi họ chạy."]
+              "3. Sửa đúng chỗ hỏng rồi kiểm lại. Dịch vụ đang bảo trì thì nói anh biết, TISA Agent tự nối lại khi họ chạy."]
     L += ["",
           "BÁO TIẾN ĐỘ: sang giai đoạn mới viết MỘT dòng mở đầu \"Bước N/4: <việc đang làm>\" theo 4 giai đoạn: 1 Xem vì sao bị văng; 2 Mở trang đăng nhập hoặc lấy khóa; 3 Anh đăng nhập; 4 Kiểm tra lại. Xong viết dòng \"ĐÃ NỐI XONG\".",
           "LUẬT: không đọc, không chép mật khẩu, mã xác thực, khóa ra chat. Không nhập thẻ, không thanh toán."]

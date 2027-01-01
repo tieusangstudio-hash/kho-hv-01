@@ -1,4 +1,4 @@
-/* pet-menu.js - the owner's own MASCOT MENU: which TISA BOT features the pet opens, in which order.
+/* pet-menu.js - the owner's own MASCOT MENU: which TISA Agent features the pet opens, in which order.
 
    Owner, 2026-11-05: "Chỉ cần thêm và sắp xếp vị trí thôi là ok rồi. Và cho phần này vào trong phần cài đặt linh vật."
    So this file only lets the owner ADD a feature and REORDER the list. No renaming, no icon or action change, no
@@ -138,7 +138,7 @@
   // "" when the feature can run now, else the reason in the owner's language.
   function why(id) {
     var c = BY_ID[id];
-    if (!c) return t("petmenu.why_gone", null, "This feature is no longer in TISA BOT");
+    if (!c) return t("petmenu.why_gone", null, "This feature is no longer in TISA Agent");
     if (id === "mic") {
       var md = root.navigator && root.navigator.mediaDevices;
       if (!md || typeof md.getUserMedia !== "function" || !document.getElementById("voiceBtn")) {
@@ -147,7 +147,7 @@
     }
     if (c.page) {
       try {
-        if (root.TISANav && root.TISANav.has && !root.TISANav.has(id)) return t("petmenu.why_page", null, "This TISA BOT has no such page");
+        if (root.TISANav && root.TISANav.has && !root.TISANav.has(id)) return t("petmenu.why_page", null, "This TISA Agent has no such page");
       } catch (e) {}
     }
     return "";

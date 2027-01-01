@@ -28,7 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from config import STATE_DIR
-import session_brain   # {session_id: brain} - nhan du an dung cho phien TISA BOT (cwd luon la goc project)
+import session_brain   # {session_id: brain} - nhan du an dung cho phien TISA Agent (cwd luon la goc project)
 import usage_parsers as up
 import usage_waste
 
@@ -500,7 +500,7 @@ _EVENT_CODEX = {"codex", "openai-oauth", "chatgpt", "oauth"}
 # xAI la duong TRA TIEN theo luot goi, con day la duong THUE BAO - hai thu khac hoan toan ve
 # hoa don du cung ten model.
 _EVENT_GROK_CLI = {"grok-cli", "grok_cli", "grok"}
-# Antigravity CLI (Google plan) has no raw log TISA BOT reads, so these lines are its only record.
+# Antigravity CLI (Google plan) has no raw log TISA Agent reads, so these lines are its only record.
 _EVENT_ANTIGRAVITY = {"antigravity-cli", "agy"}
 
 
@@ -1161,10 +1161,10 @@ def insights(period: str = "this_month", today: date = None) -> list:
         out.append({"code": "cache_cold", "level": "warn",
                     "title": localefmt.chu("Cache nguội ngốn %.0f%% token vào Claude", "Cold cache took %.0f%% of Claude input tokens")
                     % cold["pct"],
-                    "detail": localefmt.chu("%d lần quay lại chat sau hơn 1 giờ nghỉ phải đọc lại cả mạch (%s token). TISA BOT tự mở mạch mới "
+                    "detail": localefmt.chu("%d lần quay lại chat sau hơn 1 giờ nghỉ phải đọc lại cả mạch (%s token). TISA Agent tự mở mạch mới "
                                             "cho chat dài sau khi nghỉ; muốn giữ mạch thì bật Giữ ấm bộ nhớ đệm trong Đặt ngân sách.",
                                             "%d times a chat was resumed after more than an hour and re-read its whole thread (%s tokens). "
-                                            "TISA BOT opens a fresh thread for long chats after a break; to keep the thread, switch on cache keep-warm under Set a budget.")
+                                            "TISA Agent opens a fresh thread for long chats after a break; to keep the thread, switch on cache keep-warm under Set a budget.")
                     % (cold.get("count") or 0, _fmt_tok(cold.get("tokens") or 0))})
     switch = w.get("model_switch") or {}
     if (switch.get("pct") or 0) >= SWITCH_WASTE_PCT:
@@ -1263,17 +1263,17 @@ def cua_so(gio: float = 5.0, provider: str = None, now: datetime = None) -> dict
 
 def luot_theo_ngay(period: str = "this_month", nguon: tuple = ("tisa",),
                    bo_subagent: bool = True, today: date = None) -> list:
-    """[{day, turns}] cua rieng nhung luot DO TISA BOT chay. Dung lam mau so tinh tiet kiem.
+    """[{day, turns}] cua rieng nhung luot DO TISA Agent chay. Dung lam mau so tinh tiet kiem.
 
     Vi sao khong dung thang `summary()["timeseries"]["turns"]`: no cong turns cua MOI dong,
     trong do co source='manual' - la nhung phien nguoi dung tu mo `claude` trong terminal o
-    bat ky repo nao tren cung may. Nhung luot do KHONG di qua prompt cua TISA BOT, nen che do
-    tiet kiem cua TISA BOT khong he lam chung re di. Nhan chung vao la thoi phong con so tiet
-    kiem len nhieu lan, va tren mot may vua dung TISA BOT vua dung Claude Code tay thi phan thoi
+    bat ky repo nao tren cung may. Nhung luot do KHONG di qua prompt cua TISA Agent, nen che do
+    tiet kiem cua TISA Agent khong he lam chung re di. Nhan chung vao la thoi phong con so tiet
+    kiem len nhieu lan, va tren mot may vua dung TISA Agent vua dung Claude Code tay thi phan thoi
     phong con lon hon phan that.
 
     Bo luon 'subagent': agent con do engine tu de ra mang prompt rieng cua no, khong phai goi
-    ngu canh ma muc tiet kiem cua TISA BOT cat. Tha dem thieu con hon khoe thua.
+    ngu canh ma muc tiet kiem cua TISA Agent cat. Tha dem thieu con hon khoe thua.
     """
     (cs, ce), _prev = resolve_period(period, today)
     where = ["day BETWEEN ? AND ?"]

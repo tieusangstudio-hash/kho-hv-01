@@ -1,4 +1,4 @@
-"""Trợ lý không tự khởi động lại TISA BOT giữa lượt trả lời (V2.75, sự cố 10/11/2026).
+"""Trợ lý không tự khởi động lại TISA Agent giữa lượt trả lời (V2.75, sự cố 10/11/2026).
 
 Chuyện đã xảy ra: chủ nhờ cộng sự Hằng sửa lỗi chào "buổi tối" lúc 9 giờ sáng. Hằng sửa xong rồi tự chạy
 `launchctl kickstart -k gui/.../com.tisa.os` để phần mới chạy ngay. Lệnh đó tắt luôn máy chủ đang chạy CHÍNH lượt trả
@@ -6,7 +6,7 @@ lời của Hằng, nên câu trả lời không bao giờ tới: chủ nhắn "
 trong 20 phút, và cả các khung chat khác đang chạy lúc đó cũng mất lượt.
 
 Cách sửa: móc vào hook PreToolUse sẵn có của mọi lượt Claude (claude_secret_hook.py). Lệnh shell nào khởi động lại hoặc
-tắt máy chủ TISA BOT thì bị từ chối, đồng thời hệ thống HẸN khởi động lại: chờ mọi lượt chat đang chạy xong (kể cả lượt
+tắt máy chủ TISA Agent thì bị từ chối, đồng thời hệ thống HẸN khởi động lại: chờ mọi lượt chat đang chạy xong (kể cả lượt
 vừa xin), rồi mới đổi ca bằng đúng đường của bộ cập nhật (updater.py: launchd / Windows / systemd / nohup). Trợ lý nhận
 lời từ chối kèm hướng dẫn trả lời người dùng ngay, nên người dùng luôn nhận được câu trả lời.
 
@@ -50,7 +50,7 @@ _KILL_SO = re.compile(r"\b(?:kill|taskkill)\b[^\n;&|]*?(?:/pid\s+|\s)(\d{2,7})\b
 
 
 def la_lenh_khoi_dong_lai(lenh: str, pid_may_chu: int = 0) -> bool:
-    """Lệnh shell này khởi động lại hoặc tắt máy chủ TISA BOT đang chạy không."""
+    """Lệnh shell này khởi động lại hoặc tắt máy chủ TISA Agent đang chạy không."""
     s = str(lenh or "")
     if not s.strip():
         return False
@@ -90,7 +90,7 @@ updater.start_server(m, port)
 def _doi_ca() -> None:
     """Đổi ca máy chủ bằng một tiến trình tách rời (sống lâu hơn máy chủ), y đường của bộ cập nhật."""
     if os.getenv("TISA_THU_DOI_CA") == "1":
-        os._exit(75)      # bản chạy thử cạnh máy thật: chỉ tự tắt, không đụng dịch vụ TISA BOT thật của máy
+        os._exit(75)      # bản chạy thử cạnh máy thật: chỉ tự tắt, không đụng dịch vụ TISA Agent thật của máy
     port = os.getenv("TISA_PORT") or "7777"
     args = [sys.executable, "-c", _TRO_GIUP, str(os.getpid()), str(port)]
     if os.name == "nt":
@@ -137,10 +137,10 @@ def hen_khoi_dong_lai(ly_do: str = "") -> bool:
 
 
 LOI_TU_CHOI = (
-    "Lệnh này bị chặn: nó khởi động lại / tắt máy chủ TISA BOT, mà chính lượt trả lời bạn đang chạy nằm trong máy chủ đó, "
+    "Lệnh này bị chặn: nó khởi động lại / tắt máy chủ TISA Agent, mà chính lượt trả lời bạn đang chạy nằm trong máy chủ đó, "
     "nên chạy ngay thì người dùng sẽ KHÔNG nhận được câu trả lời. Hệ thống đã HẸN tự khởi động lại ngay sau khi lượt này "
     "và các lượt đang chạy khác xong (vài giây). Đừng thử lại bằng lệnh khác. Hãy trả lời người dùng ngay bây giờ: "
-    "việc đã làm xong, thay đổi có hiệu lực sau khi TISA BOT tự khởi động lại trong ít giây; muốn kiểm tra kết quả thì "
+    "việc đã làm xong, thay đổi có hiệu lực sau khi TISA Agent tự khởi động lại trong ít giây; muốn kiểm tra kết quả thì "
     "nhắn lại sau khoảng 30 giây."
 )
 
@@ -152,7 +152,7 @@ def chan_lenh(input_data) -> dict:
             return {}
         d = input_data or {}
         vao = d.get("tool_input") or {}
-        # (V3.45, 22/11) Không chỉ Bash ("command"): công cụ tisa_terminal của TISA BOT để lệnh ở "cmd" (cộng sự Trợ Lý Hằng đã tự
+        # (V3.45, 22/11) Không chỉ Bash ("command"): công cụ tisa_terminal của TISA Agent để lệnh ở "cmd" (cộng sự Trợ Lý Hằng đã tự
         # khởi động lại máy chủ bằng đường này, chặn trước đó bỏ sót).
         lenh = (vao.get("command") or vao.get("cmd") or vao.get("lenh") or "") if isinstance(vao, dict) else ""
         if not lenh or not la_lenh_khoi_dong_lai(str(lenh)):

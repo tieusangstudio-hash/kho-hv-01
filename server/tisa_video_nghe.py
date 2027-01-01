@@ -10,7 +10,7 @@ Bộ nghe, thử lần lượt cái máy có:
           (silencedetect) cho khớp miệng
   offline bộ nghe Whisper offline cài ở trang Công cụ (server/offline_ear/tisa_video_worker.py), không cần khoá
 
-Khoá lấy từ cài đặt TISA BOT (config.read_settings), không ghi ra đâu cả.
+Khoá lấy từ cài đặt TISA Agent (config.read_settings), không ghi ra đâu cả.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ TU_DEM = {"à", "à à", "ờ", "ơ", "ừ", "ừm", "ưm", "ừa", "ầm", "ờ
 
 
 def lay_khoa() -> Dict[str, str]:
-    """Khoá nghe của chủ máy trong cài đặt TISA BOT. Harness thử thay hàm này."""
+    """Khoá nghe của chủ máy trong cài đặt TISA Agent. Harness thử thay hàm này."""
     try:
         import config as cfgmod  # type: ignore
         m = (cfgmod.read_settings() or {}).get("model") or {}
@@ -56,7 +56,7 @@ def co_offline() -> bool:
 
 
 def co_tai_chung() -> bool:
-    """Bộ nghe chung của TISA BOT có dùng được không. Ngoài các khoá và bộ nghe trên máy (đã tính riêng), nó chỉ có thêm tai
+    """Bộ nghe chung của TISA Agent có dùng được không. Ngoài các khoá và bộ nghe trên máy (đã tính riêng), nó chỉ có thêm tai
     của gói ChatGPT: chưa nối gói đó thì coi như không có, để trang mời cài bộ nghe thay vì chạy rồi báo lỗi khó hiểu."""
     try:
         import config as cfgmod  # type: ignore
@@ -419,7 +419,7 @@ async def nghe_theo_khuc(am: Path, ff: str, dai: float, nghe_chu, bao=None) -> L
     return tu
 
 
-TEN_BO_NGHE = {"groq": "Groq", "openai": "OpenAI", "gemini": "Gemini", "offline": "bộ nghe trên máy", "chung": "bộ nghe chung của TISA BOT"}
+TEN_BO_NGHE = {"groq": "Groq", "openai": "OpenAI", "gemini": "Gemini", "offline": "bộ nghe trên máy", "chung": "bộ nghe chung của TISA Agent"}
 
 
 def _loi_de_hieu(ten: str, e: str) -> str:
@@ -441,7 +441,7 @@ def _loi_de_hieu(ten: str, e: str) -> str:
 async def nghe(am: Path, ff: str, dai: float, ngon_ngu: str = "vi", bao=None, nghe_chu=None, tu_rieng: str = "") -> dict:
     """Nghe tệp tiếng `am` -> {"tu": [{w, a, b}], "nguon": "..."}. Lỗi hết các bộ nghe -> RuntimeError.
 
-    `nghe_chu(bytes, tên_tệp) -> {"ok", "text"}`: bộ nghe chung của TISA BOT (main._stt_nghe), dùng sau cùng.
+    `nghe_chu(bytes, tên_tệp) -> {"ok", "text"}`: bộ nghe chung của TISA Agent (main._stt_nghe), dùng sau cùng.
     `tu_rieng`: tên người nói, thương hiệu của dự án, nhắc trước cho bộ nghe trên máy khỏi nghe nhầm."""
     khoa = lay_khoa()
     loi: List[str] = []
@@ -459,7 +459,7 @@ async def nghe(am: Path, ff: str, dai: float, ngon_ngu: str = "vi", bao=None, ng
     for ten in thu:
         if bao:
             bao("Đang nghe lời nói (%s)…" % {"groq": "Groq Whisper", "openai": "OpenAI Whisper", "gemini": "Gemini",
-                                            "offline": "bộ nghe offline", "chung": "tai của TISA BOT"}[ten])
+                                            "offline": "bộ nghe offline", "chung": "tai của TISA Agent"}[ten])
         try:
             if ten == "groq":
                 tu = await _nghe_api(GROQ_URL, khoa["groq"], "whisper-large-v3", am, ngon_ngu)

@@ -1,9 +1,9 @@
 # ============================================================================
-# TISA BOT - watchdog for Windows (the Windows twin of watchdog.sh on the Mac).
+# TISA Agent - watchdog for Windows (the Windows twin of watchdog.sh on the Mac).
 # Run it through tisa-watchdog.bat; Task Scheduler runs it through tisa-watchdog.vbs (hidden window).
 #
 # Why: 2026-11-26 the server died at 17:37 with no traceback and no crash event, and on Windows
-# nothing brought it back: the Run key "TISAOS" only starts TISA BOT at logon. This watchdog asks
+# nothing brought it back: the Run key "TISAOS" only starts TISA Agent at logon. This watchdog asks
 # /health every 60 seconds; after TISA_WATCHDOG_FAILS (3) misses in a row it runs start-tisa.vbs,
 # which kills whatever is left (dead or hung) and starts a fresh server.
 #
@@ -103,7 +103,7 @@ function Invoke-Check {
     return
   }
   if (Test-Path $StopMarker) {
-    # Stopped on purpose with stop-tisa.bat: stay quiet until someone starts TISA BOT again.
+    # Stopped on purpose with stop-tisa.bat: stay quiet until someone starts TISA Agent again.
     Set-FailCount 0
     return
   }
@@ -144,7 +144,7 @@ switch ($Action.ToLower()) {
       -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
     try {
       Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger @($every, $logon) -Settings $set `
-        -Description "Restarts TISA BOT when http://127.0.0.1:$Port/health stops answering." -Force -ErrorAction Stop | Out-Null
+        -Description "Restarts TISA Agent when http://127.0.0.1:$Port/health stops answering." -Force -ErrorAction Stop | Out-Null
     } catch {
       Write-Host "Could not register the task: $($_.Exception.Message)"
       exit 1
@@ -173,7 +173,7 @@ switch ($Action.ToLower()) {
     } else {
       Write-Host "Watchdog is NOT installed. Install with: tisa-watchdog.bat install"
     }
-    if (Test-Path $StopMarker) { Write-Host "TISA BOT was stopped on purpose (stop-tisa.bat): the watchdog waits." }
+    if (Test-Path $StopMarker) { Write-Host "TISA Agent was stopped on purpose (stop-tisa.bat): the watchdog waits." }
     Write-Host "Misses in a row right now: $(Get-FailCount)"
     if (Test-Path $LogFile) {
       Write-Host "--- last log lines ---"

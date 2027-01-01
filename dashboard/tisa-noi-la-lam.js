@@ -98,7 +98,7 @@
 
   function $(s) { return S.khung && S.khung.querySelector(s); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-  function cuaSo() { return S.pip && !S.pip.closed ? S.pip : window; }       // hẹn giờ theo khung nổi: thẻ TISA BOT bị che thì trình duyệt làm chậm đồng hồ của nó
+  function cuaSo() { return S.pip && !S.pip.closed ? S.pip : window; }       // hẹn giờ theo khung nổi: thẻ TISA Agent bị che thì trình duyệt làm chậm đồng hồ của nó
   function hen(f, ms) { return cuaSo().setTimeout(f, ms); }
   function goi(d, b) { return fetch(API + d, { method: b ? "POST" : "GET", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined }); }
   function json(d, b) { return goi(d, b).then(function (r) { return r.json(); }); }
@@ -222,7 +222,7 @@
     // phải gọi ngay trong cú bấm, đợi gì trước đó là trình duyệt từ chối
     pip.requestWindow({ width: RONG, height: S.gon ? CAO_GON : CAO }).then(function (w) {
       if (!S.bat || S.an) { w.close(); return; }
-      S.pip = w; w.document.title = "TISA BOT - Nói là làm";
+      S.pip = w; w.document.title = "TISA Agent - Nói là làm";
       var s = w.document.createElement("style"); s.textContent = "html,body{margin:0;height:100%;background:#fff6f8;overflow:hidden}" + CSS; w.document.head.appendChild(s);
       w.document.documentElement.lang = "vi"; w.document.body.appendChild(S.khung);
       var v = D.getElementById("nllNoi"); if (v) v.remove();
@@ -256,13 +256,13 @@
       if (!S.khung) return;
       S.tt = t; var p = $("[data-o=phep]"), h = "";
       if (!t.ok) h = "<p>" + esc(t.loi || "Không dùng được tính năng này.") + "</p>";
-      else if (!t.ho_tro) h = "<p>Máy đang chạy TISA BOT không điều khiển được (cần Mac hoặc Windows).</p>";
+      else if (!t.ho_tro) h = "<p>Máy đang chạy TISA Agent không điều khiển được (cần Mac hoặc Windows).</p>";
       else if (!t.tro_nang || !t.man_hinh) {
         var m = !t.tro_nang ? ["tro-nang", "Trợ năng"] : ["man-hinh", "Ghi màn hình"];
-        h = "<p><b>Còn một bước: bật quyền " + m[1] + "</b></p><p class='nll-chan'>Bấm nút dưới, gạt bật dòng của TISA BOT trong bảng hiện ra, rồi quay lại bấm Kiểm tra lại.</p><div class='nll-hang' style='margin-top:8px'><button type='button' class='chinh' data-a='quyen' data-m='" + m[0] + "'>Mở bảng quyền</button><button type='button' data-a='lai'>Kiểm tra lại</button></div>";
+        h = "<p><b>Còn một bước: bật quyền " + m[1] + "</b></p><p class='nll-chan'>Bấm nút dưới, gạt bật dòng của TISA Agent trong bảng hiện ra, rồi quay lại bấm Kiểm tra lại.</p><div class='nll-hang' style='margin-top:8px'><button type='button' class='chinh' data-a='quyen' data-m='" + m[0] + "'>Mở bảng quyền</button><button type='button' data-a='lai'>Kiểm tra lại</button></div>";
       } else if (!t.dong_y || (t.song && !t.dong_y_song) || t.muc === "tat" || t.dung) {
         S.chiTiet = "<li>" + (t.song ? "Khi micro bật, tiếng nói được gửi thẳng tới ChatGPT (gói ChatGPT của anh) để nghe hiểu và trả lời bằng giọng ChatGPT. Trình duyệt cũng nghe song song để bắt chữ nhanh hơn (Chrome dùng dịch vụ của Google). Tắt micro là ngừng gửi cả hai." : "Giọng nói được trình duyệt đổi thành chữ (Chrome dùng dịch vụ của Google). Câu trả lời đọc bằng giọng Việt trên máy này.") + "</li><li>Các câu lệnh gần đây được ghi lại trên máy này để xem lại khi có lỗi.</li><li>Tên các nút, chữ trong ô nhập và khi cần là ảnh của cửa sổ đang mở được gửi cho AI anh đang dùng (ChatGPT hoặc Claude) để biết bấm vào đâu.</li><li>Gửi, đăng, xóa: luôn hỏi lại anh trước. Tiền và mật khẩu: không đụng tới.</li>";      // (21/12/2026, chủ: "gom phần xác nhận cho gọn vào nút cài đặt") lời giải thích dài nằm trong ⚙ Cài đặt
-        h = "<div class='nll-phep'><span class='nll-khoa' aria-hidden='true'>🔒</span><span class='nll-phep-chu'><b>Cho TISA BOT làm theo lời anh?</b><small>Gửi, đăng, xóa luôn hỏi trước · <button type='button' class='nll-lk' data-a='chinh'>Chi tiết</button></small></span><button type='button' class='chinh' data-a='phep'>Cho phép</button></div>";
+        h = "<div class='nll-phep'><span class='nll-khoa' aria-hidden='true'>🔒</span><span class='nll-phep-chu'><b>Cho TISA Agent làm theo lời anh?</b><small>Gửi, đăng, xóa luôn hỏi trước · <button type='button' class='nll-lk' data-a='chinh'>Chi tiết</button></small></span><button type='button' class='chinh' data-a='phep'>Cho phép</button></div>";
       }
       if (!S.chiTiet) S.chiTiet = "<li>" + (t.song ? "Khi micro bật, tiếng nói được gửi tới ChatGPT (gói ChatGPT của anh) để nghe hiểu và trả lời. Chrome cũng nghe song song để bắt chữ nhanh hơn." : "Giọng nói được trình duyệt đổi thành chữ.") + "</li><li>Câu lệnh gần đây được ghi trên máy này để xem lại khi có lỗi.</li><li>Tên nút, chữ và khi cần là ảnh cửa sổ đang mở được gửi cho AI để biết bấm vào đâu.</li><li>Gửi, đăng, xóa: luôn hỏi lại anh trước. Tiền và mật khẩu: không đụng tới.</li>";
       var ct = $("[data-o=ct]"); if (ct) ct.innerHTML = S.chiTiet;
@@ -271,7 +271,7 @@
       var chao = S.chaoMoi; S.chaoMoi = "";
       if (S.san) { chuanBi(true); if (!S.nghe) { batMic(chao); if (chao && !S.song) noi(chao); } }
       else if (!lanDau) tatMic();
-    }).catch(function () { cau("Chưa nối được máy chủ TISA BOT. Anh thử tải lại trang.", true); });
+    }).catch(function () { cau("Chưa nối được máy chủ TISA Agent. Anh thử tải lại trang.", true); });
   }
   function choPhep() { coKhung(CAO); json("cho-phep", {}).then(function () { return xem(); }); }
   function moQuyen(m) {
@@ -282,7 +282,7 @@
   function batMic(chao) {
     if (!S.bat || S.nghe || !S.san) return;
     if (S.tt.song && !S.hongSong && window.RTCPeerConnection && navigator.mediaDevices) { S.nghe = true; moSong(typeof chao === "string" ? chao : ""); ve(); return; }
-    if (!SR) { cau("Trình duyệt này chưa nghe được giọng nói. Anh mở TISA BOT bằng Chrome hoặc Edge, hoặc gõ lệnh ở ô dưới.", true); return; }
+    if (!SR) { cau("Trình duyệt này chưa nghe được giọng nói. Anh mở TISA Agent bằng Chrome hoặc Edge, hoặc gõ lệnh ở ô dưới.", true); return; }
     if (S.am && window.TISADoc) { TISADoc.moKhoa(); TISADoc.nong(); }
     S.nghe = true; S.hongMic = 0; ve(); chay();
   }
@@ -470,7 +470,7 @@
   }
 
   // ---------------------------------------------------------------- nói lại (chỉ câu hỏi và câu trả lời; micro nghỉ trong lúc đó để không nghe chính mình)
-  // (01/01/2027) đọc bằng bộ giọng Việt của TISA BOT (tisa-doc.js), không dùng giọng đọc có sẵn của máy nữa.
+  // (01/01/2027) đọc bằng bộ giọng Việt của TISA Agent (tisa-doc.js), không dùng giọng đọc có sẵn của máy nữa.
   function imLang() { if (window.TISADoc) TISADoc.im(); if (S.noi) { S.noi = false; if (S.nghe) hen(chay, 120); } }
   function noi(t) {
     if (S.song || !S.am || !t || !window.TISADoc) return;      // đang có giọng ChatGPT thì máy chủ đưa câu cho ChatGPT đọc

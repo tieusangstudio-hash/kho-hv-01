@@ -1,5 +1,5 @@
 // ============================================
-// TISA BOT - Studio: Agents / Skills / Workflows
+// TISA Agent - Studio: Agents / Skills / Workflows
 // ============================================
 (function () {
   // Locale để định dạng số/ngày. Lấy từ i18n chứ KHÔNG khoá "vi-VN": người dùng đổi
@@ -952,7 +952,7 @@
                      open: "", merged: [], bodies: Object.create(null) };
 
   // Longest skill description: server/skill_router.SKILL_DESC_MAX (1,024, the Agent Skills standard, since
-  // 2026-11-27). TISA BOT finds skills by their whole description; past the cap the tail is ignored and POST /skills
+  // 2026-11-27). TISA Agent finds skills by their whole description; past the cap the tail is ignored and POST /skills
   // refuses to save, so the form counts for the writer. tests/python/test_trang_ky_nang.py pins both numbers equal.
   const SKILL_DESC_MAX = 1024;
   const _doDai = (s) => [...String(s || "").trim()].length;   // đếm như len() của Python
@@ -1290,7 +1290,7 @@
   }
 
   // Thanh xuất: hiện khi đã tick ít nhất một skill. Gói .zip đã sẵn cấu trúc chuẩn
-  // skills/<slug>/SKILL.md nên KHÔNG có ô chọn định dạng: cùng một gói nhập lại được vào TISA BOT
+  // skills/<slug>/SKILL.md nên KHÔNG có ô chọn định dạng: cùng một gói nhập lại được vào TISA Agent
   // và giải nén vào .claude là Claude Code dùng ngay.
   function veThanhChon() {
     const bar = document.getElementById("skBulk"); if (!bar) return;

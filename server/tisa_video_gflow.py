@@ -3,7 +3,7 @@
 gflow-cli (PyPI, ffroliva/gflow-cli, MIT, không phải của Google) dùng chính phiên Google Flow của người dùng:
 mỗi lệnh mở Chrome ẩn lấy vé reCAPTCHA rồi gửi thẳng tới Flow, tự tải kết quả về tệp.
 Một hồ sơ chỉ chạy được một lệnh một lúc, nên ở đây mọi lệnh đi qua một khoá chung (làm lần lượt).
-Cài riêng vào ~/.tisa-video/gflow (venv), không đụng thư viện của TISA BOT.
+Cài riêng vào ~/.tisa-video/gflow (venv), không đụng thư viện của TISA Agent.
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ _DA_EP_AN = {"ok": False}
 
 def ep_chay_ngam() -> None:
     """Ghi GFLOW_CLI_BROWSER_VISIBILITY=headless vào cấu hình chung của gflow (<home>/.env), để cả lệnh gflow
-    cộng sự gõ thẳng trong chat cũng chạy ẩn, không bật Chrome lên rồi tắt. Mỗi lần chạy TISA BOT làm một lần."""
+    cộng sự gõ thẳng trong chat cũng chạy ẩn, không bật Chrome lên rồi tắt. Mỗi lần chạy TISA Agent làm một lần."""
     g = lenh()
     if _DA_EP_AN["ok"] or not g:
         return
@@ -170,7 +170,7 @@ def _du_an() -> List[str]:
         pid = TEP_DU_AN.read_text().strip()
     except OSError:
         pid = ""
-    return ["--project", pid] if len(pid) >= 30 and all(c in "0123456789abcdef-" for c in pid) else ["--project-name", "TISA BOT"]
+    return ["--project", pid] if len(pid) >= 30 and all(c in "0123456789abcdef-" for c in pid) else ["--project-name", "TISA Agent"]
 
 
 def _nho_du_an(j: dict) -> None:
@@ -276,7 +276,7 @@ TEP_DONG_Y = Path.home() / ".tisa-video" / "gflow-dong-y-tai-video.command"
 def mo_terminal_dong_y() -> str:
     """Bước Flow đòi một lần trước khi tải video lên (đổi người, đổi trang phục giữ chuyển động...).
     gflow cố ý bắt CHÍNH CHỦ tài khoản gõ trong Terminal (xác nhận có quyền dùng các video tải lên),
-    nên TISA BOT không đồng ý thay: chỉ mở sẵn Terminal chạy lệnh, chủ đọc rồi tự gõ tên hồ sơ."""
+    nên TISA Agent không đồng ý thay: chỉ mở sẵn Terminal chạy lệnh, chủ đọc rồi tự gõ tên hồ sơ."""
     g = lenh()
     if not g:
         raise RuntimeError("Máy chưa cài gflow.")
@@ -287,7 +287,7 @@ def mo_terminal_dong_y() -> str:
     TEP_DONG_Y.parent.mkdir(parents=True, exist_ok=True)
     TEP_DONG_Y.write_text("""#!/bin/zsh
 clear
-echo "=== TISA BOT: đồng ý điều khoản tải video lên Google Flow (một lần) ==="
+echo "=== TISA Agent: đồng ý điều khoản tải video lên Google Flow (một lần) ==="
 echo ""
 echo "Flow hỏi một lần trước khi tải video lên: bạn có quyền dùng video đó không."
 echo "Chỉ CHỦ tài khoản Google đang đăng nhập gflow mới được xác nhận bước này."
@@ -296,7 +296,7 @@ echo "Không đồng ý thì gõ bất kỳ chữ gì khác (hoặc đóng cửa
 echo ""
 "%s" auth accept-upload-terms
 echo ""
-echo "Xong. Đóng cửa sổ này rồi quay lại TISA BOT."
+echo "Xong. Đóng cửa sổ này rồi quay lại TISA Agent."
 """ % ((": " + ten) if ten else "", g), encoding="utf-8")
     TEP_DONG_Y.chmod(0o755)
     subprocess.run(["open", "-a", "Terminal", str(TEP_DONG_Y)], check=False, timeout=30)
@@ -325,7 +325,7 @@ def lay_lai(media_id: str, ra: Path, bao: Optional[Callable[[str], None]] = None
         except RuntimeError as e:
             loi = e
     shutil.rmtree(tam, ignore_errors=True)
-    raise RuntimeError("Clip đã tạo trên Flow (đã trừ tín dụng) nhưng chưa tải về được. Mở Flow, dự án TISA BOT, tải clip tay rồi bấm ⬆ ở cảnh này, "
+    raise RuntimeError("Clip đã tạo trên Flow (đã trừ tín dụng) nhưng chưa tải về được. Mở Flow, dự án TISA Agent, tải clip tay rồi bấm ⬆ ở cảnh này, "
                        "hoặc chạy: gflow data download %s. (%s)" % (media_id, str(loi or "")[:150]))
 
 

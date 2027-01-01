@@ -16,11 +16,11 @@ Nâng cấp từ loop ĐƠN (loop_config.json) thành hệ N loop:
     auto_paused_reason trong state (không sửa file .md của user) + ghi log + báo Telegram
     nếu deps.notify được tiêm. Bật lại / bấm Run now sẽ xoá pause.
 
-Triết lý MỖI VÒNG giữ nguyên bản gốc: TISA BOT tự thức theo lịch, làm ĐÚNG MỘT việc cụ thể,
+Triết lý MỖI VÒNG giữ nguyên bản gốc: TISA Agent tự thức theo lịch, làm ĐÚNG MỘT việc cụ thể,
 tự kiểm chứng độc lập (mode=auto, giả định kết quả SAI), ghi log TISA/loop-log/.
 
 An toàn theo tools_profile:
-  - "vault-safe" (MẶC ĐỊNH): file tools + MCP do TISA BOT quản lý (POS/ads/lịch...) - loop ĐỌC
+  - "vault-safe" (MẶC ĐỊNH): file tools + MCP do TISA Agent quản lý (POS/ads/lịch...) - loop ĐỌC
     được dữ liệu thật để làm việc. cwd ghim vault. Bash/WebFetch/WebSearch/Task NGOÀI allowlist
     → bị chặn. Ở hai mức nhẹ (suggest/auto) hành động ra ngoài qua MCP bị chặn bằng 3 lớp:
     (a) deny_tools per-server của MCP (apply_mcp gắn --disallowedTools), (b) chỉ dẫn trong
@@ -183,7 +183,7 @@ class LoopDeps:
     # also chat= (the loop's owner_chat), so the incident is told where the job came from.
     incident_hook: Optional[Callable] = None
     # a loop made in a partner chat (`agent:` in its frontmatter) runs as that assistant.
-    # build_agent_prompt(brain, slug) -> system prompt, raises when the assistant is gone (the loop then runs as TISA BOT);
+    # build_agent_prompt(brain, slug) -> system prompt, raises when the assistant is gone (the loop then runs as TISA Agent);
     # finish_agent_run(brain, slug, task, output) -> output without the TISA_LESSON lines (written to its memory).
     build_agent_prompt: Optional[Callable[[str, str], str]] = None
     finish_agent_run: Optional[Callable[[str, str, str, str], str]] = None
@@ -360,7 +360,7 @@ class LoopFeature:
             "owner_chat": str(fm.get("owner_chat", "") or "").strip(),
             # 0.429.0: the chatbot whose turn created the loop ("" = the owner or TISA Core), for the Tasks page.
             "bot_id": str(fm.get("bot_id", "") or "").strip(),
-            # the Partners-page assistant this loop runs as ("" = TISA BOT), set when a partner chat made it.
+            # the Partners-page assistant this loop runs as ("" = TISA Agent), set when a partner chat made it.
             "agent": _agent_slug(fm.get("agent", "")),
             "notify": notify,
             "ambient_mcp": ambient_mcp,
@@ -796,7 +796,7 @@ class LoopFeature:
             ), ""
         if goal == "product":
             base = (
-                "MỤC TIÊU: TỰ CẢI THIỆN TISA BOT hữu dụng hơn với người dùng.\n"
+                "MỤC TIÊU: TỰ CẢI THIỆN TISA Agent hữu dụng hơn với người dùng.\n"
                 "Đọc log hội thoại gần đây (Memory/conversations) + các agent/workflow trong TISA/ + ghi chú phản hồi. "
                 "Nhận diện: người dùng hay vướng gì, yêu cầu lặp lại gì, thiếu agent/workflow/skill nào, chỗ nào gây khó. "
                 "KHÔNG sửa code server.\n"
@@ -808,7 +808,7 @@ class LoopFeature:
                     "hoặc ghi 1 note đề xuất cải tiến UX/tính năng vào '05 - Projects'. Báo cáo NGẮN: cải tiến gì, file nào, vì sao."
                 ), ""
             return base + (
-                "CHẾ ĐỘ ĐỀ XUẤT - chỉ đọc, không ghi. Liệt kê 3-5 cải tiến giá trị nhất để TISA BOT hữu dụng hơn (mỗi cái 1 dòng + lý do)."
+                "CHẾ ĐỘ ĐỀ XUẤT - chỉ đọc, không ghi. Liệt kê 3-5 cải tiến giá trị nhất để TISA Agent hữu dụng hơn (mỗi cái 1 dòng + lý do)."
             ), ""
         if goal == "custom":
             objective = (loop.get("body") or "").strip() or "Cải thiện vault theo cách hữu ích nhất bạn thấy."
@@ -837,7 +837,7 @@ class LoopFeature:
         verification run, which stays on the background model.
         - profile 'code' (nâng cao, chỉ đặt qua .md): Bash/Web + file, cwd=workspace, VẪN 0 MCP
           (fail-closed nếu không tạo được file MCP rỗng) - cho loop sửa mã repo.
-        - MẶC ĐỊNH (mọi loop tạo qua form): file tools + MCP do TISA BOT quản lý (POS/ads/lịch...).
+        - MẶC ĐỊNH (mọi loop tạo qua form): file tools + MCP do TISA Agent quản lý (POS/ads/lịch...).
           Loop ĐỌC được dữ liệu thật; ghi allowlist kèm 'mcp__<server>' để tool MCP gọi được.
           An toàn tiền/đơn dựa vào: (a) deny_tools per-server (apply_mcp gắn --disallowedTools),
           (b) chỉ dẫn cứng trong prompt, (c) mode suggest = chỉ tool đọc.
@@ -1012,7 +1012,7 @@ class LoopFeature:
             if paused_now:
                 body += f"\n\n⚠ **{patch['auto_paused_reason']}** - bật lại hoặc bấm Chạy ngay để tiếp tục."
             self._log_append(brain, {"title": title, "body": body})
-            # BÁO CÁO mỗi vòng cho NGƯỜI YÊU CẦU loop (mặc định của TISA BOT; đặt notify: false
+            # BÁO CÁO mỗi vòng cho NGƯỜI YÊU CẦU loop (mặc định của TISA Agent; đặt notify: false
             # trong frontmatter để tắt loop nào quá ồn). owner_chat rỗng → TISA Core của brain loop
             # (0.186.0; trước đây là ID Telegram đầu tiên).
             report_sent = False
@@ -1105,12 +1105,12 @@ class LoopFeature:
 
         sysprompt, as_agent = None, ""
         if loop.get("agent") and self.deps.build_agent_prompt:
-            # made in a partner chat -> this round runs as that assistant. Assistant gone -> plain TISA BOT.
+            # made in a partner chat -> this round runs as that assistant. Assistant gone -> plain TISA Agent.
             try:
                 sysprompt = await asyncio.to_thread(self.deps.build_agent_prompt, brain, loop["agent"])
                 as_agent = loop["agent"]
             except Exception as _e:
-                print(f"[loops] {slug}: assistant '{loop['agent']}' unavailable, running as TISA BOT: "
+                print(f"[loops] {slug}: assistant '{loop['agent']}' unavailable, running as TISA Agent: "
                       f"{type(_e).__name__}: {_e}", file=sys.stderr)
         if sysprompt is None:
             # 2026-11-09: built on a worker thread. It reads every skill, agent and plugin of the brain; on the event loop it

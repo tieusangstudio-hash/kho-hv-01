@@ -1,7 +1,7 @@
-"""TISA BOT's own secrets reach every Claude Code turn empty (child_env, after Harness2#37).
+"""TISA Agent's own secrets reach every Claude Code turn empty (child_env, after Harness2#37).
 
 The Agent SDK starts `claude` with the server's whole environment and only lets options override names, so the admin
-password or a TISA BOT token would be readable by a `printenv` the agent runs, and could land in a transcript or a log.
+password or a TISA Agent token would be readable by a `printenv` the agent runs, and could land in a transcript or a log.
 This adds each of those names to the options' env as an empty string.
 
 Lives in its own module on purpose: `claude_sdk_engine.py` is pinned byte for byte to the source the native trial path
@@ -16,7 +16,7 @@ _MARK = "_tisa_env_scrub"
 
 
 def add_to_options(opts):
-    """Blank TISA BOT's own secrets in built ClaudeAgentOptions, keeping every other override. Returns `opts`."""
+    """Blank TISA Agent's own secrets in built ClaudeAgentOptions, keeping every other override. Returns `opts`."""
     if opts is None or not hasattr(opts, "env"):
         return opts
     import child_env

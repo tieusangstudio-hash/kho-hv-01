@@ -49,7 +49,7 @@ Mở web mới của nền tảng: `tisa_browser_do op=hoi_mo ly_do=... trang=[{
 ## 4. "Nối Telegram để báo đơn" (DỄ)
 
 Hai nghĩa khác nhau, hỏi một câu để chọn:
-- **(A) TISA BOT báo kết quả/nhắc hẹn/đơn mà TISA biết về điện thoại anh**: Kênh Admin Telegram.
+- **(A) TISA Agent báo kết quả/nhắc hẹn/đơn mà TISA biết về điện thoại anh**: Kênh Admin Telegram.
   1. **[NGƯỜI]** (hoặc `hoi_mo` web.telegram.org) trong Telegram: **@BotFather** `/newbot`, lấy token; **@userinfobot** lấy Chat ID. Bắt đầu chat với bot, bấm Start.
   2. `tisa_ui action=open_page` trang Kênh Admin; `ui_tisa` tìm tab Telegram; `chon_o truong="Bot token"` rồi `dan_vao_tisa` (token đi kín); điền Chat ID; `lenh=bam nhan="Lưu & bật"`.
   3. Đợi dòng trạng thái "Bot đang nhận tin" (Gửi test không đủ); nhắn bot một câu để kiểm. Lỗi 409 = token chạy nơi khác.
@@ -66,7 +66,7 @@ Chọn theo việc (hỏi một câu):
 - **Đọc/ghi bảng tính** (doanh thu, tồn kho): thẻ Google Sheets (Service account, nhanh nhất). **Gmail + Lịch + Drive + Docs + Sheets trong một**: Google Workspace (máy có màn hình). **Chỉ Lịch/Gmail**: hai thẻ remote.
 - **Tải tệp lớn, đổi tên hàng loạt trên Drive**: `tisa_drive_do` (kịch bản dưới).
 1. `ui_tisa lenh=mo_the ten="Google" dich_vu="Google Sheets"` rồi `lenh=xem` để biết ô cần điền (service account JSON + ID thư mục). Kiểm máy có `uv` (cần cho Sheets/Search Console): thiếu thì báo cài `winget install astral-sh.uv` (Windows).
-2. `hoi_mo` console.cloud.google.com; **[NGƯỜI]** đăng nhập Google, đồng ý Điều khoản Cloud lần đầu. Dự án có sẵn thì dùng lại; chưa có: New Project "TISA BOT".
+2. `hoi_mo` console.cloud.google.com; **[NGƯỜI]** đăng nhập Google, đồng ý Điều khoản Cloud lần đầu. Dự án có sẵn thì dùng lại; chưa có: New Project "TISA Agent".
 3. Bật **Google Sheets API** (và Drive API nếu cần). IAM và Admin, Service Accounts, Create, Keys, Add key, JSON (tải về, KHÔNG đọc ra chat). Dán vào ô JSON: `dan_vao_tisa` (nếu thẻ có ô kéo thả file thì anh kéo thả).
 4. Share bảng tính hoặc thư mục Drive cho email của service account (Editor nếu muốn ghi). Dán ID thư mục. `lenh=bam nhan="Kết nối"`.
 5. Kiểm chỉ đọc: liệt kê một sheet, đọc 3 dòng đầu. Mặc định thẻ Sheets ở Ghi nháp; hạ xuống Chỉ đọc nếu chỉ cần xem.
@@ -79,7 +79,7 @@ Chọn theo việc (hỏi một câu):
 
 Hiện trạng trong app: connector Cloudflare có (API token hoặc OAuth), skill `ts-dua-web-len-mang` trong `[app]` chỉ dạy Vercel, gói "Cloudflare Deploy (Wrangler)" nằm ở TISA Store. Phần deploy bằng Wrangler cần xác minh trong mã/Store trước khi hứa với anh.
 1. `tisa_connections` xem thẻ Cloudflare đã nối chưa. Chưa: `ui_tisa lenh=mo_the ten="Cloudflare"`. Đường nhanh: thẻ "Cloudflare (đăng nhập web)" (OAuth, tick quyền ngay trên Cloudflare). Cần Wrangler: thẻ API token.
-2. `hoi_mo` dash.cloudflare.com/profile/api-tokens; **[NGƯỜI]** đăng nhập. Create Custom Token (tên "TISA BOT"): Account Workers Scripts Edit, Cloudflare Pages Edit, Workers KV Edit, R2 Edit, D1 Edit, Account Settings Read; Zone DNS Edit, Zone Read. Account Resources: tài khoản anh. Zone Resources: đúng miền cần dùng. KHÔNG bật lọc IP.
+2. `hoi_mo` dash.cloudflare.com/profile/api-tokens; **[NGƯỜI]** đăng nhập. Create Custom Token (tên "TISA Agent"): Account Workers Scripts Edit, Cloudflare Pages Edit, Workers KV Edit, R2 Edit, D1 Edit, Account Settings Read; Zone DNS Edit, Zone Read. Account Resources: tài khoản anh. Zone Resources: đúng miền cần dùng. KHÔNG bật lọc IP.
 3. Token chỉ hiện MỘT lần: `ui_tisa lenh=chon_o truong="API token (Cloudflare)"` rồi `dan_vao_tisa tu_tab tu_id`; Account ID để trống nếu chỉ một tài khoản. `lenh=bam nhan="Kết nối"`, đợi đèn xanh, Kiểm tra.
 4. Kiểm chỉ đọc qua MCP Cloudflare (`https://mcp.cloudflare.com/mcp`): liệt kê zone/Workers. Thiếu quyền mảng nào thì Edit token thêm quyền, không tạo mới.
 5. Deploy: engine Claude có shell riêng, chạy `npx wrangler deploy` hoặc `wrangler pages deploy` trong thư mục dự án (engine API: `tisa_run_command` chỉ có khi chat gắn thư mục làm việc). Khóa cho Wrangler: biến `CLOUDFLARE_API_TOKEN` do anh tự đặt trong cửa sổ lệnh của anh (không dán chat); đường lấy khóa từ Keychain cho shell: cần xác minh trong mã (`secret_guard.py` chặn lệnh chạm file bí mật của TISA, không rõ về Keychain). `wrangler login` (OAuth) KHÔNG sửa được DNS.
@@ -118,7 +118,7 @@ Hiện trạng trong app: connector Cloudflare có (API token hoặc OAuth), ski
 1. Nói rõ rủi ro (API không chính thức `zca-js`, nick có thể bị hạn chế/khóa); khuyên **tài khoản phụ**; hỏi anh đồng ý. Nếu chỉ cần khách nhắn vào bot: dùng Zalo Bot/OA (kịch bản 3), không dùng cái này.
 2. Máy có Node.js 20+ (`tisa_run_command`/shell: `node -v`); thiếu thì nhờ cài từ nodejs.org.
 3. `ui_tisa lenh=mo_the ten="Zalo Agent MCP"`; `lenh=bam nhan="Tôi hiểu rủi ro, hiện mã QR"` (QR sống ~3 phút).
-4. Chụp màn hình (`tisa_desktop_look op=screenshot ung_dung="TISA BOT"` nếu cần) cho anh thấy mã; **[NGƯỜI]** quét QR bằng Zalo điện thoại và xác nhận đăng nhập (`wait_user`/`cho_nguoi_that`).
+4. Chụp màn hình (`tisa_desktop_look op=screenshot ung_dung="TISA Agent"` nếu cần) cho anh thấy mã; **[NGƯỜI]** quét QR bằng Zalo điện thoại và xác nhận đăng nhập (`wait_user`/`cho_nguoi_that`).
 5. `tisa_connections`: tài khoản hiện đèn xanh; thử chỉ đọc `zalo_list_threads` rồi `zalo_get_messages`.
 6. Quyền mặc định `full` (để gửi tin): hạ xuống Ghi nháp/Chỉ đọc nếu chỉ cần đọc (menu chip). Gửi `zalo_send_message` chỉ khi anh nói rõ nội dung + người nhận.
 7. Muốn có tin cũ trong Hộp thư: Chatbot, thẻ tài khoản Zalo, **Nhập tin cũ** (khoảng 2 tuần, tối đa 5.000 tin).
@@ -129,7 +129,7 @@ Hiện trạng trong app: connector Cloudflare có (API token hoặc OAuth), ski
 
 **TikTok Ads**
 1. Báo trước: TikTok duyệt app vài giờ đến vài ngày (không rút ngắn được); làm phần không chờ trước. Cần quyền Admin nhà quảng cáo.
-2. `hoi_mo` business-api.tiktok.com/portal; **[NGƯỜI]** đăng nhập TikTok For Business. My Apps, Create New App: tên "TISA BOT", Advertiser redirect URL `https://localhost`, quyền Ads Management + Reporting, gửi duyệt. Báo anh, dừng; anh quay lại nói khi đã duyệt.
+2. `hoi_mo` business-api.tiktok.com/portal; **[NGƯỜI]** đăng nhập TikTok For Business. My Apps, Create New App: tên "TISA Agent", Advertiser redirect URL `https://localhost`, quyền Ads Management + Reporting, gửi duyệt. Báo anh, dừng; anh quay lại nói khi đã duyệt.
 3. Khi duyệt: mở "Advertiser authorization URL", **[NGƯỜI]** Confirm các tài khoản; auth_code nằm trên thanh địa chỉ (trang lỗi không sao). "Get access token" (App ID + Secret) ra `access_token` và `advertiser_id`.
 4. `ui_tisa lenh=mo_the ten="TikTok"`; dán Advertiser ID và Access Token bằng `chon_o` + `dan_vao_tisa`; `lenh=bam nhan="Lưu và kiểm tra"`. Hoặc trang **Quảng Cáo**, thêm tài khoản TikTok bằng API (`ma_tk`, `token`).
 5. Cần `uv` cho thẻ MCP. Kiểm chỉ đọc: liệt kê tài khoản, chiến dịch, báo cáo.

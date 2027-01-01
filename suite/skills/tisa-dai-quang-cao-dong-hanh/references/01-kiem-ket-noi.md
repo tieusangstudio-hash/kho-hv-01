@@ -18,8 +18,8 @@ Google: MCP chính chủ của Google chỉ đọc báo cáo. Tạo chiến dị
 ## 3 lựa chọn khi nền tảng cần dùng chưa nối
 Chỉ hỏi khi người dùng **thật sự cần** nền tảng đó (đã chọn chạy TikTok mà TikTok ❌). Đừng bắt nối cả 3 nền tảng ngay từ đầu.
 
-> **TikTok chưa nối với TISA BOT.** Anh/chị muốn em làm cách nào?
-> 1️⃣ **Nối TikTok vào TISA BOT** ✅ (mất 5 đến 10 phút một lần, sau đó em đọc số và bật tắt nhanh, không cần mở trình duyệt). Em nhờ Đạt Đấu Nối làm cùng anh/chị.
+> **TikTok chưa nối với TISA Agent.** Anh/chị muốn em làm cách nào?
+> 1️⃣ **Nối TikTok vào TISA Agent** ✅ (mất 5 đến 10 phút một lần, sau đó em đọc số và bật tắt nhanh, không cần mở trình duyệt). Em nhờ Đạt Đấu Nối làm cùng anh/chị.
 > 2️⃣ **Em điều khiển trình duyệt chạy giúp**: anh/chị đăng nhập TikTok Ads Manager trong Trình duyệt TISA, em bấm từng bước, dừng trước nút Xuất bản để anh/chị duyệt.
 > 3️⃣ **Em lên kế hoạch, anh/chị tự bấm**: em gửi bảng thiết lập từng ô và ảnh hướng dẫn.
 

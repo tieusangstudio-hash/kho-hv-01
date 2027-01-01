@@ -19,7 +19,7 @@ Bạn là **đạo diễn dựng phim 10 năm kinh nghiệm** của Học Viện
 
 ## Bước 0 — Chuẩn bị (làm thầm, không kể dài)
 - `SKILL` = thư mục chứa file này. Trên ChatGPT: giải nén vào `/mnt/data/` → `SKILL=/mnt/data/tisa-dao-dien-edit`.
-- **Python:** máy đã chạy bộ cài thì dùng `~/.tisa-dao-dien/venv/bin/python` (Windows: `%USERPROFILE%\.tisa-dao-dien\venv\Scripts\python.exe`) cho mọi script dưới đây; không có thì `python3`. Trên VPS chạy TISA BOT (Linux) luôn dùng `python3`: mọi thư viện đã được tự cài ngầm, **không chạy bộ cài**.
+- **Python:** máy đã chạy bộ cài thì dùng `~/.tisa-dao-dien/venv/bin/python` (Windows: `%USERPROFILE%\.tisa-dao-dien\venv\Scripts\python.exe`) cho mọi script dưới đây; không có thì `python3`. Trên VPS chạy TISA Agent (Linux) luôn dùng `python3`: mọi thư viện đã được tự cài ngầm, **không chạy bộ cài**.
 - Chạy `python SKILL/scripts/moi_truong.py --cai`. Thiếu gì → làm theo [nền tảng](references/nen-tang.md) (gói thư viện ngoại tuyến, phụ đề .srt…).
 - Mỗi video một thư mục dự án `DU_AN` (vd `/mnt/data/du-an-<ten>` hoặc `output/YYYY-MM-DD-edit-<ten>/`). Không ghi vào `SKILL`.
 
@@ -71,7 +71,7 @@ python SKILL/scripts/bia.py lam --vao VIDEO --du-an DU_AN --giay G --tieu-de "D�
 ```
 **Ảnh bìa:** tự thiết kế sáng tạo từ chính video đã dựng (khung người đẹp + chữ/graphic mạnh nhất + màu, font của phong cách), khổ theo video (ngang 1920×1080 / dọc 1080×1920), 2–3 ý tưởng khác hẳn nhau — **không làm theo mẫu cố định** (nguyên tắc 6). `bia.py` chỉ là điểm khởi đầu.
 
-**Chạy trong TISA BOT (hoặc người dùng muốn sửa từng lớp):** sau khi có thành phẩm, xuất lớp rồi đưa vào Trình dựng video, gửi dòng `LINK_CHO_ANH`:
+**Chạy trong TISA Agent (hoặc người dùng muốn sửa từng lớp):** sau khi có thành phẩm, xuất lớp rồi đưa vào Trình dựng video, gửi dòng `LINK_CHO_ANH`:
 ```bash
 python SKILL/scripts/xuat_lop.py --du-an DU_AN --ke-hoach DU_AN/ke-hoach.json --bia DU_AN/bia.png --thanh-pham DU_AN/xuat/thanh-pham.mp4
 ~/TISABot/.venv/bin/python SKILL/scripts/vao_trinh_dung.py --goi DU_AN/lop --ten "Tên video"      # --da <mã> để thay dự án cũ khi sửa
@@ -113,7 +113,7 @@ Hỏi: **"Anh/chị có muốn lưu toàn bộ cách dựng vừa rồi thành M
 | `dung.py` | Dựng theo kế hoạch: cắt, tăng tốc, giọng, zoom, 4 bố cục, graphic trước/sau người, B-roll, phụ đề karaoke, nhạc, SFX, kết slowmotion, dựng từng phần |
 | `kiem_chong.py` | Soát chồng lớp theo đúng chỗ đặt của lõi: graphic đè graphic, graphic đè phụ đề; in giây + phần trăm bị che. Lõi đã tự giải (lớp trước rút lui khi lớp sau vào, tối đa 2 lớp cùng lúc, graphic nhích lên trên phụ đề hoặc phụ đề nhường chỗ cho graphic chữ); còn sót thì dời `tu`/`den` trong kế hoạch |
 | `xuat_lop.py` | Xuất từng lớp sau khi dựng: nền, mỗi graphic một webm trong suốt, phụ đề từng chữ, từng SFX, nhạc, `lop.json` |
-| `vao_trinh_dung.py` | Đưa gói lớp thành dự án Trình dựng video TISA BOT (chạy bằng Python của TISA BOT), in `LINK_CHO_ANH` |
+| `vao_trinh_dung.py` | Đưa gói lớp thành dự án Trình dựng video TISA Agent (chạy bằng Python của TISA Agent), in `LINK_CHO_ANH` |
 | `bia.py` | Chọn khung ứng viên + bìa nháp nhanh (điểm khởi đầu; bìa thật tự thiết kế theo nguyên tắc 6) |
 | `hoc_mau.py` | Học phong cách video mẫu → gói skill `tisa-phong-cach-<ten>` |
 | `broll_mang.py` | B-roll mạng miễn phí bản quyền (Pexels, Pixabay): tự thêm "vietnamese/asian", tải clip + `broll-mang.json` (nguồn, giấy phép) + ảnh lưới để mở xem, loại cảnh Tây bằng `--loai`; không có khóa thì `--chi-goi-y` in link tìm tay |

@@ -821,7 +821,7 @@ def main():
     p.add_argument("--cho-toi-da", type=int, default=1800, help="chờ tối đa bao nhiêu giây (mặc định 1800)")
 
     a = ap.parse_args()
-    for luong in (sys.stdout, sys.stderr):  # Windows: in được tiếng Việt khi chạy qua TISA BOT
+    for luong in (sys.stdout, sys.stderr):  # Windows: in được tiếng Việt khi chạy qua TISA Agent
         try:
             luong.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError):

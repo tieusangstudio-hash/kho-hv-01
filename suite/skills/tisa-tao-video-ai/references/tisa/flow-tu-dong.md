@@ -3,11 +3,11 @@
 Dùng khi học viên chọn cách C (điều khiển Chrome trên Flow) ở chặng 1. Cách B (gflow, chạy ngầm) xem `01-cach-tao-clip.md` mục 3. Em điều khiển Chrome của chính học viên, đã đăng nhập tài khoản Google có Flow (gói Google AI Pro/Ultra hoặc tín dụng Flow). Em tự làm: tạo **5 mẫu KOL/KOC**, **ảnh khung đầu** từng cảnh, **clip demo**, **cả lô clip**, tải hết về đúng thư mục dự án để dựng. Học viên chỉ đăng nhập một lần và bấm những gì em không được bấm (CAPTCHA, mua tín dụng, đồng ý điều khoản).
 
 Công cụ: `scripts/tisa/flow.py` (chỉ cần Python có sẵn) + `scripts/mo_chrome.py`. Hồ sơ giao diện Flow, lỗi hay gặp: `tools/flow.md`. Nguyên tắc chung: `references/08-dieu-khien-cong-cu.md`.
-Trong TISA BOT: làm theo mục cuối (dùng Trình duyệt TISA, không dùng `mo_chrome.py`).
+Trong TISA Agent: làm theo mục cuối (dùng Trình duyệt TISA, không dùng `mo_chrome.py`).
 
 ## 0. Thư mục dự án (làm ĐẦU TIÊN, trước mọi lệnh khác)
 `flow.py du-an "Tên video"` tạo một thư mục dự án chuẩn và ghi nhớ nó; mọi tệp tải từ Flow tự vào đây, **không bao giờ bật hộp "Lưu thành" của máy, không rải tệp ra Tải về/Desktop**.
-Ở Bộ Não (TISA BOT) thư mục nằm trong `04-ket-qua/YYYY-MM/YYYY-MM-DD-ten-video/`; ngoài TISA BOT thì `~/Movies/TISA Video/…` (Windows: `Videos`).
+Ở Bộ Não (TISA Agent) thư mục nằm trong `04-ket-qua/YYYY-MM/YYYY-MM-DD-ten-video/`; ngoài TISA Agent thì `~/Movies/TISA Video/…` (Windows: `Videos`).
 ```
 00-phieu.md       phiếu dự án + tiến độ (đánh dấu từng bước)
 01-kich-ban/      kịch bản, lời thoại · prompts/C01.txt …
@@ -79,8 +79,8 @@ CAPTCHA, "hoạt động bất thường", "Verify it's you" · trang đăng nh�
 ## 8. Xong việc
 Chỉ ngắt kết nối (script tự ngắt sau mỗi lệnh). Không tắt Chrome của luồng nếu học viên chưa bảo. Nhắc học viên: làm xong video thì tắt cửa sổ Chrome ngầm (`mo_chrome.py --liet-ke` để xem).
 
-## Trong TISA BOT
-Flow luôn làm trên **một cửa sổ riêng tên "Chrome Google Flow"**: Chrome thật, hồ sơ riêng, đăng nhập Google một lần là giữ mãi. TISA BOT tự tạo nó và ghi luồng `flow1` cho `flow.py`.
+## Trong TISA Agent
+Flow luôn làm trên **một cửa sổ riêng tên "Chrome Google Flow"**: Chrome thật, hồ sơ riêng, đăng nhập Google một lần là giữ mãi. TISA Agent tự tạo nó và ghi luồng `flow1` cho `flow.py`.
 - **KHÔNG** làm Flow trong khung Trình duyệt bên phải ô chat ("Trình duyệt ngầm"): nó chạy ẩn, Google chặn đăng nhập, trang đăng nhập hiện trống. **KHÔNG** dùng "Chrome của anh" (mở tab lạ, phải xin duyệt). Không đổi qua lại giữa các trình duyệt.
 - **Mở / đăng nhập**: `POST /tisa-video/api/studio/<id>/flow {lam: "mo"}` (hoặc chạy `flow.py kiem`: cửa sổ đang tắt thì tự bật). Chưa đăng nhập (`dang_nhap: false`, hay trang `flow.google.com/about`): nhắn học viên đăng nhập Google **trong cửa sổ "Chrome Google Flow" vừa hiện trên màn hình** (không phải tab Chrome khác, không phải khung bên phải ô chat), xong gõ "xong". Chỉ cần làm một lần cho máy này.
 - **Clip**: luồng tự làm clip của Studio (`POST …/tao {viec: "video", ids: [...]}` với `che_do: "flow"`): tự bấm, tự chờ, tự bấm Tải và bắt tệp (không hộp Lưu), gắn đúng cảnh trên chính cửa sổ đó. Clip nằm trong Studio; khi xong cả lô, chép bản lưu trữ sang `04-clip-goc/Cxx-v1.mp4` của thư mục dự án (`cp`), để thư mục dự án luôn đủ mọi thứ.

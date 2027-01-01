@@ -136,7 +136,7 @@ def kiem_whisper():
     ver = getattr(faster_whisper, "__version__", "?")
     cache = thu_muc_cache_hf()
     mo_hinh = sorted(p.name.replace("models--", "").replace("--", "/") for p in cache.glob("models--*faster-whisper*")) if cache.is_dir() else []
-    mo_hinh += ["%s (có sẵn trong TISA BOT)" % t for t in ("small", "medium", "large-v3-turbo") if bo_nghe.co_mo_hinh(t)]
+    mo_hinh += ["%s (có sẵn trong TISA Agent)" % t for t in ("small", "medium", "large-v3-turbo") if bo_nghe.co_mo_hinh(t)]
     gpu = ""
     try:
         import ctranslate2

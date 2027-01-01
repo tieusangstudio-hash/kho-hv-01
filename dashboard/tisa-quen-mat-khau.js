@@ -1,4 +1,4 @@
-/* Quên mật khẩu ở màn đăng nhập TISA BOT: gửi MÃ 6 số về Zalo admin đã nối, nhập mã + mật khẩu mới ngay tại đây.
+/* Quên mật khẩu ở màn đăng nhập TISA Agent: gửi MÃ 6 số về Zalo admin đã nối, nhập mã + mật khẩu mới ngay tại đây.
    Server: server/tisa_quen_mat_khau.py (/auth/quen/*). Không bao giờ nhận hay hiện lại mật khẩu cũ (mật khẩu được băm một chiều). */
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
   function api(url, body) {
     var o = { credentials: "same-origin" };
     if (body !== undefined) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
-    return fetch(url, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { ok: false, loi: "Không kết nối được với TISA BOT." }; });
+    return fetch(url, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { ok: false, loi: "Không kết nối được với TISA Agent." }; });
   }
   function css() {
     if ($("qmkCss")) return;

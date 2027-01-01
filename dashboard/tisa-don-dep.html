@@ -82,7 +82,7 @@ tr.het td { background: color-mix(in srgb, var(--do) 6%, transparent); }
     <p class="mo" id="luatDuyet"></p>
     <div class="cs" id="cs"></div>
     <details><summary>Thư mục ngoài bộ não cho tự dọn, thư mục khóa hẳn</summary>
-      <p class="mo">Mỗi dòng một thư mục. Vd thư mục xuất ảnh của một phần mềm khác mà anh muốn TISA BOT tự dọn bản nháp.</p>
+      <p class="mo">Mỗi dòng một thư mục. Vd thư mục xuất ảnh của một phần mềm khác mà anh muốn TISA Agent tự dọn bản nháp.</p>
       <p><b>Cho tự dọn thêm</b></p><textarea id="vungDon"></textarea>
       <p><b>Khóa hẳn (không bao giờ dọn)</b></p><textarea id="vungKhoa"></textarea>
     </details>
@@ -132,7 +132,7 @@ tr.het td { background: color-mix(in srgb, var(--do) 6%, transparent); }
     var o = { method: body === undefined ? "GET" : "POST", credentials: "same-origin", headers: {} };
     if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
     return fetch(url, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lời lạ (" + r.status + ")" }; }); })
-      .catch(function () { return { ok: false, error: "Không nối được TISA BOT" }; });
+      .catch(function () { return { ok: false, error: "Không nối được TISA Agent" }; });
   }
   function dl(b) { b = +b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : b + " B"; }
   function gio(t) { if (!t) return ""; return new Date(t * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); }

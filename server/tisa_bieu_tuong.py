@@ -1,6 +1,6 @@
 """tisa_bieu_tuong.py - biểu tượng ứng dụng luôn khớp logo người dùng tải lên (V2.78, chủ báo 12/11/2026).
 
-Trước đây tab trình duyệt đã theo logo (/brand-logo), nhưng khi cài TISA BOT thành ứng dụng (icon dưới Dock, Launchpad,
+Trước đây tab trình duyệt đã theo logo (/brand-logo), nhưng khi cài TISA Agent thành ứng dụng (icon dưới Dock, Launchpad,
 màn hình chính điện thoại) thì icon lấy từ manifest tĩnh với logo TISA mặc định, nên đổi logo xong icon ứng dụng vẫn cũ.
 
 Ở đây:
@@ -91,7 +91,7 @@ def manifest() -> dict:
     try:
         doc = json.loads((_DASH / "manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        doc = {"name": "TISA BOT", "short_name": "TISA", "id": "/", "start_url": "/", "scope": "/", "display": "standalone"}
+        doc = {"name": "TISA Agent", "short_name": "TISA", "id": "/", "start_url": "/", "scope": "/", "display": "standalone"}
     p = _logo_tuy_chinh()
     ma = _ma(p)
     kieu = _MEDIA.get(p.suffix.lower(), "image/png") if p is not None else "image/png"

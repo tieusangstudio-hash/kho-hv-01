@@ -1,4 +1,4 @@
-// Ảnh đại diện cộng sự của TISA BOT: khung có màu riêng và biểu tượng theo vai trò, không dùng hình có mắt của linh vật.
+// Ảnh đại diện cộng sự của TISA Agent: khung có màu riêng và biểu tượng theo vai trò, không dùng hình có mắt của linh vật.
 (function () {
   "use strict";
   var VAI_TRO = [

@@ -2,12 +2,12 @@
 
 Ba thứ module này chịu trách nhiệm, và cả ba đều là chỗ dễ hỏng im lặng:
 
-1. **VÒNG ĐỜI.** Bật/tắt phải có tác dụng NGAY, không đòi khởi động lại TISA BOT. Bot chăm sóc
+1. **VÒNG ĐỜI.** Bật/tắt phải có tác dụng NGAY, không đòi khởi động lại TISA Agent. Bot chăm sóc
    khách nói bậy một câu thì phải tắt được trong ba giây. Nên bật = tạo task, tắt = huỷ task,
    sửa token = huỷ RỒI mới tạo lại (đảo thứ tự là có lúc hai poller cùng sống trên một token,
    Telegram trả 409 và CẢ HAI cùng chết).
 
-2. **PROMPT.** Bot KHÔNG dùng system prompt của TISA BOT - prompt đó dạy cách điều phối, ghi
+2. **PROMPT.** Bot KHÔNG dùng system prompt của TISA Agent - prompt đó dạy cách điều phối, ghi
    vault, giao việc, toàn thứ bot khách hàng không được làm. Nó dùng prompt của chính Agent nó
    trỏ tới, cộng luật trả lời khách.
 
@@ -97,7 +97,7 @@ def _poller_dau(bot_id: str):
     return None
 # (bot_id, chat_id) -> số lượt BÍ LIÊN TIẾP. Trả lời được một câu là về 0.
 _BI_LIEN_TIEP: Dict[tuple, int] = {}
-# bot_id đã có một mẩu thư "bot đang lỗi" trong chuông thông báo của TISA BOT và chưa chạy lại được
+# bot_id đã có một mẩu thư "bot đang lỗi" trong chuông thông báo của TISA Agent và chưa chạy lại được
 # lượt nào. Một mẩu cho mỗi đợt hỏng: engine hết lượt thì mọi lượt đều gãy, báo hết là biến chuông
 # thành log lỗi.
 #
@@ -126,7 +126,7 @@ _DA_BAO_NHOM: set = set()
 # gọi bot gần như luôn là chủ hoặc người của chủ đang thử, và thứ họ nhận được là một con bot
 # "hỏng". Một câu, một lần mỗi nhóm, là đủ để biến một lỗi không thể chẩn đoán thành một việc
 # bấm một nút là xong.
-CAU_NHOM_CHUA_BAT = ("Em chưa được bật cho nhóm này ạ. Chủ bot mở trang Chatbot của TISA BOT, "
+CAU_NHOM_CHUA_BAT = ("Em chưa được bật cho nhóm này ạ. Chủ bot mở trang Chatbot của TISA Agent, "
                      "ở thẻ của em sẽ thấy nhóm này đang chờ, bấm **Cho phép** một cái là em "
                      "trả lời được ngay.")
 
@@ -136,7 +136,7 @@ CAU_NHOM_CHUA_BAT = ("Em chưa được bật cho nhóm này ạ. Chủ bot mở
 # phút ạ", rồi đổi sang "Anh chị đợi em chút xíu để em kiểm tra lại ạ.". Chủ repo bỏ hẳn ngày
 # 15/10/2026 (ảnh chụp Zalo: hết token là khách nhận câu "đợi em kiểm tra" mà không ai kiểm tra gì
 # cả): trục trặc kỹ thuật là việc của chủ, khách không cần biết. Chủ được báo ở chuông thông báo
-# của TISA BOT (`_bao_hop_thu`), lỗi gốc nằm trong nhật ký bot. Hằng số giữ lại chỉ để test và tài liệu cũ còn tham chiếu được; không đường nào gửi nó.
+# của TISA Agent (`_bao_hop_thu`), lỗi gốc nằm trong nhật ký bot. Hằng số giữ lại chỉ để test và tài liệu cũ còn tham chiếu được; không đường nào gửi nó.
 CAU_LUOT_HONG = "Anh chị đợi em chút xíu để em kiểm tra lại ạ."
 
 # Bí bao nhiêu lượt liên tiếp thì mới gọi người thật.
@@ -161,7 +161,7 @@ def wire(*, answer, brain_root, read_agent, session_probe=None, session_undo=Non
     đang nói để đọc ngữ cảnh, rồi gỡ dấu vết của lượt nháp khỏi bộ nhớ (xem `manual_answer`). Thiếu thì bản nháp vẫn chạy, chỉ
     không có ngữ cảnh lưu trong kho và không tự dọn.
 
-    `notify(text) -> awaitable` bỏ một mẩu thư vào chuông thông báo của TISA BOT (lượt bot hỏng, xem `_bao_hop_thu`).
+    `notify(text) -> awaitable` bỏ một mẩu thư vào chuông thông báo của TISA Agent (lượt bot hỏng, xem `_bao_hop_thu`).
     Thiếu thì lượt hỏng chỉ còn trong nhật ký bot và báo người trực.
 
     `transcribe(bytes, file name) -> awaitable dict` like `stt.groq_nghe` (0.433.0): hears what is said in a video a
@@ -193,7 +193,7 @@ def wire(*, answer, brain_root, read_agent, session_probe=None, session_undo=Non
 # ============================================================
 # Prompt của bot
 # ============================================================
-# Prompt của bot = prompt của chính Agent nó trỏ tới. TISA BOT KHÔNG chèn luật của mình vào.
+# Prompt của bot = prompt của chính Agent nó trỏ tới. TISA Agent KHÔNG chèn luật của mình vào.
 #
 # Bản 0.19.0 tới 0.20.1 đều chèn một khối "luật bắt buộc" đứng trên mọi hướng dẫn khác. Sai từ
 # gốc: người dùng đã viết quy định trong file Agent rồi, khối kia chỉ đè lên và cãi nhau với
@@ -213,7 +213,7 @@ _CO_TAI_LIEU = """
 """
 
 # Chế độ "chỉ tài liệu" là lựa chọn CỦA NGƯỜI DÙNG trên trang Chatbot, không phải mặc định của
-# TISA BOT. Ai bật nó là chủ động muốn bot im khi thiếu căn cứ (bot đọc giá, đọc chính sách), nên
+# TISA Agent. Ai bật nó là chủ động muốn bot im khi thiếu căn cứ (bot đọc giá, đọc chính sách), nên
 # ở đây mới có một câu chỉ dẫn - và chỉ ở đây.
 _KHONG_TAI_LIEU_CHAT = """
 ## Tài liệu trong brain của bạn
@@ -257,7 +257,7 @@ _LEAK_EDGE_AFTER = r"(?![\w-])"
 
 
 def _private_roots(cfg: dict = None) -> list:
-    """This server's own folders, as a customer must never see them: the install, TISA BOT's state, the home folder and
+    """This server's own folders, as a customer must never see them: the install, TISA Agent's state, the home folder and
     the bot's brain. Both slash styles, lower case."""
     import config as _cfg
     out = []
@@ -291,8 +291,8 @@ def leak_notice(text: str, cfg: dict = None) -> str:
         if m:
             where = t[m.start():m.start() + len(root)]
             return localefmt.chu(
-                f"Câu trả lời của bot có đường dẫn thư mục trên máy chủ ({where}). TISA BOT đã giữ lại, không gửi cho khách.",
-                f"The bot's answer named a folder on the server ({where}). TISA BOT held it back; the customer got nothing.")
+                f"Câu trả lời của bot có đường dẫn thư mục trên máy chủ ({where}). TISA Agent đã giữ lại, không gửi cho khách.",
+                f"The bot's answer named a folder on the server ({where}). TISA Agent held it back; the customer got nothing.")
     return ""
 
 
@@ -321,7 +321,7 @@ def engine_notice(text: str) -> str:
 # Zalo CÁ NHÂN của chủ (0.64.80). Khác Telegram/Zalo Bot ở chỗ người nhắn tới không chỉ là khách:
 # đây là nick chủ dùng hằng ngày nên bạn bè, người nhà, đồng nghiệp đều nhắn vào. Chủ đã chọn
 # (29/09) để bot TỰ QUYẾT có trả lời không thay vì bật công tắc từng người, nên quyết định đó phải
-# được nói cho model biết - và nó là chỉ dẫn duy nhất TISA BOT thêm vào prompt bot, chỉ ở kênh này.
+# được nói cho model biết - và nó là chỉ dẫn duy nhất TISA Agent thêm vào prompt bot, chỉ ở kênh này.
 #
 # 0.172.0: đoạn này là MẶC ĐỊNH, không phải luật đè lên chủ. Bản cũ đứng SAU file Agent và ra lệnh
 # trống ("chuyện riêng tư thì KHÔNG trả lời"), nên nó thắng luật chủ đã viết: Agent của một trung tâm
@@ -330,7 +330,7 @@ def engine_notice(text: str) -> str:
 # thẳng file Agent thắng; bot không có Agent, hoặc Agent không nói gì về loại tin đó, vẫn im an toàn.
 IM_LANG = "[IM_LANG]"
 _CAU_ZALO_CA_NHAN = f"""
-## Kênh này là Zalo CÁ NHÂN của chủ (mặc định của TISA BOT)
+## Kênh này là Zalo CÁ NHÂN của chủ (mặc định của TISA Agent)
 
 Bạn đang trả lời tin nhắn ở tài khoản Zalo cá nhân của chủ, và câu bạn gửi đi mang TÊN CHỦ.
 Người nhắn tới có thể là khách, nhưng cũng có thể là bạn bè, người nhà, đồng nghiệp của chủ.
@@ -363,7 +363,7 @@ hoặc lời nhờ giúp mà tài liệu ở trên trả lời được. Nếu l
 
 
 # Private 1-1 chat in "Tự đánh giá" mode (0.280.0, owner request 2026-10-22): a third outcome next to reply and
-# [IM_LANG]. On a hard question the bot used to guess or stall; now it stays quiet and the owner is told in the TISA BOT
+# [IM_LANG]. On a hard question the bot used to guess or stall; now it stays quiet and the owner is told in the TISA Agent
 # bell, with the customer's words and the bot's one-line note, so they answer by hand from the Bot inbox. Stands BEFORE
 # the Agent file like the personal Zalo paragraph: the owner's own rules read later and win.
 BAO_CHU = "[BAO_CHU]"
@@ -390,7 +390,7 @@ Chủ đã bật chế độ Tự đánh giá cho bot này. Với tin nhắn ri�
 - Viết `{BAO_CHU}` rồi MỘT câu ngắn cho chủ (người nhắn cần gì, vì sao bạn không tự trả lời) khi tin
   là việc thật cần hồi đáp nhưng bạn KHÔNG trả lời chắc chắn được: hướng dẫn vai và tài liệu không có
   thông tin đó, hoặc việc phải để chủ tự quyết (giá riêng, giảm giá, khiếu nại, hoàn tiền, hẹn lịch,
-  cam kết thay chủ). Đừng đoán, đừng hứa. Người nhắn không nhận được chữ nào từ bạn; TISA BOT báo cho chủ
+  cam kết thay chủ). Đừng đoán, đừng hứa. Người nhắn không nhận được chữ nào từ bạn; TISA Agent báo cho chủ
   để chủ trả lời tay.
 
 Hướng dẫn vai của chủ ở phần dưới LUÔN thắng đoạn này: hướng dẫn vai đã nói cách xử lý một loại tin
@@ -621,7 +621,7 @@ def build_bot_prompt(bot: dict, turn_meta: Optional[dict] = None) -> str:
     `turn_meta`: the channel message of the turn, read only to say whether its sender is the owner (bot_owner_identity,
     issue #2485). Without it (a preview) the sender is not the owner.
 
-    Không thêm luật nào của TISA BOT. Người dùng viết quy định trong file Agent; việc của hàm này
+    Không thêm luật nào của TISA Agent. Người dùng viết quy định trong file Agent; việc của hàm này
     là chuyển nguyên nó xuống, không phải bình luận thêm.
 
     Đọc Agent LÚC CHẠY chứ không chép vào bản ghi bot: sửa Agent ở trang Agents là bot đổi
@@ -661,7 +661,7 @@ def build_bot_prompt(bot: dict, turn_meta: Optional[dict] = None) -> str:
     # bot record is no longer read.
     phan.append("\nNGÔN NGỮ: trả lời bằng ĐÚNG ngôn ngữ khách đang nhắn.")
     # Kênh của LƯỢT này, do _make_answer_fn gắn vào. Chỉ Zalo cá nhân mới có thêm đoạn này, và nó đứng
-    # TRƯỚC file Agent: mặc định của TISA BOT đọc trước, luật của chủ đọc sau và thắng (0.172.0).
+    # TRƯỚC file Agent: mặc định của TISA Agent đọc trước, luật của chủ đọc sau và thắng (0.172.0).
     if (bot or {}).get("_kenh_luot") == "zalo_personal":
         phan.append(_CAU_ZALO_CA_NHAN)
         # Zalo labels of THIS chat (0.281.0): who the sender is to the owner, which the bot could not know before (a
@@ -942,7 +942,7 @@ async def nghe_cho_bot(meta: dict, cfg: dict) -> str:
 
     async def _one(url: str, i: int) -> str:
         if hear is None:
-            return "(khách gửi một tin thoại nhưng bạn không nghe được: TISA BOT chưa nối bộ nghe. Nhờ khách gõ chữ.) "
+            return "(khách gửi một tin thoại nhưng bạn không nghe được: TISA Agent chưa nối bộ nghe. Nhờ khách gõ chữ.) "
         with tempfile.TemporaryDirectory(prefix="tisa-voice-") as d:
             saved, why = await zalo_attachments.fetch_file({"url": url, "name": f"voice{i}.m4a"}, Path(d), AUDIO_MAX_BYTES)
             if not saved:
@@ -1463,7 +1463,7 @@ def full_turn_catch_up(sess: dict, cfg: dict, meta: dict, question: str, limit: 
     written since the previous turn. Capped like the group context. Never raises.
 
     `label` (issue #2264, `customer_label`) goes right in front of the question, after the note, in a group too: the
-    owner's prompt such a bot carries reads a bare "Xin chào" as the owner talking to TISA BOT."""
+    owner's prompt such a bot carries reads a bare "Xin chào" as the owner talking to TISA Agent."""
     m = meta or {}
     q = str(question or "")
     lq = (label + "\n" + q) if label else q
@@ -1550,7 +1550,7 @@ _STAFF_CHANNEL_LABEL = {"zalo_oa": "Zalo OA", "messenger": "Messenger"}
 # few seconds after the customer's message. A person does not answer within STAFF_AUTO_REPLY_S seconds.
 STAFF_YIELD_DEFAULT_S = 0
 STAFF_AUTO_REPLY_S = 10
-# Webhooks of one chat can reach TISA BOT out of order by a moment, so the channel's automatic reply may be stamped up to
+# Webhooks of one chat can reach TISA Agent out of order by a moment, so the channel's automatic reply may be stamped up to
 # this many seconds BEFORE the customer's message it answers.
 AUTO_REPLY_EARLY_S = 2
 _STAFF_AT: Dict[tuple, float] = {}      # (channel, account id, chat id) -> time of the staff member's last message
@@ -1602,7 +1602,7 @@ def note_staff_message(cfg: dict, meta: dict, sent_at: float, last_customer_at: 
     """Remember that a staff member just wrote in this chat. False when the message looks automatic: it came right
     after the customer's last message (`is_auto_reply`), or the inbox holds no customer message yet. The last case is
     not dropped (issue #2524): it is held, and the customer's turn decides (`staff_yielding`), because a welcome
-    message and a person answering a customer message that reaches TISA BOT late look the same at this point."""
+    message and a person answering a customer message that reaches TISA Agent late look the same at this point."""
     if last_customer_at is None:
         _keep_mark(_STAFF_HELD, _staff_key(cfg, meta), sent_at)
         return False
@@ -1615,7 +1615,7 @@ def note_staff_message(cfg: dict, meta: dict, sent_at: float, last_customer_at: 
 def _settle_held_staff(key: tuple, times: list) -> None:
     """A staff message held while the chat had no customer message (`note_staff_message`), judged now that the
     customer's turn is here. `times` = when the turn's messages were written, on the same clock as the staff message
-    (`received_at`: the channel's own time where it gives one, else when the message reached TISA BOT). Written before
+    (`received_at`: the channel's own time where it gives one, else when the message reached TISA Agent). Written before
     the customer's first message (beyond the out-of-order slack) = the page's welcome message: forgotten, as before.
     Written after it = a person answering the customer: it becomes a step-aside mark, and the usual rules apply to it
     (an automatic reply seconds after the message is still forgotten by `staff_yielding`)."""
@@ -1628,7 +1628,7 @@ def staff_yielding(cfg: dict, meta: dict, now: Optional[float] = None) -> bool:
     """True while the bot should stay out of this private chat because a staff member answered from the channel's own
     app less than `staff_yield_seconds` ago.
 
-    `meta["received_at"]` is when the customer's message reached TISA BOT (the transports set it; missing = now). A staff
+    `meta["received_at"]` is when the customer's message reached TISA Agent (the transports set it; missing = now). A staff
     message right after it (`is_auto_reply`) is the channel's automatic reply to this very message, recorded before
     the customer's turn got here: it is forgotten and the bot answers. A staff message seconds BEFORE it is a person
     the customer is answering, and the bot keeps out. A turn that gathered several messages carries each arrival in
@@ -1770,7 +1770,7 @@ def _dang_khac(chat_id: str) -> str:
     """Dạng CÒN LẠI của cùng một nhóm Telegram, hoặc "" nếu không có dạng nào khác.
 
     Nhóm thường có id `-123`; nâng lên siêu nhóm thì Telegram đổi thành `-100123`. Việc nâng
-    cấp xảy ra ngoài tầm với của TISA BOT (thêm quản trị viên, bật lịch sử cho thành viên mới,
+    cấp xảy ra ngoài tầm với của TISA Agent (thêm quản trị viên, bật lịch sử cho thành viên mới,
     nhóm đông lên) và không báo ai cả. Chủ khai id lúc còn là nhóm thường, hôm sau bot im -
     đúng kiểu hỏng mà không có manh mối nào để lần.
     """
@@ -2429,7 +2429,7 @@ def _make_event_fn(bot_id: str):
             return
         if loai in ("vao_nhom", "thay_nhom"):
             # `thay_nhom` = có tin bất kỳ về từ nhóm này. Nghe cả loại đó vì khi chế độ riêng
-            # tư của Telegram đang bật, tin nhắc tên KHÔNG chắc tới được TISA BOT, còn lệnh `/...`
+            # tư của Telegram đang bật, tin nhắc tên KHÔNG chắc tới được TISA Agent, còn lệnh `/...`
             # thì luôn tới. Không có nhánh này thì người dùng gõ /id trong nhóm, quay lại
             # dashboard, và vẫn không thấy nhóm nào để bấm cho phép - ngõ cụt hoàn toàn.
             cfg = chatbot_store.get_bot(bot_id)
@@ -2491,7 +2491,7 @@ def _chan_doan_nhom(bot_id: str, chat: str, meta: dict) -> str:
     ra đúng một triệu chứng - "nhắn riêng thì được, trong nhóm tag tên thì im re":
 
       1. Nhóm chưa được chủ cho phép.
-      2. Chế độ riêng tư của Telegram còn bật, nên tin nhắc tên không tới được TISA BOT.
+      2. Chế độ riêng tư của Telegram còn bật, nên tin nhắc tên không tới được TISA Agent.
       3. Bot chưa hỏi được danh tính của chính nó (getMe hỏng), nên không nhận ra tên mình.
 
     Người đứng trong nhóm không phân biệt được ba thứ đó, và ba thứ đó sửa khác nhau hoàn
@@ -2505,7 +2505,7 @@ def _chan_doan_nhom(bot_id: str, chat: str, meta: dict) -> str:
         return dong[0]
 
     if not _nhom_duoc_phep(cfg, chat, meta):
-        dong.append("Nhóm này **chưa được bật** cho em. Chủ bot mở trang Chatbot của TISA BOT, "
+        dong.append("Nhóm này **chưa được bật** cho em. Chủ bot mở trang Chatbot của TISA Agent, "
                     "thẻ của em sẽ thấy nhóm này đang chờ, bấm **Cho phép** một cái là xong.")
     else:
         dong.append("Nhóm này **đã được bật** cho em rồi ạ.")
@@ -2515,7 +2515,7 @@ def _chan_doan_nhom(bot_id: str, chat: str, meta: dict) -> str:
                     "nhận ra khi có người gọi tên em**. Chủ bot vào trang Chatbot tắt rồi bật "
                     "lại em giúp ạ.")
     elif tb is not None and not getattr(tb, "doc_moi_tin_nhom", False):
-        # Chế độ riêng tư chặn Ở PHÍA TELEGRAM, trước khi TISA BOT nhìn thấy tin nào. Không nói ra
+        # Chế độ riêng tư chặn Ở PHÍA TELEGRAM, trước khi TISA Agent nhìn thấy tin nào. Không nói ra
         # thì chủ chỉnh trong dashboard cả buổi mà không đổi được gì.
         dong.append("Chế độ riêng tư của Telegram đang **BẬT** cho em. Trong nhóm, thứ chắc "
                     "chắn tới được em là **lệnh `/...`** và **tin trả lời thẳng vào tin của "
@@ -2549,7 +2549,7 @@ def _make_command_fn(bot_cfg: dict):
     async def _cmd_goc(cmd, arg, chat, meta=None):
         c = (cmd or "").lstrip("/").lower()
         if c in ("start", "help"):
-            # KHÔNG gắn "của cửa hàng" vào sau tên bot. Bot tên "Coach kỷ luật" mà TISA BOT tự nối
+            # KHÔNG gắn "của cửa hàng" vào sau tên bot. Bot tên "Coach kỷ luật" mà TISA Agent tự nối
             # thành "Coach kỷ luật của cửa hàng" là áp nghề bán hàng cho một Agent huấn luyện -
             # đúng lỗi chủ repo đã bác ở 0.20.1, sót lại ở đây vì lệnh không đi qua prompt.
             return {"reply": f"Chào anh chị, em là {bot_cfg.get('name') or 'trợ lý'}. "
@@ -2596,7 +2596,7 @@ def _chat_link(bot_cfg: dict, meta: dict) -> str:
 
 
 def _goi_chu(bot_cfg: dict, ai: str, ly_do: str, meta: dict = None) -> bool:
-    """Bỏ một mẩu thư "bot cần người thật" vào chuông thông báo của TISA BOT. True nếu bỏ được.
+    """Bỏ một mẩu thư "bot cần người thật" vào chuông thông báo của TISA Agent. True nếu bỏ được.
 
     Thay cho tin Telegram gửi "người trực" (`handoff_to`) trước 0.171.2: chủ repo 16/10/2026 gom mọi
     cảnh báo của bot về một chỗ anh ấy thật sự xem. `meta` names the customer chat, so the bell opens it."""
@@ -2610,7 +2610,7 @@ def _goi_chu(bot_cfg: dict, ai: str, ly_do: str, meta: dict = None) -> bool:
 
 
 def _notify_owner(bot_cfg: dict, text: str, meta: dict = None) -> bool:
-    """Put `text` in the TISA BOT bell, opening the customer chat `meta` names when it has one. True when it went in."""
+    """Put `text` in the TISA Agent bell, opening the customer chat `meta` names when it has one. True when it went in."""
     fn = _deps.get("notify")
     if not fn:
         return False
@@ -2753,7 +2753,7 @@ def record_customer_message(cfg: dict, meta: dict, text: str) -> None:
 
 
 def _ghi_loi_tu_dong(bot_id: str, cfg: dict, meta: dict, text: str, loi: str) -> None:
-    """A Tự đánh giá turn failed (0.102.1): record it for the owner and ring the TISA BOT bell once, send nothing.
+    """A Tự đánh giá turn failed (0.102.1): record it for the owner and ring the TISA Agent bell once, send nothing.
 
     Before, the failure went out as "Em đang gặp trục trặc kỹ thuật..." tagged to whoever had written in the group,
     though that person never asked the bot anything."""
@@ -2771,7 +2771,7 @@ def _ghi_loi_tu_dong(bot_id: str, cfg: dict, meta: dict, text: str, loi: str) ->
 
 
 def _bao_hop_thu(bot_id: str, cfg: dict, meta: dict, loi: str) -> None:
-    """Lượt bot hỏng: một mẩu thư vào chuông thông báo của TISA BOT cho chủ, mỗi đợt hỏng một lần.
+    """Lượt bot hỏng: một mẩu thư vào chuông thông báo của TISA Agent cho chủ, mỗi đợt hỏng một lần.
 
     Khách không nhận gì (chủ repo 15/10/2026), nên đây là chỗ DUY NHẤT chủ biết khách vừa nhắn
     mà không được trả lời. Mẩu thư nói ai nhắn, ở đâu, lỗi gì và phải làm gì."""
@@ -2858,7 +2858,7 @@ def record_bot_message(cfg: dict, meta: dict, text: str, error: str = "", files=
 
 async def _tra_tai_lieu(bot_id: str, cfg: dict, text: str, chat_id: str = "") -> dict:
     """Tra brain của bot cho MỘT câu hỏi. Quét đĩa + chấm điểm là việc CHẶN, đẩy sang thread để
-    không chẹn event loop (poller của các bot khác và của cả TISA BOT đều chạy chung một loop).
+    không chẹn event loop (poller của các bot khác và của cả TISA Agent đều chạy chung một loop).
 
     `chat_id` (0.338.0): the chat of the message, from the channel, so that chat's scoped documents join the search
     (see `chatbot_grounding.scoped_docs`). "" searches the shared documents only."""
@@ -3407,7 +3407,7 @@ def _make_answer_fn(bot_id: str, reply_delay: bool = False):
                 _ghi_loi_tu_dong(bot_id, cfg, meta, text, f"{type(e).__name__}: {e}")
                 return {"text": "", "files": [], "im_lang": True}
             # Same handling as a failed turn returned as a string below: nothing to the customer, the
-            # owner hears it in the TISA BOT bell, the on-duty person as before.
+            # owner hears it in the TISA Agent bell, the on-duty person as before.
             out = f"{type(e).__name__}: {e}"
             nem_loi = True
         else:
@@ -3496,7 +3496,7 @@ def _make_answer_fn(bot_id: str, reply_delay: bool = False):
         # tin nhắn và chọn không nhân danh chủ trả lời. Ghi vào nhật ký để chủ soi lại được, nhưng
         # không gửi gì, không vào Hộp thư như một câu bot nói, không tính vào bộ đếm bí/gọi người.
         # Bot chose to stay quiet AND hand the message to the owner (0.280.0): same as [IM_LANG] towards the customer,
-        # plus the TISA BOT bell. Checked first: an answer holding both markers must still reach the owner.
+        # plus the TISA Agent bell. Checked first: an answer holding both markers must still reach the owner.
         if need_human is not None and (note is not None or IM_LANG.lower() in dap.lower()
                                        or not (dap.strip() or (out or {}).get("files"))):
             # Nothing for the customer, only the marker (or with [IM_LANG]/[BAO_CHU]): the same as [BAO_CHU], with the
@@ -3803,7 +3803,7 @@ def manual_meta(conv: dict, last: dict) -> dict:
 
 
 # The owner's instruction for "A.I. reply" (Chatbot v5). Only the model reads it; it never reaches the inbox or the customer.
-# The owner's order for one draft (Chatbot v5 "TISA BOT soạn"). Field report 2026-11-19: the owner typed "lịch đã xác nhận
+# The owner's order for one draft (Chatbot v5 "TISA Agent soạn"). Field report 2026-11-19: the owner typed "lịch đã xác nhận
 # 20h ngày 21 và ngày 22" and the draft still said "em chưa có lịch xác nhận, em đã nhờ anh Đại kiểm tra". The old note
 # only asked to write "theo đúng ý sau", sat BEFORE the customer's words, and lost to two other voices: the bot's own
 # earlier "I am checking" in the chat history, and "say you have no information" when no document matched. The owner
@@ -4019,7 +4019,7 @@ agent: {slug}
 ---
 # Câu trả lời chủ đã xác nhận
 
-TISA BOT tự ghi vào đây mỗi lần chủ gửi cho khách một câu trả lời mà chủ ra lệnh hoặc tự sửa ở Hộp thư. Mục mới nhất ở trên
+TISA Agent tự ghi vào đây mỗi lần chủ gửi cho khách một câu trả lời mà chủ ra lệnh hoặc tự sửa ở Hộp thư. Mục mới nhất ở trên
 cùng. Hai mục nói khác nhau về cùng một chuyện thì mục mới hơn là đúng. Tên khách trong câu đã gửi chỉ là của người đó,
 không dùng cho người khác. Chủ sửa hay xoá mục nào cũng được.
 """
@@ -4169,7 +4169,7 @@ class _ReadOnlyPolicyStore:
 
 def try_notes(cfg: dict, meta: dict, st: dict) -> list:
     """Ghi chú kèm kết quả thử mà chủ cần biết về KÊNH THẬT. Hiện chỉ có chế độ riêng tư của Telegram: lượt thử
-    chạy ngay trong TISA BOT nên luôn "tới" được bot, còn ngoài nhóm Telegram thật tin đó bị chặn từ phía Telegram
+    chạy ngay trong TISA Agent nên luôn "tới" được bot, còn ngoài nhóm Telegram thật tin đó bị chặn từ phía Telegram
     nếu không phải lệnh hay tin trả lời thẳng vào bot. Không nói ra thì thử thấy bot trả lời mà nhóm thật vẫn im."""
     notes = []
     co_tg = any(isinstance(a, dict) and a.get("channel") == "telegram" for a in (cfg.get("accounts") or []))
@@ -4447,7 +4447,7 @@ def start_bot(bot_id: str) -> tuple[bool, str]:
             commands=LENH_KHACH,      # menu của khách, KHÔNG phải menu quản trị của chủ
             precheck_fn=_gan_tai_khoan(_make_precheck_fn(bot_id), aid, 1),
             event_fn=_make_event_fn(bot_id),         # vào nhóm / bị đá / nhóm đổi id khi nâng cấp
-            # Bot này nói chuyện với KHÁCH, nên không được để lộ một dòng trạng thái nào của TISA BOT.
+            # Bot này nói chuyện với KHÁCH, nên không được để lộ một dòng trạng thái nào của TISA Agent.
             giau_trang_thai=True,
         )
         if kenh == "telegram":

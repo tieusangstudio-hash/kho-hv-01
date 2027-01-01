@@ -1,13 +1,13 @@
 """tisa_cong_su_ai.py (V4.19) - tài khoản "Cộng sự AI" để cộng sự vào Trình dựng video bằng Trình duyệt TISA.
 
-Vì sao: trang /tisa-video/ đòi đăng nhập TISA BOT. Cộng sự AI không được gõ mật khẩu, cũng không nên dùng chung phiên chủ
+Vì sao: trang /tisa-video/ đòi đăng nhập TISA Agent. Cộng sự AI không được gõ mật khẩu, cũng không nên dùng chung phiên chủ
 (toàn quyền). Chủ chọn (06/12/2026): một tài khoản nhân viên riêng, CHỈ có quyền Trình dựng video mức Dùng.
 
 Cách làm:
   - Tài khoản nhân viên id "nv_congsuai" (tên đăng nhập cong-su-ai) tự tạo một lần, quyền {video: Dùng}, các menu khác Ẩn.
     Không có mật khẩu dùng được (băm của một chuỗi ngẫu nhiên bỏ đi) nên không ai đăng nhập tay vào /nv/ được.
   - Mọi giới hạn do cổng phân quyền nhân viên (tisa_phan_quyen.py) lo: khoá API, cài đặt, tài khoản, terminal... không vào được.
-  - Trình duyệt TISA (trình duyệt riêng, KHÔNG phải Chrome của anh) mở trang /tisa-video của chính TISA BOT thì máy đặt cookie
+  - Trình duyệt TISA (trình duyệt riêng, KHÔNG phải Chrome của anh) mở trang /tisa-video của chính TISA Agent thì máy đặt cookie
     phiên nhân viên này vào trình duyệt đó. Cookie là phiên nhân viên thường (30 ngày), xoá/khoá tài khoản là hết hiệu lực ngay.
   - Thu hồi: Hệ thống > Tài khoản nhân viên > khoá hoặc xoá "Cộng sự AI". Đã xoá thì không tự tạo lại.
 """
@@ -36,7 +36,7 @@ def _co_dau():
 
 
 def la_trang_cong_su(url) -> bool:
-    """Trang Trình dựng video trên CHÍNH TISA BOT (127.0.0.1/localhost đúng cổng TISA)."""
+    """Trang Trình dựng video trên CHÍNH TISA Agent (127.0.0.1/localhost đúng cổng TISA)."""
     try:
         u = urllib.parse.urlparse(str(url or ""))
     except ValueError:
@@ -115,7 +115,7 @@ import re as _re
 
 _DUONG = _re.compile(r"^/tisa-video/api/[A-Za-z0-9_\-./%?=&,]*$")
 
-MO_TA = ("Làm việc TRỰC TIẾP với Trình dựng video và TISA Studio của chính TISA BOT, KHÔNG cần trình duyệt, cookie hay đăng nhập "
+MO_TA = ("Làm việc TRỰC TIẾP với Trình dựng video và TISA Studio của chính TISA Agent, KHÔNG cần trình duyệt, cookie hay đăng nhập "
          "(chạy bằng tài khoản Cộng sự AI, chỉ quyền dựng video). Dùng thay cho Playwright / tisa_login khi cần vào /tisa-video. "
          "method=GET|POST, duong=/tisa-video/api/..., than=JSON cho POST. Đường hay dùng: GET /tisa-video/api/du-an (danh sách dự án), "
          "GET /tisa-video/api/du-an/<id> (một dự án), POST /tisa-video/api/du-an {ten} (tạo), POST /tisa-video/api/du-an/<id> (lưu cả dự án), "
@@ -125,7 +125,7 @@ MO_TA = ("Làm việc TRỰC TIẾP với Trình dựng video và TISA Studio c�
 
 
 # ---------------------------------------------------------------- V4.33: tự XUẤT video thành phẩm, không cần anh bấm nút Xuất
-# Xuất cần trang Trình dựng vẽ lớp chữ/graphic (canvas). TISA BOT mở chính trang đó trong một Chrome chạy ẩn bằng phiên Cộng sự AI,
+# Xuất cần trang Trình dựng vẽ lớp chữ/graphic (canvas). TISA Agent mở chính trang đó trong một Chrome chạy ẩn bằng phiên Cộng sự AI,
 # bấm Xuất như người, chờ máy dựng xong, rồi (nếu được nhờ) chép video vào thư mục thành phẩm của dự án.
 _xuat_tt: dict = {}
 
@@ -283,7 +283,7 @@ async def xuat_tu_dong(method: str, da_id: str, than) -> str:
     ed = than.get("ai_edit")
     x["task"] = asyncio.create_task(_xuat_chay(da_id, str(than.get("cao") or "1920"), str(than.get("chep_vao") or ""),
                                                ed if isinstance(ed, dict) else ({} if ed else None)))
-    return ("Đã bắt đầu tự xuất dự án %s (TISA BOT tự bấm Xuất trong Trình dựng chạy ẩn, anh không cần làm gì). "
+    return ("Đã bắt đầu tự xuất dự án %s (TISA Agent tự bấm Xuất trong Trình dựng chạy ẩn, anh không cần làm gì). "
             "Hỏi tiến độ: GET /tisa-video/api/du-an/%s/xuat-tu-dong (mỗi 20-30 giây). Xong sẽ có file (và da_chep nếu có chep_vao)." % (da_id, da_id))
 
 
@@ -314,7 +314,7 @@ def link_trang(loai: str, ma: str) -> str:
 
 
 def link_cho_anh(loai: str, ma: str) -> str:
-    """Link gửi người dùng trong ô chat: tương đối (bắt đầu bằng /), bấm là mở đúng địa chỉ họ đang vào TISA BOT
+    """Link gửi người dùng trong ô chat: tương đối (bắt đầu bằng /), bấm là mở đúng địa chỉ họ đang vào TISA Agent
     (127.0.0.1, IP trong mạng, tên miền riêng, Cloudflare) nên cookie đăng nhập luôn đi kèm. link_trang (có 127.0.0.1)
     chỉ dùng cho Chrome chạy ẩn trên chính máy này."""
     if loai == "sx":

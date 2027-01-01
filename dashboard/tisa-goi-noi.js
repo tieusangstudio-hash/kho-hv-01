@@ -164,7 +164,7 @@
   }
 
   /* ---------- cộng sự đang nói chuyện là ai ---------- */
-  var MAC_DINH = { slug: "tisa-core", name: "TISA BOT", kenh: "" };
+  var MAC_DINH = { slug: "tisa-core", name: "TISA Agent", kenh: "" };
   function trongDanhSach(slug) {
     try { var ds = W.TISAWorkspace && W.TISAWorkspace.state().agents || []; return ds.find(function (a) { return a.slug === slug; }) || null; } catch (e) { return null; }
   }

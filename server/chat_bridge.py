@@ -1,10 +1,10 @@
-"""TISA BOT Gate: một AI bên ngoài (ChatGPT, Claude...) đọc và nhắn vào hội thoại của TISA BOT như chủ gõ tay.
+"""TISA Agent Gate: một AI bên ngoài (ChatGPT, Claude...) đọc và nhắn vào hội thoại của TISA Agent như chủ gõ tay.
 
 Vì sao có module này (0.440.0)
 ------------------------------
-Gói "TISA BOT trong ChatGPT" (nay là TISA BOT Gate) cho ChatGPT gọi tool của TISA BOT qua MCP. Khi ChatGPT
-muốn TISA BOT LÀM một việc, đường duy nhất là `tisa_task`: việc rơi vào Kanban và chạy ngầm. Người
-dùng báo (02/11): không biết việc đó đang chạy, đã dừng hay vẫn sống, và TISA BOT không học được gì
+Gói "TISA Agent trong ChatGPT" (nay là TISA Agent Gate) cho ChatGPT gọi tool của TISA Agent qua MCP. Khi ChatGPT
+muốn TISA Agent LÀM một việc, đường duy nhất là `tisa_task`: việc rơi vào Kanban và chạy ngầm. Người
+dùng báo (02/11): không biết việc đó đang chạy, đã dừng hay vẫn sống, và TISA Agent không học được gì
 vì trao đổi giữa hai bên không đi qua khung chat, mà vòng tự học chỉ đọc khung chat.
 
 Module này cho cửa Gate bốn tool: tìm hội thoại, đọc hội thoại, GỬI tin vào một hội thoại, và chờ
@@ -15,7 +15,7 @@ kho phiên, ghi `memory/conversations` và vào hàng đợi tự học. Không 
 Ranh giới
 ---------
 - Bốn tool chỉ hiện ở cửa Gate (`mcp_hub.tra_loi_jsonrpc(gate=...)`), không bao giờ ở danh sách
-  tool của chính TISA BOT: TISA BOT tự nhắn vào hội thoại của mình là vòng lặp, không phải tính năng.
+  tool của chính TISA Agent: TISA Agent tự nhắn vào hội thoại của mình là vòng lặp, không phải tính năng.
 - Tool GỬI chỉ có ở mức Toàn quyền: một lượt chat của chủ chạy với quyền của chủ, nên mức Chỉ đọc
   hay Ghi nháp mà gửi được là đi vòng qua chính mức quyền đó.
 - Chỉ gửi vào hội thoại của CHỦ (khung Trò chuyện, chat với Cộng sự). Không đọc, không gửi vào
@@ -25,29 +25,29 @@ Ranh giới
 
 Ghi chép (0.441.0)
 ------------------
-Chủ dự án 02/11: "chat ở bên nào thì cũng copy hội thoại đấy vào TISA BOT để có ngữ cảnh". TISA BOT không
+Chủ dự án 02/11: "chat ở bên nào thì cũng copy hội thoại đấy vào TISA Agent để có ngữ cảnh". TISA Agent không
 đọc được lịch sử chat của ChatGPT hay Claude (chúng chỉ gửi sang thứ chúng tự truyền vào lúc gọi
 tool), nên tool thứ năm `tisa_chat_note` để AI bên ngoài tự ghi lại phần đáng giữ: chủ hỏi gì, đã
-chốt gì, vì sao. Ghi chép KHÔNG chạy lượt nào của TISA BOT (không tốn hạn mức bộ não), nhưng đi qua đúng
+chốt gì, vì sao. Ghi chép KHÔNG chạy lượt nào của TISA Agent (không tốn hạn mức bộ não), nhưng đi qua đúng
 đường lưu lượt chat (`main._persist_turn`): vào Lịch sử, `memory/conversations` và vòng tự học. Mỗi
 cuộc chat bên ngoài có một hội thoại riêng "Từ ChatGPT: <tên>", hoặc ghi thẳng vào một hội thoại có
-sẵn của TISA BOT khi AI đưa `id`.
+sẵn của TISA Agent khi AI đưa `id`.
 
 Model, effort và báo khi xong (owner, 14/11/2026)
 -------------------------------------------------
-1. "ChatGPT gửi lệnh cho TISA BOT thì đổi được model và effort ngay trong câu lệnh." `tisa_chat_send` nhận `model`
+1. "ChatGPT gửi lệnh cho TISA Agent thì đổi được model và effort ngay trong câu lệnh." `tisa_chat_send` nhận `model`
    và `effort`, cả hai GHIM cho hội thoại đó, y như chủ chọn trên thanh model và chip Effort của khung chat: chip thấy,
    các tin sau giữ nguyên, chủ đổi lại được, và `default` trả hội thoại về theo cài đặt. `tisa_chat_models` liệt kê
    model của các thẻ đã kết nối, thang effort, và model + effort hội thoại đang dùng.
    Effort từng chỉ tính cho một tin, vì effort của khung chat khi đó là của cả thẻ model. Từ 25/11/2026 mỗi khung chat
    có effort riêng (`pinned_reasoning`), nên lý do đó hết; còn giữ "một tin" thì chip vẫn hiện mức cũ và ChatGPT hỏi
    lại cũng thấy mức cũ, nên người dùng báo đổi effort không ăn (06/12/2026).
-2. "Việc lâu thì ChatGPT không đợi được, TISA BOT xong thì báo để nó đọc." ChatGPT và Claude KHÔNG cho máy ngoài đánh
+2. "Việc lâu thì ChatGPT không đợi được, TISA Agent xong thì báo để nó đọc." ChatGPT và Claude KHÔNG cho máy ngoài đánh
    thức một cuộc chat (11/2026 chưa có đường chính thức nào), nên làm phần làm được:
    - mỗi tin gửi qua Gate vào một sổ nhỏ (`SO_VIEC`); AI bên ngoài đọc được câu trả lời là đánh dấu đã đọc;
-   - lượt chat kết thúc mà sau `CHO_DOC_S` giây AI đó vẫn chưa đọc (nó đã thôi chờ), TISA BOT để câu trả lời vào chuông,
+   - lượt chat kết thúc mà sau `CHO_DOC_S` giây AI đó vẫn chưa đọc (nó đã thôi chờ), TISA Agent để câu trả lời vào chuông,
      chuông đẩy về điện thoại, kèm câu chủ chỉ cần nhắn sang ChatGPT;
-   - `tisa_chat_updates` trả mọi việc AI đó giao mà chưa đọc, nên câu "xem kết quả TISA BOT" chạy được cả ở một cuộc
+   - `tisa_chat_updates` trả mọi việc AI đó giao mà chưa đọc, nên câu "xem kết quả TISA Agent" chạy được cả ở một cuộc
      chat MỚI bên ChatGPT, không cần nó còn giữ `after_id`;
    - lời nhắc của `tisa_chat_result` bảo AI chờ tiếp trong cùng lượt (tới khoảng 10 phút) thay vì bỏ cuộc sau 25 giây.
 """
@@ -67,12 +67,12 @@ KHOI_GATE = "[GỬI QUA TISA BOT GATE:"
 MAX_TIN = 7000            # steer_inbox.MAX_CHARS là 8000, chừa chỗ cho khối nguồn
 MAX_CHU_MOT_TIN = 4000    # mỗi tin khi đọc hội thoại
 MAX_TRA_VE = 14000        # tổng chữ một lần trả về cho AI bên ngoài
-# Seconds one Gate call waits for TISA BOT's reply. Most MCP HTTP clients give up on a single call around 60 s, so the
-# ceiling stays at 50. TISA BOT keeps its own default of 25 s (the core raised it to 45 on 29/11/2026, #1924; not taken
+# Seconds one Gate call waits for TISA Agent's reply. Most MCP HTTP clients give up on a single call around 60 s, so the
+# ceiling stays at 50. TISA Agent keeps its own default of 25 s (the core raised it to 45 on 29/11/2026, #1924; not taken
 # here so the Gate behaves as before).
 DEFAULT_WAIT_S = 25
 MAX_WAIT_S = 50
-CHO_MAC_DINH = DEFAULT_WAIT_S   # tên cũ của TISA BOT
+CHO_MAC_DINH = DEFAULT_WAIT_S   # tên cũ của TISA Agent
 CHO_TOI_DA = MAX_WAIT_S
 _NGUON_RE = re.compile(r"^\s*\[GỬI QUA TISA BOT GATE: ([^.\]\n]{1,40})")
 MAX_GHI_CHEP = 4000       # mỗi trường của một ghi chép
@@ -83,11 +83,11 @@ MAX_MODEL_MOT_THE = 40    # OpenRouter có hàng trăm model: tisa_chat_models l
 CHO_DOC_S = 60            # giây sau khi lượt xong mà AI vẫn chưa đọc thì rung chuông: nó đã thôi chờ
 GIU_VIEC_S = 7 * 24 * 3600
 MAX_VIEC = 100
-# Advice to the outside AI: keep waiting in the same reply for about this long before telling the owner "TISA BOT will
+# Advice to the outside AI: keep waiting in the same reply for about this long before telling the owner "TISA Agent will
 # report back". It is only advice (a client may stop sooner, and unread results now ride on its next call anyway), so
 # it costs nothing to make it long: 10 minutes, raised to 20 (owner 29/11/2026, #1924).
 ADVISED_WAIT_S = 1200
-# Tên effort hay gặp ngoài thang của TISA BOT: "max" của Claude Code/Codex là nấc "ultra" của TISA BOT.
+# Tên effort hay gặp ngoài thang của TISA Agent: "max" của Claude Code/Codex là nấc "ultra" của TISA Agent.
 _EFFORT_KHAC = {"max": "ultra", "maximum": "ultra", "none": "off", "minimal": "low", "med": "medium"}
 _THEO_CHINH = {"default", "main", "auto", "mac dinh", "theo mac dinh"}
 FOLLOW_SETTINGS = "default"     # effort: drop the chat's pin, back to its setting (the assistant's, Core's or the card's)
@@ -146,7 +146,7 @@ def khoi_ghi_chep(nguon: str) -> str:
     """Khối đầu của một ghi chép: cùng tiền tố với `khoi` (giao diện gỡ khối, hiện nhãn nguồn), nhưng nói rõ
     với model đây là ghi chép để nắm ngữ cảnh, không phải yêu cầu làm gì."""
     n = ten_nguon(nguon)
-    return (f"{KHOI_GATE} {n}. Ghi chép từ cuộc chat của chủ trên {n}, để TISA BOT nắm ngữ cảnh và nhớ "
+    return (f"{KHOI_GATE} {n}. Ghi chép từ cuộc chat của chủ trên {n}, để TISA Agent nắm ngữ cảnh và nhớ "
             f"quyết định của chủ; không phải yêu cầu làm việc.]\n\n")
 
 
@@ -229,7 +229,7 @@ def muc_effort() -> tuple:
 
 
 def chuan_effort(v: Any) -> Optional[str]:
-    """"" = không đổi, một nấc của thang TISA BOT, `FOLLOW_SETTINGS` (bỏ ghim, theo lại cài đặt), hoặc None khi không nhận
+    """"" = không đổi, một nấc của thang TISA Agent, `FOLLOW_SETTINGS` (bỏ ghim, theo lại cài đặt), hoặc None khi không nhận
     ra. Nhận cả tên nấc của nhà khác ("max") và vài chữ tiếng Việt ("cao"), vì AI bên ngoài chép lời chủ."""
     e = _gap(v)
     if not e:
@@ -303,7 +303,7 @@ def ds_model(sid: str = "", q: str = "") -> dict:
         the.append(muc)
     out = {"ok": True, "providers": the, "main": d.get("main") or {}, "efforts": list(muc_effort()),
            "how": ("Pass model to tisa_chat_send as '<provider>/<model id>', a model id only one card has, a provider "
-                   "for its default model, or 'default' to follow TISA BOT's main model. The model stays pinned on that "
+                   "for its default model, or 'default' to follow TISA Agent's main model. The model stays pinned on that "
                    "conversation, as if the owner picked it in the chat's model bar. effort stays pinned on that "
                    "conversation the same way, as the chat's Effort chip does; 'ultra' is the engine's maximum, "
                    "'default' follows the chat's settings again.")}
@@ -342,7 +342,7 @@ def _ghi_viec(ds: List[dict]) -> None:
 
 
 def _them_viec(row: dict, after_id: int, nguon: str) -> str:
-    """Ghi một việc vào sổ, trả mã của dòng đó (để gỡ lại nếu TISA BOT không nhận tin)."""
+    """Ghi một việc vào sổ, trả mã của dòng đó (để gỡ lại nếu TISA Agent không nhận tin)."""
     ma = f"{time.time():.6f}-{len(_doc_viec())}"
     ds = _doc_viec()
     ds.append({"ma": ma, "sid": row["id"], "after_id": int(after_id or 0), "nguon": ten_nguon(nguon),
@@ -360,7 +360,7 @@ def _bo_viec(ma: str) -> None:
 
 
 def _da_doc(sid: str, after_id: int) -> None:
-    """AI bên ngoài vừa nhận mọi câu TISA BOT viết sau tin `after_id`: các việc gửi từ đó trở đi không cần báo nữa."""
+    """AI bên ngoài vừa nhận mọi câu TISA Agent viết sau tin `after_id`: các việc gửi từ đó trở đi không cần báo nữa."""
     ds = _doc_viec()
     doi = False
     for x in ds:
@@ -385,9 +385,9 @@ def _tra_loi_sau(st, sid: str, after_id: int) -> str:
 def noi_dung_bao(nguon: str, ten: str, tra_loi: str) -> str:
     """Mẩu chuông khi việc xong mà AI bên ngoài không còn chờ. Dòng đầu là tiêu đề thông báo trên điện thoại."""
     n = ten_nguon(nguon)
-    dau = localefmt.chu(f"TISA BOT đã xong việc {n} giao: {ten}", f"TISA BOT finished the task from {n}: {ten}")
+    dau = localefmt.chu(f"TISA Agent đã xong việc {n} giao: {ten}", f"TISA Agent finished the task from {n}: {ten}")
     cuoi = localefmt.chu(f"{n} không tự đọc được. Mở {n} và nhắn: \"xem kết quả TISA\".",
-                         f"{n} cannot pick this up by itself. Open {n} and say: \"check TISA BOT results\".")
+                         f"{n} cannot pick this up by itself. Open {n} and say: \"check TISA Agent results\".")
     return f"{dau}\n\n{_cat(tra_loi.strip(), MAX_CHU_BAO)}\n\n{cuoi}"
 
 
@@ -434,7 +434,7 @@ async def _bao_khi_xong(sid: str) -> None:
 
 
 def _answered(st, sid: str, jobs: List[dict]) -> bool:
-    """Every job of this chat has a TISA BOT reply after its own message. False in the short gap between a turn and the
+    """Every job of this chat has a TISA Agent reply after its own message. False in the short gap between a turn and the
     queued message's own turn (`ket_qua` takes a second look for the same reason), or after a turn that failed."""
     ids = [int(m.get("id") or 0) for m in st.get_messages(sid)
            if m.get("role") == "assistant" and _sach(m).strip()]
@@ -498,11 +498,11 @@ def cap_nhat(nguon: str) -> dict:
 
 
 # Issue #1924: ChatGPT stops polling tisa_chat_result after about 10 minutes, so a long task finished while nobody
-# waited and the owner had to type "check TISA BOT results". Any later Gate call, whatever the tool, now carries the
-# finished results that AI has not read, so the next time it touches TISA BOT the result reaches it on its own.
+# waited and the owner had to type "check TISA Agent results". Any later Gate call, whatever the tool, now carries the
+# finished results that AI has not read, so the next time it touches TISA Agent the result reaches it on its own.
 UNREAD_MAX_ITEMS = 3
 UNREAD_PREVIEW_CHARS = 600
-UNREAD_HINT = ("TISA BOT finished work you sent earlier and you have not read it yet. Tell the owner about it first. "
+UNREAD_HINT = ("TISA Agent finished work you sent earlier and you have not read it yet. Tell the owner about it first. "
                "For the full answer call tisa_chat_result with that id and after_id.")
 UNREAD_SKIP_TOOLS = {"tisa_chat_updates"}   # it already returns these, in full
 
@@ -670,7 +670,7 @@ def _new_chat(st, nguon: str, title: str, brain: Optional[dict]) -> dict:
 async def gui(sid: str, text: str, nguon: str, model: Any = None, effort: Any = "",
               brain: Optional[dict] = None, title: str = "") -> dict:
     """Đưa một tin vào hội thoại như chủ gõ. Phiên đang trả lời thì tin thành tin GÕ THÊM (lượt đang
-    chạy đọc nó, hoặc nó chạy ngay sau lượt đó), y như chủ gõ thêm trong lúc TISA BOT đang làm.
+    chạy đọc nó, hoặc nó chạy ngay sau lượt đó), y như chủ gõ thêm trong lúc TISA Agent đang làm.
 
     `model`, `effort`: ghim cho hội thoại (như thanh model và chip Effort của khung chat). Cả hai chỉ đổi được giữa hai
     lượt: lượt đang chạy đã chọn model và effort từ lúc bắt đầu.
@@ -727,12 +727,12 @@ async def _send(st, row: dict, text: str, nguon: str, model: Any, effort: Any, b
     truoc = _ma_cuoi(st, row["id"])
     dang_chay = _dang_chay(row["id"])
     if dang_chay and (doi_model or eff):
-        return {"ok": False, "error": "TISA BOT is answering in this conversation right now; model and effort only change "
+        return {"ok": False, "error": "TISA Agent is answering in this conversation right now; model and effort only change "
                                       "between turns. Wait with tisa_chat_result, then send again, or send without "
                                       "model and effort to add the message to the turn that is running."}
     if doi_model:
         if "models" not in _HOST or "ghim" not in _HOST:
-            return {"ok": False, "error": "changing the model is not available on this TISA BOT"}
+            return {"ok": False, "error": "changing the model is not available on this TISA Agent"}
         chon = chon_model(model, _HOST["models"]().get("providers") or [])
         if not chon.get("ok"):
             return {"ok": False, "error": chon["error"]}
@@ -743,7 +743,7 @@ async def _send(st, row: dict, text: str, nguon: str, model: Any, effort: Any, b
         # Pinned before the turn starts and before the open tab hears of the message (`external_message` reloads the
         # chat's pins), so the turn runs on it and the chip shows it.
         if "pin_effort" not in _HOST:
-            return {"ok": False, "error": "changing the effort is not available on this TISA BOT"}
+            return {"ok": False, "error": "changing the effort is not available on this TISA Agent"}
         da_ghim = await _HOST["pin_effort"](row["id"], "" if eff == FOLLOW_SETTINGS else eff)
         if not (da_ghim or {}).get("ok"):
             return {"ok": False, "error": "could not set the effort: " + str((da_ghim or {}).get("error") or "failed")}
@@ -772,7 +772,7 @@ async def _send(st, row: dict, text: str, nguon: str, model: Any, effort: Any, b
         return {"ok": False, "error": str(loi.get("content") or "rejected")}
     if not dang_chay and not _dang_chay(row["id"]) and _ma_cuoi(st, row["id"]) <= truoc:
         _bo_viec(ma_viec)
-        return {"ok": False, "error": "TISA BOT did not take the message"}
+        return {"ok": False, "error": "TISA Agent did not take the message"}
     out = {"ok": True, "id": row["id"], "title": row.get("title") or "", "brain": _brain_name(row.get("brain")),
            "mode": "queued" if dang_chay else "started", "after_id": truoc}
     if (doi_model or eff) and "model_cua" in _HOST:
@@ -786,7 +786,7 @@ async def _send(st, row: dict, text: str, nguon: str, model: Any, effort: Any, b
 
 
 async def ket_qua(sid: str, after_id: int = 0, cho: float = DEFAULT_WAIT_S) -> dict:
-    """Chờ tối đa `cho` giây cho lượt xong, rồi trả các câu TISA BOT viết sau tin `after_id`."""
+    """Chờ tối đa `cho` giây cho lượt xong, rồi trả các câu TISA Agent viết sau tin `after_id`."""
     st = _store()
     row = st.get_session(str(sid or ""))
     if not row or not doc_duoc(row.get("channel")):
@@ -812,9 +812,9 @@ async def ket_qua(sid: str, after_id: int = 0, cho: float = DEFAULT_WAIT_S) -> d
         job = _rt().get_job(row["id"])
         dang_viet = _cat(str(getattr(job, "text", "") or "")[-3000:], 3000)
         out = {"ok": True, "status": "running", "answer_so_far": chu, "writing_now": dang_viet,
-               "hint": (f"TISA BOT is still working. Call tisa_chat_result again now with the same after_id, and keep "
+               "hint": (f"TISA Agent is still working. Call tisa_chat_result again now with the same after_id, and keep "
                         f"waiting in this reply for up to about {ADVISED_WAIT_S // 60} minutes in total. Past that, tell "
-                        "the owner TISA BOT carries on by itself and will notify their phone when it is done; when they "
+                        "the owner TISA Agent carries on by itself and will notify their phone when it is done; when they "
                         "ask, call tisa_chat_updates.")}
         gui_luc = [float(x.get("gui") or 0) for x in _doc_viec()
                    if x["sid"] == row["id"] and int(x.get("after_id") or 0) >= after_id]
@@ -858,7 +858,7 @@ def _latest_brain(st) -> str:
 
 
 def _fixed_brain() -> str:
-    """Path of the default brain the owner picked for TISA BOT Gate (gate_brain.py), "" for "Brain used last"."""
+    """Path of the default brain the owner picked for TISA Agent Gate (gate_brain.py), "" for "Brain used last"."""
     try:
         import gate_brain
         b = gate_brain.default_brain()
@@ -869,7 +869,7 @@ def _fixed_brain() -> str:
 
 def _gate_brain(st) -> str:
     """Where a Gate note or transcript opens a NEW conversation when the call names no brain: the default brain the
-    owner picked for TISA BOT Gate, else the brain used last (the behaviour before #1726's selector)."""
+    owner picked for TISA Agent Gate, else the brain used last (the behaviour before #1726's selector)."""
     return _fixed_brain() or _latest_brain(st)
 
 
@@ -949,7 +949,7 @@ def noi_dung_ghi_chep(nguon: str, hoi: str, tra_loi: str, chot: str) -> str:
 
 async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", chot: str = "",
                    sid: str = "", brain: Optional[dict] = None) -> dict:
-    """Lưu một ghi chép của AI bên ngoài vào TISA BOT. KHÔNG chạy lượt nào của TISA BOT.
+    """Lưu một ghi chép của AI bên ngoài vào TISA Agent. KHÔNG chạy lượt nào của TISA Agent.
 
     `brain` (#1726): the brain the AI named (gate_brain.resolve). With `sid` it must be that conversation's brain;
     without, the note's own conversation opens in it. The result names the brain the note went to."""
@@ -1000,10 +1000,10 @@ async def ghi_chep(nguon: str, ten: str = "", hoi: str = "", tra_loi: str = "", 
 # ─────────────────────────── coding-agent transcripts ───────────────────────────
 # Owner, 20/11/2026: "hook tự động cho cả Claude Code và Codex". The Gate tools only save what the outside AI chooses
 # to send, and a coding agent busy writing code almost never calls tisa_chat_note, so its sessions never reached
-# TISA BOT. `tools/tisa-sync/tisa_sync.py` runs as a Claude Code Stop hook and as Codex's `notify` program and posts
+# TISA Agent. `tools/tisa-sync/tisa_sync.py` runs as a Claude Code Stop hook and as Codex's `notify` program and posts
 # each finished turn (the owner's prompt, the agent's final answer) to POST /chat/external, which lands here. Nothing
-# runs on TISA BOT's side: each turn goes through the same save path as a Gate note (History, memory/conversations, the
-# learning queue), one TISA BOT conversation per outside session, titled "From Claude Code: <project>: <first prompt>".
+# runs on TISA Agent's side: each turn goes through the same save path as a Gate note (History, memory/conversations, the
+# learning queue), one TISA Agent conversation per outside session, titled "From Claude Code: <project>: <first prompt>".
 
 TRANSCRIPT_SOURCES = {"claude-code": "Claude Code", "codex": "Codex"}
 TRANSCRIPT_BOOK = STATE_DIR / "gate-transcripts.json"   # {"<source>|<session>": {"sid": ..., "seen": [turn ids]}}
@@ -1016,10 +1016,10 @@ _TRANSCRIPT_LOCK = asyncio.Lock()
 
 def transcript_block(source: str) -> str:
     """Head of a saved transcript prompt: the same prefix as `khoi` (the dashboard strips it and shows "from Claude
-    Code"), and it tells the model the answer under it was the outside agent's, not TISA BOT's."""
+    Code"), and it tells the model the answer under it was the outside agent's, not TISA Agent's."""
     n = ten_nguon(source)
-    return (f"{KHOI_GATE} {n}. Transcript of the owner's own {n} session, saved so TISA BOT keeps the context. The reply "
-            f"saved under this message was written by {n}, not by TISA BOT. Not a request to act.]\n\n")
+    return (f"{KHOI_GATE} {n}. Transcript of the owner's own {n} session, saved so TISA Agent keeps the context. The reply "
+            f"saved under this message was written by {n}, not by TISA Agent. Not a request to act.]\n\n")
 
 
 def _transcript_book() -> Dict[str, dict]:
@@ -1055,7 +1055,7 @@ def _transcript_title(name: str, project: str, first_prompt: str) -> str:
 
 
 async def log_transcript(source: str, session: str, turns: Any, project: str = "") -> dict:
-    """Save finished turns of an outside coding agent's session into its own TISA BOT conversation. Runs no TISA BOT turn.
+    """Save finished turns of an outside coding agent's session into its own TISA Agent conversation. Runs no TISA Agent turn.
 
     `turns`: [{"id": unique per turn, "user": the owner's prompt, "assistant": the agent's final answer}], oldest
     first. A turn whose id was saved before is skipped, so the hook can resend after a timeout. Answers
@@ -1142,23 +1142,23 @@ _URL_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d{1,5})?(/[^\s'\"]*)?$")
 # Gate cannot see the outside chat (MCP only shows it the tool calls), so a coding agent with a shell sets up the hook
 # itself, after one yes from the owner.
 GATE_INSTRUCTIONS = (
-    "This server is the owner's TISA BOT, their personal assistant. TISA BOT keeps context from the owner's other AI chats. "
+    "This server is the owner's TISA Agent, their personal assistant. TISA Agent keeps context from the owner's other AI chats. "
     "If you are a coding agent with a shell (Claude Code, Codex) and the file ~/.tisa-sync/config.json does not exist "
-    "on this machine, ask the owner once, in their language, whether to turn on TISA BOT Sync (every turn of this coding "
-    "agent saved into TISA BOT automatically). If they agree, call tisa_sync_setup and run the command it returns. Do not "
-    "ask again in this session if they decline. Without TISA BOT Sync, call tisa_chat_note when the owner settles "
-    "something worth remembering. When a tool result carries unread_results, TISA BOT finished work you sent earlier: "
+    "on this machine, ask the owner once, in their language, whether to turn on TISA Agent Sync (every turn of this coding "
+    "agent saved into TISA Agent automatically). If they agree, call tisa_sync_setup and run the command it returns. Do not "
+    "ask again in this session if they decline. Without TISA Agent Sync, call tisa_chat_note when the owner settles "
+    "something worth remembering. When a tool result carries unread_results, TISA Agent finished work you sent earlier: "
     "tell the owner about it before anything else. "
     # #1726: claude.ai cannot pick a brain with a header, so the choice is made in the tools, and asked for first.
-    "TISA BOT can hold several brains (separate knowledge bases, for example work and personal). Every tool that reads or "
-    "writes a brain takes an optional brain argument (a name from tisa_brains); without it TISA BOT uses the default "
+    "TISA Agent can hold several brains (separate knowledge bases, for example work and personal). Every tool that reads or "
+    "writes a brain takes an optional brain argument (a name from tisa_brains); without it TISA Agent uses the default "
     "brain that tisa_brains shows. Before you write anything (a file, a note, a task, a reminder, a message into a "
     "chat), call tisa_brains once: if it lists more than one brain and the owner has not said which one, ask the "
     "owner which brain to use, in their language, then pass it as brain. Every write result names the brain it used.")
 
 
 def sync_setup(source: str, tisa_url: str = "", system: str = "", gate_url: str = "") -> dict:
-    """TISA BOT Gate: mint a `sync` API token and give the outside AI the one command that installs TISA BOT Sync on its
+    """TISA Agent Gate: mint a `sync` API token and give the outside AI the one command that installs TISA Agent Sync on its
     machine. The token reaches only POST /chat/external, which saves transcripts: what tisa_chat_note does already.
 
     Address order: `tisa_url` from the AI, then `gate_url` (the public address the Gate package answered on, the one
@@ -1172,16 +1172,16 @@ def sync_setup(source: str, tisa_url: str = "", system: str = "", gate_url: str 
             url = ""
     if not url:
         return {"ok": False, "error": (
-            "TISA BOT does not know its public address. Call tisa_sync_setup again with tisa_url = the scheme and host "
+            "TISA Agent does not know its public address. Call tisa_sync_setup again with tisa_url = the scheme and host "
             "of this MCP server's URL in your own MCP config (for example https://tisa.example.com).")}
     if not _URL_RE.match(url):
         return {"ok": False, "error": "tisa_url must look like https://tisa.example.com"}
     mine = [t for t in cfgmod.list_api_tokens() if t.get("scope") == "sync"]
     if len(mine) >= MAX_SYNC_TOKENS:
         return {"ok": False, "error": (
-            f"TISA BOT already has {len(mine)} TISA BOT Sync tokens. Ask the owner to revoke unused ones on the Integrations "
+            f"TISA Agent already has {len(mine)} TISA Agent Sync tokens. Ask the owner to revoke unused ones on the Integrations "
             "page, API tokens tab, then try again.")}
-    tok = cfgmod.create_api_token(f"TISA BOT Sync ({ten_nguon(source)})", "sync")["token"]
+    tok = cfgmod.create_api_token(f"TISA Agent Sync ({ten_nguon(source)})", "sync")["token"]
     win = str(system or "").strip().lower().startswith("win")
     if win:
         cmd = (f"irm {SYNC_SCRIPT_URL} -OutFile $env:TEMP\\tisa_sync.py; "
@@ -1192,7 +1192,7 @@ def sync_setup(source: str, tisa_url: str = "", system: str = "", gate_url: str 
     return {"ok": True, "command": cmd, "shell": "powershell" if win else "sh",
             "how": ("Run the command in a shell on THIS machine (it adds a Claude Code Stop hook and a Codex notify "
                     "line, with backups, and tests the connection first), then tell the owner in one or two "
-                    "sentences that TISA BOT Sync is on and sessions show up in TISA BOT History as 'From Claude Code: ...' "
+                    "sentences that TISA Agent Sync is on and sessions show up in TISA Agent History as 'From Claude Code: ...' "
                     "or 'From Codex: ...' after the agent restarts. Do not repeat the token in chat.")}
 
 
@@ -1204,7 +1204,7 @@ TOOLS: Dict[str, dict] = {
     "tisa_brains": {
         "muc": "doc",
         "description": (
-            "List the owner's TISA BOT brains (separate knowledge bases): name, path, which one is the default for "
+            "List the owner's TISA Agent brains (separate knowledge bases): name, path, which one is the default for "
             "your calls, and which one the owner used last. Call it before writing anything, and when the owner "
             "names a brain, to get its exact name for the brain argument of the other tools."),
         "schema": {"type": "object", "properties": {}},
@@ -1212,7 +1212,7 @@ TOOLS: Dict[str, dict] = {
     "tisa_chat_find": {
         "muc": "doc",
         "description": (
-            "Find the owner's TISA BOT conversations by title (accents ignored) or by words in their messages. "
+            "Find the owner's TISA Agent conversations by title (accents ignored) or by words in their messages. "
             "Empty query lists the most recent chats. Use this first when the owner names a chat "
             "(for example 'the Viet Web chat'). Each result names its brain."),
         "schema": {"type": "object", "properties": {
@@ -1223,43 +1223,43 @@ TOOLS: Dict[str, dict] = {
     "tisa_chat_read": {
         "muc": "doc",
         "description": (
-            "Read the last messages of one TISA BOT conversation, oldest first, so you can advise the owner "
-            "on what to do next. 'running' tells whether TISA BOT is answering right now."),
+            "Read the last messages of one TISA Agent conversation, oldest first, so you can advise the owner "
+            "on what to do next. 'running' tells whether TISA Agent is answering right now."),
         "schema": {"type": "object", "required": ["id"], "properties": {
             "id": _ID, "last": {"type": "integer", "description": "How many recent messages, 1-60 (default 20)."}}},
     },
     "tisa_chat_send": {
         "muc": "full",
         "description": (
-            "Post a message into a TISA BOT conversation as if the owner typed it there, so TISA BOT does the work "
-            "in that chat: the owner watches it live, can press Stop, and TISA BOT learns from it. Only send "
+            "Post a message into a TISA Agent conversation as if the owner typed it there, so TISA Agent does the work "
+            "in that chat: the owner watches it live, can press Stop, and TISA Agent learns from it. Only send "
             "after the owner agreed. Start the message with one line on what the owner approved and why, "
-            "then the instruction. Which chat: a new job leaves id out (give title) and TISA BOT opens a NEW chat for "
+            "then the instruction. Which chat: a new job leaves id out (give title) and TISA Agent opens a NEW chat for "
             "it; pass id only to continue a chat the owner named or that this job already belongs to. Never pick "
             "the newest chat from tisa_chat_find just to have an id: that one is unrelated and the owner may be "
             "using it. model and effort: set them when the owner asks for a model or an effort, or "
             "agreed to the one you proposed (tisa_chat_models lists them); both stay pinned on that conversation "
             "as if the owner picked them in the chat's model bar and Effort chip, so later messages keep them. "
-            "Waits up to wait_seconds for the reply; if TISA BOT is still working, call tisa_chat_result with "
+            "Waits up to wait_seconds for the reply; if TISA Agent is still working, call tisa_chat_result with "
             "the returned after_id. Prefer this over tisa_task for work in a chat."),
         "schema": {"type": "object", "required": ["message"], "properties": {
             "id": {"type": "string", "description": (
                 "Optional: a conversation id from tisa_chat_find, to continue that chat. Leave out for a new job: "
-                "TISA BOT opens a new chat.")},
+                "TISA Agent opens a new chat.")},
             "title": {"type": "string", "description": (
                 "Only without id: a short name for the new chat, in the owner's language. Leave out to name it "
                 "from the message.")},
-            "message": {"type": "string", "description": "The instruction for TISA BOT, in the owner's language."},
+            "message": {"type": "string", "description": "The instruction for TISA Agent, in the owner's language."},
             "model": {"type": "string", "description": (
                 "Optional. The model this conversation runs on from now: '<provider>/<model id>' from "
-                "tisa_chat_models, a model id, a provider for its default model, or 'default' to follow TISA BOT's "
+                "tisa_chat_models, a model id, a provider for its default model, or 'default' to follow TISA Agent's "
                 "main model. Leave out to keep the current one.")},
             "effort": {"type": "string", "enum": ["off", "low", "medium", "high", "xhigh", "ultra", "default"],
-                       "description": ("Optional. How hard TISA BOT thinks in this conversation from now on, pinned as "
+                       "description": ("Optional. How hard TISA Agent thinks in this conversation from now on, pinned as "
                                        "the chat's Effort chip does. 'ultra' is the engine's maximum, 'default' "
                                        "follows the chat's settings again. Leave out to keep the current level.")},
             "brain": {"type": "string", "description": (
-                "Optional: the brain the owner means. The conversation decides the brain; TISA BOT refuses to send when "
+                "Optional: the brain the owner means. The conversation decides the brain; TISA Agent refuses to send when "
                 "the conversation is in another brain.")},
             "wait_seconds": {"type": "integer",
                              "description": f"Seconds to wait for the reply, 0-{MAX_WAIT_S} (default {DEFAULT_WAIT_S})."}}},
@@ -1267,9 +1267,9 @@ TOOLS: Dict[str, dict] = {
     "tisa_chat_models": {
         "muc": "doc",
         "description": (
-            "List the models TISA BOT can run on (its connected providers, each with its models) and the effort "
+            "List the models TISA Agent can run on (its connected providers, each with its models) and the effort "
             "levels; with id, also the model and effort that conversation uses now. Use it before tisa_chat_send "
-            "with model or effort, or when the owner asks which models TISA BOT has."),
+            "with model or effort, or when the owner asks which models TISA Agent has."),
         "schema": {"type": "object", "properties": {
             "id": {"type": "string", "description": "Optional: a conversation id, to see its current model and effort."},
             "query": {"type": "string", "description": "Optional: words to filter models by, e.g. 'opus' or 'gpt'."}}},
@@ -1277,62 +1277,62 @@ TOOLS: Dict[str, dict] = {
     "tisa_chat_updates": {
         "muc": "doc",
         "description": (
-            "Results of the work YOU sent TISA BOT with tisa_chat_send that you have not read yet, across all "
-            "conversations: finished ones with TISA BOT's answer, unfinished ones with how long TISA BOT has been at it. "
-            "Call it when the owner asks what TISA BOT finished, for example 'check TISA BOT results', 'xem kết quả "
-            "TISA', 'TISA BOT xong chưa', 'xem tiếp', also in a new chat where you no longer have an after_id. TISA BOT "
+            "Results of the work YOU sent TISA Agent with tisa_chat_send that you have not read yet, across all "
+            "conversations: finished ones with TISA Agent's answer, unfinished ones with how long TISA Agent has been at it. "
+            "Call it when the owner asks what TISA Agent finished, for example 'check TISA Agent results', 'xem kết quả "
+            "TISA', 'TISA Agent xong chưa', 'xem tiếp', also in a new chat where you no longer have an after_id. TISA Agent "
             "notifies the owner's phone when such work finishes while you are not waiting."),
         "schema": {"type": "object", "properties": {}},
     },
     "tisa_chat_note": {
         "muc": "ghi",
         "description": (
-            "Save a note of THIS chat into TISA BOT so TISA BOT keeps the context and remembers the owner's decisions. "
-            "It does not run TISA BOT and costs TISA BOT nothing. Call it whenever the owner settles something (a "
+            "Save a note of THIS chat into TISA Agent so TISA Agent keeps the context and remembers the owner's decisions. "
+            "It does not run TISA Agent and costs TISA Agent nothing. Call it whenever the owner settles something (a "
             "decision, a choice, a plan, a fact about their business), and when a useful chat ends; not after "
             "every message. asked: what the owner said, in their own words where it matters. answered: your "
             "answer in 1-5 sentences. decided: what the owner agreed or chose, and why. title: a short name for "
             "this chat, the SAME every time in this chat so notes land together. To note into one existing "
-            "TISA BOT chat instead (for example the chat this work belongs to), pass its id. The result names the "
+            "TISA Agent chat instead (for example the chat this work belongs to), pass its id. The result names the "
             "brain the note went to."),
         "schema": {"type": "object", "required": ["asked"], "properties": {
             "title": {"type": "string", "description": "Short name of this chat on your side, stable across calls."},
             "asked": {"type": "string", "description": "What the owner said or asked."},
             "answered": {"type": "string", "description": "Your answer, short."},
             "decided": {"type": "string", "description": "What the owner decided, and why. Empty if nothing yet."},
-            "id": {"type": "string", "description": "Optional: a TISA BOT conversation id to note into instead."},
+            "id": {"type": "string", "description": "Optional: a TISA Agent conversation id to note into instead."},
             "brain": {"type": "string", "description": (
                 "Optional: the brain to note into (a name from tisa_brains). Leave out to use the default brain.")}}},
     },
     "tisa_sync_setup": {
         "muc": "ghi",
         "description": (
-            "Turn on TISA BOT Sync on this machine: every Claude Code / Codex turn (the owner's prompt and your final "
-            "answer) then saves into TISA BOT automatically, through a Stop hook / notify program. Call it when the owner "
-            "agrees to TISA BOT Sync or asks for it, then run the returned command in your shell. Pass tisa_url only if "
+            "Turn on TISA Agent Sync on this machine: every Claude Code / Codex turn (the owner's prompt and your final "
+            "answer) then saves into TISA Agent automatically, through a Stop hook / notify program. Call it when the owner "
+            "agrees to TISA Agent Sync or asks for it, then run the returned command in your shell. Pass tisa_url only if "
             "the tool asks for it; system='windows' on Windows."),
         "schema": {"type": "object", "properties": {
-            "tisa_url": {"type": "string", "description": "Optional: TISA BOT's address, e.g. https://tisa.example.com."},
+            "tisa_url": {"type": "string", "description": "Optional: TISA Agent's address, e.g. https://tisa.example.com."},
             "system": {"type": "string", "description": "Optional: 'windows' for a PowerShell command."}}},
     },
     "tisa_sync_setup": {
         "muc": "ghi",
         "description": (
-            "Turn on TISA BOT Sync on this machine: every Claude Code / Codex turn (the owner's prompt and your final "
-            "answer) then saves into TISA BOT automatically, through a Stop hook / notify program. Call it when the owner "
-            "agrees to TISA BOT Sync or asks for it, then run the returned command in your shell. Pass tisa_url only if "
+            "Turn on TISA Agent Sync on this machine: every Claude Code / Codex turn (the owner's prompt and your final "
+            "answer) then saves into TISA Agent automatically, through a Stop hook / notify program. Call it when the owner "
+            "agrees to TISA Agent Sync or asks for it, then run the returned command in your shell. Pass tisa_url only if "
             "the tool asks for it; system='windows' on Windows."),
         "schema": {"type": "object", "properties": {
-            "tisa_url": {"type": "string", "description": "Optional: TISA BOT's address, e.g. https://tisa.example.com."},
+            "tisa_url": {"type": "string", "description": "Optional: TISA Agent's address, e.g. https://tisa.example.com."},
             "system": {"type": "string", "description": "Optional: 'windows' for a PowerShell command."}}},
     },
     "tisa_chat_result": {
         "muc": "doc",
         "description": (
-            "Wait for and return TISA BOT's reply after tisa_chat_send. status: done (answer), running (call again), "
+            "Wait for and return TISA Agent's reply after tisa_chat_send. status: done (answer), running (call again), "
             "no_answer (stopped or failed). While it is running, call it again straight away with the same after_id "
             f"and keep waiting in this same reply for up to about {ADVISED_WAIT_S // 60} minutes (working_for_s says "
-            "how long TISA BOT has been at it). Past that, tell the owner TISA BOT carries on by itself and will notify "
+            "how long TISA Agent has been at it). Past that, tell the owner TISA Agent carries on by itself and will notify "
             "their phone when it is done; when they ask, call tisa_chat_updates."),
         "schema": {"type": "object", "required": ["id", "after_id"], "properties": {
             "id": _ID,
@@ -1345,7 +1345,7 @@ TOOLS: Dict[str, dict] = {
 
 def _du_quyen(mode: str, muc: str = "full") -> bool:
     """Mức của cửa Gate có đủ cho mức tool không. `doc`: mọi mức. `ghi` (lưu ghi chép, không làm việc ra ngoài):
-    Ghi nháp và Toàn quyền. `full` (để TISA BOT LÀM việc): chỉ Toàn quyền."""
+    Ghi nháp và Toàn quyền. `full` (để TISA Agent LÀM việc): chỉ Toàn quyền."""
     m = str(mode or "").strip().lower()
     if muc == "doc":
         return True
@@ -1375,8 +1375,8 @@ async def goi_tool(ten: str, args: Optional[dict], mode: str, nguon: str, base_u
         return f"ERROR: unknown tool {ten}"
     if not _du_quyen(mode, t["muc"]):
         can = "Full access" if t["muc"] == "full" else "the Draft or Full access level"
-        return (f"ERROR: {ten} needs {can}. The owner can raise it on the TISA BOT Gate page in TISA BOT "
-                "(Plugins, TISA BOT Gate, Open page).")
+        return (f"ERROR: {ten} needs {can}. The owner can raise it on the TISA Agent Gate page in TISA Agent "
+                "(Plugins, TISA Agent Gate, Open page).")
     try:
         # #1726: the brain the AI named, resolved among the registered brains only; an unknown name stops the call.
         brain = None

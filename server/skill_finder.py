@@ -7,7 +7,7 @@ was one entry (`tisa_use_skill`) whose description was that same cut list. So sk
 
   1. The system prompt names every skill (slug only, by group; `main_prompt_rendering.render_skill_router`). It is
      stable, so the provider's prompt cache keeps holding it.
-  2. Each turn TISA BOT ranks every skill against the request and the last turns, and the few that fit ride at the head
+  2. Each turn TISA Agent ranks every skill against the request and the last turns, and the few that fit ride at the head
      of the turn with their WHOLE description (`turn_block`). A turn nothing fits gets nothing, so a plain question
      costs less than the old list did.
   3. On demand: `tisa_search_tools`, `tisa_use_skill(find=...)` and `find_skills()` inside `tisa_code` all search

@@ -1,14 +1,14 @@
-"""tisa_chuot_rieng.py - CON CHUỘT RIÊNG của TISA BOT (V3.20, chủ yêu cầu 18/11/2026).
+"""tisa_chuot_rieng.py - CON CHUỘT RIÊNG của TISA Agent (V3.20, chủ yêu cầu 18/11/2026).
 
-Chủ dặn: "TISA BOT dùng con chuột của nó để điều khiển, không giành con chuột của anh. Anh đang làm việc ở app khác, TISA BOT làm việc ở cửa sổ kia."
+Chủ dặn: "TISA Agent dùng con chuột của nó để điều khiển, không giành con chuột của anh. Anh đang làm việc ở app khác, TISA Agent làm việc ở cửa sổ kia."
 
 Cách làm trên macOS (chỉ dùng ctypes, không cần cài thêm gì):
 - KHÔNG đưa sự kiện qua hệ thống chung (CGEventPost với HID: cái này kéo con trỏ thật của anh đi và giành bàn phím).
   Thay vào đó gửi THẲNG vào tiến trình của cửa sổ cần làm việc bằng CGEventPostToPid: con trỏ thật của anh đứng yên, ứng dụng anh đang dùng
   không bị đổi, anh gõ và bấm bình thường ở nơi khác.
 - Nút bấm, ô tích, liên kết, mục menu: ưu tiên "bấm bằng Trợ năng" (AXPress), chạy được cả khi cửa sổ nằm sau lưng ứng dụng khác.
-- Chụp riêng một cửa sổ kể cả khi bị che (screencapture -l), để TISA BOT thấy cửa sổ nó đang làm mà không bắt anh nhường màn hình.
-- Con trỏ của TISA BOT là một mũi tên cam nổi trên màn hình, kèm viền cam nhẹ quanh màn hình khi nó đang thao tác (cửa sổ trong suốt, xuyên chuột), để anh thấy nó đang bấm ở đâu.
+- Chụp riêng một cửa sổ kể cả khi bị che (screencapture -l), để TISA Agent thấy cửa sổ nó đang làm mà không bắt anh nhường màn hình.
+- Con trỏ của TISA Agent là một mũi tên cam nổi trên màn hình, kèm viền cam nhẹ quanh màn hình khi nó đang thao tác (cửa sổ trong suốt, xuyên chuột), để anh thấy nó đang bấm ở đâu.
 
 Giới hạn thật (nói thẳng với anh): vài ứng dụng chỉ nhận chuột khi là cửa sổ đang ở trước (game, một số ứng dụng vẽ riêng). Với những ứng dụng đó
 bấm nền có thể không ăn; khi đó bật "dùng chuột thật" (op=chuot_che_do che_do=that) rồi làm như cũ.
@@ -31,7 +31,7 @@ DIR = STATE_DIR / "dieu-khien-may"
 TEP_CHE_DO = DIR / "chuot-che-do.json"
 TEP_VI_TRI = DIR / "chuot-ai-vi-tri.json"       # đọc bởi cửa sổ con trỏ (chuot-ai.js)
 TEP_DONG = DIR / "chuot-ai-dong.flag"            # có tệp này thì con trỏ tự thoát
-NHAN = "TISA BOT"
+NHAN = "TISA Agent"
 TUOI_MUC_TIEU = 600                              # giây: gõ phím vào cửa sổ vừa bấm gần nhất trong 10 phút
 
 _P = {"ok": False}
@@ -155,7 +155,7 @@ _MAN = {"luc": 0.0, "ds": []}
 
 
 def liet_ke_cua_so(tat_ca: bool = False) -> list:
-    """Cửa sổ đang hiện trên màn hình, TRƯỚC ra SAU: [{id, pid, ung_dung, x, y, w, h, lop}]. Bỏ cửa sổ của chính con trỏ TISA BOT."""
+    """Cửa sổ đang hiện trên màn hình, TRƯỚC ra SAU: [{id, pid, ung_dung, x, y, w, h, lop}]. Bỏ cửa sổ của chính con trỏ TISA Agent."""
     if not _nap():
         return []
     cf, cg = _P["cf"], _P["cg"]
@@ -378,7 +378,7 @@ def _cho_ho(w: dict, x: float, y: float):
             break
         phu = v["lop"] > 0 and v["x"] <= w["x"] and v["y"] <= w["y"] and v["x"] + v["w"] >= w["x"] + w["w"] and v["y"] + v["h"] >= w["y"] + w["h"]
         if v["alpha"] > 0.05 and v["w"] > 1 and v["h"] > 1 and not phu and v.get("ung_dung") != "osascript":
-            tren.append(v)      # lớp phủ trong suốt cả màn hình (viền cam của TISA BOT, máy quay) không tính là che: chuột xuyên qua nó
+            tren.append(v)      # lớp phủ trong suốt cả màn hình (viền cam của TISA Agent, máy quay) không tính là che: chuột xuyên qua nó
     else:
         return None
     for gx, gy in ((x, y), *((w["x"] + w["w"] * a, w["y"] + w["h"] * b) for b in (0.5, 0.7, 0.35) for a in (0.5, 0.35, 0.65, 0.2, 0.8))):
@@ -461,7 +461,7 @@ def chup_cua_so_id(wid: int, tep: Path) -> bool:
     return r.returncode == 0 and tep.exists() and tep.stat().st_size > 0
 
 
-# ---------------------------------------------------------------- con trỏ của TISA BOT (cửa sổ trong suốt, xuyên chuột)
+# ---------------------------------------------------------------- con trỏ của TISA Agent (cửa sổ trong suốt, xuyên chuột)
 _JXA = r"""
 ObjC.import('AppKit'); ObjC.import('Foundation'); ObjC.import('QuartzCore');
 var app = $.NSApplication.sharedApplication; app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
@@ -489,7 +489,7 @@ for (var i = 0; i < N; i++) {
   }
 }
 vienWin.setContentView(vv); vienWin.setAlphaValue(0);
-// ---- (21/12/2026, chủ: "icon con chuột đẹp và hiện đại hơn") con trỏ TISA BOT: mũi tên gradient cam -> hồng, viền trắng, quầng sáng;
+// ---- (21/12/2026, chủ: "icon con chuột đẹp và hiện đại hơn") con trỏ TISA Agent: mũi tên gradient cam -> hồng, viền trắng, quầng sáng;
 //      nhãn nhỏ "Đang bấm / Đang kéo / Đang gõ" cạnh con trỏ; vòng gợn lan ra mỗi lần bấm.
 var W = 46, H = 46, TX = 7, TY = 7;                      // mũi nhọn nằm ở (TX, TY) tính từ góc trên trái cửa sổ
 function veMui() {
@@ -523,7 +523,7 @@ var nen = $.CALayer.layer; nen.setFrame($.NSMakeRect(0, 0, 90, LH)); nen.setCorn
 nen.setBackgroundColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(0.07, 0.08, 0.13, 0.86).CGColor);
 nen.setBorderWidth(1); nen.setBorderColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(1, 0.5, 0.25, 0.55).CGColor); nv.layer.addSublayer(nen);
 var cham = $.CALayer.layer; cham.setFrame($.NSMakeRect(9, LH / 2 - 3.5, 7, 7)); cham.setCornerRadius(3.5); cham.setBackgroundColor(cam(1).CGColor); nv.layer.addSublayer(cham);
-var tf = $.NSTextField.labelWithString("TISA BOT"); tf.setFont($.NSFont.systemFontOfSizeWeight(11.5, 0.3)); tf.setTextColor($.NSColor.whiteColor);
+var tf = $.NSTextField.labelWithString("TISA Agent"); tf.setFont($.NSFont.systemFontOfSizeWeight(11.5, 0.3)); tf.setTextColor($.NSColor.whiteColor);
 tf.setFrame($.NSMakeRect(21, 4, LW - 26, 16)); nv.addSubview(tf); nhanWin.setContentView(nv); nhanWin.setAlphaValue(0);
 var CHU = { bam: "Đang bấm", keo: "Đang kéo", go: "Đang gõ", cuon: "Đang cuộn", di: "Đang di chuột", chi: "Ở đây nè" }, chuCu = "";
 function datChu(t) {
@@ -531,7 +531,7 @@ function datChu(t) {
   var r = $.NSString.alloc.initWithString(t).sizeWithAttributes($.NSDictionary.dictionaryWithObjectForKey(tf.font, $.NSFontAttributeName));
   $.CATransaction.begin; $.CATransaction.setDisableActions(true); nen.setFrame($.NSMakeRect(0, 0, Math.min(LW, 30 + r.width), LH)); $.CATransaction.commit;
 }
-datChu("TISA BOT");
+datChu("TISA Agent");
 // vòng gợn khi bấm
 var RW = 90;
 var gonWin = cuaSo($.NSMakeRect(0, 0, RW, RW));
@@ -552,7 +552,7 @@ $.NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(0.016, true, function (t) {
   doc();
   if (luc > 0 && Date.now() / 1000 - luc > 900) { $.NSApplication.sharedApplication.terminate(null); return; }    // 15 phút không thao tác: tự thoát, lần sau bật lại
   var tuoi = Date.now() / 1000 - luc;
-  var bat = hien > 0 && tuoi < 10;                       // TISA BOT vừa thao tác trong 10 giây qua
+  var bat = hien > 0 && tuoi < 10;                       // TISA Agent vừa thao tác trong 10 giây qua
   aVien += ((bat ? 1 : 0) - aVien) * 0.08;
   aCur += ((hien > 0 && tuoi < 6 ? 1 : 0) - aCur) * 0.25;
   var nhip = 0.82 + 0.18 * Math.sin((Date.now() - t0) / 450);          // thở nhẹ cho biết đang hoạt động
@@ -567,7 +567,7 @@ $.NSTimer.scheduledTimerWithTimeIntervalRepeatsBlock(0.016, true, function (t) {
   cur.setAlphaValue(aCur); nhanWin.setAlphaValue(aCur * (tuoi < 2.5 ? 1 : Math.max(0, 1 - (tuoi - 2.5) / 0.6)));
   if (aCur > 0.02) {
     cur.setFrameOrigin($.NSMakePoint(sf.origin.x + cx - TX, sf.origin.y + SH - cy - (H - TY))); cur.orderFrontRegardless;
-    datChu(CHU[kieu] || "TISA BOT");
+    datChu(CHU[kieu] || "TISA Agent");
     nhanWin.setFrameOrigin($.NSMakePoint(sf.origin.x + cx + 20, sf.origin.y + SH - cy - 38)); nhanWin.orderFrontRegardless;
   } else { cur.orderOut(null); nhanWin.orderOut(null); }
   if (gonT >= 0) {                                       // vòng gợn: lan từ 8 ra 70 điểm trong ~0,45 giây, mờ dần
@@ -635,7 +635,7 @@ def _tao_con_tro() -> bool:
 
 
 def hien_con_tro(x: float, y: float, nhan: str = "") -> None:
-    """Đưa con trỏ TISA BOT tới (x, y). Không có con trỏ thì bỏ qua: việc chính vẫn làm."""
+    """Đưa con trỏ TISA Agent tới (x, y). Không có con trỏ thì bỏ qua: việc chính vẫn làm."""
     try:
         if not _tao_con_tro():
             return

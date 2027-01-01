@@ -1,5 +1,5 @@
 # ============================================================
-# TISA BOT - CAI MOT LAN TREN WINDOWS
+# TISA Agent - CAI MOT LAN TREN WINDOWS
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1
 #
@@ -16,8 +16,8 @@
 #   2. Cai CLI xong ma PATH cua PHIEN HIEN TAI chua co -> buoc tong ket bao "chua cai" cho
 #      mot CLI vua cai xong. Refresh-Path doc lai PATH tu registry sau moi lan cai.
 #
-# QUAN TRONG: TISA BOT doc PATH LUC NO BAT. Cai them CLI sau khi server dang chay thi phai
-# khoi dong lai TISA BOT moi thay (stop-tisa.bat roi start-tisa.vbs).
+# QUAN TRONG: TISA Agent doc PATH LUC NO BAT. Cai them CLI sau khi server dang chay thi phai
+# khoi dong lai TISA Agent moi thay (stop-tisa.bat roi start-tisa.vbs).
 #
 # KHONG DUOC DUNG CHO BAN PHIM: TISA-BOT-Setup.exe chay file nay AN (khong co cua so den) va
 # hien tung dong ngay trong man hinh Setup. Moi chuong trinh ngoai (winget, npm, pip, script
@@ -54,7 +54,7 @@ function Refresh-Path {
   $env:PATH = (@($m, $u) | Where-Object { $_ }) -join ";"
   # Where the vendor installers drop agy and grok when they do not (or not yet) write PATH.
   # The server searches the same folders (antigravity_cli.py, grok_cli.py), so the summary
-  # below should not call a CLI "missing" that TISA BOT will find anyway.
+  # below should not call a CLI "missing" that TISA Agent will find anyway.
   foreach ($d in @((Join-Path $env:USERPROFILE ".local\bin"),
                    (Join-Path $env:LOCALAPPDATA "agy\bin"),
                    (Join-Path $env:LOCALAPPDATA "Programs\antigravity"),
@@ -115,7 +115,7 @@ function Winget-Install($id, $extra) {
 
 Line ""
 Line " =========================================="
-Line "  TISA BOT - cai dat tren Windows"
+Line "  TISA Agent - cai dat tren Windows"
 Line " =========================================="
 
 # ---------------------------------------------------------------- [1] Python
@@ -163,7 +163,7 @@ function Find-Python {
 Step 1 "Kiem tra Python"
 if (-not (Find-Python)) {
   if ($script:PyWrongArch) {
-    Warn "Python dang co tren may la ban $($script:PyWrongArch), thu vien cua TISA BOT can ban 64-bit (win-amd64). Cai them Python 3.12 64-bit rieng cho TISA BOT, ban cu de nguyen."
+    Warn "Python dang co tren may la ban $($script:PyWrongArch), thu vien cua TISA Agent can ban 64-bit (win-amd64). Cai them Python 3.12 64-bit rieng cho TISA Agent, ban cu de nguyen."
   }
   if (Have "winget") {
     Line "    Chua co Python 64-bit, dang cai bang winget (1-3 phut)..."
@@ -337,19 +337,19 @@ foreach ($it in @(
 }
 Line ""
 Line "  Dang nhap tung bo nao NGAY TRONG trang Models cua dashboard - khong can go lenh."
-Line "  Cai them CLI sau nay thi phai KHOI DONG LAI TISA BOT (stop-tisa.bat roi start-tisa.vbs),"
+Line "  Cai them CLI sau nay thi phai KHOI DONG LAI TISA Agent (stop-tisa.bat roi start-tisa.vbs),"
 Line "  vi tien trinh dang chay giu PATH cua luc no bat."
 Line ""
 
 # ---------------------------------------------------------------- [5b] tu khoi dong
 # 0.306.0, chu repo 24/10/2026: "mac dinh cai tisa tren win hoac mac thi cai khoi dong cung trinh duyet".
-# Dang nhap may la TISA BOT tu chay nen roi tu mo dashboard. Tat: -NoAutostart, tisa-autostart.bat uninstall,
+# Dang nhap may la TISA Agent tu chay nen roi tu mo dashboard. Tat: -NoAutostart, tisa-autostart.bat uninstall,
 # hoac nut trong trang Cai dat.
 if (-not $NoAutostart) {
   $as = Join-Path $Root "tisa-autostart.ps1"
   if (Test-Path $as) {
     $asCode = Invoke-Capped -File (Join-Path $PSHOME "powershell.exe") -Arguments "-NoProfile -ExecutionPolicy Bypass -File `"$as`" install" -Minutes 2 -Quiet
-    if ($asCode -eq 0) { Ok "Tu khoi dong cung Windows: BAT (dang nhap may la TISA BOT tu mo)" }
+    if ($asCode -eq 0) { Ok "Tu khoi dong cung Windows: BAT (dang nhap may la TISA Agent tu mo)" }
     else { Warn "Chua bat duoc tu khoi dong. Bat sau: tisa-autostart.bat install" }
   }
   # Watchdog: server dies or hangs mid-session -> restarted within ~3 minutes (tisa-watchdog.ps1).
@@ -366,7 +366,7 @@ if ($NoStart) {
   Line "  Cai xong. Bat server: start-tisa.vbs (chay nen) hoac setup.bat (hien cua so)."
   exit 0
 }
-Step 6 "Bat TISA BOT"
+Step 6 "Bat TISA Agent"
 $vbs = Join-Path $Root "start-tisa.vbs"
 if (Test-Path $vbs) {
   # /open: cho server len roi mo dashboard luon (0.306.0).

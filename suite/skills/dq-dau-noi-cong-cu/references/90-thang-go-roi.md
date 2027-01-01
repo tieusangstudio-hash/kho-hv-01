@@ -24,7 +24,7 @@ Nguyên tắc: (1) đổi MỘT thứ mỗi lần; (2) đọc nguyên văn thôn
     - Cấu hình JSON sai cú pháp; mục `url` thiếu `type`; cần thoát hẳn client rồi mở lại (Claude Desktop).
 
 ## Kết nối đang dùng tốt rồi bị văng
-TISA BOT tự nối lại ngầm (mạng rớt, máy ngủ dậy, dịch vụ khởi động lại, phiên một giờ hết hạn, chương trình phụ tắt). Chỉ khi không tự nối được mới hiện thẻ ở góc phải trên màn hình. Lúc đó, theo lý do ghi trên thẻ:
+TISA Agent tự nối lại ngầm (mạng rớt, máy ngủ dậy, dịch vụ khởi động lại, phiên một giờ hết hạn, chương trình phụ tắt). Chỉ khi không tự nối được mới hiện thẻ ở góc phải trên màn hình. Lúc đó, theo lý do ghi trên thẻ:
 | Lý do | Làm gì |
 |---|---|
 | Lượt đăng nhập cũ đã bị hủy | `tisa_browser_do op=noi_lai ma=<mã>`, đăng nhập đúng tài khoản cũ, bấm Cho phép |
@@ -42,7 +42,7 @@ Cách đúng: trang **Nhiều máy** (`/tisa-nhieu-may/`), khu **Dùng chung cho
 | Đăng nhập trên web | HeyGen, SnapGen, Higgsfield, Google, Meta | Dùng chung, đăng nhập một lần ở máy bất kỳ |
 | Khóa API | mọi thẻ dán khóa | Dùng chung, đổi khóa ở một máy là các máy khác tự đổi |
 | Phiên chỉ mở được ở một máy | Zalo cá nhân, NotebookLM, Google Keep | Một máy giữ, cộng sự ở máy khác tự nhờ máy đó làm rồi nhận kết quả |
-- Mọi máy phải cùng bản TISA BOT mới. Trang ghi tên máy nào còn bản cũ: cập nhật máy đó trước.
+- Mọi máy phải cùng bản TISA Agent mới. Trang ghi tên máy nào còn bản cũ: cập nhật máy đó trước.
 - Báo "cần đăng nhập": đăng nhập **một lần ở một máy**, chờ khoảng nửa phút, không đăng nhập thêm ở máy kia.
 - Báo máy đang giữ tắt hoặc không trả lời: bật máy đó lên. Muốn máy khác giữ thì chọn lại ở khu **Máy nào giữ kết nối nào**.
 - Không tự chép tệp đăng nhập từ máy này sang máy kia: đó chính là cách làm cả hai cùng văng.
@@ -61,7 +61,7 @@ Cách đúng: trang **Nhiều máy** (`/tisa-nhieu-may/`), khu **Dùng chung cho
 2. **StackOverflow/diễn đàn hãng**: `site:stackoverflow.com "<lỗi>" <dịch vụ>`; Meta: developers.facebook.com/community; Cloudflare: community.cloudflare.com; TikTok: developers.tiktok.com/community; Zalo: nhóm nhà phát triển (cần xác minh).
 3. **Changelog/ghi chú phát hành**: kiểm tra phiên bản đang cài có nằm trước một bản sửa không (GitHub Releases/CHANGELOG; Claude Code changelog; Wrangler releases; Meta Graph API changelog và Marketing API deprecations; Google Ads API release notes; Stripe changelog). Ví dụ đã gặp trong nghiên cứu này: Claude bỏ sót tool sau 256 tool đầu (sửa 20/07/2026), tên công cụ google-ads-mcp đổi từ v0.0.6, Stripe ngừng nhận khóa không có thẻ Agent từ 12/2026, Google Ads chuyển cách cấp truy cập.
 4. **Đọc tài liệu chính hãng bằng tay** khi bài hướng dẫn mâu thuẫn: ưu tiên trang developers.* của chính hãng; bài blog chỉ để gợi ý. Ghi ngày của nguồn.
-5. **Tái hiện nhỏ nhất**: thử bằng `curl`/Inspector (không qua TISA BOT) để biết lỗi ở dịch vụ hay ở lớp cấu hình.
+5. **Tái hiện nhỏ nhất**: thử bằng `curl`/Inspector (không qua TISA Agent) để biết lỗi ở dịch vụ hay ở lớp cấu hình.
 6. **Chụp màn hình thật** các bước giao diện đã đổi và cập nhật lại sổ tay: nguồn nào ghi "cần xác minh trên màn hình thật" phải được người/AI xác minh và sửa ngay trong file tương ứng.
 7. **Báo cáo lại cho chủ** theo mẫu: đã làm gì (bước thang nào), lỗi nguyên văn (che khóa), nguyên nhân khả dĩ, việc chủ cần tự bấm.
 

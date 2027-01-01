@@ -24,19 +24,19 @@
       dau_ra: ["Bảng mục tiêu tài chính đã soát", "Con số bán mỗi ngày học viên cam kết"] },
     { ma: 6, ten: "Thương hiệu và sản xuất nội dung", ngan: "Bộ nhận diện, quy trình content, ảnh, video",
       muc_tieu: "Xác định tone màu, font chữ, phong cách thiết kế, giọng văn và thông điệp cho từng tệp khách. Xây quy trình viết content, thiết kế ảnh, làm video và video quảng cáo; nghiên cứu nội dung đang hút view và quảng cáo đối thủ.",
-      dau_ra: ["Bộ nhận diện thương hiệu", "Quy trình content, ảnh, video", "Cộng sự Content, Thiết kế, Edit video trong TISA BOT"] },
+      dau_ra: ["Bộ nhận diện thương hiệu", "Quy trình content, ảnh, video", "Cộng sự Content, Thiết kế, Edit video trong TISA Agent"] },
     { ma: 5, ten: "Hệ thống marketing đa kênh", ngan: "Chọn kênh, tuyến nội dung, phễu 0 đồng",
       muc_tieu: "Từ số sản phẩm cần bán, chọn kênh nơi các tệp khách hay ở, tuyến nội dung bám từng tệp, nghiên cứu đối thủ và giá thị trường. Tính phễu 0 đồng (bao nhiêu view, bao nhiêu video) và phễu trả phí (ngân sách quảng cáo cần mỗi tháng).",
       dau_ra: ["Danh sách kênh và tuyến nội dung", "Bảng phễu 0 đồng và trả phí"] },
     { ma: 7, ten: "Leadpage", ngan: "Trang tặng quà, thu data, bán hàng hoặc đặt lịch hợp ngành",
-      muc_tieu: "Làm ít nhất 1 trang hợp ngành (tặng quà 0đ, thu data, bán hàng, sự kiện, đặt lịch), không bắt buộc làm đủ các loại. Khi cần thì làm thêm trang và nối thành đường đi của khách, đúng bộ nhận diện, đưa lên Quản lý web của TISA BOT có link thật.",
+      muc_tieu: "Làm ít nhất 1 trang hợp ngành (tặng quà 0đ, thu data, bán hàng, sự kiện, đặt lịch), không bắt buộc làm đủ các loại. Khi cần thì làm thêm trang và nối thành đường đi của khách, đúng bộ nhận diện, đưa lên Quản lý web của TISA Agent có link thật.",
       dau_ra: ["Ít nhất 1 trang chạy thật trên Quản lý web", "Đường đi của khách (nếu làm nhiều trang)"] },
     { ma: 10, ten: "Tư vấn và chốt sale", ngan: "Trả lời khách, chốt đơn, chăm sau bán",
-      muc_tieu: "Xây kịch bản từ lúc khách nhắn tới lúc chốt và chăm sau bán: chào, hỏi nhu cầu, tư vấn, báo giá, xử lý từ chối, chốt đơn, mời đúng bậc sản phẩm. Cài câu trả lời cho chatbot 24/7, tạo cộng sự tư vấn trong TISA BOT và luyện chốt sale với khách giả lập do AI đóng vai.",
+      muc_tieu: "Xây kịch bản từ lúc khách nhắn tới lúc chốt và chăm sau bán: chào, hỏi nhu cầu, tư vấn, báo giá, xử lý từ chối, chốt đơn, mời đúng bậc sản phẩm. Cài câu trả lời cho chatbot 24/7, tạo cộng sự tư vấn trong TISA Agent và luyện chốt sale với khách giả lập do AI đóng vai.",
       dau_ra: ["Kịch bản tư vấn và chốt sale", "Bộ xử lý từ chối", "Chatbot và cộng sự tư vấn", "Tỷ lệ chốt mục tiêu"] },
     { ma: 8, ten: "CRM, chăm sóc và bán thêm", ngan: "Lưu data, chăm sóc, đưa khách lên bậc cao hơn",
       muc_tieu: "Lưu data khách hàng để chăm sóc và bán thêm: đưa khách từ bậc 1đ lên 3đ, từ 3đ lên 10đ; kịch bản Zalo, tư vấn tự động và quy trình cho sale.",
-      dau_ra: ["Bảng CRM", "Kịch bản chăm sóc và bán thêm", "Cộng sự Sale/CSKH trong TISA BOT"] },
+      dau_ra: ["Bảng CRM", "Kịch bản chăm sóc và bán thêm", "Cộng sự Sale/CSKH trong TISA Agent"] },
     { ma: 9, ten: "Chạy quảng cáo", ngan: "Khuếch đại hệ thống đã chạy bằng ngân sách đã tính",
       muc_tieu: "Khi leadpage, kịch bản chốt và CRM đã sẵn sàng mới chạy quảng cáo: lên chiến dịch theo ngân sách ở phễu trả phí (chặng 7), chờ duyệt rồi mới chạy; theo dõi chi phí mỗi đơn so với mức tối đa ở chặng 5.",
       dau_ra: ["Chiến dịch quảng cáo đã duyệt", "Ngưỡng tắt, giữ, tăng ngân sách"] },
@@ -304,13 +304,13 @@
       ly_thuyet: {
         la_gi: "Thương hiệu là cách khách nhận ra và nhớ anh/chị: màu sắc, font chữ, phong cách ảnh, giọng văn và thông điệp. Chặng này dựng bộ nhận diện cho từng tệp khách, rồi xây quy trình làm nội dung đều tay: viết bài, thiết kế ảnh, quay dựng video, có cộng sự AI làm cùng.",
         giup_gi: ["Khách nhìn bài là nhận ra của anh/chị, tin hơn và nhớ lâu hơn", "Nội dung ra đều mỗi tuần mà chủ không phải tự ôm hết", "Giọng văn, hình ảnh thống nhất trên mọi kênh", "Có sẵn cộng sự Content, Thiết kế, Edit video làm theo đúng bộ nhận diện"],
-        lam_gi: ["Tải lên logo, ảnh người đại diện, ấn phẩm đang có (nếu có)", "Làm lần lượt 9 phần: định vị, khẩu hiệu và thông điệp, giọng văn, màu, font, logo, gương mặt thương hiệu, hình ảnh và ấn phẩm, quy trình nội dung", "Mỗi phần ghi mong muốn hoặc bấm AI gợi ý, AI làm 5 phương án, chọn 1 rồi sửa tay", "Tải cẩm nang thương hiệu, tạo cộng sự AI trong TISA BOT để làm nội dung"],
+        lam_gi: ["Tải lên logo, ảnh người đại diện, ấn phẩm đang có (nếu có)", "Làm lần lượt 9 phần: định vị, khẩu hiệu và thông điệp, giọng văn, màu, font, logo, gương mặt thương hiệu, hình ảnh và ấn phẩm, quy trình nội dung", "Mỗi phần ghi mong muốn hoặc bấm AI gợi ý, AI làm 5 phương án, chọn 1 rồi sửa tay", "Tải cẩm nang thương hiệu, tạo cộng sự AI trong TISA Agent để làm nội dung"],
         sai_lam: ["Mỗi bài một kiểu màu, một giọng văn", "Chỉ đăng ảnh sản phẩm, không có câu chuyện, không trả lời nỗi lo của khách", "Làm nội dung theo hứng, tuần nhiều tuần không", "Bắt chước đối thủ nên khách không phân biệt được"],
         lay_tu: [[4, "Tệp khách, thông điệp, hook"], [12, "Sản phẩm từng bậc"]],
         dua_cho: [[5, "Tuyến nội dung từng kênh"], [7, "Màu, giọng văn của leadpage"], [9, "Mẫu quảng cáo"]]
       },
       the: TH_PHAN.map(function (p) { return { id: "th_" + p[0], ten: p[2], icon: p[1], dac_biet: "cu", kiem: "th_" + p[0], tuy_chon: p[0] === "tai_san" ? 1 : 0 }; })
-        .concat([{ id: "cong_su", ten: "Cộng sự nội dung trong TISA BOT", icon: "🤖", dac_biet: "cu", kiem: "cs6", tuy_chon: 1 }]),
+        .concat([{ id: "cong_su", ten: "Cộng sự nội dung trong TISA Agent", icon: "🤖", dac_biet: "cu", kiem: "cs6", tuy_chon: 1 }]),
       dau_ra: [["Nền tảng, định vị, khẩu hiệu và thông điệp", "th_thong_diep"], ["Giọng văn", "th_giong_van"], ["Bảng màu và font chữ", "th_font"], ["Logo và quy tắc dùng logo", "th_logo"],
         ["Gương mặt thương hiệu", "th_guong_mat"], ["Phong cách hình ảnh, video và ấn phẩm", "th_hinh_anh"], ["Quy trình sản xuất nội dung", "th_quy_trinh"], ["Cộng sự Content, Thiết kế, Edit video (nên có)", "cong_su"]]
     },
@@ -336,7 +336,7 @@
     7: {
       cu: true, luu: "c7",
       ly_thuyet: {
-        la_gi: "Leadpage, salepage là những trang web ngắn, mỗi trang một việc: tặng quà 0đ lấy thông tin khách, thu data tư vấn, bán món 1đ hay sản phẩm chính, đăng ký sự kiện, đặt lịch, cảm ơn. Chỉ cần 1 trang hợp ngành là đạt chặng (spa làm trang đặt lịch, shop làm trang bán hàng…); ai cần thì làm thêm trang theo phễu sản phẩm và nối các trang thành đường đi của khách (ví dụ Quà 0đ → Cảm ơn → Bán món 1đ), dựng đúng bộ nhận diện và đưa lên Quản lý web của TISA BOT có link thật.",
+        la_gi: "Leadpage, salepage là những trang web ngắn, mỗi trang một việc: tặng quà 0đ lấy thông tin khách, thu data tư vấn, bán món 1đ hay sản phẩm chính, đăng ký sự kiện, đặt lịch, cảm ơn. Chỉ cần 1 trang hợp ngành là đạt chặng (spa làm trang đặt lịch, shop làm trang bán hàng…); ai cần thì làm thêm trang theo phễu sản phẩm và nối các trang thành đường đi của khách (ví dụ Quà 0đ → Cảm ơn → Bán món 1đ), dựng đúng bộ nhận diện và đưa lên Quản lý web của TISA Agent có link thật.",
         giup_gi: ["Có danh sách khách để chăm sóc và bán thêm, không phụ thuộc thuật toán mạng xã hội", "Quảng cáo dẫn về trang có một việc rõ ràng nên ra khách rẻ hơn", "Biết chính xác bao nhiêu người xem, bao nhiêu người để lại thông tin"],
         lam_gi: ["Để AI gợi ý trang hợp ngành, chọn 1 trang làm trước (làm thêm sau nếu cần)", "Mỗi trang: AI lên kế hoạch, sửa lại theo ý mình, AI dựng trang theo bộ nhận diện", "Sửa trang bằng lời (thêm đánh giá, đổi màu nút…) đến khi ưng", "Đưa lên Quản lý web, nối các trang, tự điền thử form xem khách về đúng chỗ"],
         sai_lam: ["Một trang ôm nhiều việc, khách không biết bấm gì", "Quà không liên quan sản phẩm nên thu toàn khách không mua", "Form hỏi quá nhiều thông tin", "Khách đăng ký xong không có bước tiếp theo (không trang cảm ơn, không mời món kế tiếp)", "Làm xong không gắn link vào đâu"],
@@ -391,15 +391,15 @@
     8: {
       luu: "c_crm",
       ly_thuyet: {
-        la_gi: "CRM là cuốn sổ khách hàng sống: ai đã hỏi, ai đã mua, mua gì, lần cuối nói chuyện khi nào, đang ở giai đoạn nào và lần tới nhắn gì. Doanh nghiệp nhỏ thường mất tiền ở đây: khách hỏi rồi im, khách mua một lần rồi thôi, không ai nhắc lại. Chặng này nhìn lại cách anh/chị đang giữ khách, AI tư vấn cách chia nhóm và chăm sóc, dựng sẵn các bảng CRM mẫu để chọn, anh/chị chỉnh cho đúng doanh nghiệp rồi áp dụng vào Web CRM nối với TISA BOT hoặc bảng tính.",
+        la_gi: "CRM là cuốn sổ khách hàng sống: ai đã hỏi, ai đã mua, mua gì, lần cuối nói chuyện khi nào, đang ở giai đoạn nào và lần tới nhắn gì. Doanh nghiệp nhỏ thường mất tiền ở đây: khách hỏi rồi im, khách mua một lần rồi thôi, không ai nhắc lại. Chặng này nhìn lại cách anh/chị đang giữ khách, AI tư vấn cách chia nhóm và chăm sóc, dựng sẵn các bảng CRM mẫu để chọn, anh/chị chỉnh cho đúng doanh nghiệp rồi áp dụng vào Web CRM nối với TISA Agent hoặc bảng tính.",
         giup_gi: ["Bán cho khách cũ rẻ hơn nhiều lần so với tìm khách mới", "Không quên khách đã hỏi mà chưa mua, nhắc đúng lúc", "Đưa khách từ món 1đ lên món chính 3đ, gói cao cấp 10đ", "Ai cũng chăm khách theo cùng một quy trình, không phụ thuộc chủ", "Đo được tỷ lệ khách quay lại mỗi tháng"],
-        lam_gi: ["Trả lời bộ câu hỏi Thực tế khách hàng hiện tại", "Để AI tư vấn: đang mất khách ở đâu, chia nhóm khách, các giai đoạn chăm sóc, bán thêm", "Chọn 1 trong các bảng CRM mẫu AI dựng sẵn", "Chỉnh cột, nhóm khách, giai đoạn, tin nhắn mẫu cho đúng doanh nghiệp", "Áp dụng vào Web CRM của TISA BOT hoặc tải bảng tính, tạo cộng sự chăm sóc khách"],
+        lam_gi: ["Trả lời bộ câu hỏi Thực tế khách hàng hiện tại", "Để AI tư vấn: đang mất khách ở đâu, chia nhóm khách, các giai đoạn chăm sóc, bán thêm", "Chọn 1 trong các bảng CRM mẫu AI dựng sẵn", "Chỉnh cột, nhóm khách, giai đoạn, tin nhắn mẫu cho đúng doanh nghiệp", "Áp dụng vào Web CRM của TISA Agent hoặc tải bảng tính, tạo cộng sự chăm sóc khách"],
         sai_lam: ["Khách nằm rải rác ở Zalo, Messenger, sổ tay, không ai nắm hết", "Chỉ nhắn khách khi có khuyến mãi nên khách chặn", "Không ghi khách đã mua gì nên mời sai món", "Không có ngày liên hệ lại nên khách nguội dần", "Bảng quá nhiều cột, ghi được vài hôm rồi bỏ", "Không ai chịu trách nhiệm chăm khách cũ"],
         kien_thuc: [
           { ten: "Vì sao phải giữ khách cũ", y: ["Khách cũ đã tin, mua lại không cần quảng cáo", "Chỉ cần tăng một ít tỷ lệ quay lại là lợi nhuận tăng rõ", "Khách hài lòng giới thiệu thêm khách mới"], vd: "Nếu 100 khách mua mỗi tháng, giữ thêm 10 khách quay lại là thêm 10 đơn gần như không tốn tiền quảng cáo." },
           { ten: "Cần lưu những thông tin gì", y: ["Ít mà đủ: tên, số điện thoại hoặc Zalo, nguồn khách, đã mua gì, ngày mua gần nhất", "Giai đoạn chăm sóc và ngày liên hệ lại", "Ghi chú: khách thích gì, lo gì, nói gì", "Bắt đầu 6 đến 8 cột, quen rồi mới thêm"], vd: "Ghi \"thích màu be, mặc size L, hỏi đồ đi tiệc\" giúp lần sau mời đúng món." },
           { ten: "Chia nhóm khách", y: ["Theo hành động: mới hỏi, đã báo giá, đã mua 1 lần, mua nhiều lần, lâu không quay lại", "Theo giá trị: khách VIP, khách thường", "Mỗi nhóm có mục tiêu riêng: chốt lần đầu, mua lại, lên gói cao hơn, đánh thức"], vd: "Khách lâu không quay lại (quá 90 ngày) là nhóm dễ bỏ quên nhất mà lại dễ bán nhất." },
-          { ten: "Các giai đoạn chăm sóc", y: ["Mới đăng ký → Đã liên hệ → Đang quan tâm → Khách đã mua → (mua lại, lên gói cao) hoặc Ngừng chăm sóc", "Mỗi giai đoạn có việc cần làm và tin nhắn mẫu", "Luôn đặt ngày liên hệ lại, không để khách nằm im"], vd: "Web CRM của TISA BOT có sẵn 5 trạng thái này, chặng này giúp gắn việc cụ thể vào từng trạng thái." },
+          { ten: "Các giai đoạn chăm sóc", y: ["Mới đăng ký → Đã liên hệ → Đang quan tâm → Khách đã mua → (mua lại, lên gói cao) hoặc Ngừng chăm sóc", "Mỗi giai đoạn có việc cần làm và tin nhắn mẫu", "Luôn đặt ngày liên hệ lại, không để khách nằm im"], vd: "Web CRM của TISA Agent có sẵn 5 trạng thái này, chặng này giúp gắn việc cụ thể vào từng trạng thái." },
           { ten: "Lịch chăm sóc sau mua", y: ["Ngay sau mua: cảm ơn, hướng dẫn dùng", "Sau 3 đến 7 ngày: hỏi thăm, gỡ vướng", "Khi hài lòng: xin đánh giá, ảnh thật", "Đúng chu kỳ dùng hết: mời mua lại", "Mỗi tháng: tin có giá trị (mẹo dùng, ưu đãi khách cũ), không chỉ quảng cáo"], vd: "Bán serum dùng 30 ngày thì ngày 25 nhắn hỏi thăm và mời lấy chai mới." },
           { ten: "Bán thêm theo phễu sản phẩm", y: ["Khách mua món 1đ mở đầu: mời lên món chính 3đ khi đã thấy hiệu quả", "Khách món chính hài lòng: mời gói cao cấp 10đ, combo, gói dài hạn", "Mời đúng lúc, đúng nhu cầu, kèm lý do rõ"], vd: "Khách đã làm 3 buổi gội dưỡng sinh và khen: mời gói 10 buổi giá tốt hơn." },
           { ten: "Đo kết quả mỗi tháng", y: ["Tỷ lệ khách quay lại", "Số khách cần liên hệ hôm nay đã liên hệ chưa", "Doanh thu từ khách cũ", "Số khách được mời lên gói cao hơn và tỷ lệ đồng ý"], vd: "Mỗi sáng mở CRM lọc \"Cần liên hệ hôm nay\" là xong việc chăm khách của ngày." }
@@ -418,7 +418,7 @@
             { id: "cham", hoi: "Ai đang chăm sóc khách sau khi mua, qua kênh nào (Zalo, gọi điện, tin nhắn fanpage)? Đang nhắn những gì?", vd: "Chủ tự nhắn Zalo khi có hàng mới, không đều" },
             { id: "mat", hoi: "Anh/chị thấy đang mất khách ở khâu nào nhất (hỏi rồi im, mua một lần rồi thôi, khách cũ quên mình...)?", vd: "Khách mua một lần rồi thôi, không nhắc lại" },
             { id: "ban_them", hoi: "Khách mua rồi có thể mua thêm món gì, gói gì? Đã từng mời chưa, kết quả ra sao?", tu: "cd.a6", vd: "Mua áo thì mua thêm khăn; khách quen có thể mua combo 3 set" },
-            { id: "cong_cu", hoi: "Anh/chị muốn dùng gì để quản lý khách: Web CRM của TISA BOT, Google Sheets, Excel? Ai sẽ cập nhật mỗi ngày?", vd: "Web CRM của TISA BOT, bạn sale cập nhật mỗi tối" }
+            { id: "cong_cu", hoi: "Anh/chị muốn dùng gì để quản lý khách: Web CRM của TISA Agent, Google Sheets, Excel? Ai sẽ cập nhật mỗi ngày?", vd: "Web CRM của TISA Agent, bạn sale cập nhật mỗi tối" }
           ] },
         { id: "tu_van", ten: "AI tư vấn giữ khách và bán thêm", icon: "🩺", khoa: ["tu_van"],
           mo_ta: "AI đọc câu trả lời ở trên cùng hồ sơ (chân dung khách, phễu sản phẩm, kịch bản tư vấn) rồi nói rõ: đang mất khách ở đâu, nên chia nhóm khách thế nào, cần lưu gì, chăm sóc theo giai đoạn nào, bán thêm món gì lúc nào.",
@@ -436,7 +436,7 @@
           dang: '{"chot": {"ten": "", "cot": ["tên cột"], "nhom": ["nhóm khách"], "giai_doan": [{"ten": "", "crm": "new|contacted|interested|student|closed", "tin_mau": "", "nhac_sau": "số ngày"}], "vi_du": [["giá trị từng cột"]]}}',
           ghi: "Giữ nguyên phần học viên không nhắc tới." },
         { id: "ap_dung", ten: "Áp dụng vào Web CRM, bảng tính và cộng sự", icon: "🔗", dac_biet: "crm_ap",
-          mo_ta: "Đưa bảng vào dùng thật: chăm khách trong Web CRM nối với TISA BOT theo đúng giai đoạn, hoặc tải bảng về Excel, Google Sheets; tạo cộng sự chăm sóc khách." }
+          mo_ta: "Đưa bảng vào dùng thật: chăm khách trong Web CRM nối với TISA Agent theo đúng giai đoạn, hoặc tải bảng về Excel, Google Sheets; tạo cộng sự chăm sóc khách." }
       ],
       dau_ra: [["Bức tranh khách hàng hiện tại", "thuc_te"], ["Tư vấn nhóm khách, giai đoạn chăm sóc, bán thêm", "tu_van"], ["Bảng CRM đã chỉnh đúng doanh nghiệp", "chot"], ["Đã áp dụng vào Web CRM hoặc bảng tính", "ap_dung"]]
     },

@@ -140,7 +140,7 @@ SCAN_RULES = (
 # Auto with full authority (owner decision 2026-11-14): an assistant with Auto on scans its tools by itself, sets its
 # own checkpoints and only sends a suggestion or reminder that is useful, timely, short and easy to read.
 # 2026-12-14: the role is the BOUNDARY of a wake, not only a voice. Before, the rules told every assistant to look at
-# every connected source and handed it the owner's talk with TISA BOT on every topic, so an assistant with a narrow role
+# every connected source and handed it the owner's talk with TISA Agent on every topic, so an assistant with a narrow role
 # picked up work that belonged to another one, set checkpoints for it and reported on it day after day.
 TOOL_SCAN_RULES = (
     "\n\n# SELF-WAKE (Auto is on: full authority inside your role)\n"
@@ -154,8 +154,8 @@ TOOL_SCAN_RULES = (
     "is the boundary of this wake. Full authority says how far you may go inside it. It is not permission to leave it.\n"
     "- Open only the sources your role works with. A connected tool is not a reason to look: an assistant whose role "
     "does not cover email, the calendar, orders or ads leaves them alone.\n"
-    "- Memory about the owner and the owner's talk with TISA BOT are background on EVERY topic. A topic there that is not "
-    "part of your role is not yours: no action, no checkpoint, no job, no report about it. Another assistant or TISA BOT "
+    "- Memory about the owner and the owner's talk with TISA Agent are background on EVERY topic. A topic there that is not "
+    "part of your role is not yours: no action, no checkpoint, no job, no report about it. Another assistant or TISA Agent "
     "Core looks after it.\n"
     "- A broad role (general assistant, chief of staff, secretary) has a broad scope because the role says so. A narrow "
     "role stays narrow.\n"
@@ -1131,7 +1131,7 @@ def register(app, deps: PulseRouteDeps) -> None:
 
     @app.post("/seen")
     async def pulse_seen(request: Request):
-        """Tin của agent đã nằm trong khung nhìn ≥ 1,5 giây khi tab hiển thị (6.2). Chỉ tin của agent trong TISA BOT; ghi lần
+        """Tin của agent đã nằm trong khung nhìn ≥ 1,5 giây khi tab hiển thị (6.2). Chỉ tin của agent trong TISA Agent; ghi lần
         đầu. Không theo dõi gì khác."""
         b = await body_of(request)
         ctx = str(b.get("context_ref") or "").strip()

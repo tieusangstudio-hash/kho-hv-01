@@ -1,10 +1,10 @@
-"""tisa_anh_ngoai.py - Cho khung chat (kể cả trên điện thoại, qua tên miền) XEM ẢNH CHỤP MÀN HÌNH mà TISA BOT lưu ở thư mục trạng thái (chủ báo 19/11/2026).
+"""tisa_anh_ngoai.py - Cho khung chat (kể cả trên điện thoại, qua tên miền) XEM ẢNH CHỤP MÀN HÌNH mà TISA Agent lưu ở thư mục trạng thái (chủ báo 19/11/2026).
 
 Lỗi gốc: ảnh chụp màn hình do tisa_desktop_look / tisa_browser_look lưu ở <thư mục trạng thái>/dieu-khien-may/anh và trinh-duyet/anh, NGOÀI kho brain.
 Khung chat dựng link /files/raw?brain=...&path=Users/.../anh/xxx.jpg cho ảnh đó, nhưng /files/raw chỉ phục vụ tệp trong kho brain nên trả 404: trên máy tính thì
 còn "bấm mở bằng ứng dụng", còn trên điện thoại (không cùng máy) ảnh chỉ hiện "ảnh hết hạn".
 
-Cách sửa hẹp: /files/raw hỏi hàm tim(path) trước. CHỈ phục vụ tệp ảnh (jpg, png, webp, gif) nằm đúng trong các thư mục ảnh chụp của TISA BOT; mọi đường dẫn khác
+Cách sửa hẹp: /files/raw hỏi hàm tim(path) trước. CHỈ phục vụ tệp ảnh (jpg, png, webp, gif) nằm đúng trong các thư mục ảnh chụp của TISA Agent; mọi đường dẫn khác
 trả None để luật cũ chạy như trước. Vẫn đòi đăng nhập như mọi đường /files/*, không đi qua thư mục cha, không theo liên kết ra ngoài.
 """
 from __future__ import annotations

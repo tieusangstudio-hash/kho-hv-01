@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Thư viện hệ thống và phông chữ cho TRÌNH DUYỆT NGẦM trên máy chủ Linux (VPS). Chạy bằng root, một lần, chạy lại không sao.
-# Bản thân trình duyệt thì TISA BOT tự tải về bằng tài khoản thường, không cần root.
+# Bản thân trình duyệt thì TISA Agent tự tải về bằng tài khoản thường, không cần root.
 set -u
 [ "$(uname -s)" = "Linux" ] || exit 0
 if [ "$(id -u)" != 0 ]; then echo "Cần quyền root. Chạy lại có chữ sudo ở đầu: sudo bash $0"; exit 1; fi
@@ -24,7 +24,7 @@ if command -v apt-get >/dev/null 2>&1; then
     if ! goi install -y -qq --no-install-recommends $cac >/dev/null 2>&1; then
       hong=""
       for g in $cac; do goi install -y -qq --no-install-recommends "$g" >/dev/null 2>&1 || hong="$hong $g"; done
-      [ -z "$hong" ] || { echo "Chưa cài được:$hong. TISA BOT sẽ tự lấy phần còn thiếu khi chạy."; exit 1; }
+      [ -z "$hong" ] || { echo "Chưa cài được:$hong. TISA Agent sẽ tự lấy phần còn thiếu khi chạy."; exit 1; }
     fi
   fi
 elif command -v dnf >/dev/null 2>&1; then
@@ -33,4 +33,4 @@ elif command -v dnf >/dev/null 2>&1; then
 else
   echo "Máy này không có apt hay dnf, chưa tự cài được thư viện cho trình duyệt."; exit 1
 fi
-echo "Xong. Về lại TISA BOT, bấm nút Trình duyệt là dùng được."
+echo "Xong. Về lại TISA Agent, bấm nút Trình duyệt là dùng được."

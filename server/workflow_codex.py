@@ -48,7 +48,7 @@ def build(*, cwd, model, instructions, allowed, mode, apply_hub, extra_servers):
         raise ValueError("ChatGPT workflow requires the Codex CLI")
     apply_hub(cli, cwd)
     if not cli.profile or not cli.hub_turn:
-        raise ValueError("Restricted ChatGPT workflow requires the TISA BOT MCP Hub")
+        raise ValueError("Restricted ChatGPT workflow requires the TISA Agent MCP Hub")
     import mcp_hub
     cli.sandbox = "read-only"
     mcp_hub.dat_codex_mode(cli.extra_config, mode)
@@ -96,7 +96,7 @@ def read_only_turn(cli, user_servers):
     from claude_cli import codex_text_only
     names = [str(n) for n in user_servers]
     if not (getattr(cli, "profile", None) and getattr(cli, "hub_turn", False)):
-        print("[codex read-only] no TISA BOT hub entry: text-only turn", file=sys.stderr)
+        print("[codex read-only] no TISA Agent hub entry: text-only turn", file=sys.stderr)
         return codex_text_only(cli)
     if any(not re.fullmatch(r"[A-Za-z0-9_-]+", n) for n in names):
         print("[codex read-only] an MCP server of the Codex config cannot be switched off: text-only turn",

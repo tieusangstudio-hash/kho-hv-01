@@ -52,7 +52,7 @@ def nha(u):
 def hoi_mat_khau(web):
     cau = f"Dán Mật khẩu ứng dụng WordPress của {urlsplit(web).netloc}"
     if sys.platform == "darwin":
-        r = subprocess.run(["osascript", "-e", "on run argv", "-e", 'text returned of (display dialog (item 1 of argv) default answer "" with hidden answer with title "TISA BOT" buttons {"Hủy", "Lưu"} default button "Lưu")', "-e", "end run", cau],
+        r = subprocess.run(["osascript", "-e", "on run argv", "-e", 'text returned of (display dialog (item 1 of argv) default answer "" with hidden answer with title "TISA Agent" buttons {"Hủy", "Lưu"} default button "Lưu")', "-e", "end run", cau],
                            capture_output=True, text=True)
         return r.stdout.strip()
     if os.name == "nt":

@@ -1,4 +1,4 @@
-"""TISA BOT, Trình dựng video V4.12: "Nhân bản mẫu edit".
+"""TISA Agent, Trình dựng video V4.12: "Nhân bản mẫu edit".
 
 Người dùng dán link video (Facebook reel, TikTok, YouTube Shorts…) hoặc tải video có phong cách edit ưng ý.
 Máy tải về, đo nhịp cắt cảnh, rút 9 khung hình + bảng màu, nhờ bộ não nhìn được ảnh đọc phong cách (phụ đề, chữ
@@ -82,7 +82,7 @@ async def _chay(args: List[str], timeout: float = 240) -> tuple:
 
 
 async def tai_link(url: str, dich: Path, ff: str) -> Path:
-    """Tải video từ link công khai bằng yt-dlp (có sẵn trong môi trường TISA BOT). Giới hạn 300 MB, 10 phút."""
+    """Tải video từ link công khai bằng yt-dlp (có sẵn trong môi trường TISA Agent). Giới hạn 300 MB, 10 phút."""
     if not LINK_RE.match(url or ""):
         raise ValueError("Link không hợp lệ. Dán link video công khai bắt đầu bằng https://")
     try:

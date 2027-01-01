@@ -2,7 +2,7 @@
 
 ***Tiếng Việt** · [English](en/37-muse.md)*
 
-Muse là AI của Meta (ứng dụng ở muse.ai). TISA BOT dùng Muse được theo hai đường, chọn một:
+Muse là AI của Meta (ứng dụng ở muse.ai). TISA Agent dùng Muse được theo hai đường, chọn một:
 
 | | Đường 1: API key của Meta | Đường 2: cookie tài khoản Muse |
 |---|---|---|
@@ -19,19 +19,19 @@ Muốn hiểu thứ tự dùng, model dự phòng và model việc nền, xem [M
 ## Đường 1: API key của Meta (khuyên dùng)
 
 1. Vào dev.meta.ai, đăng nhập, tạo API key. Meta yêu cầu thêm phương thức thanh toán và tính phí theo lượng dùng.
-2. Trong TISA BOT mở trang **Models**, thẻ **OpenAI Compatible**.
+2. Trong TISA Agent mở trang **Models**, thẻ **OpenAI Compatible**.
 3. Điền Base URL `https://api.meta.ai/v1` và API key vừa tạo, bấm **Kết nối**.
-4. TISA BOT tự lấy danh sách model của Meta. Chọn một model Muse, ví dụ `muse-spark-1.3`. Tên model đổi theo thời gian, xem danh sách hiện tại ở dev.meta.ai.
+4. TISA Agent tự lấy danh sách model của Meta. Chọn một model Muse, ví dụ `muse-spark-1.3`. Tên model đổi theo thời gian, xem danh sách hiện tại ở dev.meta.ai.
 
-Đường này là API chính thức nên TISA BOT gọi như mọi nhà API khác: chat, việc nền, agent đều chạy, không cần chương trình nào thêm.
+Đường này là API chính thức nên TISA Agent gọi như mọi nhà API khác: chat, việc nền, agent đều chạy, không cần chương trình nào thêm.
 
 ## Đường 2: cookie tài khoản Muse (beta)
 
-Tài khoản Muse thường không có API. **Muse Gateway** là một chương trình chạy riêng trên máy bạn: nó đăng nhập bằng cookie của từng tài khoản Muse rồi mở một cổng API kiểu OpenAI. TISA BOT chỉ nói chuyện với gateway đó. Cookie nằm trong gateway, TISA BOT không giữ.
+Tài khoản Muse thường không có API. **Muse Gateway** là một chương trình chạy riêng trên máy bạn: nó đăng nhập bằng cookie của từng tài khoản Muse rồi mở một cổng API kiểu OpenAI. TISA Agent chỉ nói chuyện với gateway đó. Cookie nằm trong gateway, TISA Agent không giữ.
 
 ### Cài Muse Gateway
 
-Muse Gateway không đi kèm TISA BOT, cài riêng một lần trên máy chạy TISA BOT. TISA BOT build sẵn từ mã nguồn mở (giấy phép MIT, tác giả SuncodeVN.Com) và để ở `https://git.tisaos.com/dl/muse/latest/`, kèm mã kiểm tra và mã nguồn.
+Muse Gateway không đi kèm TISA Agent, cài riêng một lần trên máy chạy TISA Agent. TISA Agent build sẵn từ mã nguồn mở (giấy phép MIT, tác giả SuncodeVN.Com) và để ở `https://git.tisaos.com/dl/muse/latest/`, kèm mã kiểm tra và mã nguồn.
 
 - **Windows:** mở PowerShell từ menu Start (không mở từ bên trong app khác), dán:
   ```powershell
@@ -46,11 +46,11 @@ Lệnh cài tải đúng bản cho máy, so mã kiểm tra rồi đặt gateway 
 
 Lệnh hay dùng: `muse info` (in địa chỉ, khoá quản trị, thư mục dữ liệu), `muse uninstall` (gỡ tự chạy, giữ dữ liệu).
 
-### TISA BOT chạy bằng Docker (VPS, Hostinger)
+### TISA Agent chạy bằng Docker (VPS, Hostinger)
 
-Cho gateway chạy thành một dịch vụ cạnh TISA BOT, trong cùng file compose:
+Cho gateway chạy thành một dịch vụ cạnh TISA Agent, trong cùng file compose:
 
-1. Mở file compose của TISA BOT. Trên Hostinger: Docker Manager, mở dự án TISA BOT, sửa YAML.
+1. Mở file compose của TISA Agent. Trên Hostinger: Docker Manager, mở dự án TISA Agent, sửa YAML.
 2. Dưới `services:`, ngang hàng với `tisa:`, thêm:
    ```yaml
      muse:
@@ -61,27 +61,27 @@ Cho gateway chạy thành một dịch vụ cạnh TISA BOT, trong cùng file co
    ```
    và thêm dòng `muse-data:` vào mục `volumes:` ở cuối file.
 3. Triển khai lại. Mở nhật ký (Logs) của dịch vụ `muse`, chép khoá ở dòng `Admin key`.
-4. Trong TISA BOT: thẻ **Muse**, mục **Muse Gateway ở máy khác?**, điền địa chỉ `http://muse:8080` và khoá vừa chép.
+4. Trong TISA Agent: thẻ **Muse**, mục **Muse Gateway ở máy khác?**, điền địa chỉ `http://muse:8080` và khoá vừa chép.
 
-Dịch vụ này không mở cổng nào ra Internet, chỉ TISA BOT trong cùng compose gọi được. Trang quản trị của gateway không cần dùng tới: thêm tài khoản bằng cookie ngay trên thẻ Muse của TISA BOT.
+Dịch vụ này không mở cổng nào ra Internet, chỉ TISA Agent trong cùng compose gọi được. Trang quản trị của gateway không cần dùng tới: thêm tài khoản bằng cookie ngay trên thẻ Muse của TISA Agent.
 
-### TISA BOT tìm gateway ở đâu
+### TISA Agent tìm gateway ở đâu
 
-- **Địa chỉ:** mặc định `http://127.0.0.1:8080`, tức gateway chạy cùng máy với TISA BOT. Gateway chạy trong Docker cạnh TISA BOT thì điền `http://muse:8080`.
-- **Khoá quản trị:** lệnh `muse info` của gateway in ra khoá này. Gateway cùng máy thì TISA BOT tự đọc khoá trong file cấu hình của gateway:
+- **Địa chỉ:** mặc định `http://127.0.0.1:8080`, tức gateway chạy cùng máy với TISA Agent. Gateway chạy trong Docker cạnh TISA Agent thì điền `http://muse:8080`.
+- **Khoá quản trị:** lệnh `muse info` của gateway in ra khoá này. Gateway cùng máy thì TISA Agent tự đọc khoá trong file cấu hình của gateway:
   - Windows: `%APPDATA%\MuseGateway\config.json`
   - macOS: `~/Library/Application Support/MuseGateway/config.json`
   - Linux: `~/.config/MuseGateway/config.json`
-- Gateway ở máy khác hay TISA BOT không tự đọc được khoá: trong thẻ **Muse** mở mục **Muse Gateway ở máy khác?**, điền địa chỉ và khoá quản trị.
+- Gateway ở máy khác hay TISA Agent không tự đọc được khoá: trong thẻ **Muse** mở mục **Muse Gateway ở máy khác?**, điền địa chỉ và khoá quản trị.
 
-**Cổng 8080 đã có chương trình khác dùng:** chạy một lần `muse serve --port 8090` (số cổng tuỳ chọn). Gateway ghi cổng mới vào file cấu hình của nó, và TISA BOT cùng máy tự đọc cổng mới, không cần gõ lại địa chỉ.
+**Cổng 8080 đã có chương trình khác dùng:** chạy một lần `muse serve --port 8090` (số cổng tuỳ chọn). Gateway ghi cổng mới vào file cấu hình của nó, và TISA Agent cùng máy tự đọc cổng mới, không cần gõ lại địa chỉ.
 
 ### Kết nối tài khoản
 
 1. Mở muse.ai trên máy tính, đăng nhập.
 2. Bấm F12, chọn thẻ **Network**, tải lại trang.
 3. Bấm dòng đầu, chép cả dòng **Cookie** trong Request Headers (dòng có `hatch_sess=`).
-4. Trong TISA BOT: trang **Models**, thẻ **Muse**, đặt tên, dán cookie, bấm **Kết nối Muse**. TISA BOT thử tài khoản, có thể mất tới 1 phút.
+4. Trong TISA Agent: trang **Models**, thẻ **Muse**, đặt tên, dán cookie, bấm **Kết nối Muse**. TISA Agent thử tài khoản, có thể mất tới 1 phút.
 
 Có thêm tài khoản thì bấm **Thêm tài khoản**: gateway tự chia lượt cho tài khoản rảnh nhất. Một tài khoản báo **Cần cookie mới** nghĩa là phiên đã hết: bấm vào dòng đó, chọn **Dán cookie mới**.
 
@@ -90,8 +90,8 @@ Gateway phục vụ thêm model khác (ví dụ `muse-wonder-1.0`) thì gõ tên
 ### Nên biết trước
 
 - Đây là đường không chính thức, tài khoản dùng kiểu này có thể bị Muse khoá. Đừng dùng tài khoản quan trọng.
-- Muse không tự gọi công cụ, nên TISA BOT dạy nó gọi bằng chữ. Việc nền vẫn chạy được, nhưng chậm và kém chắc hơn Claude hay ChatGPT.
-- Cũng có thể trỏ thẻ **OpenAI Compatible** thẳng vào gateway (Base URL `http://127.0.0.1:8080/v1`, khoá `mk_live_...` tạo ở trang quản trị của gateway, model `muse-1`). Đi đường đó Muse chỉ trò chuyện được, không gọi được công cụ nào của TISA BOT, vì gateway bỏ qua phần công cụ. Thẻ **Muse** thì làm được việc nền.
+- Muse không tự gọi công cụ, nên TISA Agent dạy nó gọi bằng chữ. Việc nền vẫn chạy được, nhưng chậm và kém chắc hơn Claude hay ChatGPT.
+- Cũng có thể trỏ thẻ **OpenAI Compatible** thẳng vào gateway (Base URL `http://127.0.0.1:8080/v1`, khoá `mk_live_...` tạo ở trang quản trị của gateway, model `muse-1`). Đi đường đó Muse chỉ trò chuyện được, không gọi được công cụ nào của TISA Agent, vì gateway bỏ qua phần công cụ. Thẻ **Muse** thì làm được việc nền.
 - Không gửi cookie hay khoá quản trị cho ai qua chat.
 
 ## Gặp lỗi

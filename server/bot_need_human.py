@@ -37,7 +37,7 @@ not have, a decision only the owner can make such as a special price, a refund, 
 customer asks for a person), still write your reply to the customer the way your instructions say, then add ONE
 hidden line at the very end:
 <!-- {TAG}: <a short message to the owner: who the customer is, what they need, what you already told them> -->
-The customer never sees that line: TISA BOT removes it and passes your message to the owner. Leave it out when you
+The customer never sees that line: TISA Agent removes it and passes your message to the owner. Leave it out when you
 answered the message fully, and do not add it again for later messages about the same matter.
 """
 

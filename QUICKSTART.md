@@ -1,4 +1,4 @@
-# Cài TISA BOT từng bước
+# Cài TISA Agent từng bước
 
 Cần: máy Windows 10/11 hoặc macOS 11 trở lên, mạng ổn định, tài khoản Claude (gói trả phí). Thời gian: 10 đến 20 phút, chủ yếu là chờ tải.
 
@@ -6,7 +6,7 @@ Cần: máy Windows 10/11 hoặc macOS 11 trở lên, mạng ổn định, tài 
 
 Dán câu này vào Claude Code, nó tự cài và tự nối mọi thứ:
 
-> Cài TISA BOT cho tôi theo mục "Lệnh cho Claude Code" trong https://github.com/tieusangstudio-hash/tisa-bot
+> Cài TISA Agent cho tôi theo mục "Lệnh cho Claude Code" trong https://github.com/tieusangstudio-hash/tisa-bot
 
 macOS có thể hiện hộp thoại Command Line Tools: bấm **Install**. Xong thì sang bước 2. Không dùng Claude Code thì làm theo bước 1.
 
@@ -22,34 +22,34 @@ curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/p
 
 macOS có thể hỏi cài Command Line Tools (bấm **Install**) và mật khẩu máy Mac một lần.
 
-Xong sẽ có biểu tượng **TISA BOT** trên Desktop (Windows) hoặc Applications (macOS), máy khởi động là TISA BOT tự chạy.
+Xong sẽ có biểu tượng **TISA Agent** trên Desktop (Windows) hoặc Applications (macOS), máy khởi động là TISA Agent tự chạy.
 
-## 2. Đăng nhập TISA BOT
+## 2. Đăng nhập TISA Agent
 
-Sau khi cài, TISA BOT chạy ngay trên máy bạn, chỉ máy này mở được, chưa cần tên miền:
+Sau khi cài, TISA Agent chạy ngay trên máy bạn, chỉ máy này mở được, chưa cần tên miền:
 
 | Công cụ | Địa chỉ |
 |---|---|
-| TISA BOT | <http://127.0.0.1:7777> |
+| TISA Agent | <http://127.0.0.1:7777> |
 | Đội Quân AI | <http://127.0.0.1:7788> (mở trên chính máy này thì tự vào) |
 
-Có tài khoản tisaagent.com: cài xong trình duyệt tự mở trang nối máy, bấm **Đồng ý, nối máy này** là vào dùng. Không thấy trang đó thì mở TISA BOT, bấm nút **Đăng nhập tài khoản TISA**. Email và mật khẩu tisaagent.com chỉ gõ trên trang tisaagent.com.
+Có tài khoản tisaagent.com: cài xong trình duyệt tự mở trang nối máy, bấm **Đồng ý, nối máy này** là vào dùng. Không thấy trang đó thì mở TISA Agent, bấm nút **Đăng nhập tài khoản TISA**. Email và mật khẩu tisaagent.com chỉ gõ trên trang tisaagent.com.
 
 Không có tài khoản tisaagent.com: bấm **Dùng mật khẩu riêng của máy này**, tên đăng nhập **admin**, mật khẩu **123456**.
 
-**Đổi mật khẩu trước khi gắn tên miền hoặc bật truy cập từ xa.** Mật khẩu mặc định ai cũng biết, mà TISA BOT có toàn quyền trên máy của bạn.
+**Đổi mật khẩu trước khi gắn tên miền hoặc bật truy cập từ xa.** Mật khẩu mặc định ai cũng biết, mà TISA Agent có toàn quyền trên máy của bạn.
 
 ## 3. Đăng nhập Claude
 
 Vào trang **Models**, bấm đăng nhập Claude rồi cho phép trên trình duyệt.
 
-Từ lúc này mọi kết nối bạn đã bật trong Claude (Google Drive, Gmail, Meta Ads...) và các MCP đã thêm vào Claude Code đều tự có trong TISA BOT và Đội Quân AI, không phải kết nối lại.
+Từ lúc này mọi kết nối bạn đã bật trong Claude (Google Drive, Gmail, Meta Ads...) và các MCP đã thêm vào Claude Code đều tự có trong TISA Agent và Đội Quân AI, không phải kết nối lại.
 
 ## 4. Mở Đội Quân AI
 
-Bấm **Đội Quân AI** ở chân thanh bên trái, hoặc mở <http://127.0.0.1:7788> (mở từ chính máy này thì tự đăng nhập). Gõ thử một việc rồi bấm **Giao việc**. Khung chat với từng nhân sự đổi được model (Claude, ChatGPT và các mô hình đã kết nối) y như bên TISA BOT. Trạng thái góc dưới phải hiện **TISA BOT đã nối**.
+Bấm **Đội Quân AI** ở chân thanh bên trái, hoặc mở <http://127.0.0.1:7788> (mở từ chính máy này thì tự đăng nhập). Gõ thử một việc rồi bấm **Giao việc**. Khung chat với từng nhân sự đổi được model (Claude, ChatGPT và các mô hình đã kết nối) y như bên TISA Agent. Trạng thái góc dưới phải hiện **TISA Agent đã nối**.
 
-Đội Quân AI là giao diện quản lý của TISA BOT. Thêm, sửa, tắt nhân sự hoặc phòng ban ở đây thì trang Cộng sự của TISA BOT cập nhật theo trong vài giây, cùng skill và trách nhiệm, và ngược lại.
+Đội Quân AI là giao diện quản lý của TISA Agent. Thêm, sửa, tắt nhân sự hoặc phòng ban ở đây thì trang Cộng sự của TISA Agent cập nhật theo trong vài giây, cùng skill và trách nhiệm, và ngược lại.
 
 ## 5. Dùng trong Claude
 

@@ -60,7 +60,7 @@ assets/ clips/ dung/ chu/ am-thanh/ kiem/ giao/
 tien-do.md         trạng thái từng cảnh, chi phí đã dùng, việc tiếp theo
 bai-hoc.md         lỗi gặp, cách chữa, prompt hiệu quả
 ```
-Bộ TISA (học viên Học Viện TISA, TISA BOT) dùng cấu trúc đánh số gọn hơn do `scripts/tisa/flow.py du-an` tự tạo: `01-kich-ban/` (mọi tệp .md trên + prompts/), `02-nhan-vat/`, `03-anh-khung/`, `04-clip-goc/`, `05-am-thanh/`, `06-dung/`, `07-thanh-pham/`, `_tai-ve-flow/`, `_tam/` (xem `references/tisa/flow-tu-dong.md` mục 0).
+Bộ TISA (học viên Học Viện TISA, TISA Agent) dùng cấu trúc đánh số gọn hơn do `scripts/tisa/flow.py du-an` tự tạo: `01-kich-ban/` (mọi tệp .md trên + prompts/), `02-nhan-vat/`, `03-anh-khung/`, `04-clip-goc/`, `05-am-thanh/`, `06-dung/`, `07-thanh-pham/`, `_tai-ve-flow/`, `_tam/` (xem `references/tisa/flow-tu-dong.md` mục 0).
 Mở lại dự án dở: đọc `tien-do.md` và `00-phieu.md`, nói lại trạng thái trong 3 dòng rồi làm tiếp.
 
 ## Vào giữa quy trình

@@ -1,17 +1,17 @@
 """Bundled plugin: tool `tisa_improve`, improvement on the owner's request (2026-11-15).
 
 Owner: "khi anh yêu cầu nó cải tiến thì nó cũng có thể thay đổi được chính nó và cải tiến toàn bộ hệ thống được",
-scope chosen: everything in the brain and TISA BOT's own source code. The work is in `server/self_upgrade.py`.
+scope chosen: everything in the brain and TISA Agent's own source code. The work is in `server/self_upgrade.py`.
 
 Ops:
-- status: what can be improved here (paths of the brain, this assistant's own file), recent changes, TISA BOT's source
+- status: what can be improved here (paths of the brain, this assistant's own file), recent changes, TISA Agent's source
   repo (GitHub connected, attached to this chat), current and latest version.
 - save path content|edits reason: write one file of the brain (agents, skills, workflows, TISA/loops, memory, the
   brain's CLAUDE.md) with a backup; returns the change id and a short diff.
 - undo id: put a change back. history: recent changes.
-- source: attach TISA BOT's own repo to this chat (GitHub in chat does the checks, PR, CI and merge after the turn). Only
+- source: attach TISA Agent's own repo to this chat (GitHub in chat does the checks, PR, CI and merge after the turn). Only
   on an install that can push to it; anywhere else nothing is attached and the answer asks for op=report.
-- report title body: a link opening a prefilled issue on TISA BOT's repo, for an install that cannot push. Nothing is
+- report title body: a link opening a prefilled issue on TISA Agent's repo, for an install that cannot push. Nothing is
   sent: the person reads it and presses Submit (owner, 20/11/2026: keep users' fixes coming, without the failed push).
 - update: read only. Says whether a newer release exists and sends the owner to the Update page to press Update
   there. It never starts an update (owner, 23/11/2026: no self-update, the person updates from the Update page).
@@ -103,19 +103,19 @@ async def _status(args, ctx, turn) -> str:
     try:
         src = await asyncio.to_thread(SU.source_status, _sid(args, ctx, turn), root)
         if not src["connected"]:
-            lines.append(f"TISA's code ({SU.SOURCE_REPO}): GitHub not connected. To fix TISA BOT itself, send the "
+            lines.append(f"TISA's code ({SU.SOURCE_REPO}): GitHub not connected. To fix TISA Agent itself, send the "
                          "developer a bug report with op=report (needs no connection).")
         elif src["attached"]:
             a = src["attached"]
-            lines.append(f"Mã nguồn TISA BOT đã gắn vào chat này: {a.get('worktree') or a.get('clone')} "
+            lines.append(f"Mã nguồn TISA Agent đã gắn vào chat này: {a.get('worktree') or a.get('clone')} "
                          f"(nhánh {a.get('branch') or '?'}).")
         elif src.get("can_write"):
-            lines.append(f"Mã nguồn TISA BOT ({SU.SOURCE_REPO}): GitHub đã kết nối, chưa gắn vào chat này (op=source).")
+            lines.append(f"Mã nguồn TISA Agent ({SU.SOURCE_REPO}): GitHub đã kết nối, chưa gắn vào chat này (op=source).")
         else:
-            lines.append(f"TISA's code ({SU.SOURCE_REPO}): this install cannot write to it. To fix TISA BOT itself, "
+            lines.append(f"TISA's code ({SU.SOURCE_REPO}): this install cannot write to it. To fix TISA Agent itself, "
                          "send the developer a bug report with op=report, do not edit code here.")
     except Exception as ex:  # noqa: BLE001 - status never fails because GitHub is unreachable
-        lines.append(f"Mã nguồn TISA BOT: chưa đọc được trạng thái GitHub ({type(ex).__name__}).")
+        lines.append(f"Mã nguồn TISA Agent: chưa đọc được trạng thái GitHub ({type(ex).__name__}).")
     return "\n".join(lines)
 
 
@@ -129,7 +129,7 @@ def _update_text(out: dict) -> str:
     else:
         head = (f"Đang chạy bản mới nhất v{cur}. Thay đổi vừa merge thường thành bản phát hành vài phút sau, image "
                 "Docker thêm 2 đến 5 phút.")
-    return (head + f" KHÔNG có gì được cập nhật: TISA BOT không tự cập nhật. Nói với chủ vào {page} và tự bấm nút "
+    return (head + f" KHÔNG có gì được cập nhật: TISA Agent không tự cập nhật. Nói với chủ vào {page} và tự bấm nút "
             "Cập nhật ở đó khi muốn lên bản mới. Đừng nói là đã hẹn hay đang cập nhật.")
 
 
@@ -154,7 +154,7 @@ async def _run(args, ctx) -> str:
             url = SU.report_url(str(args.get("title") or ""), str(args.get("body") or ""), cur)
         except SU.ImproveError as e:
             return f"ERROR: {e}"
-        return ("Link to a prefilled issue on TISA BOT's repo (nothing has been sent):\n" + url + "\n"
+        return ("Link to a prefilled issue on TISA Agent's repo (nothing has been sent):\n" + url + "\n"
                 "Give the person this link as is and tell them plainly: open it, check the text, press Submit; "
                 "a GitHub account is all they need. Do not say it was sent.")
     if not SU.owner_turn(turn):
@@ -181,20 +181,20 @@ async def _run(args, ctx) -> str:
             got = await asyncio.to_thread(SU.attach_source, sid, root)
             if got.get("report"):
                 return (f"Not attached: this install cannot write to {SU.SOURCE_REPO}, only its developer can, so "
-                        "do NOT edit TISA BOT's code here (it could never be sent). Turn the request into a report for "
+                        "do NOT edit TISA Agent's code here (it could never be sent). Turn the request into a report for "
                         "the developer instead: find the cause if you can (the code installed on this machine, or "
                         "the public repo), then call tisa_improve op=report with title (one line) and body (what "
                         "happens, steps to reproduce, what was expected, likely cause with file paths, suggested fix; "
                         "a diff only if short). Hand the person the link it returns.")
             a = got["attached"]
             return "\n".join(x for x in [
-                f"Đã gắn mã nguồn TISA BOT ({SU.SOURCE_REPO}) vào chat này.",
+                f"Đã gắn mã nguồn TISA Agent ({SU.SOURCE_REPO}) vào chat này.",
                 f"Thư mục làm việc: {a.get('worktree') or a.get('clone')} (nhánh {a.get('branch') or '?'}, gốc "
                 f"{a.get('base_branch') or 'main'}).",
                 got.get("note") or "",
                 "Trước khi sửa: đọc CLAUDE.md và docs/quy-uoc-dev.md trong thư mục đó. Mỗi PR thêm đúng một file "
                 "changelog.d/<slug>.md, không sửa VERSION hay CHANGELOG. Sửa nhỏ, có test.",
-                "Hết lượt có sửa code, TISA BOT TỰ kiểm tra ở máy, đẩy, mở PR, theo dõi CI và merge khi xanh (xem "
+                "Hết lượt có sửa code, TISA Agent TỰ kiểm tra ở máy, đẩy, mở PR, theo dõi CI và merge khi xanh (xem "
                 "tisa_github op=status). Workflow Release ra số phiên bản mới sau merge. Máy này KHÔNG tự lên bản "
                 "mới: nói với chủ khi có bản mới thì vào Cài đặt → Cập nhật và bấm Cập nhật. Đừng hứa tự báo lại.",
             ] if x)
@@ -206,15 +206,15 @@ async def _run(args, ctx) -> str:
 def register(ctx):
     ctx.register_tool(
         "tisa_improve",
-        "Improve on the OWNER'S REQUEST (the owner asks to improve you, an assistant, a skill, a workflow or TISA BOT "
-        "itself). op=status: what can be changed here, your own file, recent changes, TISA BOT's code, versions. "
+        "Improve on the OWNER'S REQUEST (the owner asks to improve you, an assistant, a skill, a workflow or TISA Agent "
+        "itself). op=status: what can be changed here, your own file, recent changes, TISA Agent's code, versions. "
         "op=save {path, content | edits:[{old,new}], reason}: write ONE file of the brain (agents/, skills/, "
         "workflows/, TISA/loops/, memory/, the brain's CLAUDE.md) with a backup; returns a change id and a diff. "
         "Changing your own role, instructions, skills or model means editing your agents/<slug>.md. "
         "op=undo {id}: put a change back. op=history: recent changes. "
-        "op=source: attach TISA BOT's own code to this chat to fix it; after the turn TISA BOT checks, opens a PR and "
-        "merges on green CI. Only an install that can push to TISA BOT's repo gets it; elsewhere use op=report. "
-        "op=report {title, body}: a link to a prefilled issue for TISA BOT's developer (bug or fix proposal); nothing "
+        "op=source: attach TISA Agent's own code to this chat to fix it; after the turn TISA Agent checks, opens a PR and "
+        "merges on green CI. Only an install that can push to TISA Agent's repo gets it; elsewhere use op=report. "
+        "op=report {title, body}: a link to a prefilled issue for TISA Agent's developer (bug or fix proposal); nothing "
         "is sent until the person presses Submit. "
         "op=update: read only, says whether a newer release exists; it never updates. Only the owner updates, by "
         "pressing Update on the Settings, Updates page, so point them there. "

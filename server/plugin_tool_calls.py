@@ -1,6 +1,6 @@
-"""plugin_tool_calls.py - `ctx.call_tool(name, args)`: a plugin calls another tool TISA BOT lists (#2103).
+"""plugin_tool_calls.py - `ctx.call_tool(name, args)`: a plugin calls another tool TISA Agent lists (#2103).
 
-A plugin tool or webhook event handler may call any tool the hub lists (TISA BOT's own tools, a connection's tools,
+A plugin tool or webhook event handler may call any tool the hub lists (TISA Agent's own tools, a connection's tools,
 another enabled plugin's tools) by its name, through the same guarded route an AI's call takes: the permission guard,
 the connection's own limit, the rate limit, the audit and the plugin hooks. A name the hub does not list is refused;
 nothing is looked up anywhere else.
@@ -29,7 +29,7 @@ _RANK = {"readonly": 0, "safe": 1, "full": 2}
 _HUB_MODE = {"readonly": "suggest", "safe": "auto", "full": "full"}
 _NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,127}$")
 _META = ("tisa_run_tool", "tisa_search_tools")
-# Turns run by TISA BOT itself, not by a person writing to a bot: their plugin calls see the owner's tools.
+# Turns run by TISA Agent itself, not by a person writing to a bot: their plugin calls see the owner's tools.
 _INTERNAL_TURNS = ("background", "loop", "team", "scout")
 
 _RUN: contextvars.ContextVar = contextvars.ContextVar("tisa_plugin_run", default=None)
@@ -86,7 +86,7 @@ async def call(name: Any, args: Any, vault_root: Optional[str], run: Optional[di
     run = run or _RUN.get() or {"perm": "readonly", "depth": 0}
     name = str(name or "")
     if not _NAME_RE.match(name) or name in _META:
-        return f"ERROR: call_tool needs the name of a tool TISA BOT lists, not {name!r}"
+        return f"ERROR: call_tool needs the name of a tool TISA Agent lists, not {name!r}"
     if args is not None and not isinstance(args, dict):
         return "ERROR: call_tool arguments must be a dict"
     if int(run.get("depth") or 0) >= DEPTH_MAX:

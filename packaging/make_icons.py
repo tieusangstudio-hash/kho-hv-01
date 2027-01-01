@@ -5,7 +5,7 @@
 
 Writes packaging/assets/tisa.ico (Windows installer and shortcuts) and
 packaging/assets/tisa.icns (macOS app bundle and the .dmg volume icon), plus a copy of
-the .icns inside the in-repo "TISA BOT.app", and the Windows setup wizard pictures:
+the .icns inside the in-repo "TISA Agent.app", and the Windows setup wizard pictures:
 wizard-<pct>.bmp (the tall panel on the first and last page) and wizard-small-<pct>.bmp
 (the corner logo on the pages between), one per display scale Inno Setup picks from.
 The outputs are committed, so CI and users never need Pillow for this; rerun it only when
@@ -48,7 +48,7 @@ def _wizard_big(logo: Image.Image, pct: int) -> Image.Image:
     top = round(h * 0.22)
     img.paste(mark, ((w - side) // 2, top), mark)
     font = _font(round(w * 0.15))
-    text = "TISA BOT"
+    text = "TISA Agent"
     tw = d.textlength(text, font=font)
     d.text(((w - tw) / 2, top + side + round(h * 0.05)), text, font=font, fill=(255, 255, 255))
     return img
@@ -68,7 +68,7 @@ def main() -> None:
     img = Image.open(SRC).convert("RGBA")
     img.save(OUT / "tisa.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     img.save(OUT / "tisa.icns")
-    res = ROOT / "TISA BOT.app" / "Contents" / "Resources"
+    res = ROOT / "TISA Agent.app" / "Contents" / "Resources"
     res.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(OUT / "tisa.icns", res / "tisa.icns")
     for pct in SCALES:

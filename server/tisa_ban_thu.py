@@ -1,4 +1,4 @@
-"""Bản thử: thêm MỘT TISA BOT nữa trên cùng máy để thử, không đụng bản đang dùng (V5.08, chủ hỏi 23/12/2026).
+"""Bản thử: thêm MỘT TISA Agent nữa trên cùng máy để thử, không đụng bản đang dùng (V5.08, chủ hỏi 23/12/2026).
 
 Mỗi máy vẫn chỉ có một bản CHÍNH: bản chính giữ Zalo, chatbot, lịch, đăng nhập. Bản thử nằm trọn trong ~/TISABot-thu: nhà riêng, dữ liệu
 riêng, cổng riêng, bảng Đội Quân riêng, trình duyệt riêng. Lúc đầu trống trơn. Chỉ mang sang mật khẩu mở máy và khóa API của AI (khóa dán tay
@@ -285,7 +285,7 @@ def go() -> dict:
     if not cau_hinh().get("ma") and not (NHA / "app").exists():
         return {"ok": True}
     if not (NHA / "ban-thu.json").exists() or NHA.resolve() in (ROOT, Path.home(), ROOT.parent) or ROOT.is_relative_to(NHA.resolve()):
-        raise ValueError("Thư mục này không phải bản thử nên TISA BOT không xóa.")
+        raise ValueError("Thư mục này không phải bản thử nên TISA Agent không xóa.")
     dung()
     shutil.rmtree(NHA, ignore_errors=True)
     if NHA.exists():
@@ -361,7 +361,7 @@ class CookieRieng:
 
 
 def ung_dung():
-    """uvicorn gọi hàm này để chạy bản thử: đúng TISA BOT, bọc thêm lớp cookie riêng ở ngoài cùng."""
+    """uvicorn gọi hàm này để chạy bản thử: đúng TISA Agent, bọc thêm lớp cookie riêng ở ngoài cùng."""
     import main
     return CookieRieng(main.app)
 
@@ -428,7 +428,7 @@ def duoc_dung() -> bool:
     return duoc
 
 
-# ------------------------------------------------------------------ gắn vào TISA BOT
+# ------------------------------------------------------------------ gắn vào TISA Agent
 def gan(app, chu=None, tai_may=None) -> None:
     import asyncio
     from fastapi.responses import HTMLResponse, JSONResponse
@@ -468,7 +468,7 @@ def gan(app, chu=None, tai_may=None) -> None:
     @app.post("/tisa-ban-thu/api/{viec}")
     async def _bt_viec(viec: str, request: Request):
         if not cung_goc(request) or "application/json" not in (request.headers.get("content-type") or ""):
-            return loi("Yêu cầu không đến từ TISA BOT.", 403)
+            return loi("Yêu cầu không đến từ TISA Agent.", 403)
         if not chu(request) or request.scope.get("tisa_nv"):
             return loi("Chỉ chủ máy dùng được phần này.", 403)
         if la_ban_thu():

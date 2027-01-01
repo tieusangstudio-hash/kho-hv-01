@@ -1,4 +1,4 @@
-// Hộp nhập của TISA BOT, thay hộp prompt() của trình duyệt. Trả về Promise: chữ đã nhập, hoặc null khi huỷ.
+// Hộp nhập của TISA Agent, thay hộp prompt() của trình duyệt. Trả về Promise: chữ đã nhập, hoặc null khi huỷ.
 window.TISANhap = function (hoi, macDinh) {
   return new Promise(function (xong) {
     var kq = null;
@@ -30,7 +30,7 @@ window.TISANhap = function (hoi, macDinh) {
   });
 };
 
-// Hộp thông báo và hộp xác nhận của TISA BOT. `coHuy`: có nút Huỷ, trả về true khi đồng ý.
+// Hộp thông báo và hộp xác nhận của TISA Agent. `coHuy`: có nút Huỷ, trả về true khi đồng ý.
 function tisaHop(loiNhan, coHuy) {
   return new Promise(function (xong) {
     var kq = false;

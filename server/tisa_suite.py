@@ -1,10 +1,10 @@
-"""tisa_suite.py - bật Bảng giao việc Đội Quân AI và cầu nối cùng lúc với TISA BOT.
+"""tisa_suite.py - bật Bảng giao việc Đội Quân AI và cầu nối cùng lúc với TISA Agent.
 
 Học viên chỉ cài và mở một app: server khởi động thì bảng (Node, cổng 7788, chỉ nghe trên máy này)
 và cầu nối (bang.py cau-noi) tự chạy, hỏng thì tự bật lại, tắt server thì tắt theo. Lần đầu và sau
 mỗi bản cập nhật, suite/setup_suite.py cài skill, đội hình, webhook, nhóm và kết nối Claude.
 
-Phần bổ sung hỏng không được làm hỏng TISA BOT: mọi lỗi chỉ ghi vào ~/.doi-quan-ai/logs/.
+Phần bổ sung hỏng không được làm hỏng TISA Agent: mọi lỗi chỉ ghi vào ~/.doi-quan-ai/logs/.
 """
 import atexit
 import os
@@ -52,7 +52,7 @@ def _node_ok(path):
 
 
 def find_node():
-    """Node >= 22.13 (có sẵn node:sqlite). Bộ cài TISA BOT cài Node 22 trở lên."""
+    """Node >= 22.13 (có sẵn node:sqlite). Bộ cài TISA Agent cài Node 22 trở lên."""
     tries = [shutil.which("node")]
     home = Path.home()
     tries += [str(home / ".tisa" / "node" / "bin" / "node"), "/opt/homebrew/bin/node", "/usr/local/bin/node",
@@ -84,7 +84,7 @@ def _kill_old(name):
         pass
 
 
-# V4.13: một bộ Đội Quân AI (thư mục DATA: bảng, cơ sở dữ liệu, cầu nối) chỉ được MỘT TISA BOT chạy.
+# V4.13: một bộ Đội Quân AI (thư mục DATA: bảng, cơ sở dữ liệu, cầu nối) chỉ được MỘT TISA Agent chạy.
 # 06/12 đến 08/12/2026: bản thử chạy cùng máy dùng chung ~/.doi-quan-ai và cổng 7788 với máy chủ; hai bên giành nhau
 # (bảng báo "cổng đã có người dùng" hàng nghìn lần, cầu nối của bên này gặp bảng của bên kia nên bị 401), Giao dự án
 # và chat cộng sự treo. Khoá tệp giữ suốt đời tiến trình: bên đến sau không bật bảng, chờ bên kia tắt rồi mới nhận.
@@ -117,7 +117,7 @@ def _giu_khoa():
 
 def _don_mo_coi():
     """Bảng, cầu nối của lần chạy trước còn sống mà tệp pid đã bị ghi đè (bật lại nhiều lần): tìm theo đúng đường dẫn
-    mã của TISA BOT này rồi dừng, để bảng mới mở được cổng và cầu nối cũ không chạy song song."""
+    mã của TISA Agent này rồi dừng, để bảng mới mở được cổng và cầu nối cũ không chạy song song."""
     if os.name == "nt":
         return
     try:
@@ -195,7 +195,7 @@ def _wait_http(url, seconds):
 
 
 def _da_kich_hoat():
-    """Máy mới cài chưa kích hoạt thì cổng kích hoạt chặn API của TISA BOT (403)."""
+    """Máy mới cài chưa kích hoạt thì cổng kích hoạt chặn API của TISA Agent (403)."""
     try:
         import tisa_kich_hoat
         return tisa_kich_hoat.da_kich_hoat()
@@ -227,7 +227,7 @@ def _chay_setup(env):
 
 def _cho_kich_hoat(env):
     """V4.90: máy mới chưa kích hoạt thì lần cài đầu không tạo được webhook nhận việc, nhóm Đội Quân AI và kết nối sẵn
-    có. Trước đây phải khởi động lại TISA BOT mới có; nay vừa kích hoạt xong là cài nốt."""
+    có. Trước đây phải khởi động lại TISA Agent mới có; nay vừa kích hoạt xong là cài nốt."""
     while not _da_kich_hoat():
         if _stop.wait(5):
             return
@@ -252,7 +252,7 @@ def _run():
         if kq is True:
             break
         if not da_bao:
-            _log("Đội Quân AI ở %s đang do TISA BOT khác chạy (%s). TISA BOT này (%s) chưa bật bảng để khỏi giành nhau; "
+            _log("Đội Quân AI ở %s đang do TISA Agent khác chạy (%s). TISA Agent này (%s) chưa bật bảng để khỏi giành nhau; "
                  "bên kia tắt thì tự nhận lại. Muốn chạy song song thì đặt DOI_QUAN_HOME và TISA_BOARD_PORT riêng." % (DATA, kq, ROOT))
             da_bao = True
         _stop.wait(30)
@@ -273,7 +273,7 @@ def _run():
         if not _wait_http("http://127.0.0.1:%s/health" % BOARD_PORT, 60):
             _log("Bảng chưa trả lời /health sau 60 giây, xem logs/board.log")
 
-    # Chờ TISA BOT mở cổng rồi mới cài webhook và nhóm: các bước đó gọi chính TISA BOT.
+    # Chờ TISA Agent mở cổng rồi mới cài webhook và nhóm: các bước đó gọi chính TISA Agent.
     _wait_http(env["TISA_BOT_URL"] + "/health", 120)
     bi_chan = not _da_kich_hoat()
     _chay_setup(env)
@@ -288,7 +288,7 @@ def _run():
 
 
 def _start_chat_sync(bot_url):
-    """Khung chat với nhân sự trên bảng và trên TISA BOT là một cuộc trò chuyện."""
+    """Khung chat với nhân sự trên bảng và trên TISA Agent là một cuộc trò chuyện."""
     try:
         import config as cfgmod
         import tisa_chat_sync
@@ -318,7 +318,7 @@ def _chat_bang_ngoai():
 
 
 def _team_sync_loop(bot_url, ngoai=False):
-    """Đội Quân AI chỉ là giao diện: nhân sự, phòng ban, skill luôn khớp với cộng sự trong TISA BOT.
+    """Đội Quân AI chỉ là giao diện: nhân sự, phòng ban, skill luôn khớp với cộng sự trong TISA Agent.
     ngoai=True: bảng đặt ở nơi khác (Cloudflare), chỉ đồng bộ đội hình và chỉ cộng sự tạo từ lúc bật."""
     import config as cfgmod
     import tisa_team_sync

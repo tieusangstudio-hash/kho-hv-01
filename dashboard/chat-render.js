@@ -1,4 +1,4 @@
-/* chat-render.js - bo render chat "chan that nhu Claude" cho TISA BOT.
+/* chat-render.js - bo render chat "chan that nhu Claude" cho TISA Agent.
    Thay bo markdownToHtml regex cu trong app.js: markdown day du (heading h1-h6,
    danh sach co thu tu + long + checkbox, blockquote, duong ke ngang, in nghieng,
    gach ngang, link, anh), code block co nhan ngon ngu + to mau cu phap, render an
@@ -73,7 +73,7 @@
   // Vi sao can: duong dan anh trong tin nhan la tuong doi ("attachments/x.png"), khong mang
   // brain. Truoc day moi lan ve lai deu ghep voi brain DANG chon, nen mo mot hoi thoai cu
   // trong khi dang o brain khac la anh tro sai cho, 404, roi bi thay bang o xam - nguoi dung
-  // tuong TISA BOT tu xoa anh di. Gan brain cua chinh hoi thoai do vao luot render thi het.
+  // tuong TISA Agent tu xoa anh di. Gan brain cua chinh hoi thoai do vao luot render thi het.
   var _brainForRender = null;
   function brainPath() {
     if (_brainForRender != null) return _brainForRender;
@@ -108,11 +108,11 @@
   // thu cai ke tiep - khong phai hoi may chu truoc, va mot note tro dung duong van tai mot lan.
   //
   //   1. THEO THU MUC CUA CHINH FILE .md  - dung cach Obsidian, VS Code va GitHub hieu mot
-  //      duong dan tuong doi. Day la cai ma nguoi viet note mong doi, va la cai TISA BOT thieu
+  //      duong dan tuong doi. Day la cai ma nguoi viet note mong doi, va la cai TISA Agent thieu
   //      truoc ban nay: no phan giai MOI duong dan theo GOC BRAIN, nen note nam trong thu muc
   //      con ma viet ![](anh.jpg) thi di tim <brain>/anh.jpg, khong bao gio co.
   //   2. THEO GOC BRAIN - dung hanh vi cu. Giu lai de note nao dang tro kieu do van chay.
-  //   3. attachments/<ten file> - cho TISA BOT tu cat anh no sinh ra (quy uoc trong CLAUDE.md).
+  //   3. attachments/<ten file> - cho TISA Agent tu cat anh no sinh ra (quy uoc trong CLAUDE.md).
   function ungVienAnh(src) {
     var ra = [];
     var raw = String(src || "").trim().replace(/^\.\//, "");
@@ -231,7 +231,7 @@
     var ref = appFileRef(href);
     return ref ? ref.path : "";
   }
-  // A FULL path on the owner's computer, outside the brain: a deck TISA BOT built in ~/Documents, a
+  // A FULL path on the owner's computer, outside the brain: a deck TISA Agent built in ~/Documents, a
   // report in ~/Downloads. These used to render as dead text, because the file server only reaches
   // the brain (owner request 2026-11-09). A click now asks the server to open the file with the
   // owner's own app (POST /files/open-local), which only works in a browser on that same machine.
@@ -255,7 +255,7 @@
     }
     return { local: p };
   }
-  // TISA BOT's own code in Docker (/app/server/engine.py:3126) is not in the Brain: code with a note, not a link (issue 2217).
+  // TISA Agent's own code in Docker (/app/server/engine.py:3126) is not in the Brain: code with a note, not a link (issue 2217).
   function appCodePath(s) {
     var p = fileUriPath(s);
     if (p == null) p = String(s == null ? "" : s).trim();
@@ -264,7 +264,7 @@
   function appCodeHtml(p, inner) {
     return '<code class="jv-appcode" title="' + esc(tw("crender.app_code") + "\n" + p) + '">' + inner + "</code>";
   }
-  // Such a link is drawn ONLY where a click can work: a browser on the machine that runs TISA BOT. On a VPS, a tunnel or
+  // Such a link is drawn ONLY where a click can work: a browser on the machine that runs TISA Agent. On a VPS, a tunnel or
   // a domain, or in Docker, the path stays text (copied whole), not a link that could only say "not on this computer".
   //   - Not at a loopback address: never, and the server is not even asked.
   //   - At a loopback address: yes, until the server says otherwise (GET /files/open-local: Docker, or a Linux box
@@ -590,7 +590,7 @@
   // Khoi `---\n...\n---` o DAU mot file .md la METADATA (type, status, created...), khong phai
   // van ban de soan. Truoc ban nay no roi vao luat "--- = duong ke ngang", nen mo mot note trong
   // trinh sua WYSIWYG roi bam Luu la frontmatter bien thanh "* * *" cong may dong chu roi: file
-  // hong that su, va moi thu doc metadata (TISA BOT, dataview, Obsidian) doc truot tu do. Chu repo
+  // hong that su, va moi thu doc metadata (TISA Agent, dataview, Obsidian) doc truot tu do. Chu repo
   // gap dung canh nay 2026-08-13 ("mot so file .md dang khong doc duoc").
   //
   // Cach chua: cat ra thanh MOT khoi rieng, contenteditable=false, va giu NGUYEN VAN trong
@@ -1825,7 +1825,7 @@
     document.body.appendChild(_lb);
     document.body.classList.add("jv-lb-open");
     // Nut Back cua dien thoai (va cu vuot canh man hinh) phai DONG anh, khong phai roi khoi
-    // TISA BOT. Chu repo bao 2026-09-13: dang xem anh thi vuot canh trai khong an gi, ma nut X thi
+    // TISA Agent. Chu repo bao 2026-09-13: dang xem anh thi vuot canh trai khong an gi, ma nut X thi
     // bi thanh trang thai che - khong con duong nao ra. Chen mot buoc lich su o day de cu Back
     // co cho ma lui ve.
     if (!_lbDayLichSu) {
@@ -1865,7 +1865,7 @@
     // TAI FILE TREN IPHONE (0.64.46). App cai ra man hinh chinh (standalone) KHONG co nut Back.
     // Mot link tai file (<a download>, hay link toi /files/raw, /files/zip, /upload/raw) ma di
     // trong CUNG cua so thi iOS khong tai gi ca: no THAY ca app bang trang xem file ("Open in
-    // Preview / More..."), va khong con duong nao quay lai TISA BOT ngoai tat app (chu repo gui anh
+    // Preview / More..."), va khong con duong nao quay lai TISA Agent ngoai tat app (chu repo gui anh
     // 24/09). Moi cho tai file deu roi vao day: link trong chat, nut Tai ve cua lightbox, trang
     // Tep tin (_dlGo, tai ca thu muc zip), trinh sua file, tai khoi code.
     //   - anh trong chat  -> mo lightbox ngay trong app (co nut Dong, nut Back cung dong duoc)

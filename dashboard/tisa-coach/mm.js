@@ -10738,6 +10738,6 @@ function onShow() {
   if (!S.doc) return;
   if (S.needFit) fitView(false); applyView(); renderAll(); syncUI();
 }
-window.MindMapApp = { init, onShow, initEmbed, reloadEmbed, coach: { S: () => S, setSel, pushUndo, reindex, refresh, touch, newNodeId, saveNow, syncUI, nextBranchColor, lighterSide } }; /* TISA BOT Coach 1:1: khung Hỏi AI dùng */
+window.MindMapApp = { init, onShow, initEmbed, reloadEmbed, coach: { S: () => S, setSel, pushUndo, reindex, refresh, touch, newNodeId, saveNow, syncUI, nextBranchColor, lighterSide } }; /* TISA Agent Coach 1:1: khung Hỏi AI dùng */
 })();
 

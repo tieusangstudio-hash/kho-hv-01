@@ -279,7 +279,7 @@ window.TISASoDo = (function () {
   function xuatAnh(id, h) {
     var d = tim(id), k = ve(id, h, d.xuat, SANG, {}), le = 32, M = SANG, dau = "", cao = le, w = Math.max(k.w, 560), ngay = new Date(h.tao).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
     if (id !== "mot_trang") { var t = gay(h.ten || "Cuộc họp", w, 22, 700); dau = viet(t, 0, 0, { co: 22, dam: 700, mau: M.chu }) + viet([d.ten + ", cuộc họp ngày " + ngay], 0, t.length * LH(22) + 3, { co: 14, mau: M.mo }); cao = le + t.length * LH(22) + 44; }
-    var K = { w: w + 2 * le, h: cao + k.h + 62, svg: "" }; K.svg = o(0, 0, K.w, K.h, 0, M.nen) + '<g transform="translate(' + le + " " + le + ')">' + dau + '</g><g transform="translate(' + r(le + (w - k.w) / 2) + " " + r(cao) + ')">' + k.svg + "</g>" + viet(["Ghi chú cuộc họp bằng TISA BOT"], K.w - le, K.h - 34, { co: 12.5, mau: M.mo, neo: "end" });
+    var K = { w: w + 2 * le, h: cao + k.h + 62, svg: "" }; K.svg = o(0, 0, K.w, K.h, 0, M.nen) + '<g transform="translate(' + le + " " + le + ')">' + dau + '</g><g transform="translate(' + r(le + (w - k.w) / 2) + " " + r(cao) + ')">' + k.svg + "</g>" + viet(["Ghi chú cuộc họp bằng TISA Agent"], K.w - le, K.h - 34, { co: 12.5, mau: M.mo, neo: "end" });
     var tl = Math.min(2, Math.sqrt(16e6 / (K.w * K.h)), 8000 / Math.max(K.w, K.h)), url = URL.createObjectURL(new Blob([khung(K)], { type: "image/svg+xml;charset=utf-8" }));
     return new Promise(function (duoc, hong) {
       var im = new Image(); im.onerror = function () { URL.revokeObjectURL(url); hong(new Error("Chưa tạo được ảnh.")); };

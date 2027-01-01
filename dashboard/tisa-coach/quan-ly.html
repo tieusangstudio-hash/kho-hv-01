@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Coach 1:1 · Quản trị | TISA BOT</title>
+<title>Coach 1:1 · Quản trị | TISA Agent</title>
 <style>
 :root{--tim:#5b3fd6;--tim2:#ece7ff;--cam:#ff7a1a;--ink:#201a3a;--ink2:#6b6788;--line:#e3def7;--bg:#faf9ff;--ok:#1f9d55;--warn:#c98a00;--do:#d64545}
 *{box-sizing:border-box}
@@ -62,16 +62,16 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
 <body>
 <div class="wrap">
   <h1>🎯 Coach 1:1 · Quản trị</h1>
-  <p class="sub">Máy trung tâm · tài khoản quản trị <b id="qt">tieusang</b>. Mỗi học viên một mã kích hoạt; học viên nhập mã trong <b>Cài đặt</b> TISA BOT của họ là thấy mục Coach 1:1 và bảng sơ đồ đồng bộ về đây.</p>
+  <p class="sub">Máy trung tâm · tài khoản quản trị <b id="qt">tieusang</b>. Mỗi học viên một mã kích hoạt; học viên nhập mã trong <b>Cài đặt</b> TISA Agent của họ là thấy mục Coach 1:1 và bảng sơ đồ đồng bộ về đây.</p>
 
   <div class="card">
     <h2>Địa chỉ máy trung tâm</h2>
     <div class="row">
-      <label class="f" style="flex:3 1 300px">Link công khai của TISA BOT này (học viên kết nối về đây)
+      <label class="f" style="flex:3 1 300px">Link công khai của TISA Agent này (học viên kết nối về đây)
         <input id="dc" placeholder="https://ten-mien-cua-thay.com" autocomplete="off"></label>
       <button class="btn ghost" id="dcLuu">Lưu</button>
     </div>
-    <p class="note" id="dcNote">Đây là tên miền anh đang dùng để mở TISA BOT từ ngoài (qua Nhiều máy / trạm Cloudflare). Mã gửi học viên sẽ kèm địa chỉ này.</p>
+    <p class="note" id="dcNote">Đây là tên miền anh đang dùng để mở TISA Agent từ ngoài (qua Nhiều máy / trạm Cloudflare). Mã gửi học viên sẽ kèm địa chỉ này.</p>
   </div>
 
   <div class="card">
@@ -108,7 +108,7 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "Lỗi máy (" + r.status + ")" }; }); });
   }
   function luc(s) { if (!s) return "chưa"; var d = new Date(s); if (!isFinite(d)) return "chưa"; var p = (Date.now() - d) / 60000; if (p < 2) return "vừa xong"; if (p < 60) return Math.round(p) + " phút trước"; if (p < 1440) return Math.round(p / 60) + " giờ trước"; return d.toLocaleDateString("vi-VN"); }
-  function chuoiGui(h) { return "Mã kích hoạt Coach 1:1 của " + h.ten + ": " + h.ma_cho + "\nĐịa chỉ máy trung tâm: " + (DIA_CHI || "(thầy chưa điền)") + "\nCách dùng: mở TISA BOT > Cài đặt > Coach 1:1, dán cả 2 dòng này vào ô mã rồi bấm Kích hoạt."; }
+  function chuoiGui(h) { return "Mã kích hoạt Coach 1:1 của " + h.ten + ": " + h.ma_cho + "\nĐịa chỉ máy trung tâm: " + (DIA_CHI || "(thầy chưa điền)") + "\nCách dùng: mở TISA Agent > Cài đặt > Coach 1:1, dán cả 2 dòng này vào ô mã rồi bấm Kích hoạt."; }
   function chep(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Đã chép, dán gửi học viên qua Zalo."); }, function () { prompt("Chép đoạn này:", t); }); }
 
   function tdHtml(t) {
@@ -165,7 +165,7 @@ details summary{cursor:pointer;color:var(--tim);font-weight:600;font-size:13px}
       veMayQt(j.may_qt || []); $("qt").textContent = j.quan_tri || "tieusang";
       if (!$("dc").value) $("dc").value = DIA_CHI || (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? "" : location.origin);
       $("dcNote").style.color = DIA_CHI ? "" : "#c98a00";
-      if (!DIA_CHI) $("dcNote").textContent = "Chưa lưu địa chỉ. Điền link công khai của TISA BOT này (ví dụ tên miền anh mở từ ngoài) rồi bấm Lưu, mã gửi học viên sẽ kèm địa chỉ.";
+      if (!DIA_CHI) $("dcNote").textContent = "Chưa lưu địa chỉ. Điền link công khai của TISA Agent này (ví dụ tên miền anh mở từ ngoài) rồi bấm Lưu, mã gửi học viên sẽ kèm địa chỉ.";
       ve();
     }).catch(function () { $("ds").innerHTML = '<div class="empty">Mất kết nối.</div>'; });
   }

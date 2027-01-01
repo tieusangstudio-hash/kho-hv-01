@@ -1,7 +1,7 @@
 """Probe an MCP URL before it is saved: does it open freely, want an OAuth sign-in, or want an API key?
 
 One function for both ways a connection is added, the "Add MCP" form (`/mcp/probe`) and `tisa_add_mcp` in chat, so the
-two always reach the same verdict. Other platforms ask for a URL and sort out the sign-in themselves; TISA BOT used to save
+two always reach the same verdict. Other platforms ask for a URL and sort out the sign-in themselves; TISA Agent used to save
 first, then show a red "saved but could not connect" line, and only then offer the sign-in button.
 
 Verdicts (`kind`):

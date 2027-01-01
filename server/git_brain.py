@@ -106,7 +106,7 @@ def is_git_checkout(root: str) -> bool:
 # trăm MB media và thói quen render vài lượt mỗi clip sẽ đẩy repo lên nhiều GB trong ít tháng,
 # clone về máy mới phải tải cả những bản render đã bỏ từ lâu, và cách duy nhất rút xuống là
 # viết lại toàn bộ lịch sử - việc đó đổi mã băm mọi commit nên mọi bản sao ở máy khác thành
-# không tương thích. Với TISA BOT đang đồng bộ hai chiều nhiều máy thì đó là thảm hoạ chứ không
+# không tương thích. Với TISA Agent đang đồng bộ hai chiều nhiều máy thì đó là thảm hoạ chứ không
 # phải thao tác bảo trì. Nên cách đúng là ngay từ đầu đừng cho media vào git.
 #
 # Media vẫn nằm nguyên trên đĩa và vẫn dùng được bình thường; chỉ là nó không đi vào lịch sử
@@ -197,7 +197,7 @@ _GI_DONG = "# <<< hết khối của tisa - viết luật riêng của bạn ở
 # trước, mở lại cho chữ, rồi mới chặn lần nữa mấy thư mục không được vào kể cả khi là chữ.
 # Đảo thứ tự này là log thô (có thể chứa secret) lọt vào git dưới dạng .json.
 _GITIGNORE_BODY = (
-    ["# TISA BOT chỉ đưa CHỮ vào git, không đưa media. Lý do dài nằm ở server/git_brain.py;",
+    ["# TISA Agent chỉ đưa CHỮ vào git, không đưa media. Lý do dài nằm ở server/git_brain.py;",
      "# nói gọn: git nhớ mãi mãi, nên một file video commit vào là nằm đó vĩnh viễn, xoá về",
      "# sau cũng không đòi lại được dung lượng. Media vẫn nằm nguyên trên đĩa, chỉ là không",
      "# đi vào lịch sử git.",
@@ -224,7 +224,7 @@ _GITIGNORE_BODY = (
        "memory/agents/*/runs/",
        "Memory/agents/*/runs/",
        ".tisa-agy/",
-       "# Cấu hình MCP của hai engine CLI Google - chứa hub token của TISA BOT, không phải tri thức.",
+       "# Cấu hình MCP của hai engine CLI Google - chứa hub token của TISA Agent, không phải tri thức.",
        ".agents/mcp_config.json",
        ".antigravity/",
        ".antigravitycli/",
@@ -251,7 +251,7 @@ _GITIGNORE = "\n".join([_GI_MO] + _GITIGNORE_BODY + [_GI_DONG]) + "\n"
 # Mọi dòng mà các bản template TRƯỚC ĐÂY từng ghi ra. Dọn đúng những dòng này khi nâng cấp một
 # brain cũ, để chúng không nằm lẫn ngoài khối rồi phá thứ tự luật ở trên.
 _GITIGNORE_CU = {
-    "# TISA BOT brain - KHÔNG commit: khoá, log thô (có thể chứa secret), nhật ký nền.",
+    "# TISA Agent brain - KHÔNG commit: khoá, log thô (có thể chứa secret), nhật ký nền.",
     "# Git chỉ version TRI THỨC ĐÃ CHƯNG CẤT (facts/wiki/skills/MEMORY.md) → undo sạch, an toàn.",
     ".tisa-learn.lock", "TISA/learn-staging/", "TISA/learn-log/", "TISA/loop-log/",
     "TISA/skill-usage.json", "memory/conversations/", "Memory/conversations/", "*.tmp",
@@ -265,7 +265,7 @@ _GITIGNORE_CU = {
 
 
 def _ensure_gitignore_lines(root) -> bool:
-    """Ghi lại KHỐI CỦA TISA BOT trong <root>/.gitignore, giữ nguyên mọi dòng user tự thêm.
+    """Ghi lại KHỐI CỦA TISA Agent trong <root>/.gitignore, giữ nguyên mọi dòng user tự thêm.
 
     Vì sao phải ghi cả khối chứ không chỉ thêm dòng thiếu như bản trước: luật allowlist chỉ
     đúng khi ĐÚNG THỨ TỰ (chặn hết → mở cho chữ → chặn lại mấy thư mục cấm). Bản trước nối
@@ -273,7 +273,7 @@ def _ensure_gitignore_lines(root) -> bool:
     chữ" và git sẽ hiểu ngược: `TISA/learn-log/*.json` được mở lại. Log thô có thể chứa
     secret, nên đó không phải lỗi thẩm mỹ.
 
-    Khối của TISA BOT đứng TRƯỚC phần của user để user còn viết ngoại lệ đè lên được.
+    Khối của TISA Agent đứng TRƯỚC phần của user để user còn viết ngoại lệ đè lên được.
     Trả True nếu file có thay đổi.
     """
     try:
@@ -290,7 +290,7 @@ def _ensure_gitignore_lines(root) -> bool:
                 trong_khoi = False
                 continue
             if trong_khoi or s in _GITIGNORE_CU:
-                continue          # khối cũ của TISA BOT: bỏ đi, lát nữa ghi lại bản mới
+                continue          # khối cũ của TISA Agent: bỏ đi, lát nữa ghi lại bản mới
             rieng.append(dong)
         # Bỏ dòng trống thừa ở đầu/cuối phần của user cho file khỏi loang ra sau mỗi lần ghi.
         while rieng and not rieng[0].strip():
@@ -408,7 +408,7 @@ def ensure_git_repo(root: str) -> dict:
                     "error": (r.stderr or _c("git init lỗi", "git init failed"))[:200]}
         # Cấu hình identity cục bộ (repo có thể chạy trong container không có global config)
         _git(root, "config", "user.email", "tisa@localhost")
-        _git(root, "config", "user.name", "TISA BOT Learn")
+        _git(root, "config", "user.name", "TISA Agent Learn")
         _ensure_gitignore_lines(root)   # merge chứ không ghi đè (brain có thể đã có .gitignore)
         _git(root, "add", ".gitignore")
         _git(root, "add", "-A")   # commit NỀN duy nhất được phép add -A (baseline, chưa có state học)
@@ -596,7 +596,7 @@ _BACKUP_SKIP_DIRS = {".git"}
 _BACKUP_SKIP_SUBSTR = ("/memory/conversations/", "/Memory/conversations/",
                        "/TISA/loop-log/", "/TISA/learn-log/", "/TISA/learn-staging/",
                        "/TISA/skill-usage.json/",
-                       # File ngữ cảnh TISA BOT ghi tạm cho Antigravity CLI khi prompt dài hơn trần
+                       # File ngữ cảnh TISA Agent ghi tạm cho Antigravity CLI khi prompt dài hơn trần
                        # dòng lệnh. Nó là BẢN SAO của system prompt + MEMORY.md + toàn bộ lịch
                        # sử hội thoại, đuôi .md, nên nếu không chặn ở đây thì nó vừa được chép
                        # sang mirror vừa lọt qua .gitignore (khối 2 mở lại mọi file .md) rồi
@@ -605,7 +605,7 @@ _BACKUP_SKIP_SUBSTR = ("/memory/conversations/", "/Memory/conversations/",
                        # thường file bị xoá ngay cuối lượt, nhưng chỉ cần một lượt đồng bộ chạy
                        # trúng lúc `agy` đang chạy là dính, và git thì giữ blob vĩnh viễn.
                        "/.tisa-agy/",
-                       # Cấu hình MCP TISA BOT ghi vào brain cho hai engine CLI của Google. Chúng
+                       # Cấu hình MCP TISA Agent ghi vào brain cho hai engine CLI của Google. Chúng
                        # chứa `Authorization: Bearer <hub token>` và đuôi .json, mà khối 2 của
                        # .gitignore mở lại mọi .json - nên không chặn ở đây là token đi thẳng
                        # lên remote sao lưu của người dùng, và git giữ blob vĩnh viễn. Chặn
@@ -658,7 +658,7 @@ def _derived_skill_copy(rel: str, brains_root) -> bool:
 
 def _raw_kept_out(rel: str) -> bool:
     """Raw material that never goes to the GitHub backup even though it is text (customer report 0.270, code 14):
-    agent run logs (`memory/agents/<slug>/runs/`) and text files under an attachments folder (the text TISA BOT extracts
+    agent run logs (`memory/agents/<slug>/runs/`) and text files under an attachments folder (the text TISA Agent extracts
     from a Team attachment, uploaded .txt/.csv files). The brain .gitignore already ignores both, but that file is only
     written when learning is switched on, so a brain without it pushed every run log and extracted text.
 
@@ -1214,9 +1214,9 @@ def _large_file_message(err: str, token: str = "") -> str:
     m = re.search(r"File (.+?) is [0-9.]+ ?MB", str(err or ""))
     ten = (m.group(1).strip() if m else "")[:120]
     return _redact(_c(
-        "GitHub từ chối một file quá 100 MB" + (f" ({ten})" if ten else "") + " và TISA BOT chưa tự gỡ được. Chuyển "
+        "GitHub từ chối một file quá 100 MB" + (f" ({ten})" if ten else "") + " và TISA Agent chưa tự gỡ được. Chuyển "
         "file đó ra khỏi thư mục brains rồi bấm Đồng bộ ngay; nếu vẫn lỗi, báo nhà phát triển qua GitHub Issues.",
-        "GitHub refused a file over 100 MB" + (f" ({ten})" if ten else "") + " and TISA BOT could not clear it by "
+        "GitHub refused a file over 100 MB" + (f" ({ten})" if ten else "") + " and TISA Agent could not clear it by "
         "itself. Move that file out of the brains folder, then click Sync now; if it still fails, tell the developer "
         "through GitHub Issues."), token)
 
@@ -1302,7 +1302,7 @@ def _sync_brains_locked(brains_dir: str, mirror_dir: str, repo_url: str, token: 
         if r.returncode != 0:
             return {**rep, "error": (r.stderr or _c("git init lỗi", "git init failed"))[:200]}
     _git(mirror_dir, "config", "user.email", "tisa@localhost")
-    _git(mirror_dir, "config", "user.name", f"TISA BOT Sync ({_host_tag()})")
+    _git(mirror_dir, "config", "user.name", f"TISA Agent Sync ({_host_tag()})")
     # Sync truyền BYTE NGUYÊN VĂN giữa các máy: tắt autocrlf để git Windows không tự đổi
     # LF↔CRLF lúc add/checkout (nếu không, cùng 1 file sẽ lệch byte giữa local và VPS mãi mãi).
     _git(mirror_dir, "config", "core.autocrlf", "false")

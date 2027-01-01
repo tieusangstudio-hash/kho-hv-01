@@ -1,4 +1,4 @@
-"""tisa_kho_ma.py - Lấy mã TISA BOT bản mới từ tisaagent.com.
+"""tisa_kho_ma.py - Lấy mã TISA Agent bản mới từ tisaagent.com.
 
 Kho mã nằm trong két của tisaagent.com: `ban.json` ghi bản mới nhất, `goc-*.bundle` là toàn bộ mã tới V5.09 và `*.bundle` là phần thêm từ đó
 tới bản mới. Mỗi gói là một git bundle, nên cập nhật vẫn là `git fetch` + hòa trộn như trước, máy có mã sửa riêng không bị ghi đè, hỏng thì
@@ -126,7 +126,7 @@ def _duong(ten: str, bo_khoa_may: bool = False) -> tuple:
     dau = "Bearer " + khoa if khoa else "" if moi else _dau_hoc_vien()
     if not dau:
         raise LoiKho("Máy này chưa nối tài khoản tisaagent.com nên chưa lấy được bản mới. Mở mục Tài khoản TISA, bấm Nối tài khoản." if moi else
-                     "Máy này chưa xác nhận học viên nên chưa lấy được bản mới. Mở TISA BOT, điền thông tin học viên rồi thử lại.")
+                     "Máy này chưa xác nhận học viên nên chưa lấy được bản mới. Mở TISA Agent, điền thông tin học viên rồi thử lại.")
     h["authorization"] = dau
     return (f"{c}/api/may/{duong}" if ten == "ban.json" else f"{c}/api/may/{duong}-tai?ten={ten}"), h
 

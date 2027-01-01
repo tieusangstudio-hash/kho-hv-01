@@ -1,4 +1,4 @@
-"""tisa_tai_khoan.py - Đăng nhập TISA BOT bằng tài khoản ở tisaagent.com (chủ duyệt 20/12/2026).
+"""tisa_tai_khoan.py - Đăng nhập TISA Agent bằng tài khoản ở tisaagent.com (chủ duyệt 20/12/2026).
 
 Chủ: "công cụ cài đặt trên máy tính của học viên chạy trên học viên, nhưng tên miền và tài khoản thì của trên web của mình".
 Dữ liệu và mọi việc AI vẫn nằm trên máy này. Trang tài khoản (gọi là Cổng) chỉ lo: ai đang dùng, máy nào là MÁY CHÍNH, địa chỉ
@@ -11,13 +11,13 @@ Ba trạng thái của một máy:
   - chưa chọn: vừa đăng nhập khi tài khoản đã có máy chính khác. Giữ nguyên mọi thứ như cũ tới khi anh/chị chọn.
 
 Nguyên tắc: Cổng tắt hay mất mạng thì máy này chạy tiếp y như cũ, không bao giờ khoá oan. Chỉ câu trả lời rõ ràng của Cổng
-(Admin tạm khoá, máy bị gỡ, máy khác lên thay) mới đổi gì ở đây. Hết hạn gói chỉ dừng địa chỉ web và két, TISA BOT vẫn dùng được.
+(Admin tạm khoá, máy bị gỡ, máy khác lên thay) mới đổi gì ở đây. Hết hạn gói chỉ dừng địa chỉ web và két, TISA Agent vẫn dùng được.
 
-Đăng nhập không gõ mật khẩu vào TISA BOT: mở trình duyệt sang Cổng, bấm Đồng ý, Cổng đưa trình duyệt quay về 127.0.0.1 kèm số
+Đăng nhập không gõ mật khẩu vào TISA Agent: mở trình duyệt sang Cổng, bấm Đồng ý, Cổng đưa trình duyệt quay về 127.0.0.1 kèm số
 xác nhận. Người khác gửi link dụ đồng ý thì máy của họ không có số đó.
 
 Vào thẳng (V5.07, chủ báo 23/12/2026: học viên gõ email tisaagent.com vào màn đăng nhập của máy nên luôn sai, lại không thấy nút nối):
-trang /tisa-tai-khoan/ mở được khi chưa đăng nhập TISA BOT. Người ngồi trước chính máy đó, máy mới còn mật khẩu có sẵn hoặc máy đã nối đúng
+trang /tisa-tai-khoan/ mở được khi chưa đăng nhập TISA Agent. Người ngồi trước chính máy đó, máy mới còn mật khẩu có sẵn hoặc máy đã nối đúng
 tài khoản này, đồng ý trên tisaagent.com xong là vào luôn. Xem kieu_vao().
 
 Cấu hình: server/tisa_tai_khoan.json. Trạng thái: STATE_DIR/tai-khoan/trang-thai.json (không đi theo gói chuyển máy).
@@ -295,7 +295,7 @@ def mat_khau_goc(cfg=None) -> bool:
 
 
 def kieu_vao() -> str:
-    """Người ngồi trước máy này, chưa đăng nhập TISA BOT, có vào bằng tài khoản tisaagent.com được không.
+    """Người ngồi trước máy này, chưa đăng nhập TISA Agent, có vào bằng tài khoản tisaagent.com được không.
       "moi": máy mới cài, còn mật khẩu có sẵn. "vao": máy đã nối tài khoản, đăng nhập lại đúng tài khoản đó. "": không.
     Máy kích hoạt theo cách cũ, máy bật 2 lớp, máy bị khoá, máy đã đặt mật khẩu riêng mà chưa nối thì vẫn phải qua màn đăng nhập của máy."""
     try:
@@ -344,7 +344,7 @@ def chua_dung() -> bool:
 
 
 def man_dang_nhap() -> dict:
-    """Cho màn đăng nhập và các tệp mở TISA BOT, chỉ trả khi hỏi ngay trên máy này.
+    """Cho màn đăng nhập và các tệp mở TISA Agent, chỉ trả khi hỏi ngay trên máy này.
       tisa_tu: máy vừa cài, trình duyệt đi thẳng tới trang nối tài khoản.
       tisa_mo: mở bằng gì. "web" = trình duyệt mặc định, "chrome" / "edge" = trình duyệt đã nối, nơi đang có phiên đăng nhập. "" = như cũ."""
     kieu = kieu_vao()
@@ -410,7 +410,7 @@ class LoiCong(Exception):
 
 
 def _khoa_rieng():
-    """Khoá mã hoá riêng của thư mục này. Không dùng chung .secret_key của TISA BOT: lấy két về là .secret_key đổi theo máy cũ,
+    """Khoá mã hoá riêng của thư mục này. Không dùng chung .secret_key của TISA Agent: lấy két về là .secret_key đổi theo máy cũ,
     dùng chung thì máy mới sẽ không mở được chính khoá đăng nhập của nó."""
     from cryptography.fernet import Fernet
     p = THU_MUC / "khoa-rieng"
@@ -479,7 +479,7 @@ def dat_ten_may(ten: str) -> dict:
 
 
 def ten_mien(ten: str, thu: bool = False) -> dict:
-    """Đặt tên địa chỉ web ngay trong TISA BOT. thu=True chỉ hỏi còn trống không."""
+    """Đặt tên địa chỉ web ngay trong TISA Agent. thu=True chỉ hỏi còn trống không."""
     j = goi("ten-mien", {"ten": ten, **({"thu": True} if thu else {})})
     if not thu:
         _danh_thuc.set()
@@ -544,7 +544,7 @@ def nhan_khoa(j: dict) -> None:
 def ve(ma: str, xn: str) -> dict:
     """Trình duyệt quay về từ Cổng. Chỉ nhận đúng lượt do chính máy này mở."""
     if not _noi.get("ma") or ma != _noi["ma"]:
-        return {"ok": False, "error": "Lượt đăng nhập này không phải do TISA BOT trên máy này mở, hoặc đã hết hạn."}
+        return {"ok": False, "error": "Lượt đăng nhập này không phải do TISA Agent trên máy này mở, hoặc đã hết hạn."}
     nha, vao = _noi.get("nha") or "", _noi.get("vao")     # quay về đúng địa chỉ người dùng đang mở (localhost và 127.0.0.1 giữ cookie riêng)
     return {**nhan_so(xn), "nha": nha, "vao": bool(vao)}
 
@@ -669,7 +669,7 @@ def khi_khoi_dong() -> None:
         try:
             _giu_rieng()
             d = ghi(dang_giu_rieng=None)
-        except Exception as e:  # noqa: BLE001 - không được chặn TISA BOT khởi động
+        except Exception as e:  # noqa: BLE001 - không được chặn TISA Agent khởi động
             nhat_ky(f"chưa trả xong đăng nhập riêng của máy này, lần khởi động sau làm tiếp: {type(e).__name__}")
         cm.ap_cach_ly()                  # danh sách kết nối vừa đổi: tắt lại Zalo ở máy phụ
     if cach_ly_cua_ta():
@@ -882,7 +882,7 @@ def cat_ket() -> dict:
                     except httpx.HTTPError:
                         pass
                     if lan == 4:
-                        raise LoiCong("Mạng chập chờn, chưa cất xong. TISA BOT sẽ tự thử lại.")
+                        raise LoiCong("Mạng chập chờn, chưa cất xong. TISA Agent sẽ tự thử lại.")
                     time.sleep(3 * (lan + 1))
                 _bao("cat", 50 + 50 * n / k["so_phan"], f"Đã gửi {n}/{k['so_phan']} phần")
         goi("ket-xong", {"id": k["id"], "bam": h.hexdigest()}, cho=120)
@@ -901,7 +901,7 @@ def lay_ket(kid: str, phu: bool = False) -> dict:
     ds = goi("ket-ds")["ds"]
     k = next((x for x in ds if x["id"] == kid), None) if kid else (ds[0] if ds else None)
     if not k:
-        raise LoiCong("Két chưa có bản nào. Mở TISA BOT trên máy cũ, bấm Cất ngay, rồi quay lại đây.")
+        raise LoiCong("Két chưa có bản nào. Mở TISA Agent trên máy cũ, bấm Cất ngay, rồi quay lại đây.")
     tam = THU_MUC / "tam"
     shutil.rmtree(tam, ignore_errors=True)
     tam.mkdir(parents=True)
@@ -934,7 +934,7 @@ def lay_ket(kid: str, phu: bool = False) -> dict:
             ghi(lay_ket=None, lay_phu=None)
             raise
         nhat_ky("đã tải két về, chờ khởi động lại")
-        return {"ok": True, "chu": "Đã lấy xong. TISA BOT đang khởi động lại để đặt dữ liệu vào.", "khoi_dong_lai": True}
+        return {"ok": True, "chu": "Đã lấy xong. TISA Agent đang khởi động lại để đặt dữ liệu vào.", "khoi_dong_lai": True}
     finally:
         shutil.rmtree(tam, ignore_errors=True)
 
@@ -1095,13 +1095,13 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
     async def _tk_vao(request: Request):
         # Mở công khai: chỉ nhận người ngồi trước chính máy này (không qua tên miền, không qua đường hầm), và kieu_vao() phải cho phép.
         if not cung_goc(request) or request.scope.get("tisa_nv"):
-            return loi("Yêu cầu không đến từ TISA BOT.", 403)
+            return loi("Yêu cầu không đến từ TISA Agent.", 403)
         b, the = await than(request), request.cookies.get("tisa_vao", "")
         viec = b.get("viec")
         if viec not in ("xem", "noi", "cho", "so"):
             return loi("Không có việc này.", 404)
         if not (cap_phien and tai_may(request)):
-            return JSONResponse({"ok": viec == "xem", "duoc": "", "tai_may": False, "error": "Mở trang này trên chính máy đã cài TISA BOT."})
+            return JSONResponse({"ok": viec == "xem", "duoc": "", "tai_may": False, "error": "Mở trang này trên chính máy đã cài TISA Agent."})
         cua_toi = dung_the(the, _noi.get("the")) and _noi.get("het", 0) > time.time()
         if viec == "xem":
             kieu = await asyncio.to_thread(kieu_vao)
@@ -1140,7 +1140,7 @@ def gan(app, chu=None, tai_may=None, cap_phien=None) -> None:
     @app.post("/tisa-tai-khoan/api/{viec}")
     async def _tk_viec(viec: str, request: Request):
         if not cung_goc(request):
-            return loi("Yêu cầu không đến từ TISA BOT.", 403)
+            return loi("Yêu cầu không đến từ TISA Agent.", 403)
         b = await than(request)
         if viec == "noi":
             return await lam(request, bat_dau_noi, *cong_va_nha(request))

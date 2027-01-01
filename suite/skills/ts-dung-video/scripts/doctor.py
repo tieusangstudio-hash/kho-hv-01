@@ -117,11 +117,11 @@ def main() -> int:
     print()
     if errors:
         print(f"KẾT QUẢ: thiếu {errors} thành phần bắt buộc — sửa các dòng [LỖI] ở trên rồi chạy lại.")
-        # VPS chạy TISA BOT tự cài ngầm đủ các thành phần này: một lệnh làm nốt phần còn thiếu, không cần quyền quản trị
+        # VPS chạy TISA Agent tự cài ngầm đủ các thành phần này: một lệnh làm nốt phần còn thiếu, không cần quyền quản trị
         cho = list(Path(sys.executable).parents)[:4] + list(ROOT.parents) + [Path(os.environ.get("TISA_STATE_DIR") or "/").parent, Path("/opt/TISABot"), Path("/app")]
         tu_cai = next((p / "server" / "tisa_do_nghe.py" for p in cho if (p / "server" / "tisa_bo_edit.py").is_file()), None)
         if sys.platform.startswith("linux") and tu_cai:
-            print("TISA BOT trên VPS này tự cài ngầm các thành phần trên. Muốn xong ngay, chạy (khoảng 2 đến 5 phút, "
+            print("TISA Agent trên VPS này tự cài ngầm các thành phần trên. Muốn xong ngay, chạy (khoảng 2 đến 5 phút, "
                   f"chạy lại được nhiều lần, không cần pip hay npm):\n  {sys.executable} {tu_cai} dung_phim mat nghe edit")
         return 1
     print("KẾT QUẢ: môi trường sẵn sàng. Chạy: python scripts/run-pipeline.py raw/<clip>.mp4 --smart --render")

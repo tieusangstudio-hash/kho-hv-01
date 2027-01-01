@@ -1,46 +1,46 @@
 <!-- translated-from: QUICKSTART.en.md sha256:338011fb77ad -->
-# TISA BOT - Быстрый старт
+# TISA Agent - Быстрый старт
 
 *[English](../../../QUICKSTART.en.md) · [Tiếng Việt](../../../QUICKSTART.md) · [简体中文](../zh/QUICKSTART.md) · [Español](../es/QUICKSTART.md) · [日本語](../ja/QUICKSTART.md) · [हिन्दी](../hi/QUICKSTART.md) · [Português](../pt-BR/QUICKSTART.md) · [한국어](../ko/QUICKSTART.md) · **Русский** · [Deutsch](../de/QUICKSTART.md) · [Français](../fr/QUICKSTART.md) · [Bahasa Indonesia](../id/QUICKSTART.md)*
 
 > Это автоматический перевод английского руководства по быстрому старту.
 
-Запустите TISA BOT за несколько минут. Полные руководства: [docs/en/](../../../docs/en/README.md).
+Запустите TISA Agent за несколько минут. Полные руководства: [docs/en/](../../../docs/en/README.md).
 
 ## Личный компьютер (Windows, macOS) - скачайте установщик
 
-Установите TISA BOT как обычное приложение: скачайте один файл, откройте его, и у вас появится значок TISA BOT для ежедневного запуска. Установщик проверяет, чего не хватает на компьютере (Git, Python, Node, ИИ-движки), и ставит только это.
+Установите TISA Agent как обычное приложение: скачайте один файл, откройте его, и у вас появится значок TISA Agent для ежедневного запуска. Установщик проверяет, чего не хватает на компьютере (Git, Python, Node, ИИ-движки), и ставит только это.
 
-- **Windows 10/11:** скачайте [TISA-BOT-Setup.exe](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-Setup.exe), дважды щёлкните и нажимайте Next до конца. Ход установки показывается прямо в окне Setup, шаг за шагом (несколько минут), без отдельного чёрного окна. После этого на рабочем столе и в меню «Пуск» появится значок TISA BOT.
+- **Windows 10/11:** скачайте [TISA-BOT-Setup.exe](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-Setup.exe), дважды щёлкните и нажимайте Next до конца. Ход установки показывается прямо в окне Setup, шаг за шагом (несколько минут), без отдельного чёрного окна. После этого на рабочем столе и в меню «Пуск» появится значок TISA Agent.
 - **macOS 11 и новее:** откройте **Терминал** (Launchpad, введите Terminal), вставьте эту строку и нажмите Enter. При такой установке macOS не показывает предупреждений:
   ```
   curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/macos/get-tisa-bot.sh | bash
   ```
-  Команда скачивает TISA BOT, копирует **TISA BOT** в **Applications** и устанавливает его прямо в этом окне Терминала (она может один раз попросить создать учётную запись администратора TISA BOT и ввести пароль Mac). После этого откройте TISA BOT из Launchpad.
+  Команда скачивает TISA Agent, копирует **TISA Agent** в **Applications** и устанавливает его прямо в этом окне Терминала (она может один раз попросить создать учётную запись администратора TISA Agent и ввести пароль Mac). После этого откройте TISA Agent из Launchpad.
 
-  Удобнее файл? Скачайте [TISA-BOT-macOS.dmg](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-macOS.dmg), откройте, перетащите **TISA BOT** в **Applications** и запустите из Launchpad. Файл пока не подписан Apple Developer ID, поэтому macOS заблокирует первый запуск: как его разрешить, написано ниже, в разделе о заблокированных загрузках.
+  Удобнее файл? Скачайте [TISA-BOT-macOS.dmg](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-macOS.dmg), откройте, перетащите **TISA Agent** в **Applications** и запустите из Launchpad. Файл пока не подписан Apple Developer ID, поэтому macOS заблокирует первый запуск: как его разрешить, написано ниже, в разделе о заблокированных загрузках.
 
-По щелчку на значке TISA BOT открывается в отдельном окне (без адресной строки), запускается вместе с компьютером, а кнопка **Update** в приложении работает как обычно. Данные хранятся в папке `TISABot` в папке пользователя; удаление приложения эту папку не трогает.
+По щелчку на значке TISA Agent открывается в отдельном окне (без адресной строки), запускается вместе с компьютером, а кнопка **Update** в приложении работает как обычно. Данные хранятся в папке `TISABot` в папке пользователя; удаление приложения эту папку не трогает.
 
-**Windows: установка без экрана предупреждения (рекомендуется).** Установщик для Windows подписан (издатель: SignPath Foundation), но у только что опубликованного файла пока мало загрузок, поэтому загрузку через браузер в первый раз всё ещё могут заблокировать. Вместо этого вставьте одну строку, и вы получите тот же установщик с логотипом TISA BOT, без блокировки: нажмите «Пуск», введите `PowerShell`, откройте его, вставьте эту строку и нажмите Enter:
+**Windows: установка без экрана предупреждения (рекомендуется).** Установщик для Windows подписан (издатель: SignPath Foundation), но у только что опубликованного файла пока мало загрузок, поэтому загрузку через браузер в первый раз всё ещё могут заблокировать. Вместо этого вставьте одну строку, и вы получите тот же установщик с логотипом TISA Agent, без блокировки: нажмите «Пуск», введите `PowerShell`, откройте его, вставьте эту строку и нажмите Enter:
 ```
 irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
 ```
 
-Что установщики меняют на компьютере, кто их подписывает и что TISA BOT отправляет и куда: [Code signing policy](../../../docs/code-signing-policy.md) · [Privacy policy](../../../PRIVACY.md) (на английском).
+Что установщики меняют на компьютере, кто их подписывает и что TISA Agent отправляет и куда: [Code signing policy](../../../docs/code-signing-policy.md) · [Privacy policy](../../../PRIVACY.md) (на английском).
 
 Если вы уже скачали файл браузером и его заблокировали:
 - Edge или Chrome пишет "TISA-BOT-Setup.exe isn't commonly downloaded" и не сохраняет файл: в окне Downloads наведите курсор на эту строку, нажмите на три точки, выберите **Keep**, затем **Show more** и **Keep anyway**.
 - Windows пишет "Windows protected your PC": нажмите **More info**, затем **Run anyway**.
-- Антивирус удаляет файл, или Windows блокирует его без кнопки **Run anyway** (включён Smart App Control): установите без .exe. Установите [Git](https://git-scm.com/download/win), откройте PowerShell, вставьте эту строку и нажмите Enter. По окончании TISA BOT откроется по адресу http://localhost:7777 и будет запускаться вместе с компьютером:
+- Антивирус удаляет файл, или Windows блокирует его без кнопки **Run anyway** (включён Smart App Control): установите без .exe. Установите [Git](https://git-scm.com/download/win), откройте PowerShell, вставьте эту строку и нажмите Enter. По окончании TISA Agent откроется по адресу http://localhost:7777 и будет запускаться вместе с компьютером:
   ```
   git clone https://github.com/tieusangstudio-hash/tisa-bot.git "$env:USERPROFILE\TISABot"; cd "$env:USERPROFILE\TISABot"; powershell -ExecutionPolicy Bypass -File install.ps1
   ```
-- macOS сообщает, что не может открыть приложение: откройте **System Settings → Privacy & Security**, прокрутите вниз, нажмите **Open Anyway** и снова откройте TISA BOT.
+- macOS сообщает, что не может открыть приложение: откройте **System Settings → Privacy & Security**, прокрутите вниз, нажмите **Open Anyway** и снова откройте TISA Agent.
 
 ## Вариант 1 - VPS на Hostinger (Docker Manager, в один клик)
 
-> 🛒 **Ещё нет VPS?** [Возьмите VPS на Hostinger здесь](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager там встроен, поэтому TISA BOT ставится в один клик. Когда VPS будет готов, вернитесь к шагам ниже.
+> 🛒 **Ещё нет VPS?** [Возьмите VPS на Hostinger здесь](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager там встроен, поэтому TISA Agent ставится в один клик. Когда VPS будет готов, вернитесь к шагам ниже.
 
 1. hPanel → VPS → **Docker Manager** → **Compose** → **Compose from URL**.
 2. Вставьте этот URL:

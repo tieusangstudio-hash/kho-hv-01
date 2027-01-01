@@ -1,7 +1,7 @@
 """Từng lệnh của CLI. Mỗi hàm trả mã thoát (0 = xong).
 
 Nguyên tắc xuyên suốt: CLI chỉ gọi endpoint SẴN CÓ của máy chủ. Không lệnh nào ở đây được tự
-tính toán thay server, vì làm vậy là bắt đầu nuôi một bản TISA BOT thứ hai trong terminal.
+tính toán thay server, vì làm vậy là bắt đầu nuôi một bản TISA Agent thứ hai trong terminal.
 """
 import json
 import os
@@ -86,9 +86,9 @@ def _in_ket_qua(d: dict) -> int:
 
 
 def chat(args) -> int:
-    """Phiên tương tác. Giữ NGUYÊN một mã phiên cho cả phiên terminal, nên TISA BOT nhớ mạch."""
+    """Phiên tương tác. Giữ NGUYÊN một mã phiên cho cả phiên terminal, nên TISA Agent nhớ mạch."""
     sid = getattr(args, "session", "") or "t" + uuid.uuid4().hex[:8]
-    r.tieu_de("TISA BOT - gõ câu hỏi, Ctrl+D hoặc /thoat để ra. Phiên: " + sid)
+    r.tieu_de("TISA Agent - gõ câu hỏi, Ctrl+D hoặc /thoat để ra. Phiên: " + sid)
     while True:
         try:
             cau = input("› ").strip()
@@ -123,7 +123,7 @@ def login(args) -> int:
     d = c.get("/version")           # thử thật, không lưu một cấu hình chưa bao giờ chạy được
     ten = args.name or "mac-dinh"
     cfgmod.luu(ten, url, token, args.brain or "")
-    r.tieu_de(f"Đã lưu hồ sơ '{ten}' -> {url} (TISA BOT v{d.get('current', '?')})")
+    r.tieu_de(f"Đã lưu hồ sơ '{ten}' -> {url} (TISA Agent v{d.get('current', '?')})")
     r.trang_thai("Cấu hình: " + str(cfgmod.DUONG_DAN))
     return 0
 
@@ -131,7 +131,7 @@ def login(args) -> int:
 def status(args) -> int:
     c = _client(args)
     v = c.get("/version")
-    r.tieu_de(f"TISA BOT v{v.get('current', '?')} · {v.get('mode', '?')}")
+    r.tieu_de(f"TISA Agent v{v.get('current', '?')} · {v.get('mode', '?')}")
     if v.get("update_available"):
         r.nhac(f"Có bản mới: v{v.get('latest')}")
     try:
@@ -234,7 +234,7 @@ def _dang_chay(url: str) -> bool:
 
 
 def _tim_tisa() -> Path:
-    """Tìm bản cài TISA BOT trên máy này. Chỉ nhận chỗ có `server/main.py` THẬT.
+    """Tìm bản cài TISA Agent trên máy này. Chỉ nhận chỗ có `server/main.py` THẬT.
 
     Không đoán bừa: `tisa up` mà bật nhầm thứ gì đó là kiểu hỏng khó lần nhất.
     """
@@ -254,25 +254,25 @@ def _tim_tisa() -> Path:
 
 
 def up(args) -> int:
-    """Bật TISA BOT trên chính máy này rồi gắn CLI vào.
+    """Bật TISA Agent trên chính máy này rồi gắn CLI vào.
 
     Vẫn MỘT server, MỘT brain - CLI chỉ là thứ khởi động nó. Gói CLI KHÔNG chứa server, nên
-    lệnh này chỉ chạy khi máy đã có bản cài TISA BOT; không có thì nói thẳng chứ không giả vờ.
+    lệnh này chỉ chạy khi máy đã có bản cài TISA Agent; không có thì nói thẳng chứ không giả vờ.
     """
     url = (getattr(args, "url", "") or "http://127.0.0.1:7777").rstrip("/")
     if _dang_chay(url):
-        r.tieu_de("TISA BOT đã chạy sẵn ở " + url)
+        r.tieu_de("TISA Agent đã chạy sẵn ở " + url)
     else:
         goc = _tim_tisa()
         if not goc:
-            r.loi("Không thấy bản cài TISA BOT trên máy này.\n"
-                  "tisa up chỉ khởi động TISA BOT đã cài sẵn - nó KHÔNG chứa server bên trong.\n"
-                  "Cách xử lý: đặt TISA_HOME trỏ tới thư mục TISA BOT, hoặc chạy lệnh này từ trong "
-                  "thư mục đó, hoặc dùng `tisa login <địa-chỉ>` để nối tới một TISA BOT đang chạy "
+            r.loi("Không thấy bản cài TISA Agent trên máy này.\n"
+                  "tisa up chỉ khởi động TISA Agent đã cài sẵn - nó KHÔNG chứa server bên trong.\n"
+                  "Cách xử lý: đặt TISA_HOME trỏ tới thư mục TISA Agent, hoặc chạy lệnh này từ trong "
+                  "thư mục đó, hoặc dùng `tisa login <địa-chỉ>` để nối tới một TISA Agent đang chạy "
                   "ở nơi khác.")
             return 1
         py = shutil.which("python3") or shutil.which("python") or sys.executable
-        r.tieu_de(f"Đang bật TISA BOT từ {goc} ...")
+        r.tieu_de(f"Đang bật TISA Agent từ {goc} ...")
         try:
             subprocess.Popen(
                 [py, "-m", "uvicorn", "main:app", "--app-dir", "server",
@@ -287,9 +287,9 @@ def up(args) -> int:
                 break
             time.sleep(0.5)
         else:
-            r.loi("Bật rồi nhưng máy chủ chưa trả lời sau 30 giây. Xem log trong thư mục TISA BOT.")
+            r.loi("Bật rồi nhưng máy chủ chưa trả lời sau 30 giây. Xem log trong thư mục TISA Agent.")
             return 1
-        r.tieu_de("TISA BOT đã sẵn sàng ở " + url)
+        r.tieu_de("TISA Agent đã sẵn sàng ở " + url)
 
     # Lưu hồ sơ localhost nếu chưa có, để lần sau `tisa "..."` là chạy luôn.
     p = cfgmod.ho_so()

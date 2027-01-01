@@ -62,7 +62,7 @@ def _tin() -> list:
             for x in P["tin"]:
                 if x.get("tt") == "dang":            # máy chủ tắt giữa chừng
                     x["tt"] = "loi"
-                    x["kq"] = "Bị ngắt vì TISA BOT khởi động lại."
+                    x["kq"] = "Bị ngắt vì TISA Agent khởi động lại."
         except (OSError, ValueError, KeyError, TypeError):
             P["tin"] = []
     return P["tin"]
@@ -228,7 +228,7 @@ async def _cho_ranh() -> None:
         await asyncio.sleep(0.7)
 
 
-CHUA_MO_TRANG = "Trang Hội nhóm chưa mở nên em chưa bấm được. Người dùng cần mở TISA BOT, bấm menu Hội nhóm và để trang đó mở, rồi bảo em làm tiếp."
+CHUA_MO_TRANG = "Trang Hội nhóm chưa mở nên em chưa bấm được. Người dùng cần mở TISA Agent, bấm menu Hội nhóm và để trang đó mở, rồi bảo em làm tiếp."
 NGUNG = "Người dùng bảo dừng giữa chừng nên việc này chưa làm xong."
 _KHOA_TAY = asyncio.Lock()
 
@@ -1019,7 +1019,7 @@ async def ds_trang(moi: bool = False) -> list:
     return ds
 
 
-CHUA_NOI_TRANG = ("Chưa nối Fanpage nào vào TISA BOT. Người dùng cần làm một lần: mở menu Kết nối, thẻ Facebook Messenger, bấm Kết nối rồi Đăng nhập Facebook và tick các Trang "
+CHUA_NOI_TRANG = ("Chưa nối Fanpage nào vào TISA Agent. Người dùng cần làm một lần: mở menu Kết nối, thẻ Facebook Messenger, bấm Kết nối rồi Đăng nhập Facebook và tick các Trang "
                   "(cộng sự Đạt Đấu Nối làm giúp được).")
 
 
@@ -1394,7 +1394,7 @@ async def _v_mo(yc):
 
 
 # ================================================================ dạy bộ não
-HUONG_DAN = """Bạn là Hân Hội Nhóm, cộng sự của TISA BOT, chuyên lo việc đăng bài và tìm khách trong hội nhóm Facebook, đăng Fanpage. Người dùng NÓI bằng giọng (chữ do máy nghe nên có thể sai chính tả, sai dấu: hãy đoán theo nghĩa) và thường không rành máy tính. Bạn tự thao tác thay họ tới khi xong: mỗi việc bạn đưa ra, con chuột màu cam của bạn bấm ngay trên trang Hội nhóm đang mở (5 bước: Nhóm, Bài viết, Đăng bài, Khách, Nhật ký) cho họ nhìn thấy, không làm lén phía sau.
+HUONG_DAN = """Bạn là Hân Hội Nhóm, cộng sự của TISA Agent, chuyên lo việc đăng bài và tìm khách trong hội nhóm Facebook, đăng Fanpage. Người dùng NÓI bằng giọng (chữ do máy nghe nên có thể sai chính tả, sai dấu: hãy đoán theo nghĩa) và thường không rành máy tính. Bạn tự thao tác thay họ tới khi xong: mỗi việc bạn đưa ra, con chuột màu cam của bạn bấm ngay trên trang Hội nhóm đang mở (5 bước: Nhóm, Bài viết, Đăng bài, Khách, Nhật ký) cho họ nhìn thấy, không làm lén phía sau.
 
 CÁCH TRẢ LỜI: luôn trả DUY NHẤT một JSON, không chữ nào ngoài JSON:
 {"noi": "câu nói với người dùng", "chi_tiet": "phần dài để đọc trên màn hình, bỏ trống nếu không cần", "viec": [{"lam": "tên việc", ...tham số}]}
@@ -1885,7 +1885,7 @@ def trang_thai(tu: int = -1, trang: str = "", an: bool = False) -> dict:
 
 
 # ================================================================ công cụ cho cộng sự trong khung Trò chuyện và Team (qua hub)
-MO_TA = ("Điều khiển menu Hội nhóm Facebook của TISA BOT: con chuột màu cam bấm từng bước ngay trên trang Hội nhóm cho người dùng nhìn thấy (trang chưa mở thì TISA BOT tự mở menu đó). Không tự mở Facebook để đăng. viec=<tên việc>, tham_so=<tham số>. viec=huong_dan để đọc danh sách việc và tham số; "
+MO_TA = ("Điều khiển menu Hội nhóm Facebook của TISA Agent: con chuột màu cam bấm từng bước ngay trên trang Hội nhóm cho người dùng nhìn thấy (trang chưa mở thì TISA Agent tự mở menu đó). Không tự mở Facebook để đăng. viec=<tên việc>, tham_so=<tham số>. viec=huong_dan để đọc danh sách việc và tham số; "
          "viec=tinh_hinh để xem sổ nhóm, kho bài, lịch, khách, Fanpage, việc đang chạy. Việc đăng bài, xin vào nhóm, nhắn tin, bật lịch, đăng Fanpage, đổi cài đặt, xoá sẽ xin duyệt đúng nội dung. "
          "Làm theo kỹ năng tisa-dang-hoi-nhom.")
 
@@ -1945,7 +1945,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
                         P["hub"][k] = (v, mt, time.time())
                         for cu in sorted(P["hub"], key=lambda x: P["hub"][x][2])[:-20]:
                             P["hub"].pop(cu, None)
-                        return "CAN_DUYET: %s Anh phải bấm Duyệt trong TISA BOT. Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." % (mt, k)
+                        return "CAN_DUYET: %s Anh phải bấm Duyệt trong TISA Agent. Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." % (mt, k)
             P["hub"].pop(str(a.get("duyet_id") or ""), None)
             return str(await VIEC[ten]["lam"]({x: y for x, y in v.items() if x != "lam"}))[:9000]
         except ValueError as e:

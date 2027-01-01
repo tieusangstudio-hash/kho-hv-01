@@ -1,9 +1,9 @@
 """tisa_video_flow.py - TISA Studio tự làm clip trên Google Flow (labs.google/fx/tools/flow) bằng tài khoản Google của chính người dùng (V4.13).
 
 Cách làm:
-  1. Studio mở Flow trong Trình duyệt TISA (cửa sổ Chrome riêng của TISA BOT, hồ sơ bền, xem tisa_browser.py).
-  2. Người dùng TỰ đăng nhập Google trong cửa sổ đó (một lần, phiên được giữ). TISA BOT không nhận mật khẩu.
-  3. Với mỗi cảnh, AI nhìn trang Flow (danh sách nút, ô nhập), chọn MỘT thao tác, TISA BOT làm qua tisa_browser.thuc_hien
+  1. Studio mở Flow trong Trình duyệt TISA (cửa sổ Chrome riêng của TISA Agent, hồ sơ bền, xem tisa_browser.py).
+  2. Người dùng TỰ đăng nhập Google trong cửa sổ đó (một lần, phiên được giữ). TISA Agent không nhận mật khẩu.
+  3. Với mỗi cảnh, AI nhìn trang Flow (danh sách nút, ô nhập), chọn MỘT thao tác, TISA Agent làm qua tisa_browser.thuc_hien
      (bấm, gõ, cuộn, chờ), lặp đến khi clip tạo xong rồi tải clip về đúng cảnh trong Studio.
 
 Rào chắn (giữ nguyên của Trình duyệt TISA, AI không gỡ được):
@@ -72,7 +72,7 @@ Trả về DUY NHẤT một đối tượng JSON cho thao tác kế tiếp, khô
   {"op":"scroll","huong":"down|up","vi_sao":"..."}
   {"op":"upload_anh","vi_sao":"..."}                   đưa ảnh khung đầu vào ô chọn tệp đang mở trên trang (KHÔNG bấm nút mở hộp chọn tệp của máy)
   {"op":"wait","ms":1000-15000,"vi_sao":"..."}         chờ trang tải hoặc chờ Flow đang dựng clip
-  {"op":"tai_clip","vi_sao":"..."}                     clip MỚI của phiếu này đã hiện và phát được: TISA BOT tự tải clip mới nhất trên trang
+  {"op":"tai_clip","vi_sao":"..."}                     clip MỚI của phiếu này đã hiện và phát được: TISA Agent tự tải clip mới nhất trên trang
   {"op":"can_nguoi","ly_do":"..."}                     cần người dùng tự làm: đăng nhập Google, CAPTCHA, xác minh, chấp nhận điều khoản lần đầu
   {"op":"loi","ly_do":"..."}                           không làm tiếp được (hết credit, tài khoản không có quyền dùng Flow, lỗi lặp lại)
 
@@ -80,13 +80,13 @@ Cách làm trên Flow (giao diện có thể đổi, hãy đọc trang thật):
   - Chưa vào dự án: bấm "New project" / "Dự án mới".
   - Chọn chế độ: có ảnh khung đầu thì "Frames to Video" (Khung hình thành video), không có thì "Text to Video" (Văn bản thành video).
   - Khung hình (aspect ratio) và số kết quả mỗi lần (outputs per prompt) nằm trong phần cài đặt (biểu tượng bánh răng / Settings): chọn đúng khung, số kết quả = 1 nếu chỉnh được.
-  - Ảnh khung đầu: bấm ô thêm khung đầu (dấu +, "First frame", "Khung đầu"), nếu hiện lựa chọn "Upload"/"Tải lên" thì dùng op upload_anh (TISA BOT đưa tệp vào ô chọn tệp),
+  - Ảnh khung đầu: bấm ô thêm khung đầu (dấu +, "First frame", "Khung đầu"), nếu hiện lựa chọn "Upload"/"Tải lên" thì dùng op upload_anh (TISA Agent đưa tệp vào ô chọn tệp),
     rồi xác nhận cắt ảnh nếu Flow hỏi ("Crop and save" / "Cắt và lưu").
   - Gõ prompt vào ô nhập prompt, rồi bấm nút tạo (mũi tên / "Create" / "Generate" / "Tạo").
   - Đang dựng (có % hoặc vòng quay): op wait 15000, lặp lại. Thường 1-4 phút.
   - Clip mới hiện ra (hết %, có ảnh xem trước mới ở đầu lưới): bấm MỞ clip đó (trang chi tiết của clip có nút Tải), rồi op tai_clip.
-    KHÔNG tự bấm nút Tải/Download và KHÔNG chọn mục trong menu tải: TISA BOT tự tải bản gốc vào thư mục dự án (bấm tay sẽ bật hộp Lưu của máy).
-  - Dòng "TÌNH TRẠNG" do TISA BOT tự đo trên trang: tin dòng này. ĐÃ BẤM TẠO = rồi thì TUYỆT ĐỐI không bấm tạo lần nữa
+    KHÔNG tự bấm nút Tải/Download và KHÔNG chọn mục trong menu tải: TISA Agent tự tải bản gốc vào thư mục dự án (bấm tay sẽ bật hộp Lưu của máy).
+  - Dòng "TÌNH TRẠNG" do TISA Agent tự đo trên trang: tin dòng này. ĐÃ BẤM TẠO = rồi thì TUYỆT ĐỐI không bấm tạo lần nữa
     (mỗi lần bấm tốn credit của người dùng), chỉ op wait; trừ khi trang báo rõ tạo thất bại.
 
 Luật bắt buộc:
@@ -188,7 +188,7 @@ _JS_TAI = """(async (u) => { const r = await fetch(u, {credentials: 'include'});
 
 
 # V4.33: Flow mới vẽ clip bằng canvas (không còn thẻ <video>) và tải bằng blob + <a download>; Chrome có thể bật hộp "Lưu thành".
-# Móc này bắt tệp ngay trong trang khi nút Tải được bấm, TISA BOT tự ghi vào thư mục dự án: không bao giờ có hộp Lưu, không rải tệp.
+# Móc này bắt tệp ngay trong trang khi nút Tải được bấm, TISA Agent tự ghi vào thư mục dự án: không bao giờ có hộp Lưu, không rải tệp.
 _JS_BAT_TAI = r"""(() => { if (window.__tisaBat) return 'co';
   window.__tisaBat = []; const M = new Map();
   const oc = URL.createObjectURL.bind(URL), orv = URL.revokeObjectURL.bind(URL);
@@ -339,7 +339,7 @@ async def lam_clip(ask: Callable[..., Awaitable[str]], anh: Optional[Path], prom
             try:
                 return await _tai_clip_moi(da_co, ra)
             except RuntimeError as e:
-                lich_su.append("- (TISA BOT tự tải clip: %s)" % e)
+                lich_su.append("- (TISA Agent tự tải clip: %s)" % e)
         tinh_trang = "TÌNH TRẠNG: ĐÃ BẤM TẠO = %s; clip mới trên trang = %d; tiến độ đọc được = %s" % (
             ("rồi, %d giây trước" % (time.time() - da_tao)) if da_tao else "chưa", len(moi), tien or "không thấy %")
         cau = phieu + "\n\n" + tinh_trang + "\n\nĐÃ LÀM (%d bước):\n%s\n\nTRANG HIỆN TẠI:\n%s" % (len(lich_su), "\n".join(lich_su[-14:]) or "(chưa)", trang[:7000])
@@ -373,7 +373,7 @@ async def lam_clip(ask: Callable[..., Awaitable[str]], anh: Optional[Path], prom
             if op == "type":
                 a["xoa"] = True
             ten_nut = _ten_phan_tu(trang, a.get("id")) if op == "click" else ""
-            if op == "click" and _NUT_TAI_RE.search(ten_nut):      # AI định bấm nút Tải: TISA BOT tự tải đúng cách (không hộp Lưu)
+            if op == "click" and _NUT_TAI_RE.search(ten_nut):      # AI định bấm nút Tải: TISA Agent tự tải đúng cách (không hộp Lưu)
                 if da_tao:
                     try:
                         return await _tai_clip_moi(da_co, ra)

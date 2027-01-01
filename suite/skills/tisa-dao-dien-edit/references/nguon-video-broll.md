@@ -67,7 +67,7 @@ python SKILL/scripts/broll_mang.py --tu-khoa "family dinner" --chi-goi-y
 - Ảnh nhân vật: chỉ dùng ảnh **của chính người dùng**, hoặc người đã đồng ý. Ảnh rõ mặt, chính diện, ánh sáng đều.
 - Prompt mỗi cảnh: **người Việt/châu Á** + **bối cảnh Việt Nam** + hành động + góc máy + ánh sáng **theo tone màu của mẫu** + "vertical 9:16, no text, no logo, no Western faces" (xem Luật bắt buộc ở trên). Ghi prompt vào bản đề xuất để người dùng sửa nếu muốn.
 - Tạo xong: mở khung giữa của từng clip ra xem. Méo mặt, sai tay, có chữ lạ thì bỏ, báo người dùng, không tự tạo lại lần 2 khi chưa hỏi.
-- **Chạy ở đâu:** trong TISA BOT dùng mục B-roll AI có sẵn. Ngoài TISA BOT dùng script `scripts/broll_ai.py` (dưới đây). Không có khóa SnapGen thì đưa prompt cho người dùng tự tạo trên web SnapGen rồi gửi clip vào.
+- **Chạy ở đâu:** trong TISA Agent dùng mục B-roll AI có sẵn. Ngoài TISA Agent dùng script `scripts/broll_ai.py` (dưới đây). Không có khóa SnapGen thì đưa prompt cho người dùng tự tạo trên web SnapGen rồi gửi clip vào.
 
 ### Script `scripts/broll_ai.py` (SnapGen: Veo 3.1 Lite, Omni, ảnh)
 

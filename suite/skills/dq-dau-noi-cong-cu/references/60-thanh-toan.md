@@ -38,7 +38,7 @@ Nguồn: https://docs.stripe.com/mcp (đọc đầy đủ).
 - OAuth cho phép chọn một hoặc nhiều tài khoản live hoặc sandbox và quyền khác nhau cho từng môi trường: nên nối **sandbox** trước.
 - Khóa thay thế: **agent API key** (nhãn Agent trong Dashboard), cấp quyền tối thiểu, đặt qua biến môi trường: `.mcp.json` `"headers": {"Authorization": "Bearer ${AGENT_API_KEY}"}`.
 - **Hạn chót 30/11/2026**: từ tháng 12 Stripe MCP ngừng nhận khóa bí mật toàn quyền và khóa giới hạn không có thẻ Agent; trả 401. Thay bằng khóa agent mới hoặc OAuth.
-- Công cụ: tra API, đọc (`stripe_api_read`) và ghi (`stripe_api_write`) mọi phương thức, thông tin tài khoản, phân tích, tài liệu. **Treasury** (xem trước công khai): `send_money`, `transfer_money`, `convert_currency` có "xác nhận người thật". Với TISA BOT: TẮT hoặc không cấp quyền nhóm này; tạo hoàn tiền cũng cần xác nhận trên Dashboard.
+- Công cụ: tra API, đọc (`stripe_api_read`) và ghi (`stripe_api_write`) mọi phương thức, thông tin tài khoản, phân tích, tài liệu. **Treasury** (xem trước công khai): `send_money`, `transfer_money`, `convert_currency` có "xác nhận người thật". Với TISA Agent: TẮT hoặc không cấp quyền nhóm này; tạo hoàn tiền cũng cần xác nhận trên Dashboard.
 - Xác nhận người thật: Stripe gửi URL để chủ bấm Approve trong Dashboard (hết hạn 24 giờ), rồi bảo AI thử lại.
 - Quản lý/thu hồi: Dashboard > cài đặt người dùng > **OAuth sessions** > ⋯ > Revoke access; quản trị có thể thu hồi cho nhân viên và bật/tắt quyền MCP toàn đội ở dashboard.stripe.com/settings/mcp-and-cli-access.
 - Lỗi hay gặp: IT chặn miền (nhờ cho phép `mcp.stripe.com`); 401 vì dùng khóa cũ sau hạn; làm trong live thay vì sandbox; prompt injection khi dùng chung server khác (bật chế độ duyệt từng tool).

@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title TISA BOT
+title TISA Agent
 cd /d "%~dp0"
 
 REM ============================================================
-REM  TISA BOT - mo nhu mot app tren Windows (ban sao cua "TISA BOT.app" ben Mac).
+REM  TISA Agent - mo nhu mot app tren Windows (ban sao cua "TISA Agent.app" ben Mac).
 REM  Double-click: server tu chay nen (khong cua so den) roi dashboard tu mo
 REM  thanh CUA SO RIENG (Edge/Chrome che do --app: khong thanh dia chi, co o
 REM  rieng tren taskbar). Tu khoi dong cung may: tisa-autostart.bat install.
@@ -19,7 +19,7 @@ REM Chi mo cua so.
 curl -sf -m 2 -o nul %URL%/health 2>nul
 if %errorlevel%==0 goto :open
 
-echo Dang bat TISA BOT (chay nen, log o server\tisa.log)...
+echo Dang bat TISA Agent (chay nen, log o server\tisa.log)...
 wscript //nologo start-tisa.vbs
 
 REM Cho server len (toi da ~45 giay) roi moi mo - mo som chi thay trang trang.

@@ -4,7 +4,7 @@ Vì sao nhanh hơn đường chat: đường chat mở cả bộ não chính (m�
   1. Câu ngắn rõ nghĩa ("mở Zalo", "cuộn xuống", "bấm nút Lưu") làm NGAY bằng luật, không hỏi AI (tisa_noi_lenh.tuc_thi).
   2. Câu khác: một AI nhẹ mở sẵn (gói ChatGPT của người dùng qua Codex, đã khóa mọi công cụ) đọc danh sách nút của cửa sổ và viết mỗi dòng một lệnh;
      dòng nào viết xong là làm luôn, không đợi AI viết hết. Danh sách nút đọc sẵn từ lúc người dùng BẮT ĐẦU nói.
-  3. Việc lớn (viết bài, nghiên cứu, nhiều ứng dụng) thì giao cho bộ não chính của TISA BOT.
+  3. Việc lớn (viết bài, nghiên cứu, nhiều ứng dụng) thì giao cho bộ não chính của TISA Agent.
 Nghe và nói: ChatGPT Live qua tisa_noi_tai.py (giọng ChatGPT, chữ về ngay trong lúc còn đang nói). Không có ChatGPT thì trình duyệt tự nghe và đọc như cũ.
 Cách viết-dòng-nào-làm-dòng-đó học theo dự án freefall (walidboulanouar, MIT); mã viết riêng.
 
@@ -188,7 +188,7 @@ def ung_dung_da_cai() -> dict:
 
 
 # ---------------------------------------------------------------- cửa sổ đang dùng và danh sách nút
-_TITLE = {"tisa": "TISA BOT"}
+_TITLE = {"tisa": "TISA Agent"}
 
 
 def _la_trang_tisa(w: dict) -> bool:
@@ -200,7 +200,7 @@ _VIDEO_NOI = re.compile(r"picture.?in.?picture|hình trong hình|ảnh trong (?:
 
 
 def _la_khung_noi(w) -> bool:
-    """Khung nhỏ "Nói là làm" của chính TISA BOT. Trên Windows khung là cửa sổ trình duyệt ghim luôn nằm trên, màn hình phóng 125%, 150% thì to hơn 420 điểm và có khi mang tên khác."""
+    """Khung nhỏ "Nói là làm" của chính TISA Agent. Trên Windows khung là cửa sổ trình duyệt ghim luôn nằm trên, màn hình phóng 125%, 150% thì to hơn 420 điểm và có khi mang tên khác."""
     if "Nói là làm" in L.nfc(w.get("tieu_de")):
         return True
     return not MAC and int(w.get("lop", 0)) > 0 and _la_trinh_duyet(w.get("ung_dung") or "") and not _VIDEO_NOI.search(L.nfc(w.get("tieu_de")))
@@ -243,7 +243,7 @@ def ban_do_cua_so(p, toi_da=5) -> list:
 
 
 def cua_so_dich(p):
-    """(cửa sổ trên cùng, False). Đúng cửa sổ người dùng đang nhìn, KỂ CẢ trang TISA BOT: bản đầu bỏ qua trang này và làm ở cửa sổ nằm
+    """(cửa sổ trên cùng, False). Đúng cửa sổ người dùng đang nhìn, KỂ CẢ trang TISA Agent: bản đầu bỏ qua trang này và làm ở cửa sổ nằm
     phía sau, người dùng nói mà không thấy gì xảy ra (chủ báo 20/12/2026). Chỉ bỏ khung nhỏ "Nói là làm" đang nổi.
     (22/12/2026) Đang chia sẻ màn hình qua Zoom thì bỏ cả khung video, thanh chia sẻ và cửa sổ phòng họp: người dùng làm ở cửa sổ khác (xem tisa_lop_phu).
     Cửa sổ phòng họp đang đè lên cửa sổ đó thì trả True: nơi gọi đưa cửa sổ thật lên trước cho người dùng thấy."""
@@ -345,7 +345,7 @@ class Man:
             return "Cửa sổ đang mở là nơi riêng tư (ngân hàng, ví hoặc mật khẩu): em KHÔNG được xem hay bấm gì trong đó. Lúc này chỉ dùng được mo, web, ve, cuaso, noi, xong. Câu nào cần xem hay bấm trong cửa sổ này thì viết: xong \"%s\"" % _KIN
         dong = ["Ứng dụng: %s. Cửa sổ: \"%s\"." % (self.w["ung_dung"], L.nfc(self.w.get("tieu_de"))[:90]), "Phần tử:"]
         if _la_trang_tisa(self.w):
-            dong.insert(1, "(Đây là trang TISA BOT đang nghe người dùng: muốn vào trang khác thì dùng lệnh web, đừng gõ vào thanh địa chỉ, đừng đóng hay tải lại thẻ này.)")
+            dong.insert(1, "(Đây là trang TISA Agent đang nghe người dùng: muốn vào trang khác thì dùng lệnh web, đừng gõ vào thanh địa chỉ, đừng đóng hay tải lại thẻ này.)")
         dai = 0
         for e in self.ds:
             x = "e%d %s \"%s\"" % (e["so"], e["vai"], e["ten"][:70])
@@ -939,7 +939,7 @@ class Viec:
         return self.man
 
     async def dat_dich(self):
-        """Trỏ bàn phím và cuộn vào cửa sổ đang dùng. Trang TISA BOT đang che thì đưa ứng dụng kia lên để người dùng thấy."""
+        """Trỏ bàn phím và cuộn vào cửa sổ đang dùng. Trang TISA Agent đang che thì đưa ứng dụng kia lên để người dùng thấy."""
         w, che = await asyncio.to_thread(cua_so_dich, self.p)
         if not w:
             return None
@@ -999,7 +999,7 @@ class Viec:
             return await self._menu(x)
         if k in ("tg", "cat"):
             return await self._tg(x)
-        if k == "ketnoi":         # trang Kết nối nằm trong giao diện TISA BOT: giao diện tự mở đúng thẻ và bấm "⚡ Kết nối tự động"
+        if k == "ketnoi":         # trang Kết nối nằm trong giao diện TISA Agent: giao diện tự mở đúng thẻ và bấm "⚡ Kết nối tự động"
             await self.gui({"t": "ket_noi", "ten": x["gt"]})
             ten = "Fanpage (Meta)" if x["gt"] == "Kết nối Meta" else x["gt"]
             self.ket_ve = "Dạ, em mở kết nối %s. Nối nhanh được thì anh chỉ cần đăng nhập và bấm Cho phép; khó thì Đạt Đấu Nối làm tiếp, em báo trong cửa sổ trợ lý." % ten
@@ -1079,7 +1079,7 @@ class Viec:
                 return False
             await self.rao(*L.rui_ro_phim(phim, w["ung_dung"], w.get("tieu_de") or "", self.o_go))
             if _la_trang_tisa(w) and _la_trinh_duyet(w["ung_dung"]) and re.fullmatch(r"(?:cmd|ctrl|alt)\+(?:w|r|\[|\]|left|right)|f5", phim):
-                await self.rao("hoi", "Đây là trang TISA BOT, làm vậy là em ngừng nghe. Anh chắc không?")
+                await self.rao("hoi", "Đây là trang TISA Agent, làm vậy là em ngừng nghe. Anh chắc không?")
             await self.len_truoc(w)
             ok, gi = await self.may("key", {"key": phim}, "Nhấn %s trong %s" % (phim, w["ung_dung"]))
             await self.buoc(x.get("chu") or "Nhấn %s" % phim, ok, gi)
@@ -1339,7 +1339,7 @@ class Viec:
         if gt == "dung":
             kq = str(await D.thuc_hien("quay_dung", {}))
             ok = kq.startswith("Đã ")
-            self.ket_ve = "Em dừng quay rồi, video lưu trong thư mục kết quả của TISA BOT." if ok else "Em đâu có đang quay anh."
+            self.ket_ve = "Em dừng quay rồi, video lưu trong thư mục kết quả của TISA Agent." if ok else "Em đâu có đang quay anh."
             await self.buoc("Dừng quay màn hình", ok, "" if ok else kq.split(":", 1)[-1][:100])
             return True
         if gt == "bat":
@@ -1357,7 +1357,7 @@ class Viec:
                 a["ung_dung"] = w["ung_dung"]
         kq = str(await D.thuc_hien("chup_cua_so", a))
         ok = not kq.startswith("LOI")
-        self.ket_ve = "Em chụp rồi, ảnh lưu trong thư mục kết quả của TISA BOT." if ok else ""
+        self.ket_ve = "Em chụp rồi, ảnh lưu trong thư mục kết quả của TISA Agent." if ok else ""
         await self.buoc(x.get("chu") or "Chụp màn hình", ok, "" if ok else kq.split(":", 1)[-1][:120])
         return ok
 
@@ -1908,7 +1908,7 @@ class Viec:
                 return False
             self.o_go = e["ten"] or "ô"
             if _la_trang_tisa(w) and L._O_DIA_CHI.search(e["ten"]):
-                await self.buoc("Gõ vào thanh địa chỉ", False, "thẻ này là TISA BOT, dùng lệnh web")
+                await self.buoc("Gõ vào thanh địa chỉ", False, "thẻ này là TISA Agent, dùng lệnh web")
                 return False
         chu = x["gt"]
         if L._NOI_NHAN.search("%s %s" % (w["ung_dung"], w.get("tieu_de") or "")) or L._APP_LENH.search(w["ung_dung"]):
@@ -2039,7 +2039,7 @@ class Viec:
                     self.xao = time.time()
                 return True, ""
         if w.get("pid") and await asyncio.to_thread(T.quyen_cao, w["pid"]):
-            return False, "%s đang chạy bằng quyền quản trị nên Windows không cho em bấm. Anh tự bấm, hoặc mở TISA BOT bằng Run as administrator" % w["ung_dung"]
+            return False, "%s đang chạy bằng quyền quản trị nên Windows không cho em bấm. Anh tự bấm, hoặc mở TISA Agent bằng Run as administrator" % w["ung_dung"]
         return False, _KHONG_DOI
 
     async def _tim_lai(self, e):
@@ -2639,9 +2639,9 @@ class Viec:
         if D._APP_CHAN.search(w["ung_dung"] or "") or D._APP_CHAN.search(w.get("tieu_de") or ""):
             await self.rao("cam", "Đây là ứng dụng mật khẩu, ví hoặc ngân hàng nên em không xem. Anh tự làm giúp em.")
         if MAC and not await asyncio.to_thread(_quyen_ghi_man_hinh):
-            # (22/12/2026) Máy Mac chưa cho TISA BOT quyền Ghi màn hình: ảnh chụp ra chỉ có hình nền, AI tưởng "không thấy gì"
-            self.loi_anh = ("Máy Mac này chưa cho TISA BOT quyền Ghi màn hình nên em chưa nhìn được. Em đã mở trang cài đặt: anh bật công tắc cho TISA BOT "
-                            "(hoặc Python, Terminal) trong Quyền riêng tư > Ghi màn hình, rồi tắt mở lại TISA BOT là em nhìn được ngay.")
+            # (22/12/2026) Máy Mac chưa cho TISA Agent quyền Ghi màn hình: ảnh chụp ra chỉ có hình nền, AI tưởng "không thấy gì"
+            self.loi_anh = ("Máy Mac này chưa cho TISA Agent quyền Ghi màn hình nên em chưa nhìn được. Em đã mở trang cài đặt: anh bật công tắc cho TISA Agent "
+                            "(hoặc Python, Terminal) trong Quyền riêng tư > Ghi màn hình, rồi tắt mở lại TISA Agent là em nhìn được ngay.")
             self.da.append("KHÔNG ĐƯỢC: chụp cửa sổ (chưa có quyền Ghi màn hình)")
             return ""
         T = _tay_win()
@@ -2708,7 +2708,7 @@ class Viec:
         if T is None or m.kin:
             return ""
         nhin_ = bool(_HOI_MAN.search(self.cau) or _THEO_HD.search(self.cau))
-        if not m.w or _la_trang_tisa(m.w):           # đang đứng ở màn hình nền hoặc trang TISA BOT: chỉ gửi khi câu nói cần nhìn, gửi cả màn hình
+        if not m.w or _la_trang_tisa(m.w):           # đang đứng ở màn hình nền hoặc trang TISA Agent: chỉ gửi khi câu nói cần nhìn, gửi cả màn hình
             return await self._chup_win(T) if nhin_ or not m.w else ""
         if nhin_:
             return await self._chup_win(T, None if re.search(r"màn hình|desktop|thanh tác vụ|taskbar", self.cau, re.I) and m.w["w"] * m.w["h"] < 0.7 * T.man_cua(m.w)[2] * T.man_cua(m.w)[3] else m.w)
@@ -2827,7 +2827,7 @@ _CAN_ANH: dict = {}            # ứng dụng mà AI vừa phải xin ảnh mớ
 
 
 def _chu_menu(w) -> str:
-    """Phím tắt và mục menu của ứng dụng đang mở, đọc từ thanh menu (nhớ 10 phút). Trình duyệt và trang TISA BOT thì thôi (AI đã biết, cho lời dặn ngắn)."""
+    """Phím tắt và mục menu của ứng dụng đang mở, đọc từ thanh menu (nhớ 10 phút). Trình duyệt và trang TISA Agent thì thôi (AI đã biết, cho lời dặn ngắn)."""
     if not MAC or not w or not w.get("pid") or _la_trinh_duyet(w.get("ung_dung")) or _la_trang_tisa(w) or D._APP_CHAN.search(w.get("ung_dung") or ""):
         return ""
     try:
@@ -3320,8 +3320,8 @@ _QUYEN_GHI = {"luc": 0.0, "ok": True, "da_xin": False}
 
 
 def _quyen_ghi_man_hinh() -> bool:
-    """(22/12/2026) Mac: tiến trình TISA BOT đã có quyền Ghi màn hình chưa (CGPreflightScreenCaptureAccess). Chưa có thì xin MỘT lần
-    (hiện hộp của macOS, thêm TISA BOT vào danh sách) và mở đúng trang cài đặt. Nhớ 20 giây, đọc lại sau khi anh bật."""
+    """(22/12/2026) Mac: tiến trình TISA Agent đã có quyền Ghi màn hình chưa (CGPreflightScreenCaptureAccess). Chưa có thì xin MỘT lần
+    (hiện hộp của macOS, thêm TISA Agent vào danh sách) và mở đúng trang cài đặt. Nhớ 20 giây, đọc lại sau khi anh bật."""
     if not MAC:
         return True
     if time.time() - _QUYEN_GHI["luc"] < 20 and _QUYEN_GHI["ok"]:
@@ -3621,7 +3621,7 @@ CHO_GIONG = 75          # giây chờ kết quả cho cuộc gọi; lâu hơn th
 
 
 def _cua_so_lam(p):
-    """(cửa sổ sẽ làm, có phải trình duyệt). Trang TISA BOT đang nằm trên cùng (anh đang gọi) thì lấy cửa sổ ngay phía sau nó."""
+    """(cửa sổ sẽ làm, có phải trình duyệt). Trang TISA Agent đang nằm trên cùng (anh đang gọi) thì lấy cửa sổ ngay phía sau nó."""
     w, _ = cua_so_dich(p)
     if not w:
         return None, False
@@ -3707,7 +3707,7 @@ async def lam_qua_giong(cau: str) -> str | None:
     if w is not None and not _la_trang_tisa(w) and not re.match(r"(?:mở|bật|vào|vô|lên)\b", c, re.I):
         top, _ = await asyncio.to_thread(cua_so_dich, p)
         if top is not None and (_la_trang_tisa(top) or top.get("pid") != w.get("pid")):
-            await asyncio.to_thread(_len_truoc, p, w)       # anh đang ở trang TISA BOT gọi: đưa cửa sổ đang làm lên trước rồi mới bấm
+            await asyncio.to_thread(_len_truoc, p, w)       # anh đang ở trang TISA Agent gọi: đưa cửa sổ đang làm lên trước rồi mới bấm
     _huy(bool(L._DUNG.fullmatch(c)))
     q = asyncio.Queue()
     v = Viec(cau, p, None, [])
@@ -3720,7 +3720,7 @@ _SONG = {"dp": None}
 
 
 def _giong() -> str:
-    """Giọng đã chọn ở đây; chưa chọn thì theo giọng ChatGPT Live trong Cài đặt của TISA BOT."""
+    """Giọng đã chọn ở đây; chưa chọn thì theo giọng ChatGPT Live trong Cài đặt của TISA Agent."""
     g = str(_doc().get("giong") or "")
     if g not in T.GIONG:
         try:
@@ -3962,7 +3962,7 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
         if not duoc(request):
             return cam()
         d = await than(request)
-        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA BOT"
+        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA Agent"
         p = D.nen()
         if p is None or D.muc_hien_tai() == "tat":
             return JSONResponse({"ok": False})
@@ -4001,7 +4001,7 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
         p = D.nen()
         if not cau or p is None:
             return JSONResponse({"ok": False, "loi": "Chưa có câu lệnh." if p else "Máy này chưa hỗ trợ điều khiển (cần Mac hoặc Windows)."}, status_code=400)
-        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA BOT"
+        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA Agent"
         q: asyncio.Queue = asyncio.Queue()
         _huy(bool(L._DUNG.fullmatch(L.gon_cau(cau))))          # câu mới thay câu đang làm dở; "dừng lại" thì dừng cả việc lớn
 
@@ -4032,7 +4032,7 @@ def gan(app, chu=None, ask=None, lon=None, oauth=None, xem=None) -> None:
         p, sdp = D.nen(), str(d.get("sdp") or "")
         if p is None or not sdp or not _doc().get("dong_y_song"):
             return JSONResponse({"ok": False, "loi": "Anh bấm \"Cho phép\" trước nhé."}, status_code=400)
-        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA BOT"
+        _TITLE["tisa"] = L.nfc(d.get("trang"))[:80] or "TISA Agent"
         if _SONG["dp"] is not None:
             await _im(_SONG["dp"].dong())
         home = await asyncio.to_thread(_tai_khoan)

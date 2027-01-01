@@ -1,7 +1,7 @@
 """tisa_desktop.py - Điều khiển máy tính (V2.99): AI Agent dùng chính máy của người dùng như người thật.
 
 Mở màn hình, nhìn màn hình, di chuột, bấm, gõ, dùng phím tắt, mở ứng dụng và tệp, chuyển cửa sổ. Dùng khi việc cần thao tác trên máy
-(tìm thư mục, bấm vào tệp, dùng ứng dụng không có MCP hay API). Chạy ngay trên máy chạy TISA BOT (macOS và Windows), không tải lên đâu.
+(tìm thư mục, bấm vào tệp, dùng ứng dụng không có MCP hay API). Chạy ngay trên máy chạy TISA Agent (macOS và Windows), không tải lên đâu.
 
 Cách làm: không cài thêm gì. macOS dùng CoreGraphics qua ctypes (chuột, phím, gõ cả tiếng Việt), `screencapture`, `lsappinfo`, `open`.
 Windows dùng user32 qua ctypes (SendInput), Pillow chụp màn hình, PowerShell cho danh sách cửa sổ. Hai công cụ cho hub:
@@ -14,7 +14,7 @@ Ba mức tự động (anh chọn): hỏi mọi bước, hỏi bước quan tr�
 Rào chắn luôn có ở MỌI mức:
   - KHÔNG XÓA: không phím xóa, không Dọn thùng rác, không menu chuột phải hay kéo thả trong Finder/Explorer, không lệnh xóa gõ vào Terminal. Chỉ khi anh bật
     công tắc "Cho phép AI xóa tệp" (có hạn giờ, tự tắt) thì mới được. Lưu ý: không chặn được 100% mọi cách (ví dụ kéo thả vào Thùng rác ở Dock); công cụ
-    khác của TISA BOT (chạy lệnh) có luật quyền riêng.
+    khác của TISA Agent (chạy lệnh) có luật quyền riêng.
   - Mật khẩu, khóa, ví, ngân hàng: cửa sổ đăng nhập hệ thống, quản lý mật khẩu, ví coin, ứng dụng ngân hàng: AI không bấm, không gõ, người dùng tự làm.
   - Nút Dừng AI ngay; đưa chuột về góc trên trái màn hình cũng dừng ngay. Nhật ký từng bước.
 """
@@ -355,7 +355,7 @@ class _Mac:
         self._phim(ma, flags, False)
 
     def _chay(self, cmd, timeout=8):
-        # TISA BOT chạy dưới launchd nên PATH rất ngắn (không có /usr/sbin, nơi chứa screencapture): gọi bằng đường dẫn đầy đủ.
+        # TISA Agent chạy dưới launchd nên PATH rất ngắn (không có /usr/sbin, nơi chứa screencapture): gọi bằng đường dẫn đầy đủ.
         cmd = [_lenh_mac(cmd[0])] + list(cmd[1:])
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=_moi_truong_mac())
         return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
@@ -649,7 +649,7 @@ class _Win:
             rc, out, err = 1, "", "%s: %s" % (type(e).__name__, str(e)[:100])
         f = Path(duong_dan)
         if rc != 0 or not f.is_file() or f.stat().st_size < 2000:
-            raise RuntimeError("Chụp màn hình lỗi (%s%s). Thường do máy đang khoá màn hình hoặc TISA BOT đang chạy ở phiên không có màn hình: mở khoá máy, mở lại TISA BOT trong phiên đang đăng nhập rồi thử lại." % (loi_pil or "không rõ", (" · " + err[:120]) if err else ""))
+            raise RuntimeError("Chụp màn hình lỗi (%s%s). Thường do máy đang khoá màn hình hoặc TISA Agent đang chạy ở phiên không có màn hình: mở khoá máy, mở lại TISA Agent trong phiên đang đăng nhập rồi thử lại." % (loi_pil or "không rõ", (" · " + err[:120]) if err else ""))
         try:
             from PIL import Image
             with Image.open(str(f)) as t:
@@ -846,7 +846,7 @@ def _can_duyet(op: str, a: dict, front: str, loai: str, mo_ta: str):
         return None
     k = B.xin_duyet("may_" + op, nc, mo_ta)
     _nk(op, "chờ duyệt", mo_ta)
-    return ("CAN_DUYET: %s (ứng dụng đang mở: %s, mức tự động: %s). Anh phải bấm Duyệt trong TISA BOT (có thẻ nổi; anh cũng có thể chọn Duyệt và cho AI tự làm tiếp). "
+    return ("CAN_DUYET: %s (ứng dụng đang mở: %s, mức tự động: %s). Anh phải bấm Duyệt trong TISA Agent (có thẻ nổi; anh cũng có thể chọn Duyệt và cho AI tự làm tiếp). "
             "Nói rõ với anh sẽ làm gì rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." %
             (mo_ta, front or "không rõ", {"hoi_het": "hỏi mọi bước", "quan_trong": "hỏi bước quan trọng"}.get(muc, muc), k))
 
@@ -888,7 +888,7 @@ def _huong_dan_quyen(p) -> str:
 def _quyen_loi(p) -> str:
     q = p.quyen()
     if sys.platform == "darwin" and not q.get("tro_nang"):
-        return ("CHUA_CAP_QUYEN: macOS chưa cho TISA BOT điều khiển máy (Trợ năng). ĐỪNG chỉ nói \"em không làm được\": gọi tisa_desktop_do op=cai_dat_quyen (TISA BOT hiện hộp xin quyền, mở sẵn đúng trang Cài đặt và chờ), "
+        return ("CHUA_CAP_QUYEN: macOS chưa cho TISA Agent điều khiển máy (Trợ năng). ĐỪNG chỉ nói \"em không làm được\": gọi tisa_desktop_do op=cai_dat_quyen (TISA Agent hiện hộp xin quyền, mở sẵn đúng trang Cài đặt và chờ), "
                 "rồi hướng dẫn người dùng TỪNG BƯỚC theo đoạn sau, nói cụ thể bấm vào đâu, đợi họ làm xong rồi làm tiếp:\n%s" % (_huong_dan_quyen(p) or "Cài đặt Hệ thống > Quyền riêng tư & Bảo mật > Trợ năng, bật cho \"%s\"." % q.get("chuong_trinh")))
     return ""
 
@@ -915,7 +915,7 @@ async def _cai_dat_quyen(p) -> str:
         await asyncio.sleep(CHU_KY_QUYEN)
         ds = await asyncio.to_thread(CQ.trang_thai, p)
         if not CQ.thieu(ds, True):
-            return "Người dùng đã bật quyền xong (Trợ năng và Ghi màn hình). Nếu Ghi màn hình vừa bật mà vẫn báo thiếu thì cần thoát và mở lại TISA BOT. Làm tiếp được."
+            return "Người dùng đã bật quyền xong (Trợ năng và Ghi màn hình). Nếu Ghi màn hình vừa bật mà vẫn báo thiếu thì cần thoát và mở lại TISA Agent. Làm tiếp được."
     ds = await asyncio.to_thread(CQ.trang_thai, p)
     return ("CAN_NGUOI_DUNG: Em đã hiện hộp xin quyền và mở sẵn trang Cài đặt nhưng chưa thấy người dùng bật. Hãy hướng dẫn họ TỪNG BƯỚC, cụ thể bấm vào đâu (đọc lại đúng các bước dưới, hỏi họ đang thấy gì trên màn hình nếu họ kẹt), "
             "chờ họ nói xong rồi gọi lại op=cai_dat_quyen để kiểm tra:\n%s" % CQ.huong_dan(p, ds=ds))
@@ -942,7 +942,7 @@ async def thuc_hien(op: str, a: dict) -> str:
         q = await asyncio.to_thread(p.quyen)
         if not q.get("tro_nang") or q.get("ghi_man_hinh") is False:
             return ("CAN_QUYEN: macOS chưa cấp quyền (Trợ năng: %s, Ghi màn hình: %s) nên em chưa nhìn và bấm được. ĐỪNG dừng ở câu \"em chưa làm được\": gọi ngay tisa_desktop_do op=cai_dat_quyen "
-                    "(TISA BOT hiện hộp xin quyền, mở sẵn trang Cài đặt và chờ), nói người dùng MỘT câu là em cần họ bật công tắc, rồi hướng dẫn họ TỪNG BƯỚC, cụ thể bấm vào đâu, theo đoạn sau:\n%s" %
+                    "(TISA Agent hiện hộp xin quyền, mở sẵn trang Cài đặt và chờ), nói người dùng MỘT câu là em cần họ bật công tắc, rồi hướng dẫn họ TỪNG BƯỚC, cụ thể bấm vào đâu, theo đoạn sau:\n%s" %
                     ("đã cấp" if q.get("tro_nang") else "chưa", "đã cấp" if q.get("ghi_man_hinh") is not False else "chưa", _huong_dan_quyen(p)))
     if muc_hien_tai() == "tat" and op not in ("status", "permissions"):
         return ("DA_TAT: Anh chưa cho AI dùng máy tính (mức \"Không cho\"). Không chụp màn hình, không bấm, không mở ứng dụng. "
@@ -950,15 +950,15 @@ async def thuc_hien(op: str, a: dict) -> str:
     if op == "chuot_che_do":
         CR = _mod_chuot(p)
         if CR is None:
-            return "Chuột riêng chưa làm cho hệ điều hành này, TISA BOT dùng chuột thật như trước."
+            return "Chuột riêng chưa làm cho hệ điều hành này, TISA Agent dùng chuột thật như trước."
         v = str(a.get("che_do") or "").strip().lower()
         if not v:
-            return ("Chế độ chuột: %s (rieng = con chuột riêng của TISA BOT, không giành chuột và bàn phím của anh; that = dùng chuột thật như trước). "
+            return ("Chế độ chuột: %s (rieng = con chuột riêng của TISA Agent, không giành chuột và bàn phím của anh; that = dùng chuột thật như trước). "
                     "Đổi: op=chuot_che_do che_do=rieng|that." % CR.che_do())
         moi = CR.dat_che_do(v)
         _nk(op, "ok", "Chế độ chuột: %s" % moi)
-        return ("Đã chuyển sang chế độ chuột %s. " % moi) + ("TISA BOT dùng con chuột riêng (mũi tên cam của TISA BOT), chuột và bàn phím thật của anh không bị động." if moi == "rieng"
-                                                           else "TISA BOT dùng chuột và bàn phím thật như trước: lúc nó làm việc anh đừng chạm chuột.")
+        return ("Đã chuyển sang chế độ chuột %s. " % moi) + ("TISA Agent dùng con chuột riêng (mũi tên cam của TISA Agent), chuột và bàn phím thật của anh không bị động." if moi == "rieng"
+                                                           else "TISA Agent dùng chuột và bàn phím thật như trước: lúc nó làm việc anh đừng chạm chuột.")
     if op == "chon_chrome":
         return await asyncio.to_thread(_chon_chrome, a)
     if op == "chon_tep":
@@ -1018,7 +1018,7 @@ def _cay_tro_nang(p, op: str, a: dict) -> str:
     except Exception as e:  # noqa: BLE001
         return "LOI: thiếu mô-đun cây trợ năng (%s). Dùng screenshot + click toạ độ." % type(e).__name__
     if not A.co_san() and not str(a.get("ma") or "").startswith("@ax"):
-        return "KHONG_CO_AD: Máy này chưa có agent-desktop đi kèm TISA BOT. Dùng screenshot + click toạ độ như cũ."
+        return "KHONG_CO_AD: Máy này chưa có agent-desktop đi kèm TISA Agent. Dùng screenshot + click toạ độ như cũ."
     loi_q = _quyen_loi(p)
     if loi_q:
         return loi_q
@@ -1210,7 +1210,7 @@ def _chon_tep(p, a: dict) -> str:
 
 
 def _chon_chrome(a: dict) -> str:
-    """Xem hoặc ĐỔI hồ sơ Chrome TISA BOT được dùng. Đổi: chỉ từ kênh của anh và LUÔN cần anh duyệt (đổi hồ sơ là đổi tài khoản đang đăng nhập), kể cả Toàn quyền."""
+    """Xem hoặc ĐỔI hồ sơ Chrome TISA Agent được dùng. Đổi: chỉ từ kênh của anh và LUÔN cần anh duyệt (đổi hồ sơ là đổi tài khoản đang đăng nhập), kể cả Toàn quyền."""
     import tisa_chong_chen as CC
     ten = str(a.get("ho_so") or "").strip()
     ghim = CC.doc_da_chon()
@@ -1237,12 +1237,12 @@ def _chon_chrome(a: dict) -> str:
         return "LOI: thiếu mô-đun duyệt."
     nc = {"host": "Máy tính", "url": "", "tag": "", "ten": ("chon_chrome: %s" % (h["ten"] or h["thu_muc"]))[:100], "tieu_de": "chrome"}
     if not B.dung_duyet(str(a.get("duyet_id") or ""), "may_chon_chrome", nc):
-        k = B.xin_duyet("may_chon_chrome", nc, "Chọn hồ sơ Chrome \"%s\" cho TISA BOT dùng (kênh %s)" % (h["ten"] or h["thu_muc"], kenh))
-        return ("CAN_DUYET: Chọn hồ sơ Chrome \"%s\" cho TISA BOT dùng từ giờ (mọi lần mở trang đều vào hồ sơ này). Anh phải bấm Duyệt trong TISA BOT. "
+        k = B.xin_duyet("may_chon_chrome", nc, "Chọn hồ sơ Chrome \"%s\" cho TISA Agent dùng (kênh %s)" % (h["ten"] or h["thu_muc"], kenh))
+        return ("CAN_DUYET: Chọn hồ sơ Chrome \"%s\" cho TISA Agent dùng từ giờ (mọi lần mở trang đều vào hồ sơ này). Anh phải bấm Duyệt trong TISA Agent. "
                 "Gọi lại op=chon_chrome ho_so=\"%s\" duyet_id=\"%s\" sau khi anh duyệt." % (h["ten"] or h["thu_muc"], ten, k))
     r = CC.dat_da_chon(ten)
     _nk("chon_chrome", "đã đổi" if r["ok"] else "lỗi", "Hồ sơ Chrome đã chọn: %s (kênh %s)" % (h["ten"] or h["thu_muc"], kenh))
-    return ("Đã chọn hồ sơ Chrome \"%s\". Từ giờ TISA BOT chỉ mở trang trong hồ sơ này." % (h["ten"] or h["thu_muc"])) if r["ok"] else "LOI: %s" % r["loi"]
+    return ("Đã chọn hồ sơ Chrome \"%s\". Từ giờ TISA Agent chỉ mở trang trong hồ sơ này." % (h["ten"] or h["thu_muc"])) if r["ok"] else "LOI: %s" % r["loi"]
 
 
 def _quay_chup(p, op: str, a: dict) -> str:
@@ -1315,14 +1315,14 @@ async def _viec_dai(p, op: str, a: dict) -> str:
             ok, kenh, ly = MK.kiem_kenh(turn)
             if not ok:
                 MK._ghi(kenh, "từ chối (giữ thức + mở khóa)", ly)
-                return "TU_CHOI: Quyền tự mở khóa lại giữa việc nền chỉ cấp được khi chính anh nhắn từ dashboard TISA BOT hoặc Zalo của anh. %s" % ly
+                return "TU_CHOI: Quyền tự mở khóa lại giữa việc nền chỉ cấp được khi chính anh nhắn từ dashboard TISA Agent hoặc Zalo của anh. %s" % ly
             if muc_hien_tai() != "toan_quyen":
                 if B is None:
                     return "LOI: thiếu mô-đun duyệt."
                 nc = {"host": "Máy tính", "url": "", "tag": "", "ten": ("giu_may_thuc+mo_khoa: %d phút (kênh %s)" % (phut, kenh))[:100], "tieu_de": "may"}
                 if not B.dung_duyet(str(a.get("duyet_id") or ""), "may_giu_thuc_mo_khoa", nc):
-                    k = B.xin_duyet("may_giu_thuc_mo_khoa", nc, "Giữ máy thức %d phút và CHO PHÉP TISA BOT tự mở khóa máy nếu khóa giữa chừng (kênh %s)" % (phut, kenh))
-                    return ("CAN_DUYET: Cho phép tự mở khóa lại giữa việc nền (tối đa %d phút, 3 lần thử, mật khẩu lấy từ Keychain). Anh phải bấm Duyệt trong TISA BOT. "
+                    k = B.xin_duyet("may_giu_thuc_mo_khoa", nc, "Giữ máy thức %d phút và CHO PHÉP TISA Agent tự mở khóa máy nếu khóa giữa chừng (kênh %s)" % (phut, kenh))
+                    return ("CAN_DUYET: Cho phép tự mở khóa lại giữa việc nền (tối đa %d phút, 3 lần thử, mật khẩu lấy từ Keychain). Anh phải bấm Duyệt trong TISA Agent. "
                             "Gọi lại op=giu_may_thuc tu_mo_khoa=true duyet_id=\"%s\" sau khi anh duyệt." % (phut, k))
             uy = kenh
             _gan_moc_thuc_giac(p, loop)
@@ -1380,7 +1380,7 @@ def _tay_that(p):
 
 
 def _rieng_bat(p) -> bool:
-    """Chuột riêng: TISA BOT gửi thao tác thẳng vào cửa sổ, KHÔNG động tới con trỏ và bàn phím thật của anh (tisa_chuot_rieng.py cho macOS, tisa_chuot_rieng_win.py
+    """Chuột riêng: TISA Agent gửi thao tác thẳng vào cửa sổ, KHÔNG động tới con trỏ và bàn phím thật của anh (tisa_chuot_rieng.py cho macOS, tisa_chuot_rieng_win.py
     cho Windows). Chỉ nền thật; đối tượng giả (bài kiểm thử) luôn đi đường cũ, không bao giờ chạm cửa sổ thật."""
     M = _mod_chuot(p)
     if M is None:
@@ -1694,14 +1694,14 @@ def _lam(p, op: str, a: dict) -> str:
                 return _chon_tep(p, {"huy": True, "ung_dung": front})
             _nk(op, "hộp chọn tệp", "Đổi sang op=chon_tep")
             return ("HOP_CHON_TEP: %s đang mở hộp chọn tệp của hệ thống; phím và chữ gõ thường KHÔNG vào được hộp này. Gọi tisa_desktop_do op=chon_tep "
-                    "path=\"<đường dẫn đầy đủ tới thư mục hoặc tệp>\" tat_ca=true (chọn hết tệp trong thư mục) — TISA BOT tự đi tới thư mục, chọn tệp và bấm Mở. "
+                    "path=\"<đường dẫn đầy đủ tới thư mục hoặc tệp>\" tat_ca=true (chọn hết tệp trong thư mục) — TISA Agent tự đi tới thư mục, chọn tệp và bấm Mở. "
                     "Huỷ hộp: op=chon_tep huy=true. KHÔNG nhờ anh bấm hộ." % front)
     with _khoa:
         moi = time.time() - _tt["lan_cuoi"] > 300
         _tt["lan_cuoi"] = time.time()
     if moi and sys.platform == "darwin":
         try:
-            subprocess.Popen([_lenh_mac("osascript"), "-e", 'display notification "AI đang điều khiển máy. Đưa chuột về góc trên trái màn hình để dừng." with title "TISA BOT"'],
+            subprocess.Popen([_lenh_mac("osascript"), "-e", 'display notification "AI đang điều khiển máy. Đưa chuột về góc trên trái màn hình để dừng." with title "TISA Agent"'],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError:
             pass
@@ -1720,7 +1720,7 @@ def _lam(p, op: str, a: dict) -> str:
         elif rieng:
             cach = CR.bam(muc_tieu, x, y, "right" if op == "right_click" else "left", 2 if op == "double_click" else 1)
             ten = "(%d,%d) %s" % (x, y, muc_tieu["ung_dung"])
-            kq = "Đã %s tại (%d,%d) trong %s bằng chuột riêng của TISA BOT (%s), chuột thật của anh không bị động." % (
+            kq = "Đã %s tại (%d,%d) trong %s bằng chuột riêng của TISA Agent (%s), chuột thật của anh không bị động." % (
                 {"click": "bấm", "double_click": "bấm đúp", "right_click": "bấm chuột phải"}[op], x, y, muc_tieu["ung_dung"], cach)
         else:
             p.bam(x, y, "right" if op == "right_click" else "left", 2 if op == "double_click" else 1)
@@ -1730,7 +1730,7 @@ def _lam(p, op: str, a: dict) -> str:
     elif op == "move":
         if rieng:
             CR.hien_con_tro(diem["x"], diem["y"], "di")
-            kq = "Đã đưa con trỏ TISA BOT tới (%d,%d) (chuột thật của anh đứng yên)." % (diem["x"], diem["y"])
+            kq = "Đã đưa con trỏ TISA Agent tới (%d,%d) (chuột thật của anh đứng yên)." % (diem["x"], diem["y"])
         else:
             x, y = toa_do()
             p.di_chuyen(x, y)
@@ -1972,7 +1972,7 @@ def trang_thai() -> dict:
 
 
 def _ten_may_nay() -> str:
-    """Tên máy đang chạy TISA BOT này (tên ở Nhiều máy nếu đã nối, kèm tên máy của hệ điều hành)."""
+    """Tên máy đang chạy TISA Agent này (tên ở Nhiều máy nếu đã nối, kèm tên máy của hệ điều hành)."""
     ten_he = ""
     try:
         if sys.platform == "darwin":
@@ -1993,16 +1993,16 @@ def _ten_may_nay() -> str:
     return ten_he
 
 
-# Nhiều máy (21/11/2026): chủ mở TISA BOT 2 qua tên miền từ máy tính mới, nhờ "làm trên máy này" nhưng công cụ điều khiển
-# MacBook đang chạy TISA BOT (đang khóa). Công cụ chỉ điều khiển được máy đang chạy TISA BOT, nên mô tả phải nói rõ máy nào.
+# Nhiều máy (21/11/2026): chủ mở TISA Agent 2 qua tên miền từ máy tính mới, nhờ "làm trên máy này" nhưng công cụ điều khiển
+# MacBook đang chạy TISA Agent (đang khóa). Công cụ chỉ điều khiển được máy đang chạy TISA Agent, nên mô tả phải nói rõ máy nào.
 try:
     _MAY_NAY = _ten_may_nay()
 except Exception:  # noqa: BLE001
     _MAY_NAY = "máy này"
-_MAY_NAO = ("CHỈ ĐIỀU KHIỂN ĐƯỢC MÁY ĐANG CHẠY TISA BOT NÀY: \"%s\". Anh có thể đang mở TISA BOT từ máy tính khác hoặc điện thoại qua tên miền; "
+_MAY_NAO = ("CHỈ ĐIỀU KHIỂN ĐƯỢC MÁY ĐANG CHẠY TISA Agent NÀY: \"%s\". Anh có thể đang mở TISA Agent từ máy tính khác hoặc điện thoại qua tên miền; "
             "máy anh đang ngồi chỉ là màn hình xem, AI không điều khiển được máy đó. Khi anh nói \"máy này\", \"máy anh đang mở\", hoặc ảnh chụp không giống màn hình anh tả, "
             "hoặc máy báo đang khóa trong khi anh nói máy đang mở: nói rõ ngay em đang điều khiển máy \"%s\", KHÔNG cố mở khóa hay làm tiếp trên máy đó khi anh chưa đồng ý. "
-            "Muốn AI làm trên máy anh đang ngồi: cài TISA BOT lên máy đó rồi ghép ở Hệ thống → Nhiều máy → Thêm máy, xong mở TISA BOT của chính máy đó "
+            "Muốn AI làm trên máy anh đang ngồi: cài TISA Agent lên máy đó rồi ghép ở Hệ thống → Nhiều máy → Thêm máy, xong mở TISA Agent của chính máy đó "
             "(http://127.0.0.1:<cổng> trên máy đó, hoặc nút Mở máy này ở trang Nhiều máy). ") % (_MAY_NAY, _MAY_NAY)
 
 _MO_TA_NHIN = (_MAY_NAO + "Nhìn máy tính của anh (macOS hoặc Windows). TIẾT KIỆM TOKEN (V3.45, cây trợ năng): biết cần nút/ô nào thì dùng op=tim ten=\"Mở\" [vai_tro=button] [chu=...] [ung_dung=<tên>] [vung=sheet|menu|alert] "
@@ -2018,7 +2018,7 @@ _MO_TA_LAM = (_MAY_NAO + "Điều khiển máy tính của anh như người th�
               "op=quit_app name; op=wait ms; op=cai_dat_quyen (macOS chưa cấp quyền: tự mở Cài đặt rồi chờ anh bật công tắc); "
               "op=mo_chrome [ho_so] url=... [tab_moi=true] (mở trang trong hồ sơ Chrome anh ĐÃ CHỌN; bỏ trống ho_so là đúng hồ sơ đó; xin hồ sơ khác bị KHOA_HO_SO, không tự mở hồ sơ khác); op=chon_chrome [ho_so] (xem hồ sơ đã chọn; đổi thì anh phải bấm Duyệt); "
               "op=quay_bat ung_dung|x y w h giay mo_ta [engine=ffmpeg] / op=quay_dung (quay video màn hình, lưu brain 04-ket-qua); "
-              "op=chon_tep path=<thư mục hoặc tệp> [tat_ca=true] (V3.44: hộp CHỌN TỆP / Tải lên của hệ thống đang mở, ví dụ sau khi bấm nút thêm ảnh trên Facebook: TISA BOT tự đi tới thư mục, chọn tệp (tat_ca=true chọn hết tệp trong thư mục) và bấm Mở; huy=true để đóng hộp. Phím Enter/Esc/Cmd+Shift+G gõ thường KHÔNG vào được hộp này, đừng thử, đừng nhờ anh bấm hộ); "
+              "op=chon_tep path=<thư mục hoặc tệp> [tat_ca=true] (V3.44: hộp CHỌN TỆP / Tải lên của hệ thống đang mở, ví dụ sau khi bấm nút thêm ảnh trên Facebook: TISA Agent tự đi tới thư mục, chọn tệp (tat_ca=true chọn hết tệp trong thư mục) và bấm Mở; huy=true để đóng hộp. Phím Enter/Esc/Cmd+Shift+G gõ thường KHÔNG vào được hộp này, đừng thử, đừng nhờ anh bấm hộ); "
               "op=giu_may_thuc ly_do phut [tu_mo_khoa=true] / op=tha_may (giữ máy thức khi việc nền dài; tu_mo_khoa cho phép tự mở khóa lại nếu khóa giữa chừng, cần anh duyệt); "
               "op=cho_nguoi_that ly_do phut (gặp Touch ID, mã khóa, CAPTCHA, OTP: báo anh bằng tin ngắn rồi chờ anh làm xong và tự làm tiếp; KHÔNG tự vượt các bước này); "
               "op=type có chữ tiếng Việt thì tự dán qua clipboard (không gõ từng phím, tránh Telex); gõ vào Chrome khi có thứ khác đang điều khiển thì trả BI_CHEN; "
@@ -2026,7 +2026,7 @@ _MO_TA_LAM = (_MAY_NAO + "Điều khiển máy tính của anh như người th�
               "với duyet_id. Làm theo kỹ năng dq-dieu-khien-may. "
               "NHANH (V3.20): mỗi lệnh click/type/key/scroll/drag/open_app TỰ kèm ảnh chụp mới sau khi làm, KHÔNG gọi thêm screenshot chỉ để xem kết quả (đặt chup_sau=false nếu không cần ảnh, cho_ms=<ms> nếu giao diện đổi chậm); "
               "việc gồm nhiều thao tác liền nhau thì gọi MỘT lệnh op=nhieu_buoc, ƯU TIÊN bước theo mã: cac_buoc=[{op:\"go_ma\",ma:\"e5\",text:\"...\"},{op:\"go_ma\",ma:\"e6\",text:\"...\"},{op:\"bam_ma\",ma:\"e9\"},{op:\"cho\",chu:\"Đã lưu\"}] (bước theo mã: tim, cho, bam_ma, go_ma, dat_ma, chon_ma, cuon_toi_ma; lô chỉ gồm bước theo mã thì không kèm ảnh), hoặc theo toạ độ cac_buoc=[{op:\"click\",x:..,y:..},{op:\"type\",text:\"...\"},{op:\"key\",key:\"enter\"}] (tối đa 15 bước, chỉ chụp một ảnh cuối, bước bị chặn thì dừng). "
-              "CHUỘT RIÊNG (macOS và Windows, mặc định bật; Windows chưa kiểm trên máy thật): TISA BOT dùng con chuột riêng (mũi tên cam của TISA BOT, viền cam quanh màn hình), KHÔNG động tới chuột và bàn phím thật của anh, nên anh vẫn làm việc ở ứng dụng khác. "
+              "CHUỘT RIÊNG (macOS và Windows, mặc định bật; Windows chưa kiểm trên máy thật): TISA Agent dùng con chuột riêng (mũi tên cam của TISA Agent, viền cam quanh màn hình), KHÔNG động tới chuột và bàn phím thật của anh, nên anh vẫn làm việc ở ứng dụng khác. "
               "Bấm và gõ đi thẳng vào cửa sổ tại điểm đó; gõ phím (type, key) vào cửa sổ vừa bấm gần nhất, hoặc truyền ung_dung=<tên ứng dụng> để chỉ rõ. Cửa sổ bị che: screenshot ung_dung=<tên> chụp riêng cửa sổ đó, "
               "rồi click/drag/scroll/type kèm ung_dung=<tên> với toạ độ TRONG ảnh cửa sổ. Đừng focus_app (giành màn hình của anh); open_app mở ở nền. op=chuot_che_do che_do=that nếu một ứng dụng chỉ nhận chuột khi đang ở trước.")
 
@@ -2131,7 +2131,7 @@ def gan(app) -> None:
 
     @app.post("/may-ai/chuot-che-do")
     async def ma_chuot_dat(request: Request):
-        """Chuột riêng của TISA BOT (rieng) hay chuột thật như trước (that). Chỉ macOS."""
+        """Chuột riêng của TISA Agent (rieng) hay chuột thật như trước (that). Chỉ macOS."""
         try:
             d = await request.json()
         except Exception:  # noqa: BLE001
@@ -2237,7 +2237,7 @@ def gan(app) -> None:
         r = await asyncio.to_thread(CC.dat_da_chon, ten)
         _nk("chon_chrome", "đã chọn" if r["ok"] else "lỗi", "Anh chọn hồ sơ Chrome %s trên dashboard" % ten[:40])
         if r.get("ok") and B is not None:
-            # V3.20: chọn xong là chuyển TISA BOT sang Chrome của anh và bỏ tab ở hồ sơ khác ngay. (V6.28) Không mở cửa sổ nào: có việc AI mới mở.
+            # V3.20: chọn xong là chuyển TISA Agent sang Chrome của anh và bỏ tab ở hồ sơ khác ngay. (V6.28) Không mở cửa sổ nào: có việc AI mới mở.
             try:
                 r["ap_dung"] = await asyncio.wait_for(B.ap_dung_ho_so_chrome(), 40)
             except Exception as e:  # noqa: BLE001

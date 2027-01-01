@@ -889,7 +889,7 @@ def bat(cid: str) -> dict:
     kkn.hoi()
     m = kkn._muc("dn:" + cid)
     if m and not _biet(m["may"]):
-        raise ValueError(f"Máy {kkn.ten_may(m['may'])} đang giữ kết nối này mà chạy bản cũ. Cập nhật TISA BOT ở máy đó rồi bấm lại.")
+        raise ValueError(f"Máy {kkn.ten_may(m['may'])} đang giữ kết nối này mà chạy bản cũ. Cập nhật TISA Agent ở máy đó rồi bấm lại.")
     if m and (m.get("cho_nha") or m.get("phien")):
         raise ValueError("Kết nối này đang chuyển dở giữa hai máy, chờ vài giây rồi bấm lại.")
     c = _tim(cid)

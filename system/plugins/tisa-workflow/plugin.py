@@ -1,7 +1,7 @@
 """Plugin bundled: tool `tisa_workflow` - đọc lịch sử chạy quy trình, từ MỌI engine.
 
 Vì sao tồn tại: kho `workflow_runs` (server/workflow_runs.py) ghi mọi lần chạy quy trình, nhưng
-bộ não chính không có đường nào tới nó. Người dùng hỏi "quy trình vừa chạy ra sao" là TISA BOT
+bộ não chính không có đường nào tới nó. Người dùng hỏi "quy trình vừa chạy ra sao" là TISA Agent
 trả lời trống, đúng lỗi chủ dự án báo 2026-09-15. op runs, show, doi_ngu chỉ ĐỌC (min_mode readonly), nên
 chạy được cả ở chế độ suggest. Riêng op=nhap (30/12/2026, Quân Quy Trình) GHI một quy trình mới ở trạng
 thái TẮT, không bao giờ đè quy trình đang có (min_mode safe). Muốn chạy quy trình thì giao việc Kanban (tisa_task, route

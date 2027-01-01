@@ -133,7 +133,7 @@ def tach_tin(text: str, chunk: int = CHUNK, toi_da: int = TOI_DA_TIN) -> list:
         out.append(cur[:cat].rstrip())
         cur = cur[cat:].lstrip()
     if cur:
-        out[-1] = out[-1][:chunk - 90].rstrip() + "\n... (còn nữa, xem đầy đủ ở TISA BOT)"
+        out[-1] = out[-1][:chunk - 90].rstrip() + "\n... (còn nữa, xem đầy đủ ở TISA Agent)"
     n = len(out)
     return [f"({i + 1}/{n}) {x}" for i, x in enumerate(out)] if n > 1 else out
 

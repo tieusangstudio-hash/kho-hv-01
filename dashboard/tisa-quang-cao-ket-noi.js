@@ -1,5 +1,5 @@
 /* tisa-quang-cao-ket-noi.js - phần "Tài khoản và kết nối" mở rộng (V2.78): tính năng nào cần gì để dùng, báo cáo tự động,
-   hướng dẫn từng bước kết nối từng nền tảng, nút nhờ TISA BOT làm giúp (V3.02: tự thao tác, không dùng Claude), nhật ký thao tác.
+   hướng dẫn từng bước kết nối từng nền tảng, nút nhờ TISA Agent làm giúp (V3.02: tự thao tác, không dùng Claude), nhật ký thao tác.
    Mã truy cập và mật khẩu KHÔNG bao giờ đi qua khung chat: AI dừng cho anh tự đăng nhập và dán mã thẳng vào ô bằng lệnh dán kín. */
 (function () {
   "use strict";
@@ -13,23 +13,23 @@
       "Mở <b>business.facebook.com</b> và đăng nhập bằng tài khoản quản trị doanh nghiệp. Chưa có Business Manager thì bấm <b>Tạo tài khoản</b> và làm theo hướng dẫn.",
       "Bấm biểu tượng bánh răng <b>Cài đặt doanh nghiệp</b> (Business Settings).",
       "Vào <b>Tài khoản &gt; Tài khoản quảng cáo</b>, chọn tài khoản cần dùng. Ghi lại <b>mã tài khoản quảng cáo</b> (dãy số ở đầu trang, ví dụ 1234567890). Chưa có thì bấm <b>Thêm</b> để tạo hoặc thêm tài khoản có sẵn.",
-      "Vào <b>Người dùng &gt; Người dùng hệ thống &gt; Thêm</b>. Đặt tên <b>TISA BOT</b>. Vai trò: <b>Quản trị viên</b> nếu muốn cho phép bật tắt, đổi ngân sách; <b>Nhân viên</b> nếu chỉ xem số liệu.",
+      "Vào <b>Người dùng &gt; Người dùng hệ thống &gt; Thêm</b>. Đặt tên <b>TISA Agent</b>. Vai trò: <b>Quản trị viên</b> nếu muốn cho phép bật tắt, đổi ngân sách; <b>Nhân viên</b> nếu chỉ xem số liệu.",
       "Chọn người dùng vừa tạo, bấm <b>Thêm tài sản &gt; Tài khoản quảng cáo</b>, chọn đúng tài khoản. Bật quyền <b>Quản lý chiến dịch</b> (để bật tắt, đổi ngân sách) hoặc chỉ <b>Xem hiệu quả</b> (chỉ xem). Bấm Lưu.",
       "Cần một ứng dụng Meta. Vào <b>developers.facebook.com &gt; Ứng dụng của tôi &gt; Tạo ứng dụng</b>, chọn loại <b>Doanh nghiệp</b>. Sau đó trong Cài đặt doanh nghiệp vào <b>Tài khoản &gt; Ứng dụng &gt; Thêm</b> để gắn ứng dụng vào doanh nghiệp. Đã có ứng dụng thì chỉ cần kiểm tra nó đã được gắn.",
-      "Quay lại <b>Người dùng hệ thống</b>, chọn TISA BOT, bấm <b>Tạo mã</b>. Chọn ứng dụng, đặt <b>Hết hạn: Không bao giờ</b>, tick quyền <b>ads_read</b> (xem số liệu) và <b>ads_management</b> (bật tắt, đổi ngân sách). Bấm Tạo mã.",
+      "Quay lại <b>Người dùng hệ thống</b>, chọn TISA Agent, bấm <b>Tạo mã</b>. Chọn ứng dụng, đặt <b>Hết hạn: Không bao giờ</b>, tick quyền <b>ads_read</b> (xem số liệu) và <b>ads_management</b> (bật tắt, đổi ngân sách). Bấm Tạo mã.",
       "Bấm <b>Sao chép</b> mã. Mã chỉ hiện một lần. Đừng gửi cho ai và đừng dán vào khung chat.",
-      "Quay lại TISA BOT, tab <b>Kết nối</b>, ở thẻ <b>Facebook / Meta</b> bấm <b>Tôi đã có mã</b>, dán mã tài khoản và mã truy cập, bấm <b>Lưu và kiểm tra</b>. Thấy <b>● Nối được</b> là xong.",
+      "Quay lại TISA Agent, tab <b>Kết nối</b>, ở thẻ <b>Facebook / Meta</b> bấm <b>Tôi đã có mã</b>, dán mã tài khoản và mã truy cập, bấm <b>Lưu và kiểm tra</b>. Thấy <b>● Nối được</b> là xong.",
       "Muốn bật tắt, đổi ngân sách: chỉ cần ra lệnh trong chat hoặc bấm nút trong bảng, làm ngay, không cần công tắc hay mã."],
       luu_y: "Báo thiếu quyền thì kiểm tra lại bước 5 và bước 7. Mã hết hạn thì tạo mã mới ở bước 7 rồi nhập lại." },
     facebook_mcp: { ten: "Facebook: nối qua tài khoản Claude (không cần tự tạo mã)", nen: "facebook", thoi_gian: "khoảng 5 phút", buoc: [
-      "Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA BOT dùng qua gói Claude đó. Cần gói Claude Pro hoặc Max và TISA BOT đang chạy bằng gói này.",
+      "Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA Agent dùng qua gói Claude đó. Cần gói Claude Pro hoặc Max và TISA Agent đang chạy bằng gói này.",
       "Vào menu <b>Kết nối &gt; Nối công cụ</b>, bấm thẻ <b>Facebook Ads</b>, bấm <b>Mở Claude</b>. Trang Claude hiện sẵn tên và địa chỉ, bấm <b>Add</b> rồi <b>Connect</b>.",
       "Đăng nhập Facebook có quyền chạy quảng cáo, chọn Trang và doanh nghiệp, bấm lưu.",
       "Quay lại thẻ Facebook Ads, bấm <b>Kiểm tra</b>. Hiện <b>Đã nối</b> là xong. Làm được trọn trên điện thoại.",
       "Dùng: hỏi trợ lý bằng tiếng Việt ở ô <b>Hỏi trợ lý</b> trên tab Tổng quan. Quảng cáo mới tạo ở trạng thái tạm dừng, anh bảo bật mới chạy."],
       luu_y: "Một số tài khoản quảng cáo Meta chưa mở cho cách này, nối lại cũng không được. Khi đó dùng cách mã truy cập ở trên." },
     mcp_khac: { ten: "Nối một kết nối MCP quảng cáo khác (TikTok, Google Ads, công cụ riêng)", nen: "facebook", thoi_gian: "khoảng 5 đến 10 phút", buoc: [
-      "Bấm <b>Mở trang Kết nối</b> ở cuối khung Nền tảng quảng cáo (hoặc vào menu <b>Kết nối</b> bên trái TISA BOT).",
+      "Bấm <b>Mở trang Kết nối</b> ở cuối khung Nền tảng quảng cáo (hoặc vào menu <b>Kết nối</b> bên trái TISA Agent).",
       "TikTok Ads: vào menu <b>Kết nối &gt; Nối công cụ</b>, thẻ <b>TikTok Ads</b>, bấm đăng nhập là xong, không phải chờ duyệt ứng dụng. Nền tảng khác thì tìm trong danh mục, thấy thẻ phù hợp bấm <b>Kết nối</b> và đăng nhập khi được hỏi.",
       "Không thấy thẻ phù hợp: bấm <b>Thêm kết nối riêng</b>, dán địa chỉ MCP (dạng https://...) mà nhà cung cấp đưa cho anh, đặt tên dễ nhớ rồi lưu.",
       "Bật kết nối, chờ đèn xanh <b>Nối được</b>. Trang này tự nhận trong khoảng 15 giây, hiện ở thẻ nền tảng tương ứng.",
@@ -37,11 +37,11 @@
       luu_y: "Chỉ nối kết nối do chính nhà cung cấp quảng cáo hoặc người anh tin tưởng đưa. Không dán mã truy cập vào khung chat." },
     tiktok: { ten: "TikTok: lấy Advertiser ID và Access Token", nen: "tiktok", thoi_gian: "30 phút đến vài ngày (chờ TikTok duyệt ứng dụng)", buoc: [
       "Mở <b>business-api.tiktok.com</b> (TikTok API for Business), đăng nhập bằng tài khoản quản trị tài khoản quảng cáo.",
-      "Vào <b>My Apps &gt; Create an App</b>. Tên <b>TISA BOT</b>, ghi mô tả ngắn, chọn quyền (Scope) <b>Ads Management</b> và <b>Reporting</b>. Ô Redirect URL điền <b>https://localhost</b>. Gửi duyệt, chờ TikTok duyệt (có thể mất vài ngày).",
+      "Vào <b>My Apps &gt; Create an App</b>. Tên <b>TISA Agent</b>, ghi mô tả ngắn, chọn quyền (Scope) <b>Ads Management</b> và <b>Reporting</b>. Ô Redirect URL điền <b>https://localhost</b>. Gửi duyệt, chờ TikTok duyệt (có thể mất vài ngày).",
       "Khi được duyệt, mở <b>Advertiser authorization URL</b> của ứng dụng, đăng nhập, chọn các tài khoản nhà quảng cáo cho phép, bấm <b>Confirm</b>. TikTok chuyển về địa chỉ Redirect kèm <b>auth_code</b> trên thanh địa chỉ.",
-      "Đổi <b>auth_code</b> lấy <b>Access Token</b> (mã dài hạn): dùng mục <b>Get access token</b> trong trang ứng dụng, hoặc bấm nút Nhờ TISA BOT bên dưới để AI hướng dẫn từng bước.",
+      "Đổi <b>auth_code</b> lấy <b>Access Token</b> (mã dài hạn): dùng mục <b>Get access token</b> trong trang ứng dụng, hoặc bấm nút Nhờ TISA Agent bên dưới để AI hướng dẫn từng bước.",
       "Lấy <b>Advertiser ID</b> (mã nhà quảng cáo): ở góc trên TikTok Ads Manager, hoặc trong màn hình kết quả ở bước 3.",
-      "Quay lại TISA BOT, tab <b>Kết nối</b>, ở thẻ <b>TikTok</b> bấm <b>Tôi đã có mã</b>, dán Advertiser ID và Access Token, bấm <b>Lưu và kiểm tra</b>.",
+      "Quay lại TISA Agent, tab <b>Kết nối</b>, ở thẻ <b>TikTok</b> bấm <b>Tôi đã có mã</b>, dán Advertiser ID và Access Token, bấm <b>Lưu và kiểm tra</b>.",
       "Muốn bật tắt: chỉ cần ra lệnh trong chat hoặc bấm nút trong bảng, làm ngay."],
       luu_y: "Chưa được duyệt ứng dụng thì chưa lấy được mã. Trong lúc chờ có thể dùng Meta hoặc Google trước." },
     google: { ten: "Google Ads: Developer token, OAuth và Refresh token", nen: "google", thoi_gian: "khoảng 30 phút", buoc: [
@@ -50,15 +50,15 @@
       "Vào <b>APIs &amp; Services &gt; Credentials &gt; Create credentials &gt; OAuth client ID</b>, loại <b>Desktop app</b>. Ghi lại <b>Client ID</b> và <b>Client secret</b>. Nếu được hỏi màn hình đồng ý OAuth thì điền tên ứng dụng, thêm email của anh vào Test users.",
       "Lấy <b>Refresh token</b>: mở <b>developers.google.com/oauthplayground</b>, bấm bánh răng, tick <b>Use your own OAuth credentials</b> và dán Client ID, Client secret. Ở Bước 1 nhập scope <b>https://www.googleapis.com/auth/adwords</b>, bấm <b>Authorize APIs</b> và đăng nhập. Ở Bước 2 bấm <b>Exchange authorization code for tokens</b>, sao chép <b>Refresh token</b>.",
       "<b>Customer ID</b>: 10 số ở góc trên bên phải Google Ads của tài khoản cần dùng. Truy cập qua tài khoản quản lý thì ghi thêm mã MCC ở ô tương ứng.",
-      "Quay lại TISA BOT, tab <b>Kết nối</b>, ở thẻ <b>Google Ads</b> bấm <b>Tôi đã có mã</b>, dán đủ các mã, bấm <b>Lưu và kiểm tra</b>.",
+      "Quay lại TISA Agent, tab <b>Kết nối</b>, ở thẻ <b>Google Ads</b> bấm <b>Tôi đã có mã</b>, dán đủ các mã, bấm <b>Lưu và kiểm tra</b>.",
       "Muốn bật tắt: chỉ cần ra lệnh trong chat hoặc bấm nút trong bảng, làm ngay."],
       luu_y: "Báo phiên bản API hết hạn thì đổi ô Phiên bản (ví dụ v24). Developer token mức Test chỉ chạy với tài khoản thử." }
   };
 
-  /* ---------- lệnh nhờ TISA BOT làm giúp ---------- */
+  /* ---------- lệnh nhờ TISA Agent làm giúp ---------- */
   function lenh(loai) { return loai === "bao_cao" ? "" : lenhTisa(loai); }
   function lenhBaoCao(tanSuat, kenh) {
-    return "/ts-lap-lich-tu-dong Cài báo cáo quảng cáo tự động cho anh.\n- Khi chạy: " + tanSuat + ".\n- Việc làm: đọc số liệu quảng cáo của các tài khoản đã nối trong TISA BOT (Facebook, TikTok, Google Ads; dùng kết nối MCP hoặc API đã nối), viết báo cáo ngắn gồm: chi phí, kết quả, giá mỗi kết quả, doanh thu nếu có, so với kỳ trước; chiến dịch tốt nhất và tệ nhất; tối đa 3 việc nên làm.\n- Lưu báo cáo vào bộ não (thư mục output, mỗi báo cáo một thư mục theo ngày) và " + kenh + ".\n- CHỈ ĐỌC số liệu. Không bật, tắt, đổi ngân sách hay tiêu tiền. Việc đó chỉ là gợi ý trong báo cáo để anh quyết.\n- Cài xong cho anh xem lịch đã cài và cách tắt.\n\n" + LUAT;
+    return "/ts-lap-lich-tu-dong Cài báo cáo quảng cáo tự động cho anh.\n- Khi chạy: " + tanSuat + ".\n- Việc làm: đọc số liệu quảng cáo của các tài khoản đã nối trong TISA Agent (Facebook, TikTok, Google Ads; dùng kết nối MCP hoặc API đã nối), viết báo cáo ngắn gồm: chi phí, kết quả, giá mỗi kết quả, doanh thu nếu có, so với kỳ trước; chiến dịch tốt nhất và tệ nhất; tối đa 3 việc nên làm.\n- Lưu báo cáo vào bộ não (thư mục output, mỗi báo cáo một thư mục theo ngày) và " + kenh + ".\n- CHỈ ĐỌC số liệu. Không bật, tắt, đổi ngân sách hay tiêu tiền. Việc đó chỉ là gợi ý trong báo cáo để anh quyết.\n- Cài xong cho anh xem lịch đã cài và cách tắt.\n\n" + LUAT;
   }
 
   /* ---------- vẽ ---------- */
@@ -81,7 +81,7 @@
     Object.keys(HD).forEach(function (k) {
       var g = HD[k];
       h += '<details class="tk-hd" data-hd="' + k + '"><summary><i class="cham nen-' + g.nen + '"></i><b>' + g.ten + '</b> <span class="mo">· ' + g.thoi_gian + '</span></summary><ol class="tk-buoc">' + g.buoc.map(function (b) { return "<li>" + b + "</li>"; }).join("") + "</ol>" +
-        '<div class="canh" style="font-size:13px">' + esc(g.luu_y) + '</div><div class="hang"><button type="button" class="nut cam nho" data-kn-hoi="' + k + '">🤖 Nhờ AI làm</button><span class="mo" style="font-size:12.5px">TISA BOT tự thao tác trong khung chat, anh chỉ cần đăng nhập và bấm Cho phép khi được nhờ.</span></div></details>';
+        '<div class="canh" style="font-size:13px">' + esc(g.luu_y) + '</div><div class="hang"><button type="button" class="nut cam nho" data-kn-hoi="' + k + '">🤖 Nhờ AI làm</button><span class="mo" style="font-size:12.5px">TISA Agent tự thao tác trong khung chat, anh chỉ cần đăng nhập và bấm Cho phép khi được nhờ.</span></div></details>';
     });
     return h + "</div>";
   }
@@ -91,7 +91,7 @@
       '<button type="button" class="nut nho" data-kn-bc>📝 Soạn báo cáo</button><span class="mo" id="bcTt"></span></div>';
     if (BC) h += '<div class="bc-hop"><pre class="bc-chu" id="bcChu">' + esc(BC) + '</pre><div class="hang"><button type="button" class="nut phu nho" data-kn-bc-chep>Chép</button><button type="button" class="nut phu nho" data-kn-bc-chat>Hỏi AI về báo cáo này</button></div></div>';
     h += '<h3 style="margin-top:16px">Cài báo cáo tự động</h3><div class="cot2"><label class="truong">Chạy khi nào<select id="bcLich"><option value="mỗi ngày lúc 21:00">Mỗi ngày 21:00 (tổng kết ngày)</option><option value="mỗi sáng thứ Hai lúc 08:00 (tổng kết tuần trước)">Thứ Hai hàng tuần 08:00</option><option value="ngày 1 hàng tháng lúc 08:00 (tổng kết tháng trước)">Ngày 1 hàng tháng 08:00</option><option value="mỗi ngày lúc 09:00 (tổng kết hôm qua)">Mỗi ngày 09:00 (tổng kết hôm qua)</option></select></label>' +
-      '<label class="truong">Báo cho anh ở đâu<select id="bcKenh"><option value="báo tóm tắt trong TISA BOT">Trong TISA BOT</option><option value="gửi tóm tắt qua Zalo của anh (nếu đã nối Zalo)">Zalo</option><option value="gửi tóm tắt qua Telegram của anh (nếu đã nối Telegram)">Telegram</option></select></label></div>' +
+      '<label class="truong">Báo cho anh ở đâu<select id="bcKenh"><option value="báo tóm tắt trong TISA Agent">Trong TISA Agent</option><option value="gửi tóm tắt qua Zalo của anh (nếu đã nối Zalo)">Zalo</option><option value="gửi tóm tắt qua Telegram của anh (nếu đã nối Telegram)">Telegram</option></select></label></div>' +
       '<div class="hang" style="margin-top:8px"><button type="button" class="nut cam nho" data-kn-lich>🗓 Dán lệnh nhờ trợ lý cài báo cáo tự động</button><span class="mo" style="font-size:12.5px">Báo cáo chỉ đọc số liệu, không tự bật, tắt hay đổi ngân sách.</span></div></div>';
     return h;
   }
@@ -131,38 +131,38 @@
     nap();
   }
 
-  /* ---------- NHỜ TISA BOT làm giúp ----------
-     TISA BOT tự thao tác phần làm được bằng trình duyệt và máy tính của anh, dừng đúng chỗ anh phải tự làm
+  /* ---------- NHỜ TISA Agent làm giúp ----------
+     TISA Agent tự thao tác phần làm được bằng trình duyệt và máy tính của anh, dừng đúng chỗ anh phải tự làm
      (đăng nhập, mã xác thực, đồng ý điều khoản). Mã truy cập KHÔNG đi qua khung chat. */
   var NHO = {
     facebook_api: {
-      muc_tieu: "lấy MÃ TÀI KHOẢN QUẢNG CÁO và MÃ TRUY CẬP của Facebook / Meta (tạo Người dùng hệ thống TISA BOT trong Business Manager) để dán vào TISA BOT",
-      claude: ["Mở business.facebook.com, đi tới Cài đặt doanh nghiệp, tìm và đọc ra mã tài khoản quảng cáo (dãy số, không phải bí mật)", "Tạo Người dùng hệ thống tên TISA BOT, gán đúng tài khoản quảng cáo và quyền (chỉ xem hoặc quản lý chiến dịch theo anh chọn)", "Mở màn hình Tạo mã, chọn ứng dụng, đặt hết hạn Không bao giờ, tích quyền ads_read (và ads_management nếu anh muốn bật tắt)", "Mở sẵn trang TISA BOT chỗ dán mã và chỉ cho anh ô cần dán"],
-      anh: ["ĐĂNG NHẬP Facebook (mật khẩu, mã xác thực 2 lớp). AI sẽ dừng lại chờ anh", "Trả lời AI: muốn CHỈ XEM số liệu hay cho cả BẬT TẮT, ĐỔI NGÂN SÁCH", "Nếu Facebook hỏi xác minh danh tính hoặc nhập lại mật khẩu khi tạo mã thì tự nhập", "Khi mã hiện ra: TỰ bấm nút Sao chép (mã chỉ hiện một lần, đừng đọc cho AI, đừng dán vào khung chat)", "TỰ dán mã vào ô Mã truy cập trong TISA BOT, rồi bấm Lưu và kiểm tra"],
+      muc_tieu: "lấy MÃ TÀI KHOẢN QUẢNG CÁO và MÃ TRUY CẬP của Facebook / Meta (tạo Người dùng hệ thống TISA Agent trong Business Manager) để dán vào TISA Agent",
+      claude: ["Mở business.facebook.com, đi tới Cài đặt doanh nghiệp, tìm và đọc ra mã tài khoản quảng cáo (dãy số, không phải bí mật)", "Tạo Người dùng hệ thống tên TISA Agent, gán đúng tài khoản quảng cáo và quyền (chỉ xem hoặc quản lý chiến dịch theo anh chọn)", "Mở màn hình Tạo mã, chọn ứng dụng, đặt hết hạn Không bao giờ, tích quyền ads_read (và ads_management nếu anh muốn bật tắt)", "Mở sẵn trang TISA Agent chỗ dán mã và chỉ cho anh ô cần dán"],
+      anh: ["ĐĂNG NHẬP Facebook (mật khẩu, mã xác thực 2 lớp). AI sẽ dừng lại chờ anh", "Trả lời AI: muốn CHỈ XEM số liệu hay cho cả BẬT TẮT, ĐỔI NGÂN SÁCH", "Nếu Facebook hỏi xác minh danh tính hoặc nhập lại mật khẩu khi tạo mã thì tự nhập", "Khi mã hiện ra: TỰ bấm nút Sao chép (mã chỉ hiện một lần, đừng đọc cho AI, đừng dán vào khung chat)", "TỰ dán mã vào ô Mã truy cập trong TISA Agent, rồi bấm Lưu và kiểm tra"],
       quyen: "ads_read; chỉ thêm ads_management khi anh nói muốn bật, tắt, đổi ngân sách"
     },
     facebook_mcp: {
-      muc_tieu: "nối Facebook Ads vào TISA BOT qua tài khoản Claude của anh (không cần tự tạo mã)",
-      claude: ["Kiểm tra TISA BOT đang trả lời bằng gói Claude đăng nhập, không phải khoá API", "Chỉ anh mở menu Kết nối > Nối công cụ > thẻ Facebook Ads > Mở Claude. Không thêm https://mcp.facebook.com/ads vào trang Ứng dụng, API vì Meta chặn đường đó", "Anh báo xong thì hỏi thử danh sách tài khoản quảng cáo bằng công cụ của Meta"],
-      anh: ["BẤM Add rồi Connect ở trang Claude, đúng tài khoản Claude đang dùng ở TISA BOT", "ĐĂNG NHẬP Facebook (mật khẩu, mã xác thực 2 lớp), CHỌN Trang và doanh nghiệp, TỰ bấm lưu"],
+      muc_tieu: "nối Facebook Ads vào TISA Agent qua tài khoản Claude của anh (không cần tự tạo mã)",
+      claude: ["Kiểm tra TISA Agent đang trả lời bằng gói Claude đăng nhập, không phải khoá API", "Chỉ anh mở menu Kết nối > Nối công cụ > thẻ Facebook Ads > Mở Claude. Không thêm https://mcp.facebook.com/ads vào trang Ứng dụng, API vì Meta chặn đường đó", "Anh báo xong thì hỏi thử danh sách tài khoản quảng cáo bằng công cụ của Meta"],
+      anh: ["BẤM Add rồi Connect ở trang Claude, đúng tài khoản Claude đang dùng ở TISA Agent", "ĐĂNG NHẬP Facebook (mật khẩu, mã xác thực 2 lớp), CHỌN Trang và doanh nghiệp, TỰ bấm lưu"],
       quyen: "theo các quyền Meta hiện ra, anh tự chọn"
     },
     mcp_khac: {
-      muc_tieu: "nối một kết nối MCP quảng cáo khác (TikTok Ads, Google Ads hoặc công cụ riêng) vào TISA BOT",
-      claude: ["Mở trang Kết nối trong TISA BOT và tìm thẻ nền tảng anh cần", "Nếu có thẻ: bấm Kết nối. Nếu không có: bấm Thêm kết nối riêng, điền tên dễ nhớ và địa chỉ MCP anh đưa", "Bật kết nối và chờ đèn xanh Nối được"],
+      muc_tieu: "nối một kết nối MCP quảng cáo khác (TikTok Ads, Google Ads hoặc công cụ riêng) vào TISA Agent",
+      claude: ["Mở trang Kết nối trong TISA Agent và tìm thẻ nền tảng anh cần", "Nếu có thẻ: bấm Kết nối. Nếu không có: bấm Thêm kết nối riêng, điền tên dễ nhớ và địa chỉ MCP anh đưa", "Bật kết nối và chờ đèn xanh Nối được"],
       anh: ["ĐƯA cho AI địa chỉ MCP (dạng https://...) của nhà cung cấp nếu phải thêm kết nối riêng", "ĐĂNG NHẬP nền tảng khi được hỏi và bấm Cho phép", "Nếu nền tảng đưa mã hoặc khoá bí mật thì TỰ dán vào ô, không đưa cho AI"],
       quyen: "chỉ đọc số liệu trước, nâng quyền sau"
     },
     tiktok: {
-      muc_tieu: "lấy ADVERTISER ID và ACCESS TOKEN của TikTok (TikTok API for Business) để dán vào TISA BOT",
-      claude: ["Mở business-api.tiktok.com, vào My Apps > Create an App", "Điền tên TISA BOT, mô tả ngắn, chọn quyền Ads Management và Reporting, điền Redirect URL https://localhost", "Khi ứng dụng được duyệt: mở đường dẫn xác thực nhà quảng cáo, hướng dẫn anh chọn tài khoản", "Chỉ cho anh chỗ lấy Advertiser ID và cách đổi auth_code lấy Access Token"],
-      anh: ["ĐĂNG NHẬP TikTok bằng tài khoản quản trị nhà quảng cáo", "BẤM GỬI DUYỆT ứng dụng và CHỜ TikTok duyệt (vài giờ đến vài ngày, không ai rút ngắn được). Duyệt xong anh quay lại nói với AI để làm tiếp", "TỰ bấm Confirm cho phép các tài khoản nhà quảng cáo", "TỰ sao chép Access Token (đừng đọc cho AI), TỰ dán Advertiser ID và Access Token vào TISA BOT rồi bấm Lưu và kiểm tra"],
+      muc_tieu: "lấy ADVERTISER ID và ACCESS TOKEN của TikTok (TikTok API for Business) để dán vào TISA Agent",
+      claude: ["Mở business-api.tiktok.com, vào My Apps > Create an App", "Điền tên TISA Agent, mô tả ngắn, chọn quyền Ads Management và Reporting, điền Redirect URL https://localhost", "Khi ứng dụng được duyệt: mở đường dẫn xác thực nhà quảng cáo, hướng dẫn anh chọn tài khoản", "Chỉ cho anh chỗ lấy Advertiser ID và cách đổi auth_code lấy Access Token"],
+      anh: ["ĐĂNG NHẬP TikTok bằng tài khoản quản trị nhà quảng cáo", "BẤM GỬI DUYỆT ứng dụng và CHỜ TikTok duyệt (vài giờ đến vài ngày, không ai rút ngắn được). Duyệt xong anh quay lại nói với AI để làm tiếp", "TỰ bấm Confirm cho phép các tài khoản nhà quảng cáo", "TỰ sao chép Access Token (đừng đọc cho AI), TỰ dán Advertiser ID và Access Token vào TISA Agent rồi bấm Lưu và kiểm tra"],
       quyen: "Ads Management và Reporting"
     },
     google: {
-      muc_tieu: "lấy DEVELOPER TOKEN, CLIENT ID, CLIENT SECRET, REFRESH TOKEN và CUSTOMER ID của Google Ads để dán vào TISA BOT",
-      claude: ["Mở console.cloud.google.com, tạo dự án mới, bật Google Ads API", "Tạo OAuth client ID loại Desktop app, ghi tên TISA BOT", "Mở developers.google.com/oauthplayground, cấu hình dùng thông tin OAuth riêng, nhập scope https://www.googleapis.com/auth/adwords", "Chỉ cho anh chỗ xem Customer ID (10 số) ở góc trên bên phải Google Ads"],
-      anh: ["ĐĂNG NHẬP Google (tài khoản quản lý MCC) kèm xác thực 2 lớp", "TỰ xin Developer token trong Google Ads (Công cụ và cài đặt > Trung tâm API) và chờ Google duyệt nếu cần", "TỰ điền màn hình đồng ý OAuth và thêm email của anh vào Test users", "TỰ bấm Authorize APIs rồi đăng nhập ở Playground", "TỰ sao chép Client secret và Refresh token (đừng đọc cho AI), TỰ dán vào TISA BOT rồi bấm Lưu và kiểm tra"],
+      muc_tieu: "lấy DEVELOPER TOKEN, CLIENT ID, CLIENT SECRET, REFRESH TOKEN và CUSTOMER ID của Google Ads để dán vào TISA Agent",
+      claude: ["Mở console.cloud.google.com, tạo dự án mới, bật Google Ads API", "Tạo OAuth client ID loại Desktop app, ghi tên TISA Agent", "Mở developers.google.com/oauthplayground, cấu hình dùng thông tin OAuth riêng, nhập scope https://www.googleapis.com/auth/adwords", "Chỉ cho anh chỗ xem Customer ID (10 số) ở góc trên bên phải Google Ads"],
+      anh: ["ĐĂNG NHẬP Google (tài khoản quản lý MCC) kèm xác thực 2 lớp", "TỰ xin Developer token trong Google Ads (Công cụ và cài đặt > Trung tâm API) và chờ Google duyệt nếu cần", "TỰ điền màn hình đồng ý OAuth và thêm email của anh vào Test users", "TỰ bấm Authorize APIs rồi đăng nhập ở Playground", "TỰ sao chép Client secret và Refresh token (đừng đọc cho AI), TỰ dán vào TISA Agent rồi bấm Lưu và kiểm tra"],
       quyen: "scope adwords"
     }
   };
@@ -171,18 +171,18 @@
     var mcp = k === "facebook_mcp" || k === "mcp_khac";
     return "Dùng skill dq-ho-tro-ket-noi: giúp anh làm việc này trên máy anh, làm luôn từng bước.\n\n" +
       "MỤC TIÊU: " + n.muc_tieu + ".\n" +
-      "NƠI DÁN MÃ: TISA BOT > Quảng Cáo > tab Kết nối" + (mcp ? " (hoặc trang Kết nối)" : " > thẻ của nền tảng > bấm \"Tôi đã có mã\" để hiện các ô dán") + ". Việc trong TISA BOT làm bằng tisa_browser_do op=ui_tisa (không mở TISA BOT trong trình duyệt, không bắt anh đăng nhập lại TISA BOT).\n\n" +
+      "NƠI DÁN MÃ: TISA Agent > Quảng Cáo > tab Kết nối" + (mcp ? " (hoặc trang Kết nối)" : " > thẻ của nền tảng > bấm \"Tôi đã có mã\" để hiện các ô dán") + ". Việc trong TISA Agent làm bằng tisa_browser_do op=ui_tisa (không mở TISA Agent trong trình duyệt, không bắt anh đăng nhập lại TISA Agent).\n\n" +
       "CÁCH LÀM:\n- Dùng đúng trình duyệt đã chọn cho AI. Mở mỗi trang mới trong một tab mới, làm tuần tự, xong mỗi bước báo thật ngắn: đã làm gì, bước kế là gì.\n" +
       "- PHẦN CỦA EM (tự thao tác):\n" + n.claude.map(function (x) { return "  + " + x; }).join("\n") + "\n" +
       "- ĐIỂM DỪNG, PHẦN ANH TỰ LÀM. Tới đúng chỗ này em DỪNG, nói rõ bằng một câu ngắn anh cần làm gì ở đâu (wait_user), rồi làm tiếp khi anh báo xong:\n" + n.anh.map(function (x) { return "  * " + x; }).join("\n") + "\n\n" +
       "CÁC BƯỚC CHI TIẾT (tham khảo):\n" + h.buoc.map(function (b, i) { return (i + 1) + ". " + b.replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }).join("\n") + "\n\n" +
       "QUY TẮC AN TOÀN, KHÔNG ĐƯỢC PHÁ:\n- Không nhập hộ mật khẩu, mã xác thực, OTP, số thẻ. Gặp CAPTCHA hoặc hộp thoại bảo mật thì dừng và nhờ anh.\n" +
-      "- Mã truy cập, khoá bí mật: KHÔNG đọc ra, KHÔNG ghi vào chat, ghi chú hay bộ nhớ. Chỉ chuyển thẳng từ trang nền tảng vào ô của TISA BOT bằng tisa_browser_do op=dan_vao_tisa.\n" +
+      "- Mã truy cập, khoá bí mật: KHÔNG đọc ra, KHÔNG ghi vào chat, ghi chú hay bộ nhớ. Chỉ chuyển thẳng từ trang nền tảng vào ô của TISA Agent bằng tisa_browser_do op=dan_vao_tisa.\n" +
       "- Không bấm thanh toán, đăng bài, bật quảng cáo, xoá. Chỉ xin quyền tối thiểu cần thiết: " + n.quyen + ".\n" +
       "- LƯU Ý: " + h.luu_y + "\n\n" +
       "KẾT THÚC: dán xong thì bấm Lưu và kiểm tra, đọc kết quả rồi báo anh một câu. Nếu báo lỗi, đọc lỗi trên màn hình và sửa đúng bước đó.";
   }
-  /* ---------- nút "Nhờ TISA BOT làm giúp" và "Hướng dẫn" dùng ở mọi nơi trong trang ---------- */
+  /* ---------- nút "Nhờ TISA Agent làm giúp" và "Hướng dẫn" dùng ở mọi nơi trong trang ---------- */
   function hdNut(k) {
     return '<button type="button" class="nut cam nho" data-hd-nho="' + k + '">🤖 Nhờ AI làm</button><button type="button" class="nut phu nho" data-hd-xem="' + k + '">📖 Hướng dẫn</button>';
   }

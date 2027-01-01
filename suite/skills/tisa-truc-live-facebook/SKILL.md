@@ -1,6 +1,6 @@
 ---
 name: tisa-truc-live-facebook
-description: "Trực live Facebook và chăm Fanpage, Facebook cá nhân: tạo Fanpage, đặt tên, username, tiểu sử, ảnh đại diện, ảnh bìa 1640x624; live trên Fanpage đi kết nối Meta chính thức của TISA BOT (bình luận vào Hộp thư, bot trả lời công khai, nhắn riêng); live trên trang cá nhân làm bằng Trình duyệt TISA chạy ngầm: đọc bình luận, trả lời, ghi khách chốt đơn, nhắn Messenger người xin tư vấn. Luôn dùng kèm tisa-cham-kenh. Từ khóa: trực live facebook, livestream facebook, chốt đơn live, trả lời bình luận live, tạo fanpage, ảnh bìa fanpage, messenger."
+description: "Trực live Facebook và chăm Fanpage, Facebook cá nhân: tạo Fanpage, đặt tên, username, tiểu sử, ảnh đại diện, ảnh bìa 1640x624; live trên Fanpage đi kết nối Meta chính thức của TISA Agent (bình luận vào Hộp thư, bot trả lời công khai, nhắn riêng); live trên trang cá nhân làm bằng Trình duyệt TISA chạy ngầm: đọc bình luận, trả lời, ghi khách chốt đơn, nhắn Messenger người xin tư vấn. Luôn dùng kèm tisa-cham-kenh. Từ khóa: trực live facebook, livestream facebook, chốt đơn live, trả lời bình luận live, tạo fanpage, ảnh bìa fanpage, messenger."
 group: Chăm kênh
 ---
 # Trực Live Facebook
@@ -11,8 +11,8 @@ group: Chăm kênh
 
 | | Fanpage | Trang cá nhân |
 |---|---|---|
-| Đường làm | **Kết nối Meta chính thức** (API) của TISA BOT: ổn định, đúng chuẩn Facebook | Trình duyệt TISA đã đăng nhập (Facebook không có API cho trang cá nhân) |
-| Trả lời bình luận | Hộp thư TISA BOT hoặc bot tự trả lời công khai | Gõ trên trang live trong trình duyệt |
+| Đường làm | **Kết nối Meta chính thức** (API) của TISA Agent: ổn định, đúng chuẩn Facebook | Trình duyệt TISA đã đăng nhập (Facebook không có API cho trang cá nhân) |
+| Trả lời bình luận | Hộp thư TISA Agent hoặc bot tự trả lời công khai | Gõ trên trang live trong trình duyệt |
 | Nhắn riêng | Messenger của Trang (một tin riêng cho mỗi bình luận, sau đó khách trả lời thì nói tiếp trong 24 giờ) | Messenger cá nhân, người lạ vào "Tin nhắn chờ"; rất dễ bị coi là spam |
 | Rủi ro | Thấp | Cao hơn: giữ trần thấp, ưu tiên trả lời công khai |
 
@@ -28,9 +28,9 @@ Theo `tisa-cham-kenh/references/dung-kenh.md` và skill `ts-xay-dung-fanpage` (3
 - Đổi tên Trang: Facebook xét duyệt và giới hạn số lần. Báo người dùng trước.
 
 ## Live trên Fanpage (đường chính thức)
-1. **Kiểm tra kết nối**: Fanpage đã nối kênh Messenger trong TISA BOT chưa (trang Kết nối kênh, mục Messenger; dòng **Nhận bình luận Trang** phải xanh). Chưa nối hoặc vàng: giao **Đạt Đấu Nối** (`tisa-dau-noi`) theo `docs/31-messenger.md`. Kết nối cần tên miền HTTPS của TISA BOT.
+1. **Kiểm tra kết nối**: Fanpage đã nối kênh Messenger trong TISA Agent chưa (trang Kết nối kênh, mục Messenger; dòng **Nhận bình luận Trang** phải xanh). Chưa nối hoặc vàng: giao **Đạt Đấu Nối** (`tisa-dau-noi`) theo `docs/31-messenger.md`. Kết nối cần tên miền HTTPS của TISA Agent.
 2. **Chọn cách xử lý bình luận** cho Fanpage (form kết nối hoặc danh sách Fanpage đã nối), theo mức tự động trong sổ tay:
-   - Mức 1: **Hiện ở Hộp thư, bạn trả lời**: bình luận live vào Hộp thư TISA BOT, em soạn câu, người dùng bấm gửi.
+   - Mức 1: **Hiện ở Hộp thư, bạn trả lời**: bình luận live vào Hộp thư TISA Agent, em soạn câu, người dùng bấm gửi.
    - Mức 2, 3: **Bot tự trả lời công khai**: bot của Fanpage trả lời ngay dưới bình luận, đọc Bộ Não để trả lời đúng.
    - Fanpage có công tắc cho bot **nhắn riêng** người bình luận: chỉ bật khi người dùng đồng ý; Facebook cho một tin riêng mỗi bình luận.
    Đổi cài đặt kênh là đổi cấu hình: nói rõ sẽ đổi gì, chờ người dùng đồng ý, làm bằng `op=ui_tisa` hoặc hướng dẫn người dùng bấm.
@@ -52,4 +52,4 @@ Làm theo vòng trong `tisa-cham-kenh/references/vong-truc-live.md`. Riêng Face
 - Đăng bài nhóm, quét khách trong nhóm: việc của menu Hội nhóm, không làm ở đây.
 
 ## Báo cáo
-Sau live: số bình luận, số đã trả lời, khách chốt (bảng), câu hỏi lặp nhiều, khách chưa được trả lời. Số liệu bài live của Fanpage: hỏi TISA BOT số liệu Trang (kết nối Meta) hoặc Meta Business Suite → Thông tin chi tiết. Không bịa số.
+Sau live: số bình luận, số đã trả lời, khách chốt (bảng), câu hỏi lặp nhiều, khách chưa được trả lời. Số liệu bài live của Fanpage: hỏi TISA Agent số liệu Trang (kết nối Meta) hoặc Meta Business Suite → Thông tin chi tiết. Không bịa số.

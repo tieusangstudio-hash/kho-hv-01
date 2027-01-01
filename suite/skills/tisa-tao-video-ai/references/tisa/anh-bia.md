@@ -77,5 +77,5 @@ Tạo 1 ảnh nền bằng cùng công cụ đã chọn ở chặng 1 (Gemini, S
 
 Báo học viên trước: 1 ảnh, chi phí ước tính. Rồi dùng ảnh làm `"nen": {"anh": "giao/bia/nen-ai.png"}`.
 
-## Trong TISA BOT
+## Trong TISA Agent
 Vẽ bìa như trên từ video nền của dự án Trình dựng (hoặc ảnh khung đầu cảnh 1). Gửi `bia-chon.jpg` vào chat. Bìa được chọn: tải lên dự án và đặt làm khối hình dài 1 khung (khoảng 0,04 giây) ở đầu làn Hình.

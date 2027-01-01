@@ -1,14 +1,14 @@
-"""tisa_browser_ngoai.py - Dùng CHÍNH trình duyệt anh đang mở TISA BOT (Chrome, Edge, Brave của anh, đã đăng nhập sẵn mọi tài khoản).
+"""tisa_browser_ngoai.py - Dùng CHÍNH trình duyệt anh đang mở TISA Agent (Chrome, Edge, Brave của anh, đã đăng nhập sẵn mọi tài khoản).
 
 Từ Chrome 144, anh tự bật một công tắc trong chrome://inspect/#remote-debugging ("Allow remote debugging for this browser instance").
 Khi bật, Chrome ghi tệp DevToolsActivePort trong thư mục dữ liệu của nó (dòng 1: cổng, dòng 2: /devtools/browser/<mã>) và nghe ở 127.0.0.1.
 Đã thử với Chrome 157 (17/11/2026):
   - KHÔNG có HTTP /json/list, /json/version (trả 404). Chỉ có MỘT đường websocket cấp trình duyệt.
   - Mỗi lần nối, Chrome hiện hộp hỏi anh có cho phép không; chưa bấm thì lần nối đứng chờ.
-Nên ở đây giữ MỘT kết nối lâu dài (anh chỉ bấm Cho phép một lần cho tới khi đóng Chrome hoặc khởi động lại TISA BOT),
+Nên ở đây giữ MỘT kết nối lâu dài (anh chỉ bấm Cho phép một lần cho tới khi đóng Chrome hoặc khởi động lại TISA Agent),
 và nói chuyện với từng tab bằng Target.attachToTarget flatten (sessionId) thay cho websocket từng trang.
 
-TISA BOT không bao giờ mở, đóng hay tắt tiến trình Chrome của anh; "Đóng" chỉ là ngắt kết nối. Mọi rào chắn (mật khẩu, OTP, thanh toán,
+TISA Agent không bao giờ mở, đóng hay tắt tiến trình Chrome của anh; "Đóng" chỉ là ngắt kết nối. Mọi rào chắn (mật khẩu, OTP, thanh toán,
 ngân hàng, mức duyệt) vẫn nằm ở tisa_browser.thuc_hien như với trình duyệt riêng.
 """
 from __future__ import annotations
@@ -137,10 +137,10 @@ class KetNoi:
             return self.ws is not None
 
     async def _canh_hop(self):
-        """Trong lúc CHÍNH TISA BOT đang chờ nối: thấy hộp "Cho phép gỡ lỗi từ xa?" của trình duyệt này thì
+        """Trong lúc CHÍNH TISA Agent đang chờ nối: thấy hộp "Cho phép gỡ lỗi từ xa?" của trình duyệt này thì
         - mức Toàn quyền: tự bấm "Cho phép" (anh đã cho AI làm thay mọi bước; anh ngồi máy khác vẫn chạy được);
-        - mức khác: bật cờ hop_cho để khung Trình duyệt trên máy nào đang mở TISA BOT cũng hiện nút "Cho phép" cho anh bấm hộ.
-        Ngoài lúc TISA BOT đang chờ nối thì không đụng hộp này (có thể là ứng dụng khác xin quyền)."""
+        - mức khác: bật cờ hop_cho để khung Trình duyệt trên máy nào đang mở TISA Agent cũng hiện nút "Cho phép" cho anh bấm hộ.
+        Ngoài lúc TISA Agent đang chờ nối thì không đụng hộp này (có thể là ứng dụng khác xin quyền)."""
         try:
             import tisa_hop_thoai as H
         except Exception:  # noqa: BLE001
@@ -156,14 +156,14 @@ class KetNoi:
             self.hop_cho = co
             if co and _toan_quyen():
                 kq = await asyncio.to_thread(H.tra_loi_hop_go_loi, True, TEN.get(self.trinh, ""))
-                _ghi("tu_cho_phep_go_loi", kq, "Toàn quyền: TISA BOT tự bấm Cho phép trên hộp \"Cho phép gỡ lỗi từ xa?\" của %s" % TEN.get(self.trinh, self.trinh))
+                _ghi("tu_cho_phep_go_loi", kq, "Toàn quyền: TISA Agent tự bấm Cho phép trên hộp \"Cho phép gỡ lỗi từ xa?\" của %s" % TEN.get(self.trinh, self.trinh))
                 if kq == "ok":
                     self.hop_cho = False
                     return
             await asyncio.sleep(0.7)
 
     async def tra_loi_hop(self, cho_phep: bool) -> str:
-        """Anh bấm Cho phép / Huỷ ở khung Trình duyệt (có thể từ máy khác). Chỉ khi TISA BOT đang chờ nối."""
+        """Anh bấm Cho phép / Huỷ ở khung Trình duyệt (có thể từ máy khác). Chỉ khi TISA Agent đang chờ nối."""
         import tisa_hop_thoai as H
         if not self.dang_noi:
             return "khong_cho"
@@ -373,12 +373,12 @@ def loi_de_hieu(k: KetNoi) -> str:
     if k.loi == "CHUA_CHO_PHEP" and sys.platform != "darwin":
         # Bấm hộ hộp này từ xa chỉ có trên máy Mac (tisa_hop_thoai). Windows, Linux: phải bấm ngay trên cửa sổ Chrome của máy chủ.
         return ("CHUA_CHO_PHEP: %s trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\" (Allow remote debugging) mà chưa ai bấm. Nhờ anh mở cửa sổ %s "
-                "trên máy chạy TISA BOT, bấm \"Cho phép\" (Allow), rồi nối lại. KHÔNG tự bấm hộp này bằng tisa_desktop_do." % (ten, ten))
+                "trên máy chạy TISA Agent, bấm \"Cho phép\" (Allow), rồi nối lại. KHÔNG tự bấm hộp này bằng tisa_desktop_do." % (ten, ten))
     if k.loi == "CHUA_CHO_PHEP":
         return ("CHUA_CHO_PHEP: %s trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\" mà chưa ai bấm. Anh bấm \"Cho phép\" ở khung Trình duyệt bên phải ô chat "
-                "(bấm được từ bất kỳ máy nào đang mở TISA BOT, không cần ngồi máy chủ), hoặc bật Toàn quyền để TISA BOT tự bấm; rồi gọi lại. "
+                "(bấm được từ bất kỳ máy nào đang mở TISA Agent, không cần ngồi máy chủ), hoặc bật Toàn quyền để TISA Agent tự bấm; rồi gọi lại. "
                 "KHÔNG tự bấm hộp này bằng tisa_desktop_do." % ten)
     if "403" in str(k.loi):
-        return ("KHONG_NOI_DUOC: %s từ chối cho TISA BOT nối vào. Thường do anh vừa bấm Huỷ (Cancel) ở hộp xin phép, hoặc %s đang đứng ở màn hình chọn hồ sơ / đăng nhập, "
+        return ("KHONG_NOI_DUOC: %s từ chối cho TISA Agent nối vào. Thường do anh vừa bấm Huỷ (Cancel) ở hộp xin phép, hoặc %s đang đứng ở màn hình chọn hồ sơ / đăng nhập, "
                 "chưa có cửa sổ web nào. Nhờ anh mở một cửa sổ %s bình thường rồi bấm chạy lại, thấy hộp xin phép thì bấm Cho phép (Allow)." % (ten, ten, ten))
     return "KHONG_NOI_DUOC: không nối được %s của anh (%s). Nhờ anh mở lại bảng Điều khiển của AI để nối lại." % (ten, k.loi or "lỗi lạ")

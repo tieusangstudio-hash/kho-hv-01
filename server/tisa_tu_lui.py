@@ -1,4 +1,4 @@
-"""Cập nhật bị ngắt giữa chừng (tắt máy, mất điện, bộ cập nhật bị tắt) thì tự thu xếp khi TISA BOT bật lại.
+"""Cập nhật bị ngắt giữa chừng (tắt máy, mất điện, bộ cập nhật bị tắt) thì tự thu xếp khi TISA Agent bật lại.
 
 Bộ cập nhật (updater.py) ghi nhịp vào tệp update_nhip mỗi hai giây và xoá tệp đó khi xong. Lúc bật lên mà sổ còn ghi đang cập nhật dở, tệp
 nhịp còn đó nhưng không ai ghi nữa, nghĩa là bộ cập nhật đã chết: gọi nó chạy lại với --hoan-tat. Bản mới đã cài xong và chạy yên thì nhận,

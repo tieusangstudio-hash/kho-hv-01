@@ -3,11 +3,11 @@
 Vì sao có một file riêng cho việc "tải một tệp"
 -----------------------------------------------
 Vì đây là chỗ SERVER TỰ ĐI GỌI một địa chỉ, và địa chỉ đó không phải do server nghĩ ra. Đó là
-định nghĩa của SSRF. TISA BOT chạy trên máy của người dùng hoặc trên VPS của họ, tức nó đang đứng
+định nghĩa của SSRF. TISA Agent chạy trên máy của người dùng hoặc trên VPS của họ, tức nó đang đứng
 SẴN BÊN TRONG vành đai mạng: một request đi ra từ đây tới `127.0.0.1` hay `10.0.0.5` chạm được
 những thứ mà người ngoài không chạm tới.
 
-Rất cụ thể với TISA BOT: `mcp_hub` đặt hub ở `http://127.0.0.1:7777/hub/mcp`, và hub cầm toàn bộ
+Rất cụ thể với TISA Agent: `mcp_hub` đặt hub ở `http://127.0.0.1:7777/hub/mcp`, và hub cầm toàn bộ
 khoá của người dùng. Trên máy ảo đám mây thì `169.254.169.254` trả về credential của chính máy
 đó. Không rào thì "cài gói từ link" thành một cái loa đọc hộ.
 
@@ -99,7 +99,7 @@ _AUTH_HEADERS = ("Authorization", "PRIVATE-TOKEN")
 # more without it. Reports of 2026-12-02: "Không tìm thấy tệp ở địa chỉ này (404)" when installing from the store.
 _RETRY_WITHOUT_TOKEN = (401, 403, 404)
 
-# The core (0.685) keeps its store at two homes (its own mirror and GitHub). TISA BOT's store has one home,
+# The core (0.685) keeps its store at two homes (its own mirror and GitHub). TISA Agent's store has one home,
 # GitHub tieusangstudio-hash/tisa-store, so there is no other home to ask (gộp lõi 0.704.1, 06/12/2026).
 _STORE_HOMES = ()
 

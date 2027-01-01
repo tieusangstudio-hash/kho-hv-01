@@ -102,7 +102,7 @@ const BLOBS = {
 
 /* ---- Đăng nhập ---- */
 const worker = (await import('./worker.mjs')).default;
-// Mật khẩu bảng khi mở từ xa (đường hầm): dùng chung tài khoản quản trị TISA BOT nếu có, đổi được trong Cài đặt của bảng.
+// Mật khẩu bảng khi mở từ xa (đường hầm): dùng chung tài khoản quản trị TISA Agent nếu có, đổi được trong Cài đặt của bảng.
 const adminPass = process.env.TISA_ADMIN_PASSWORD || '';
 const adminUser = String(process.env.TISA_ADMIN_USER || 'admin').trim().toLowerCase();
 const BOARD_HASH = adminPass ? crypto.createHash('sha256').update('tisa-agent-hq|v1|' + adminUser + ':' + adminPass).digest('hex') : '';

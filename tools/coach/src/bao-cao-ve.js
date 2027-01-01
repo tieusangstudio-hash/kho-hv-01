@@ -84,7 +84,7 @@
     // Câu hỏi đào sâu là ghi chú cho thầy chuẩn bị buổi coach: chỉ hiện khi thầy xem (ctx.thay)
     h += ctx.thay ? '<section class="bc-hai"><div class="bc-o"><h2>📊 Chỉ số theo dõi hằng tuần</h2>' + ds(bc.chi_so) + '</div><div class="bc-o bc-thay"><h2>💬 Câu hỏi đào sâu trong buổi coach <small>chỉ thầy thấy</small></h2>' + ds(bc.cau_hoi_coach) + "</div></section>"
       : '<section><h2>📊 Chỉ số theo dõi hằng tuần</h2>' + ds(bc.chi_so) + "</section>";
-    h += '<footer class="bc-chan">Lập bởi Trợ lý Coach 1:1 trên TISA BOT, dựa trên câu trả lời của học viên. Các con số tài chính tính bằng công thức; nhận định của AI cần thầy xác nhận trong buổi coach.</footer></div>';
+    h += '<footer class="bc-chan">Lập bởi Trợ lý Coach 1:1 trên TISA Agent, dựa trên câu trả lời của học viên. Các con số tài chính tính bằng công thức; nhận định của AI cần thầy xác nhận trong buổi coach.</footer></div>';
     return h;
   }
   window.CoachBaoCao = { ve: ve };

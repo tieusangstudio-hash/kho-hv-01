@@ -1,5 +1,5 @@
 /* tisa-quan-tri-web.js - Cộng sự "Quản Trị WEB" nhận mọi việc hỗ trợ ở trang Quản lý web (V3.34, chủ yêu cầu 19/11/2026).
-   moPhien(): mở cuộc chat kênh agent:tisa-quan-tri-web (TISA BOT nạp lời nhắc, kỹ năng, mô hình, mức nỗ lực của cộng sự này) mà không rời trang hiện tại.
+   moPhien(): mở cuộc chat kênh agent:tisa-quan-tri-web (TISA Agent nạp lời nhắc, kỹ năng, mô hình, mức nỗ lực của cộng sự này) mà không rời trang hiện tại.
    Cùng cách với tisa-dau-noi.js. Không dùng ký tự em dash. */
 (function () {
   "use strict";

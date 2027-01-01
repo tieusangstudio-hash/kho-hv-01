@@ -104,7 +104,7 @@ async def _run(args, repair: bool):
                 "fix": "Kiểm tra tunnel hoặc tên miền, rồi kiểm lại trước khi sửa đăng ký Meta."})
             if reach["ok"] is not True:
                 chk["ok"] = False
-            # Real delivery (issue #2172): the Page's own inbox against TISA BOT's. Repair files what was missed.
+            # Real delivery (issue #2172): the Page's own inbox against TISA Agent's. Repair files what was missed.
             inbound = await messenger_setup.inbound_check(c, a["id"], cr["page_id"], cr["access_token"],
                                                           cr["app_secret"], repair=repair)
             chk["items"].append(inbound["item"])
@@ -139,9 +139,9 @@ def register(ctx):
     ctx.register_tool(
         name="messenger_check",
         description=("Check a Facebook Page's Messenger bot connection: Page token, permissions, expiry, App secret, "
-                     "the app webhook pointing at TISA BOT with the messages field, the Page subscribed to the app, a bot "
+                     "the app webhook pointing at TISA Agent with the messages field, the Page subscribed to the app, a bot "
                      "on duty, the HTTPS address reachable, and whether the customers' messages of the last 24 hours on "
-                     "the Page actually reached TISA BOT. A quick link follows the running tunnel address. Use when the "
+                     "the Page actually reached TISA Agent. A quick link follows the running tunnel address. Use when the "
                      "Messenger bot does not answer customers or messages seem missing. Returns ok/FAIL/warn rows with "
                      "the fix."),
         handler=_check, min_mode="readonly", schema=_SCHEMA,
@@ -149,7 +149,7 @@ def register(ctx):
     ctx.register_tool(
         name="messenger_repair",
         description=("Repair the Messenger connection: register the Meta app webhook again, subscribe the Page to "
-                     "the app again, file the customers' messages TISA BOT missed in the inbox (the bot does not answer "
+                     "the app again, file the customers' messages TISA Agent missed in the inbox (the bot does not answer "
                      "them), then check again. Changes settings on Meta. Call only when messenger_check reports FAIL on "
                      "the webhook, Page subscription or customer messages rows."),
         handler=_repair, min_mode="full", schema=_SCHEMA,

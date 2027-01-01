@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dựng kiểu Studio · TISA BOT</title>
+<title>Dựng kiểu Studio · TISA Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -84,7 +84,7 @@ html[data-theme="light"] .ds-thieu { background: #fdecea; }
   <section class="ds-gioi">
     <div class="st-the">
       <h1>Dựng như <em>Studio Remotion</em> chỉ bằng một nút</h1>
-      <p>Đưa một video người nói (quay thật hoặc A-roll HeyGen). TISA BOT nghe lời từng từ, AI đạo diễn chia đoạn theo ý, viết lại phụ đề đúng chính tả, đặt graphic chuyển động đúng lúc câu được nói, đổi bố cục mặt, rồi Remotion dựng hình hoàn chỉnh.</p>
+      <p>Đưa một video người nói (quay thật hoặc A-roll HeyGen). TISA Agent nghe lời từng từ, AI đạo diễn chia đoạn theo ý, viết lại phụ đề đúng chính tả, đặt graphic chuyển động đúng lúc câu được nói, đổi bố cục mặt, rồi Remotion dựng hình hoàn chỉnh.</p>
       <div class="ds-chip"><span>🪝 Hook đầu video</span><span>🟣 Tím lavender nhấn cam</span><span>✨ Graphic theo từng câu</span><span>💬 Phụ đề karaoke có từ khoá</span><span>🔍 Zoom câu nhấn</span><span>🔊 SFX + nhạc nén theo giọng</span><span>🖼 Ảnh bìa ở khung đầu</span><span>📏 Chuẩn -14 LUFS + .srt</span></div>
     </div>
     <div class="ds-mau" aria-hidden="true"><span class="nhan-bia">Khung đầu = ảnh bìa</span><div class="nguoi"></div><div class="giay"><span class="bang"></span><b>TISABOT · AI AGENT</b><div>1 CÂU LỆNH<br><i>NHÂN SỰ SỐ</i><br>LÀM HẾT</div></div></div>
@@ -121,7 +121,7 @@ html[data-theme="light"] .ds-thieu { background: #fdecea; }
   function api(duong, tuy) {
     tuy = tuy || {};
     return fetch("/tisa-video/api/remotion" + (duong || ""), {method: tuy.method || "GET", body: tuy.body, headers: tuy.json ? {"content-type": "application/json"} : undefined, credentials: "same-origin"})
-      .then(function (r) { return r.json().catch(function () { return {ok: false, error: "Máy chủ trả lỗi " + r.status}; }).then(function (j) { if (r.status === 401) j.error = "Cần đăng nhập TISA BOT."; return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {ok: false, error: "Máy chủ trả lỗi " + r.status}; }).then(function (j) { if (r.status === 401) j.error = "Cần đăng nhập TISA Agent."; return j; }); });
   }
   function tai() {
     return api("").then(function (j) {

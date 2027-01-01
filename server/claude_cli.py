@@ -67,7 +67,7 @@ def cancel_all(tag=None):
             else:
                 # Every registrant starts its child with start_new_session, so the child leads its own process group:
                 # signal the whole group so a CLI's own children (agy, codex tools) do not outlive Stop. Checked first,
-                # because a child sharing TISA BOT's group would take TISA BOT down with it.
+                # because a child sharing TISA Agent's group would take TISA Agent down with it.
                 import signal as _signal
                 if os.getpgid(p.pid) == p.pid:
                     os.killpg(p.pid, _signal.SIGTERM)
@@ -161,11 +161,11 @@ _THU_MUC_BIN_THEM = (
 # WINDOWS: y hệt câu chuyện trên nhưng đau hơn một bậc, vì PATH trên Windows nằm trong
 # REGISTRY và bị ghi bởi mọi installer. Ba đường hỏng thật, chủ dự án gặp đủ cả ba khi cài
 # mới trên Windows (16/09):
-#   1. Server chạy nền (start-tisa.vbs / TISA BOT.bat) giữ PATH của LÚC NÓ BẬT. Cài CLI sau
+#   1. Server chạy nền (start-tisa.vbs / TISA Agent.bat) giữ PATH của LÚC NÓ BẬT. Cài CLI sau
 #      đó thì tiến trình đang chạy không thấy, dù gõ trong terminal mới vẫn chạy ngon.
 #   2. `setx PATH ...` CẮT ở 1024 ký tự. Một installer dùng setx trên máy có PATH dài là
 #      PATH người dùng bị cắt cụt vĩnh viễn - đúng lúc cài Antigravity CLI xong thì
-#      `%APPDATA%\npm` bay khỏi PATH và TISA BOT báo cau_thieu_cli("claude", "Claude") cho một CLI vẫn
+#      `%APPDATA%\npm` bay khỏi PATH và TISA Agent báo cau_thieu_cli("claude", "Claude") cho một CLI vẫn
 #      đang nằm nguyên trên ổ đĩa.
 #   3. npm global, nvm-windows, volta, scoop, bun, pnpm mỗi thứ một thư mục khác nhau.
 # Nên: soi thêm các thư mục dưới đây, VÀ ghi nhớ chỗ đã từng thấy (xem _nho_binary).
@@ -179,7 +179,7 @@ _THU_MUC_BIN_WINDOWS = (
     r"%LOCALAPPDATA%\Programs\grok",
     # Where the official Windows installers really put them (seen on a clean windows-latest
     # runner, 0.439.0): agy.exe under %LOCALAPPDATA%\agy\bin, grok.exe under ~\.grok\bin. Both
-    # only add themselves to the USER PATH in the registry, which a TISA BOT started right after
+    # only add themselves to the USER PATH in the registry, which a TISA Agent started right after
     # the install (setup wizard, "Open now") does not have yet.
     r"%LOCALAPPDATA%\agy\bin",
     r"%USERPROFILE%\.grok\bin",
@@ -267,7 +267,7 @@ _BIN_NHO = {"data": None}
 
 
 def _state_dir() -> Path:
-    """Thư mục state của TISA BOT. Đọc env trực tiếp để claude_cli không phải import config."""
+    """Thư mục state của TISA Agent. Đọc env trực tiếp để claude_cli không phải import config."""
     d = os.getenv("TISA_STATE_DIR", "").strip()
     return Path(d) if d else Path(__file__).resolve().parent
 
@@ -348,7 +348,7 @@ def native_claude_exe(cli: Optional[str]) -> Optional[str]:
     """The native `claude.exe` to run instead of npm's `claude.cmd` shim on Windows, else `cli` unchanged.
 
     claude-agent-sdk refuses to spawn a .cmd/.bat as the CLI (cmd.exe re-parses the command line,
-    so arguments can inject commands: the "BatBadBut" class). TISA BOT handed the SDK whatever PATH
+    so arguments can inject commands: the "BatBadBut" class). TISA Agent handed the SDK whatever PATH
     resolved, and `npm install -g` puts `claude.cmd` there, so once the SDK updated itself every
     Claude turn on such a machine died with "Refusing to execute batch script" (owner, 2026-11-10).
     The executable is nearly always on the machine already: recent npm packages ship it next to
@@ -400,7 +400,7 @@ def claude_cli_for_sdk() -> str:
     return cli
 
 
-_SDK_CLI_ENV = {"set": ""}      # the value TISA BOT itself put in TISA_CLAUDE_CLI, never the user's
+_SDK_CLI_ENV = {"set": ""}      # the value TISA Agent itself put in TISA_CLAUDE_CLI, never the user's
 
 
 def use_native_claude_for_sdk() -> None:
@@ -431,12 +431,12 @@ def use_native_claude_for_sdk() -> None:
 
 
 def ban_rieng_claude() -> Path:
-    """V6.19: nơi TISA BOT tự cài Claude Code khi bản chung của máy do root giữ (npm --prefix ~/.local)."""
+    """V6.19: nơi TISA Agent tự cài Claude Code khi bản chung của máy do root giữ (npm --prefix ~/.local)."""
     return Path.home() / ".local" / "lib" / "node_modules" / "@anthropic-ai" / "claude-code"
 
 
 def claude_khong_ghi_duoc(cli: Optional[str]) -> bool:
-    """Bản Claude này TISA BOT không tự nâng được: do root cài mà TISA BOT chạy bằng tài khoản thường (VPS)."""
+    """Bản Claude này TISA Agent không tự nâng được: do root cài mà TISA Agent chạy bằng tài khoản thường (VPS)."""
     if os.name == "nt" or not cli:
         return False
     try:
@@ -515,7 +515,7 @@ def packaged_app_claude() -> Optional[str]:
 
     Windows redirects %APPDATA% for every process a packaged app starts, so `npm install -g` run from a
     terminal inside that app writes to %LOCALAPPDATA%\\Packages\\<app>\\LocalCache\\Roaming\\npm instead of
-    %APPDATA%\\npm. Only processes inside the app see that copy: a TISA BOT started inside it works, the same TISA BOT
+    %APPDATA%\\npm. Only processes inside the app see that copy: a TISA Agent started inside it works, the same TISA Agent
     restarted by the watchdog (Task Scheduler) reports Claude Code missing, and reinstalling from the app repeats
     it (2026-12-02). The file itself is an ordinary executable any process of the user can run, so it is the last
     place looked. `claude update` run through it reinstalls into the real %APPDATA%\\npm, which then wins."""
@@ -544,7 +544,7 @@ def packaged_app_claude() -> Optional[str]:
 
 
 # Câu nói khi KHÔNG tìm thấy một CLI. Phải nói ba thứ, vì thiếu thứ nào người dùng cũng tắc:
-# cài bằng lệnh nào, PHẢI KHỞI ĐỘNG LẠI TISA BOT sau khi cài (tiến trình đang chạy giữ PATH cũ,
+# cài bằng lệnh nào, PHẢI KHỞI ĐỘNG LẠI TISA Agent sau khi cài (tiến trình đang chạy giữ PATH cũ,
 # đây là chỗ mọi người mắc đúng một lần rồi tưởng cài hỏng), và cửa thoát khi máy cài chỗ lạ.
 _LENH_CAI_CLI = {
     "claude": ("npm install -g @anthropic-ai/claude-code", "TISA_CLAUDE_BIN"),
@@ -565,9 +565,9 @@ def cau_thieu_cli(ten: str, nhan: str = "") -> str:
     if lenh:
         cau += f". Cài: {lenh}"
         en += ". Install: " + lenh.replace("  (Windows) hoặc ", "  (Windows) or ")
-    cau += (". Cài rồi vẫn thấy dòng này thì KHỞI ĐỘNG LẠI TISA BOT: tiến trình đang chạy giữ "
+    cau += (". Cài rồi vẫn thấy dòng này thì KHỞI ĐỘNG LẠI TISA Agent: tiến trình đang chạy giữ "
             "PATH của lúc nó bật nên không thấy binary vừa cài")
-    en += (". Still seeing this after installing? RESTART TISA BOT: the running process keeps the "
+    en += (". Still seeing this after installing? RESTART TISA Agent: the running process keeps the "
            "PATH from when it started, so it cannot see the newly installed binary")
     if os.name == "nt":
         cau += (". Windows: một số installer ghi PATH bằng `setx` và cắt PATH ở 1024 ký tự, "
@@ -577,29 +577,29 @@ def cau_thieu_cli(ten: str, nhan: str = "") -> str:
                "and drops the npm folder - in that case point to the binary with the environment "
                f"variable {env}")
         # 2026-12-02: a CLI installed from a terminal inside a packaged app (Claude Desktop) lands in that app's
-        # private AppData, which TISA BOT outside the app cannot see (see packaged_app_claude).
+        # private AppData, which TISA Agent outside the app cannot see (see packaged_app_claude).
         cau += (". Cài từ cửa sổ dòng lệnh BÊN TRONG một app (ví dụ Claude Desktop) thì Windows cất CLI vào vùng "
-                "riêng của app đó, TISA BOT chạy ngoài app không thấy: hãy cài lại từ PowerShell mở bằng menu Start")
+                "riêng của app đó, TISA Agent chạy ngoài app không thấy: hãy cài lại từ PowerShell mở bằng menu Start")
         en += (". Installed from a terminal INSIDE an app (for example Claude Desktop)? Windows keeps the CLI in "
-               "that app's private folder, which TISA BOT outside the app cannot see: install it again from a "
+               "that app's private folder, which TISA Agent outside the app cannot see: install it again from a "
                "PowerShell opened from the Start menu")
     return localefmt.chu(cau + ".", en + ".")
 
 
 # ---- Danh sách model của gói Claude Code, đọc từ CHÍNH BINARY `claude` ----
 #
-# Vì sao phải có: provider `anthropic-cli` chạy bằng đăng nhập của Claude Code, mà TISA BOT KHÔNG
+# Vì sao phải có: provider `anthropic-cli` chạy bằng đăng nhập của Claude Code, mà TISA Agent KHÔNG
 # được đọc token đó (Anthropic cấm - xem claude_auth.py), nên từ 0.26.17 nó không còn nguồn
 # danh sách model nào ngoài `anthropic_api_key`. Phần đông người dùng chạy gói thuê bao và
 # không có key, nên trình chọn model rơi về mấy alias ghi cứng trong config.py - và một khi
 # `settings.json` đã nhớ một danh sách cũ thì danh sách ĐÓ đè luôn bản mặc định mới, tức là
-# nâng cấp TISA BOT cũng không thấy dòng model mới. Đúng lỗi chủ repo báo 05/09: cài xong bản
+# nâng cấp TISA Agent cũng không thấy dòng model mới. Đúng lỗi chủ repo báo 05/09: cài xong bản
 # mới vẫn không có Fable 5.1.
 #
 # Nguồn mới ở đây KHÔNG đụng vào bất cứ thứ gì của người dùng: binary `claude` nhúng sẵn danh
 # mục model của chính nó (thử `claude --model tên-bậy` là nó tự nói "isn't described by this
 # version's model catalog"), nên đọc file binary ra là biết bản CLI đang cài hiểu những model
-# nào. Cập nhật Claude Code là danh sách tự mới theo, khỏi sửa code TISA BOT - đúng thứ đường
+# nào. Cập nhật Claude Code là danh sách tự mới theo, khỏi sửa code TISA Agent - đúng thứ đường
 # mượn token ngày trước làm được, mà lần này không chạm credential của ai.
 #
 # Đây là HEURISTIC trên dữ liệu nội bộ của CLI, nên nó fail-soft: đọc không ra thì trả None và
@@ -769,11 +769,11 @@ def sort_models(ids) -> list:
 
 
 def merge_models(live, shipped) -> list:
-    """The catalog read from the installed `claude` binary, plus the models this TISA BOT release ships with.
+    """The catalog read from the installed `claude` binary, plus the models this TISA Agent release ships with.
 
-    Owner report 2026-11-10: Fable 5.2 was out and TISA BOT did not list it. The binary's catalog was the ONLY list
+    Owner report 2026-11-10: Fable 5.2 was out and TISA Agent did not list it. The binary's catalog was the ONLY list
     shown, so a machine whose Claude Code had not updated yet (Docker waits for a new image, the daily updater can
-    fail) never saw a model that the TISA BOT release already knew. The union means either side can bring a new model.
+    fail) never saw a model that the TISA Agent release already knew. The union means either side can bring a new model.
     """
     return sort_models(list(live or []) + list(shipped or []))
 
@@ -907,7 +907,7 @@ _AUTH_TTL_LOI = 30.0
 
 
 def _ten_goi_dong(goi: str, email: str = "", folder=None, chi_ten_that: bool = False) -> str:
-    """Name a Claude plan the way Anthropic names it now, never from a table TISA BOT keeps.
+    """Name a Claude plan the way Anthropic names it now, never from a table TISA Agent keeps.
 
     `claude auth status` only gives a CODE ("max" covers both Max and the renamed Ultra since
     2026-10-30). The CLI also stores the profile's `plan_display_name` in `.claude.json`; that wins.
@@ -1076,9 +1076,9 @@ def last_signed_in(now: float = None, max_age: float = SIGNIN_WORD_MAX_AGE) -> O
 
 # ---- Vệ sĩ credentials (16/08): chống "tự nhiên bị đăng xuất" ----
 # Claude CLI TỰ quản token trong ~/.claude/.credentials.json và tự ghi lại file đó mỗi lần
-# refresh OAuth. TISA BOT chạy nhiều tiến trình claude song song và có watchdog giết tiến trình
+# refresh OAuth. TISA Agent chạy nhiều tiến trình claude song song và có watchdog giết tiến trình
 # treo - kill rơi đúng lúc CLI đang ghi là file cụt nửa chừng, lượt sau CLI đọc không ra và
-# coi như chưa đăng nhập. Codex không bao giờ bị vì token ChatGPT do CHÍNH TISA BOT giữ và ghi
+# coi như chưa đăng nhập. Codex không bao giờ bị vì token ChatGPT do CHÍNH TISA Agent giữ và ghi
 # nguyên tử. Vệ sĩ: thấy bản lành thì sao lưu; thấy file HỎNG/MẤT mà có bản sao lưu thì phục
 # hồi + hô to. Đăng xuất CHỦ ĐỘNG (file lành nhưng không còn token, hoặc bấm Ngắt trên UI)
 # thì xoá bản sao lưu - tôn trọng ý người dùng, không "hồi sinh" phiên họ vừa ngắt.
@@ -1251,17 +1251,17 @@ def _login_verify() -> dict:
     if sys.platform == "darwin":
         msg = localefmt.chu(
             "Claude báo đăng nhập xong nhưng không lưu được phiên vào Keychain của Mac, nên máy vẫn chưa đăng nhập. "
-            "Mở Terminal trên máy chạy TISA BOT, gõ: claude auth login (nếu Keychain đang khoá thì mở khoá trước: "
+            "Mở Terminal trên máy chạy TISA Agent, gõ: claude auth login (nếu Keychain đang khoá thì mở khoá trước: "
             "security unlock-keychain), xong bấm Kiểm tra lại.",
             "Claude said the sign-in worked but could not save it to the Mac Keychain, so this machine is still "
-            "signed out. Open Terminal on the machine running TISA BOT and run: claude auth login (if the Keychain is "
+            "signed out. Open Terminal on the machine running TISA Agent and run: claude auth login (if the Keychain is "
             "locked, unlock it first: security unlock-keychain), then click Check again.")
     else:
         msg = localefmt.chu(
             "Claude báo đăng nhập xong nhưng không lưu được phiên đăng nhập, nên máy vẫn chưa đăng nhập. Mở terminal "
-            "trên máy chạy TISA BOT, gõ: claude auth login, xong bấm Kiểm tra lại.",
+            "trên máy chạy TISA Agent, gõ: claude auth login, xong bấm Kiểm tra lại.",
             "Claude said the sign-in worked but could not save it, so this machine is still signed out. Open a "
-            "terminal on the machine running TISA BOT and run: claude auth login, then click Check again.")
+            "terminal on the machine running TISA Agent and run: claude auth login, then click Check again.")
     tail = _login_tail()
     return {"ok": False, "error": msg + (f" ({tail})" if tail else "")}
 
@@ -1492,7 +1492,7 @@ def mcp_open_auth_terminal():
         return {"ok": False, "error": cau_thieu_cli("claude", "Claude")}
     try:
         if os.name == "nt":
-            subprocess.Popen('start "TISA BOT - Xac thuc MCP (go /mcp)" cmd /k claude', shell=True)
+            subprocess.Popen('start "TISA Agent - Xac thuc MCP (go /mcp)" cmd /k claude', shell=True)
         else:
             for term in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm"):
                 if shutil.which(term):
@@ -1544,7 +1544,7 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception:  # noqa: BLE001 - never stop a turn over this
         pass
     try:
-        # 2026-12-17: `init` shows a TISA BOT MCP server not connected -> a log line and a `mcp_missing` event.
+        # 2026-12-17: `init` shows a TISA Agent MCP server not connected -> a log line and a `mcp_missing` event.
         # Below the two wrappers that follow, for the same reason.
         import claude_mcp_check
         claude_mcp_check.install()
@@ -1594,13 +1594,13 @@ def claude_engine(system_prompt=None, cwd=None, tag="chat", allowed_tools=None, 
     except Exception as e:  # noqa: BLE001 - reported, never a broken turn
         print(f"[chrome] Claude wrapper not installed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
-        # TISA BOT's own secrets (admin password, its tokens) reach `claude` empty (child_env). Before the secret hook.
+        # TISA Agent's own secrets (admin password, its tokens) reach `claude` empty (child_env). Before the secret hook.
         import claude_env_scrub
         claude_env_scrub.install()
     except Exception as e:  # noqa: BLE001 - reported, never a broken turn
         print(f"[env scrub] Claude wrapper not installed: {type(e).__name__}: {e}", file=sys.stderr)
     try:
-        # 2026-11-09 (owner incident): every Claude turn refuses tool calls on TISA BOT' secret files (secret_guard.py).
+        # 2026-11-09 (owner incident): every Claude turn refuses tool calls on TISA Agent' secret files (secret_guard.py).
         import claude_secret_hook
         claude_secret_hook.install()
     except Exception as e:  # noqa: BLE001 - the guard must never stop a turn
@@ -1669,11 +1669,11 @@ def _compact_window():
 
 
 def tisa_claude_settings(settings: str = None) -> str:
-    """Claude Code settings JSON for every TISA BOT run (0.345.0), merged over `settings`.
+    """Claude Code settings JSON for every TISA Agent run (0.345.0), merged over `settings`.
 
     - `claudeMdExcludes`: a native install keeps brains under the repo (BRAINS_DIR defaults to
       <repo>/brains), and Claude Code walks up from its cwd loading every CLAUDE.md it meets. The
-      repo one IS the TISA BOT system prompt, which TISA BOT already appends, so each turn paid for it
+      repo one IS the TISA Agent system prompt, which TISA Agent already appends, so each turn paid for it
       twice (about 12k tokens, measured on a plain "chào em").
     - `autoCompactWindow`: see CLAUDE_COMPACT_WINDOW. Must be a number: "200k" is ignored here.
     - `fastMode` stays explicit false unless the caller set it.
@@ -1744,7 +1744,7 @@ def _home_dir() -> Path:
 
     Không dựa mỗi USERPROFILE: khi server được bật lại bởi tự-cập-nhật, dịch vụ Windows
     hay tác vụ nền, biến này có thể trống - lúc đó home thành Path("") nên mọi đường dẫn
-    ~/.codex/... hoá ra tương đối và không tồn tại, khiến TISA BOT báo nhầm "chưa cài Codex CLI"
+    ~/.codex/... hoá ra tương đối và không tồn tại, khiến TISA Agent báo nhầm "chưa cài Codex CLI"
     dù binary vẫn nằm đó. Thử lần lượt các nguồn rồi mới chịu thua.
     """
     cands = [os.environ.get("USERPROFILE"), os.environ.get("HOME")]
@@ -1841,9 +1841,9 @@ def find_codex_cli() -> Optional[str]:
 
 # ---- MCP NATIVE của Codex (kho gốc ~/.codex/config.toml, quản bằng `codex mcp ...`) ----
 # Đối xứng với bộ mcp_native_* của Claude ở trên: Codex cũng có kho MCP gốc riêng (user tự
-# `codex mcp add`, hoặc app khác ghi vào config.toml). TISA BOT chạy `codex exec -p tisa` mà
+# `codex mcp add`, hoặc app khác ghi vào config.toml). TISA Agent chạy `codex exec -p tisa` mà
 # profile chỉ PHỦ THÊM lên config gốc nên kho này vẫn được engine ChatGPT nạp - các hàm dưới
-# cho TISA BOT liệt kê/thêm/gỡ/kiểm tra nó, và mở `codex mcp login <tên>` cho server OAuth.
+# cho TISA Agent liệt kê/thêm/gỡ/kiểm tra nó, và mở `codex mcp login <tên>` cho server OAuth.
 def _codex_run(sub_args, timeout=30):
     """Chạy `codex <sub_args...>` trả CompletedProcess; None nếu chưa cài Codex CLI."""
     cli = find_codex_cli()
@@ -2014,7 +2014,7 @@ def codex_mcp_open_login_terminal(name):
         return {"ok": False, "error": localefmt.chu("Tên server không hợp lệ", "Invalid server name")}
     try:
         if os.name == "nt":
-            subprocess.Popen(f'start "TISA BOT - Dang nhap MCP Codex" cmd /k codex mcp login {safe}',
+            subprocess.Popen(f'start "TISA Agent - Dang nhap MCP Codex" cmd /k codex mcp login {safe}',
                              shell=True, env=codex_env())
         else:
             for term in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm"):
@@ -2032,8 +2032,8 @@ def codex_mcp_open_login_terminal(name):
 #
 # Chủ repo báo 2026-08-07 kèm ảnh: loop nền chạy bằng ChatGPT, mọi lệnh đọc/ghi file đều trả
 # `bwrap: Failed to make / slave: Permission denied`, và bản báo cáo gửi về Telegram là một
-# bài dài model tự kể lại nỗi bối rối của nó. Nguyên nhân nằm ngoài TISA BOT: bubblewrap cần tạo
-# được user namespace + đổi propagation của `/`, mà container TISA BOT chạy user thường, không có
+# bài dài model tự kể lại nỗi bối rối của nó. Nguyên nhân nằm ngoài TISA Agent: bubblewrap cần tạo
+# được user namespace + đổi propagation của `/`, mà container TISA Agent chạy user thường, không có
 # CAP_SYS_ADMIN, và Ubuntu 24.04 còn chặn user namespace không đặc quyền bằng AppArmor.
 #
 # Hệ quả: TRONG DOCKER, hai mức sandbox `read-only` (mode suggest) và `workspace-write` (mode
@@ -2042,20 +2042,20 @@ def codex_mcp_open_login_terminal(name):
 _SANDBOX_HONG = re.compile(r"bwrap:|Failed to make / slave", re.I)
 
 _NOTE_SANDBOX_HONG = (
-    "⚠ TISA BOT tự kiểm: rào sandbox riêng của Codex (ChatGPT) KHÔNG khởi động được trên máy này (hệ "
+    "⚠ TISA Agent tự kiểm: rào sandbox riêng của Codex (ChatGPT) KHÔNG khởi động được trên máy này (hệ "
     "điều hành chặn user namespace, hay gặp trong container và trên Ubuntu 24.04), nên mọi lệnh đọc/ghi "
     "file của nó đều bị chặn ngay từ đầu. Đây là giới hạn của máy chứ không phải lỗi của lượt chạy, và "
     "thử lại bao nhiêu lần cũng vậy. Hai lối ra: thêm dòng TISA_CODEX_SANDBOX=off vào tệp .env trong "
-    "thư mục TISA BOT (bản Docker tự dựng: vào mục environment của compose) rồi khởi động lại TISA BOT, hoặc "
+    "thư mục TISA Agent (bản Docker tự dựng: vào mục environment của compose) rồi khởi động lại TISA Agent, hoặc "
     "chuyển việc nền này sang bộ não Claude. Tắt rào thì việc nền ChatGPT ở mức chỉ đọc không còn bị "
     "chặn ghi file; rào tiền, đơn, đăng bài, gửi tin nằm ở MCP Hub nên vẫn giữ nguyên."
 )
 _NOTE_SANDBOX_HONG_EN = (
-    "⚠ TISA BOT self-check: Codex's own sandbox (ChatGPT) CANNOT start on this machine (the system "
+    "⚠ TISA Agent self-check: Codex's own sandbox (ChatGPT) CANNOT start on this machine (the system "
     "blocks user namespaces, common inside a container and on Ubuntu 24.04), so every file read/write "
     "command it runs is blocked from the start. This is a limit of the machine, not a failure of this run, "
     "and retrying will not change it. Two ways out: add the line TISA_CODEX_SANDBOX=off to the .env file "
-    "in the TISA BOT folder (a self-built Docker setup: under environment in compose), then restart TISA BOT, or "
+    "in the TISA Agent folder (a self-built Docker setup: under environment in compose), then restart TISA Agent, or "
     "move this background work to the Claude brain. With the sandbox off, a ChatGPT background job at the "
     "read-only level is no longer stopped from writing files; the money, order, posting and messaging "
     "guards live in the MCP Hub and stay in place."
@@ -2063,7 +2063,7 @@ _NOTE_SANDBOX_HONG_EN = (
 
 
 def codex_sandbox_cho_mode(mode: str) -> Optional[str]:
-    """Cờ `--sandbox` của Codex cho một mức quyền của TISA BOT. None = không đặt rào riêng.
+    """Cờ `--sandbox` của Codex cho một mức quyền của TISA Agent. None = không đặt rào riêng.
 
     `TISA_CODEX_SANDBOX=off` bỏ hẳn rào của Codex ở MỌI mức. Cần cho Docker, nơi bubblewrap
     không chạy nổi nên rào đó không phải là "chặt hơn" mà là "chết hẳn". Đánh đổi phải nói rõ:
@@ -2108,7 +2108,7 @@ def codex_windows_sandbox_config(sandbox: Optional[str], codex_home=None) -> lis
     """`-c` overrides that make `--sandbox` mean what it says on Windows (#1133).
 
     On Windows, with no `[windows] sandbox` in config.toml, Codex quietly downgrades `workspace-write` to `read-only`:
-    every background job at `auto` could read but not write, and stopped as if waiting for the owner. TISA BOT asks for the
+    every background job at `auto` could read but not write, and stopped as if waiting for the owner. TISA Agent asks for the
     unelevated Windows sandbox (no admin prompt) whenever it sets a sandbox. A choice already made in config.toml of
     that Codex home (for example `elevated`) is kept: an override would beat it. Nothing on other systems, nothing when
     no sandbox is set (full access)."""
@@ -2130,7 +2130,7 @@ def codex_windows_sandbox_config(sandbox: Optional[str], codex_home=None) -> lis
 # WARNING: proceeding, even though we could not create PATH aliases: Could not find home
 # directory". Codex tự tìm home bằng `dirs::home_dir()`: trên Windows hàm đó hỏi thẳng hồ sơ người
 # dùng của Windows (SHGetKnownFolderPath), KHÔNG đọc USERPROFILE, nên hồ sơ hỏng, hồ sơ tạm hay
-# tài khoản không có hồ sơ là Codex mù home, không thấy auth.json, trong khi TISA BOT (đọc
+# tài khoản không có hồ sơ là Codex mù home, không thấy auth.json, trong khi TISA Agent (đọc
 # USERPROFILE/HOME qua `_home_dir`) vẫn thấy đăng nhập ChatGPT đầy đủ. Đặt CODEX_HOME thì Codex
 # bỏ qua hẳn bước hỏi Windows, và cả hai bên nhìn cùng một thư mục.
 def _mark_env(env, tag):
@@ -2143,10 +2143,10 @@ def _mark_env(env, tag):
 
 
 def codex_env(codex_home: Optional[str] = None) -> dict:
-    """Biến môi trường cho MỌI tiến trình Codex mà TISA BOT bật.
+    """Biến môi trường cho MỌI tiến trình Codex mà TISA Agent bật.
 
     `codex_home`: the folder of an extra ChatGPT account (plan_accounts, 0.353.0). None = account 1, as before.
-    The server's environment without TISA BOT's own secrets (child_env, after Harness2#37): Codex runs model-chosen
+    The server's environment without TISA Agent's own secrets (child_env, after Harness2#37): Codex runs model-chosen
     commands, and an `env` it prints lands in the transcript."""
     env = child_env.for_engine()
     if codex_home:
@@ -2156,7 +2156,7 @@ def codex_env(codex_home: Optional[str] = None) -> dict:
         return env                      # người dùng tự trỏ chỗ khác: tôn trọng
     home = _home_dir()
     if str(home) in ("", "."):
-        return env                      # TISA BOT cũng không biết home: để Codex tự xoay như cũ
+        return env                      # TISA Agent cũng không biết home: để Codex tự xoay như cũ
     codex_home = home / ".codex"
     try:
         # Codex bắt CODEX_HOME phải tồn tại sẵn (nó canonicalize), máy chưa từng đăng nhập thì chưa có.
@@ -2192,29 +2192,29 @@ def codex_error_text(returncode, stderr_lines) -> str:
     hub = next((str(l).strip() for l in stderr_lines if CODEX_REQUIRED_FAIL in str(l)), "")
     if hub:
         return localefmt.chu(
-            "Cổng công cụ của TISA BOT (hub) không lên kịp nên Codex không mở phiên, việc chưa chạy. "
+            "Cổng công cụ của TISA Agent (hub) không lên kịp nên Codex không mở phiên, việc chưa chạy. "
             "Chi tiết từ Codex (exit {code}): {ly_do}",
-            "The TISA BOT tool hub did not come up in time, so Codex did not open a session and the job "
+            "The TISA Agent tool hub did not come up in time, so Codex did not open a session and the job "
             "did not run. Details from Codex (exit {code}): {ly_do}",
             code=returncode, ly_do=hub[hub.find(CODEX_REQUIRED_FAIL):][:240])
     if any("could not find home directory" in str(l).lower() for l in stderr_lines):
         return localefmt.chu(
             "Codex không tìm thấy thư mục người dùng trên máy này nên không đọc được đăng nhập "
-            "ChatGPT. Hay gặp khi Windows đang dùng hồ sơ tạm hoặc TISA BOT được bật bằng một tài "
+            "ChatGPT. Hay gặp khi Windows đang dùng hồ sơ tạm hoặc TISA Agent được bật bằng một tài "
             "khoản khác. Đăng xuất Windows rồi đăng nhập lại (hoặc khởi động lại máy), sau đó bật "
-            "lại TISA BOT bằng chính tài khoản đó.\n\nChi tiết từ Codex (exit "
+            "lại TISA Agent bằng chính tài khoản đó.\n\nChi tiết từ Codex (exit "
             + str(returncode) + "):\n" + raw,
             "Codex could not find the user folder on this computer, so it cannot read the ChatGPT "
-            "sign-in. This usually happens when Windows is on a temporary profile or TISA BOT was "
+            "sign-in. This usually happens when Windows is on a temporary profile or TISA Agent was "
             "started under another account. Sign out of Windows and back in (or restart), then "
-            "start TISA BOT again from that same account.\n\nDetails from Codex (exit "
+            "start TISA Agent again from that same account.\n\nDetails from Codex (exit "
             + str(returncode) + "):\n" + raw)
     return "Codex lỗi (exit " + str(returncode) + "):\n" + raw
 
 
 def _codex_dung_provider_rieng() -> bool:
     """Người dùng tự trỏ Codex sang provider khác (proxy, Ollama...) trong config.toml thì
-    TISA BOT không được giành lấy: provider HTTPS của TISA BOT chỉ thay cho `openai` mặc định."""
+    TISA Agent không được giành lấy: provider HTTPS của TISA Agent chỉ thay cho `openai` mặc định."""
     try:
         import tomllib
         with open(_codex_home() / "config.toml", "rb") as f:
@@ -2250,7 +2250,7 @@ def codex_transport() -> str:
 
 
 def codex_http_config() -> list:
-    """Các `-c` khai provider HTTPS của TISA BOT và chọn nó."""
+    """Các `-c` khai provider HTTPS của TISA Agent và chọn nó."""
     p = f"model_providers.{CODEX_HTTP_PROVIDER}"
     return [f'{p}.name="OpenAI"',
             f'{p}.base_url="https://chatgpt.com/backend-api/codex"',
@@ -2480,7 +2480,7 @@ class CodexCLI:
         self.model = model              # gpt-5.5 / gpt-5.4 ...
         self.instructions = instructions
         self.extra_config = []          # list '-c key=value' (override config, vd thêm mcp_servers)
-        self.profile = None             # tên profile codex (-p) - TISA BOT ghi tisa.config.toml để thêm MCP
+        self.profile = None             # tên profile codex (-p) - TISA Agent ghi tisa.config.toml để thêm MCP
         self.session_id = None          # Codex thread_id; có giá trị → `codex exec resume <id>`
         # Sandbox của Codex: None = toàn quyền (mặc định, giữ nguyên hành vi cũ của chat/workflow).
         # Việc nền đặt 'read-only' / 'workspace-write' để khớp mode suggest/auto của loop -
@@ -2653,7 +2653,7 @@ class CodexCLI:
                     _ACTIVE_PROCS[proc] = self.tag
                 _yield_cpu(proc)
                 # Nhớ pid (= mã nhóm tiến trình) theo tag lượt: hết lượt mà nhóm còn sống là Codex
-                # đã bỏ lại lệnh chạy ngầm, TISA BOT nhận theo dõi (tien_trinh_nen, 0.64.66).
+                # đã bỏ lại lệnh chạy ngầm, TISA Agent nhận theo dõi (tien_trinh_nen, 0.64.66).
                 try:
                     import tien_trinh_nen
                     tien_trinh_nen.ghi_nhom(self.tag, proc.pid)
@@ -2807,7 +2807,7 @@ class CodexCLI:
                 yield {"type": "tool_call", "name": "todo_list", "item": it}
             elif t == "item.started":
                 # Codex báo lúc một bước BẮT ĐẦU (đo 08/10, Codex 0.160: lệnh `ping` 5 giây có
-                # item.started ở giây 8,8, item.completed ở giây 14). Trước 0.86.1 TISA BOT chỉ nghe
+                # item.started ở giây 8,8, item.completed ở giây 14). Trước 0.86.1 TISA Agent chỉ nghe
                 # item.completed, nên suốt lúc một lệnh dài chạy, khung chat im hẳn và người dùng
                 # tưởng treo (khách báo 08/10). Phát `progress` để trang hiện ngay bước đang chạy;
                 # nơi nào không biết loại này thì bỏ qua, `tool_call` lúc xong vẫn y như cũ.

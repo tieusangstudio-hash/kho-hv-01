@@ -3,7 +3,7 @@
 Vì sao có lớp này (0.59.24): người dùng nói lẫn tiếng Việt và tiếng Anh, và máy nghe (Web
 Speech của trình duyệt lẫn Whisper) chép từ tiếng Anh thành từ gần âm: "TISA" thành "David",
 "Jarvis", "Gia vít", "Ja vịt"; tên công cụ, tên dự án cũng cùng số phận. Câu đến bộ não mang
-từ sai đó, TISA BOT trả lời bám nghĩa đen ("David là ai?") nghe rất buồn cười. Sửa ở tầng máy
+từ sai đó, TISA Agent trả lời bám nghĩa đen ("David là ai?") nghe rất buồn cười. Sửa ở tầng máy
 nghe thì không được: Web Speech không nhận từ điển riêng, còn Whisper chỉ nhận một gợi ý.
 
 Cách làm, ba lớp bổ trợ nhau:
@@ -42,7 +42,7 @@ BASE_VOCABULARY = ("TISA",)
 # Thuật ngữ AI và sản phẩm hay bị nghe nhầm, đưa vào LỚP SỬA luôn (không chỉ mồi Whisper). Mỗi tên
 # phải tự khác âm với các tên còn lại, nếu không lớp sửa sẽ đổi nhầm: "Groq" và "Grok" đều có,
 # nên nói "Groq" vẫn giữ nguyên, còn "Grox" mới được sửa thành "Grok" (2026-11-06).
-AI_TERMS = ("TISA BOT", "Groq", "Grok", "Claude", "ChatGPT", "Gemini", "OpenAI", "OpenRouter",
+AI_TERMS = ("TISA Agent", "Groq", "Grok", "Claude", "ChatGPT", "Gemini", "OpenAI", "OpenRouter",
              "DeepSeek", "Ollama", "Whisper", "Codex", "Antigravity", "Anthropic", "Telegram")
 MAX_VOCABULARY = 60          # Whisper chỉ nhìn ~224 token cuối của prompt; hơn nữa là vô ích
 MAX_GHEP = 3              # ghép tối đa 3 tiếng liền nhau làm một ứng viên ("Gia vít", "Open Router")
@@ -70,11 +70,11 @@ NGUONG_GOI_TEN = 0.8
 # được 0,75, đủ để một câu lệnh bình thường mất chữ cuối.
 KHOA_MIN_MO = 4
 
-# Từ đứng TRƯỚC vị trí gọi tên: "hey TISA BOT", "ok TISA BOT", "này TISA BOT", "cảm ơn TISA BOT".
+# Từ đứng TRƯỚC vị trí gọi tên: "hey TISA Agent", "ok TISA Agent", "này TISA Agent", "cảm ơn TISA Agent".
 _MO_DAU = frozenset("""
 hey hi hello ok okay alo alô này ê ơi à ừ ờ ừm um rồi thôi nào chào ơn xin cám cảm thanks thank
 """.split())
-# Từ đứng SAU vị trí gọi tên: "TISA BOT ơi", "TISA BOT à", "TISA BOT này".
+# Từ đứng SAU vị trí gọi tên: "TISA Agent ơi", "TISA Agent à", "TISA Agent này".
 _KET_GOI = frozenset("ơi à ạ nhé nha này ei ê hey".split())
 # Từ đứng trước cho biết đang nói về NGƯỜI THỨ BA, không phải gọi trợ lý.
 _NGOI_THU_BA = frozenset("""
@@ -94,7 +94,7 @@ one two three four five six seven eight nine ten hundred thousand million
 """.split())
 # Everyday Vietnamese function words, compared WITH their tone marks (2026-11-13). A group of two or three syllables
 # that holds one of them is ordinary speech far more often than a misheard name: "đã viết" has nearly the sound key of
-# "TISA" and "cần và" exactly that of "Canva", so "rồi đã viết xong" became "rồi TISA BOT xong" and "anh cần và em" became
+# "TISA" and "cần và" exactly that of "Canva", so "rồi đã viết xong" became "rồi TISA Agent xong" and "anh cần và em" became
 # "anh Canva em". Such a group is only taken when it is already spelled like the term; the rewrite model, which reads
 # the whole sentence and its context, decides the rest. One syllable alone ("David") is never held back by this.
 COMMON_WORDS = frozenset("""
@@ -138,7 +138,7 @@ def bo_dau(s: str) -> str:
 def khoa_am(tu: str) -> str:
     """Rút một từ (hay cụm đã ghép liền) về khoá âm để so mờ.
 
-    Ví dụ: TISA BOT, David, Davis, Jarvis, Gia vít, Ja vịt, Đa vít -> đều là "davit".
+    Ví dụ: TISA Agent, David, Davis, Jarvis, Gia vít, Ja vịt, Đa vít -> đều là "davit".
     """
     s = re.sub(r"[^a-z]", "", bo_dau(tu))
     if not s:
@@ -228,7 +228,7 @@ def goi_y_whisper(tv, ky_thuat=TU_TIENG_ANH_MOI) -> str:
 
     Whisper coi prompt là "đoạn trước" của bản ghi và bắt chước cách viết trong đó, nên chỉ cần
     tên xuất hiện là nó ưu tiên chép đúng chính tả ấy. Cố ý KHÔNG viết thành câu ("Nói chuyện
-    với TISA BOT") vì gặp im lặng Whisper hay chép lại chính câu mồi.
+    với TISA Agent") vì gặp im lặng Whisper hay chép lại chính câu mồi.
 
     `ky_thuat` (mặc định `TU_TIENG_ANH_MOI`) đứng TRƯỚC bộ từ vựng: Whisper chỉ giữ phần cuối
     prompt, nên từ người dùng khai phải ở sát audio nhất; cắt độ dài thì bỏ từ mồi chung trước.
@@ -290,9 +290,9 @@ def _ten_rieng_hai_chu(toks, i, n, s, term) -> bool:
     return w[:1].isupper() and w.lower() not in _KET_GOI
 
 
-# Ca nghe nhầm ĐÃ BIẾT, sửa theo đúng chính tả, không cần so âm. Tên TISA BOT hay bị máy nghe ra
-# "Jarvis" (2026-11-06, chủ dự án báo: nói "TISA BOT" mà chép thành "Jarvis OS").
-KNOWN_MISHEARINGS = (("Jarvis OS", "TISA BOT"), ("Jarvis", "TISA"))
+# Ca nghe nhầm ĐÃ BIẾT, sửa theo đúng chính tả, không cần so âm. Tên TISA Agent hay bị máy nghe ra
+# "Jarvis" (2026-11-06, chủ dự án báo: nói "TISA Agent" mà chép thành "Jarvis OS").
+KNOWN_MISHEARINGS = (("Jarvis OS", "TISA Agent"), ("Jarvis", "TISA"))
 _KNOWN_MISHEARINGS_RE = [(re.compile(r"(?<!\w)" + re.escape(a) + r"(?!\w)", re.IGNORECASE), b)
                  for a, b in KNOWN_MISHEARINGS]
 

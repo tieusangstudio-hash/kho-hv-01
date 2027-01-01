@@ -1,14 +1,14 @@
-"""Did `claude` really connect the TISA BOT tools this turn handed it? (2026-12-17)
+"""Did `claude` really connect the TISA Agent tools this turn handed it? (2026-12-17)
 
-A partner chat on Claude Code answered that it had no TISA BOT tools at all: ToolSearch found nothing under
+A partner chat on Claude Code answered that it had no TISA Agent tools at all: ToolSearch found nothing under
 `mcp__tisa__` (the hub) nor `mcp__tisa-plugins__` (the in-process plugin server, where Zalo's tools live), while the
 hub answered `tools/list` at once, a new chat had every tool and background jobs sent Zalo fine. Nobody could tell
 which side failed, because `claude` reports per MCP server whether it connected, in its `init` message
-(`mcp_servers: [{name, status}]`), and TISA BOT never read it.
+(`mcp_servers: [{name, status}]`), and TISA Agent never read it.
 
 Measured on Claude Code 2.1.351 with claude-agent-sdk 0.2.172:
-- `init` comes on every turn, warm process included, and lists every server TISA BOT passed with its status; a refused
-  hub shows as `{"name": "tisa", "status": "failed"}`. A server TISA BOT did not pass is absent, so only a TISA BOT server
+- `init` comes on every turn, warm process included, and lists every server TISA Agent passed with its status; a refused
+  hub shows as `{"name": "tisa", "status": "failed"}`. A server TISA Agent did not pass is absent, so only a TISA Agent server
   LISTED with a status other than connected/pending is a problem; an absent one is a turn started without it on purpose.
 - A resumed session loads the MCP servers of the current start-up: resume does not freeze an older tool list.
 - A hub that failed and came back is connected again on the next turn of the same process.
@@ -36,7 +36,7 @@ EVENT = "mcp_missing"
 
 
 def problems(init_data) -> list:
-    """[(name, status)] of the TISA BOT servers `init` lists with a status other than connected or pending. PURE."""
+    """[(name, status)] of the TISA Agent servers `init` lists with a status other than connected or pending. PURE."""
     out = []
     if not isinstance(init_data, dict):
         return out
@@ -53,23 +53,23 @@ def problems(init_data) -> list:
 def notice(found) -> str:
     """The line the owner's chat shows for `problems`. PURE."""
     import localefmt
-    vi_server = {"tisa": "cổng công cụ TISA BOT (hub)", "tisa-plugins": "công cụ plugin (Zalo, ảnh...)"}
-    en_server = {"tisa": "the TISA BOT tool hub", "tisa-plugins": "the plugin tools (Zalo, images...)"}
+    vi_server = {"tisa": "cổng công cụ TISA Agent (hub)", "tisa-plugins": "công cụ plugin (Zalo, ảnh...)"}
+    en_server = {"tisa": "the TISA Agent tool hub", "tisa-plugins": "the plugin tools (Zalo, images...)"}
     vi_status = {"failed": "không nối được", "needs-auth": "cần đăng nhập", "disabled": "đang tắt"}
     en_status = {"failed": "could not connect", "needs-auth": "needs sign-in", "disabled": "is turned off"}
     vi = "; ".join(f"{vi_server.get(n, n)} {vi_status.get(s, s)}" for n, s in found)
     en = "; ".join(f"{en_server.get(n, n)} {en_status.get(s, s)}" for n, s in found)
     return localefmt.chu(
-        f"⚠ Lượt này Claude không có công cụ của TISA BOT: {vi}. Nếu câu trả lời nói không có công cụ thì lý do là "
-        "đường nối này, không phải thiếu kết nối. Gửi lại tin nhắn, TISA BOT sẽ mở tiến trình Claude mới; vẫn bị thì "
+        f"⚠ Lượt này Claude không có công cụ của TISA Agent: {vi}. Nếu câu trả lời nói không có công cụ thì lý do là "
+        "đường nối này, không phải thiếu kết nối. Gửi lại tin nhắn, TISA Agent sẽ mở tiến trình Claude mới; vẫn bị thì "
         "gửi dòng [claude mcp] trong log máy chủ cho nhà phát triển.",
-        f"⚠ Claude has no TISA BOT tools this turn: {en}. If the answer says there are no tools, this link is why, not a "
-        "missing connection. Send the message again and TISA BOT starts a new Claude process; if it keeps happening, send "
+        f"⚠ Claude has no TISA Agent tools this turn: {en}. If the answer says there are no tools, this link is why, not a "
+        "missing connection. Send the message again and TISA Agent starts a new Claude process; if it keeps happening, send "
         "the [claude mcp] line of the server log to the developer.")
 
 
 def check(msg) -> list:
-    """The `mcp_missing` event for an `init` message that shows a TISA BOT server not connected, else []. Never raises."""
+    """The `mcp_missing` event for an `init` message that shows a TISA Agent server not connected, else []. Never raises."""
     try:
         if type(msg).__name__ != "SystemMessage" or getattr(msg, "subtype", "") != "init":
             return []

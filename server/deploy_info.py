@@ -1,4 +1,4 @@
-"""TISA BOT đang chạy Ở ĐÂU - dùng chung cho updater và các tính năng cần biết "cùng máy hay không".
+"""TISA Agent đang chạy Ở ĐÂU - dùng chung cho updater và các tính năng cần biết "cùng máy hay không".
 
 Tách khỏi main.py vì `ollama_local.py` cần hai hàm này, mà main.py thì import ollama_local -
 để nguyên là một vòng import. Repo này đã có 3 vòng đang phải phá bằng mẹo import-trong-hàm
@@ -16,7 +16,7 @@ import sys
 
 
 def deploy_mode() -> str:
-    """docker | windows | native - quyết định cách cập nhật, VÀ quyết định TISA BOT có đứng
+    """docker | windows | native - quyết định cách cập nhật, VÀ quyết định TISA Agent có đứng
     trên cùng máy vật lý với thứ nó đang nói chuyện hay không."""
     if os.path.exists("/.dockerenv") or os.getenv("TISA_STATE_DIR", "").startswith("/data"):
         return "docker"
@@ -39,7 +39,7 @@ def pulls_from_github() -> bool:
     is kept up to date, but it lives on GitHub: when GitHub locked the account in late 2026 those installs could not
     update for days. The copy is stamped with its own TISA_IMAGE_SOURCE (publish-image.yml), read here rather than
     named, so the version card can show the one-time move to OFFICIAL_IMAGE."""
-    # TISA BOT: OFFICIAL_IMAGE stays on ghcr.io (tieusangstudio-hash), so only an image that is NOT the official one
+    # TISA Agent: OFFICIAL_IMAGE stays on ghcr.io (tieusangstudio-hash), so only an image that is NOT the official one
     # counts as "move needed" - otherwise every TISA docker install would be told to move to the image it already runs.
     src = image_source()
     return deploy_mode() == "docker" and src.startswith("ghcr.io/") and not src.startswith(OFFICIAL_IMAGE)
@@ -49,9 +49,9 @@ def docker_gateway() -> str:
     """IP của MÁY CHỦ nhìn từ trong container ("" nếu không đọc được / không ở trong Docker).
 
     Vì sao phải DÒ chứ không viết cứng 172.17.0.1: con số đó là cổng của mạng bridge MẶC ĐỊNH
-    (docker0), chỉ đúng khi chạy `docker run` trần. TISA BOT lại được cài bằng docker-compose, mà
+    (docker0), chỉ đúng khi chạy `docker run` trần. TISA Agent lại được cài bằng docker-compose, mà
     compose dựng một mạng RIÊNG cho từng project - dải cấp phát bắt đầu từ 172.18.0.0/16 trở
-    đi vì 172.17 đã bị docker0 chiếm. Nên với gần như mọi người cài TISA BOT theo hướng dẫn,
+    đi vì 172.17 đã bị docker0 chiếm. Nên với gần như mọi người cài TISA Agent theo hướng dẫn,
     172.17.0.1 là một địa chỉ SAI, điền vào là không nối được.
 
     Cổng mặc định trong bảng định tuyến của container CHÍNH LÀ máy chủ trên mạng bridge đó,

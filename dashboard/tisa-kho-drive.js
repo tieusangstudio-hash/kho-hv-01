@@ -1,6 +1,6 @@
 /* tisa-kho-drive.js - Kho tư liệu nối Google Drive (V3.34, chủ yêu cầu 19/11/2026). Chạy TRONG trang Đội Quân AI mở qua /doiquanagent
    (tisa_giao_dien.py chèn vào), thêm thẻ "Google Drive" lên đầu trang Kho tư liệu và sắp lại trang thành ba nguồn rõ ràng:
-   1. Google Drive: nối ở trang Google Drive trên menu (một chỗ cho cả TISA BOT, từ 30/12/2026), ở đây chỉ chọn THƯ MỤC LÀM VIỆC (chép tư liệu về kho) và THƯ MỤC NHẬN KẾT QUẢ (đội tải kết quả lên).
+   1. Google Drive: nối ở trang Google Drive trên menu (một chỗ cho cả TISA Agent, từ 30/12/2026), ở đây chỉ chọn THƯ MỤC LÀM VIỆC (chép tư liệu về kho) và THƯ MỤC NHẬN KẾT QUẢ (đội tải kết quả lên).
    2. Tải từ máy tính (khung kéo thả có sẵn).  3. Thư mục có sẵn trên máy (liên kết có sẵn).
    Máy chủ: server/tisa_kho_drive.py (/tisa-kho-drive/api/*). */
 (function () {
@@ -13,7 +13,7 @@
   function api(path, body) {
     var o = { credentials: "same-origin" };
     if (body !== undefined) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
-    return fetch(API + path, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { ok: false, error: "Không nối được máy chủ TISA BOT." }; });
+    return fetch(API + path, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { ok: false, error: "Không nối được máy chủ TISA Agent." }; });
   }
   function gio(t) {
     if (!t) return "chưa lần nào";
@@ -93,7 +93,7 @@
   }
   function veVe() {
     var t = st.ve || {}, lv = st.lam_viec;
-    var h = '<div class="kd-box"><h4><i>1</i>Lấy tư liệu từ Drive về kho</h4><p>Đội AI đọc tư liệu thật trên máy. TISA BOT chép tệp mới trong thư mục Drive này về Kho tư liệu (không xóa gì trên Drive hay trên máy).</p>' +
+    var h = '<div class="kd-box"><h4><i>1</i>Lấy tư liệu từ Drive về kho</h4><p>Đội AI đọc tư liệu thật trên máy. TISA Agent chép tệp mới trong thư mục Drive này về Kho tư liệu (không xóa gì trên Drive hay trên máy).</p>' +
       thanhChon("lam_viec", lv) +
       '<label class="kd-tick"><input type="checkbox" data-kd="tu-ve"' + (st.tu_ve ? " checked" : "") + (lv ? "" : " disabled") + "> Tự động chép về mỗi <select data-kd=\"chu-ky\"" + (lv ? "" : " disabled") + ">" +
       [5, 15, 30, 60, 180, 1440].map(function (p) { return '<option value="' + p + '"' + (p === st.ve_moi_phut ? " selected" : "") + ">" + (p >= 1440 ? "ngày" : p >= 60 ? (p / 60) + " giờ" : p + " phút") + "</option>"; }).join("") + "</select></label>" +
@@ -131,7 +131,7 @@
     if (st.buoc === "da_ket_noi") {
       h += '<small><span class="kd-dot"></span>Đã kết nối' + (st.email ? " · " + esc(st.email) : "") + "</small></div>" +
         '<button type="button" class="btn btn-sm" data-kd="mo-drive">Quản lý kết nối</button></div>';
-      if (!st.cau_noi_song) h += '<div class="kd-canh">Cầu nối của Đội Quân AI chưa chạy trên máy này nên chưa chép hay tải được. Mở lại TISA BOT (hoặc chờ vài chục giây nếu vừa mở).</div>';
+      if (!st.cau_noi_song) h += '<div class="kd-canh">Cầu nối của Đội Quân AI chưa chạy trên máy này nên chưa chép hay tải được. Mở lại TISA Agent (hoặc chờ vài chục giây nếu vừa mở).</div>';
       h += '<div class="kd-cols">' + veVe() + veLen() + "</div>" + dong("chung");
     } else {
       h += "<small>Nối Drive để đội lấy tư liệu thật từ Drive về kho và gửi kết quả lại lên Drive.</small></div></div>" + veChuaNoi();

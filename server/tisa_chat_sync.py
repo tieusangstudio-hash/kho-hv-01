@@ -1,9 +1,9 @@
-"""tisa_chat_sync.py - khung chat với nhân sự trên Đội Quân AI và trên TISA BOT là MỘT cuộc trò chuyện.
+"""tisa_chat_sync.py - khung chat với nhân sự trên Đội Quân AI và trên TISA Agent là MỘT cuộc trò chuyện.
 
-Bảng -> TISA BOT: tin chủ nhắn riêng một nhân sự chạy thẳng vào phiên chat `agent:<slug>` của cộng sự đó, đúng đường trang
+Bảng -> TISA Agent: tin chủ nhắn riêng một nhân sự chạy thẳng vào phiên chat `agent:<slug>` của cộng sự đó, đúng đường trang
 Cộng sự dùng (WebSocket /ws), cùng model, cùng bộ nhớ. Chữ trả lời chảy dần về bảng trong lúc đang viết.
-TISA BOT -> bảng: tin nhắn trong trang Cộng sự được chép sang khung chat của nhân sự đó trên bảng.
-Chạy trong tiến trình TISA BOT. Lỗi một tin chỉ báo vào đúng tin đó, không dừng cả đồng bộ.
+TISA Agent -> bảng: tin nhắn trong trang Cộng sự được chép sang khung chat của nhân sự đó trên bảng.
+Chạy trong tiến trình TISA Agent. Lỗi một tin chỉ báo vào đúng tin đó, không dừng cả đồng bộ.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from pathlib import Path
 from tisa_team_sync import board_roster
 
 POLL_IN = float(os.getenv("TISA_CHAT_POLL") or 0.3)  # giây, hỏi bảng có tin mới (bảng trên Cloudflare hỏi thưa hơn cho đỡ tốn lượt)
-POLL_BACK = 2.0     # giây, hỏi TISA BOT có tin mới
+POLL_BACK = 2.0     # giây, hỏi TISA Agent có tin mới
 STREAM_EVERY = 0.4  # giây, nhịp đẩy chữ đang viết lên bảng
 TURN_TIMEOUT = 900
 # Trang Cộng sự vẽ các khối <!-- TISA_...: {...} --> thành thẻ; bảng không có thẻ đó nên phải bỏ, kể cả khối đang viết dở.
@@ -107,7 +107,7 @@ class ChatSync:
     def messages(self, sid, limit=50):
         return self.bot_call("/sessions/%s/messages?limit=%d" % (urllib.parse.quote(sid), limit)).get("messages") or []
 
-    # ------------------------------------------------------------ bảng -> TISA BOT
+    # ------------------------------------------------------------ bảng -> TISA Agent
     def _boi_canh_viec(self, m):
         """Tin chủ nhắn trong khung trao đổi của một việc: đưa kèm việc, phần việc, trao đổi gần đây và cách xử lý để nhân sự làm đúng ngay."""
         job, ph = m.get("job") or {}, m.get("phan") or {}
@@ -138,7 +138,7 @@ class ChatSync:
                 "Tệp kết quả là bản đầy đủ để anh đọc và dùng được, không phải câu báo đã làm; tệp Excel, Word, ảnh thì thêm --tep. "
                 "Phần là Cả việc thì chạy `lay %s` rồi chọn đúng phần cần làm lại. Sửa xong phần nào thì cập nhật luôn bản cuối KET-QUA.md trong thư mục việc và chốt lại: %s %s xong %s --status cho-duyet --out-file <đường dẫn KET-QUA.md>. Chỉ trả lời SAU KHI đã bắt đầu làm, không trả lời \"em làm ngay\" rồi để đó.\n"
                 "- Không bật quảng cáo, không đăng bài, không nhắn khách, không chi tiền khi chủ chưa nói rõ đồng ý.\n"
-                "- Việc phải thao tác trên web hoặc màn hình máy: tự làm bằng trình duyệt và điều khiển máy của TISA BOT (không xóa tệp); chỉ nhờ anh ở bước đăng nhập, mật khẩu, mã xác thực, bấm Cho phép.\n"
+                "- Việc phải thao tác trên web hoặc màn hình máy: tự làm bằng trình duyệt và điều khiển máy của TISA Agent (không xóa tệp); chỉ nhờ anh ở bước đăng nhập, mật khẩu, mã xác thực, bấm Cho phép.\n"
                 % (job.get("title") or "", jid, job.get("status") or "", job.get("folder") or "", phan, tc, text, cho_chu, py, bang, jid, so, py, bang, jid, so, jid, py, bang, jid))
 
     def _text(self, m):
@@ -354,7 +354,7 @@ class ChatSync:
                 self.stop.wait(3)
             self.stop.wait(POLL_IN)
 
-    # ------------------------------------------------------------ TISA BOT -> bảng
+    # ------------------------------------------------------------ TISA Agent -> bảng
     def _copy(self, ma, sid):
         last = self.seen.get(sid, 0)
         rows = [x for x in self.messages(sid) if isinstance(x.get("id"), int) and x["id"] > last and x.get("role") in ("user", "assistant")]
@@ -376,7 +376,7 @@ class ChatSync:
             self._save()
 
     def _moc_dau(self):
-        """Lần đầu nối vào một TISA BOT đã có sẵn hội thoại: chỉ chép tin mới, không đổ lịch sử cũ lên bảng."""
+        """Lần đầu nối vào một TISA Agent đã có sẵn hội thoại: chỉ chép tin mới, không đổ lịch sử cũ lên bảng."""
         if self.state_path.exists():
             return
         for a in self.bot_call("/agents?brain=brain&prompt=0").get("agents") or []:
@@ -392,7 +392,7 @@ class ChatSync:
         da_bao = False
         while not self.stop.is_set():
             # V4.90: thử tới khi được. Trước đây lỗi lần đầu (máy mới chưa kích hoạt bị cổng trả 403) là thôi hẳn, kích hoạt
-            # xong tin gõ bên TISA BOT vẫn không lên bảng cho tới khi khởi động lại.
+            # xong tin gõ bên TISA Agent vẫn không lên bảng cho tới khi khởi động lại.
             try:
                 self._moc_dau()
                 break
@@ -416,7 +416,7 @@ class ChatSync:
                             self._copy(ma, sid)
                         self.chat_at[slug] = at
             except urllib.error.HTTPError as e:
-                self.log("Chat: TISA BOT trả %s" % e.code)
+                self.log("Chat: TISA Agent trả %s" % e.code)
                 self.stop.wait(5)
             except Exception as e:      # noqa: BLE001
                 self.log("Chat: chưa chép được tin: %s" % e)

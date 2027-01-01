@@ -33,7 +33,7 @@
   var tick = null;
 
   function t(k, p) { return window.t ? window.t(k, p) : k; }
-  // The agent's face (2026-11-30): the avatar picked on its card on the Partners page, drawn by TISAAvatar (the TISA BOT
+  // The agent's face (2026-11-30): the avatar picked on its card on the Partners page, drawn by TISAAvatar (the TISA Agent
   // shape and colours, or the uploaded picture), so the panel shows the agent the owner talks to rather than its bot's
   // icon. Until the agent is known, or without the drawer, the bot's icon or the A.I. sparkles (no robot icon in the
   // inbox, owner's rule). `size` 38 for the head, 24 beside each answer.

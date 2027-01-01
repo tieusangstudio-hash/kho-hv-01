@@ -1,18 +1,18 @@
 """Luật THỰC THI ĐẾN ĐÍCH dùng chung cho mọi lượt của mọi agent (V4.58, 13/12/2026).
 
-Chủ báo (13/12/2026): agent, cả TISA BOT lẫn cộng sự, hay dừng ngang khi việc chưa xong: không thấy tư liệu là
+Chủ báo (13/12/2026): agent, cả TISA Agent lẫn cộng sự, hay dừng ngang khi việc chưa xong: không thấy tư liệu là
 dừng, xong một bước trung gian là dừng, chủ chỉnh hay chốt hướng thì trả lời "đã hiểu" rồi dừng, trình phương án
 rồi chờ. Chủ phải hỏi lại "làm chưa" mới đi tiếp.
 
 Gốc lỗi nằm ở tầng chỉ dẫn chung, không ở từng agent:
-- Nhân prompt CLAUDE.md của TISA BOT chỉ còn một đoạn hướng dẫn cài (138 ký tự), nên lượt của TISA BOT chính và
+- Nhân prompt CLAUDE.md của TISA Agent chỉ còn một đoạn hướng dẫn cài (138 ký tự), nên lượt của TISA Agent chính và
   việc nền không có luật vận hành nào về việc làm tới đích.
 - Khối chung của cộng sự (`_AGENT_TOOLKIT_BLOCK`) chỉ cấm hứa hão và cấm bịa đã giao việc; nó nói "bước tiếp
   theo do chính bạn nghĩ ra thì nói ra trong câu trả lời", nên model hiểu là được phép dừng ở đề xuất kể cả khi
   bước đó nằm trong việc chủ đã giao. Dòng kênh "Answer as in a conversation" kéo thêm về phía trả lời suông.
 - Đường tiết kiệm token (context_compiler.CORE_CONTRACT) cũng không có luật này.
 
-Vì vậy luật nằm ở MỘT chỗ (file này) và được ghép vào cả ba đường: prompt TISA BOT (`build_system_prompt`), khối
+Vì vậy luật nằm ở MỘT chỗ (file này) và được ghép vào cả ba đường: prompt TISA Agent (`build_system_prompt`), khối
 chung của mọi cộng sự (chat riêng, Đội Quân, bước quy trình, việc nền theo vai) và hợp đồng lõi của đường tiết
 kiệm. Không thêm skill, không vá từng agent.
 """
@@ -67,7 +67,7 @@ STAGE_RULE = (
 
 
 def khoi_prompt() -> str:
-    """Khối ghép vào system prompt (TISA BOT chính và mọi cộng sự)."""
+    """Khối ghép vào system prompt (TISA Agent chính và mọi cộng sự)."""
     return "\n\n" + TIEU_DE + "\n" + LUAT
 
 

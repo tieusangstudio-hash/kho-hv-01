@@ -1,6 +1,6 @@
-"""Remote access through a Cloudflare Tunnel that TISA BOT runs itself (0.242.0).
+"""Remote access through a Cloudflare Tunnel that TISA Agent runs itself (0.242.0).
 
-Owner request 2026-10-20: someone who runs TISA BOT on a Windows or macOS computer should reach it from anywhere by
+Owner request 2026-10-20: someone who runs TISA Agent on a Windows or macOS computer should reach it from anywhere by
 filling in a form in Settings. No VPS, no open port, no router setup and no terminal. The Caddy wizard in
 routes/domain.py cannot do that: it needs a public IP with ports 80/443 open, which a home computer behind a router
 almost never has. A tunnel works the other way round: `cloudflared` dials out to Cloudflare, and Cloudflare forwards
@@ -11,11 +11,11 @@ Three modes, picked in Settings:
   domain needed, but the address changes every time the tunnel restarts.
 - token: a named tunnel the owner creates in Cloudflare Zero Trust. They paste its token (or the whole install command
   Cloudflare shows, we pick the token out of it), and the public hostname they set there stays fixed.
-- tailscale (0.244.0): the owner installs Tailscale and signs in themselves; TISA BOT asks the local tailscaled to proxy
+- tailscale (0.244.0): the owner installs Tailscale and signs in themselves; TISA Agent asks the local tailscaled to proxy
   https://<machine>.<tailnet>.ts.net to this server (`tailscale serve`). Only devices in the owner's tailnet can open
   it, so nothing is exposed to the Internet at all.
 
-TISA BOT downloads the right `cloudflared` build for the machine on first use (Windows x64/ARM, macOS Intel/Apple
+TISA Agent downloads the right `cloudflared` build for the machine on first use (Windows x64/ARM, macOS Intel/Apple
 Silicon, Linux), keeps it in <state>/bin, starts it with the server and restarts it when it drops.
 
 Safety rails, because a tunnel puts a dashboard that can run shell commands on the Internet:
@@ -104,7 +104,7 @@ def enabled(cfg=None) -> bool:
 def read_state():
     """(the remote_tunnel block, password set) or None when settings.json cannot be read right now.
 
-    2026-12-20 (a customer's fixed domain answered Cloudflare error 1033 until TISA BOT was restarted): on Windows a
+    2026-12-20 (a customer's fixed domain answered Cloudflare error 1033 until TISA Agent was restarted): on Windows a
     settings file locked for a moment (antivirus, a save in progress) made `read_settings` raise. `section` then said
     "switched off" and `auth_enabled` threw inside the supervisor thread, so one bad read ended the tunnel for good.
     "Cannot read" is neither "off" nor "no password", and the supervisor must tell them apart."""
@@ -182,7 +182,7 @@ def local_binary() -> Path:
 
 
 def find_binary() -> str:
-    """The copy TISA BOT downloaded first (known to work), then one the owner installed (brew, winget, apt)."""
+    """The copy TISA Agent downloaded first (known to work), then one the owner installed (brew, winget, apt)."""
     p = local_binary()
     if p.is_file():
         return str(p)
@@ -317,7 +317,7 @@ def parse_location(line: str):
 
 
 def service_points_here(service: str) -> bool:
-    """Whether an ingress service such as http://localhost:7777 reaches this TISA BOT."""
+    """Whether an ingress service such as http://localhost:7777 reaches this TISA Agent."""
     m = re.match(r"^https?://(\[[^\]]+\]|[^/:]+)(?::(\d+))?", (service or "").strip().lower())
     if not m:
         return False
@@ -352,7 +352,7 @@ def _looks_like_cloudflared(pid: int) -> bool:
 
 
 def kill_stray() -> bool:
-    """Kill the cloudflared an earlier TISA BOT left behind (crash, killed from Task Manager).
+    """Kill the cloudflared an earlier TISA Agent left behind (crash, killed from Task Manager).
 
     A child survives its parent on every OS, so without this a restart would leave two connectors running: the old
     quick tunnel keeps a dead address alive, and the old named-tunnel connector keeps using a token the owner may
@@ -382,9 +382,9 @@ def kill_stray() -> bool:
 
 
 # ---------------------------------------------------------------- Tailscale (0.244.0)
-# Tailscale needs a system service and an account sign-in, so TISA BOT never installs it; it only drives the CLI of an
+# Tailscale needs a system service and an account sign-in, so TISA Agent never installs it; it only drives the CLI of an
 # install the owner made. `tailscale serve --bg` stores the proxy in tailscaled itself, so it keeps working while
-# TISA BOT restarts and TISA BOT has no process to supervise, only a config to switch on and off.
+# TISA Agent restarts and TISA Agent has no process to supervise, only a config to switch on and off.
 
 TS_SERVE_TIMEOUT = 25
 TS_ENABLE_RE = re.compile(r"https://login\.tailscale\.com/\S+")
@@ -420,7 +420,7 @@ def _ts_env() -> dict:
     """Environment for every `tailscale` call (#1921).
 
     On macOS the standalone app's binary (/Applications/Tailscale.app/Contents/MacOS/Tailscale) only acts as the CLI
-    when started from a terminal or with TAILSCALE_BE_CLI=1. Under launchd (TISA BOT's LaunchAgent) it tries to open the
+    when started from a terminal or with TAILSCALE_BE_CLI=1. Under launchd (TISA Agent's LaunchAgent) it tries to open the
     GUI instead, prints "The Tailscale GUI failed to start" and no JSON, so the card showed "not signed in" while
     Tailscale was running. Every other tailscale binary ignores the variable."""
     return {**os.environ, "TAILSCALE_BE_CLI": "1"}
@@ -476,7 +476,7 @@ def tailscale_serve_on(binary: str, target: str) -> dict:
 
 
 def tailscale_serve_off(binary: str) -> bool:
-    """Remove only the :443 handler TISA BOT added, never the owner's other serve or funnel entries (`serve reset` would)."""
+    """Remove only the :443 handler TISA Agent added, never the owner's other serve or funnel entries (`serve reset` would)."""
     rc, _ = _ts_run(binary, ["serve", "--https=443", "off"], timeout=15)
     return rc == 0
 
@@ -564,7 +564,7 @@ class TunnelManager:
         hosts = [h for h, _ in self.ingress]
         mismatch = [s for _, s in self.ingress if s and not service_points_here(s)]
         url = self.url or (("https://" + hosts[0]) if hosts else "")
-        # V4.20: tên miền TISA BOT tự tạo qua API Cloudflare, có ngay trước khi cloudflared báo cấu hình.
+        # V4.20: tên miền TISA Agent tự tạo qua API Cloudflare, có ngay trước khi cloudflared báo cấu hình.
         if not url and sec.get("mode") == "token" and sec.get("hostname"):
             url = "https://" + str(sec.get("hostname")).strip()
         return {
@@ -634,16 +634,16 @@ class TunnelManager:
                                        "Cloudflare rejected this token. Paste it again or create a new tunnel.")
         elif "failed to request quick tunnel" in low or "failed to unmarshal quick tunnel" in low:
             self.error = localefmt.chu("Cloudflare chưa cấp được link nhanh (mạng chặn hoặc Cloudflare bận), "
-                                       "TISA BOT sẽ thử lại.",
+                                       "TISA Agent sẽ thử lại.",
                                        "Cloudflare could not hand out a quick link (network blocked or Cloudflare "
-                                       "busy); TISA BOT will retry.")
+                                       "busy); TISA Agent will retry.")
 
     def _command(self, binary: str, sec: dict):
         env = dict(os.environ)
         env.pop("TUNNEL_TOKEN", None)
         if self.mode == "token":
             env["TUNNEL_TOKEN"] = str(sec.get("token") or "")
-            # V4.20: tunnel TISA BOT tạo bằng đăng nhập Cloudflare (cert.pem) do máy quản cấu hình: chỉ đường bằng --url.
+            # V4.20: tunnel TISA Agent tạo bằng đăng nhập Cloudflare (cert.pem) do máy quản cấu hình: chỉ đường bằng --url.
             if sec.get("chay_url"):
                 return [binary, "tunnel", "--no-autoupdate", "run", "--url", local_target()], env
             return [binary, "tunnel", "--no-autoupdate", "run"], env
@@ -665,8 +665,8 @@ class TunnelManager:
                 print(f"[remote tunnel] supervisor: {type(e).__name__}: {e}", file=sys.stderr)
                 self._kill_proc()
                 self.state = "waiting"
-                self.error = localefmt.chu(f"Đường hầm gặp lỗi ({type(e).__name__}), TISA BOT đang mở lại.",
-                                           f"The tunnel hit an error ({type(e).__name__}); TISA BOT is reopening it.")
+                self.error = localefmt.chu(f"Đường hầm gặp lỗi ({type(e).__name__}), TISA Agent đang mở lại.",
+                                           f"The tunnel hit an error ({type(e).__name__}); TISA Agent is reopening it.")
                 n = 0 if time.time() - began > STABLE_AFTER else n + 1
                 if self._wait(stop, BACKOFF[min(n, len(BACKOFF) - 1)]):
                     return
@@ -688,8 +688,8 @@ class TunnelManager:
             st = read_state()
             if st is None:
                 self.state = "waiting"
-                self.error = localefmt.chu("Chưa đọc được cài đặt của TISA BOT, đang thử lại.",
-                                           "TISA BOT's settings cannot be read yet; trying again.")
+                self.error = localefmt.chu("Chưa đọc được cài đặt của TISA Agent, đang thử lại.",
+                                           "TISA Agent's settings cannot be read yet; trying again.")
                 if self._wait(stop, RECHECK_EVERY):
                     break
                 continue
@@ -701,8 +701,8 @@ class TunnelManager:
             if not password:
                 # No tunnel without a password. Wait for one instead of giving up, so the link comes back by itself.
                 self.state = "error"
-                self.error = localefmt.chu("Cần đặt mật khẩu đăng nhập trước khi mở TISA BOT ra Internet.",
-                                           "Set a login password before opening TISA BOT to the Internet.")
+                self.error = localefmt.chu("Cần đặt mật khẩu đăng nhập trước khi mở TISA Agent ra Internet.",
+                                           "Set a login password before opening TISA Agent to the Internet.")
                 if self._wait(stop, RECHECK_EVERY):
                     return
                 continue
@@ -728,7 +728,7 @@ class TunnelManager:
                     continue
             if stop.is_set():
                 break
-            kill_stray()        # one left by a killed TISA BOT: starting before autostart() would overwrite its pid and lose it
+            kill_stray()        # one left by a killed TISA Agent: starting before autostart() would overwrite its pid and lose it
             cmd, env = self._command(binary, sec)
             self.state, self.url, self.ingress, self.since = "starting", "", [], 0.0
             self.locations = {}
@@ -766,8 +766,8 @@ class TunnelManager:
                     dead = dead + 1 if edge_ready(self.metrics) is False else 0
                     if dead >= HEALTH_FAILS:
                         print("[remote tunnel] no edge connection, restarting cloudflared", file=sys.stderr)
-                        self.error = localefmt.chu("Đường hầm mất kết nối, TISA BOT đang nối lại.",
-                                                   "The tunnel lost its connection; TISA BOT is reconnecting.")
+                        self.error = localefmt.chu("Đường hầm mất kết nối, TISA Agent đang nối lại.",
+                                                   "The tunnel lost its connection; TISA Agent is reconnecting.")
                         break
             self._kill_proc()
             reader.join(3)
@@ -808,9 +808,9 @@ class TunnelManager:
             if info.get("backend") != "Running":
                 self.state = "waiting"
                 self.error = localefmt.chu("Tailscale trên máy này chưa đăng nhập hoặc đang tắt. Mở app Tailscale "
-                                           "để đăng nhập, TISA BOT tự thử lại.",
+                                           "để đăng nhập, TISA Agent tự thử lại.",
                                            "Tailscale on this computer is signed out or off. Open the Tailscale app "
-                                           "to sign in; TISA BOT retries on its own.")
+                                           "to sign in; TISA Agent retries on its own.")
                 if self._wait(stop, TS_RETRY_EVERY) or not self._still_allowed():
                     return
                 continue
@@ -826,9 +826,9 @@ class TunnelManager:
                 if self.enable_url:
                     self.state = "waiting"
                     self.error = localefmt.chu("Tailscale cần bật HTTPS cho mạng của bạn (làm một lần). Mở link "
-                                               "bên dưới, bấm Enable, TISA BOT tự thử lại.",
+                                               "bên dưới, bấm Enable, TISA Agent tự thử lại.",
                                                "Tailscale needs HTTPS switched on for your network (once). Open the "
-                                               "link below, click Enable, and TISA BOT retries on its own.")
+                                               "link below, click Enable, and TISA Agent retries on its own.")
                 else:
                     tail = res["output"].splitlines()[-1] if res["output"] else ""
                     self.state = "error"

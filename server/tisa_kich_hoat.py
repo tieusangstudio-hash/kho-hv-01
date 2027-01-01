@@ -1,4 +1,4 @@
-"""Kích hoạt TISA BOT theo học viên (V4.30).
+"""Kích hoạt TISA Agent theo học viên (V4.30).
 
 Hai vai:
 - MÁY CHỦ CẤP MÃ (M1 Max, M4 Pro của Học Viện): giữ danh sách học viên, tự so khớp, cấp mã, khoá/mở, đồng bộ với nhau.
@@ -109,7 +109,7 @@ def _doc_tep_may(p: Path) -> Optional[dict]:
 
 
 def _ban_sao_may() -> list:
-    """Hai bản sao: cạnh tệp chính, và trong thư mục người dùng (còn nguyên khi cài lại hay đổi thư mục TISA BOT)."""
+    """Hai bản sao: cạnh tệp chính, và trong thư mục người dùng (còn nguyên khi cài lại hay đổi thư mục TISA Agent)."""
     ra = [THU_MUC / "may.sao.json"]
     try:
         ra.append(Path.home() / ".tisa" / ("kich-hoat-%s.json" % may_id()[:16]))
@@ -367,7 +367,7 @@ def may_id() -> str:
             except OSError:
                 goc = ""
         elif sys.platform == "darwin":
-            lenh = "/usr/sbin/ioreg" if Path("/usr/sbin/ioreg").exists() else "ioreg"   # TISA BOT chạy nền có khi không có /usr/sbin trong PATH
+            lenh = "/usr/sbin/ioreg" if Path("/usr/sbin/ioreg").exists() else "ioreg"   # TISA Agent chạy nền có khi không có /usr/sbin trong PATH
             out = subprocess.run([lenh, "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True, timeout=5).stdout
             m = re.search(r'IOPlatformUUID"\s*=\s*"([^"]+)"', out)
             goc = m.group(1) if m else ""
@@ -441,7 +441,7 @@ def khop_sdt() -> bool:
 
 
 def may_da_dung() -> bool:
-    """Máy ĐÃ CÀI & dùng TISA BOT từ trước (không phải bản tải mới tinh).
+    """Máy ĐÃ CÀI & dùng TISA Agent từ trước (không phải bản tải mới tinh).
     Dựa vào các tệp dữ liệu lúc chạy đã tồn tại và cũ hơn ~2 ngày (bản clone mới chưa có)."""
     try:
         base = Path(os.getenv("TISA_STATE_DIR", str(Path(__file__).parent)))
@@ -732,7 +732,7 @@ def hub_dang_ky(b: dict) -> dict:
     may = str(b.get("may_id") or "")[:40]
     tm = re.sub(r"[^\w .\-]", "", str(b.get("may_ten") or ""))[:60]
     pb = str(b.get("phien_ban") or "")[:20]
-    cu = bool(b.get("cu"))   # máy đã cài TISA BOT từ trước (không phải bản tải mới tinh)
+    cu = bool(b.get("cu"))   # máy đã cài TISA Agent từ trước (không phải bản tải mới tinh)
     if not ten or not sdt_hop_le(sdt) or not khoa or not may:
         return {"ok": False, "error": "Vui lòng điền đủ Họ tên, Số điện thoại và Tên khoá học."}
     with _khoa_ghi, _db() as c:
@@ -1716,7 +1716,7 @@ class CongKichHoat:
             return await RedirectResponse("/tisa-kich-hoat/" + ("?tiep=" + quote(tiep, safe="/") if tiep != "/" else ""),
                                           status_code=302)(scope, receive, send)
         from starlette.responses import JSONResponse
-        return await JSONResponse({"error": "TISA BOT cần nhập thông tin để tiếp tục sử dụng.", "kich_hoat": True},
+        return await JSONResponse({"error": "TISA Agent cần nhập thông tin để tiếp tục sử dụng.", "kich_hoat": True},
                                   status_code=403)(scope, receive, send)
 
 
@@ -1944,7 +1944,7 @@ def gan(app, **deps) -> None:
             return JSONResponse(await chay(lambda: dat_nvb(str(b.get("id") or ""), xoa=True)))
         return loi("Việc không hợp lệ.")
 
-    # ---- trang của nhân viên bán hàng (vào bằng link riêng, không cần tài khoản TISA BOT)
+    # ---- trang của nhân viên bán hàng (vào bằng link riêng, không cần tài khoản TISA Agent)
     trang_ban = ROOT / "dashboard" / "tisa-ban-hang.html"
 
     @app.get("/tisa-kich-hoat/ban/")

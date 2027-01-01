@@ -108,11 +108,11 @@ def loi_de_hieu(nhat_ky: str) -> str:
     if ma in _MA_PHIEN_BAN:
         return localefmt.chu(
             "Máy này chưa tải được bộ đăng nhập Zalo: bộ nhớ tạm của npm (trình cài gói đi kèm Node.js) đang giữ danh sách "
-            "phiên bản cũ. TISA BOT đã tự tải lại nhưng chưa được. Cách sửa: mở Command Prompt (Windows) hoặc Terminal (macOS), "
+            "phiên bản cũ. TISA Agent đã tự tải lại nhưng chưa được. Cách sửa: mở Command Prompt (Windows) hoặc Terminal (macOS), "
             f"chạy lệnh \"{lenh_xoa}\" rồi bấm lại nút hiện mã QR. Nếu vẫn lỗi, chạy thêm "
             f"\"npm config set registry {REGISTRY_CHINH}\" rồi thử lại.",
             "This computer could not download the Zalo sign-in tool: the npm cache (npm comes with Node.js) holds an old list "
-            "of versions. TISA BOT already retried online without success. To fix it, open Command Prompt (Windows) or "
+            "of versions. TISA Agent already retried online without success. To fix it, open Command Prompt (Windows) or "
             f"Terminal (macOS), run \"{lenh_xoa}\" and press the QR button again. If it still fails, also run "
             f"\"npm config set registry {REGISTRY_CHINH}\" and try again.")
     if ma in _MA_MANG:
@@ -147,9 +147,9 @@ def loi_de_hieu(nhat_ky: str) -> str:
     if cu:
         return localefmt.chu(
             f"Node.js trên máy đang là bản {cu}, bộ đăng nhập Zalo cần bản 20 trở lên. Tải bản LTS tại nodejs.org, cài xong "
-            "khởi động lại TISA BOT rồi thử lại.",
+            "khởi động lại TISA Agent rồi thử lại.",
             f"This computer has Node.js {cu}; the Zalo sign-in tool needs version 20 or newer. Install the LTS version from "
-            "nodejs.org, restart TISA BOT and try again.")
+            "nodejs.org, restart TISA Agent and try again.")
     chi_tiet = _dong_cuoi(nhat_ky)
     return localefmt.chu("Đăng nhập chưa hoàn tất: bộ đăng nhập Zalo dừng trước khi ra mã QR. Bấm thử lại; vẫn lỗi thì "
                          "chụp màn hình này gửi Học Viện TISA.",
@@ -222,9 +222,9 @@ def _chay(sess, argv):
 
 def _loi_khong_chay(e):
     return localefmt.chu(f"Không chạy được Node.js (npx) trên máy này: {e}. Cài lại Node.js bản LTS tại nodejs.org rồi "
-                         "khởi động lại TISA BOT.",
+                         "khởi động lại TISA Agent.",
                          f"Could not run Node.js (npx) on this computer: {e}. Reinstall the Node.js LTS version from "
-                         "nodejs.org and restart TISA BOT.")
+                         "nodejs.org and restart TISA Agent.")
 
 
 def _chuan_bi(sess) -> bool:
@@ -236,8 +236,8 @@ def _chuan_bi(sess) -> bool:
     while True:
         argv = _lenh(sess, "--version")
         if not argv:
-            sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
-                                             "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")
+            sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA Agent - tải tại nodejs.org",
+                                             "Node.js 20+ (the npx command) must be installed on the machine running TISA Agent - download it at nodejs.org")
             return False
         sess.update(buoc="tai", buoc_luc=time.time())
         try:
@@ -308,8 +308,8 @@ def _mot_luot(sess):
     import json
     argv = _lenh(sess, "login", "--json")
     if not argv:
-        sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
-                                         "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")
+        sess["loi_cuoi"] = localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA Agent - tải tại nodejs.org",
+                                         "Node.js 20+ (the npx command) must be installed on the machine running TISA Agent - download it at nodejs.org")
         return "loi"
     sess.update(buoc="qr", buoc_luc=time.time(), het_gio_qr=False, qr_tu_anh=False)
     try:
@@ -538,8 +538,8 @@ def start(label=None, conn_id=None):
     if cu:
         return {"ok": True, "sid": cu}
     if not _npx_goc():
-        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
-                                                    "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")}
+        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA Agent - tải tại nodejs.org",
+                                                    "Node.js 20+ (the npx command) must be installed on the machine running TISA Agent - download it at nodejs.org")}
     sid = uuid.uuid4().hex[:10]
     slug = mcp_store._slugify(label or "zalo")
     home = str(STATE_DIR / "connector-home" / f"zalo-{slug}-{sid[:6]}")

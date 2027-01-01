@@ -1,11 +1,11 @@
 #!/bin/bash
-# Double-click in Finder to forget the TISA BOT login password, then set a new one in the app.
+# Double-click in Finder to forget the TISA Agent login password, then set a new one in the app.
 # Same logic as reset-auth.bat on Windows: tools/reset_auth.py.
 cd "$(dirname "$0")" || exit 1
 PY=".venv/bin/python"
 [ -x "$PY" ] || PY="$(command -v python3)"
 if [ -z "$PY" ]; then
-  echo "Khong thay Python - hay cai TISA BOT xong truoc. / Python not found - finish installing TISA BOT first."
+  echo "Khong thay Python - hay cai TISA Agent xong truoc. / Python not found - finish installing TISA Agent first."
   exit 1
 fi
 "$PY" tools/reset_auth.py

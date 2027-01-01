@@ -1,5 +1,5 @@
 // ============================================================
-// TISA BOT - Nhóm Code trên rail
+// TISA Agent - Nhóm Code trên rail
 //
 // console.js gọi window.TISACode.render(el, id) khi vào một trang thuộc nhóm Code, và
 // window.TISACode.roi() khi rời.
@@ -113,7 +113,7 @@
     });
   }
 
-  // Bảng màu theo tông của TISA BOT. xterm vẽ bằng canvas nên KHÔNG đọc được biến CSS - phải
+  // Bảng màu theo tông của TISA Agent. xterm vẽ bằng canvas nên KHÔNG đọc được biến CSS - phải
   // truyền màu vào tay, và đổi lại mỗi khi người dùng lật tông.
   function bangMau() {
     var sang = !!(window.tisaTheme && window.tisaTheme.isLight());
@@ -145,7 +145,7 @@
       .then(function (r) {
         // Lỗi HTTP vẫn kèm JSON hợp lệ ({"detail":"Not Found"}) nên r.json() không ném gì;
         // st.bat khi đó là undefined và màn hình báo nhầm rằng admin đã đặt TISA_TERMINAL=0.
-        // Hay gặp nhất khi server còn chạy code cũ chưa có route này -> phải restart TISA BOT.
+        // Hay gặp nhất khi server còn chạy code cũ chưa có route này -> phải restart TISA Agent.
         if (!r.ok) throw new Error(window.t("term.http_err", { status: r.status }));
         return r.json();
       })

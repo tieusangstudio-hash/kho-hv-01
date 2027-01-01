@@ -3,7 +3,7 @@
     GET  /tasks/stats?brain&from=YYYY-MM-DD&to=YYYY-MM-DD   (both days included, local time zone)
     POST /tasks/stats/minutes {brain, minutes: {kind: n}}    how many minutes the owner would spend on each kind of job
 
-What TISA BOT did comes from three places, since no single store keeps it:
+What TISA Agent did comes from three places, since no single store keeps it:
   - Kanban jobs: `task_events` of the Kanban store ("completed", "blocked", "retry_scheduled"), which survive the
     auto-archive of finished jobs;
   - loops: the markdown run log <brain>/TISA/loop-log/YYYY-MM-DD.md (headers carry the local time);
@@ -66,7 +66,7 @@ def _agent_slug(key: str) -> str:
     return p[2] if len(p) >= 3 and p[0] == "agent" else ""
 
 
-# ---------- what TISA BOT did ----------
+# ---------- what TISA Agent did ----------
 def kanban_events(store, root: str, since: float, until: float) -> list:
     """Finished, stopped and self-retried Kanban jobs of one brain between two times."""
     if store is None:
@@ -242,7 +242,7 @@ class TaskStats:
 
     def ai_events(self, brain: str, since: float, until: float, kanban: bool = True,
                   kanban_from: Optional[float] = None) -> list:
-        """What TISA BOT did between two times. `kanban=False` leaves the Kanban jobs out, for a caller that counts them
+        """What TISA Agent did between two times. `kanban=False` leaves the Kanban jobs out, for a caller that counts them
         another way (saved_total). `kanban_from`: the Kanban jobs are read from that time on only, for a caller that
         counts the earlier ones itself (the weekly bars of `compute`, kanban_done_count)."""
         root = str(Path(self.deps.brain_root(brain)).resolve())
@@ -303,7 +303,7 @@ class TaskStats:
         hstart = _ts(t - timedelta(days=83), tz)          # 12 weeks for the map
         lo = min(pstart, wstart, hstart)
         mins = self.minutes(brain)
-        # Before `pstart` only the weekly bars read what TISA BOT did, and they only count finished jobs: the Kanban
+        # Before `pstart` only the weekly bars read what TISA Agent did, and they only count finished jobs: the Kanban
         # jobs of those weeks are counted by the store (kanban_done_count) instead of being read one by one.
         ai_all = self.ai_events(brain, lo, end, kanban_from=pstart)
         kb_store = self.deps.task_store() if self.deps.task_store else None
@@ -420,7 +420,7 @@ class TaskStats:
                           for x in open_tasks if int(x.get("moves") or 0) >= 2), key=lambda x: -x["moves"])[:5]
         overdue = sum(1 for x in open_tasks if x.get("date") and x["date"] < today)
 
-        # Things TISA BOT could take over: jobs the owner keeps moving, and repeating chores they do by hand.
+        # Things TISA Agent could take over: jobs the owner keeps moving, and repeating chores they do by hand.
         ideas = [{"kind": "moved", "id": x["id"], "title": x["title"], "n": x["moves"], "minutes": mins["kanban"]}
                  for x in delayed[:2]]
         month_ago = now - 30 * 86400

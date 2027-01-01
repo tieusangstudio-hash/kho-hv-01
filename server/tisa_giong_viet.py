@@ -513,7 +513,7 @@ def chia(ds: list, cu: dict) -> dict:
             if not g:
                 tai = {x: sum(dem[v["id"]] for v in GIONG if v["gioi"] == x) / sum(1 for v in GIONG if v["gioi"] == x) for x in ("f", "m")}
                 g = "f" if tai["f"] <= tai["m"] else "m"
-            # GIONG xếp từ rõ nhất: bằng nhau thì lấy giọng rõ hơn. Giọng chính của TISA BOT để dành, chỉ dùng khi đã hết giọng.
+            # GIONG xếp từ rõ nhất: bằng nhau thì lấy giọng rõ hơn. Giọng chính của TISA Agent để dành, chỉ dùng khi đã hết giọng.
             gid = min((v for v in GIONG if v["gioi"] == g), key=lambda v: (dem[v["id"]] + (0.5 if v["id"] == CHINH else 0)))["id"]
             nhom.setdefault(n, gid)
             dem[gid] += 1

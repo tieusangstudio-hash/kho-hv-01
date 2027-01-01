@@ -13,8 +13,8 @@ Skill này là **cửa vào** của bộ Video Chuyên Gia. Người dùng gõ *
 
 ## Bước 1 — Chào, gửi trang mẫu, nói cách làm
 Trang mẫu `SKILL/trang-mau.html` đã **làm sẵn**, đi kèm bộ skill, có 2 cách xem: **clip mẫu khung ngang có âm thanh** (mặc định, video `GOC/tisa-edit-XX-*/demo/demo.mp4` dựng sẵn) và **xem nhanh graphic khung dọc** (graphic thật của 15 bộ nhúng sẵn trong tệp, chạy ngay). **Không chạy lệnh gì, không dựng video demo**: gửi link ngay.
-- **TISA BOT:** gửi đúng link markdown `[Mở trang xem 15 mẫu](/tisa-video/mau-edit/)`, **giữ nguyên dạng bắt đầu bằng `/`, KHÔNG thêm `http://127.0.0.1:7777` hay tên miền nào**: bấm vào là trình duyệt tự mở đúng địa chỉ học viên đang dùng (localhost, IP, tên miền, Cloudflare đều đúng). Link báo 404 nghĩa là TISA BOT chưa cập nhật: nhắc bấm **Cập nhật** rồi mở lại.
-- Kênh ngoài TISA BOT (Telegram, Zalo…) không hiểu link bắt đầu bằng `/`: gửi kèm tệp `SKILL/trang-mau.html` để học viên tải về mở (chạy được cả khi không có mạng).
+- **TISA Agent:** gửi đúng link markdown `[Mở trang xem 15 mẫu](/tisa-video/mau-edit/)`, **giữ nguyên dạng bắt đầu bằng `/`, KHÔNG thêm `http://127.0.0.1:7777` hay tên miền nào**: bấm vào là trình duyệt tự mở đúng địa chỉ học viên đang dùng (localhost, IP, tên miền, Cloudflare đều đúng). Link báo 404 nghĩa là TISA Agent chưa cập nhật: nhắc bấm **Cập nhật** rồi mở lại.
+- Kênh ngoài TISA Agent (Telegram, Zalo…) không hiểu link bắt đầu bằng `/`: gửi kèm tệp `SKILL/trang-mau.html` để học viên tải về mở (chạy được cả khi không có mạng).
 - Máy có trình duyệt (Claude Code, Codex): mở luôn tệp. Mac `open SKILL/trang-mau.html` · Windows `start "" "SKILL\trang-mau.html"` · Linux `xdg-open SKILL/trang-mau.html`.
 - ChatGPT / Claude đám mây: không mở được trình duyệt. Gửi ảnh `GOC/tisa-edit-XX-*/demo/graphic.jpg` của 4–6 mẫu hợp nhất kèm danh sách số bên dưới.
 - Chỉ khi vừa thêm mẫu mới (nhân bản 16+) mới chạy lại `python SKILL/scripts/trang_demo.py` để trang có thêm mẫu đó (mẫu chưa có bộ graphic HTML thì trang hiện video demo).

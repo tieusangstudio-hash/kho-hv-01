@@ -494,7 +494,7 @@ async def viet_lai(brain, slug, ten_cu="", ten_moi="", nganh="") -> dict:
         except Exception:  # noqa: BLE001
             ask = None
     if ask is None:
-        return {"ok": False, "error": "Chưa nối được AI (đăng nhập Claude hoặc ChatGPT trong TISA BOT) nên chưa viết lại được."}
+        return {"ok": False, "error": "Chưa nối được AI (đăng nhập Claude hoặc ChatGPT trong TISA Agent) nên chưa viết lại được."}
     cau = ("Công ty cũ: %s\nCông ty mới: %s%s\nTên cộng sự: %s\nVai trò cũ: %s\n\nLỜI DẶN CŨ:\n%s" % (
         ten_cu or "(không rõ tên)", ten_moi or "(công ty mới)", (" - ngành: %s" % nganh) if nganh else "",
         cur["meta"].get("name") or slug, vai, than[:LOI_DAN_DOC_TOI_DA]))

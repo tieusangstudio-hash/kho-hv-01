@@ -6,7 +6,7 @@ Làm được gì:
     chọn nền tảng nào thì chữ, lựa chọn và lời nhắc đổi theo nền tảng đó.
   - Gợi ý đối tượng (target) theo ngành: luật có sẵn, không gọi AI, trả ngay.
   - Tải lên hình, video (nhiều tệp), danh sách khách hàng; lưu trên máy chủ này.
-  - Quét kết nối: API đã nhập và kết nối MCP quảng cáo trong TISA BOT, để trang tự cập nhật khi nối xong.
+  - Quét kết nối: API đã nhập và kết nối MCP quảng cáo trong TISA Agent, để trang tự cập nhật khi nối xong.
   - Phiếu thiết lập đời 2 và lời nhờ trợ lý tạo chiến dịch. TRANG KHÔNG TỰ TẠO / BẬT QUẢNG CÁO: lời nhờ luôn yêu cầu tạo ở trạng
     thái tạm dừng và chờ chủ duyệt.
 
@@ -287,7 +287,7 @@ async def nhan_tep(request, loai: str, ten: str) -> dict:
     return tep_cong_khai(t)
 
 
-# ---------------------------------------------------------------- quét kết nối (API đã nhập và MCP trong TISA BOT)
+# ---------------------------------------------------------------- quét kết nối (API đã nhập và MCP trong TISA Agent)
 _LA_NEN = {"facebook": re.compile(r"(meta|facebook|fb).{0,14}ads|ads.{0,14}(meta|facebook)", re.I),
            "tiktok": re.compile(r"tiktok.{0,14}ads|ads.{0,14}tiktok", re.I), "google": re.compile(r"google.{0,3}ads", re.I)}
 
@@ -297,7 +297,7 @@ _CHI_DOC = re.compile(r"chỉ đọc|chi doc|read.?only", re.I)
 
 
 def _them_mcp_claude_code(out: dict) -> None:
-    """MCP anh đã kết nối bên CLAUDE CODE (Meta Ads...) TISA BOT dùng luôn (tisa_claude_mcp.py): đưa vào danh sách "đang dùng" của đúng nền tảng để thẻ báo "Đã nối".
+    """MCP anh đã kết nối bên CLAUDE CODE (Meta Ads...) TISA Agent dùng luôn (tisa_claude_mcp.py): đưa vào danh sách "đang dùng" của đúng nền tảng để thẻ báo "Đã nối".
     Lấy từ bản cất sẵn, không chạy `claude mcp list` ở đây (chậm); chưa có bản cất thì bắt đầu quét nền, lần tải sau có."""
     try:
         import tisa_claude_mcp as CM
@@ -522,7 +522,7 @@ _TRANG_QL = {"facebook": ("Meta Ads Manager", "https://adsmanager.facebook.com/"
 
 def tep_can_tai(p: dict, kem_duong: bool = False) -> list:
     """Các hình, video, tệp trong phiếu mà người làm thủ công cần tải về máy (cách 2): [{id, ten, loai, kich_thuoc, url}].
-    kem_duong=True (chỉ dùng trong lời nhờ TISA BOT, không trả ra trang) thêm đường dẫn thật trên máy để AI tải lên thẳng."""
+    kem_duong=True (chỉ dùng trong lời nhờ TISA Agent, không trả ra trang) thêm đường dẫn thật trên máy để AI tải lên thẳng."""
     ids = []
     for b in p.get("bai") or []:
         if b.get("media_id"):
@@ -561,7 +561,7 @@ def loi_nhac_chrome(p: dict, tep: list) -> str:
     if tep:
         L += ["FILE HÌNH, VIDEO: tôi đã tải về thư mục Tải về (Downloads) của máy, đúng các tên sau. Khi trang quảng cáo cần tải ảnh hoặc video lên thì chọn đúng các file này (dùng công cụ tải tệp lên):"]
         L += ["- %s (%s)" % (x["ten"], "video" if x["loai"] == "video" else "hình" if x["loai"] == "anh" else "tệp") for x in tep]
-        L += ["(Đường dẫn ghi là \"tệp trên máy này\" trong phiếu là vị trí bên TISA BOT; bạn chỉ cần dùng file cùng tên trong thư mục Tải về.)", ""]
+        L += ["(Đường dẫn ghi là \"tệp trên máy này\" trong phiếu là vị trí bên TISA Agent; bạn chỉ cần dùng file cùng tên trong thư mục Tải về.)", ""]
     else:
         L += ["FILE: phiếu này không có hình hay video cần tải lên. Nội dung chữ của bài nằm trong phiếu, bạn dán trực tiếp vào các ô tương ứng.", ""]
     L += ["QUY TẮC AN TOÀN, KHÔNG ĐƯỢC PHÁ:",
@@ -576,7 +576,7 @@ def loi_nhac_chrome(p: dict, tep: list) -> str:
 
 
 def loi_nhac_tisabot(p: dict) -> str:
-    """CÁCH 2 (V3.02): lời nhờ giao thẳng cho TISA BOT tự thao tác trên trang quản lý quảng cáo bằng trình duyệt đã chọn.
+    """CÁCH 2 (V3.02): lời nhờ giao thẳng cho TISA Agent tự thao tác trên trang quản lý quảng cáo bằng trình duyệt đã chọn.
     Không cần Claude, không cần tải tệp về: AI tải lên bằng đường dẫn thật trên máy (tisa_browser_do op=upload)."""
     nen = p["nen"]
     ten_nen = KHUNG[nen]["ten"]

@@ -1,4 +1,4 @@
-"""tisa_sao_luu.py - Sao lưu dữ liệu TISA BOT lên Google Drive và khôi phục (V4.53, chủ yêu cầu 12/12/2026).
+"""tisa_sao_luu.py - Sao lưu dữ liệu TISA Agent lên Google Drive và khôi phục (V4.53, chủ yêu cầu 12/12/2026).
 
 Chủ: "backup dữ liệu bộ não hệ thống tisabot những data quan trọng lên drive để trường hợp bị vấn đề hư máy tính không bị mất
 data ... cho phép cài thời gian backup ... không nhất thiết mỗi lần phải xuất lại toàn bộ data từ đầu, up gói đầu, hôm nay có
@@ -18,10 +18,10 @@ Skill và công cụ trong bộ não. KHÔNG sao lưu: mã nguồn (bản cập 
 tên có token/secret/cookie), hồ sơ trình duyệt có phiên đăng nhập, thư mục cài lại được (node_modules, .venv, .git, cache).
 Sau khi khôi phục, anh đăng nhập lại các kết nối (Drive, Facebook, Zalo...).
 
-Khôi phục an toàn: giải vào thư mục chờ `STATE_DIR/.khoi-phuc-cho/`, rồi TISA BOT tự khởi động lại; lúc khởi động (trước khi mở
+Khôi phục an toàn: giải vào thư mục chờ `STATE_DIR/.khoi-phuc-cho/`, rồi TISA Agent tự khởi động lại; lúc khởi động (trước khi mở
 cơ sở dữ liệu) `ap_dung_khoi_phuc_cho()` mới đặt tệp vào chỗ thật. Tệp hệ thống cũ bị thay được cất ở sao-luu/truoc-khoi-phuc/.
 
-Đi bằng kết nối Google Drive CHUNG của cả TISA BOT (tisa_drive_chung.py, trang /tisa-drive/), không có thao tác xóa trên Drive.
+Đi bằng kết nối Google Drive CHUNG của cả TISA Agent (tisa_drive_chung.py, trang /tisa-drive/), không có thao tác xóa trên Drive.
 Nối bằng ứng dụng Google Drive thì đóng xong phần nào đưa lên phần đó rồi bỏ bản tạm (V6.09), ổ đĩa không phải chứa trọn cả bản sao lưu.
 Cấu hình và sổ ở STATE_DIR/sao-luu/ (cau-hinh.json, trang-thai.json, chi-muc.json).
 """
@@ -56,16 +56,16 @@ MO_TA = "_tisa_sao_luu.json"
 PHAN_TOI_DA = int(os.getenv("TISA_SAO_LUU_PHAN_MB", "1024")) * 1024 * 1024
 CHUA_LAI = int(os.getenv("TISA_SAO_LUU_CHUA_MB", "3072")) * 1024 * 1024      # ổ phải còn trống chừng này trong lúc đóng gói
 CHO_LEN = 3600           # ổ sắp đầy thì đợi ứng dụng Google Drive đưa bớt lên mạng, tối đa chừng này giây
-TEN_THU_MUC = "TISA BOT - Sao lưu"
+TEN_THU_MUC = "TISA Agent - Sao lưu"
 CAC_TEN_THU_MUC = tuple(t + " - Sao lưu" for t in tisa_ten.CA_HAI)        # bản sao lưu có từ trước khi đổi tên vẫn tìm thấy
 RE_GOI = re.compile(r"goi-\d{4}-phan-\d{2}\.zip$")
-DOC_TRUOC = ("Bản sao lưu TISA BOT.\nKhôi phục: mở TISA BOT > Sao lưu dữ liệu > Khôi phục. Có thể tải cả thư mục này về (Drive nén thành .zip)"
+DOC_TRUOC = ("Bản sao lưu TISA Agent.\nKhôi phục: mở TISA Agent > Sao lưu dữ liệu > Khôi phục. Có thể tải cả thư mục này về (Drive nén thành .zip)"
              " rồi thả vào ô Khôi phục từ tệp.\nGói 1 là gói gốc, các gói sau chỉ chứa phần mới. Đừng xóa bớt gói ở giữa.\n")
 GOI_TOI_DA = 60          # quá số gói này trong một chuỗi thì tự làm gói gốc mới (khôi phục không phải giải quá nhiều gói)
 
 NHOM = {"he_thong": "Dữ liệu hệ thống", "bo_nao": "Bộ não", "ket_qua": "Kết quả và video", "skill": "Skill và công cụ"}
 NHOM_MO_TA = {
-    "he_thong": "Lịch sử chat, việc, nhóm Đội Quân, khách hàng, Hội nhóm, cài đặt, cộng sự... (cơ sở dữ liệu của TISA BOT)",
+    "he_thong": "Lịch sử chat, việc, nhóm Đội Quân, khách hàng, Hội nhóm, cài đặt, cộng sự... (cơ sở dữ liệu của TISA Agent)",
     "bo_nao": "Kiến thức, ghi nhớ, hồ sơ doanh nghiệp, văn phòng AI, tệp đính kèm",
     "ket_qua": "Thành phẩm đội AI làm (04-ket-qua) và dự án video",
     "skill": "Skill và công cụ đã cài trong bộ não (kể cả skill anh tự tạo)",
@@ -371,7 +371,7 @@ def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict,
 def _drive():
     import tisa_drive as D
     import tisa_drive_chung as C
-    return D, C.mo()            # Drive đang nối chung cho cả TISA BOT (trang Google Drive)
+    return D, C.mo()            # Drive đang nối chung cho cả TISA Agent (trang Google Drive)
 
 
 def _goi_day() -> None:
@@ -647,7 +647,7 @@ def kiem_goi(goi_ds: list) -> dict:
             continue
         theo.setdefault(m["chuoi"], {}).setdefault(int(m["goi"]), []).append((m, p))
     if not theo:
-        raise ValueError("Không thấy gói sao lưu TISA BOT nào trong tệp đã đưa vào (tệp có tên dạng goi-0001-phan-01.zip).")
+        raise ValueError("Không thấy gói sao lưu TISA Agent nào trong tệp đã đưa vào (tệp có tên dạng goi-0001-phan-01.zip).")
     ma = max(theo, key=lambda k: (k, max(theo[k])))
     goi = theo[ma]
     ket: list = []
@@ -720,7 +720,7 @@ def _giai_vao_cho(kq: dict) -> dict:
 
 
 def _ket_thuc_khoi_phuc(kq: dict) -> dict:
-    _buoc("Khởi động lại TISA BOT để đặt dữ liệu vào chỗ", 95)
+    _buoc("Khởi động lại TISA Agent để đặt dữ liệu vào chỗ", 95)
     try:
         import tisa_khoi_dong_lai
         tisa_khoi_dong_lai.hen_khoi_dong_lai("khôi phục bản sao lưu")
@@ -758,7 +758,7 @@ def _tim_chuoi_drive(d, D, ma: str) -> str:
                          key=lambda x: x["name"])
             if con:
                 return con[-1]["id"]
-    raise ValueError("Thư mục này không có bản sao lưu TISA BOT (thư mục Chuoi-... chứa các tệp goi-0001-phan-01.zip).")
+    raise ValueError("Thư mục này không có bản sao lưu TISA Agent (thư mục Chuoi-... chứa các tệp goi-0001-phan-01.zip).")
 
 
 def khoi_phuc_tu_drive(ma: str) -> dict:

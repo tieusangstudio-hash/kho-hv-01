@@ -105,7 +105,7 @@ def _connector_cua_app() -> list:
         ra = []
         for cid, c in (mcp_catalog.tat_ca() or {}).items():
             # Chạy LỆNH thì là bậc code, dù không một dòng Python nào: `transport: stdio` khiến
-            # TISA BOT chạy `npx` với toàn bộ biến môi trường của máy chủ.
+            # TISA Agent chạy `npx` với toàn bộ biến môi trường của máy chủ.
             code = str(c.get("transport") or "http").lower() == "stdio" or bool(c.get("command"))
             nhom = str(c.get("category") or "Khác")
             ra.append({
@@ -186,8 +186,8 @@ def _tu_choi():
                          "error": localefmt.chu("TISA Store cần mật khẩu đăng nhập. Đặt mật khẩu ở trang Tài khoản rồi đăng nhập.",
                                                 "TISA Store needs a sign-in password. Set one on the Account page, then sign in.")
                          if no_password else
-                         localefmt.chu("Cần đăng nhập vào TISA BOT để quản lý gói.",
-                                       "Sign in to TISA BOT to manage packs.")},
+                         localefmt.chu("Cần đăng nhập vào TISA Agent để quản lý gói.",
+                                       "Sign in to TISA Agent to manage packs.")},
                         status_code=401)
 
 
@@ -377,7 +377,7 @@ def _make_router() -> APIRouter:
             g["nhom"] = _nhom(g)
         # Connector đi kèm app cũng hiện TRONG kho, đánh dấu sẵn là đã cài. Người dùng không
         # phân biệt "thứ ship theo app" với "thứ tải từ kho" - họ chỉ muốn một chỗ để nhìn xem
-        # TISA BOT nối được với cái gì. Trộn vào đây thì lưới Kết nối của kho có đủ mặt hàng ngay
+        # TISA Agent nối được với cái gì. Trộn vào đây thì lưới Kết nối của kho có đủ mặt hàng ngay
         # từ ngày đầu, thay vì trống trơn cho tới khi ai đó phát hành gói connector.
         #
         # Chúng KHÔNG tải về từ đâu cả (`download.url` rỗng), và gỡ chúng đi qua `core_off`
@@ -399,7 +399,7 @@ def _make_router() -> APIRouter:
         except packs_fetch.LoiTai as e:
             return JSONResponse({"ok": False, "stage": "download", "error": str(e)},
                                 status_code=400)
-        # (The core's store lives at two homes; TISA BOT has one, GitHub): a download that fails on one is asked from
+        # (The core's store lives at two homes; TISA Agent has one, GitHub): a download that fails on one is asked from
         # the other, and the fingerprint check below still decides whether the bytes are the ones the store published.
         first_error = None
         for candidate in [url] + packs_fetch.store_alternates(url):

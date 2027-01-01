@@ -1,7 +1,7 @@
 """A small Chrome DevTools Protocol client for the Browser page (browser_panel.py).
 
 Why not Playwright: the Browser page needs only a handful of CDP commands (tabs, screencast, input, cookies), the
-Python Playwright package is not a dependency of TISA BOT, and the Playwright MCP the AI drives is a separate browser
+Python Playwright package is not a dependency of TISA Agent, and the Playwright MCP the AI drives is a separate browser
 on purpose (docs/dev/2026-12-trinh-duyet-tren-tisa-spec.txt, D1 and D6).
 
 Two transports:

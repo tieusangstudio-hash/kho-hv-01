@@ -1,6 +1,6 @@
-"""Mở tệp kết quả bằng ứng dụng trên chính máy chủ TISA BOT (bộ TISA).
+"""Mở tệp kết quả bằng ứng dụng trên chính máy chủ TISA Agent (bộ TISA).
 
-Bấm link slide/Word/Excel trong chat trên máy tính đang chạy TISA BOT thì mở thẳng bằng PowerPoint,
+Bấm link slide/Word/Excel trong chat trên máy tính đang chạy TISA Agent thì mở thẳng bằng PowerPoint,
 Word, Excel..., hoặc mở thư mục chứa tệp, không phải tải về. Máy khác vào qua tên miền vẫn tải về như cũ.
 
 Hàng rào:
@@ -10,12 +10,12 @@ Hàng rào:
 - Đường dẫn khoá trong bộ não (_safe_serve_path). Chỉ mở bằng ứng dụng các đuôi tài liệu, ảnh, âm thanh,
   video; tệp chạy được (.app, .command, .sh, .exe...) chỉ được "mở thư mục", không bao giờ chạy.
 
-"Máy này" (V5.30): chủ ngồi ngay máy chạy TISA BOT nhưng mở bằng tên miền thì máy chủ không tự biết. Bấm "Đây là máy chạy
-TISA BOT" một lần: máy chủ mở một trang xác nhận trên màn hình của CHÍNH NÓ, kèm con số trùng với số đang hiện trong trang chủ
+"Máy này" (V5.30): chủ ngồi ngay máy chạy TISA Agent nhưng mở bằng tên miền thì máy chủ không tự biết. Bấm "Đây là máy chạy
+TISA Agent" một lần: máy chủ mở một trang xác nhận trên màn hình của CHÍNH NÓ, kèm con số trùng với số đang hiện trong trang chủ
 đang dùng. Ai ngồi trước màn hình đó bấm Đúng thì trình duyệt kia được nhớ là "đang ngồi ở máy này". Người ở xa không bấm được vì
 trang xác nhận chỉ nhận từ 127.0.0.1.
 
-V6.24: ô chat cũng mở thẳng trên máy như Kho tệp. Trình duyệt nào từng mở TISA BOT bằng 127.0.0.1 thì tự được nhớ luôn cho địa chỉ công khai
+V6.24: ô chat cũng mở thẳng trên máy như Kho tệp. Trình duyệt nào từng mở TISA Agent bằng 127.0.0.1 thì tự được nhớ luôn cho địa chỉ công khai
 của máy đó (vé một lần, chỉ phát cho 127.0.0.1), nên vào bằng tên miền ngay trên máy cũng mở thẳng mà không phải bấm xác nhận.
 """
 import asyncio
@@ -169,7 +169,7 @@ def co_man_hinh() -> bool:
 
 
 def _trang_xn(noi_dung: str) -> HTMLResponse:
-    return HTMLResponse("""<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TISA BOT</title>
+    return HTMLResponse("""<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TISA Agent</title>
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#faf7f2;color:#241c15}
 main{max-width:430px;margin:20px;padding:28px;border-radius:20px;background:#fff;box-shadow:0 10px 40px #0001;text-align:center}h1{font-size:21px;margin:0 0 10px;line-height:1.35}
 .so{font-size:44px;font-weight:800;letter-spacing:8px;color:#e85d1f;margin:12px 0}p{margin:8px 0;color:#6b5d50}button{width:100%;padding:14px;border:0;border-radius:12px;background:#e85d1f;color:#fff;
@@ -309,7 +309,7 @@ def gan(app, safe_path, brain_root):
         if request.headers.get("sec-fetch-site") not in (None, "", "same-origin"):
             return JSONResponse({"ok": False, "error": "Yêu cầu không hợp lệ"}, status_code=403)
         if not co_man_hinh():
-            return JSONResponse({"ok": False, "error": "TISA BOT đang chạy trên máy không có màn hình"}, status_code=400)
+            return JSONResponse({"ok": False, "error": "TISA Agent đang chạy trên máy không có màn hình"}, status_code=400)
         nay = time.time()
         with _khoa:
             for k in [k for k, v in _cho.items() if nay - v["t"] > 300]:
@@ -345,11 +345,11 @@ def gan(app, safe_path, brain_root):
     async def _mn_xem(request: Request, x: str = Query("")):
         """Trang hiện trên màn hình máy chủ. Mở từ ngoài vào thì bị từ chối."""
         if not _ngay_tai_may(request):
-            return HTMLResponse("Trang này chỉ mở được trên máy đang chạy TISA BOT", status_code=403)
+            return HTMLResponse("Trang này chỉ mở được trên máy đang chạy TISA Agent", status_code=403)
         v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
         if not v or time.time() - v["t"] > 300:
-            return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA BOT và bấm lại.</p>")
-        return _trang_xn("<h1>Bạn đang ngồi ngay máy này và mở tệp trong TISA BOT?</h1><p>So con số này với số đang hiện ở trang TISA BOT:</p><div class='so'>" + v["so"] +
+            return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA Agent và bấm lại.</p>")
+        return _trang_xn("<h1>Bạn đang ngồi ngay máy này và mở tệp trong TISA Agent?</h1><p>So con số này với số đang hiện ở trang TISA Agent:</p><div class='so'>" + v["so"] +
                          "</div><p>Đúng số thì bấm nút dưới. Từ đó bấm vào tệp là mở ngay bằng ứng dụng trên máy, không phải tải về.</p>"
                          "<form method='post' action='/tisa-mo-tep/may-nay/xac-nhan?x=" + v["xn"] + "'><button>Đúng, tôi đang ngồi ở máy này</button></form>"
                          "<p>Nếu không phải bạn bấm, đóng cửa sổ này lại là được.</p>")
@@ -357,18 +357,18 @@ def gan(app, safe_path, brain_root):
     @app.post("/tisa-mo-tep/may-nay/xac-nhan")
     async def _mn_nhan(request: Request, x: str = Query("")):
         if not tren_may_chu(request) or request.headers.get("sec-fetch-site") != "same-origin":
-            return HTMLResponse("Trang này chỉ dùng được trên máy đang chạy TISA BOT", status_code=403)
+            return HTMLResponse("Trang này chỉ dùng được trên máy đang chạy TISA Agent", status_code=403)
         with _khoa:
             v = next((v for v in _cho.values() if secrets.compare_digest(v["xn"], x)), None) if x.isascii() else None
             if not v or time.time() - v["t"] > 300:
-                return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA BOT và bấm lại.</p>")
+                return _trang_xn("<h1>Lời mời này đã hết hạn</h1><p>Quay lại trang TISA Agent và bấm lại.</p>")
             v["xong"] = True
-        return _trang_xn("<h1>Xong rồi</h1><p>Đóng cửa sổ này và quay lại TISA BOT. Từ giờ bấm vào tệp là mở ngay trên máy.</p>")
+        return _trang_xn("<h1>Xong rồi</h1><p>Đóng cửa sổ này và quay lại TISA Agent. Từ giờ bấm vào tệp là mở ngay trên máy.</p>")
 
     @app.post("/tisa-mo-tep")
     async def _mo_tep(request: Request):
         if not ngoi_o_may_nay(request):
-            return JSONResponse({"ok": False, "error": "Chỉ mở được trên máy đang chạy TISA BOT"}, status_code=403)
+            return JSONResponse({"ok": False, "error": "Chỉ mở được trên máy đang chạy TISA Agent"}, status_code=403)
         try:
             body = await request.json()
         except Exception:  # noqa: BLE001

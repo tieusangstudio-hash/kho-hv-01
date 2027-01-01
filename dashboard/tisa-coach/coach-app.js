@@ -123,7 +123,7 @@
     return Object.keys(v).map(function (k) { var x = v[k]; if (x == null || x === "" || (Array.isArray(x) && !x.length)) return ""; return typeof x === "object" ? lui + "**" + nhan(k) + "**:\n" + mdTu(x, sau + 1) : lui + "**" + nhan(k) + "**: " + x; }).filter(Boolean).join("\n");
   }
   function tepBoNao() {
-    var st = trangThai(), o = TC.tinh(vaoTC()), pr = TC.pheu(o, vaoPheu()), dau = function (t) { return "# " + t + "\n\n_Đồng bộ tự động từ Coach 1:1 (TISA BOT), " + new Date().toLocaleString("vi-VN") + ". Sửa trong Coach 1:1, file này tự cập nhật._\n\n"; };
+    var st = trangThai(), o = TC.tinh(vaoTC()), pr = TC.pheu(o, vaoPheu()), dau = function (t) { return "# " + t + "\n\n_Đồng bộ tự động từ Coach 1:1 (TISA Agent), " + new Date().toLocaleString("vi-VN") + ". Sửa trong Coach 1:1, file này tự cập nhật._\n\n"; };
     var bai = function (n) {
       var gv = (X("gv" + n) || []).filter(function (g) { return (g.van_de || "").trim(); }), gh = X("ghim" + n) || [];
       return (F("bai." + n).trim() ? "\n\n## Bài làm chặng " + SO(n) + "\n\n" + F("bai." + n).trim() : "") +
@@ -416,7 +416,7 @@
       if (ap) { SEQ_LT = ap.seq; DS_LT = moi; if (xong) xong(); veLoTrinh(); return; }
       if (xung) { SEQ_LT = xung.seq; try { DS_LT = (JSON.parse(xung.v) || {}).ds || []; } catch (e) { DS_LT = []; } toast("Danh sách lộ trình vừa đổi ở máy khác, thử lại.", true); veLoTrinh(); return; }
       var tu = (j.rejected || [])[0];
-      toast(tu && tu.why === "khóa" ? "Máy trung tâm của thầy chưa lên bản mới nên chưa lưu được lộ trình mới. Thầy cập nhật TISA BOT trên máy trung tâm (Cài đặt, Cập nhật) rồi thử lại." : (j.error || "Chưa lưu được danh sách lộ trình."), true);
+      toast(tu && tu.why === "khóa" ? "Máy trung tâm của thầy chưa lên bản mới nên chưa lưu được lộ trình mới. Thầy cập nhật TISA Agent trên máy trung tâm (Cài đặt, Cập nhật) rồi thử lại." : (j.error || "Chưa lưu được danh sách lộ trình."), true);
     }, function () { toast("Mất kết nối.", true); });
   }
   function taiDsLT() {
@@ -534,7 +534,7 @@
         '<div class="kd-gd-ten">Giai đoạn ' + (i + 1) + "</div><h4>" + esc(g[0]) + '</h4><p class="kd-hoi">“' + esc(ct.hoi) + '”</p><div class="kd-chs">' + g[1].map(chipCh).join("") + '</div><div class="kd-ra"><b>Bạn có trong tay</b>' + esc(ct.ra) + "</div></div>";
     }).join("");
     var buoc = [["📖", "Hiểu chặng", "Đọc 2 phút: chặng này giúp gì"], ["✨", "Làm cùng AI", "Trả lời câu hỏi hoặc bấm Gợi ý, AI Agent làm phần nặng"], ["🧩", "Gỡ vướng", "Kẹt chỗ nào, AI đưa 10 cách, chọn 1"], ["📌", "Bài thầy giao", "Hoàn thành bài bắt buộc và bài thầy giao thêm"], ["🏁", "Tổng kết, nộp", "Xem lại một trang, nộp thầy duyệt"], ["✅", "Thầy duyệt", "Cho qua hoặc góp ý, chặng sau tự mở"]];
-    return '<div class="kd-hero"><div class="kd-hero-nd"><span class="kd-nhan">Coach 1:1 · TISA BOT</span><h2>Chào ' + esc(ten) + ", cùng xây một cỗ máy bán hàng <em>tự chạy</em> cho doanh nghiệp của mình</h2>" +
+    return '<div class="kd-hero"><div class="kd-hero-nd"><span class="kd-nhan">Coach 1:1 · TISA Agent</span><h2>Chào ' + esc(ten) + ", cùng xây một cỗ máy bán hàng <em>tự chạy</em> cho doanh nghiệp của mình</h2>" +
       "<p>Không học lý thuyết suông. Mỗi chặng anh/chị làm thật trên chính doanh nghiệp của mình, có AI làm cùng từng bước và thầy duyệt trước khi đi tiếp. Đi hết lộ trình là có đủ khách, sản phẩm, con số, nội dung, kịch bản chốt và quảng cáo chạy được.</p>" +
       '<div class="kd-so-lieu"><div><b>' + st.tong + '</b><small>chặng làm thật</small></div><div><b>6</b><small>giai đoạn</small></div><div><b>1</b><small>trợ lý AI đọc hết hồ sơ</small></div><div><b>1:1</b><small>thầy kèm riêng</small></div></div></div>' +
       (st.hien !== 1 || st[1].qua ? '<button class="kd-tiep" data-di="' + st.hien + '"><small>Đang làm</small><b>Chặng ' + cur.so + ": " + esc(cur.ten) + "</b><span>Vào làm tiếp →</span></button>" : "") + "</div>" +
@@ -590,7 +590,7 @@
       if (b.dataset.tlmChon != null) {
         var v = b.dataset.tlmChon ? JSON.parse(b.dataset.tlmChon) : null, r = MODEL && MODEL.reasoning;
         MODEL = v ? { provider: v.provider, model: v.model } : {}; if (r) MODEL.reasoning = r; luuModel(); veModel();
-        toast(v ? "Từ giờ Trợ lý và các gợi ý AI dùng " + (v.model ? tenModel(v.model) : b.textContent) + "." : "Đã về model chính của TISA BOT."); return;
+        toast(v ? "Từ giờ Trợ lý và các gợi ý AI dùng " + (v.model ? tenModel(v.model) : b.textContent) + "." : "Đã về model chính của TISA Agent."); return;
       }
       if (b.dataset.tlmMuc) { MODEL = MODEL || {}; MODEL.reasoning = b.dataset.tlmMuc; luuModel(); veModel(); toast("Mức suy nghĩ: " + b.textContent + "."); }
     });
@@ -1083,10 +1083,10 @@
   function X(k) { return (D.hs_main.x || {})[k]; }
   function datX(k, v) { dat("hs_main", "x|" + k, v); }
   function dong(t) { return String(t || "").split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
-  function oApify() { // token Apify lấy từ phần Kết nối của TISA BOT, trang không hỏi token
-    if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ TISA BOT đã kết nối Apify' + (AP.mcp ? " (qua Apify MCP ở phần Kết nối)" : "") + ', quét được ngay.</p>';
-    if (!suaDuoc(CHON)) return '<p class="goi-y" style="margin:0 0 8px">Chặng này dùng kết nối Apify ở phần Kết nối của TISA BOT.</p>';
-    return '<div class="cb vang" style="margin-bottom:10px"><b>TISA BOT chưa có token Apify.</b> Vào phần <b>Kết nối</b> của TISA BOT, kết nối Apify (thẻ Apify hoặc Apify MCP) (thẻ Apify bằng <b>API token</b> lấy ở console.apify.com, mục Settings, Integrations, hoặc thêm <b>Apify MCP</b> kiểu đăng nhập tài khoản). Coach tự dùng kết nối đó. Xong bấm <button class="ai-nho" data-c45="kiem-apify">Kiểm tra lại</button>. Chưa có Apify vẫn làm được: AI vẽ chân dung dạng giả định.</div>';
+  function oApify() { // token Apify lấy từ phần Kết nối của TISA Agent, trang không hỏi token
+    if (AP.co) return '<p class="goi-y" style="margin:0 0 8px">✓ TISA Agent đã kết nối Apify' + (AP.mcp ? " (qua Apify MCP ở phần Kết nối)" : "") + ', quét được ngay.</p>';
+    if (!suaDuoc(CHON)) return '<p class="goi-y" style="margin:0 0 8px">Chặng này dùng kết nối Apify ở phần Kết nối của TISA Agent.</p>';
+    return '<div class="cb vang" style="margin-bottom:10px"><b>TISA Agent chưa có token Apify.</b> Vào phần <b>Kết nối</b> của TISA Agent, kết nối Apify (thẻ Apify hoặc Apify MCP) (thẻ Apify bằng <b>API token</b> lấy ở console.apify.com, mục Settings, Integrations, hoặc thêm <b>Apify MCP</b> kiểu đăng nhập tài khoản). Coach tự dùng kết nối đó. Xong bấm <button class="ai-nho" data-c45="kiem-apify">Kiểm tra lại</button>. Chưa có Apify vẫn làm được: AI vẽ chân dung dạng giả định.</div>';
   }
   function trangQuet(tho) {
     if (!tho) return "";
@@ -1267,7 +1267,7 @@
       return '<div class="cs-o"><b>' + esc(c.ten) + "</b><small>" + esc(c.vai_tro || "") + "</small><p>" + esc(c.viec || "") + "</p>" +
         '<details><summary>Bản hướng dẫn cho cộng sự</summary><div class="cs-hd">' + esc(c.huong_dan || "").replace(/\n/g, "<br>") + "</div></details>" +
         (tao ? '<div class="cb xanh" style="margin:6px 0 0">✓ Đã tạo trong Đội Quân AI ' + esc(luc(tao.luc)) + (tao.ten ? " (" + esc(tao.ten) + ")" : "") + (!ADMIN && !CFG.thu_hv && tao.slug ? ' <button class="ai-nho" data-mo-cs="' + esc(tao.slug) + '">Mở trò chuyện</button>' : "") + "</div>"
-          : (ADMIN || CFG.thu_hv ? '<p class="goi-y" style="margin:6px 0 0">Học viên bấm nút tạo trên TISA BOT của họ, cộng sự sẽ nằm trong Đội Quân AI của học viên.</p>' : '<button class="ca-btn nho chinh" data-cong-su="' + key + '"' + (suaDuoc(n) ? "" : " disabled") + ">+ Tạo cộng sự này trong Đội Quân AI</button>")) + "</div>";
+          : (ADMIN || CFG.thu_hv ? '<p class="goi-y" style="margin:6px 0 0">Học viên bấm nút tạo trên TISA Agent của họ, cộng sự sẽ nằm trong Đội Quân AI của học viên.</p>' : '<button class="ca-btn nho chinh" data-cong-su="' + key + '"' + (suaDuoc(n) ? "" : " disabled") + ">+ Tạo cộng sự này trong Đội Quân AI</button>")) + "</div>";
     }).join("") + "</div>";
   }
   // ------------------------------------------------------------------ chặng 6 chia phần (V3.99)
@@ -1565,7 +1565,7 @@
         (m.length ? "<h2>Bảng màu</h2><div class=\"mau\">" + m.map(function (x) { var hx = hexOk(x.hex); return "<div><i style=\"background:" + hx + '"></i><b>' + esc(x.ten || "") + "</b><br><small>" + esc(hx) + (VAI_MAU[x.vai_tro] ? " · " + VAI_MAU[x.vai_tro] : "") + "<br>" + esc(x.dung || "") + "</small></div>"; }).join("") + "</div>" + ((ch.mau || {}).ty_le ? "<p><small>Tỷ lệ dùng: " + esc(ch.mau.ty_le) + "</small></p>" : "") : "") +
         (f.tieu_de ? '<h2>Font chữ</h2><div class="k"><p style="font-family:\'' + esc(f.tieu_de) + '\';font-size:28px;margin:0">' + esc(f.tieu_de) + ": Tiêu đề tiếng Việt</p><p style=\"font-family:'" + esc(f.noi_dung || "") + "'\">" + esc(f.noi_dung || "") + ": Chữ nội dung, đọc dễ trên điện thoại. Đặt lịch ngay hôm nay.</p>" + muc("Cách dùng", f.dung) + "</div>" : "") +
         TH_PHAN.filter(function (p) { return ["tai_san", "mau", "font"].indexOf(p[0]) < 0; }).map(phan).join("") +
-        '<p style="margin-top:40px"><small>Tạo từ Coach 1:1 trên TISA BOT, ' + new Date().toLocaleDateString("vi-VN") + ".</small></p></main></body></html>";
+        '<p style="margin-top:40px"><small>Tạo từ Coach 1:1 trên TISA Agent, ' + new Date().toLocaleDateString("vi-VN") + ".</small></p></main></body></html>";
       return { ten: ten, html: html };
     });
   }
@@ -1653,7 +1653,7 @@
       '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="html-7"' + (sua && k ? "" : " disabled") + ">🛠 " + (html ? "Dựng lại trang" : "AI dựng trang") + "</button>" + (AP.dang === "html-7" ? '<span class="dang-cho">AI đang viết trang, khoảng 1 đến 2 phút…</span>' : "") +
       (html ? '<button class="ca-btn vien" data-c45="tai-7">⬇ Tải file HTML</button>' : "") + "</div>" + (!k ? '<p class="goi-y">Lên kế hoạch ở bước 1 trước.</p>' : "") +
       (html ? '<div class="lp-khung"><iframe id="lp-xem" sandbox="" title="Xem trước leadpage"></iframe></div>' +
-        '<p class="goi-y">Đưa lên mạng: mở <b>Hỏi nhanh</b> trong TISA BOT, gửi file vừa tải và nhắn "đưa trang này lên mạng bằng Vercel". Form đang để trống chỗ nhận dữ liệu, nhờ TISA BOT nối với Google Sheets hoặc Zalo khi đưa lên.</p>' : "") +
+        '<p class="goi-y">Đưa lên mạng: mở <b>Hỏi nhanh</b> trong TISA Agent, gửi file vừa tải và nhắn "đưa trang này lên mạng bằng Vercel". Form đang để trống chỗ nhận dữ liệu, nhờ TISA Agent nối với Google Sheets hoặc Zalo khi đưa lên.</p>' : "") +
       veDangWeb(sua) +
       '<label style="font-weight:600;font-size:13.5px;display:block;margin-top:8px">Link trang sau khi đưa lên mạng</label><input data-f="c7.link" value="' + esc(F("c7.link")) + '" placeholder="https://…" style="width:100%;border:1px solid #ddd6f3;border-radius:10px;padding:8px 10px"' + (sua ? "" : " disabled") + "></div>";
     return h + baiLam(7, sua);
@@ -1667,7 +1667,7 @@
         "<h4>💬 Kịch bản Zalo nhắc 3 lần</h4>" + (k.zalo || []).map(function (z) { return '<div class="tin"><b>' + esc(z.lan) + nutChep(z.tin) + "</b><div>" + esc(z.tin).replace(/\n/g, "<br>") + "</div></div>"; }).join("") +
         "<h4>🛍 Bán thêm cho khách cũ</h4>" + (k.ban_them || []).map(function (z) { return '<div class="tin"><b>' + esc(z.khi) + nutChep(z.tin) + "</b><div>" + esc(z.tin).replace(/\n/g, "<br>") + "</div></div>"; }).join("") +
         "<h4>🤖 Câu trả lời tự động cho chatbot</h4>" + ((k.chatbot || []).length ? '<table class="ct">' + k.chatbot.map(function (x) { return "<tr><td><b>" + esc(x.hoi) + "</b></td><td>" + esc(x.tra_loi) + "</td></tr>"; }).join("") + "</table>" : "") +
-        '<p class="goi-y">Muốn chatbot trả lời thật trên Fanpage, Zalo: vào mục <b>Chatbot</b> của TISA BOT, dán các câu trên vào phần kiến thức.</p>' +
+        '<p class="goi-y">Muốn chatbot trả lời thật trên Fanpage, Zalo: vào mục <b>Chatbot</b> của TISA Agent, dán các câu trên vào phần kiến thức.</p>' +
         ((k.phan_viec || []).length ? "<h4>🧭 Phân việc</h4>" + ul(k.phan_viec.map(function (x) { return x.ai + ": " + x.viec; })) : "") + ((k.chi_so || []).length ? "<h4>📊 Chỉ số</h4>" + ul(k.chi_so) : "") +
         veCongSu(8, k.cong_su) + "</div>";
     }
@@ -1684,11 +1684,11 @@
       "<h4>📝 Mẫu quảng cáo</h4>" + (k.mau_qc || []).map(function (m) { return '<div class="tin"><b>' + esc(m.tieu_de) + nutChep(m.tieu_de + "\n\n" + m.noi_dung) + "</b><div>" + esc(m.noi_dung || "").replace(/\n/g, "<br>") + "</div><small>Hình: " + esc(m.hinh || "") + " · Nút: " + esc(m.cta || "") + "</small></div>"; }).join("") +
       (k.nguong ? "<h4>🚦 Ngưỡng theo AI</h4>" + ul(["Tắt: " + (k.nguong.tat || ""), "Giữ: " + (k.nguong.giu || ""), "Tăng: " + (k.nguong.tang || "")]) : "") +
       (k.lich_xem ? "<h4>🗓 Lịch xem số</h4><p>" + esc(k.lich_xem) + "</p>" : "") + ((k.kiem_tra || []).length ? "<h4>✅ Kiểm tra trước khi bật</h4>" + ul(k.kiem_tra) : "") +
-      '<p class="goi-y">Muốn TISA BOT lên chiến dịch thật (để ở trạng thái tạm dừng chờ duyệt): mở mục <b>Quảng Cáo</b> hoặc nhắn Hỏi nhanh "lên camp theo kế hoạch chặng 11".</p>' + veCongSu(9, k.cong_su) + "</div>";
+      '<p class="goi-y">Muốn TISA Agent lên chiến dịch thật (để ở trạng thái tạm dừng chờ duyệt): mở mục <b>Quảng Cáo</b> hoặc nhắn Hỏi nhanh "lên camp theo kế hoạch chặng 11".</p>' + veCongSu(9, k.cong_su) + "</div>";
     return h + "</div>" + (window.CoachQC ? CoachQC.veC11(suaDuoc(9)) : "") + baiLam(9, suaDuoc(9));
   }
-  // Tạo cộng sự trong Đội Quân AI: trang Coach cùng địa chỉ với TISA BOT của học viên, gọi thẳng POST /agents như trang Đội ngũ.
-  // Chỉ chủ máy (đăng nhập TISA BOT) tạo được; cộng sự mang sẵn bản hướng dẫn + bối cảnh doanh nghiệp từ lộ trình.
+  // Tạo cộng sự trong Đội Quân AI: trang Coach cùng địa chỉ với TISA Agent của học viên, gọi thẳng POST /agents như trang Đội ngũ.
+  // Chỉ chủ máy (đăng nhập TISA Agent) tạo được; cộng sự mang sẵn bản hướng dẫn + bối cảnh doanh nghiệp từ lộ trình.
   function timCongSu(key) { var p = key.split(":"), k = X(AI_CHANG[+p[0]][1]) || {}; return (k.cong_su || [])[+p[1]]; }
   function taoCongSu(key, nut, lan) {
     var c = timCongSu(key); if (!c) return;
@@ -1701,7 +1701,7 @@
     fetch("/agents", { method: "POST", credentials: "same-origin", body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._st = r.status; return j; }); }).then(function (j) {
       nut.disabled = false;
       if (j._st === 409 && !lan) return taoCongSu(key, nut, 1);
-      if (j._st === 401 || j._st === 403) { toast("Chỉ chủ máy (đã đăng nhập TISA BOT) mới tạo được cộng sự.", true); return; }
+      if (j._st === 401 || j._st === 403) { toast("Chỉ chủ máy (đã đăng nhập TISA Agent) mới tạo được cộng sự.", true); return; }
       if (!j.ok) { toast(j.error || j.detail || "Chưa tạo được cộng sự.", true); return; }
       var da = Object.assign({}, X("cong_su") || {}); da[key] = { slug: j.slug, ten: ten, luc: bayGio() }; datX("cong_su", da);
       toast("Đã tạo cộng sự " + ten + " trong Đội Quân AI."); veBai();
@@ -1789,7 +1789,7 @@
         ((k.ban_them || []).length || ed ? "<h4>🛍 Bán thêm</h4>" + (k.ban_them || []).map(function (t, x) { return '<div class="tin"><b>' + e("ban_them." + x + ".khi", t.khi) + xoa("ban_them." + x) + '</b><div class="tv-mau">' + e("ban_them." + x + ".mau", t.mau) + chep(t.mau) + "</div></div>"; }).join("") + them("ban_them", "tình huống bán thêm") : "") +
         ((k.sau_ban || []).length || ed ? "<h4>💝 Chăm sau bán</h4>" + (k.sau_ban || []).map(function (t, x) { return '<div class="tin"><b>' + e("sau_ban." + x + ".moc", t.moc) + xoa("sau_ban." + x) + '</b><div class="tv-mau">' + e("sau_ban." + x + ".tin", t.tin) + chep(t.tin) + "</div></div>"; }).join("") + them("sau_ban", "mốc chăm sóc") : "") +
         ((k.chatbot || []).length || ed ? '<h4>🤖 Câu trả lời cho chatbot' + (ed ? "" : ' <button class="ai-nho" data-c45="tai-bot">⬇ Tải bộ câu trả lời</button>') + '</h4><table class="ct">' + (k.chatbot || []).map(function (x, i) { return "<tr><td><b>" + e("chatbot." + i + ".hoi", x.hoi) + "</b></td><td>" + e("chatbot." + i + ".tra_loi", x.tra_loi) + xoa("chatbot." + i) + "</td></tr>"; }).join("") + "</table>" + them("chatbot", "câu hỏi, trả lời") +
-          '<p class="goi-y">Cài vào TISA BOT: mở mục <b>Chatbot</b>, dán bộ câu trả lời vào phần kiến thức để chatbot trực Fanpage, Zalo 24/7.</p>' : "") +
+          '<p class="goi-y">Cài vào TISA Agent: mở mục <b>Chatbot</b>, dán bộ câu trả lời vào phần kiến thức để chatbot trực Fanpage, Zalo 24/7.</p>' : "") +
         (k.kpi ? "<h4>📊 Chỉ số tư vấn</h4><ul><li>Tỷ lệ chốt mục tiêu: " + e("kpi.ty_le_chot", k.kpi.ty_le_chot) + "</li><li>Trả lời khách trong: " + e("kpi.phan_hoi", k.kpi.phan_hoi) + "</li>" + (k.kpi.khac || []).map(function (q, x) { return "<li>" + e("kpi.khac." + x, q) + xoa("kpi.khac." + x) + "</li>"; }).join("") + "</ul>" : "") +
         (ed ? "" : veCongSu(10, k.cong_su)) + "</div>";
     }
@@ -1798,13 +1798,13 @@
       (ADMIN ? "" : '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="luyen"' + (sua ? "" : " disabled") + ">🎭 Bắt đầu luyện chốt sale</button></div>") + "</div>";
     return h + baiLam(10, sua);
   }
-  // Chặng 7, 8 dùng nền Quản lý web có sẵn: phát trang và gom khách ngay trên TISA BOT của học viên.
+  // Chặng 7, 8 dùng nền Quản lý web có sẵn: phát trang và gom khách ngay trên TISA Agent của học viên.
   function moQuanLyWeb() { try { if (window.top && window.top.TISADoiQuan) { window.top.TISADoiQuan.moTrang("/tisa-web/", "dq-web"); return; } } catch (e) { /* khác khung */ } window.open("/tisa-web/", "_blank"); }
   function veDangWeb(sua) {
     if (!X("c7_html")) return "";
     var w = X("c7_web");
     if (ADMIN || CFG.thu_hv) return w ? '<p class="goi-y">Trang đã đưa lên Quản lý web của học viên: <b>' + esc(w.url || w.duong) + "</b></p>" : "";
-    return '<div class="web-dang"><b>🌐 Đưa lên Quản lý web của TISA BOT</b><p class="goi-y" style="margin:4px 0 8px">Trang chạy ngay trên TISA BOT của anh/chị, khách để lại thông tin được gom vào mục <b>Quản lý web</b> (menu bên trái) và hiện ở chặng 10. Sau khóa học anh/chị dùng tiếp đúng chỗ đó để sửa trang, xem khách.</p>' +
+    return '<div class="web-dang"><b>🌐 Đưa lên Quản lý web của TISA Agent</b><p class="goi-y" style="margin:4px 0 8px">Trang chạy ngay trên TISA Agent của anh/chị, khách để lại thông tin được gom vào mục <b>Quản lý web</b> (menu bên trái) và hiện ở chặng 10. Sau khóa học anh/chị dùng tiếp đúng chỗ đó để sửa trang, xem khách.</p>' +
       '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="dang-web"' + (sua ? "" : " disabled") + ">" + (w ? "🔄 Cập nhật trang trên Quản lý web" : "🚀 Đưa trang lên Quản lý web") + "</button>" + (AP.dang === "dang-web" ? '<span class="dang-cho">Đang đưa lên…</span>' : "") +
       '<button class="ca-btn vien" data-c45="mo-web">Mở Quản lý web</button>' + (w ? '<a class="ca-btn vien" href="' + esc(w.duong) + '" target="_blank" rel="noopener">Xem trang</a>' : "") + "</div>" +
       (w ? '<p class="goi-y" style="margin:8px 0 0">Link: <b>' + esc(w.url || (location.origin + w.duong)) + "</b>" + (w.url ? "" : " (chỉ mở được trên máy này; bật Truy cập từ xa để có link công khai)") + "</p>" : "") + "</div>";
@@ -1829,7 +1829,7 @@
   }
   function taiKhachWeb() {
     var el = $("khach-web"), w = X("c7_web"); if (!el || !w) return;
-    if (ADMIN || CFG.thu_hv) { el.innerHTML = '<p class="goi-y">Danh sách khách nằm trên TISA BOT của học viên (mục Quản lý web).</p>'; return; }
+    if (ADMIN || CFG.thu_hv) { el.innerHTML = '<p class="goi-y">Danh sách khách nằm trên TISA Agent của học viên (mục Quản lý web).</p>'; return; }
     fetch("/tisa-coach/api/web/khach?id=" + encodeURIComponent(w.webid), { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
       var ds = j.khach || [];
       el.innerHTML = ds.length ? '<p class="goi-y">' + j.tong + " khách đã để lại thông tin. Mới nhất ở trên:</p>" + '<table class="ct">' + ds.slice(0, 30).map(function (k) {
@@ -2803,7 +2803,7 @@
       return r.text().then(function (t) {
         var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
         if (j && typeof j === "object") return j;
-        return { ok: false, error: r.status === 524 || r.status === 504 || r.status === 502 ? "Đường truyền ngắt khi đang chờ AI (AI làm lâu hơn đường truyền cho phép). Bấm lại giúp em, hoặc mở Coach ngay trên máy cài TISA BOT." : "Máy chủ trả lỗi " + r.status + ". Bấm lại giúp em." };
+        return { ok: false, error: r.status === 524 || r.status === 504 || r.status === 502 ? "Đường truyền ngắt khi đang chờ AI (AI làm lâu hơn đường truyền cho phép). Bấm lại giúp em, hoặc mở Coach ngay trên máy cài TISA Agent." : "Máy chủ trả lỗi " + r.status + ". Bấm lại giúp em." };
       });
     }, function (e) { return { ok: false, error: e && e.name === "AbortError" ? "AI làm quá 11 phút chưa xong nên em dừng chờ. Bấm lại giúp em." : "Mất kết nối tới máy chủ. Kiểm tra mạng rồi bấm lại." }; })
       .then(function (j) {
@@ -2835,7 +2835,7 @@
     var b = cstBan(); if (!b[n] || !b[n].ds[i]) return;
     var o = cstGiaTri(n, i); delete o.cong_ty; b[n].ds[i] = o; cstLuuBo(b, n);
   }
-  // Gửi một cộng sự lên TISA BOT. capNhat = slug cộng sự đã có (ghi đè lời dặn, vai trò, kỹ năng; giữ công ty, avatar).
+  // Gửi một cộng sự lên TISA Agent. capNhat = slug cộng sự đã có (ghi đè lời dặn, vai trò, kỹ năng; giữ công ty, avatar).
   function cstGui(n, i, o, capNhat, lan) {
     lan = lan || 0;
     var phan = [o.huong_dan];
@@ -2848,7 +2848,7 @@
     fd.append("tags", JSON.stringify(["Đội Quân AI", "Coach 1:1", "Chặng " + SO(n)])); fd.append("reasoning", "medium");
     return fetch("/agents", { method: "POST", credentials: "same-origin", body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._st = r.status; return j; }); }).then(function (j) {
       if (j._st === 409 && !capNhat && lan < 4) return cstGui(n, i, o, "", lan + 1);
-      if (j._st === 401 || j._st === 403) return { ok: false, error: "Chỉ chủ máy (đã đăng nhập TISA BOT) mới tạo được cộng sự." };
+      if (j._st === 401 || j._st === 403) return { ok: false, error: "Chỉ chủ máy (đã đăng nhập TISA Agent) mới tạo được cộng sự." };
       var slug = j.slug || capNhat;
       if (!j.ok || !slug) return { ok: false, error: j.error || j.detail || "Chưa tạo được cộng sự." };
       return fetch("/cong-ty/hoan-thien-cong-su", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
@@ -2887,7 +2887,7 @@
     else h += '<div class="hanh-dong"><button class="ca-btn chinh" data-cst-goi="' + n + '"' + (xong ? "" : " disabled") + ">✨ " + (bo ? "Gợi ý lại cộng sự" : "Gợi ý cộng sự cho chặng này") + "</button>" +
       ((CST.loi || {})[n] ? '<div class="cst-loi">⚠️ ' + esc(CST.loi[n]) + "</div>" : "") +
       (!xong ? '<span class="goi-y" style="margin:0">Trả lời ít nhất một phần ở tab Làm cùng AI (hoặc ghi bài làm) để mở nút này.</span>' : "") + "</div>" +
-      (thay ? '<p class="goi-y">Anh/chị đang xem ở vai thầy: cộng sự tạo ở đây sẽ nằm trên TISA BOT của máy này. Học viên tự bấm trên máy của họ thì cộng sự vào máy học viên.</p>' : "");
+      (thay ? '<p class="goi-y">Anh/chị đang xem ở vai thầy: cộng sự tạo ở đây sẽ nằm trên TISA Agent của máy này. Học viên tự bấm trên máy của họ thì cộng sự vào máy học viên.</p>' : "");
     if (CST.cty == null && !CST.napDang) { CST.napDang = 1; cstNapPhu().then(function () { CST.napDang = 0; veBai(); }); }
     if (!bo || !(bo.ds || []).length) return '<div class="the cst">' + h + "</div>";
     var cty = CST.cty || [];
@@ -3011,7 +3011,7 @@
     if (n === DL.CHANG[DL.CHANG.length - 1].ma) h += veDoiCs();
     return h + baiLam(n, sua) + veChan(n);
   }
-  // ---- chặng 10 CRM (mã 8, V4.06): tư vấn, bảng mẫu để chọn, khu chỉnh sửa, áp dụng vào Web CRM của TISA BOT
+  // ---- chặng 10 CRM (mã 8, V4.06): tư vấn, bảng mẫu để chọn, khu chỉnh sửa, áp dụng vào Web CRM của TISA Agent
   var CRM_TT = { new: "Mới đăng ký", contacted: "Đã liên hệ", interested: "Đang quan tâm", student: "Khách đã mua", closed: "Ngừng chăm sóc" };
   var CRM_WEB = null, CRM_WEB_DANG = false;
   function crmBan() { return JSON.parse(JSON.stringify(X("c_crm") || {})); }
@@ -3073,11 +3073,11 @@
   function veApDungCRM(sua) {
     var c = (X("c_crm") || {}).chot, h = "";
     if (!c) return '<p class="goi-y kh-cho">⏳ Chọn và chỉnh bảng CRM ở bước 4 trước, bước này tự mở.</p>';
-    // 1. Web CRM của TISA BOT
-    h += '<div class="crm-ap"><h4>🌐 Web CRM nối với TISA BOT</h4>';
-    if (ADMIN) h += '<p class="goi-y">Web CRM nằm trên TISA BOT của học viên (menu bên trái, Quản lý web, Web mẫu có sẵn).</p>';
+    // 1. Web CRM của TISA Agent
+    h += '<div class="crm-ap"><h4>🌐 Web CRM nối với TISA Agent</h4>';
+    if (ADMIN) h += '<p class="goi-y">Web CRM nằm trên TISA Agent của học viên (menu bên trái, Quản lý web, Web mẫu có sẵn).</p>';
     else if (!CRM_WEB) { taiCRMWeb(); h += '<p class="goi-y">Đang kiểm tra Web CRM trên máy…</p>'; }
-    else if (!CRM_WEB.bo.length) h += '<p class="goi-y">Máy này chưa cài Web CRM. Mở TISA BOT, mục <b>Quản lý web</b>, phần <b>Web mẫu có sẵn</b> để cài Web CRM (nối sẵn chatbot ghi khách vào CRM), rồi quay lại đây. Chưa dùng Web CRM thì dùng bảng tính bên dưới.</p>';
+    else if (!CRM_WEB.bo.length) h += '<p class="goi-y">Máy này chưa cài Web CRM. Mở TISA Agent, mục <b>Quản lý web</b>, phần <b>Web mẫu có sẵn</b> để cài Web CRM (nối sẵn chatbot ghi khách vào CRM), rồi quay lại đây. Chưa dùng Web CRM thì dùng bảng tính bên dưới.</p>';
     else h += CRM_WEB.bo.map(function (b) { var l = crmLink(b);
       return '<div class="crm-web"><span class="crm-cham ' + (b.crm_chay ? "chay" : "") + '"></span><b>' + esc(b.ten || "Web CRM") + "</b><small>" + (b.crm_chay ? "Đang chạy · " + esc(l.replace(/^https?:\/\//, "")) : "Chưa chạy: bật ở mục Quản lý web") + "</small>" +
         (b.crm_chay ? '<a class="ca-btn chinh nho" href="' + esc(l) + '/admin" target="_blank" rel="noopener">Mở Web CRM để chăm khách ↗</a>' : "") + "</div>"; }).join("") +
@@ -3220,7 +3220,7 @@
     $("tl-chip").innerHTML = chip.map(function (c) { return "<button>" + esc(c) + "</button>"; }).join("");
   }
   // ---- giọng nói (V4.00): micro cho mọi ô nhập, micro và chế độ trò chuyện cho Trợ lý
-  // Dùng bộ chép lời của TISA BOT (/dictate.js: Web Speech + tai Groq/ChatGPT nếu có, viết lại câu khi dừng);
+  // Dùng bộ chép lời của TISA Agent (/dictate.js: Web Speech + tai Groq/ChatGPT nếu có, viết lại câu khi dừng);
   // không tải được thì dùng nhận giọng nói của trình duyệt (vi-VN).
   var SVG_MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>';
   var SR_ = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3399,7 +3399,7 @@
       tiep();
     });
   }
-  // Đàm thoại bằng ChatGPT Live như khi gọi cộng sự (voice-live.js của TISA BOT): máy nạp vai Trợ lý Coach kèm hồ sơ.
+  // Đàm thoại bằng ChatGPT Live như khi gọi cộng sự (voice-live.js của TISA Agent): máy nạp vai Trợ lý Coach kèm hồ sơ.
   // Máy không có đường Live (chưa nối ChatGPT, không có key Live) thì dùng cách cũ: nghe, gửi, đọc to.
   var NAP_L = { xong: false, cho: [] };
   function napLive(cb) {
@@ -3863,7 +3863,7 @@
   function batDau() {
     var nm = CFG.ten || "";
     $("ca-title").firstChild.nodeValue = ADMIN ? "Lộ trình của " + (nm || "học viên") : "Coach 1:1" + (nm ? " · " + nm : "");
-    document.title = (ADMIN ? "Lộ trình của " + (nm || "học viên") : "Coach 1:1") + " | TISA BOT";
+    document.title = (ADMIN ? "Lộ trình của " + (nm || "học viên") : "Coach 1:1") + " | TISA Agent";
     if (CFG.mau) veThanhMau();
     if (CFG.thu_hv) $("ca-back").hidden = false;
     if (ADMIN) $("ca-tab-bc").hidden = false;

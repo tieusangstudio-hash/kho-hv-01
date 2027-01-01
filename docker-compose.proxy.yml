@@ -1,11 +1,11 @@
 # ============================================================================
-# TISA BOT - PROXY DÙNG CHUNG cho NHIỀU BẢN TISA BOT trên cùng một VPS.
+# TISA Agent - PROXY DÙNG CHUNG cho NHIỀU BẢN TISA Agent trên cùng một VPS.
 #
 # Chạy MỘT LẦN cho cả máy (không phải mỗi bản một cái). Nó giữ cổng 80/443, tự xin
-# và tự gia hạn chứng chỉ Let's Encrypt, rồi lái mỗi tên miền về đúng bản TISA BOT của nó.
+# và tự gia hạn chứng chỉ Let's Encrypt, rồi lái mỗi tên miền về đúng bản TISA Agent của nó.
 #
 # VÌ SAO PHẢI TÁCH RA MỘT FILE RIÊNG: một máy chỉ có MỘT cổng 443. Bản Caddy trong
-# docker-compose.https.yml nằm chung project với TISA BOT, nên bản TISA BOT thứ hai dựng lên là
+# docker-compose.https.yml nằm chung project với TISA Agent, nên bản TISA Agent thứ hai dựng lên là
 # hai Caddy tranh nhau cổng 443 và con thứ hai chết. Proxy phải sống ngoài mọi bản.
 #
 # CÀI (làm một lần cho cả VPS):
@@ -13,7 +13,7 @@
 #   curl -fsSLO https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/docker-compose.proxy.yml
 #   docker compose -f docker-compose.proxy.yml -p tisa-proxy up -d
 #
-# SAU ĐÓ mỗi bản TISA BOT chạy ở THƯ MỤC RIÊNG với .env riêng (xem docker-compose.multi.yml):
+# SAU ĐÓ mỗi bản TISA Agent chạy ở THƯ MỤC RIÊNG với .env riêng (xem docker-compose.multi.yml):
 #   TISA_NAME=tisa-shop     TISA_HOST_PORT=7777   DOMAIN_NAME=shop.tencuaban.com
 #   TISA_NAME=tisa-ca-nhan  TISA_HOST_PORT=7778   DOMAIN_NAME=canhan.tencuaban.com
 #

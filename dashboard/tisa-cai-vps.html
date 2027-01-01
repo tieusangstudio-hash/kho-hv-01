@@ -6,7 +6,7 @@
 <title>Cài VPS giúp tôi</title>
 <style>
 /* Trang Cài VPS giúp tôi (/tisa-cai-vps/), server/tisa_cai_vps.py làm phần việc. Dùng chung cho hai bản: he = 1 (Nhiều máy), he = 2 (tisaagent.com).
-   Chủ dặn 30/12/2026: chỉ cách thuê đúng gói của chủ từng nút một, thuê xong thì TISA BOT tự làm hết. Kiểu chữ, màu, thẻ bước theo trang Nhiều máy. */
+   Chủ dặn 30/12/2026: chỉ cách thuê đúng gói của chủ từng nút một, thuê xong thì TISA Agent tự làm hết. Kiểu chữ, màu, thẻ bước theo trang Nhiều máy. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; --vang: #b45309; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
 * { box-sizing: border-box; }
@@ -81,7 +81,7 @@ summary { cursor: pointer; font-weight: 700; }
 <div class="wrap">
   <a class="mo" id="veLai" href="/tisa-nhieu-may/">Về trang Nhiều máy</a>
   <h1>Cài VPS giúp tôi</h1>
-  <p class="mo">VPS là máy tính thuê theo tháng, bật suốt ngày đêm. Có VPS thì TISA BOT vẫn trả lời khách khi anh/chị tắt máy tính. Anh/chị thuê VPS, còn cài đặt thì TISA BOT tự làm.</p>
+  <p class="mo">VPS là máy tính thuê theo tháng, bật suốt ngày đêm. Có VPS thì TISA Agent vẫn trả lời khách khi anh/chị tắt máy tính. Anh/chị thuê VPS, còn cài đặt thì TISA Agent tự làm.</p>
   <div class="canh an" id="chuaSan"></div>
   <div class="canh an" id="batKho" aria-live="polite"></div>
 
@@ -99,21 +99,21 @@ summary { cursor: pointer; font-weight: 700; }
       <div class="dau"><h3>Điền địa chỉ và mật khẩu VPS</h3></div>
       <div class="than">
         <p>Lấy ở trang quản lý VPS của BKNS, hoặc trong email nơi thuê gửi.</p>
-        <label class="o" for="ip">Địa chỉ IP<input class="nhap" id="ip" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="103.12.34.56"><small>Có thể dán cả email vào đây, TISA BOT tự tách.</small></label>
+        <label class="o" for="ip">Địa chỉ IP<input class="nhap" id="ip" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="103.12.34.56"><small>Có thể dán cả email vào đây, TISA Agent tự tách.</small></label>
         <label class="o" for="mk">Mật khẩu root của VPS</label>
         <div class="o-mk" style="margin-top:5px"><input class="nhap" id="mk" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button class="nut phu" id="hienMk" type="button" aria-pressed="false">Hiện</button></div>
-        <p class="mo">Mật khẩu chỉ dùng một lần để vào VPS cài đặt. TISA BOT không lưu lại và không gửi cho ai.</p>
+        <p class="mo">Mật khẩu chỉ dùng một lần để vào VPS cài đặt. TISA Agent không lưu lại và không gửi cho ai.</p>
         <details id="them"><summary>Nơi thuê có ghi cổng hoặc tên đăng nhập khác</summary>
-          <label class="o" for="cong">Cổng SSH<input class="nhap" id="cong" type="text" inputmode="numeric" autocomplete="off" placeholder="Để trống, TISA BOT tự dò"></label>
+          <label class="o" for="cong">Cổng SSH<input class="nhap" id="cong" type="text" inputmode="numeric" autocomplete="off" placeholder="Để trống, TISA Agent tự dò"></label>
           <label class="o" for="ten">Tên đăng nhập<input class="nhap" id="ten" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="root"></label></details>
         <div class="loi an" id="loi2" role="alert"></div>
         <div class="hang"><button class="nut lon" id="cai">Cài VPS giúp tôi</button></div>
-        <div class="canh an" id="choLenh"><b>Bấm Đồng ý, cài VPS ở trang tisaagent.com vừa mở.</b><p>Trang đó có hỏi mật khẩu thì gõ mật khẩu tài khoản tisaagent.com. Bấm xong, TISA BOT tự cài tiếp, không phải bấm gì thêm ở đây.</p>
+        <div class="canh an" id="choLenh"><b>Bấm Đồng ý, cài VPS ở trang tisaagent.com vừa mở.</b><p>Trang đó có hỏi mật khẩu thì gõ mật khẩu tài khoản tisaagent.com. Bấm xong, TISA Agent tự cài tiếp, không phải bấm gì thêm ở đây.</p>
           <details><summary>Trang không tự quay về</summary><label class="o" for="lenh">Dán dòng lệnh cài vào đây<input class="nhap" id="lenh" type="text" autocomplete="off" spellcheck="false" placeholder="curl ... TM-..."></label><div class="hang"><button class="nut" id="dungLenh">Dùng lệnh này</button></div></details></div>
       </div></li>
 
     <li class="b" data-b="3"><span class="stt">3</span>
-      <div class="dau"><h3>Ngồi chờ, TISA BOT tự cài</h3></div>
+      <div class="dau"><h3>Ngồi chờ, TISA Agent tự cài</h3></div>
       <div class="than">
         <div class="tien"><b id="pt">0%</b><span id="chuViec" aria-live="polite"></span></div>
         <div class="thanh" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ cài VPS" id="thanh"><i></i></div>
@@ -146,7 +146,7 @@ summary { cursor: pointer; font-weight: 700; }
     if (body) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
     var r = await fetch("/tisa-cai-vps/api/" + viec, o), j = {};
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) { var l = new Error(j.loi || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "TISA BOT chưa trả lời, thử lại sau ít phút.")); l.ma = j.ma_loi || ""; throw l; }
+    if (!r.ok || j.ok === false) { var l = new Error(j.loi || (r.status === 401 ? "Đăng nhập TISA Agent rồi mở lại trang này." : "TISA Agent chưa trả lời, thử lại sau ít phút.")); l.ma = j.ma_loi || ""; throw l; }
     return j;
   }
 
@@ -176,13 +176,13 @@ summary { cursor: pointer; font-weight: 700; }
   $("xTruoc").onclick = function () { veHinh(ky - 1); };
   $("xSau").onclick = function () { if (ky === HINH.length - 1) sang(2); else veHinh(ky + 1); };
   $("nhoDat").onclick = function () {
-    var t = "Giúp anh thuê VPS ở BKNS để chạy TISA BOT 24/7. Đọc dq-dau-noi-cong-cu/references/82-thue-vps-bkns.md rồi làm theo.\n" +
+    var t = "Giúp anh thuê VPS ở BKNS để chạy TISA Agent 24/7. Đọc dq-dau-noi-cong-cu/references/82-thue-vps-bkns.md rồi làm theo.\n" +
       "Mở https://my.bkns.net/cart/cheap-vps/, chọn gói VPS MMO6, chu kỳ 01 tháng, hệ điều hành Ubuntu-24-x64 (BKNS để sẵn Almalinux-9, phải đổi), các ô khác để nguyên, bấm Tiếp tục tới trang Thông tin đơn hàng.\n" +
       "Dừng ở đó cho anh tự đăng nhập hoặc đăng ký, điền giấy tờ, tích thỏa thuận, bấm Hoàn tất và trả tiền. Không đọc, không chép mật khẩu VPS ra chat: anh tự điền ở trang Cài VPS giúp tôi.";
     try {
       if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: t, tieu_de: "Thuê VPS ở BKNS" }, location.origin);
       else if (window.TISANhoAI) window.TISANhoAI(t, "Thuê VPS ở BKNS");
-      else { this.disabled = true; this.textContent = "Mở trang này trong TISA BOT để nhờ Đạt"; }
+      else { this.disabled = true; this.textContent = "Mở trang này trong TISA Agent để nhờ Đạt"; }
     } catch (e) {}
   };
 
@@ -260,7 +260,7 @@ summary { cursor: pointer; font-weight: 700; }
     var o = $("nut3"); o.replaceChildren(); hien("nut3", ds.length > 0);
     ds.forEach(function (d, i) { var n = document.createElement(d[2] ? "a" : "button"); n.className = "nut" + (i ? " phu" : ""); n.textContent = d[0]; if (d[2]) n.href = d[2]; else n.onclick = d[1]; o.append(n); });
   }
-  function lai(them) { return function () { if (NHAP) cai(them); else { sang(2); loi2("Điền lại mật khẩu VPS để làm tiếp. TISA BOT không lưu mật khẩu.", "mk"); } }; }
+  function lai(them) { return function () { if (NHAP) cai(them); else { sang(2); loi2("Điền lại mật khẩu VPS để làm tiếp. TISA Agent không lưu mật khẩu.", "mk"); } }; }
   function doiMk() { sang(2); loi2((S.viec || {}).loi, O_LOI[(S.viec || {}).ma_loi]); }
   function veLoi(v) {
     var m = v.ma_loi;
@@ -316,7 +316,7 @@ summary { cursor: pointer; font-weight: 700; }
   async function nm(viec, d) {
     var r = await fetch("/tisa-nhieu-may/api/" + viec, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d || {}) }), j = {};
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || "TISA BOT chưa trả lời, thử lại sau ít phút."); loi.cho = j.cho; throw loi; }
+    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || "TISA Agent chưa trả lời, thử lại sau ít phút."); loi.cho = j.cho; throw loi; }
     return j;
   }
   function batKho() {
@@ -336,7 +336,7 @@ summary { cursor: pointer; font-weight: 700; }
     var mo = m.id ? "/tisa-nhieu-may/mo/" + esc(m.id) : "", cho = !m.id || m.dang_nhan || !m.dang_bat;
     return "<p><b>VPS đã cài xong.</b> " + (cho ? "VPS đang nhận cộng sự, kỹ năng, bộ não từ máy này. Để máy tính mở thêm một lúc, trang này tự cập nhật." : "VPS đã nhận cộng sự, kỹ năng, bộ não từ máy này. Còn hai việc, làm một lần.") + "</p>" +
       '<ol class="viec-ds"><li><b>Gắn AI cho VPS.</b> Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Trang mở ra chỉ từng nút.' + (mo ? '<div class="hang"><a class="nut' + (m.chinh ? " phu" : "") + '" target="_blank" rel="noopener" href="' + mo + '?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + mo + '">Mở VPS</a></div><p class="mo">VPS mở ra trang chính thì vào Hệ thống, Nhiều máy, bấm Gắn AI.</p>' : "") + "</li>" +
-      "<li>" + (m.chinh ? "<b>VPS đang là máy chính.</b> Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách." : DOI && Date.now() - DOI < 180000 ? "<b>Đang chuyển việc sang VPS.</b> Hai máy tự khởi động lại, khoảng 1 phút." : NHAN ? "<b>VPS đang nhận dữ liệu.</b> Để máy tính mở. Nhận xong là VPS tự lên làm máy chính, không cần bấm lại." : "<b>Cho VPS làm máy chính.</b> VPS nhận khách, chạy lịch, giữ tên miền. Máy tính lui về dự phòng, vẫn dùng như thường. Gắn AI xong rồi mới bấm." + (cho ? "" : '<div class="hang"><button class="nut phu" id="choChinh">Cho VPS làm máy chính</button></div>')) + '<div class="loi an" id="loi4" role="alert"></div></li></ol><div class="hang"><a class="nut phu" href="/tisa-nhieu-may/">Xem các máy</a></div>';
+      "<li>" + (m.chinh ? "<b>VPS đang là máy chính.</b> Từ giờ tắt máy tính vẫn có TISA Agent trả lời khách." : DOI && Date.now() - DOI < 180000 ? "<b>Đang chuyển việc sang VPS.</b> Hai máy tự khởi động lại, khoảng 1 phút." : NHAN ? "<b>VPS đang nhận dữ liệu.</b> Để máy tính mở. Nhận xong là VPS tự lên làm máy chính, không cần bấm lại." : "<b>Cho VPS làm máy chính.</b> VPS nhận khách, chạy lịch, giữ tên miền. Máy tính lui về dự phòng, vẫn dùng như thường. Gắn AI xong rồi mới bấm." + (cho ? "" : '<div class="hang"><button class="nut phu" id="choChinh">Cho VPS làm máy chính</button></div>')) + '<div class="loi an" id="loi4" role="alert"></div></li></ol><div class="hang"><a class="nut phu" href="/tisa-nhieu-may/">Xem các máy</a></div>';
   }
   var coSan4;
   function ve4(coSan) {
@@ -344,9 +344,9 @@ summary { cursor: pointer; font-weight: 700; }
     if (khoa === daVe4) return;
     daVe4 = khoa; NHAP = null; $("mk").value = "";
     $("than4").innerHTML = (S.he === 2
-      ? '<p><b>VPS đã cài xong.</b> Để TISA BOT trên máy tính này mở thêm khoảng 15 phút, VPS đang lấy bộ não thẳng từ máy này.</p><ol class="viec-ds"><li>Bấm <b>Gắn AI cho VPS</b>. Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Đã dán khóa API trên máy tính rồi thì VPS dùng chung, bỏ qua việc này.</li><li>Ở trang Tài khoản TISA, dòng VPS ghi <b>Máy chính</b> là VPS đang trực. Từ đó tắt máy tính vẫn có TISA BOT trả lời khách.</li></ol><div class="hang"><a class="nut" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=vps">Mở VPS</a><a class="nut phu" href="/tisa-tai-khoan/">Xem các máy</a></div>'
+      ? '<p><b>VPS đã cài xong.</b> Để TISA Agent trên máy tính này mở thêm khoảng 15 phút, VPS đang lấy bộ não thẳng từ máy này.</p><ol class="viec-ds"><li>Bấm <b>Gắn AI cho VPS</b>. Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API. Đã dán khóa API trên máy tính rồi thì VPS dùng chung, bỏ qua việc này.</li><li>Ở trang Tài khoản TISA, dòng VPS ghi <b>Máy chính</b> là VPS đang trực. Từ đó tắt máy tính vẫn có TISA Agent trả lời khách.</li></ol><div class="hang"><a class="nut" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=gan-ai">Gắn AI cho VPS</a><a class="nut phu" target="_blank" rel="noopener" href="' + esc(S.cong || "https://tisaagent.com") + '/vao?den=vps">Mở VPS</a><a class="nut phu" href="/tisa-tai-khoan/">Xem các máy</a></div>'
       : ve4Nhieu(m)) +
-      '<p class="mo" style="margin-top:16px">Nhớ gia hạn VPS trước ngày hết hạn. VPS hết hạn là TISA BOT trên đó dừng.</p><button class="nut-chu" id="vpsKhac">Cài thêm VPS khác</button>';
+      '<p class="mo" style="margin-top:16px">Nhớ gia hạn VPS trước ngày hết hạn. VPS hết hạn là TISA Agent trên đó dừng.</p><button class="nut-chu" id="vpsKhac">Cài thêm VPS khác</button>';
     if ($("choChinh")) $("choChinh").onclick = choChinh;
     $("vpsKhac").onclick = function () { boQuaXong = true; daVe4 = ""; $("ip").value = ""; sang(1); veHinh(0); };
   }

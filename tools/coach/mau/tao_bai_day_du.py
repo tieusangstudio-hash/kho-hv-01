@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Viết bài làm HOÀN CHỈNH chặng 4 đến 10 cho 3 học viên mẫu bằng AI thật, để học viên thấy làm xong cả lộ trình sẽ ra sao.
 
-Chạy sau tao_hoc_vien_mau.py, cần một TISA BOT đang chạy đã kích hoạt Coach 1:1:
+Chạy sau tao_hoc_vien_mau.py, cần một TISA Agent đang chạy đã kích hoạt Coach 1:1:
     python tools/coach/mau/tao_bai_day_du.py http://127.0.0.1:7777
 Thêm khóa "day_du" (hs_main, hs_duyet) vào tools/coach/src/hoc-vien-mau.json.
 """

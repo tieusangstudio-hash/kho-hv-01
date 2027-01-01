@@ -108,9 +108,9 @@
     return fetch(API + duoi, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.ok && j.ok !== false) return j;
-        return { ok: false, error: j.error || (r.status === 404 ? "Tính năng này cần khởi động lại TISA BOT mới chạy." : "Máy chủ trả lỗi " + r.status + ".") };
+        return { ok: false, error: j.error || (r.status === 404 ? "Tính năng này cần khởi động lại TISA Agent mới chạy." : "Máy chủ trả lỗi " + r.status + ".") };
       });
-    }, function () { return { ok: false, mat: true, error: "Không gọi được TISA BOT. Anh chị xem TISA BOT còn chạy không." }; });
+    }, function () { return { ok: false, mat: true, error: "Không gọi được TISA Agent. Anh chị xem TISA Agent còn chạy không." }; });
   }
   function nhan(r) {
     if (!r) return;
@@ -162,7 +162,7 @@
   function biChan(t) { S.cauChan = t; loiGiong('Trình duyệt đang chặn tiếng của trang này.<button type="button" data-hnn="motieng">Bấm để nghe em nói</button>'); }
   /* (01/01/2027) Không dùng ChatGPT thì Hân nói bằng giọng riêng của mình trong bộ giọng Việt (tisa-doc.js), không còn Hoài My hay giọng của máy. */
   function docDuPhong(t, lan, het, ly) {
-    if (ly) loiGiong(esc(String(ly).replace(/[.\s]+$/, "")) + ". Em tạm nói bằng giọng Việt của TISA BOT.");
+    if (ly) loiGiong(esc(String(ly).replace(/[.\s]+$/, "")) + ". Em tạm nói bằng giọng Việt của TISA Agent.");
     if (!window.TISADoc) return het();
     TISADoc.doc(t, { ai: "han-hoi-nhom", toc: "+8%" }).then(function (kq) {
       if (S.lanDoc !== lan || kq === "ngung") return;
@@ -187,7 +187,7 @@
     o.innerHTML = (g.co ? ds.map(function (x) { return '<option value="' + esc(x) + '">ChatGPT, ' + esc(x.charAt(0).toUpperCase() + x.slice(1)) + (NU[x] ? " (nữ)" : " (nam)") + "</option>"; }).join("") : "") +
       '<option value="du_phong">Giọng Việt (không cần ChatGPT)</option>';
     o.value = chon;
-    if (!g.co && g.ly_do && !S.duPhong) loiGiong(esc(g.ly_do) + " Em tạm nói bằng giọng Việt của TISA BOT.");
+    if (!g.co && g.ly_do && !S.duPhong) loiGiong(esc(g.ly_do) + " Em tạm nói bằng giọng Việt của TISA Agent.");
   }
   $("hnnGi").addEventListener("change", function () {
     var v = this.value; moKhoaLoa(); im(); if (MG) MG.dong(); loiGiong(""); S.duPhong = v === "du_phong"; S.am = true; luu(); veNut();
@@ -234,7 +234,7 @@
   }
   // Trình duyệt không tự nghe ra chữ (Firefox, Edge bị chặn...): thu tiếng rồi nhờ máy chủ nghe.
   function thuTieng() {
-    if (!navigator.mediaDevices || !window.MediaRecorder) { S.nghe = false; ngheChu("Trình duyệt này không dùng được micro. Anh chị mở TISA BOT bằng Chrome hoặc Edge, hoặc gõ vào ô dưới.", true); veNut(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { S.nghe = false; ngheChu("Trình duyệt này không dùng được micro. Anh chị mở TISA Agent bằng Chrome hoặc Edge, hoặc gõ vào ô dưới.", true); veNut(); return; }
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (m) {
       if (!S.nghe || S.thu || S.noi) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
       var manh = [], r = S.thu = new MediaRecorder(m); goiY();
@@ -243,7 +243,7 @@
         m.getTracks().forEach(function (t) { t.stop(); }); if (S.thu === r) S.thu = null; if (r.bo || !manh.length) return;
         var f = new FormData(); f.append("file", new Blob(manh, { type: r.mimeType }), /mp4/.test(r.mimeType) ? "noi.mp4" : /ogg/.test(r.mimeType) ? "noi.ogg" : "noi.webm"); f.append("lang", "vi"); ngheChu("Em đang nghe lại câu vừa nói…");
         fetch("/stt", { method: "POST", body: f, credentials: "same-origin" }).then(function (x) { return x.json(); }).then(function (j) {
-          if (j.ok && j.text) gui(j.text); else ngheChu("Máy này chưa có phần nghe tiếng cho trình duyệt đang dùng. Anh chị mở TISA BOT bằng Chrome hoặc Edge, hoặc gõ vào ô dưới.", true);
+          if (j.ok && j.text) gui(j.text); else ngheChu("Máy này chưa có phần nghe tiếng cho trình duyệt đang dùng. Anh chị mở TISA Agent bằng Chrome hoặc Edge, hoặc gõ vào ô dưới.", true);
         }).catch(function () { ngheChu("Chưa nghe lại được, anh chị nói lại hoặc gõ vào ô dưới.", true); });
       };
       r.start();

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT - macOS auto-start (LaunchAgent) installer
+# TISA Agent - macOS auto-start (LaunchAgent) installer
 #   ./bin/tisa-autostart.sh install     # start at login (default)
 #   ./bin/tisa-autostart.sh uninstall    # remove
 #
@@ -29,7 +29,7 @@ if [ "${ACTION}" = "uninstall" ]; then
   launchctl unload "${PLIST}" 2>/dev/null || true
   launchctl unload "${OPEN_PLIST}" 2>/dev/null || true
   rm -f "${PLIST}" "${OPEN_PLIST}"
-  echo "TISA BOT auto-start removed."
+  echo "TISA Agent auto-start removed."
   exit 0
 fi
 
@@ -73,7 +73,7 @@ PLISTEOF
 
 launchctl unload "${PLIST}" 2>/dev/null || true
 launchctl load "${PLIST}"
-echo "TISA BOT auto-start installed -> http://127.0.0.1:${PORT}"
+echo "TISA Agent auto-start installed -> http://127.0.0.1:${PORT}"
 
 launchctl unload "${OPEN_PLIST}" 2>/dev/null || true
 if [ "${TISA_AUTOSTART_OPEN:-1}" = "0" ]; then

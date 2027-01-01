@@ -10,7 +10,7 @@ Ngày: 19/11/2026. Nguồn chính hãng đọc trực tiếp: developers.faceboo
 
 ## 2. Meta Ads MCP chính chủ (xem chi tiết ở `35-mcp-ads.md`)
 - Nguồn: https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-get-started và bài ra mắt cho dev 16/07/2026 https://developers.facebook.com/blog/post/2026/07/16/meta-ads-mcp-server/.
-- **Với TISA BOT (01/01/2027):** Meta chỉ nhận một số ứng dụng AI, TISA BOT đăng nhập thẳng sẽ bị từ chối. Thêm ở tài khoản Claude rồi dùng qua gói Claude: menu Kết nối > Nối công cụ > thẻ Facebook Ads.
+- **Với TISA Agent (01/01/2027):** Meta chỉ nhận một số ứng dụng AI, TISA Agent đăng nhập thẳng sẽ bị từ chối. Thêm ở tài khoản Claude rồi dùng qua gói Claude: menu Kết nối > Nối công cụ > thẻ Facebook Ads.
 - Cách người không viết mã: thêm làm connector/MCP từ xa với URL đúng như trên, đăng nhập Facebook bằng tài khoản có vai trò trong Business Manager, tick đúng portfolio (Business) và tài khoản quảng cáo cần dùng. [BLOG: Livain 14/05/2026; AdAdvisor cập nhật 12/11/2026]
 - Cách có app riêng (Claude Code): `claude mcp add --transport http --client-id <META_APP_ID> meta-ads https://mcp.facebook.com/ads`, sau đó `/mcp` để đăng nhập.
 - Quyền tối thiểu theo tài liệu: `ads_mcp_management` + (`ads_read` hoặc `ads_management`). Thêm tuỳ chọn: `ads_management`, `catalog_management`, `business_management`, `pages_show_list`, `instagram_basic`.

@@ -1,4 +1,4 @@
-' TISA BOT watchdog runner: Task Scheduler calls this every minute so that
+' TISA Agent watchdog runner: Task Scheduler calls this every minute so that
 ' tisa-watchdog.ps1 check runs with NO console window flashing on screen.
 ' ASCII only: wscript reads this file in the ANSI code page.
 Set fso = CreateObject("Scripting.FileSystemObject")

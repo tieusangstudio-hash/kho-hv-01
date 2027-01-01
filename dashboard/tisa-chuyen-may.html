@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chuyển máy chủ</title>
 <style>
-/* Trang Chuyển máy chủ (/tisa-chuyen-may/), mở trong khung TISA BOT (Hệ thống > Chuyển máy chủ). tisa_chuyen_may.py làm phần việc. */
+/* Trang Chuyển máy chủ (/tisa-chuyen-may/), mở trong khung TISA Agent (Hệ thống > Chuyển máy chủ). tisa_chuyen_may.py làm phần việc. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --chinh: #172f72; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #10b981; --do: #dc2626; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; }
 * { box-sizing: border-box; }
@@ -87,7 +87,7 @@ input[type=file] { max-width: 100%; }
 <div class="wrap">
   <h1>Chuyển máy chủ</h1>
   <div class="may-dau" id="mayDau"><span>Đang kiểm tra bạn đang ở máy nào...</span></div>
-  <p class="sub">Chuyển dữ liệu TISA BOT sang máy tính khác hoặc lên VPS bằng một file: bộ não, kết nối MCP và API, plugin, kỹ năng, Chatbot, kênh chat, lịch sử, việc định kỳ, Đội Quân AI. Chỉ chuyển DỮ LIỆU, không chuyển chương trình: máy mới giữ nguyên bản TISA BOT của nó. Máy mới chạy thử ở local trước, máy cũ vẫn chạy bình thường cho đến khi anh chủ động chuyển tên miền.</p>
+  <p class="sub">Chuyển dữ liệu TISA Agent sang máy tính khác hoặc lên VPS bằng một file: bộ não, kết nối MCP và API, plugin, kỹ năng, Chatbot, kênh chat, lịch sử, việc định kỳ, Đội Quân AI. Chỉ chuyển DỮ LIỆU, không chuyển chương trình: máy mới giữ nguyên bản TISA Agent của nó. Máy mới chạy thử ở local trước, máy cũ vẫn chạy bình thường cho đến khi anh chủ động chuyển tên miền.</p>
 
   <div class="tab" role="tablist">
     <button type="button" role="tab" aria-selected="true" data-tab="cu">Máy cũ: Đóng gói</button>
@@ -101,8 +101,8 @@ input[type=file] { max-width: 100%; }
       <h2>Máy này sẽ gói những gì</h2>
       <div class="goi" id="goiTom"><div><b>…</b><span>Đang đếm</span></div></div>
       <ul class="mang">
-        <li><b>Nền tảng (luôn có trong gói):</b> mọi bộ não, khoá API và token (đã mã hoá), kết nối MCP, Fanpage, Zalo, Telegram, Chatbot, lịch sử chat, việc định kỳ, webhook, plugin, Đội Quân AI, tài khoản đăng nhập TISA BOT.</li>
-        <li><b>Không có trong gói:</b> chương trình TISA BOT (mã nguồn, giao diện: máy mới giữ nguyên bản đang cài của nó, nên hãy cài bản mới nhất trước), đăng nhập gói Claude / ChatGPT (máy mới đăng nhập lại 1 lần cho đúng máy).</li>
+        <li><b>Nền tảng (luôn có trong gói):</b> mọi bộ não, khoá API và token (đã mã hoá), kết nối MCP, Fanpage, Zalo, Telegram, Chatbot, lịch sử chat, việc định kỳ, webhook, plugin, Đội Quân AI, tài khoản đăng nhập TISA Agent.</li>
+        <li><b>Không có trong gói:</b> chương trình TISA Agent (mã nguồn, giao diện: máy mới giữ nguyên bản đang cài của nó, nên hãy cài bản mới nhất trước), đăng nhập gói Claude / ChatGPT (máy mới đăng nhập lại 1 lần cho đúng máy).</li>
       </ul>
     </div>
     <div class="the" id="khoChon">
@@ -128,7 +128,7 @@ input[type=file] { max-width: 100%; }
       <div class="tt" id="ttGoi"></div>
       <div class="hang an" id="taiVe"><a class="nut cam" id="linkTai" href="#" download>Tải file về máy</a><button type="button" class="nut phu" id="nutXoaGoi">Xoá file khỏi máy chủ</button></div>
       <div class="ok-hop" style="margin-bottom:10px"><b>Đóng gói KHÔNG làm đổi máy này.</b> Máy này chỉ được đọc và chép ra một file, không bị tắt, không bị sửa, không mất dữ liệu. Bản trong file đã tắt sẵn đường hầm tên miền để máy nhận không giành tên miền của máy này.</div>
-      <div class="canh"><b>Cứ để máy cũ chạy bình thường.</b> Máy mới sẽ chạy thử ở local trước (các kênh nhận tin trên máy mới tạm tắt để không trả lời trùng). Chỉ khi thử xong và đã chuyển tên miền, mới tắt TISA BOT trên máy cũ.</div>
+      <div class="canh"><b>Cứ để máy cũ chạy bình thường.</b> Máy mới sẽ chạy thử ở local trước (các kênh nhận tin trên máy mới tạm tắt để không trả lời trùng). Chỉ khi thử xong và đã chuyển tên miền, mới tắt TISA Agent trên máy cũ.</div>
     </div>
   </section>
 
@@ -139,13 +139,13 @@ input[type=file] { max-width: 100%; }
       <h2>Nhận dữ liệu từ máy cũ</h2>
       <div class="do" style="margin:8px 0 12px"><b>Làm bước này TRÊN CHÍNH MÁY MỚI, bằng địa chỉ local.</b> Đừng mở tên miền (ví dụ tisabot.com) để nhận file: tên miền đang trỏ về máy cũ, mở bằng tên miền là anh đang thao tác trên MÁY CŨ và dữ liệu máy cũ sẽ bị thay. Thanh xanh/đỏ ở đầu trang cho biết anh đang ở máy nào.</div>
       <ol class="buoc">
-        <li><b>Máy mới: cài TISA BOT TRẮNG, bản mới nhất, chạy local</b><span>Cài như học viên mới (bộ cài Mac / Windows, hoặc lệnh cài trên VPS), cứ để trắng, KHÔNG nhập kết nối, KHÔNG bật tên miền, không cần đăng nhập Claude hay ChatGPT. Mở TISA BOT ngay trên máy mới bằng <code>http://localhost:7790</code> (hoặc cổng máy mới báo). Muốn nhờ Claude cài hộ cũng được, miễn là cài ra bản TISA BOT chạy local trên máy mới.</span></li>
+        <li><b>Máy mới: cài TISA Agent TRẮNG, bản mới nhất, chạy local</b><span>Cài như học viên mới (bộ cài Mac / Windows, hoặc lệnh cài trên VPS), cứ để trắng, KHÔNG nhập kết nối, KHÔNG bật tên miền, không cần đăng nhập Claude hay ChatGPT. Mở TISA Agent ngay trên máy mới bằng <code>http://localhost:7790</code> (hoặc cổng máy mới báo). Muốn nhờ Claude cài hộ cũng được, miễn là cài ra bản TISA Agent chạy local trên máy mới.</span></li>
         <li><b>Máy cũ: cập nhật lên bản mới nhất rồi đóng gói lại</b><span>Cập nhật ở máy cũ xong mới đóng gói để gói mang bản mới nhất; máy mới phải chạy bản bằng hoặc mới hơn, trang tự kiểm tra. Chép file sang máy mới bằng USB hoặc Drive.</span></li>
         <li><b>Máy mới: mở trang này, chọn file .tisapack, nhập mật khẩu của file</b><span>File đi từng phần nên mạng chập chờn vẫn tải tiếp được.</span></li>
-        <li><b>Bấm Áp dụng (chỉ máy mới)</b><span>TISA BOT máy mới tự khởi động lại và thay DỮ LIỆU của máy mới bằng dữ liệu máy cũ (chương trình giữ nguyên). Dữ liệu cũ của máy mới cất vào <code>_truoc-chuyen-may-…</code>. <b>Máy cũ không bị đụng tới.</b></span></li>
-        <li><b>Chạy thử ở local, rồi mới chuyển tên miền</b><span>Máy mới vào CHẾ ĐỘ THỬ: kênh nhận tin, lịch, Zalo và đường hầm tên miền đều tạm TẮT, nên hai máy không giành nhau. Đăng nhập bằng mật khẩu TISA BOT của máy cũ. So sánh với máy cũ thấy giống nhau, thử ổn hết mới làm bước chuyển tên miền.</span></li>
+        <li><b>Bấm Áp dụng (chỉ máy mới)</b><span>TISA Agent máy mới tự khởi động lại và thay DỮ LIỆU của máy mới bằng dữ liệu máy cũ (chương trình giữ nguyên). Dữ liệu cũ của máy mới cất vào <code>_truoc-chuyen-may-…</code>. <b>Máy cũ không bị đụng tới.</b></span></li>
+        <li><b>Chạy thử ở local, rồi mới chuyển tên miền</b><span>Máy mới vào CHẾ ĐỘ THỬ: kênh nhận tin, lịch, Zalo và đường hầm tên miền đều tạm TẮT, nên hai máy không giành nhau. Đăng nhập bằng mật khẩu TISA Agent của máy cũ. So sánh với máy cũ thấy giống nhau, thử ổn hết mới làm bước chuyển tên miền.</span></li>
       </ol>
-      <div class="do an" id="canhTenMien"><b>Trang này đang mở qua tên miền, có thể là MÁY CŨ.</b> Mở TISA BOT trên chính máy mới bằng <code>http://localhost:cổng</code> rồi làm lại. Chỉ khi chắc chắn máy tên <b id="tenMayXn"></b> này đúng là máy cần nhận (ví dụ VPS truy cập bằng IP) mới tick:
+      <div class="do an" id="canhTenMien"><b>Trang này đang mở qua tên miền, có thể là MÁY CŨ.</b> Mở TISA Agent trên chính máy mới bằng <code>http://localhost:cổng</code> rồi làm lại. Chỉ khi chắc chắn máy tên <b id="tenMayXn"></b> này đúng là máy cần nhận (ví dụ VPS truy cập bằng IP) mới tick:
         <label class="xn-may"><input type="checkbox" id="xnMay"> Tôi xác nhận máy này là máy MỚI cần nhận dữ liệu, không phải máy đang chạy hằng ngày</label></div>
       <div class="ok-hop an" id="daApDung"></div>
       <div class="hang an" id="hangKhoiPhuc"><button type="button" class="nut cam" id="nutKhoiPhuc">Khôi phục bản trước khi chuyển</button><span class="goi-y" style="color:var(--mo);font-size:13px">Trả cài đặt, kết nối MCP / API, bộ não và lịch sử chat về đúng như trước lần chuyển gần nhất.</span></div>
@@ -158,7 +158,7 @@ input[type=file] { max-width: 100%; }
         <div class="ok-hop" id="tomNhan"></div>
         <div class="do an" id="canhCungMay"><b>Gói này được tạo từ CHÍNH máy này.</b> Áp dụng sẽ đưa dữ liệu <b>quay về lúc <span id="lucGoi"></span></b>: cài đặt, kết nối, bộ não, lịch sử chat làm sau thời điểm đó sẽ bị thay bằng bản cũ. Muốn chuyển sang máy KHÁC thì mở trang này trên máy khác, đừng áp dụng ở đây.
           <label><input type="checkbox" id="dongYQuayLai"> Tôi hiểu và vẫn muốn đưa dữ liệu máy này quay về bản trong gói</label></div>
-        <div class="canh"><b>Bấm Áp dụng là thay toàn bộ dữ liệu của máy này</b> (cài đặt, bộ não, kết nối) bằng dữ liệu máy cũ. Bản hiện tại được cất vào <code>_truoc-chuyen-may-…</code> trong thư mục TISA BOT, không mất.</div>
+        <div class="canh"><b>Bấm Áp dụng là thay toàn bộ dữ liệu của máy này</b> (cài đặt, bộ não, kết nối) bằng dữ liệu máy cũ. Bản hiện tại được cất vào <code>_truoc-chuyen-may-…</code> trong thư mục TISA Agent, không mất.</div>
         <div class="hang"><button type="button" class="nut cam" id="nutApDung">Áp dụng và khởi động lại</button><button type="button" class="nut phu" id="nutHuy">Huỷ</button></div>
       </div>
     </div>
@@ -170,10 +170,10 @@ input[type=file] { max-width: 100%; }
       <h2>File lớn hoặc chuyển lên VPS</h2>
       <p class="sub" style="margin-bottom:10px">Dùng khi file vài GB, hoặc muốn làm bằng dòng lệnh trên VPS. Kết quả giống hệt cách bấm nút.</p>
       <ol class="buoc">
-        <li><b>Máy cũ: đóng gói</b><span>Trong thư mục TISA BOT chạy <code>.venv/bin/python server/tisa_chuyen_may.py dong-goi ~/tisa-bot.tisapack</code> (Windows: <code>.venv\Scripts\python server\tisa_chuyen_may.py dong-goi tisa-bot.tisapack</code>), nhập mật khẩu.</span></li>
+        <li><b>Máy cũ: đóng gói</b><span>Trong thư mục TISA Agent chạy <code>.venv/bin/python server/tisa_chuyen_may.py dong-goi ~/tisa-bot.tisapack</code> (Windows: <code>.venv\Scripts\python server\tisa_chuyen_may.py dong-goi tisa-bot.tisapack</code>), nhập mật khẩu.</span></li>
         <li><b>Chép file lên VPS</b><span><code>scp ~/tisa-bot.tisapack ten@dia-chi-vps:~/</code></span></li>
-        <li><b>VPS: cài TISA BOT</b><span>Theo hướng dẫn cài trên VPS của Học Viện TISA, mở được trang TISA BOT là xong.</span></li>
-        <li><b>VPS: nhận dữ liệu</b><span>Trong thư mục TISA BOT trên VPS chạy <code>.venv/bin/python server/tisa_chuyen_may.py nhan ~/tisa-bot.tisapack</code>, nhập mật khẩu, rồi khởi động lại TISA BOT (ví dụ <code>sudo systemctl restart</code> dịch vụ TISA BOT).</span></li>
+        <li><b>VPS: cài TISA Agent</b><span>Theo hướng dẫn cài trên VPS của Học Viện TISA, mở được trang TISA Agent là xong.</span></li>
+        <li><b>VPS: nhận dữ liệu</b><span>Trong thư mục TISA Agent trên VPS chạy <code>.venv/bin/python server/tisa_chuyen_may.py nhan ~/tisa-bot.tisapack</code>, nhập mật khẩu, rồi khởi động lại TISA Agent (ví dụ <code>sudo systemctl restart</code> dịch vụ TISA Agent).</span></li>
         <li><b>Thử trên VPS trước, máy cũ vẫn chạy</b><span>Sau khi khởi động lại, VPS chạy thử (kênh nhận tin tạm tắt). Mở <code>http://IP-VPS:cổng</code> (hoặc dùng <code>ssh -L 7790:localhost:7790 ten@dia-chi-vps</code> rồi mở <code>http://localhost:7790</code>), vào trang Chuyển máy chủ: có bảng kiểm tra và danh sách việc cần thử.</span></li>
         <li><b>Thử ổn mới trỏ tên miền về VPS</b><span>Trang hướng dẫn từng bước trỏ Cloudflare về VPS, rồi bấm Chính thức chuyển để bật lại các kênh. Sau đó mới tắt máy cũ. Kết nối Meta → Sửa tự động nếu địa chỉ webhook đổi.</span></li>
       </ol>
@@ -246,7 +246,7 @@ input[type=file] { max-width: 100%; }
         '<li>Vào <b>one.dash.cloudflare.com</b> &gt; <b>Networks &gt; Tunnels &gt; Create a tunnel</b> &gt; chọn <b>Cloudflared</b>. Đặt tên <b>tisa-may-moi</b>. Copy dòng lệnh Cloudflare đưa, dán vào Terminal (Windows: PowerShell) trên <b>máy này</b>, chờ báo <b>Connected</b>. Chưa đụng gì tới tunnel của máy cũ.</li>' +
         '<li>Ở bước <b>Public hostname</b> của tunnel mới: Subdomain và Domain đúng như đang dùng cho máy cũ (ví dụ <code>bot.ten-mien-cua-anh.com</code>). <b>Service: HTTP</b>, URL: <code>localhost:' + esc(cong) + '</code>. Bấm Save.</li>' +
         '<li>Cloudflare báo <b>hostname đã được dùng bởi tunnel khác</b>: đây chính là khoảnh khắc chuyển. Vào tunnel của <b>máy cũ</b>, mở <b>Public hostname</b>, xoá (hoặc sửa) hostname đó, rồi quay lại tunnel mới bấm Save lại. Hoặc vào <b>DNS</b> của tên miền, sửa bản ghi CNAME của hostname đó trỏ sang tunnel mới.</li>' +
-        '<li>Mở tên miền trên điện thoại hoặc cửa sổ ẩn danh. Thấy TISA BOT, đăng nhập được: đã chuyển xong. Nếu lỗi: trả hostname về tunnel của máy cũ, máy cũ chạy lại ngay.</li></ol></details>' +
+        '<li>Mở tên miền trên điện thoại hoặc cửa sổ ẩn danh. Thấy TISA Agent, đăng nhập được: đã chuyển xong. Nếu lỗi: trả hostname về tunnel của máy cũ, máy cũ chạy lại ngay.</li></ol></details>' +
         '<details class="cdt-hd"><summary>A2. Dùng lại ĐÚNG đường hầm của máy cũ (nhanh nhất, không phải tạo tunnel mới)</summary><ol>' +
         '<li>Trên <b>máy cũ</b>: Hệ thống &gt; Cài đặt &gt; <b>Truy cập từ xa</b>, <b>tắt</b> đường hầm. Tên miền tạm ngưng vài giây.</li>' +
         '<li>Trên <b>máy này</b>: cùng chỗ đó, <b>bật</b> đường hầm (token đã có sẵn). Mở tên miền trên điện thoại thấy máy này là xong. Lỗi thì tắt ở máy này, bật lại ở máy cũ.</li>' +
@@ -254,9 +254,9 @@ input[type=file] { max-width: 100%; }
         '<details class="cdt-hd"><summary>B. Máy này là VPS (có IP công khai)</summary><ol>' +
         '<li>Vào <b>dash.cloudflare.com</b> &gt; chọn tên miền &gt; <b>DNS</b>. Sửa (hoặc thêm) bản ghi <b>A</b> của hostname (ví dụ <code>bot</code>) trỏ tới <b>IP của VPS</b>, bật đám mây cam (Proxied).</li>' +
         '<li>Vào <b>SSL/TLS</b>, chọn chế độ <b>Full</b> (hoặc Full strict nếu VPS có chứng chỉ).</li>' +
-        '<li>Trên VPS, bảo đảm TISA BOT được mở ra cổng 443 qua Caddy hoặc Nginx theo hướng dẫn cài VPS của Học Viện TISA, tường lửa mở cổng 80 và 443.</li>' +
-        '<li>Đợi 1 đến 5 phút, mở tên miền thấy TISA BOT máy mới là xong. Lỗi thì sửa lại bản ghi A về IP của máy cũ.</li></ol></details>' +
-        '<div class="canh">Tên miền đã mở đúng TISA BOT của máy này (đăng nhập được) rồi thì bấm nút dưới. Máy này sẽ <b>bật lại các kênh nhận tin</b>' + (kenh.length ? " (" + esc(kenh.join(", ")) + ")" : "") + ' và khởi động lại.</div>' +
+        '<li>Trên VPS, bảo đảm TISA Agent được mở ra cổng 443 qua Caddy hoặc Nginx theo hướng dẫn cài VPS của Học Viện TISA, tường lửa mở cổng 80 và 443.</li>' +
+        '<li>Đợi 1 đến 5 phút, mở tên miền thấy TISA Agent máy mới là xong. Lỗi thì sửa lại bản ghi A về IP của máy cũ.</li></ol></details>' +
+        '<div class="canh">Tên miền đã mở đúng TISA Agent của máy này (đăng nhập được) rồi thì bấm nút dưới. Máy này sẽ <b>bật lại các kênh nhận tin</b>' + (kenh.length ? " (" + esc(kenh.join(", ")) + ")" : "") + ' và khởi động lại.</div>' +
         '<label style="display:flex;gap:8px;margin:10px 0"><input type="checkbox" id="cdtXn"><span><b>Tôi đã DỪNG máy cũ</b> (hoặc đã tắt ở máy cũ: kênh nhận tin, việc tự chạy, Zalo, đường hầm). Chưa dừng thì hai máy sẽ cùng nhận tin, cùng chạy lịch, cùng đăng nhập Zalo.</span></label>' +
         '<div class="hang"><button type="button" class="nut cam" id="cdtChinh" disabled>Đã kiểm tra ổn hết: chính thức chuyển sang máy này</button><button type="button" class="nut phu" id="cdtLui">Quay lại bước thử</button></div><div class="tt" id="cdtTt"></div>';
     }
@@ -278,7 +278,7 @@ input[type=file] { max-width: 100%; }
         if (!confirm("Bấm đồng ý sẽ BẬT LẠI trên máy này: kênh nhận tin, việc định kỳ, bảng giao việc, Zalo; rồi khởi động lại. Máy cũ phải đã dừng. Đường hầm tên miền KHÔNG tự bật, anh bật ở Cài đặt, Truy cập từ xa.")) return;
         this.disabled = true; var r = await api("/tisa-chuyen-may/api/chinh-thuc", {xac_nhan: true});
         if (!r.ok) { this.disabled = false; return alert(r.error || "Chưa chuyển chính thức được."); }
-        el.innerHTML = '<h2>Đã chuyển chính thức sang máy này</h2><div class="ok-hop">TISA BOT đang khởi động lại và bật lại các kênh. Việc còn lại: <ol class="buoc"><li><b>Tắt TISA BOT trên máy cũ</b><span>Để máy cũ không nhận tin trùng. Giữ máy cũ vài ngày phòng khi cần quay lại.</span></li><li><b>Kết nối Meta, bấm Sửa tự động</b><span>Nếu địa chỉ webhook đổi. Zalo OA và Telegram tự nhận khi kiểm tra lại.</span></li><li><b>Kiểm tra kênh</b><span>Nhắn thử một tin vào Fanpage, Zalo, Telegram xem bot trả lời.</span></li></ol></div>';
+        el.innerHTML = '<h2>Đã chuyển chính thức sang máy này</h2><div class="ok-hop">TISA Agent đang khởi động lại và bật lại các kênh. Việc còn lại: <ol class="buoc"><li><b>Tắt TISA Agent trên máy cũ</b><span>Để máy cũ không nhận tin trùng. Giữ máy cũ vài ngày phòng khi cần quay lại.</span></li><li><b>Kết nối Meta, bấm Sửa tự động</b><span>Nếu địa chỉ webhook đổi. Zalo OA và Telegram tự nhận khi kiểm tra lại.</span></li><li><b>Kiểm tra kênh</b><span>Nhắn thử một tin vào Fanpage, Zalo, Telegram xem bot trả lời.</span></li></ol></div>';
         setTimeout(function () { try { window.top.location.reload(); } catch (e) { location.reload(); } }, 25000);
       };
       $("cdtLui").onclick = async function () { var r = await api("/tisa-chuyen-may/api/lui-ve-buoc-thu", {}); if (r.ok) napTom(); };
@@ -384,10 +384,10 @@ input[type=file] { max-width: 100%; }
       } else {
         var kk = v.ket_qua || {}, kh = kk.ke_khai || {}, may = kh.may || {};
         tt("ttNhan", "Mật khẩu đúng, file nguyên vẹn.", "ok");
-        $("tomNhan").innerHTML = "<b>Dữ liệu từ máy cũ</b> (gói lúc " + esc(kh.luc) + ", TISA BOT " + esc(kh.ban_tisa) + "): " +
+        $("tomNhan").innerHTML = "<b>Dữ liệu từ máy cũ</b> (gói lúc " + esc(kh.luc) + ", TISA Agent " + esc(kh.ban_tisa) + "): " +
           (kk.bo_nao || []).length + " bộ não (" + esc((kk.bo_nao || []).join(", ")) + "), " + esc(kk.so_tep) + " tệp, " + esc(mb(kk.dung_luong)) + ".";
         var so = kk.so_sanh_ban, ver = "<br>Máy cũ chạy bản <b>" + esc(kk.ten_ban_may_cu || "") + " (" + esc(kk.ban_may_cu || "?") + ")</b>, máy này chạy bản <b>" + esc(kk.ten_ban_may_nay || "") + " (" + esc(kk.ban_may_nay || "?") + ")</b>. ";
-        if (so === "may-nay-cu-hon") ver += '<span style="color:#dc2626"><b>Máy này thấp bản hơn máy cũ.</b> Hãy cập nhật TISA BOT trên máy này lên bản mới nhất (menu Hệ thống, Cập nhật) rồi tải file lên lại. Chưa cho áp dụng để tránh hỏng dữ liệu.</span>';
+        if (so === "may-nay-cu-hon") ver += '<span style="color:#dc2626"><b>Máy này thấp bản hơn máy cũ.</b> Hãy cập nhật TISA Agent trên máy này lên bản mới nhất (menu Hệ thống, Cập nhật) rồi tải file lên lại. Chưa cho áp dụng để tránh hỏng dữ liệu.</span>';
         else if (so === "bang") ver += "Hai máy cùng bản: khớp.";
         else if (so === "may-nay-moi-hon") ver += "Máy này mới hơn, giữ nguyên bản của máy này; dữ liệu tự nâng cấp theo.";
         if (kk.bo_qua_ma_nguon) ver += " Gói này của bản cũ có kèm cả chương trình máy cũ (" + kk.bo_qua_ma_nguon + " tệp): đã bỏ qua, giữ nguyên chương trình của máy này.";
@@ -451,11 +451,11 @@ input[type=file] { max-width: 100%; }
     var j = await api("/tisa-chuyen-may/api/ap-dung", Object.assign({ dong_y_quay_lai: $("dongYQuayLai").checked }, xnMay()));
     if (!j.ok) { this.disabled = false; return tt("ttNhan", j.error, "loi"); }
     $("hopApDung").classList.add("an");
-    tt("ttNhan", "Đang khởi động lại để áp dụng... Khoảng 30 giây nữa trang sẽ tải lại, đăng nhập bằng mật khẩu TISA BOT của máy cũ.", "ok");
+    tt("ttNhan", "Đang khởi động lại để áp dụng... Khoảng 30 giây nữa trang sẽ tải lại, đăng nhập bằng mật khẩu TISA Agent của máy cũ.", "ok");
     setTimeout(function () { try { window.top.location.reload(); } catch (e) { location.reload(); } }, 30000);
   };
   $("nutKhoiPhuc").onclick = async function () {
-    if (!confirm("Khôi phục dữ liệu về bản trước lần chuyển máy gần nhất? Dữ liệu hiện tại được cất lại, không bị xoá. TISA BOT sẽ tự khởi động lại.")) return;
+    if (!confirm("Khôi phục dữ liệu về bản trước lần chuyển máy gần nhất? Dữ liệu hiện tại được cất lại, không bị xoá. TISA Agent sẽ tự khởi động lại.")) return;
     this.disabled = true;
     var j = await api("/tisa-chuyen-may/api/khoi-phuc", xnMay());
     if (!j.ok) { this.disabled = false; return alert(j.error || "Chưa khôi phục được."); }

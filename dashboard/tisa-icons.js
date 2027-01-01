@@ -1,4 +1,4 @@
-// Bộ icon riêng của TISA BOT: nét mảnh kèm mảng màu nhạt. icons.js tra ở đây trước khi dùng Lucide.
+// Bộ icon riêng của TISA Agent: nét mảnh kèm mảng màu nhạt. icons.js tra ở đây trước khi dùng Lucide.
 (function () {
   var nen = function (d) { return '<path d="' + d + '" fill="currentColor" fill-opacity=".22" stroke="none"/>'; };
   var o = function (x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/>'; };
@@ -96,7 +96,7 @@
   };
 
   // Mục trên thanh menu mở một trang của Đội Quân AI (tisa-doi-quan.js). console.js nối vào RAIL_ITEMS; `launch` mở trang
-  // trong khung TISA BOT thay vì đổi trang của TISA BOT.
+  // trong khung TISA Agent thay vì đổi trang của TISA Agent.
   var DQ = [
     ["dq-du-an", "tisa-du-an", "Giao dự án", "ban-lam-viec"],
     // V2.95 (chủ 17/11/2026): 4 mục, mỗi mục trả lời một câu hỏi. Cần anh = việc nào chờ tôi; Đang làm = đội làm tới đâu;
@@ -130,7 +130,7 @@
     try { localStorage.setItem("tisa-tk-on", on ? "1" : "0"); } catch (e) { /* bỏ qua */ }
     try { var nav = window.Alpine && Alpine.store("nav"); if (nav) nav.i18nTick = (nav.i18nTick || 0) + 1; } catch (e) { /* bỏ qua */ }
   }
-  // Mục "Bản thử" (thêm một TISA BOT nữa trên cùng máy): chỉ hiện ở bản chính trên máy làm được. Bản thử thì có dải báo ở mép trên.
+  // Mục "Bản thử" (thêm một TISA Agent nữa trên cùng máy): chỉ hiện ở bản chính trên máy làm được. Bản thử thì có dải báo ở mép trên.
   try { window.TISA_BT_ON = localStorage.getItem("tisa-bt-on") === "1"; } catch (e) { window.TISA_BT_ON = false; }
   function btCo(on, laBanThu) {
     on = !!on;
@@ -174,7 +174,7 @@
     fetch("/tisa-video/api/trang-thai", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { if (r.ok) return r.json().then(function (j) { videoCo(j && j.ok); }); if (r.status === 404) videoCo(false); })
       .catch(function () { /* bỏ qua */ });
-    // Máy học viên đang mở TISA BOT mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
+    // Máy học viên đang mở TISA Agent mà Admin tạm dừng: chuyển sang màn thông báo trong ~1 phút, không đợi tải lại trang.
     // Hỏi lại lần hai sau 4 giây rồi mới chuyển: một lần đọc trục trặc không được đẩy học viên ra màn điền thông tin.
     function hoiKhoa(lan) {
       fetch("/tisa-kich-hoat/api/trang-thai", { credentials: "same-origin", cache: "no-store" })

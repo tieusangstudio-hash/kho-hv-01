@@ -2,7 +2,7 @@
 
 *[Tiếng Việt](../37-muse.md) · **English***
 
-Muse is Meta's AI (the app at muse.ai). TISA BOT can use Muse in two ways; pick one:
+Muse is Meta's AI (the app at muse.ai). TISA Agent can use Muse in two ways; pick one:
 
 | | Way 1: a Meta API key | Way 2: a Muse account cookie |
 |---|---|---|
@@ -19,19 +19,19 @@ For the usage order, fallback models and the background work model, see [Models 
 ## Way 1: a Meta API key (recommended)
 
 1. Go to dev.meta.ai, sign in and create an API key. Meta asks for a payment method and bills by usage.
-2. In TISA BOT open the **Models** page, card **OpenAI Compatible**.
+2. In TISA Agent open the **Models** page, card **OpenAI Compatible**.
 3. Enter the Base URL `https://api.meta.ai/v1` and the new API key, then press **Connect**.
-4. TISA BOT reads Meta's model list. Pick a Muse model, for example `muse-spark-1.3`. Model names change over time, so check the current list at dev.meta.ai.
+4. TISA Agent reads Meta's model list. Pick a Muse model, for example `muse-spark-1.3`. Model names change over time, so check the current list at dev.meta.ai.
 
-This is the official API, so TISA BOT calls it like any other API provider: chat, background work and agents all run, with nothing else to install.
+This is the official API, so TISA Agent calls it like any other API provider: chat, background work and agents all run, with nothing else to install.
 
 ## Way 2: a Muse account cookie (beta)
 
-A regular Muse account has no API. **Muse Gateway** is a separate program that runs on your machine: it signs in with each Muse account's cookie and serves an OpenAI-style API. TISA BOT only talks to that gateway. The cookies stay in the gateway; TISA BOT does not keep them.
+A regular Muse account has no API. **Muse Gateway** is a separate program that runs on your machine: it signs in with each Muse account's cookie and serves an OpenAI-style API. TISA Agent only talks to that gateway. The cookies stay in the gateway; TISA Agent does not keep them.
 
 ### Install Muse Gateway
 
-Muse Gateway does not come with TISA BOT; install it once on the machine that runs TISA BOT. TISA BOT builds it from the open source code (MIT licence, by SuncodeVN.Com) and hosts it at `https://git.tisaos.com/dl/muse/latest/`, with checksums and the source.
+Muse Gateway does not come with TISA Agent; install it once on the machine that runs TISA Agent. TISA Agent builds it from the open source code (MIT licence, by SuncodeVN.Com) and hosts it at `https://git.tisaos.com/dl/muse/latest/`, with checksums and the source.
 
 - **Windows:** open PowerShell from the Start menu (not from inside another app) and paste:
   ```powershell
@@ -46,11 +46,11 @@ The installer downloads the right build for the machine, checks its checksum and
 
 Handy commands: `muse info` (address, admin key, data folder), `muse uninstall` (removes the autostart, keeps the data).
 
-### TISA BOT running in Docker (VPS, Hostinger)
+### TISA Agent running in Docker (VPS, Hostinger)
 
-Run the gateway as a service next to TISA BOT, in the same compose file:
+Run the gateway as a service next to TISA Agent, in the same compose file:
 
-1. Open TISA BOT's compose file. On Hostinger: Docker Manager, open the TISA BOT project, edit the YAML.
+1. Open TISA Agent's compose file. On Hostinger: Docker Manager, open the TISA Agent project, edit the YAML.
 2. Under `services:`, at the same level as `tisa:`, add:
    ```yaml
      muse:
@@ -61,27 +61,27 @@ Run the gateway as a service next to TISA BOT, in the same compose file:
    ```
    and add a `muse-data:` line to the `volumes:` section at the end of the file.
 3. Deploy again. Open the logs of the `muse` service and copy the key on the `Admin key` line.
-4. In TISA BOT: **Muse** card, **Muse Gateway on another machine?**, enter the address `http://muse:8080` and the key you copied.
+4. In TISA Agent: **Muse** card, **Muse Gateway on another machine?**, enter the address `http://muse:8080` and the key you copied.
 
-This service opens no port to the internet; only TISA BOT in the same compose can reach it. The gateway's own admin page is not needed: accounts are added with a cookie on TISA BOT's Muse card.
+This service opens no port to the internet; only TISA Agent in the same compose can reach it. The gateway's own admin page is not needed: accounts are added with a cookie on TISA Agent's Muse card.
 
-### Where TISA BOT looks for the gateway
+### Where TISA Agent looks for the gateway
 
-- **Address:** `http://127.0.0.1:8080` by default, meaning the gateway runs on the same machine as TISA BOT. A gateway in Docker next to TISA BOT is `http://muse:8080`.
-- **Admin key:** the gateway's `muse info` command prints it. With the gateway on the same machine, TISA BOT reads the key from the gateway's config file by itself:
+- **Address:** `http://127.0.0.1:8080` by default, meaning the gateway runs on the same machine as TISA Agent. A gateway in Docker next to TISA Agent is `http://muse:8080`.
+- **Admin key:** the gateway's `muse info` command prints it. With the gateway on the same machine, TISA Agent reads the key from the gateway's config file by itself:
   - Windows: `%APPDATA%\MuseGateway\config.json`
   - macOS: `~/Library/Application Support/MuseGateway/config.json`
   - Linux: `~/.config/MuseGateway/config.json`
-- Gateway on another machine, or TISA BOT cannot read the key: in the **Muse** card open **Muse Gateway on another machine?** and enter the address and the admin key.
+- Gateway on another machine, or TISA Agent cannot read the key: in the **Muse** card open **Muse Gateway on another machine?** and enter the address and the admin key.
 
-**Port 8080 is already taken by another program:** run `muse serve --port 8090` once (any free port). The gateway saves the new port in its config file, and TISA BOT on the same machine reads it by itself, with no address to type.
+**Port 8080 is already taken by another program:** run `muse serve --port 8090` once (any free port). The gateway saves the new port in its config file, and TISA Agent on the same machine reads it by itself, with no address to type.
 
 ### Connect an account
 
 1. Open muse.ai on a computer and sign in.
 2. Press F12, choose the **Network** tab, reload the page.
 3. Click the first row and copy the whole **Cookie** line under Request Headers (the line with `hatch_sess=`).
-4. In TISA BOT: **Models** page, **Muse** card, give it a name, paste the cookie, press **Connect Muse**. TISA BOT tests the account, which can take up to a minute.
+4. In TISA Agent: **Models** page, **Muse** card, give it a name, paste the cookie, press **Connect Muse**. TISA Agent tests the account, which can take up to a minute.
 
 To add more accounts press **Add an account**: the gateway gives each request to the least busy account. An account that says **Needs a new cookie** has an expired session: open that row and choose **Paste a new cookie**.
 
@@ -90,8 +90,8 @@ If the gateway serves other models (for example `muse-wonder-1.0`), type their n
 ### Good to know
 
 - This route is unofficial, and an account used this way may be locked by Muse. Do not use an account you cannot lose.
-- Muse cannot call tools by itself, so TISA BOT teaches it to call them in text. Background work still runs, but slower and less reliably than on Claude or ChatGPT.
-- You can also point the **OpenAI Compatible** card straight at the gateway (Base URL `http://127.0.0.1:8080/v1`, an `mk_live_...` key made on the gateway's admin page, model `muse-1`). That way Muse can only chat and cannot call any TISA BOT tool, because the gateway ignores the tools part. The **Muse** card can run background work.
+- Muse cannot call tools by itself, so TISA Agent teaches it to call them in text. Background work still runs, but slower and less reliably than on Claude or ChatGPT.
+- You can also point the **OpenAI Compatible** card straight at the gateway (Base URL `http://127.0.0.1:8080/v1`, an `mk_live_...` key made on the gateway's admin page, model `muse-1`). That way Muse can only chat and cannot call any TISA Agent tool, because the gateway ignores the tools part. The **Muse** card can run background work.
 - Never send a cookie or the admin key to anyone in a chat.
 
 ## Troubleshooting

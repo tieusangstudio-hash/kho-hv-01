@@ -1,13 +1,13 @@
 #!/bin/bash
 # ============================================================
-# Build dist/TISA-BOT-macOS.dmg: "TISA BOT.app" plus a shortcut to Applications, so the
+# Build dist/TISA-BOT-macOS.dmg: "TISA Agent.app" plus a shortcut to Applications, so the
 # person drags the app across like any other Mac app.
 #
 #   bash packaging/macos/build-dmg.sh          # needs macOS (hdiutil)
 #   NO_DMG=1 bash packaging/macos/build-dmg.sh # any OS: only assemble the .app (tests use it)
 #
 # The app stays tiny: launcher.sh + bootstrap.sh + icon. The first launch clones the newest
-# TISA BOT into ~/TISABot (see bootstrap.sh), so this .dmg never goes stale.
+# TISA Agent into ~/TISABot (see bootstrap.sh), so this .dmg never goes stale.
 # Not signed with an Apple Developer ID: macOS asks once to allow it under
 # System Settings > Privacy & Security > Open Anyway (QUICKSTART explains it).
 # ============================================================
@@ -18,7 +18,7 @@ HERE="${ROOT}/packaging/macos"
 DIST="${ROOT}/dist"
 VERSION="$(tr -d ' \r\n' < "${ROOT}/VERSION")"
 STAGE="${DIST}/dmg-stage"
-APP="${STAGE}/TISA BOT.app"
+APP="${STAGE}/TISA Agent.app"
 
 rm -rf "${STAGE}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
@@ -33,8 +33,8 @@ cat > "${APP}/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>TISA BOT</string>
-    <key>CFBundleDisplayName</key><string>TISA BOT</string>
+    <key>CFBundleName</key><string>TISA Agent</string>
+    <key>CFBundleDisplayName</key><string>TISA Agent</string>
     <key>CFBundleIdentifier</key><string>vn.hocvientisa.tisa-bot</string>
     <key>CFBundleVersion</key><string>${VERSION}</string>
     <key>CFBundleShortVersionString</key><string>${VERSION}</string>
@@ -58,12 +58,12 @@ fi
 codesign --force --deep --sign - "${APP}" || echo "codesign skipped"
 
 ln -s /Applications "${STAGE}/Applications"
-# The TISA BOT star as the icon of the mounted disk (Finder sidebar and desktop) instead of the
+# The TISA Agent star as the icon of the mounted disk (Finder sidebar and desktop) instead of the
 # generic drive. Needs the volume's "custom icon" flag, which can only be set on a writable
 # image: build read-write, flag it, then compress. Missing SetFile only loses the icon.
 cp "${ROOT}/packaging/assets/tisa.icns" "${STAGE}/.VolumeIcon.icns"
 rm -f "${DIST}/TISA-BOT-macOS.dmg" "${DIST}/rw.dmg"
-hdiutil create -volname "TISA BOT" -srcfolder "${STAGE}" -ov -format UDRW "${DIST}/rw.dmg"
+hdiutil create -volname "TISA Agent" -srcfolder "${STAGE}" -ov -format UDRW "${DIST}/rw.dmg"
 MNT="$(hdiutil attach -nobrowse -readwrite "${DIST}/rw.dmg" | awk -F'\t' '/\/Volumes\//{print $NF}')"
 if SETFILE="$(xcrun --find SetFile 2>/dev/null)" && [ -n "${MNT}" ]; then
   "${SETFILE}" -a C "${MNT}" && echo "Volume icon set"

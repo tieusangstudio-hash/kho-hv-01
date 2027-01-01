@@ -1,5 +1,5 @@
 """
-TISA BOT MCP HUB - điểm đấu DUY NHẤT cho mọi engine.
+TISA Agent MCP HUB - điểm đấu DUY NHẤT cho mọi engine.
 - Claude Code / Codex thấy hub như MỘT MCP server http tên "tisa" (config 1 entry).
 - Engine API (OpenRouter/OpenAI/Anthropic) gọi in-process qua discover_all().
 Hub lo trọn: gộp tool mọi connection (namespaced), ENFORCE quyền 3 mức + mode loop
@@ -64,7 +64,7 @@ import tool_result_reuse   # 2026-11-17: compact JSON + per-turn repeat referenc
 import section_select   # 2026-11-18: load the parts of a long menu-style skill a task needs
 import tool_result_tools
 import turn_context
-import zalo_sent_ledger   # issue #1775: a Zalo message a model sends is TISA BOT's, not the owner's hand
+import zalo_sent_ledger   # issue #1775: a Zalo message a model sends is TISA Agent's, not the owner's hand
 from config import STATE_DIR
 
 _TOKEN_PATH = STATE_DIR / ".hub_token"
@@ -149,7 +149,7 @@ def hub_url():
 def hide_hub_token(text):
     """`text` without the hub bearer (security fix, 2026-11-10).
 
-    Engine configs that TISA BOT writes carry the bearer, and some of them live inside a brain (`.grok/config.toml`,
+    Engine configs that TISA Agent writes carry the bearer, and some of them live inside a brain (`.grok/config.toml`,
     `.agents/mcp_config.json`). A file tool that returned one of them handed the model, and whoever steers it, the key
     of the whole hub. The tools still read those files; the key itself never leaves in a tool result."""
     if not isinstance(text, str) or not text:
@@ -162,7 +162,7 @@ def hide_hub_token(text):
 
 
 def vault_header_refused(p) -> bool:
-    """True when a client-sent vault path points at TISA BOT's own state instead of a brain (security fix, 2026-11-10).
+    """True when a client-sent vault path points at TISA Agent's own state instead of a brain (security fix, 2026-11-10).
 
     The X-TISA-Vault header used to accept any directory that exists. With the state directory (or a folder above it)
     as the "brain", the file tools of the hub read `.sessions.json` and wrote `plugins/<x>/plugin.yaml`, which the
@@ -215,7 +215,7 @@ OWNER_ONLY_TOOLS = frozenset({"tisa_reply_policy", "tisa_reply_policy_tune", "ti
                               "tisa_core_name",
                               # 2026-11-10: steers which model background jobs run on. Not a customer's call.
                               "tisa_tune",
-                              # 2026-11-15: rewrites assistants, skills and memory, attaches TISA BOT's own code, updates
+                              # 2026-11-15: rewrites assistants, skills and memory, attaches TISA Agent's own code, updates
                               # and restarts the install. Only the owner asks for that.
                               "tisa_improve",
                               # 2026-11-13: rewrites a project's instructions, notes, files and links.
@@ -506,7 +506,7 @@ def _shaped_call(call, ent, fn, scope):
             # A recurring job's read calls are what its recipe replays (job_recipes.py). No job, no recording.
             job = str((turn_context.current() or {}).get("job") or "")
             if job:
-                # only a call that is plainly a read may ever be repeated by TISA BOT (tool_result_tools.is_plain_read)
+                # only a call that is plainly a read may ever be repeated by TISA Agent (tool_result_tools.is_plain_read)
                 if tool_result_tools.is_plain_read(ent, args):
                     job_recipes.note_call(job, fn, args, ok=not text.lstrip().startswith("ERROR:"), ref=shaped.ref)
         return shaped.text if shaped.kind in tool_result_shaper.CHANGED_KINDS else result
@@ -575,7 +575,7 @@ def _guard(ent, fn, mode):
 
         async def _send(a):
             # Issue #1775: a Zalo message a model sends comes back to the inbox as the account's own. Noting it here
-            # first lets the read loop file it as TISA BOT's work, not the owner typing (zalo_sent_ledger.py).
+            # first lets the read loop file it as TISA Agent's work, not the owner typing (zalo_sent_ledger.py).
             if zalo_sent_ledger.is_send_tool(tool):
                 return await zalo_sent_ledger.sending(conn["id"], tool, a, _direct)
             return await _direct(a)
@@ -605,12 +605,12 @@ def _guard(ent, fn, mode):
             bot_images.note_tool_result(result, args)
         # Lỗi từ dịch vụ trả về NGUYÊN VĂN tiếng Anh thì model phải tự đoán, và nó đoán sai:
         # vụ 2026-07-30 Google trả "The caller does not have permission", model kết luận là hub
-        # của TISA BOT chặn quyền rồi đi sửa nhầm tầng. GẮN THÊM chẩn đoán (không thay thế - giữ
+        # của TISA Agent chặn quyền rồi đi sửa nhầm tầng. GẮN THÊM chẩn đoán (không thay thế - giữ
         # nguyên văn để còn lần ra manh mối) khi nhận ra họ lỗi quen mặt.
         if str(result).startswith("ERROR:"):
             chan_doan = chan_doan_loi(str(result).split("ERROR:", 1)[1].strip(), conn["id"])
             if chan_doan:
-                return f"{result}\n\n[TISA BOT chẩn đoán] {chan_doan}"
+                return f"{result}\n\n[TISA Agent chẩn đoán] {chan_doan}"
         return result
 
     return _call
@@ -680,7 +680,7 @@ def _ambient_kind(include_ambient):
     or "".
 
     include_ambient is True for the Claude engine (its historic meaning) or the engine name. 2026-11-23: the CLI
-    engines have their own MCP servers too, outside TISA BOT' hub: `[mcp_servers.*]` in ~/.codex/config.toml or
+    engines have their own MCP servers too, outside TISA Agent' hub: `[mcp_servers.*]` in ~/.codex/config.toml or
     ~/.grok/config.toml, `mcpServers` in Antigravity's ~/.gemini/config/mcp_config.json (Composio or Notion added
     straight to the CLI). The CLI calls them natively, but the hub never named them, so tisa_search_tools answered
     "no tool" and tisa_connections left them out, the same blind spot the Claude account connectors had before."""
@@ -696,7 +696,7 @@ def _codex_config_files():
 
 
 def _grok_config_files():
-    # The user's personal Grok config. TISA BOT writes only its own `tisa` entry into <brain>/.grok/config.toml.
+    # The user's personal Grok config. TISA Agent writes only its own `tisa` entry into <brain>/.grok/config.toml.
     return [Path.home() / ".grok" / "config.toml"]
 
 
@@ -715,7 +715,7 @@ _native_cache = {}
 
 
 def _native_servers(kind):
-    """MCP servers in one CLI engine's own config (not TISA BOT' hub): [{"name", "prefix", "source"}]. Read from disk,
+    """MCP servers in one CLI engine's own config (not TISA Agent' hub): [{"name", "prefix", "source"}]. Read from disk,
     cached on each file's mtime; the `tisa` entry and disabled ones left out; [] when nothing is readable."""
     files_fn, key, source = _NATIVE_SOURCES[kind]
     try:
@@ -1041,7 +1041,7 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
     # này" rồi còn ghi điều đó vào bộ nhớ dài hạn. KHÔNG có khái niệm ấy: hub dựng tool từ
     # mcp_store.resolved() cho MỌI vault như nhau. Không thấy tool chỉ có hai lý do thật -
     # nguồn đang tắt, hoặc nguồn đang hỏng lúc dò - và cả hai đều phải nói ra ở đây.
-    out = [{"ghi_chu": ("Kết nối là của CẢ TISA BOT, dùng chung cho MỌI brain. Không có chuyện "
+    out = [{"ghi_chu": ("Kết nối là của CẢ TISA Agent, dùng chung cho MỌI brain. Không có chuyện "
                         "'gắn nguồn vào brain' - đừng bao giờ nói vậy. Nguồn có mặt ở danh sách "
                         "này mà không thấy tool của nó thì xem trang_thai: đang TẮT (bật lại ở "
                         "trang Kết nối) hoặc đang HỎNG lúc dò (bảo người dùng bấm Kiểm tra ở "
@@ -1057,7 +1057,7 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
             rec["trang_thai"] = "ĐANG TẮT - bật lại ở trang Kết nối là mọi brain dùng được ngay."
         elif c.get("id") in may_khac:
             rec["trang_thai"] = ("MÁY KHÁC GIỮ, không phải hỏng, đừng bảo đăng nhập lại. " + may_khac[c["id"]]["message"]
-                                 + (" Công cụ vẫn gọi được ở đây như thường, TISA BOT tự nhờ máy đó làm." if may_khac[c["id"]].get("goi_nho")
+                                 + (" Công cụ vẫn gọi được ở đây như thường, TISA Agent tự nhờ máy đó làm." if may_khac[c["id"]].get("goi_nho")
                                     else " Việc cần nguồn này thì mở trang của máy đó mà giao."))
         elif c.get("id") in bo_qua:
             rec["trang_thai"] = ("KHÔNG DÒ ĐƯỢC lúc này nên tool của nguồn này đang vắng. Nói "
@@ -1074,7 +1074,7 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
             rec["tool_bi_an_do_quyen"] = sorted(h["tools"])[:15]
             rec["cach_mo"] = (f"Các tool này CÓ THẬT nhưng bị ẩn vì kết nối đang ở mức "
                               f"'{h.get('perm')}'. Muốn dùng thì bảo user tự nâng mức ở trang "
-                              "Kết nối - TISA BOT KHÔNG tự nâng quyền.")
+                              "Kết nối - TISA Agent KHÔNG tự nâng quyền.")
         out.append(rec)
     # Connector đấu vào TÀI KHOẢN Claude (Drive/Gmail/lịch...): engine Claude đã có sẵn dưới dạng
     # tool native mcp__<server>__* → chỉ model gọi THẲNG, KHÔNG bọc qua tisa_run_tool/hub.
@@ -1094,7 +1094,7 @@ def _connections_json(include_ambient=False, hidden=None, bo_qua=None, owner_cha
                         "dung_duoc_o_luot_nay": False,
                         "ly_do": ("Kết nối này gắn với TÀI KHOẢN Claude của chủ, chỉ có khi model chat là Claude "
                                   "Code. Model đang chạy bằng API key nên không gọi được. Nói đúng lý do đó, rồi "
-                                  "chỉ hai cách: nối nguồn này ở trang Kết nối của TISA BOT (mọi model đều dùng "
+                                  "chỉ hai cách: nối nguồn này ở trang Kết nối của TISA Agent (mọi model đều dùng "
                                   "được), hoặc đổi model chat sang Claude Code.")})
     # Compact: a model reads this list on every engine; indent=1 made a sample list of six connections 17% longer.
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
@@ -1248,7 +1248,7 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
             "health": "healthy",
         }
 
-    add("tisa_connections", "Liệt kê các nguồn dữ liệu (connector/tài khoản MCP) đang đấu vào TISA BOT, "
+    add("tisa_connections", "Liệt kê các nguồn dữ liệu (connector/tài khoản MCP) đang đấu vào TISA Agent, "
         "kèm mức quyền, trạng thái sống/hỏng, và các tool đang bị mức quyền ẩn (tool_bi_an_do_quyen). "
         "Kết nối DÙNG CHUNG cho mọi brain - không có khái niệm gắn nguồn vào brain. Gồm cả connector đấu "
         "vào TÀI KHOẢN Claude (Drive/Gmail/lịch...) - loại source='claude_account' gọi THẲNG qua "
@@ -1308,7 +1308,7 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
                         f"tương đối so với một trong số đó, hoặc file vừa đính kèm vào khung "
                         f"chat.")
             return (f"ERROR: '{rel}' nằm ngoài bộ não đang làm việc nên tool này không đọc "
-                    f"được. TISA BOT khoá tool file trong brain để một lượt chat không đọc lung "
+                    f"được. TISA Agent khoá tool file trong brain để một lượt chat không đọc lung "
                     f"tung trên máy. Đọc được: đường dẫn tương đối trong brain, và file người "
                     f"dùng vừa đính kèm vào khung chat.")
         if not p.is_file():
@@ -1360,7 +1360,7 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
         if _c:
             return None, _c
         if mcp_catalog.effective_perm("full", mode) == "readonly":
-            # Câu này phải NÓI RÕ ĐÂY LÀ QUYỀN CỦA TISA BOT, không phải lỗi máy. Bản cũ chỉ ghi
+            # Câu này phải NÓI RÕ ĐÂY LÀ QUYỀN CỦA TISA Agent, không phải lỗi máy. Bản cũ chỉ ghi
             # "chế độ hiện tại (suggest/chỉ đọc) không được ghi file", và model đọc xong tự
             # dựng ra một nguyên nhân nghe hợp lý mà sai hoàn toàn - người dùng thật nhận
             # được câu "môi trường filesystem đang lỗi quyền sandbox" rồi đi tìm lỗi ổ đĩa,
@@ -1666,7 +1666,7 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
     # V5.18: công cụ Dựng video cho AI (tisa_video_api, tisa_video_dung_studio). Hỏng phần này không được kéo sập cả hub.
     import importlib.util as _ilu
     if _ilu.find_spec("tisa_video_remotion") is not None:
-        try:     # V4.15: AI trong chat dựng video kiểu Studio (Remotion) ngay trong TISA BOT
+        try:     # V4.15: AI trong chat dựng video kiểu Studio (Remotion) ngay trong TISA Agent
             import tisa_video_remotion
             tisa_video_remotion.dang_ky_hub(add, vault_root)
         except Exception as e:                         # noqa: BLE001
@@ -1791,7 +1791,7 @@ def _builtin_tools(mode, vault_root, include_ambient=False, hidden=None, lang=""
             "Terminal thật (bash) trong thư mục làm việc của phiên: pipe, &&, cd đều được, nhớ thư mục "
             "và biến export giữa các lệnh. Dev server hay lệnh chạy mãi thì background=true rồi xem bằng "
             "tisa_process. timeout mặc định 180 giây, tối đa 600 (xin lâu hơn thì tự chạy nền). workdir: "
-            "thư mục con chỉ cho lệnh này. Trước lệnh thay đổi file TISA BOT tự tạo mốc khôi phục.",
+            "thư mục con chỉ cho lệnh này. Trước lệnh thay đổi file TISA Agent tự tạo mốc khôi phục.",
             {"command": {"type": "string"}, "background": {"type": "boolean"},
              "timeout": {"type": "number"}, "workdir": {"type": "string"}},
             ["command"], _terminal, effect="full")
@@ -1835,7 +1835,7 @@ _WORD_RE = re.compile(r"[^\W_]{2,}", re.UNICODE)   # từ khoá ≥2 ký tự (g
 #   1. Schema NHỎ và CỐ ĐỊNH, không lớn lên theo số thứ user cắm thêm.
 #   2. Cần cho hầu hết mọi lượt, nên bắt model tìm trước khi dùng là lỗ vốn.
 #
-# Vì sao tisa_use_skill KHÔNG ở đây dù skill là thứ trung tâm của TISA BOT: mô tả của nó nhúng
+# Vì sao tisa_use_skill KHÔNG ở đây dù skill là thứ trung tâm của TISA Agent: mô tả của nó nhúng
 # nguyên danh sách skill (tới SKILL_LIST_MAX mục × SKILL_DESC_MAX ký tự), tức là chính cái
 # số hạng lớn theo N. Cho nó vào pool thì danh sách chỉ vào ngữ cảnh khi model tìm thứ khớp
 # một skill, mà _rank_tools đọc description nên tìm "viết email" vẫn trúng nó như thường.
@@ -2003,7 +2003,7 @@ def _gateway_guide(via, pool):
                 "tim_tool_an": t.get("fn")}
         if v["connected"]:
             item["da_noi"] = v["connected"]
-        steps = [f"Tool của {apps} KHÔNG nằm trong danh sách TISA BOT: chúng ẩn sau cổng {item['cong']}. "
+        steps = [f"Tool của {apps} KHÔNG nằm trong danh sách TISA Agent: chúng ẩn sau cổng {item['cong']}. "
                  f"Bước 1: {_LAZY_RUN}(name='{t.get('fn')}', args="
                  + json.dumps(g.get("search_args") or {"query": "<việc cần làm>"}, ensure_ascii=False) + ")."]
         if g.get("execute_tool"):
@@ -2462,7 +2462,7 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
                                force_refresh=False, force_lazy=False, staging=False, workspace_root=None,
                                coding_ctx_cua_phien=None, for_bot=False, tool_allowlist=None, use_pins=True):
     """(tools_spec, route) đầy đủ cho 1 mode. route entries ĐÃ bọc quyền + audit.
-    use_pins=False (TISA BOT Gate, 2026-12-13): no pinned tools (tool_pins) in this list, and no call through it is
+    use_pins=False (TISA Agent Gate, 2026-12-13): no pinned tools (tool_pins) in this list, and no call through it is
     counted. Pins follow what the brain itself calls, so they name single accounts (one Zalo account out of three)
     and do not belong in the list a system-wide door gives to an outside AI. Every tool is still reached through the
     tool search, as before.
@@ -2864,7 +2864,7 @@ def _rpc_error(mid, code, message):
 # Brain (vault) của một lượt gọi hub
 # ============================================================
 # Sự cố 2026-09-21: hub chỉ biết brain qua header `X-TISA-Vault`, mà chỗ DUY NHẤT ghi header
-# đó là khi CHÍNH TISA BOT khởi động tiến trình engine (`codex_vault_override` nhét vào argv `-c`,
+# đó là khi CHÍNH TISA Agent khởi động tiến trình engine (`codex_vault_override` nhét vào argv `-c`,
 # Claude/Antigravity/Grok ghi file cấu hình riêng từng lượt). Profile dùng chung
 # `~/.codex/<tên>.config.toml` thì CỐ Ý không mang header, vì nhét vào file dùng chung sẽ race
 # khi hai brain chạy đồng thời. Hệ quả không ai lường: mọi phiên Codex NGƯỜI DÙNG tự mở đều tới
@@ -2961,7 +2961,7 @@ def _brain_dang_mo() -> tuple:
 
 def last_used_brain() -> str:
     """The brain a call without a header falls back to (the brain of the chat touched last, or the only brain), "" when
-    none can be told. TISA BOT Gate's `tisa_brains` marks it as `last_used` (#1726)."""
+    none can be told. TISA Agent Gate's `tisa_brains` marks it as `last_used` (#1726)."""
     return _brain_dang_mo()[0] or ""
 
 
@@ -3013,7 +3013,7 @@ def _ghi_chu_brain(nguon, vault_root, header_hong):
     """Dòng gắn vào kết quả tool để người dùng luôn biết lượt đó chạy trên brain nào."""
     if nguon not in _NGUON_CHU:
         return ""
-    ra = (f"(TISA BOT đang làm việc trên brain \"{_ten_hien_brain(vault_root)}\" - {vault_root}. "
+    ra = (f"(TISA Agent đang làm việc trên brain \"{_ten_hien_brain(vault_root)}\" - {vault_root}. "
           f"Lượt gọi này tới hub không kèm header X-TISA-Vault nên hub lấy "
           f"{_NGUON_CHU[nguon]}. Muốn brain khác thì đổi brain trên dashboard, hoặc thêm "
           f"header X-TISA-Vault vào cấu hình MCP của client.)")
@@ -3023,7 +3023,7 @@ def _ghi_chu_brain(nguon, vault_root, header_hong):
     return ra
 
 
-# TISA BOT Gate (#1726): tools that never touch a brain. They get no `brain` argument and no brain line under their
+# TISA Agent Gate (#1726): tools that never touch a brain. They get no `brain` argument and no brain line under their
 # result; connection tools (POS, Gmail...) are shared by every brain, so they are left out by their route instead.
 _GATE_BRAINLESS = frozenset({"tisa_connections", "tisa_web_search", "tisa_web_fetch", _LAZY_SEARCH})
 
@@ -3043,7 +3043,7 @@ def _gate_brain_bound(name, ent, spec) -> bool:
 
 def _gate_brain_spec(spec, ent):
     """The tool as the Gate lists it: a brain-bound tool gains the optional `brain` property. A copy, never the cached
-    spec (the same list serves TISA BOT's own engines)."""
+    spec (the same list serves TISA Agent's own engines)."""
     if not _gate_brain_bound(spec.get("fn"), ent, spec):
         return spec
     import gate_brain
@@ -3057,7 +3057,7 @@ def _gate_take_brain(name, arguments, spec, bound):
 
     `brain` comes off every tool that does not declare it, so a model that passes it to a web search or a POS tool does
     not break that call; it only picks a brain for brain-bound tools. Through the lazy `tisa_run_tool` it may sit in
-    the inner args of a TISA BOT tool (not a connection tool: those are named `<source>__<tool>`)."""
+    the inner args of a TISA Agent tool (not a connection tool: those are named `<source>__<tool>`)."""
     if not isinstance(arguments, dict) or _declares_brain(spec):
         return arguments, ""
     args = dict(arguments)
@@ -3081,12 +3081,12 @@ def _chan_doan_thieu_brain(header_hong):
     if header_hong:
         dau = (f"Header X-TISA-Vault có gửi nhưng trỏ vào \"{header_hong}\", đường dẫn này "
                f"không có thật trên máy chủ. ")
-    return ("\n\n(CHẨN ĐOÁN: " + dau + "lượt gọi này tới hub không mang brain nào, và TISA BOT "
+    return ("\n\n(CHẨN ĐOÁN: " + dau + "lượt gọi này tới hub không mang brain nào, và TISA Agent "
             "cũng chưa suy ra được brain đang mở (chưa có cuộc trò chuyện nào, mà thư mục "
             f"{_brains_dir()} đang có nhiều hơn một brain nên hub không đoán bừa). Thiếu header "
-            "là chuyện của cấu hình MCP phía client: TISA BOT chỉ tự gắn X-TISA-Vault khi CHÍNH "
+            "là chuyện của cấu hình MCP phía client: TISA Agent chỉ tự gắn X-TISA-Vault khi CHÍNH "
             "nó khởi động engine, còn phiên Codex do người dùng tự mở thì dùng profile chung "
-            "vốn không mang header. Cách chữa: chat một lượt ở dashboard để TISA BOT biết brain "
+            "vốn không mang header. Cách chữa: chat một lượt ở dashboard để TISA Agent biết brain "
             "đang mở, hoặc thêm \"X-TISA-Vault\" = \"<đường dẫn brain>\" vào http_headers của "
             "server tisa trong cấu hình MCP.)")
 
@@ -3101,7 +3101,7 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                "capabilities": {"tools": {}},
                "serverInfo": {"name": "tisa-hub", "version": "1.0"}}
         if gate is not None:
-            # TISA BOT Gate (20/11/2026): tells a coding agent to offer TISA BOT Sync, so connecting Gate is the whole setup.
+            # TISA Agent Gate (20/11/2026): tells a coding agent to offer TISA Agent Sync, so connecting Gate is the whole setup.
             import chat_bridge
             res["instructions"] = chat_bridge.GATE_INSTRUCTIONS
         return {"jsonrpc": "2.0", "id": mid, "result": res}
@@ -3119,7 +3119,7 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                 "prompts/list": "prompts"}[method]
         return {"jsonrpc": "2.0", "id": mid, "result": {khoa: []}}
     if method == "tools/list":
-        # TISA BOT Gate (2026-12-13): no pinned tools. They follow what the brain calls most, so an outside AI saw one
+        # TISA Agent Gate (2026-12-13): no pinned tools. They follow what the brain calls most, so an outside AI saw one
         # Zalo account's tools (zalo-<account>__...) listed as if they were the system's own. See `_discover_all_cached`.
         tools, listed_route = await discover_all(mode, vault_root=vault_root, include_plugins=include_plugins,
                                                  include_ambient=include_ambient,
@@ -3127,7 +3127,7 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                                                  **({"tool_allowlist": tool_allowlist}
                                                     if tool_allowlist is not None else {}))
         if gate is not None:
-            # TISA BOT Gate (0.440.0): bốn tool chat CHỈ có ở cửa cho AI bên ngoài (chat_bridge.py).
+            # TISA Agent Gate (0.440.0): bốn tool chat CHỈ có ở cửa cho AI bên ngoài (chat_bridge.py).
             # #1726: every brain-bound tool also shows the optional `brain` argument there (gate_brain.py).
             import chat_bridge
             tools = chat_bridge.tool_specs(mode) + [_gate_brain_spec(t, listed_route.get(t["fn"])) for t in tools]
@@ -3181,7 +3181,7 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
                     tools, route = await discover_all(mode, vault_root=vault_root, **discover_kw)
         with tool_result_shaper.for_model():
             result = str(await mcp_client.call_route(route, name, arguments))
-        # A CLI engine's tool loop is out of TISA BOT's sight: compact JSON and per-turn repeat references happen here.
+        # A CLI engine's tool loop is out of TISA Agent's sight: compact JSON and per-turn repeat references happen here.
         result = tool_result_reuse.lean_for_cli(result, name, arguments)
         if gate is not None:
             # The Gate names the brain under every brain-bound result in English (the outside AI reads it), instead of
@@ -3189,7 +3189,7 @@ async def _handle_one(msg, mode, include_plugins=True, include_ambient=False, va
             if gate_bound and (vault_root or result.startswith("ERROR:")):
                 import gate_brain
                 result += "\n\n" + gate_brain.result_line(vault_root, vault_nguon)
-            # #1924: finished work this AI has not read rides on any TISA BOT tool it calls next, not only the chat ones.
+            # #1924: finished work this AI has not read rides on any TISA Agent tool it calls next, not only the chat ones.
             import chat_bridge
             result = chat_bridge.attach_unread(name, result, (gate or {}).get("source") or "")
             return {"jsonrpc": "2.0", "id": mid, "result": {
@@ -3294,19 +3294,19 @@ async def tra_loi_jsonrpc(request, mode, include_plugins=True, include_ambient=F
     và chỉ khác lớp xác thực phía trước. Hai bản chép của cùng một vòng xử lý là hai chỗ để
     lệch nhau.
 
-    `gate` (0.440.0): cửa TISA BOT Gate truyền `{"source": "<tên AI>"}` để có thêm bốn tool chat của
+    `gate` (0.440.0): cửa TISA Agent Gate truyền `{"source": "<tên AI>"}` để có thêm bốn tool chat của
     `chat_bridge` (tìm, đọc, gửi vào hội thoại, đọc kết quả). None (mặc định) thì không có, nên
-    Claude Code, Codex và mọi engine của chính TISA BOT không bao giờ thấy chúng.
+    Claude Code, Codex và mọi engine của chính TISA Agent không bao giờ thấy chúng.
     """
     vault_root, vault_nguon, vault_header_hong = resolve_vault(raw_vault)
     if gate is not None and vault_nguon != "header":
-        # TISA BOT Gate (#1726): the default brain the owner picked for the Gate beats "the brain used last". None picked
+        # TISA Agent Gate (#1726): the default brain the owner picked for the Gate beats "the brain used last". None picked
         # (or the picked brain is gone): today's fallback stays as it was.
         import gate_brain
         fixed = await asyncio.to_thread(gate_brain.default_brain)
         if fixed:
             vault_root, vault_nguon = fixed["path"], "gate-default"
-    # "read_docs" opens documents of ONE brain, the bot's, named by the X-TISA-Vault header TISA BOT
+    # "read_docs" opens documents of ONE brain, the bot's, named by the X-TISA-Vault header TISA Agent
     # writes into the bot's config. Without a valid header `resolve_vault` would fall back to the
     # brain the owner has open, i.e. hand a stranger the owner's documents. No header, no tools.
     if (mode or "").strip().lower() == chatbot_doc_tools.MODE and vault_nguon != "header":
@@ -3442,7 +3442,7 @@ def _toml_str(s):
 def codex_profile_name():
     """Tên profile Codex của BẢN NÀY (file `~/.codex/<tên>.config.toml`).
 
-    Vì sao không phải hằng số "tisa": nhiều bản TISA BOT cài native trên cùng một VPS chạy chung
+    Vì sao không phải hằng số "tisa": nhiều bản TISA Agent cài native trên cùng một VPS chạy chung
     một user, tức chung `$HOME`. Tên cố định là bản khởi động sau ghi đè profile của bản trước,
     mà profile đó chứa URL + token của hub, nên Codex của bản A quay sang gọi hub của bản B - sai
     im lặng, không lỗi nào hiện ra. Gắn cổng vào tên là hết đụng (Docker thì mỗi container một
@@ -3455,7 +3455,7 @@ def codex_profile_name():
 
 
 def codex_home_dir() -> Path:
-    """The Codex home TISA BOT runs account 1 with, so the profile lands where Codex reads it (#1939).
+    """The Codex home TISA Agent runs account 1 with, so the profile lands where Codex reads it (#1939).
 
     Same rule as claude_cli.codex_env (every Codex spawn) and plan_accounts.default_home (the folder an extra
     ChatGPT account copies its `*.toml` from): CODEX_HOME when set, else `<home>/.codex`. The Windows install sets
@@ -3478,7 +3478,7 @@ def codex_profile_path():
     return codex_home_dir() / f"{codex_profile_name()}.config.toml"
 
 
-# The hub entry pre-approves its own tool calls in Codex (#1722). TISA BOT never runs Codex interactively: `codex exec`
+# The hub entry pre-approves its own tool calls in Codex (#1722). TISA Agent never runs Codex interactively: `codex exec`
 # gets `--ask-for-approval never`, app-server `approvalPolicy: "never"` (codex_steer). Under a sandbox (`read-only` for
 # suggest and restricted workflow steps, `workspace-write` for auto and gated Team steps) Codex then refuses every hub
 # call with "MCP tool call requires approval, but approval policy is never", so background jobs read no data. The
@@ -3493,7 +3493,7 @@ CODEX_TOOLS_APPROVAL = "approve"
 
 
 def codex_profile(mode="full"):
-    """Ghi ~/.codex/<profile>.config.toml 1 entry hub → `codex exec -p <profile>` thấy MỌI MCP của TISA BOT."""
+    """Ghi ~/.codex/<profile>.config.toml 1 entry hub → `codex exec -p <profile>` thấy MỌI MCP của TISA Agent."""
     path = codex_profile_path()
     try:
         # Hub còn cung cấp plugin nội bộ (tisa_schedule, datetime-vn...) ngay cả khi user chưa
@@ -3711,7 +3711,7 @@ def _extract_label(text, paths):
 # Nên "đăng nhập lại mà không thấy ô tick nào" là đúng cơ chế, không phải hỏng - đường duy
 # nhất để tick lại từ đầu là gỡ ứng dụng ở trang quyền của tài khoản Google.
 REVOKE_HINT = (" Đăng nhập lại mà Google không hiện ô tick quyền nào là bình thường: quyền đã"
-               " cấp thì nó cho qua thẳng. Muốn tick lại từ đầu thì gỡ TISA BOT tại"
+               " cấp thì nó cho qua thẳng. Muốn tick lại từ đầu thì gỡ TISA Agent tại"
                " https://myaccount.google.com/permissions rồi Kết nối lại.")
 
 
@@ -3736,9 +3736,9 @@ def chan_doan_loi(err, conn_id=""):
     Vì sao tách riêng khỏi _friendly_tool_error: bộ dịch này trước đây chỉ cắm vào nút Test,
     trong khi 99% lần người dùng gặp lỗi là lúc GỌI TOOL THẬT - và ở đó model chỉ nhận được
     nguyên văn tiếng Anh của Google rồi tự suy diễn. Vụ 2026-07-30: Google trả "The caller does
-    not have permission", TISA BOT đọc xong kết luận nhầm là "hub chặn quyền" và đi sửa tầng
+    not have permission", TISA Agent đọc xong kết luận nhầm là "hub chặn quyền" và đi sửa tầng
     permission, trong khi hub không hề chặn (mức full thì allowed() cho qua ngay, và thông báo
-    chặn của TISA BOT là tiếng Việt chứ không phải tiếng Anh).
+    chặn của TISA Agent là tiếng Việt chứ không phải tiếng Anh).
 
     conn_id (tuỳ chọn): có thì nhánh thiếu scope nói luôn THIẾU CÁI GÌ, không bắt người dùng đoán."""
     e = (err or "").strip()
@@ -3756,11 +3756,11 @@ def chan_doan_loi(err, conn_id=""):
         return "API này chưa được bật trong project Google Cloud của bạn." + link + extra
     if "insufficient authentication scopes" in low or "access_token_scope_insufficient" in low:
         # Đây KHÔNG phải lỗi hỏng key: token đúng nhưng thiếu đúng một phạm vi quyền. Xoá đi cài
-        # lại không chữa được nếu bản TISA BOT đang chạy xin thiếu scope (vụ suggest_time cần
+        # lại không chữa được nếu bản TISA Agent đang chạy xin thiếu scope (vụ suggest_time cần
         # calendar.events.freebusy) - nên phải nói rõ là đăng nhập LẠI sau khi cập nhật.
         return ("Tài khoản đã kết nối nhưng token chưa đủ phạm vi quyền cho tool này."
                 + _missing_scope_note(conn_id) +
-                " Bấm Đăng nhập lại và tick chọn đầy đủ các quyền. Nếu vừa cập nhật TISA BOT thì"
+                " Bấm Đăng nhập lại và tick chọn đầy đủ các quyền. Nếu vừa cập nhật TISA Agent thì"
                 " BẮT BUỘC đăng nhập lại: token cũ chỉ mang những quyền xin ở bản trước, xoá"
                 " kết nối rồi tạo lại cũng không thêm được quyền mới." + REVOKE_HINT)
     if "api key not valid" in low or "api_key_invalid" in low:
@@ -3786,7 +3786,7 @@ def chan_doan_loi(err, conn_id=""):
     # phải ghi danh lại - đúng bẫy của người dùng khi chuyển từ gmail cá nhân sang mail tên miền.
     if "caller does not have permission" in low or "permission_denied" in low:
         return ("Google từ chối chính TÀI KHOẢN đang đăng nhập (403 PERMISSION_DENIED). Đây KHÔNG"
-                " phải TISA BOT chặn: mức quyền của kết nối chặn thì TISA BOT báo bằng tiếng Việt kèm chữ"
+                " phải TISA Agent chặn: mức quyền của kết nối chặn thì TISA Agent báo bằng tiếng Việt kèm chữ"
                 " 'bị chặn'. Với server MCP của Google, lỗi này thường do 1 trong 2: tài khoản đó"
                 " chưa ghi danh Google Workspace Developer Preview Program, hoặc project chưa bật"
                 " API MCP riêng. Ghi danh tính theo TỪNG tài khoản Google, nên vừa đổi sang tài"
@@ -3845,7 +3845,7 @@ async def validate_connection(conn_id):
                             + ". Press Sign in again and tick every permission box."
                             " If Google shows no permission boxes when you sign in again, that is"
                             " normal: permissions already granted are passed straight through. To"
-                            " tick them again from scratch, remove TISA BOT at"
+                            " tick them again from scratch, remove TISA Agent at"
                             " https://myaccount.google.com/permissions and then Connect again.")}
         except Exception as e:
             print(f"[hub scope] {e}", file=sys.stderr)

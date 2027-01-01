@@ -110,7 +110,7 @@
     if (opt.body) { o.body = JSON.stringify(opt.body); o.headers["content-type"] = "application/json"; }
     return fetch(API + duong, o).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lỗi " + r.status }; });
-    }).catch(function () { return { ok: false, mat: true, error: "Không kết nối được TISA BOT. Xem TISA BOT còn chạy không rồi thử lại." }; });
+    }).catch(function () { return { ok: false, mat: true, error: "Không kết nối được TISA Agent. Xem TISA Agent còn chạy không rồi thử lại." }; });
   }
   var tbHen = 0;
   function bao(msg, loi) {
@@ -514,7 +514,7 @@
     if (S.da && !S.daLuu && navigator.sendBeacon) navigator.sendBeacon(API + "/du-an/" + S.da.id, new Blob([JSON.stringify(goiLuu())], { type: "application/json" }));
   });
 
-  // Mở trong khung TISA BOT mà chuyển sang menu khác: dừng phát để không còn tiếng chạy ngầm, và lưu ngay phần đang sửa.
+  // Mở trong khung TISA Agent mà chuyển sang menu khác: dừng phát để không còn tiếng chạy ngầm, và lưu ngay phần đang sửa.
   window.addEventListener("tisa-khung-an", function () { dungPhat(); if (S.da && !S.daLuu) luu(); });
 
   // ------------------------------------------------------------ mở dự án
@@ -1464,7 +1464,7 @@
     var loc = ds.filter(function (x) { return (!q || khongDau(x.ten + " " + (x.the || []).join(" ") + " " + (x.ghi_chu || "") + " " + (x.cau || "")).toLowerCase().indexOf(q) >= 0) && (!S.khoAi || x.tao === "ai"); });
     var soAi = ds.filter(function (x) { return x.tao === "ai"; }).length;
     if (soAi) h += "<div class=\"tv-kho-loc\"><button data-kho-loc=\"\" class=\"" + (S.khoAi ? "" : "on") + "\">Tất cả " + ds.length + "</button><button data-kho-loc=\"ai\" class=\"" + (S.khoAi ? "on" : "") + "\">✨ B-roll AI đã tạo " + soAi + "</button></div>";
-    if (!ds.length) h += "<p class=\"tv-goi-y\">Kho tư liệu còn trống. Tải lên các cảnh quay phụ (B-roll), ảnh sản phẩm, ảnh khách hàng… và gắn thẻ. Khi \"AI làm tự động\", TISA BOT tìm tư liệu có thẻ khớp lời nói để chèn phủ lên đúng chỗ.</p>";
+    if (!ds.length) h += "<p class=\"tv-goi-y\">Kho tư liệu còn trống. Tải lên các cảnh quay phụ (B-roll), ảnh sản phẩm, ảnh khách hàng… và gắn thẻ. Khi \"AI làm tự động\", TISA Agent tìm tư liệu có thẻ khớp lời nói để chèn phủ lên đúng chỗ.</p>";
     h += "<div class=\"tv-kho-luoi\">" + loc.map(function (x) {
       var nho = x.anh_nho ? khoUrl("broll", x.anh_nho) : (x.loai === "anh" ? khoUrl("broll", x.tep) : "");
       return "<div class=\"tv-kho-mot\" draggable=\"true\" data-nguon=\"kb:" + x.id + "\" title=\"" + esc((x.ghi_chu ? "Ghi chú: " + x.ghi_chu + "\n" : "") + (x.cau ? "Câu thoại: " + x.cau + "\n" : "") + (x.tao_luc ? "Tạo lúc " + x.tao_luc + (x.du_an ? " · video " + x.du_an : "") + "\n" : "") + "Bấm để chèn phủ tại kim (làn B-roll)") + "\"><div class=\"anh\" style=\"" + (nho ? "background-image:url('" + nho + "')" : "") + "\">" + (nho ? "" : "🎬") + (x.nguon ? "<b class=\"ng-dau\" title=\"Từ nguồn đã nối\">" + (((S.kho.nguon || []).filter(function (n) { return n.id === x.nguon; })[0] || {}).loai === "drive" ? "☁" : "📁") + "</b>" : "") + (x.loai !== "anh" ? "<em>" + gio(x.dai || 0) + "</em>" : "") + "</div>" +
@@ -1541,7 +1541,7 @@
   // ------------------------------------------------------------ Nguồn B-roll: thư mục trên máy, link Google Drive
   function htmlNguon() {
     var ds = (S.kho && S.kho.nguon) || [];
-    var h = "<div class=\"ng\"><div class=\"ng-dau\">Nguồn tư liệu cho AI <small>TISA BOT tự lấy B-roll từ đây</small></div>" +
+    var h = "<div class=\"ng\"><div class=\"ng-dau\">Nguồn tư liệu cho AI <small>TISA Agent tự lấy B-roll từ đây</small></div>" +
       "<div class=\"ng-nut\"><button data-ng=\"thu_muc\">📁 Thư mục trên máy</button><button data-ng=\"drive\">🔗 Link Google Drive</button><button data-ng=\"ai\" class=\"ai\">🎬 Tạo B-roll bằng AI (SnapGen) từ lời thoại</button></div>";
     h += ds.map(function (n) {
       var tt = n.dang ? "<span class=\"ng-quay\"></span>" + esc(n.buoc || "Đang quét…") : n.loi ? "<em>" + esc(n.loi) + "</em>" : (n.so || 0) + " tư liệu" + (n.quet_luc ? " · quét " + esc(String(n.quet_luc).slice(11, 16)) : "");
@@ -1554,14 +1554,14 @@
   function hopNguon(loai) {
     var laMay = loai === "thu_muc";
     S.hopTen = ""; moHop("<div class=\"ngh\"><div class=\"tl-dau\"><h3>" + (laMay ? "📁 Nối thư mục B-roll trên máy" : "🔗 Nối thư mục Google Drive") + "</h3><p>" +
-      (laMay ? "TISA BOT được quyền <b>đọc</b> tư liệu trong thư mục này để AI tự chèn B-roll. Không sửa, không xoá, không chép tệp gốc. Thêm tệp mới vào thư mục rồi bấm ↻ là kho cập nhật."
-        : "Dán link thư mục (hoặc một tệp) trên Google Drive, TISA BOT tải tư liệu về kho trên máy để dựng nhanh. Đã nối ở mục <b>Google Drive</b> trên menu thì thư mục riêng cũng lấy được. Chưa nối thì bật chia sẻ <b>Bất kỳ ai có đường liên kết</b>.") + "</p></div>" +
+      (laMay ? "TISA Agent được quyền <b>đọc</b> tư liệu trong thư mục này để AI tự chèn B-roll. Không sửa, không xoá, không chép tệp gốc. Thêm tệp mới vào thư mục rồi bấm ↻ là kho cập nhật."
+        : "Dán link thư mục (hoặc một tệp) trên Google Drive, TISA Agent tải tư liệu về kho trên máy để dựng nhanh. Đã nối ở mục <b>Google Drive</b> trên menu thì thư mục riêng cũng lấy được. Chưa nối thì bật chia sẻ <b>Bất kỳ ai có đường liên kết</b>.") + "</p></div>" +
       (laMay ? "<div class=\"ngh-chon\"><button class=\"tv-nut chinh\" id=\"ngChon\">📂 Chọn thư mục…</button><span>hoặc dán đường dẫn:</span></div>" +
         "<input class=\"tv-o-chu\" id=\"ngDuong\" placeholder=\"/Users/ten/Movies/B-roll\">"
         : "<input class=\"tv-o-chu\" id=\"ngLink\" placeholder=\"https://drive.google.com/drive/folders/…\">") +
       "<label class=\"ngh-o\"><span>Tên gọi (tuỳ chọn)</span><input class=\"tv-o-chu\" id=\"ngTen\" placeholder=\"" + (laMay ? "Cảnh quay dự án A" : "B-roll trên Drive") + "\"></label>" +
       "<label class=\"ngh-o\"><span>Thẻ chung cho cả nguồn (tuỳ chọn)</span><input class=\"tv-o-chu\" id=\"ngThe\" placeholder=\"bất động sản, căn hộ mẫu\"></label>" +
-      "<p class=\"ngh-meo\">💡 Đặt tư liệu theo thư mục con: <b>Phòng khách/</b>, <b>Hồ bơi/</b>, <b>Sản phẩm/</b>… TISA BOT lấy tên thư mục làm thẻ, AI nghe lời nói có chữ trùng là chèn đúng cảnh.</p>" +
+      "<p class=\"ngh-meo\">💡 Đặt tư liệu theo thư mục con: <b>Phòng khách/</b>, <b>Hồ bơi/</b>, <b>Sản phẩm/</b>… TISA Agent lấy tên thư mục làm thẻ, AI nghe lời nói có chữ trùng là chèn đúng cảnh.</p>" +
       (laMay ? "<p class=\"ngh-meo\">☁ Đã cài Google Drive cho máy tính? Chọn thư mục trong <b>Google Drive › Drive của tôi</b> là dùng thẳng, khỏi tải lại.</p>" : "") +
       "<div id=\"ngLoi\"></div><div class=\"hang\"><button class=\"tv-nut nhe\" id=\"ngHuy\">Huỷ</button><button class=\"tv-nut chinh\" id=\"ngNoi\">Nối và quét</button></div></div>");
     $("#ngHuy").onclick = dongHop;
@@ -1625,7 +1625,7 @@
       return "<div class=\"cc-mot " + (x.co ? "ok" : x.bat_buoc ? "thieu" : "tuy") + "\"><i>" + (x.co ? "✓" : x.bat_buoc ? "!" : "○") + "</i><div><b>" + esc(x.ten) + "</b><small>" + esc(x.dung_de) + (x.bat_buoc ? "" : " · không bắt buộc") + "</small></div>" + tt + "</div>";
     }).join("");
     moHop("<div class=\"cc\"><div class=\"tl-dau\"><h3>🧰 " + (can.length ? "Cài công cụ để edit video" : "Công cụ edit video") + "</h3><p>" +
-      (can.length ? (viec ? "Để <b>" + esc(viec) + "</b>, máy" : "Máy") + " còn thiếu <b>" + can.length + " công cụ</b>. Bấm <b>Cài đặt ngay</b>: TISA BOT tự tải và cài, khoảng 1 đến 3 phút, không cần mở Terminal hay khởi động lại."
+      (can.length ? (viec ? "Để <b>" + esc(viec) + "</b>, máy" : "Máy") + " còn thiếu <b>" + can.length + " công cụ</b>. Bấm <b>Cài đặt ngay</b>: TISA Agent tự tải và cài, khoảng 1 đến 3 phút, không cần mở Terminal hay khởi động lại."
         : "Máy đã đủ công cụ để edit, xuất video và nhân bản mẫu.") + "</p></div>" +
       "<div class=\"cc-ds\">" + hang + "</div><div id=\"ccTT\"></div>" +
       "<div class=\"hang\"><button class=\"tv-nut nhe\" id=\"ccDong\">" + (can.length ? "Để sau" : "Đóng") + "</button>" +
@@ -1705,7 +1705,7 @@
       h += S.dangTai.map(function (x) { return "<div class=\"tv-dang-tai\">" + esc(x.ten) + " " + x.pt + "%<div class=\"thanh\"><i style=\"width:" + x.pt + "%\"></i></div></div>"; }).join("");
       var ds = S.da ? S.da.media.filter(function (m) { return !m.sfx && (am ? m.loai === "am" || m.loai === "video" : m.loai !== "am"); }) : [];
       if (ds.length) h += "<div class=\"tv-nhom\">" + (am ? "Âm thanh (video cũng lấy được tiếng)" : "Đã tải lên: bấm để thêm vào cuối làn Video") + "</div><div class=\"tv-ds\">" + ds.map(htmlMedia).join("") + "</div>";
-      else h += "<p class=\"tv-goi-y\">" + (am ? "Chưa có âm thanh. TISA BOT không tự thêm nhạc nền: bạn tải nhạc có bản quyền hoặc nhạc của mình." : "Chưa có tệp nào. Tải video quay bằng điện thoại (dọc 9:16 là đẹp nhất), ảnh sản phẩm…") + "</p>";
+      else h += "<p class=\"tv-goi-y\">" + (am ? "Chưa có âm thanh. TISA Agent không tự thêm nhạc nền: bạn tải nhạc có bản quyền hoặc nhạc của mình." : "Chưa có tệp nào. Tải video quay bằng điện thoại (dọc 9:16 là đẹp nhất), ảnh sản phẩm…") + "</p>";
       if (am) h += htmlKhoSfx() + htmlAmKho();
     }
     el.innerHTML = h;
@@ -2215,10 +2215,10 @@
       }, Promise.resolve());
     });
   }
-  // Máy chưa có bộ nghe: mời cài Whisper offline (trang Công cụ của TISA BOT làm việc cài).
+  // Máy chưa có bộ nghe: mời cài Whisper offline (trang Công cụ của TISA Agent làm việc cài).
   function htmlCaiNghe(r) {
     var c = (r && r.nghe_cai) || {};
-    if (c.khong_ho_tro) return "<div class=\"loi\">Máy chưa có bộ nghe lời nói. Thêm khoá Groq (miễn phí) ở trang Models của TISA BOT, hoặc cài Whisper offline ở trang Công cụ.</div>";
+    if (c.khong_ho_tro) return "<div class=\"loi\">Máy chưa có bộ nghe lời nói. Thêm khoá Groq (miễn phí) ở trang Models của TISA Agent, hoặc cài Whisper offline ở trang Công cụ.</div>";
     return "<div class=\"loi\">Máy chưa có bộ nghe lời nói. Cài <b>Whisper offline</b> (miễn phí, chạy ngay trên máy, khoảng 700 MB, 3 đến 10 phút) " +
       "hoặc thêm khoá Groq ở trang Models.</div><div class=\"hang\"><span class=\"gian\" id=\"cnTT\" style=\"color:var(--mo);font-size:12px\">" + esc(c.tien_do || "") + "</span><button class=\"tv-nut\" id=\"btnCaiNghe\">Cài Whisper offline</button></div>";
   }
@@ -2290,7 +2290,7 @@
     if (!S.da) return;
     var cu = S.da.khoi.filter(function (k) { return k.pd; })[0];
     idKieu = KIEU_PD[idKieu] ? idKieu : (S.pdKieu || "vang_noi");
-    moHop("<h3>💬 Phụ đề tự động</h3><p>TISA BOT nghe lời nói trong video (Whisper) và chép thành phụ đề khớp từng từ, từ đang nói được tô sáng. " +
+    moHop("<h3>💬 Phụ đề tự động</h3><p>TISA Agent nghe lời nói trong video (Whisper) và chép thành phụ đề khớp từng từ, từ đang nói được tô sáng. " +
       "Sửa chữ: bấm khối phụ đề trên timeline. Cắt video xong phụ đề tự xếp lại.</p>" +
       "<div class=\"tv-nhom\">Kiểu phụ đề <small style=\"color:var(--mo);font-weight:400\">· xem trước chuyển động khi rê chuột</small></div>" + htmlPdMau(idKieu) +
       "<div class=\"tv-nhom\" style=\"margin-top:12px\">Số từ mỗi dòng: <b id=\"pdSoHien\">" + KIEU_PD[idKieu].so_tu + "</b></div><input type=\"range\" id=\"pdSo\" min=\"1\" max=\"8\" step=\"1\" value=\"" + KIEU_PD[idKieu].so_tu + "\" style=\"width:100%\">" +
@@ -2393,7 +2393,7 @@
     function truot(id, nhan, gt, min, max, buoc, donVi) { return "<div class=\"tv-nhom\" style=\"margin-top:10px\">" + nhan + ": <b id=\"" + id + "H\">" + gt + donVi + "</b></div><input type=\"range\" id=\"" + id + "\" min=\"" + min + "\" max=\"" + max + "\" step=\"" + buoc + "\" value=\"" + gt + "\" data-dv=\"" + donVi + "\" style=\"width:100%\">"; }
     moHop("<h3>✂ Cắt khoảng lặng</h3><p>Tìm chỗ không nói trong video (và tiếng đệm à, ờ, ừm nếu bật), cắt đi rồi dồn cả timeline lên. Xem danh sách trước, bỏ chọn chỗ muốn giữ, bấm vào một dòng để nghe thử chỗ đó.</p>" +
       truot("clNguong", "Coi là lặng khi nhỏ hơn", o.nguong, -55, -20, 1, " dB") + truot("clToi", "Chỉ cắt chỗ lặng dài từ", o.toi_thieu, 0.2, 2, 0.05, " giây") + truot("clChua", "Chừa lại hai bên cho tự nhiên", o.chua, 0, 0.4, 0.01, " giây") +
-      "<label class=\"tv-chon\" style=\"margin-top:12px;display:flex\"><input type=\"checkbox\" id=\"clDem\"" + (o.dem ? " checked" : "") + "> Cắt cả tiếng đệm (à, ờ, ừm…): TISA BOT nghe lời nói trước</label>" +
+      "<label class=\"tv-chon\" style=\"margin-top:12px;display:flex\"><input type=\"checkbox\" id=\"clDem\"" + (o.dem ? " checked" : "") + "> Cắt cả tiếng đệm (à, ờ, ừm…): TISA Agent nghe lời nói trước</label>" +
       "<div id=\"clKq\"></div><div class=\"hang\"><span class=\"gian\" id=\"clTong\" style=\"color:var(--mo);font-size:12px\"></span><button class=\"tv-nut nhe\" id=\"clDong\">Đóng</button><button class=\"tv-nut\" id=\"clTim\">Tìm chỗ lặng</button><button class=\"tv-nut chinh\" id=\"clCat\" hidden>Cắt</button></div>");
     $("#clDong").onclick = dongHop;
     ["clNguong", "clToi", "clChua"].forEach(function (id) { $("#" + id).oninput = function () { $("#" + id + "H").textContent = this.value + this.dataset.dv; $("#clCat").hidden = true; }; });
@@ -2527,13 +2527,13 @@
     S.hopTen = "lam_nhanh";
     if (!S.da) return;
     var mauChon = S.mauEdit || "nang_dong";
-    moHop("<h3>✨ AI làm giúp</h3><p>Chọn mẫu edit. TISA BOT nghe lời nói, cắt khoảng lặng và tiếng đệm, làm phụ đề, rồi AI đọc lời thoại để đặt hook, tiêu đề, từ khoá nổi bật, zoom nhấn nhịp và hiệu ứng âm. " +
+    moHop("<h3>✨ AI làm giúp</h3><p>Chọn mẫu edit. TISA Agent nghe lời nói, cắt khoảng lặng và tiếng đệm, làm phụ đề, rồi AI đọc lời thoại để đặt hook, tiêu đề, từ khoá nổi bật, zoom nhấn nhịp và hiệu ứng âm. " +
       "Làm xong không ưng thì bấm Hoàn tác một lần là về như cũ.</p><div class=\"tv-mau-edit\">" + Object.keys(MAU_EDIT).map(function (id) {
         var m = MAU_EDIT[id]; return "<label><input type=\"radio\" name=\"meMau\" value=\"" + id + "\"" + (id === mauChon ? " checked" : "") + "><b>" + m.ten + "</b><small>" + m.mo + "</small></label>";
       }).join("") + "</div><div class=\"tv-o\" style=\"margin-top:12px\">" +
       [["meCat", "Cắt khoảng lặng, tiếng đệm"], ["mePd", "Phụ đề tự động"], ["meZoom", "Zoom nhấn nhịp"], ["meSfx", "Hiệu ứng âm"], ["meAi", "AI viết hook, tiêu đề, từ khoá" + (S.ai ? "" : " (máy chưa nối AI)")]].map(function (x) {
         return "<label><input type=\"checkbox\" id=\"" + x[0] + "\"" + (x[0] === "meAi" && !S.ai ? " disabled" : " checked") + "> " + x[1] + "</label>";
-      }).join("") + "</div><textarea id=\"meMoTa\" style=\"min-height:64px;margin-top:12px\" placeholder=\"(Tuỳ chọn) Video này để làm gì? Ví dụ: giới thiệu TISA BOT cho chủ shop online, kêu gọi nhắn tin nhận bản dùng thử.\"></textarea>" +
+      }).join("") + "</div><textarea id=\"meMoTa\" style=\"min-height:64px;margin-top:12px\" placeholder=\"(Tuỳ chọn) Video này để làm gì? Ví dụ: giới thiệu TISA Agent cho chủ shop online, kêu gọi nhắn tin nhận bản dùng thử.\"></textarea>" +
       "<div id=\"meBuoc\"></div><div class=\"hang\"><button class=\"tv-nut nhe\" id=\"meNhap\" title=\"Kiểu cũ: AI chọn đoạn từ nhiều clip rồi ghép\">Ghép cảnh từ nhiều clip…</button><span class=\"gian\"></span><button class=\"tv-nut nhe\" id=\"meDong\">Đóng</button><button class=\"tv-nut chinh\" id=\"meChay\">Làm giúp</button></div>");
     $("#meDong").onclick = dongHop;
     $("#meNhap").onclick = function () { dongHop(); hopAi(); };
@@ -2690,7 +2690,7 @@
         "<h4><i>3</i> Video nói về gì, muốn người xem làm gì?</h4><textarea id=\"gonMoTa\" rows=\"2\" placeholder=\"VD: 3 cách dùng AI để trả lời khách nhanh hơn, cho chủ shop online\">" + esc(tl.mo_ta || tl.chu_de || "") + "</textarea>" +
         "<input type=\"text\" id=\"gonCta\" value=\"" + esc(tl.cta || "") + "\" placeholder=\"Câu kêu gọi ở cuối video (bỏ trống cũng được)\"><div class=\"gon-goi\">" + GON_CTA.map(function (x) { return "<button data-gon-cta=\"" + esc(x) + "\">" + esc(x) + "</button>"; }).join("") + "</div>" +
         "<div class=\"gon-bat\">" + [["pd", "Phụ đề chạy theo lời"], ["nhac", "Nhạc nền nhỏ"], ["cat", "Bỏ chỗ im lặng, ừm à"], ["hook_dau", "Đưa câu hay nhất lên đầu"]].map(function (x) { return "<label><input type=\"checkbox\" data-gon-bat=\"" + x[0] + "\"" + (tl[x[0]] ? " checked" : "") + "> " + x[1] + "</label>"; }).join("") + "</div>" +
-        (S.ai ? "" : "<p class=\"tl-ghi\"><b>Máy chưa đăng nhập AI:</b> vẫn dựng được, chữ lấy từ lời nói trong video. Muốn AI nghĩ ý tưởng thì vào trang Models của TISA BOT đăng nhập.</p>") +
+        (S.ai ? "" : "<p class=\"tl-ghi\"><b>Máy chưa đăng nhập AI:</b> vẫn dựng được, chữ lấy từ lời nói trong video. Muốn AI nghĩ ý tưởng thì vào trang Models của TISA Agent đăng nhập.</p>") +
         "<div class=\"hang\"><button class=\"tv-nut nhe\" id=\"gonDu\">Tuỳ chỉnh chi tiết</button><span class=\"gian\"></span><button class=\"tv-nut nhe\" id=\"gonDong\">Đóng</button><button class=\"tv-nut chinh to\" id=\"gonChay\">✨ Bắt đầu, AI làm giúp</button></div></div>");
       gan(); setTimeout(veXem, 20);
     }
@@ -3435,9 +3435,9 @@
     function ve() {
       var chon = canh.filter(function (c) { return c.chon !== false; });
       var soKho = chon.filter(function (c) { return c.loai === "kho"; }).length, soAnh = chon.filter(function (c) { return c.loai === "anh" || c.loai === "gpt" || c.loai === "mang"; }).length, soVid = chon.length - soAnh - soKho;
-      var dau = "<div class=\"br-dau\"><div><h3>🎬 Tạo B-roll bằng AI</h3><p>AI đọc lời thoại của video, chọn câu nên minh hoạ và viết mô tả cảnh. Bạn duyệt, rồi SnapGen tạo ảnh hoặc video và TISA BOT chèn vào làn B-roll đúng câu đó.</p></div>" +
+      var dau = "<div class=\"br-dau\"><div><h3>🎬 Tạo B-roll bằng AI</h3><p>AI đọc lời thoại của video, chọn câu nên minh hoạ và viết mô tả cảnh. Bạn duyệt, rồi SnapGen tạo ảnh hoặc video và TISA Agent chèn vào làn B-roll đúng câu đó.</p></div>" +
         "<div class=\"br-credit\">" + (!tt ? "<span class=\"ng-quay\"></span>" : !tt.co_khoa ? "<b class=\"do\">Chưa nối SnapGen</b>" : tt.loi_khoa ? "<b class=\"do\" title=\"" + esc(tt.loi_khoa) + "\">Khoá lỗi</b>" : "<small>SnapGen</small><b>" + (tt.credit != null ? tt.credit + " credit" : "đã nối") + "</b>") + "</div></div>";
-      var canhBao = tt && !tt.co_khoa ? "<div class=\"br-bao\">Chưa có khoá SnapGen. Vào <b>TISA BOT › Kết nối › snapgen</b>, dán API key (lấy ở snapgen.ai), rồi mở lại hộp này. Bạn vẫn có thể để AI đề xuất cảnh, hoặc <b>tự tải B-roll lên</b> ở thẻ Tư liệu.</div>"
+      var canhBao = tt && !tt.co_khoa ? "<div class=\"br-bao\">Chưa có khoá SnapGen. Vào <b>TISA Agent › Kết nối › snapgen</b>, dán API key (lấy ở snapgen.ai), rồi mở lại hộp này. Bạn vẫn có thể để AI đề xuất cảnh, hoặc <b>tự tải B-roll lên</b> ở thẻ Tư liệu.</div>"
         : tt && tt.loi_khoa ? "<div class=\"br-bao\">" + esc(tt.loi_khoa) + "</div>" : "";
       var buoc0 = "<details class=\"br-buoc br-cai\"" + (canh.length ? "" : " open") + "><summary><i>1</i><b>Phong cách, kiểu tạo, nhân vật và sản phẩm</b><small class=\"br-phu\">" +
         esc(((tt && tt.phong_cach) || []).filter(function (p) { return p.id === cfg.pc; }).map(function (p) { return p.ten; })[0] || "") + " · " + esc((BR_LOAI.filter(function (x) { return x[0] === cfg.loai; })[0] || [])[2] || "") +
@@ -3543,7 +3543,7 @@
       }
       var chon = canh.filter(function (c) { return c.chon !== false && c.loai !== "kho" && c.loai !== "mang" && (c.prompt || "").trim() && !(c.tt && c.tt.trang_thai === "xong"); });
       if (!chon.length) { if (!dungLai.length && !mang.length) bao(canh.some(function (c) { return c.loai === "mang"; }) ? "Cảnh ảnh mạng: bấm Tìm ảnh rồi chọn một ảnh." : "Cảnh đã chọn chưa có mô tả.", true); return; }
-      if (chon.some(function (c) { return c.loai === "gpt"; }) && tt && !tt.co_openai) { bao("Chưa có khoá OpenAI cho ảnh ChatGPT. Vào TISA BOT › Models, dán OpenAI API key.", true); return; }
+      if (chon.some(function (c) { return c.loai === "gpt"; }) && tt && !tt.co_openai) { bao("Chưa có khoá OpenAI cho ảnh ChatGPT. Vào TISA Agent › Models, dán OpenAI API key.", true); return; }
       var soVid = chon.filter(function (c) { return c.loai === "video" || c.loai === "omni"; }).length;
       if (!confirm("Tạo " + chon.length + " B-roll bằng AI" + (soVid ? " (" + soVid + " video)" : "") + ".\n" + brUocTinh(chon) + ".\nViệc này dùng credit/phí thật của tài khoản SnapGen hoặc OpenAI. Tiếp tục?")) return;
       dangTao = true; chon.forEach(function (c) { c.tt = { trang_thai: "cho" }; }); ve();
@@ -4159,7 +4159,7 @@
     if (b.hasAttribute("data-moi")) { luu().then(function () { dongHop(); taoDuAn("Video " + new Date().toLocaleDateString("vi-VN")); }); return; }
     if (b.dataset.mo) { var id = b.dataset.mo; luu().then(function () { dongHop(); moDuAn(id); }); return; }
     if (b.dataset.xoa) {
-      if (!confirm("Chuyển dự án này vào thùng rác? (tệp vẫn còn trong thư mục _thung-rac của TISA BOT)")) return;
+      if (!confirm("Chuyển dự án này vào thùng rác? (tệp vẫn còn trong thư mục _thung-rac của TISA Agent)")) return;
       api("/du-an/" + b.dataset.xoa + "/xoa", { body: {} }).then(function (r) {
         if (!r.ok) return bao(r.error || "Không xoá được", true);
         if (S.da && b.dataset.xoa === S.da.id) { S.da = null; xoaPhanTu(); khoiDong(true); }
@@ -4274,7 +4274,7 @@
       var xhr = new XMLHttpRequest(); xhr.open("POST", API + "/du-an/" + S.da.id + "/xuat");
       xhr.upload.onprogress = function (e) { if (e.lengthComputable && tienDo) tienDo(e.loaded / e.total); };
       xhr.onload = function () { var r; try { r = JSON.parse(xhr.responseText); } catch (e) { r = { ok: false, error: "Máy chủ trả lỗi " + xhr.status }; } ok(r); };
-      xhr.onerror = function () { ok({ ok: false, error: "Mất kết nối với TISA BOT khi gửi lớp chữ." }); };
+      xhr.onerror = function () { ok({ ok: false, error: "Mất kết nối với TISA Agent khi gửi lớp chữ." }); };
       xhr.send(fd);
     });
   }
@@ -4372,7 +4372,7 @@
     var daXuat = (S.daXuat || []).map(function (x) { return "<div><div class=\"ten\">" + esc(x.file) + "<small>" + x.luc + (x.mb ? " · " + x.mb + " MB" : "") + "</small></div><a class=\"tv-nut nho\" href=\"" + API + "/du-an/" + S.da.id + "/tai-ve/" + encodeURIComponent(x.file) + "?tai=1\">Tải về</a></div>"; }).join("");
     var khongFF = S.ff === false, tl = S.da.ti_le || "9:16", co = CO_XUAT[tl] || CO_XUAT["9:16"];
     var huong = { "9:16": "Video dọc 9:16", "16:9": "Video ngang 16:9", "1:1": "Video vuông 1:1", "4:5": "Video dọc 4:5" }[tl] || "Video " + tl;
-    moHop("<h3>Xuất video</h3><p>" + huong + ", dài " + gio(tongDai()) + ". TISA BOT dựng ngay trên máy này, bạn cứ làm việc khác trong lúc chờ.</p>" +
+    moHop("<h3>Xuất video</h3><p>" + huong + ", dài " + gio(tongDai()) + ". TISA Agent dựng ngay trên máy này, bạn cứ làm việc khác trong lúc chờ.</p>" +
       (khongFF ? "<div class=\"loi\" id=\"ffLoi\">Máy chưa có bộ xuất video (ffmpeg).</div><div class=\"hang\"><button class=\"tv-nut\" id=\"btnCaiFF\">⚡ Cài đặt ngay</button></div>" : "") +
       "<div class=\"tv-o\" style=\"margin-top:6px\"><label><input type=\"radio\" name=\"xCao\" value=\"1920\" checked> " + co[0].join("×") + " (nét nhất)</label><label><input type=\"radio\" name=\"xCao\" value=\"1280\"> " + co[1].join("×") + " (nhẹ, nhanh)</label></div>" +
       "<div class=\"tv-nhom\" style=\"margin-top:12px\">Kết video <small style=\"color:var(--mo);font-weight:400\">· không kết ngang, hình và âm thanh khép lại mượt</small></div>" + htmlKet((S.da.ket || {}).kieu) +

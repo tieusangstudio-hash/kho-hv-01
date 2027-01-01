@@ -1,11 +1,11 @@
 """Một địa chỉ https cố định cho Meta trên mỗi máy (V4.56, chủ 13/12/2026: "cài 10 máy thì 4 máy bị URL bị chặn").
 
 Facebook chỉ cho quay về đúng địa chỉ đã dán trong app Meta (khớp từng ký tự). Bản cũ dựng Địa chỉ quay về và webhook từ CHÍNH
-địa chỉ trình duyệt đang mở TISA BOT, nên cùng một máy có thể ra nhiều địa chỉ khác nhau:
+địa chỉ trình duyệt đang mở TISA Agent, nên cùng một máy có thể ra nhiều địa chỉ khác nhau:
   - mở bằng địa chỉ IP (http://1.2.3.4:7777, http://192.168.x.x) thì lấy đường hầm nhanh, đổi sau mỗi lần khởi động lại;
   - mở bằng Trạm workers.dev thì ra https://tram-tisa.<tk>.workers.dev;
   - mở bằng tên miền riêng thì ra https://tenmien.com.
-Học viên dán địa chỉ A vào app Meta, lần sau mở bằng cách khác thì TISA BOT gửi địa chỉ B: Facebook báo "URL bị chặn".
+Học viên dán địa chỉ A vào app Meta, lần sau mở bằng cách khác thì TISA Agent gửi địa chỉ B: Facebook báo "URL bị chặn".
 
 Ở đây chọn MỘT địa chỉ cho Meta, không phụ thuộc cách mở trang, theo thứ tự:
   1. địa chỉ đã nối Meta thành công trên máy này (đã ghim, không bao giờ ghim đường hầm nhanh);
@@ -16,7 +16,7 @@ Học viên dán địa chỉ A vào app Meta, lần sau mở bằng cách khác
   6. đường hầm nhanh trycloudflare (dùng được nhưng đổi địa chỉ, chỉ là đường lùi);
   7. không có: báo tình huống và cách làm (bật Link cố định, hoặc câu lệnh dán vào Claude Code để gắn https).
 
-Tình huống người dùng thấy (theo cách đang mở TISA BOT và địa chỉ chọn được): "ip", "workers_dev", "ten_mien", "localhost".
+Tình huống người dùng thấy (theo cách đang mở TISA Agent và địa chỉ chọn được): "ip", "workers_dev", "ten_mien", "localhost".
 Chỉ đọc cài đặt và trạng thái đường hầm, không gọi mạng; kiểm tra thông bằng Internet nằm ở /messenger/chan-doan.
 """
 from __future__ import annotations
@@ -199,7 +199,7 @@ def _la_vps() -> bool:
 
 # ---- chọn ----
 def chon(mo_bang: str = "") -> dict:
-    """Chọn địa chỉ Meta cho máy này. mo_bang = địa chỉ trình duyệt đang mở TISA BOT (theo header proxy), có thể rỗng.
+    """Chọn địa chỉ Meta cho máy này. mo_bang = địa chỉ trình duyệt đang mở TISA Agent (theo header proxy), có thể rỗng.
 
     Trả {"dia_chi", "nguon", "kieu", "co_dinh", "tinh_huong", "mo_bang", "kieu_mo", "lech", "may_phu", "duong_ham", "tram"}."""
     mo = str(mo_bang or "").strip().rstrip("/")
@@ -262,34 +262,34 @@ def _ip_gach(host: str) -> str:
 
 
 def lenh_claude_code(c: dict) -> str:
-    """Câu lệnh dán vào Claude Code để gắn https cố định cho TISA BOT, soạn theo đúng tình huống của máy."""
+    """Câu lệnh dán vào Claude Code để gắn https cố định cho TISA Agent, soạn theo đúng tình huống của máy."""
     cong = _cong()
     mo = c.get("mo_bang") or ""
     host = _host(mo)
     if c.get("tinh_huong") == "ip" and not c.get("ip_rieng"):
         ip = host
         return (
-            "Tôi có TISA BOT chạy trên VPS, đang mở bằng địa chỉ IP " + (mo or "http://<IP>:%d" % cong) + " (chưa có https).\n"
+            "Tôi có TISA Agent chạy trên VPS, đang mở bằng địa chỉ IP " + (mo or "http://<IP>:%d" % cong) + " (chưa có https).\n"
             "Facebook (Meta) bắt buộc địa chỉ https cố định để nối Fanpage. Hãy giúp tôi gắn HTTPS, làm từng bước và kiểm tra lại sau mỗi bước:\n"
             "1. SSH vào VPS: ssh root@" + (ip or "<IP>") + " (tôi tự nhập mật khẩu nếu được hỏi).\n"
             "2. Hỏi tôi đã có tên miền riêng chưa. CÓ: hướng dẫn tôi thêm bản ghi A trỏ tên miền (ví dụ bot.tenmien.com) về " + (ip or "IP VPS")
             + ", đợi phân giải xong (dig +short). CHƯA: dùng tên miền miễn phí " + (_ip_gach(ip) or "<ip-gạch-ngang>") + ".sslip.io (tự trỏ về IP này, không cần mua).\n"
-            "3. Kiểm tra TISA BOT chạy kiểu nào (docker ps). Nếu đã có sẵn Caddy/Traefik của TISA BOT (docker-compose có gateway) thì chỉ cần đặt biến "
-            "DOMAIN_NAME=<tên miền> cho container TISA BOT rồi khởi động lại theo compose. Nếu chưa có: cài Caddy, cấu hình reverse proxy "
-            "<tên miền> -> http://127.0.0.1:" + str(cong) + " (Caddy tự lấy chứng chỉ Let's Encrypt), rồi đặt DOMAIN_NAME=<tên miền> cho TISA BOT.\n"
+            "3. Kiểm tra TISA Agent chạy kiểu nào (docker ps). Nếu đã có sẵn Caddy/Traefik của TISA Agent (docker-compose có gateway) thì chỉ cần đặt biến "
+            "DOMAIN_NAME=<tên miền> cho container TISA Agent rồi khởi động lại theo compose. Nếu chưa có: cài Caddy, cấu hình reverse proxy "
+            "<tên miền> -> http://127.0.0.1:" + str(cong) + " (Caddy tự lấy chứng chỉ Let's Encrypt), rồi đặt DOMAIN_NAME=<tên miền> cho TISA Agent.\n"
             "4. Mở cổng 80 và 443 (ufw allow 80,443/tcp) và trong tường lửa của nhà cung cấp VPS.\n"
             "5. Kiểm tra: curl -sI https://<tên miền>/ trả về chứng chỉ hợp lệ, và curl -s https://<tên miền>/domain/whoami trả về JSON.\n"
-            "6. Báo tôi địa chỉ https cuối cùng. Không xóa dữ liệu TISA BOT, không đổi mật khẩu, không đụng dịch vụ khác trên VPS.")
+            "6. Báo tôi địa chỉ https cuối cùng. Không xóa dữ liệu TISA Agent, không đổi mật khẩu, không đụng dịch vụ khác trên VPS.")
     return (
-        "Tôi có TISA BOT chạy trên máy tính " + ("Mac" if os.name != "nt" else "Windows") + " ở http://localhost:" + str(cong)
+        "Tôi có TISA Agent chạy trên máy tính " + ("Mac" if os.name != "nt" else "Windows") + " ở http://localhost:" + str(cong)
         + ". Facebook (Meta) bắt buộc địa chỉ https CỐ ĐỊNH để nối Fanpage (đường hầm nhanh trycloudflare đổi địa chỉ mỗi lần khởi động lại).\n"
-        "Hãy giúp tôi tạo đường hầm Cloudflare có tên (named tunnel) trỏ một tên miền con của tôi về TISA BOT, làm từng bước và kiểm tra sau mỗi bước:\n"
+        "Hãy giúp tôi tạo đường hầm Cloudflare có tên (named tunnel) trỏ một tên miền con của tôi về TISA Agent, làm từng bước và kiểm tra sau mỗi bước:\n"
         "1. Hỏi tôi tên miền đã thêm vào Cloudflare (ví dụ tenmien.com; mua ở nơi khác thì hướng dẫn tôi đổi nameserver sang Cloudflare trước) "
         "và tên miền con muốn dùng (ví dụ bot.tenmien.com).\n"
-        "2. Kiểm tra cloudflared đã có chưa (TISA BOT có sẵn bản trong thư mục bin của nó, hoặc cài bằng brew install cloudflared).\n"
+        "2. Kiểm tra cloudflared đã có chưa (TISA Agent có sẵn bản trong thư mục bin của nó, hoặc cài bằng brew install cloudflared).\n"
         "3. cloudflared tunnel login (tôi tự đăng nhập và chọn tên miền trên trình duyệt), cloudflared tunnel create tisa-bot, "
         "cloudflared tunnel route dns tisa-bot <tên miền con>.\n"
-        "4. Lấy token: cloudflared tunnel token tisa-bot. Rồi trong TISA BOT: Cài đặt > Truy cập từ xa, chọn chế độ Tên miền riêng (token), "
+        "4. Lấy token: cloudflared tunnel token tisa-bot. Rồi trong TISA Agent: Cài đặt > Truy cập từ xa, chọn chế độ Tên miền riêng (token), "
         "dán token, đặt tên miền công khai <tên miền con> trỏ tới http://localhost:" + str(cong) + " (hoặc làm ở Cloudflare Zero Trust > Tunnels > Public Hostname).\n"
         "5. Kiểm tra: curl -s https://<tên miền con>/domain/whoami trả về JSON.\n"
         "6. Báo tôi địa chỉ https cuối cùng. Không xóa tệp, không đổi DNS đang dùng cho việc khác.")
@@ -298,8 +298,8 @@ def lenh_claude_code(c: dict) -> str:
 def huong_xu_ly(c: dict, thong: bool = None) -> dict:
     """Câu giải thích tình huống + việc cần làm cho hộp Kết nối Meta. muc: xanh (đủ điều kiện), vang (dùng được nhưng dễ hỏng), do."""
     th, dc = c.get("tinh_huong"), c.get("dia_chi")
-    ten_th = {"ip": "Đang mở TISA BOT bằng địa chỉ IP", "workers_dev": "Đang dùng địa chỉ workers.dev (Trạm Cloudflare)",
-              "ten_mien": "Đang dùng tên miền riêng", "localhost": "Đang mở TISA BOT ngay trên máy này",
+    ten_th = {"ip": "Đang mở TISA Agent bằng địa chỉ IP", "workers_dev": "Đang dùng địa chỉ workers.dev (Trạm Cloudflare)",
+              "ten_mien": "Đang dùng tên miền riêng", "localhost": "Đang mở TISA Agent ngay trên máy này",
               "duong_ham_nhanh": "Đang mở bằng đường hầm nhanh (trycloudflare)"}.get(th, "")
     viec, muc = [], "xanh"
     if c.get("may_phu") and th == "workers_dev":
@@ -320,7 +320,7 @@ def huong_xu_ly(c: dict, thong: bool = None) -> dict:
         muc = "do"
         viec.append("Meta chưa gọi tới được " + dc + ". Đợi 1 phút rồi Kiểm tra lại; tên miền riêng mới tạo thì đợi DNS phân giải (có thể vài phút).")
     if c.get("lech") and dc:
-        viec.append("Anh đang mở trang bằng " + c.get("mo_bang", "") + " nhưng TISA BOT luôn dùng " + dc
+        viec.append("Anh đang mở trang bằng " + c.get("mo_bang", "") + " nhưng TISA Agent luôn dùng " + dc
                     + " cho Meta. Chỉ dán địa chỉ này vào app Meta, mở trang bằng cách nào cũng không bị \"URL bị chặn\" nữa.")
     return {"muc": muc, "ten_tinh_huong": ten_th, "viec": viec,
             "lenh_claude_code": lenh_claude_code(c) if (not dc or not c.get("co_dinh")) else ""}

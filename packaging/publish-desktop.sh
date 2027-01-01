@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# TISA BOT - publish the desktop installers on the fixed "desktop" release.
+# TISA Agent - publish the desktop installers on the fixed "desktop" release.
 #
 #   bash packaging/publish-desktop.sh <folder holding TISA-BOT-Setup.exe and TISA-BOT-macOS.dmg>
 #   bash packaging/publish-desktop.sh --plan
@@ -85,14 +85,14 @@ if [ "$mode" = plan ]; then
   exit 0
 fi
 
-notes="Desktop installers for TISA BOT. They install the newest TISA BOT on first run.
+notes="Desktop installers for TISA Agent. They install the newest TISA Agent on first run.
 
 - Windows 10/11: TISA-BOT-Setup.exe (built from ${exe_v})
 - macOS 11+: TISA-BOT-macOS.dmg (built from ${v})
 
 Steps: QUICKSTART.md (Tiếng Việt) or QUICKSTART.en.md (English)."
 if [ "$exists" = 0 ]; then
-  gh release create desktop --title "TISA BOT - Windows & macOS installers" --notes "$notes" --latest=false
+  gh release create desktop --title "TISA Agent - Windows & macOS installers" --notes "$notes" --latest=false
 else
   gh release edit desktop --notes "$notes"
 fi

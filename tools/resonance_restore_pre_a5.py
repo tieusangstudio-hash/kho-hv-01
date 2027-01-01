@@ -3,7 +3,7 @@
     python tools/resonance_restore_pre_a5.py --yes
     python tools/resonance_restore_pre_a5.py --state-dir /duong/dan/state --yes
 
-CHẠY KHI TISA BOT ĐÃ TẮT. Script làm đúng hai bước, đều bằng SQLite backup API (lấy cả phần còn trong WAL, không chép thô
+CHẠY KHI TISA Agent ĐÃ TẮT. Script làm đúng hai bước, đều bằng SQLite backup API (lấy cả phần còn trong WAL, không chép thô
 file `.sqlite3`):
 1. Chép kho HIỆN TẠI sang `resonance.sqlite3.post-0.109.0-<thời điểm>` để giữ hồ sơ sau nâng (đội, lượt theo vai, các
    lần review và kết luận).
@@ -54,16 +54,16 @@ def restore(state_dir: str) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Khôi phục kho Resonance về snapshot trước 0.109.0 (chạy khi TISA BOT đã tắt).")
+    ap = argparse.ArgumentParser(description="Khôi phục kho Resonance về snapshot trước 0.109.0 (chạy khi TISA Agent đã tắt).")
     ap.add_argument("--state-dir", default=os.environ.get("TISA_STATE_DIR", ""),
-                    help="thư mục state của TISA BOT (mặc định TISA_STATE_DIR)")
-    ap.add_argument("--yes", action="store_true", help="xác nhận TISA BOT đã tắt và chấp nhận mất thay đổi sau lúc nâng")
+                    help="thư mục state của TISA Agent (mặc định TISA_STATE_DIR)")
+    ap.add_argument("--yes", action="store_true", help="xác nhận TISA Agent đã tắt và chấp nhận mất thay đổi sau lúc nâng")
     a = ap.parse_args(argv)
     if not a.state_dir:
         print("Thiếu --state-dir (hay biến TISA_STATE_DIR).", file=sys.stderr)
         return 2
     if not a.yes:
-        print("Tắt TISA BOT trước, rồi chạy lại với --yes. Mọi thay đổi của mục tiêu sau lúc nâng lên 0.109.0 sẽ không còn "
+        print("Tắt TISA Agent trước, rồi chạy lại với --yes. Mọi thay đổi của mục tiêu sau lúc nâng lên 0.109.0 sẽ không còn "
               "trong kho chạy; bản sao kho hiện tại được giữ cạnh file kho.", file=sys.stderr)
         return 2
     res = restore(a.state_dir)

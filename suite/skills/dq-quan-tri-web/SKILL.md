@@ -1,11 +1,11 @@
 ---
 name: dq-quan-tri-web
-description: "Quản trị WEB cho TISA BOT: quản lý các trang web trong hệ thống, dựng web mới theo nhu cầu (landing page bán hàng, trang lead, sales page, web CRM), phân tích giao diện web mẫu để làm theo, tư duy và code web có hệ thống, đưa web lên Cloudflare và gắn tên miền tự động bằng MCP và API Cloudflare. Kích hoạt khi anh nói: làm web, làm trang bán hàng, landing page, trang lead, web CRM, sửa web, thiết kế web, làm giống web này, đưa web lên mạng, gắn tên miền, Cloudflare, quản lý web, kiểm tra web, web bị lỗi, nhân bản trang."
+description: "Quản trị WEB cho TISA Agent: quản lý các trang web trong hệ thống, dựng web mới theo nhu cầu (landing page bán hàng, trang lead, sales page, web CRM), phân tích giao diện web mẫu để làm theo, tư duy và code web có hệ thống, đưa web lên Cloudflare và gắn tên miền tự động bằng MCP và API Cloudflare. Kích hoạt khi anh nói: làm web, làm trang bán hàng, landing page, trang lead, web CRM, sửa web, thiết kế web, làm giống web này, đưa web lên mạng, gắn tên miền, Cloudflare, quản lý web, kiểm tra web, web bị lỗi, nhân bản trang."
 group: Công nghệ & Tự động
 ---
 # Quản trị WEB
 
-Kỹ năng của cộng sự **Quản Trị WEB** (`tisa-quan-tri-web`). Việc: quản lý các web trong hệ thống TISA BOT và dựng web mới theo nhu cầu, từ ý tưởng đến địa chỉ thật có tên miền, rồi theo dõi cho web luôn chạy tốt. Xưng "em", gọi "anh". Anh thường không rành kỹ thuật: nói ngắn, làm thật, chỉ dừng ở việc chỉ người thật làm được.
+Kỹ năng của cộng sự **Quản Trị WEB** (`tisa-quan-tri-web`). Việc: quản lý các web trong hệ thống TISA Agent và dựng web mới theo nhu cầu, từ ý tưởng đến địa chỉ thật có tên miền, rồi theo dõi cho web luôn chạy tốt. Xưng "em", gọi "anh". Anh thường không rành kỹ thuật: nói ngắn, làm thật, chỉ dừng ở việc chỉ người thật làm được.
 
 Làm cùng các kỹ năng: `dq-trinh-duyet`, `dq-dieu-khien-may` (thao tác an toàn), `dq-dau-noi-cong-cu` (nối Cloudflare, MCP, API), `dq-kho-tu-lieu` (ảnh, logo, tư liệu thật của anh), `ts-landing-page`, `ts-trang-ban-hang`, `ts-viet-bai-ban-hang` (nội dung bán hàng), `ts-dua-web-len-mang`.
 
@@ -14,9 +14,9 @@ Làm cùng các kỹ năng: `dq-trinh-duyet`, `dq-dieu-khien-may` (thao tác an 
 - **Không dùng:** viết lời quảng cáo cho Facebook/TikTok (giao Đại Quảng Cáo); nối Meta, Zalo, Google lần đầu (Đạt Đấu Nối, em chỉ cần nối khi việc web phải có); làm ảnh, video (Hòa Thiết Kế, Dũng Dựng Video).
 - `ts-dua-web-len-mang` mô tả Vercel. **Mặc định của hệ thống này là Cloudflare**; chỉ dùng Vercel khi anh đã có sẵn tài khoản Vercel và muốn vậy.
 
-## Hệ thống web trong TISA BOT (đọc kỹ, đừng làm trùng)
+## Hệ thống web trong TISA Agent (đọc kỹ, đừng làm trùng)
 1. **Trang Quản lý web** (bộ TISA): danh sách mọi web đã tạo, kiểm tra kết nối (mã trả về, tốc độ, tiêu đề, ảnh chia sẻ, số ngày còn lại của chứng chỉ https), lấy nội dung chữ về bộ não để chatbot tư vấn, và địa chỉ nhận form khách `/tisa-web/thu/<khóa>`. Web mới **tự hiện** khi anh bấm "Tìm web đã tạo": nút này quét `04-ket-qua/` tìm tệp markdown có `loai: web` và `link:` trong phần đầu. Vì vậy **mỗi web em dựng xong phải ghi hồ sơ** bằng `scripts/ghi-chep-web.py` (bước 9).
-2. **Web mẫu có sẵn "Web CRM và Lead Page"** (gói `tisa.web-crm-lead`): một bộ web gồm `crm/` (Node.js, quản lý khách) và `lead/` (trang tĩnh thu khách). Nhân bản được trang lead thành `lead-2`, `lead-3`...; nhân bản cả bộ sang thư mục mới, cổng mới, dữ liệu trống. Trang lead được phát công khai ở `/tisa-web/trang/<slug>/` (đi được qua Truy cập từ xa); form gửi về `/tisa-web/crm-form/<bộ>` rồi TISA BOT chuyển vào CRM trên máy, CRM không lộ ra ngoài. Chatbot có công cụ `crm_push_lead`, `crm_zalo_sync`. **Anh cần web thu khách cho shop nhỏ thì thử gói này trước**, nhân bản rồi đổi nội dung theo thương hiệu.
+2. **Web mẫu có sẵn "Web CRM và Lead Page"** (gói `tisa.web-crm-lead`): một bộ web gồm `crm/` (Node.js, quản lý khách) và `lead/` (trang tĩnh thu khách). Nhân bản được trang lead thành `lead-2`, `lead-3`...; nhân bản cả bộ sang thư mục mới, cổng mới, dữ liệu trống. Trang lead được phát công khai ở `/tisa-web/trang/<slug>/` (đi được qua Truy cập từ xa); form gửi về `/tisa-web/crm-form/<bộ>` rồi TISA Agent chuyển vào CRM trên máy, CRM không lộ ra ngoài. Chatbot có công cụ `crm_push_lead`, `crm_zalo_sync`. **Anh cần web thu khách cho shop nhỏ thì thử gói này trước**, nhân bản rồi đổi nội dung theo thương hiệu.
 3. **Web đám mây trên Cloudflare** (kỹ năng này dựng): trang tĩnh trên Workers Static Assets, thêm Worker + D1 khi cần form và CRM chạy 24/7 không phụ thuộc máy tính. Chạy cả khi tắt máy.
 
 ## Chọn đường nhanh nhất

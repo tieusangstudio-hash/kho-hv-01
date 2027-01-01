@@ -91,7 +91,7 @@ Phương án nào cũng chỉ học bố cục và phong cách, **không chép**
 
 ## Hoàn tất
 
-- **H1. Nối hệ thống** (xin phép từng việc): nối TISA BOT với CRM (khóa riêng lưu kín), bật chat web với cộng sự đã chọn, nối chatbot Fanpage/Zalo nếu anh chọn ở M1.
+- **H1. Nối hệ thống** (xin phép từng việc): nối TISA Agent với CRM (khóa riêng lưu kín), bật chat web với cộng sự đã chọn, nối chatbot Fanpage/Zalo nếu anh chọn ở M1.
 - **H2. Đưa lên mạng và tên miền:** Cloudflare chạy 24/7 (`06-cloudflare-ten-mien-tu-dong.md`), kiểm bằng địa chỉ `workers.dev` trước. Đổi địa chỉ form của Lead Page, Sale Page sang CRM thật. Gắn tên miền **chỉ khi anh đồng ý rõ**, lưu bản ghi DNS cũ trước khi sửa; đổi nameserver ở nơi mua tên miền là anh tự làm, em hướng dẫn từng nút.
 - **H3. Bàn giao:**
   1. Danh sách trước khi chạy thật (đánh dấu từng mục): đổi mật khẩu admin, bỏ hết chữ "(mẫu)", "(giả định)", Chính sách bảo mật thật, bật "Cho Google tìm thấy web", gửi thử form và chat trên địa chỉ thật, Telegram báo về.

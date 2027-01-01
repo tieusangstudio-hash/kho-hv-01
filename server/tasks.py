@@ -1,4 +1,4 @@
-"""Autonomous task queue and dispatcher for TISA BOT.
+"""Autonomous task queue and dispatcher for TISA Agent.
 
 This module treats Kanban as an agent runtime, not a manual Trello board:
 
@@ -237,7 +237,7 @@ _PATH_RE = re.compile(r"(?:`|\b|(?<=\s)|^)((?:~|/)?[^\s`'\"<>|]*[^\s`'\"<>|.,;:)
 
 
 def file_facts(result: str, root: str) -> list[str]:
-    """What TISA BOT itself sees on disk for each file the worker's report names (V4.60).
+    """What TISA Agent itself sees on disk for each file the worker's report names (V4.60).
 
     The student's checker kept saying "the file may be elsewhere or not really written" and "every way to read it
     was blocked": the checker session could not open paths outside the brain, so it could neither confirm nor deny.
@@ -394,11 +394,11 @@ def sandbox_block_reason() -> str:
     return localefmt.chu(
         "Codex (ChatGPT) không ghi được file vì rào sandbox của chính Codex đang chỉ cho đọc, dù việc này chạy ở mức "
         "được ghi. Đây là lỗi môi trường, trả lời câu hỏi không sửa được. Trên Windows, xem mục [windows] sandbox "
-        "trong config.toml của Codex (để trống thì TISA BOT tự đặt \"unelevated\"), hoặc chuyển việc nền sang bộ não "
+        "trong config.toml của Codex (để trống thì TISA Agent tự đặt \"unelevated\"), hoặc chuyển việc nền sang bộ não "
         "khác, rồi chạy lại việc.",
         "Codex (ChatGPT) could not write files because its own sandbox only allowed reading, although this job runs "
         "at a level that may write. This is an environment problem that no answer can fix. On Windows, check "
-        "[windows] sandbox in Codex's config.toml (left empty, TISA BOT sets \"unelevated\"), or move background work "
+        "[windows] sandbox in Codex's config.toml (left empty, TISA Agent sets \"unelevated\"), or move background work "
         "to another brain, then run the job again.")
 # Gom thông báo việc KẸT: chờ ngần này giây kể từ việc kẹt đầu tiên rồi mới bắn MỘT tin cho
 # cả chùm. Điều phối lấy việc ra chạy theo lô nên việc kẹt hay kẹt thành chùm trong cùng một
@@ -502,7 +502,7 @@ def points_reason(points: list) -> str:
 
 def acceptance_reply_buttons(task: dict) -> list:
     """The two tap buttons of a failed-check report: use the result, or run it again. Each sends a full sentence with
-    the job's id, since a tap may come long after the message and TISA BOT then calls `tisa_task` op=accept or op=fix."""
+    the job's id, since a tap may come long after the message and TISA Agent then calls `tisa_task` op=accept or op=fix."""
     tid, title = str(task.get("id") or ""), _cut(task.get("title"), 80)
     return [
         {"label": localefmt.chu("Dùng kết quả", "Use the result"),
@@ -1435,7 +1435,7 @@ class TasksFeature:
         if not roster:
             return 'agent: always leave empty ("").'
         dong = ["Assistants in this brain. Pick ONE slug when the job CLEARLY matches that assistant's specialty, "
-                'otherwise leave it empty ("") and TISA BOT does it itself:']
+                'otherwise leave it empty ("") and TISA Agent does it itself:']
         for a in roster:
             vai = str(a.get("role") or "").strip().replace("\n", " ")[:120]
             dong.append(f"- {a['slug']}: {str(a.get('name') or a['slug'])[:60]}" + (f" ({vai})" if vai else ""))
@@ -1466,7 +1466,7 @@ class TasksFeature:
         roster = self._roster(task)
         roster_block = self._roster_block(roster)
         prompt = f"""
-You are the specifier of the TISA BOT AI queue. Turn the goal below into a job that can run headless.
+You are the specifier of the TISA Agent AI queue. Turn the goal below into a job that can run headless.
 Do not run the job, do not ask the user, do not add goals beyond its scope.
 
 Title: {task.get('title', '')}
@@ -1831,7 +1831,7 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
                                 + " rồi sửa theo cách khác, đừng đi tiếp từ bản tệ hơn.")
                 continue
             if x.get("kind") == "self_rerun":
-                dong.append(f"{i}. TISA BOT TỰ CHẠY LẠI (không phải lời của chủ): {x.get('a') or ''}")
+                dong.append(f"{i}. TISA Agent TỰ CHẠY LẠI (không phải lời của chủ): {x.get('a') or ''}")
                 continue
             if x.get("kind") == "followup":
                 # 0.411.0: the owner's follow-up on a stopped or finished job. It is the newest instruction, so it
@@ -1967,7 +1967,7 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
         left = ("\nLEFT FOR THE OWNER (not yours: do not attempt, it is not checked; prepare what they need):\n"
                 + "\n".join("- " + x for x in handoff) + "\n") if handoff else ""
         prompt = f"""
-You are an autonomous TISA BOT worker. Complete exactly the job you were given, in the pinned brain.
+You are an autonomous TISA Agent worker. Complete exactly the job you were given, in the pinned brain.
 Check your result yourself before you finish. Do not widen the scope and do not ask in chat: this
 worker is headless.
 
@@ -2003,7 +2003,7 @@ asks for that, and keep going with the parts it does not touch. For each instruc
 with a line [[APPLIED <id>]].
 FILES YOU DISCARD: never delete files with rm, del, Remove-Item or the file manager. Name every FINAL file with its full
 path in the report. For each draft, failed or replaced image/video/audio you made and do not keep, add a line
-[[BO <path>]] (or mark it with tisa_don_dep op=danh_dau loai=bo viec={task.get('id')}). When the job is done TISA BOT
+[[BO <path>]] (or mark it with tisa_don_dep op=danh_dau loai=bo viec={task.get('id')}). When the job is done TISA Agent
 moves those to its recoverable trash; final files and the owner's source files are never touched.
 REUSING OLD FILES: before you reuse an image, video or document from earlier work as a source or reference, check it
 with tisa_don_dep op=kiem_tra duong=[...]. Use only files it marks usable; if it names a newer official version, use
@@ -2278,7 +2278,7 @@ that one; never build on a file marked rejected, waiting for cleanup or already 
             if cur:
                 stage += f"\nCURRENT STAGE of this job, set when it was handed out: {cur}. Judge against this stage."
             facts = file_facts(result, str(task.get("brain_root") or ""))
-            facts_block = ("\nFILES NAMED IN THE REPORT, AS TISA BOT SEES THEM ON DISK (checked by the server itself, "
+            facts_block = ("\nFILES NAMED IN THE REPORT, AS TISA Agent SEES THEM ON DISK (checked by the server itself, "
                            "trustworthy; a file marked present is really written, even if you cannot open it):\n"
                            + "\n".join("- " + x for x in facts) + "\n") if facts else ""
             rounds_prev = [x for x in ((task.get("metadata") or {}).get("acceptance_rounds") or [])
@@ -2501,10 +2501,10 @@ Return ONLY one line of JSON, no markdown:
             da = int(items[0].get("da") or 0)
             parts = [localefmt.chu(
                 f"Việc '{items[0]['title']}' đang DỪNG, chưa xong. "
-                + (f"TISA BOT đã tự chạy lại {da} lần mà vẫn vấp. " if da else "")
+                + (f"TISA Agent đã tự chạy lại {da} lần mà vẫn vấp. " if da else "")
                 + "Lý do ở dưới; xử lý xong thì bấm chạy tiếp hoặc ra lệnh ngay trên dòng của việc.",
                 f"Job '{items[0]['title']}' has STOPPED and is not finished. "
-                + (f"TISA BOT ran it again {da} times and it still fails. " if da else "")
+                + (f"TISA Agent ran it again {da} times and it still fails. " if da else "")
                 + "The reason is below; once that is sorted, run it again or give an instruction on its row.")]
             cho = items[0].get("waiting") or []
             if cho:
@@ -2518,8 +2518,8 @@ Return ONLY one line of JSON, no markdown:
                 parts.append(localefmt.chu("Chi tiết kỹ thuật: ", "Technical detail: ") + items[0]["reason"][:240])
         else:
             parts = [localefmt.chu(
-                f"{len(items)} việc đang DỪNG, chưa xong, TISA BOT không tự gỡ được:",
-                f"{len(items)} jobs have STOPPED, are not finished, and TISA BOT could not sort them out by itself:")]
+                f"{len(items)} việc đang DỪNG, chưa xong, TISA Agent không tự gỡ được:",
+                f"{len(items)} jobs have STOPPED, are not finished, and TISA Agent could not sort them out by itself:")]
             parts += [f"- {it['title']}" for it in items[:BAO_GOM_LIET_KE]]
             if len(items) > BAO_GOM_LIET_KE:
                 con = len(items) - BAO_GOM_LIET_KE
@@ -2540,7 +2540,7 @@ Return ONLY one line of JSON, no markdown:
     async def _hoc_tu_viec(self, root: str, task: dict) -> None:
         """Đẩy MỘT việc nền vừa kết thúc sang hàng đợi tự học.
 
-        Trước đây tự học chỉ nghe luồng chat (`_persist_turn`), nên mọi thứ TISA BOT tự làm trong
+        Trước đây tự học chỉ nghe luồng chat (`_persist_turn`), nên mọi thứ TISA Agent tự làm trong
         nền trôi qua không để lại gì - kể cả việc BỊ CHẶN, thứ đáng học nhất vì nó chỉ đúng chỗ
         hệ thống còn thiếu. Ở đây chỉ XẾP HÀNG; the batch runs with the owner's next chat turn (learn.enqueue),
         with the same rate limit, read-only fork and verify loop as the chat path.
@@ -2576,12 +2576,12 @@ Return ONLY one line of JSON, no markdown:
         if len(treo) > 5:
             dong += localefmt.chu(f"\n- ...và {len(treo) - 5} thao tác nữa", f"\n- ...and {len(treo) - 5} more")
         return localefmt.chu(
-            f"Lần chạy trước có {len(treo)} thao tác ra ngoài mà TISA BOT không chắc đã tới nơi (máy chủ dừng hoặc mất "
-            f"kết nối đúng lúc đang gọi):\n{dong}\nBạn kiểm tra giúp rồi trả lời \"đã gửi\" (TISA BOT bỏ qua, không làm "
-            "lại) hoặc \"chưa gửi\" (TISA BOT làm lại).",
-            f"The previous run made {len(treo)} outside action(s) that TISA BOT cannot confirm went through (the server "
-            f"stopped or the connection dropped mid-call):\n{dong}\nPlease check, then answer \"sent\" (TISA BOT skips "
-            "them) or \"not sent\" (TISA BOT does them again).")
+            f"Lần chạy trước có {len(treo)} thao tác ra ngoài mà TISA Agent không chắc đã tới nơi (máy chủ dừng hoặc mất "
+            f"kết nối đúng lúc đang gọi):\n{dong}\nBạn kiểm tra giúp rồi trả lời \"đã gửi\" (TISA Agent bỏ qua, không làm "
+            "lại) hoặc \"chưa gửi\" (TISA Agent làm lại).",
+            f"The previous run made {len(treo)} outside action(s) that TISA Agent cannot confirm went through (the server "
+            f"stopped or the connection dropped mid-call):\n{dong}\nPlease check, then answer \"sent\" (TISA Agent skips "
+            "them) or \"not sent\" (TISA Agent does them again).")
 
     @staticmethod
     def _cau_hoi_dang_cho(task: dict) -> str:
@@ -2777,9 +2777,9 @@ Return ONLY one line of JSON, no markdown:
         if not self.deps.report:
             return
         gio, ten = _gio_ngay(hen["toi"]), str(task.get("title") or "")
-        parts = [localefmt.chu(f"Việc '{ten}' vừa vấp trục trặc, chưa xong. TISA BOT tự chạy lại lúc {gio}, không cần bấm gì. "
+        parts = [localefmt.chu(f"Việc '{ten}' vừa vấp trục trặc, chưa xong. TISA Agent tự chạy lại lúc {gio}, không cần bấm gì. "
                                "Xong sẽ báo ngay tại đây.",
-                               f"Job '{ten}' hit a hitch and is not finished. TISA BOT runs it again at {gio}; nothing to press. "
+                               f"Job '{ten}' hit a hitch and is not finished. TISA Agent runs it again at {gio}; nothing to press. "
                                "The result is reported right here."),
                  localefmt.chu("Lý do: ", "Reason: ") + str(task.get("block_reason") or task.get("block_kind") or "")[:240]]
         try:
@@ -2981,20 +2981,20 @@ Return ONLY one line of JSON, no markdown:
             hen = TasksFeature._hen_tu_chay(task)
             if hen and not hen["het"] and hen["loai"] != "can_nguoi":
                 gio = _gio_ngay(hen["toi"])
-                return localefmt.chu(f"Vừa vấp trục trặc, chưa xong. TISA BOT tự chạy lại lúc {gio} (lần {hen['lan']} trong "
+                return localefmt.chu(f"Vừa vấp trục trặc, chưa xong. TISA Agent tự chạy lại lúc {gio} (lần {hen['lan']} trong "
                                      f"{hen['tong']}), không cần bấm gì.",
-                                     f"Hit a hitch, not finished. TISA BOT runs it again at {gio} (try {hen['lan']} of "
+                                     f"Hit a hitch, not finished. TISA Agent runs it again at {gio} (try {hen['lan']} of "
                                      f"{hen['tong']}); nothing to press.")
             if hen and hen["het"]:
-                return localefmt.chu(f"Đang dừng: TISA BOT đã tự chạy lại {hen['da']} lần mà vẫn vấp. Xem lý do rồi bấm Thử "
+                return localefmt.chu(f"Đang dừng: TISA Agent đã tự chạy lại {hen['da']} lần mà vẫn vấp. Xem lý do rồi bấm Thử "
                                      "lại ngay hoặc dặn hướng khác.",
-                                     f"Stopped: TISA BOT ran it again {hen['da']} times and it still fails. See the reason, "
+                                     f"Stopped: TISA Agent ran it again {hen['da']} times and it still fails. See the reason, "
                                      "then try again now or give another direction.")
             return localefmt.chu("Đang dừng, chưa xong. Xem lý do rồi bấm Thử lại ngay hoặc dặn hướng khác.",
                                  "Stopped, not finished. See the reason, then try again now or give another direction.")
         if st in ("ready", "todo", "triage") and kind:
-            return localefmt.chu("Lần trước gặp trục trặc, TISA BOT sẽ tự chạy lại.",
-                                 "The last try hit a hitch; TISA BOT will run it again by itself.")
+            return localefmt.chu("Lần trước gặp trục trặc, TISA Agent sẽ tự chạy lại.",
+                                 "The last try hit a hitch; TISA Agent will run it again by itself.")
         return ""
 
     @classmethod
@@ -3050,8 +3050,8 @@ Return ONLY one line of JSON, no markdown:
             if self._worker_brains.get(tid) == root
         ]
         health = self.store.health(root)
-        # 0.411.0: "TISA BOT is asking you" holds only what the owner alone can move on; every other stopped job sits in
-        # "TISA BOT is handling it", which asks nothing of them.
+        # 0.411.0: "TISA Agent is asking you" holds only what the owner alone can move on; every other stopped job sits in
+        # "TISA Agent is handling it", which asks nothing of them.
         stopped = columns["blocked"] + columns["review"]
         attention = [t for t in stopped if t["waits_for_owner"]]
         handled = [t for t in stopped if not t["waits_for_owner"]]
@@ -3544,7 +3544,7 @@ Return ONLY one line of JSON, no markdown:
 # Vì sao không cho plugin POST /kanban/task như tisa-schedule vẫn POST /reminders: đường đó đòi
 # đăng nhập, và cách duy nhất để mở là thêm nó vào `_AUTH_LOCAL_EXACT` (danh sách miễn auth cho
 # localhost). Làm vậy nghĩa là BẤT KỲ tiến trình nào trên cùng máy chủ cũng giao được việc cho
-# TISA BOT mà không cần credential - một lỗ hổng thật, chỉ để tránh ba dòng code này.
+# TISA Agent mà không cần credential - một lỗ hổng thật, chỉ để tránh ba dòng code này.
 _FEATURE: Optional["TasksFeature"] = None
 
 

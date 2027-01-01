@@ -38,6 +38,6 @@ def sua_the(by_id):
         m["description"] = "Máy chủ MCP chính chủ của Meta, có cả công cụ tạo chiến dịch. Chỉ cần xem số liệu thì dùng thẻ Meta Ads (tự tạo app, chỉ đọc)."
         a = m.get("auth")
         if isinstance(a, dict):
-            a["guide"] = ("Meta đã cho nối máy chủ này bằng app của chính bạn, xem hướng dẫn ở liên kết bên dưới. TISA BOT chưa kiểm chứng trọn đường này, "
+            a["guide"] = ("Meta đã cho nối máy chủ này bằng app của chính bạn, xem hướng dẫn ở liên kết bên dưới. TISA Agent chưa kiểm chứng trọn đường này, "
                           "nên có thể bấm Kết nối vẫn báo lỗi.\n\nChỉ cần xem số liệu thì dùng thẻ Meta Ads (tự tạo app, chỉ đọc).")
             a["guide_url"] = "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-get-started"

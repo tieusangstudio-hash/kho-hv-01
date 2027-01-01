@@ -1,6 +1,6 @@
 name: Them may
 
-# Nhiều máy: dán đúng một lệnh trên máy trắng là TISA BOT tự cài, tự nối, tự nhận bộ não (packaging/thu_them_may.py).
+# Nhiều máy: dán đúng một lệnh trên máy trắng là TISA Agent tự cài, tự nối, tự nhận bộ não (packaging/thu_them_may.py).
 # Kho mã trên GitHub được trỏ về chính bản đang thử, nên thử được trước khi đưa lên main. Không dùng khóa hay tài khoản nào.
 on:
   push:

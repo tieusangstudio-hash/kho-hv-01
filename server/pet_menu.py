@@ -1,4 +1,4 @@
-"""The owner's own mascot menu (dashboard/pet-menu.js): which TISA BOT features the pet opens, in which order.
+"""The owner's own mascot menu (dashboard/pet-menu.js): which TISA Agent features the pet opens, in which order.
 
 Owner, 2026-11-05: "Chỉ cần thêm và sắp xếp vị trí thôi là ok rồi. Và cho phần này vào trong phần cài đặt linh vật."
 So a save may only ADD features and REORDER them. Renaming, changing an icon or an action, removing and
@@ -28,7 +28,7 @@ SETTINGS_KEY = "pet_menu"
 SCHEMA_VERSION = 1
 MAX_ITEMS = 60
 
-# The menu the pet showed before this setting existed, in that order. A TISA BOT that never saved a menu keeps it.
+# The menu the pet showed before this setting existed, in that order. A TISA Agent that never saved a menu keeps it.
 DEFAULT_ITEMS = ("chat", "agent", "dq-du-an", "conversations", "mic", "pet")
 # Every action a save may ADD. Must match CATALOG in dashboard/pet-menu.js (tests/js/test_pet_menu.js checks).
 # Pages are the ids TISANav.go() opens; "agent"/"workflow" open a tab of the Partners page, "mic" presses the mic.
@@ -37,7 +37,7 @@ KNOWN_ACTIONS = DEFAULT_ITEMS + (
     "mcp", "packs", "channels", "logins", "models", "settings", "share", "account", "usage", "logs",
 )
 KNOWN_ACTIONS = tuple(dict.fromkeys(KNOWN_ACTIONS))
-# An id saved by an older TISA BOT may no longer be known. It is kept (never lost), so it only has to look like an id.
+# An id saved by an older TISA Agent may no longer be known. It is kept (never lost), so it only has to look like an id.
 _ID_RE = re.compile(r"^[a-z][a-z0-9_.-]{0,47}$")
 
 
@@ -98,7 +98,7 @@ def check_save(settings: dict, items, base_rev, hidden=None) -> tuple[str, dict 
     if any(not isinstance(x, str) for x in items) or len(set(items)) != len(items):
         return "bad", None
     before = set(cur["items"])
-    # Only an id the app knows may be ADDED; one already saved stays even when this TISA BOT no longer knows it.
+    # Only an id the app knows may be ADDED; one already saved stays even when this TISA Agent no longer knows it.
     if any(x not in KNOWN_ACTIONS and x not in before for x in items):
         return "bad", None
     hidden = [] if hidden is None else hidden

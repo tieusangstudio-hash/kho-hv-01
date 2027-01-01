@@ -1,4 +1,4 @@
-/* tisa-dang-nhap.css - màn đăng nhập mới của TISA BOT (V2.78). Bố cục hai cột: bên trái giới thiệu, bên phải biểu mẫu.
+/* tisa-dang-nhap.css - màn đăng nhập mới của TISA Agent (V2.78). Bố cục hai cột: bên trái giới thiệu, bên phải biểu mẫu.
    Giữ nguyên các id mà app.js dùng; chỉ đổi giao diện. Màu riêng của màn này, không phụ thuộc giao diện sáng tối của bảng điều khiển. */
 #authOverlay { --nd: #0a1030; --nd2: #14226a; --tim: #7c3aed; --hong: #c026d3; --cam: #ff6b35; --cam2: #ff3d7f; --chu: #172033; --mo: #5b6478; --vien: #dfe5f3; --nen: #f4f7ff;
   position: fixed; inset: 0; z-index: 5000; background: var(--nen); padding: 0; align-items: stretch; justify-content: stretch; overflow: auto; }

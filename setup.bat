@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title TISA BOT
+title TISA Agent
 echo.
 echo  ==========================================
-echo   TISA BOT
+echo   TISA Agent
 echo  ==========================================
 echo   Muon cai MOT LUOT ca 4 bo nao CLI
 echo   (claude, codex, agy, grok) thi chay:
@@ -37,7 +37,7 @@ REM --prefer-binary: a package with no wheel for this Python takes its newest re
 pip install -r requirements.txt -q --prefer-binary
 if errorlevel 1 (
   echo.
-  echo  [LOI] Cai thu vien Python THAT BAI - TISA BOT se thieu claude-agent-sdk va khong chay duoc.
+  echo  [LOI] Cai thu vien Python THAT BAI - TISA Agent se thieu claude-agent-sdk va khong chay duoc.
   echo        Chay tay de doc loi day du:
   echo          .venv\Scripts\python.exe -m pip install -r requirements.txt
   echo.
@@ -48,7 +48,7 @@ if errorlevel 1 (
 REM ---- BON bo nao CLI chay bang GOI DANG DANG NHAP (khong can mua API key) ----
 REM Bon engine nay can binary tren may moi hien o trang Models, va trong app KHONG cai ho duoc.
 REM Hai cai dau cai bang npm, hai cai sau bang script cua nha cung cap.
-REM BEST-EFFORT het: chua co Node thi bo qua hai cai dau, TISA BOT van chay bang engine dung API key.
+REM BEST-EFFORT het: chua co Node thi bo qua hai cai dau, TISA Agent van chay bang engine dung API key.
 echo [3/4] Kiem tra cac bo nao CLI...
 where npm >nul 2>&1
 if errorlevel 1 (
@@ -64,7 +64,7 @@ REM script cai ghi vao registry, nen "chua thay" o day khong co nghia la chua ca
 call :cai_script agy "Antigravity CLI cua Google" https://antigravity.google/cli/install.ps1
 call :cai_script grok "Grok Build cua xAI" https://x.ai/cli/install.ps1
 
-REM 0.306.0: bat tu khoi dong cung Windows (dang nhap may la TISA BOT tu chay va tu mo dashboard).
+REM 0.306.0: bat tu khoi dong cung Windows (dang nhap may la TISA Agent tu chay va tu mo dashboard).
 REM Khong muon thi dat TISA_NO_AUTOSTART=1 truoc khi chay, hoac tat trong trang Cai dat sau.
 if not "%TISA_NO_AUTOSTART%"=="1" (
   powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tisa-autostart.ps1" install >nul 2>&1
@@ -80,7 +80,7 @@ for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":7777" ^| findstr "LISTENING
 
 echo.
 echo  ==========================================
-echo   TISA BOT dang chay tai: http://localhost:7777
+echo   TISA Agent dang chay tai: http://localhost:7777
 echo   (Chon bo nao o trang Models - khong bat buoc mua API key)
 echo   Nhan Ctrl+C de dung.
 echo  ==========================================
@@ -129,6 +129,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "try { irm %3 -UseBasicPa
 if errorlevel 1 (
   echo       [!] Chua cai duoc. Cai tay: irm %3 ^| iex
 ) else (
-  echo       Da chay script cai. Neu trang Models van bao chua cai thi khoi dong lai TISA BOT.
+  echo       Da chay script cai. Neu trang Models van bao chua cai thi khoi dong lai TISA Agent.
 )
 goto :eof

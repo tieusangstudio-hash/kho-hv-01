@@ -1,10 +1,10 @@
-"""tisa_team_sync.py - giữ đội hình Đội Quân AI và cộng sự TISA BOT luôn khớp nhau.
+"""tisa_team_sync.py - giữ đội hình Đội Quân AI và cộng sự TISA Agent luôn khớp nhau.
 
-Đội Quân AI chỉ là giao diện quản lý, nguồn gốc vận hành là TISA BOT: nhân sự thật nằm ở <brain>/agents/*.md và
+Đội Quân AI chỉ là giao diện quản lý, nguồn gốc vận hành là TISA Agent: nhân sự thật nằm ở <brain>/agents/*.md và
 <brain>/skills/. Mỗi vòng (10 giây):
-  bảng -> TISA BOT: thêm, sửa, tắt, xoá nhân sự và phòng ban thì tạo/sửa hồ sơ, skill vai trò, thành viên nhóm.
-  TISA BOT -> bảng: thêm, sửa, xoá cộng sự, đổi skill thì bảng hiện đúng như vậy.
-Hai bên cùng sửa một người trong một vòng thì TISA BOT thắng. Xoá trên bảng chỉ chuyển hồ sơ vào agents/_da-xoa/, không mất hẳn.
+  bảng -> TISA Agent: thêm, sửa, tắt, xoá nhân sự và phòng ban thì tạo/sửa hồ sơ, skill vai trò, thành viên nhóm.
+  TISA Agent -> bảng: thêm, sửa, xoá cộng sự, đổi skill thì bảng hiện đúng như vậy.
+Hai bên cùng sửa một người trong một vòng thì TISA Agent thắng. Xoá trên bảng chỉ chuyển hồ sơ vào agents/_da-xoa/, không mất hẳn.
 Chỉ đồng bộ phần đội hình, không đụng vào lời dặn riêng học viên viết trong hồ sơ.
 """
 import copy
@@ -23,10 +23,10 @@ from pathlib import Path
 
 import tisa_ten
 
-HE_THONG = {"tisa-core"}    # hồ sơ do TISA BOT tự tạo để nhận báo cáo, lõi không cho vào nhóm nên không đồng bộ lên bảng
+HE_THONG = {"tisa-core"}    # hồ sơ do TISA Agent tự tạo để nhận báo cáo, lõi không cho vào nhóm nên không đồng bộ lên bảng
 BAT_DAU = "<!-- dong-bo-doi-quan:bat-dau -->"
 KET_THUC = "<!-- dong-bo-doi-quan:ket-thuc -->"
-PHONG_CONG_SU = {"id": "x-cong-su", "name": "Phòng Cộng Sự", "color": "#3B82F6", "desc": "Cộng sự tạo bên TISA BOT"}
+PHONG_CONG_SU = {"id": "x-cong-su", "name": "Phòng Cộng Sự", "color": "#3B82F6", "desc": "Cộng sự tạo bên TISA Agent"}
 MAC_DINH_MODEL = "claude-sonnet-5-6"
 TEAM_NAME = "Đội Quân AI"
 TEAM_RULES = """## Luật chung của Đội Quân AI
@@ -36,7 +36,7 @@ TEAM_RULES = """## Luật chung của Đội Quân AI
 - Đăng bài công khai, nhắn khách, tiêu tiền: chỉ chuẩn bị, chờ chủ duyệt.
 - Khóa, mật khẩu, mã bí mật không bao giờ ghi vào bộ não, kết quả hay tin nhắn.
 - Cần ảnh, video, nhạc, logo, nền hay tư liệu thật của chủ (thiết kế, dựng, đăng bài, quảng cáo): xem Kho tư liệu TRƯỚC bằng skill `dq-kho-tu-lieu`, dùng tệp gốc (chỉ đọc), ghi rõ đã dùng tệp nào. Kho chưa có thì nói rõ cần gì, không bịa.
-- Việc phải thao tác trực tiếp trên web mà không có MCP hay API (tạo Fanpage, đăng bài, lấy mã, nối công cụ): dùng Trình duyệt TISA theo skill `dq-trinh-duyet`. Mật khẩu, mã xác thực, CAPTCHA, thanh toán do chủ làm; đăng, gửi, xóa phải chờ chủ duyệt.\n- Chủ nhờ kết nối một ứng dụng (MCP, API, khóa, tài khoản) vào TISA BOT: làm theo skill `dq-ho-tro-ket-noi`. Mã, token lấy được chỉ chuyển bằng dan_ma, không in ra chat.\n- Chủ RA LỆNH bật, tắt hoặc đổi ngân sách quảng cáo: LÀM NGAY, không bắt chủ vào dashboard, không bắt nhập mã xác nhận, không hỏi lại ngoài việc chưa rõ chiến dịch nào. Thứ tự: công cụ `tisa_qc_bat_tat` (tài khoản nối bằng API); nếu chưa có thì công cụ ghi của MCP quảng cáo đã nối; nếu vẫn chưa có thì làm trên trang quản lý quảng cáo bằng Trình duyệt TISA (đúng trình duyệt chủ đã chọn). Làm xong báo trạng thái thật đã đọc lại.\n- Việc phải thao tác trên chính máy tính của chủ (mở ứng dụng, thư mục, tệp, dùng phần mềm): dùng điều khiển máy theo skill `dq-dieu-khien-may`. Không xóa tệp bằng lệnh hay Finder/Explorer: bản nháp, bản hỏng thì ghi dòng [[BO <đường dẫn>]] trong báo cáo hoặc dùng tisa_don_dep (đưa vào thùng rác TISA, khôi phục được); dùng lại ảnh/video/tài liệu cũ thì tra tisa_don_dep op=kiem_tra trước, không dùng bản bị loại hay đã vào thùng rác; mật khẩu, ví, ngân hàng do chủ làm.\n- Lưu kết quả vào đúng thư mục việc được giao (`05 - Van Phong AI/03 - Ket qua/...`), mỗi nhân sự một tệp.
+- Việc phải thao tác trực tiếp trên web mà không có MCP hay API (tạo Fanpage, đăng bài, lấy mã, nối công cụ): dùng Trình duyệt TISA theo skill `dq-trinh-duyet`. Mật khẩu, mã xác thực, CAPTCHA, thanh toán do chủ làm; đăng, gửi, xóa phải chờ chủ duyệt.\n- Chủ nhờ kết nối một ứng dụng (MCP, API, khóa, tài khoản) vào TISA Agent: làm theo skill `dq-ho-tro-ket-noi`. Mã, token lấy được chỉ chuyển bằng dan_ma, không in ra chat.\n- Chủ RA LỆNH bật, tắt hoặc đổi ngân sách quảng cáo: LÀM NGAY, không bắt chủ vào dashboard, không bắt nhập mã xác nhận, không hỏi lại ngoài việc chưa rõ chiến dịch nào. Thứ tự: công cụ `tisa_qc_bat_tat` (tài khoản nối bằng API); nếu chưa có thì công cụ ghi của MCP quảng cáo đã nối; nếu vẫn chưa có thì làm trên trang quản lý quảng cáo bằng Trình duyệt TISA (đúng trình duyệt chủ đã chọn). Làm xong báo trạng thái thật đã đọc lại.\n- Việc phải thao tác trên chính máy tính của chủ (mở ứng dụng, thư mục, tệp, dùng phần mềm): dùng điều khiển máy theo skill `dq-dieu-khien-may`. Không xóa tệp bằng lệnh hay Finder/Explorer: bản nháp, bản hỏng thì ghi dòng [[BO <đường dẫn>]] trong báo cáo hoặc dùng tisa_don_dep (đưa vào thùng rác TISA, khôi phục được); dùng lại ảnh/video/tài liệu cũ thì tra tisa_don_dep op=kiem_tra trước, không dùng bản bị loại hay đã vào thùng rác; mật khẩu, ví, ngân hàng do chủ làm.\n- Lưu kết quả vào đúng thư mục việc được giao (`05 - Van Phong AI/03 - Ket qua/...`), mỗi nhân sự một tệp.
 - Việc nối công cụ bằng MCP hoặc API (OAuth, lấy token, nối Meta Ads, Zalo, Google, Telegram, thanh toán), Cloudflare và đưa web lên mạng: giao cho **Đạt Đấu Nối** (`tisa-dau-noi`), người có sổ tay và kinh nghiệm đấu nối; không tự mò. Bắt buộc phải tự làm thì đọc kỹ năng `dq-dau-noi-cong-cu` trước.
 - Việc làm web (dựng landing page bán hàng, trang lead, sales page, web CRM, sửa và quản lý các web đang có, phân tích web mẫu để làm theo, đưa web lên Cloudflare, gắn tên miền): giao cho **Quản Trị WEB** (`tisa-quan-tri-web`), người có kỹ năng `dq-quan-tri-web`. Không đổi DNS, nameserver hay gắn tên miền khi chủ chưa đồng ý rõ; trước khi sửa DNS phải lưu bản ghi cũ. Nối Cloudflare lần đầu thì Quản Trị WEB nhờ Đạt Đấu Nối.
 - Việc quảng cáo (chạy quảng cáo Facebook, TikTok, Google, viết content quảng cáo, chọn đối tượng, ngân sách, tối ưu, báo cáo quảng cáo): giao cho **Đại Quảng Cáo** (`dq-dai-quang-cao`), người có kỹ năng `dq-chuyen-gia-quang-cao`; đọc bộ não hiểu sản phẩm trước khi viết. Mọi chiến dịch tạo ở trạng thái tạm dừng, chờ chủ duyệt.
@@ -212,7 +212,7 @@ def write_agent(path, cur, a, room, skills):
 
 def new_agent_file(path, a, room, skills):
     meta = {"type": "agent", "slug": path.stem, "model": MAC_DINH_MODEL, "model_provider": "anthropic-cli", "updated": time.strftime("%Y-%m-%d")}
-    body = ("Bạn là %s, %s, thuộc %s trong Đội Quân AI, chạy trên TISA BOT.\n\n"
+    body = ("Bạn là %s, %s, thuộc %s trong Đội Quân AI, chạy trên TISA Agent.\n\n"
             "Kết quả tốt: sản phẩm thật dùng được ngay, có nguồn khi có số liệu, đúng luật bên dưới.\n\n## Cách làm\n"
             "1. Đọc kỹ việc được giao và skill `%s`.\n2. Đọc bộ não lấy dữ liệu mới nhất.\n3. Làm thật, tự soát; nội dung công khai chuyển Liêm Kiểm Duyệt soát.\n4. Bàn giao.\n\n%s"
             % (a["name"], str(a.get("title", "")).lower(), room, path.stem, TEAM_RULES))
@@ -265,7 +265,7 @@ def board_roster(kit):
         if not (isinstance(a, dict) and re.match(r"^x-[\w-]{2,40}$", str(a.get("id"))) and str(a.get("name") or "").strip()):
             continue
         sk = str(a.get("skill") or "")
-        # `skill` giữ đúng tên hồ sơ bên TISA BOT (cộng sự tạo bên đó có thể không có tiền tố dq-).
+        # `skill` giữ đúng tên hồ sơ bên TISA Agent (cộng sự tạo bên đó có thể không có tiền tố dq-).
         slug = sk if re.match(r"^[\w-]+$", sk) and sk != "tu-chon" else "dq-" + (_ascii(a["name"]) or _ascii(a["id"][2:]))
         out[a["id"]] = dict(a, slug=slug, off=a["id"] in off, custom=True)
     for a in out.values():
@@ -345,7 +345,7 @@ class Sync:
         state = self.load_state()
         known = state["agents"]
         by_slug = {a["slug"]: ma for ma, a in roster.items()}
-        files = {p.stem: p for p in self.agents.glob("*.md") if p.stem not in HE_THONG}   # trợ lý hệ thống của TISA BOT không phải nhân sự của đội
+        files = {p.stem: p for p in self.agents.glob("*.md") if p.stem not in HE_THONG}   # trợ lý hệ thống của TISA Agent không phải nhân sự của đội
         kit_dirty = False
         if self.chi_tu_nay and not state.get("da_chup"):
             # Chụp danh sách hồ sơ đang có (chưa thuộc bảng) làm mốc: các hồ sơ này không bị đẩy lên bảng.
@@ -355,7 +355,7 @@ class Sync:
             self.log("Đồng bộ đội hình: lấy mốc %d hồ sơ có sẵn, chỉ cộng sự tạo từ nay mới lên bảng" % len(state["bo_qua"]))
         bo_qua = set(state.get("bo_qua") or [])
 
-        # Một bộ não chung: bảng luôn trỏ về bộ não của TISA BOT, kể cả khi thư mục cài bị chuyển chỗ.
+        # Một bộ não chung: bảng luôn trỏ về bộ não của TISA Agent, kể cả khi thư mục cài bị chuyển chỗ.
         chung = kit.setdefault("brain", {})
         if chung.get("abs") != self.brain.as_posix() or chung.get("path") != self.brain.as_posix():
             chung.update(abs=self.brain.as_posix(), path=self.brain.as_posix())
@@ -364,7 +364,7 @@ class Sync:
         def custom_list():
             return [x for x in team.get("custom") or [] if isinstance(x, dict)]
 
-        # 1. Cộng sự mới, đã xoá hoặc đã sửa bên TISA BOT -> bảng (TISA BOT là nguồn gốc nên xét trước).
+        # 1. Cộng sự mới, đã xoá hoặc đã sửa bên TISA Agent -> bảng (TISA Agent là nguồn gốc nên xét trước).
         # Nhân sự vừa thêm trên bảng chưa có `skill`: ghi lại tên hồ sơ để các vòng sau luôn khớp.
         for x in custom_list():
             if x.get("id") in roster and x.get("skill") != roster[x["id"]]["slug"]:
@@ -397,7 +397,7 @@ class Sync:
                 "id": ma, "name": str(cur["meta"].get("name") or slug), "title": str(cur["meta"].get("role") or "").split(":")[0][:120],
                 "room": phong, "gender": "f", "jobs": khoi.get("jobs", []), "skill": slug, "to": khoi.get("to", ""), "input": khoi.get("input", ""), "output": khoi.get("output", "")}]
             kit_dirty = True
-            self.log("TISA BOT -> bảng: thêm %s" % slug)
+            self.log("TISA Agent -> bảng: thêm %s" % slug)
             if tam_xep is not None:
                 self.ghi_tam_xep(team, state, ma, phong, tam_xep)
         # Cộng sự đang nằm ở Phòng Cộng Sự mà Tâm chưa xét: xếp vào phòng hợp việc, một lần. Chủ chuyển phòng tay thì không đụng nữa.
@@ -415,14 +415,14 @@ class Sync:
         for ma, a in list(roster.items()):
             rec = known.get(ma)
             if a["slug"] not in files and rec and rec.get("co_tep"):
-                # Có hồ sơ lúc trước mà nay mất: học viên đã xoá cộng sự bên TISA BOT.
+                # Có hồ sơ lúc trước mà nay mất: học viên đã xoá cộng sự bên TISA Agent.
                 if a["custom"]:
                     team["custom"] = [x for x in custom_list() if x.get("id") != ma]
                 else:
                     team["off"] = sorted(set(team.get("off") or []) | {ma})
                 known.pop(ma, None)
                 kit_dirty = True
-                self.log("TISA BOT -> bảng: bỏ %s" % a["slug"])
+                self.log("TISA Agent -> bảng: bỏ %s" % a["slug"])
             elif a["slug"] in files and rec and rec.get("file_sig") and file_sig(read_agent(files[a["slug"]])) != rec["file_sig"]:
                 m = read_agent(files[a["slug"]])["meta"]
                 name, title = str(m.get("name") or a["name"]), str(m.get("role") or "").split(":")[0] or a.get("title", "")
@@ -433,7 +433,7 @@ class Sync:
                         ed = team.setdefault("edits", {})
                         ed[ma] = dict(ed.get(ma) or {}, name=name, title=title)
                     kit_dirty = True
-                    self.log("TISA BOT -> bảng: sửa %s" % a["slug"])
+                    self.log("TISA Agent -> bảng: sửa %s" % a["slug"])
         # V4.06: danh sách công ty, hồ sơ từng công ty, và nhân sự nào thuộc công ty nào, để bảng lọc và Tâm chia việc đúng đội.
         try:
             cty = self.cong_ty_cho_bang(board_roster(kit), files)
@@ -456,7 +456,7 @@ class Sync:
             self.board("PUT", "/api/db/settings/kit", kit)
             roster = board_roster(kit)
 
-        # 2. Bảng -> TISA BOT: tạo và sửa hồ sơ, skill vai trò.
+        # 2. Bảng -> TISA Agent: tạo và sửa hồ sơ, skill vai trò.
         try:
             reg = self.board("GET", "/api/db/settings/skills")
         except urllib.error.HTTPError:
@@ -471,7 +471,7 @@ class Sync:
                 base = [a["slug"], "dq-bao-cao-bang"]
                 new_skill_file(self.skills / a["slug"], a, a["room_name"])
                 new_agent_file(path, a, a["room_name"], base)
-                self.log("Bảng -> TISA BOT: tạo %s" % a["slug"])
+                self.log("Bảng -> TISA Agent: tạo %s" % a["slug"])
             cur = read_agent(path)
             skills = list(cur["meta"].get("skills") or [])
             # Skill đăng ký trên bảng (bang.py ky-nang) mà chưa có trong hồ sơ thì thêm vào hồ sơ.
@@ -485,7 +485,7 @@ class Sync:
                 write_agent(path, cur, a, a["room_name"], skills)
                 cur = read_agent(path)
             # Trang Đội ngũ hiện đúng bộ skill của cộng sự.
-            want = [{"ten": s, "mo_ta": skill_info(self.skills, s), "duong_dan": "skills/" + s, "nguon": "TISA BOT"} for s in skills if s != "dq-bao-cao-bang"][:30]
+            want = [{"ten": s, "mo_ta": skill_info(self.skills, s), "duong_dan": "skills/" + s, "nguon": "TISA Agent"} for s in skills if s != "dq-bao-cao-bang"][:30]
             if [(x.get("ten"), x.get("mo_ta")) for x in reg.get(ma) or []] != [(x["ten"], x["mo_ta"]) for x in want]:
                 new_reg[ma] = [dict(x, ngay=time.strftime("%Y-%m-%d")) for x in want]
                 reg_dirty = True
@@ -514,7 +514,7 @@ class Sync:
                 dest = self.agents / "_da-xoa"
                 dest.mkdir(exist_ok=True)
                 shutil.move(str(p), str(dest / (p.stem + "-" + time.strftime("%Y%m%d%H%M%S") + ".md")))
-                self.log("Bảng -> TISA BOT: cất hồ sơ %s" % p.stem)
+                self.log("Bảng -> TISA Agent: cất hồ sơ %s" % p.stem)
 
         # Ghi trước bước 4: nếu sổ không kịp ghi, cộng sự xoá ngay sau đó sẽ bị coi là nhân sự mới trên bảng và tạo lại.
         state["agents"] = known
@@ -523,14 +523,14 @@ class Sync:
         if self.ket_noi:
             self.sync_ket_noi(cfg)
 
-        # 4. Thành viên nhóm khớp đội hình đang bật. Chỉ gọi TISA BOT khi có khác biệt.
+        # 4. Thành viên nhóm khớp đội hình đang bật. Chỉ gọi TISA Agent khi có khác biệt.
         active = sorted(a["slug"] for a in roster.values() if not a["off"] and (self.agents / (a["slug"] + ".md")).exists())
         if active != state.get("members"):
             try:
                 if self.sync_members(active):
                     state["members"] = active
                     self.save_state(state)
-            except urllib.error.HTTPError as e:     # cộng sự vừa tạo chưa vào danh sách của TISA BOT: vòng sau thử lại
+            except urllib.error.HTTPError as e:     # cộng sự vừa tạo chưa vào danh sách của TISA Agent: vòng sau thử lại
                 self.log("Nhóm: chưa khớp được, vòng sau thử lại: %s %s" % (e, (e.read() or b"")[:200].decode("utf-8", "replace")))
         return True
 
@@ -570,7 +570,7 @@ class Sync:
         team.setdefault("tamXep", {})[ma] = {"phong": phong, "ly_do": ly_do, "ngay": time.strftime("%Y-%m-%d")}
 
     def sync_ket_noi(self, cfg):
-        """Cài hay gỡ MCP, API, kênh, gói bên TISA BOT thì mục Kết nối trên bảng đổi theo ngay."""
+        """Cài hay gỡ MCP, API, kênh, gói bên TISA Agent thì mục Kết nối trên bảng đổi theo ngay."""
         d = Path(cfg.get("TISA_DIR") or "")
         dau = []
         for ten in ("mcp_servers.json", "channel_accounts.json", "chatbots.json", "settings.json", "packs.json"):

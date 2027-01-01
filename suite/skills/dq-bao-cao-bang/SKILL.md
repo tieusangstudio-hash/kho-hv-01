@@ -43,10 +43,10 @@ B="{{BANG}}"
 "{{PY}}" "$B" link JOB --phan N --title "Báo cáo tuần 46" --url "https://drive.google.com/..." --kind sheet   # gắn link Drive (kind: doc | sheet | file)
 ```
 
-1. **Trước khi báo `--state done` hoặc `--state duyet`**, chạy `ban-giao ... --phan N` (hoặc thêm `--tep` ngay trong lệnh `phan`) cho mọi tệp thành phẩm, kể cả video lớn (video không cần tải lên mạng, `ban-giao` là đủ để anh xem và tải ở TISA BOT). Ảnh vẫn dùng `anh` để hiện trong khung ảnh.
+1. **Trước khi báo `--state done` hoặc `--state duyet`**, chạy `ban-giao ... --phan N` (hoặc thêm `--tep` ngay trong lệnh `phan`) cho mọi tệp thành phẩm, kể cả video lớn (video không cần tải lên mạng, `ban-giao` là đủ để anh xem và tải ở TISA Agent). Ảnh vẫn dùng `anh` để hiện trong khung ảnh.
 2. Trong `--out-file` ghi **tên tệp**, tệp đó là gì, và những điểm chính bên trong để anh nắm được mà chưa cần mở tệp.
-3. **Tài liệu, trang tính, slide, PDF: đưa lên Google Drive** nếu TISA BOT đang nối Google Drive và có quyền tạo tệp:
-   - Chạy `drive JOB tep` để lấy đúng **thư mục Drive** và **tên tệp** (không tự đặt khác). Cấu trúc cố định: `TISA BOT - Kết quả đội AI / 01 Tài liệu | 02 Trang tính | 03 Trình chiếu | 04 PDF / năm / tháng`.
+3. **Tài liệu, trang tính, slide, PDF: đưa lên Google Drive** nếu TISA Agent đang nối Google Drive và có quyền tạo tệp:
+   - Chạy `drive JOB tep` để lấy đúng **thư mục Drive** và **tên tệp** (không tự đặt khác). Cấu trúc cố định: `TISA Agent - Kết quả đội AI / 01 Tài liệu | 02 Trang tính | 03 Trình chiếu | 04 PDF / năm / tháng`.
    - Thư mục nào chưa có thì tạo đúng tên đó (tìm trước, có rồi thì dùng, không tạo trùng). Tải tệp lên, lấy link chia sẻ nội bộ của tệp.
    - Chạy `link JOB --phan N --title ... --url <link Drive> --kind doc|sheet|file` để link hiện trên đầu kết quả.
    - Tệp trên Drive ghi thêm mã việc `JOB` vào mô tả để sau này tìm lại.

@@ -1,7 +1,7 @@
 """tisa_noi_lenh.py - "Nói là làm": phần THUẦN (không đụng máy): hiểu câu lệnh ngắn tiếng Việt, đọc dòng lệnh của AI, rào an toàn.
 
 Cách làm (đọc trước câu ngắn bằng luật, AI viết mỗi dòng một lệnh rồi chạy ngay khi dòng đó vừa xong) học theo dự án freefall của
-walidboulanouar (giấy phép MIT); toàn bộ mã ở đây viết riêng cho TISA BOT. Mô-đun chạy thật: tisa_noi_la_lam.py.
+walidboulanouar (giấy phép MIT); toàn bộ mã ở đây viết riêng cho TISA Agent. Mô-đun chạy thật: tisa_noi_la_lam.py.
 """
 from __future__ import annotations
 
@@ -453,7 +453,7 @@ _KHONG_GIAO = re.compile(r"^(?:mở|vào|vô|bấm|nhấn|chọn|đóng|tắt|qu
 # Chỉ nhận tên dịch vụ có trong danh sách, để "kết nối wifi", "nối hai clip" không bị hiểu nhầm.
 # (21/12) Gmail, Lịch, Drive, Docs, Sheets, Tasks đều đi thẻ "Google Workspace" bản chính chủ: một lần đăng nhập có cả 9 dịch vụ (trang Personal mode
 # của Google tự bật API, khỏi màn hình đồng ý). Thẻ Gmail/Lịch/Tasks cũ là bản Developer Preview phải ghi danh chương trình thử nghiệm, đã ẩn với kết nối mới.
-_DICH_VU = [(r"(?:google\s+)?drive|gu\s*gồ\s+đrai|đrai", "Google Drive"),       # (30/12) Drive nối ở một chỗ riêng, cả TISA BOT dùng chung
+_DICH_VU = [(r"(?:google\s+)?drive|gu\s*gồ\s+đrai|đrai", "Google Drive"),       # (30/12) Drive nối ở một chỗ riêng, cả TISA Agent dùng chung
             (r"gmail|g\s*mail|hộp\s+thư\s+google|(?:google\s+)?(?:calendar|lịch(?:\s+google)?)", "Google Workspace"),
             (r"google\s+ads|quảng\s+cáo\s+google", "Google Ads"), (r"(?:google\s+)?analytics|ga\s*4", "Google Analytics"),
             (r"(?:google\s+)?search\s+console", "Google Search Console"),

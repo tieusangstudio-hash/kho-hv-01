@@ -1,16 +1,16 @@
-"""tisa_quang_cao.py - trang Quảng Cáo của TISA BOT (V2.78): quản lý tài khoản quảng cáo Facebook, TikTok, Google Ads,
+"""tisa_quang_cao.py - trang Quảng Cáo của TISA Agent (V2.78): quản lý tài khoản quảng cáo Facebook, TikTok, Google Ads,
 bảng số liệu gộp một chỗ, kiểm tra kết nối, gợi ý tối ưu và phiếu thiết lập quảng cáo.
 
 Thiết kế (rút từ cách các bảng điều khiển quảng cáo và máy chủ MCP quảng cáo đang làm):
   - MỘT công thức cho mọi nền tảng: CTR = bấm / hiển thị, CPC = chi phí / bấm, CPA = chi phí / kết quả, ROAS = doanh thu / chi phí.
-    Số trên trang là số TISA BOT tự tính lại từ số thô của từng nền tảng, nên đặt cạnh nhau so sánh được.
+    Số trên trang là số TISA Agent tự tính lại từ số thô của từng nền tảng, nên đặt cạnh nhau so sánh được.
   - Hàng trên cùng chỉ có 4 số quan trọng: chi phí, kết quả, CPA (đặt cạnh mục tiêu), doanh thu / ROAS; kèm % so với kỳ trước.
   - CHỈ ĐỌC. Trang không tạo, sửa, bật quảng cáo hay tiêu tiền. Việc tạo chiến dịch đi qua trợ lý (skill + MCP), luôn ở trạng
     thái tạm dừng và chờ chủ duyệt, giống rào chặn của tisa_quyen_qc.py.
-  - Hai đường nối: API trực tiếp (token của chủ, mã hoá bằng secrets_store) và MCP (Kết nối trong TISA BOT).
+  - Hai đường nối: API trực tiếp (token của chủ, mã hoá bằng secrets_store) và MCP (Kết nối trong TISA Agent).
   - Chưa nối tài khoản nào thì có chế độ dữ liệu mẫu (ghi rõ "Dữ liệu mẫu") để xem trước giao diện.
 
-Đường dẫn: /tisa-quang-cao/ (trang) và /tisa-quang-cao/api/... (dữ liệu). Mọi đường dẫn nằm sau đăng nhập TISA BOT.
+Đường dẫn: /tisa-quang-cao/ (trang) và /tisa-quang-cao/api/... (dữ liệu). Mọi đường dẫn nằm sau đăng nhập TISA Agent.
 """
 from __future__ import annotations
 
@@ -787,7 +787,7 @@ def _kho_tom_tat(a: str, b: str) -> dict:
 
 # ---------------------------------------------------------------- dự kiến cho phiếu thiết lập (phiếu nằm ở tisa_quang_cao_thiet_lap.py)
 def _mcp_san_sang() -> list:
-    """Nền tảng có kết nối MCP quảng cáo đang bật trong TISA BOT (để trang hiện nút Lấy số thật qua MCP)."""
+    """Nền tảng có kết nối MCP quảng cáo đang bật trong TISA Agent (để trang hiện nút Lấy số thật qua MCP)."""
     try:
         import tisa_quang_cao_thiet_lap as TL
         return [n for n, v in TL.ket_noi().items() if any(x.get("bat") for x in v.get("mcp") or [])]

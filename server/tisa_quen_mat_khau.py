@@ -1,9 +1,9 @@
-"""tisa_quen_mat_khau.py - Nút "Quên mật khẩu?" ở màn đăng nhập TISA BOT: gửi MÃ đặt lại về Zalo admin của chính người dùng (chủ xác nhận 19/11/2026).
+"""tisa_quen_mat_khau.py - Nút "Quên mật khẩu?" ở màn đăng nhập TISA Agent: gửi MÃ đặt lại về Zalo admin của chính người dùng (chủ xác nhận 19/11/2026).
 
-Chủ: "nhiều học viên đăng ký tài khoản đăng nhập TISA BOT mà quên mật khẩu; sau khi nối kênh Zalo admin, bấm Quên mật khẩu thì mật khẩu được gửi về Zalo admin
+Chủ: "nhiều học viên đăng ký tài khoản đăng nhập TISA Agent mà quên mật khẩu; sau khi nối kênh Zalo admin, bấm Quên mật khẩu thì mật khẩu được gửi về Zalo admin
 để họ lấy lại và đăng nhập."
 
-Vì sao gửi MÃ chứ không gửi chính mật khẩu: mật khẩu được băm một chiều (pbkdf2) nên chính TISA BOT cũng không đọc lại được, và gửi mật khẩu cũ qua tin nhắn là xấu.
+Vì sao gửi MÃ chứ không gửi chính mật khẩu: mật khẩu được băm một chiều (pbkdf2) nên chính TISA Agent cũng không đọc lại được, và gửi mật khẩu cũ qua tin nhắn là xấu.
 Cách làm chuẩn: gửi một MÃ 6 số dùng một lần về kênh admin (Zalo Bot mà người dùng đã nối và cho phép), người dùng nhập mã + mật khẩu mới ngay trên màn đăng nhập.
 
 Luật an toàn:
@@ -173,7 +173,7 @@ async def gui_ma(ip: str = "?") -> dict:
         muoi = secrets.token_hex(8)
         _ghi({"bam": _bam(ma, muoi), "muoi": muoi, "het_han": now + HIEU_LUC, "sai": 0})
         _gui_luc.append(now)
-    noi_dung = ("TISA BOT: mã đặt lại mật khẩu của bạn là %s. Mã dùng một lần, hết hạn sau %d phút. "
+    noi_dung = ("TISA Agent: mã đặt lại mật khẩu của bạn là %s. Mã dùng một lần, hết hạn sau %d phút. "
                 "Nếu không phải bạn vừa bấm \"Quên mật khẩu\", hãy bỏ qua tin này và đừng đưa mã cho ai." % (ma, HIEU_LUC // 60))
     ok, loi = await _gui_tin(noi_dung)
     ma = ""
@@ -243,7 +243,7 @@ async def doi_mat_khau(ma: str, mat_khau: str, ip: str = "?") -> dict:
     except Exception:  # noqa: BLE001
         pass
     try:
-        await _gui_tin("TISA BOT: mật khẩu đăng nhập vừa được đặt lại bằng mã gửi về Zalo này. Nếu không phải bạn, hãy vào Cài đặt đổi mật khẩu ngay.")
+        await _gui_tin("TISA Agent: mật khẩu đăng nhập vừa được đặt lại bằng mã gửi về Zalo này. Nếu không phải bạn, hãy vào Cài đặt đổi mật khẩu ngay.")
     except Exception:  # noqa: BLE001
         pass
     return {"ok": True, "thong_bao": "Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới (nếu bạn bật xác thực 2 lớp thì vẫn nhập mã như cũ)."}

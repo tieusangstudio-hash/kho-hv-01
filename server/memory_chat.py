@@ -2,7 +2,7 @@
 
 Owner, 16/10/2026, on the 0.187.0-0.188.0 settings: "Những phần đó người dùng không bao giờ dùng, thà nhắn tin bảo
 xóa sửa thu hồi rồi AI làm giúp còn tốt hơn." The memory list on the TISA Core card and the lesson lists on an
-assistant's settings column are gone from the screen; the person asks in chat and TISA BOT does it with the
+assistant's settings column are gone from the screen; the person asks in chat and TISA Agent does it with the
 `tisa_memory` tool (system plugin `tisa-memory`), on any engine.
 
 The rules stay where they were (`memory_control`, `agent_lessons`): a forgotten memory keeps only a fingerprint and is
@@ -118,7 +118,7 @@ def _op_forget(d: Deps, root: str, args: dict) -> str:
         return f"ERROR: không có ghi nhớ '{slug}'. Gọi op=list để xem slug đúng."
     except ValueError:
         return "ERROR: slug không hợp lệ."
-    return (f"Đã quên '{r['title']}'. TISA BOT không tự học lại điều này từ chat cũ; lịch sử chat không bị xoá. "
+    return (f"Đã quên '{r['title']}'. TISA Agent không tự học lại điều này từ chat cũ; lịch sử chat không bị xoá. "
             "Brain có git hoặc bản sao lưu thì nội dung cũ vẫn còn trong đó.")
 
 

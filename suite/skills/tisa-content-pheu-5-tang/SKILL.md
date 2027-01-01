@@ -35,7 +35,7 @@ Học viên muốn nhảy chặng (đã có chân dung, chỉ cần viết bài.
 - Mở đầu `Chặng X/7 · Tên chặng`, cuối tin là **một câu hỏi rõ** hoặc lựa chọn đánh số (1, 2, 3...) có ✅ đề xuất.
 - Bảng cho dữ liệu so sánh (6 chân dung, 30 ý tưởng). Bài viết mẫu thì để nguyên định dạng đăng được (để trong khối trích dẫn hoặc dấu code ```text``` cho học viên chép).
 - Tin dài quá 1 màn hình thì ghi tệp vào thư mục dự án và gửi đường dẫn, trong chat chỉ tóm tắt.
-- Gửi nhiều tệp: ghi đường dẫn THƯ MỤC trong dấu code, tính từ gốc Bộ Não, khung chat TISA BOT sẽ hiện đủ tệp.
+- Gửi nhiều tệp: ghi đường dẫn THƯ MỤC trong dấu code, tính từ gốc Bộ Não, khung chat TISA Agent sẽ hiện đủ tệp.
 
 ## Thư mục dự án
 `04-ket-qua/<YYYY-MM-DD>-content-pheu-5-tang-<ten-cong-ty-khong-dau>/` (trong `cong-ty/<slug>/` nếu học viên chọn công ty ở đó):
@@ -53,7 +53,7 @@ ket-qua.md                    tổng kết, đường dẫn mọi tệp
 Mẫu từng tệp ở `mau/`. Bàn giao xong: `ket-qua.md`, thêm 1 dòng vào `muc-luc.md` và `nhat-ky.md` của Bộ Não (theo `00-DOC-TRUOC.md`).
 
 ## Script
-Python: macOS `~/TISABot/.venv/bin/python` (không có thì `python3`), Windows `%USERPROFILE%\TISABot\.venv\Scripts\python.exe` (không có thì `python`). Không cần cài thêm gói. Thư mục skill gọi tắt `$S` (trong TISA BOT là `skills/tisa-content-pheu-5-tang` của bộ não).
+Python: macOS `~/TISABot/.venv/bin/python` (không có thì `python3`), Windows `%USERPROFILE%\TISABot\.venv\Scripts\python.exe` (không có thì `python`). Không cần cài thêm gói. Thư mục skill gọi tắt `$S` (trong TISA Agent là `skills/tisa-content-pheu-5-tang` của bộ não).
 
 | Script | Việc |
 |---|---|

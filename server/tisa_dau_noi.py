@@ -1,11 +1,11 @@
-"""tisa_dau_noi.py - Cộng sự "Đạt Đấu Nối": người làm riêng mọi việc nối công cụ (MCP, API, OAuth) cho TISA BOT (chủ yêu cầu 19/11/2026).
+"""tisa_dau_noi.py - Cộng sự "Đạt Đấu Nối": người làm riêng mọi việc nối công cụ (MCP, API, OAuth) cho TISA Agent (chủ yêu cầu 19/11/2026).
 
 Chủ: "phần hỗ trợ nối giao cho một cộng sự kỹ thuật có skill và kinh nghiệm đấu nối MCP, API; nghiên cứu cách làm trước rồi triển khai, làm liên tục,
 khó thì tự tìm giải pháp; có chỗ chọn mô hình và mức nỗ lực ở phần cài đặt; không dùng đại một ô chat không có kinh nghiệm."
 
 Cách làm:
-- Hồ sơ cộng sự là một tệp agent thường (suite/agents/tisa-dau-noi.md, cài vào brain/agents cùng các cộng sự khác). Các nút "Nhờ TISA BOT kết nối giúp"
-  mở một cuộc chat kênh `agent:tisa-dau-noi` (TISA BOT tự nạp lời nhắc, kỹ năng, mô hình và mức suy luận của cộng sự này vào từng lượt).
+- Hồ sơ cộng sự là một tệp agent thường (suite/agents/tisa-dau-noi.md, cài vào brain/agents cùng các cộng sự khác). Các nút "Nhờ TISA Agent kết nối giúp"
+  mở một cuộc chat kênh `agent:tisa-dau-noi` (TISA Agent tự nạp lời nhắc, kỹ năng, mô hình và mức suy luận của cộng sự này vào từng lượt).
 - Mô hình và mức nỗ lực nằm ngay trong phần đầu (frontmatter) của tệp đó: `model_provider`, `model`, `reasoning`. Module này chỉ đọc/ghi đúng 3 khoá ấy,
   không đụng phần còn lại; thiếu tệp thì tự chép từ gói cài.
 - Không ghi khoá API, token hay dữ liệu cá nhân ở đây.
@@ -112,7 +112,7 @@ def doc_cai_dat() -> dict:
 
 
 def hop_le(model_provider: str, model: str, reasoning: str):
-    """(lỗi, giá trị đã chuẩn). Rỗng cả provider lẫn model nghĩa là 'theo mặc định của TISA BOT' (xoá hai khoá)."""
+    """(lỗi, giá trị đã chuẩn). Rỗng cả provider lẫn model nghĩa là 'theo mặc định của TISA Agent' (xoá hai khoá)."""
     mp, md, rs = str(model_provider or "").strip(), str(model or "").strip(), str(reasoning or "").strip()
     if bool(mp) != bool(md):
         return "Chọn đủ cả nhà cung cấp và mô hình, hoặc để trống cả hai.", None
@@ -129,7 +129,7 @@ def luu_cai_dat(model_provider: str, model: str, reasoning: str) -> dict:
         return {"ok": False, "loi": loi}
     with _khoa:
         if not bao_dam():
-            return {"ok": False, "loi": "Chưa có hồ sơ cộng sự Đạt Đấu Nối trong bộ não. Khởi động lại TISA BOT rồi thử lại."}
+            return {"ok": False, "loi": "Chưa có hồ sơ cộng sự Đạt Đấu Nối trong bộ não. Khởi động lại TISA Agent rồi thử lại."}
         t = tep_agent()
         try:
             text = t.read_text(encoding="utf-8")
@@ -159,7 +159,7 @@ def luu_cai_dat(model_provider: str, model: str, reasoning: str) -> dict:
 
 
 # ---------------------------------------------------------------- trình duyệt khi đấu nối
-# Anh chọn MỘT lần (hộp Cài đặt của Đạt Đấu Nối, hoặc lần đầu bấm Nhờ TISA BOT kết nối giúp): ① trình duyệt riêng chạy ngầm (làm ngay trong khung,
+# Anh chọn MỘT lần (hộp Cài đặt của Đạt Đấu Nối, hoặc lần đầu bấm Nhờ TISA Agent kết nối giúp): ① trình duyệt riêng chạy ngầm (làm ngay trong khung,
 # anh đăng nhập trong khung), hoặc ② Chrome ngoài với MỘT hồ sơ Chrome đã đăng nhập đúng tài khoản cần nối (Google, Meta, Cloudflare...), để nối đúng tài khoản.
 TEP_TD = ROOT / "server" / "trinh-duyet" / "dau-noi.json"
 

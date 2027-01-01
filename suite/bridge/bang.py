@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""bang.py - nối TISA BOT với bảng giao việc Đội Quân AI (khung quản lý trên Cloudflare).
+"""bang.py - nối TISA Agent với bảng giao việc Đội Quân AI (khung quản lý trên Cloudflare).
 
 Khoá đọc từ ~/.config/doi-quan-ai/.env , không bao giờ in ra màn hình:
   BOARD_URL=https://<địa chỉ bảng>
-  BOARD_TOKEN=...            # mã TISA BOT dùng để ghi lên bảng
+  BOARD_TOKEN=...            # mã TISA Agent dùng để ghi lên bảng
   TISA_URL=http://127.0.0.1:7777
-  TISA_HOOK_ID=...          # webhook "Đội Quân AI nhận việc" trong TISA BOT
+  TISA_HOOK_ID=...          # webhook "Đội Quân AI nhận việc" trong TISA Agent
   TISA_HOOK_TOKEN=...
 
-Lệnh cho nhân sự TISA BOT:
+Lệnh cho nhân sự TISA Agent:
   bang.py lay <job>                                   xem việc (yêu cầu, kế hoạch, dữ liệu chủ nộp, hồ sơ doanh nghiệp, đội hình)
   bang.py doi                                         hồ sơ doanh nghiệp, luật và đội hình đang bật trên bảng
   bang.py ke-hoach <job> <ke-hoach.json>              đăng kế hoạch chia việc (danh sách phần)
@@ -21,20 +21,20 @@ Lệnh cho nhân sự TISA BOT:
   bang.py kho [--loai broll|anh|video|am-thanh|hieu-ung|nen|logo|khac] [--tim "từ khóa"]   xem tư liệu chủ để trong Kho tư liệu
   bang.py kho-tai <thư-mục> [--loai ...] [--tim ...] [--id <id>]   tải tư liệu trong kho về một thư mục
   bang.py kho-sua <id> --loai <ngan> --mo-ta "..." --the "a, b" --chuyen   ghi kết quả phân loại một tư liệu, chuyển tệp vào đúng ngăn
-  bang.py dong-bo                                     đồng bộ ngay: kho tư liệu hai chiều, kết nối TISA BOT lên bảng
+  bang.py dong-bo                                     đồng bộ ngay: kho tư liệu hai chiều, kết nối TISA Agent lên bảng
   bang.py lien-ket <thư-mục> [--bo]                   liên kết một thư mục trên máy vào kho (đội đọc thẳng, không tải lên mạng); --bo để bỏ
   bang.py phong-ban <phong-ban.json>                  đăng ký phòng ban mới và nhân sự của phòng lên bảng (Tâm dùng khi tạo phòng ban)
   bang.py chung-cat [--thu]                           tạo ngay việc chưng cất kiến thức (cầu nối tự tạo lúc 0h mỗi đêm); --thu chỉ in ra
   bang.py boc-tach <job> --tom-tat "..." --tep "obsidian:<trang.md>" --tep "tisa_bot:<trang.md>"   gửi bản bóc tách lên bảng để chủ xem, sửa
   bang.py link <job> --title "..." --url https://...  [--kind doc|sheet|file]
   bang.py xong <job> [--status cho-duyet|xong] --summary "..."
-  bang.py hang-doi                                    các việc đang chờ chuyển cho TISA BOT
+  bang.py hang-doi                                    các việc đang chờ chuyển cho TISA Agent
   bang.py tra-loi <msg_id> --from linh --text "..."    trả lời tin chủ nhắn (thêm --chua-xong nếu còn làm tiếp)
   bang.py tin                                         các tin chủ nhắn đang chờ
   bang.py nho-claude <loi-nho.md> [--gui]             chép lời nhờ, mở app Claude, dán vào cuộc trò chuyện mới (--gui: gửi luôn)
 Lệnh cho máy:
-  bang.py cau-noi [--moi 5]                           chạy mãi: thấy việc mới trên bảng là đẩy ngay vào webhook TISA BOT
-  bang.py kiem-tra                                    kiểm tra kết nối bảng và TISA BOT (không in khoá)
+  bang.py cau-noi [--moi 5]                           chạy mãi: thấy việc mới trên bảng là đẩy ngay vào webhook TISA Agent
+  bang.py kiem-tra                                    kiểm tra kết nối bảng và TISA Agent (không in khoá)
 """
 import argparse, calendar, hashlib, json, mimetypes, os, re, subprocess, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -526,7 +526,7 @@ def cmd_drive(a):
     ngay = str(j.get('date') or time.strftime('%Y-%m-%d'))[:10]
     y, ym = ngay[:4], ngay[:7]
     ten = '%s - %s - %s' % (ngay, _ten_gon(j.get('title')), p.name)
-    out({'thu_muc': ['TISA BOT - Kết quả đội AI', ten_vi, y, ym], 'ten_tep': ten,
+    out({'thu_muc': ['TISA Agent - Kết quả đội AI', ten_vi, y, ym], 'ten_tep': ten,
          'link_loai': 'sheet' if loai.startswith('02') else 'doc', 'ma_viec': a.job})
 
 
@@ -694,7 +694,7 @@ def cmd_hang_doi(a):
 
 
 def ai_viec():
-    """AI chủ đã lưu cho Tâm trên bảng. Trống thì TISA BOT dùng mặc định của việc từ bảng (Sonnet 5.6, mức cao)."""
+    """AI chủ đã lưu cho Tâm trên bảng. Trống thì TISA Agent dùng mặc định của việc từ bảng (Sonnet 5.6, mức cao)."""
     try:
         a = board('GET', '/api/v1/kit').get('ai_viec')
         return {'model': str(a.get('model') or ''), 'effort': str(a.get('effort') or '')} if isinstance(a, dict) and a.get('model') else {}
@@ -1077,7 +1077,7 @@ def scan_local(root, idx, cat):
 
 
 def ask_classify(root, docs, idx, cat):
-    """Nhờ TISA BOT xem từng tệp mới (tải lên bảng, hoặc chủ bỏ vào thư mục kho), viết mô tả, gắn thẻ, xếp ngăn."""
+    """Nhờ TISA Agent xem từng tệp mới (tải lên bảng, hoặc chủ bỏ vào thư mục kho), viết mô tả, gắn thẻ, xếp ngăn."""
     now = time.time()
     loc = [(r, it) for r, it in cat['items'].items() if not it.get('hong') and
            (it.get('phan_loai') == 'cho' or (it.get('phan_loai') == 'dang' and now - float(it.get('hoi') or 0) > 7200))][:15]
@@ -1101,7 +1101,7 @@ def ask_classify(root, docs, idx, cat):
         it['phan_loai'], it['hoi'] = 'dang', now
     if loc:
         _cat_save(root, cat)
-    log('Kho: đã nhờ TISA BOT phân loại %d tệp' % len(tl))
+    log('Kho: đã nhờ TISA Agent phân loại %d tệp' % len(tl))
     return len(tl)
 
 
@@ -1380,7 +1380,7 @@ def cmd_kho_sua(a):
     out({'ok': True, 'id': a.id, 'ngan': cat_, 'chuyen_toi': moved or str(root / idx.get(a.id, ''))})
 
 
-# ---------------- Kết nối của TISA BOT ----------------
+# ---------------- Kết nối của TISA Agent ----------------
 # ---------------- Thư mục liên kết trên máy ----------------
 # Chủ bấm "Liên kết thư mục trên máy" trên bảng và chọn một thư mục: bảng chỉ gửi TÊN thư mục và vài đường dẫn mẫu,
 # không gửi tệp. Cầu nối tìm đúng thư mục đó trên máy, đặt lối tắt vào ngăn 12 của kho và ghi sổ từng tệp để đội đọc thẳng.
@@ -1597,9 +1597,9 @@ def tao_viec_chung_cat(tu, thu=False):
     iso = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime())
     title = 'Chưng cất kiến thức đêm %s' % time.strftime('%d/%m', lt)
     task = ('Chưng cất kiến thức mới (người dùng yêu cầu chạy). Quét mọi dữ liệu làm việc mới từ %s (giờ quốc tế) tới giờ: '
-            'hội thoại với khách trên Fanpage, Zalo, bình luận (Hộp thư TISA BOT); việc chủ giao, góp ý, duyệt và tin nhắn anh hướng dẫn trên bảng; '
+            'hội thoại với khách trên Fanpage, Zalo, bình luận (Hộp thư TISA Agent); việc chủ giao, góp ý, duyệt và tin nhắn anh hướng dẫn trên bảng; '
             'kết quả các việc đã xong; tài liệu và kiến thức mới nạp. Rút ra điều mới đáng nhớ (khách hay hỏi gì, phản đối nào, câu trả lời nào chốt được, '
-            'chủ muốn làm việc thế nào, quy tắc mới, số liệu mới có ngày), chưng cất và cập nhật vào bộ não TISA BOT và Obsidian '
+            'chủ muốn làm việc thế nào, quy tắc mới, số liệu mới có ngày), chưng cất và cập nhật vào bộ não TISA Agent và Obsidian '
             '. Cách làm: theo mục "Chưng cất kiến thức đêm" trong skill dq-nhan-viec-tu-bang.') % tu
     jid = 'job-' + _b36(int(time.time() * 1000))
     doc = {'title': title, 'task': task, 'date': d, 'time': hm, 'created': iso, 'updated': iso, 'status': 'hang-doi', 'mode': 'claude',
@@ -1649,7 +1649,7 @@ def cmd_chung_cat(a):
 
 # ---------------- Bản bóc tách: chủ xem và sửa trên bảng ----------------
 BT_MAX = 40000
-BT_NOI = {'obsidian': 'Obsidian ', 'tisa_bot': 'Bộ não TISA BOT'}
+BT_NOI = {'obsidian': 'Obsidian ', 'tisa_bot': 'Bộ não TISA Agent'}
 
 
 def _goc_cho_phep():
@@ -1675,7 +1675,7 @@ def cmd_boc_tach(a):
         if p.suffix.lower() != '.md' or not p.is_file():
             die('không thấy trang %s' % p)
         if not any(g == p or g in p.parents for g in goc):
-            die('trang %s không nằm trong Obsidian hay bộ não TISA BOT' % p)
+            die('trang %s không nằm trong Obsidian hay bộ não TISA Agent' % p)
         t = p.read_text(encoding='utf-8')
         tep.append({'noi': noi, 'ten': p.name, 'duong_dan': str(p), 'noi_dung': t[:BT_MAX], 'cat_bot': len(t) > BT_MAX})
     if not tep:
@@ -1701,7 +1701,7 @@ def handle_phan_loai_ngay(m):
         if k:
             _cat_save(root, cat)
         if not tisa_up():
-            raise RuntimeError('TISA BOT trên máy chưa mở nên chưa nhờ AI được. Mở TISA BOT rồi bấm lại.')
+            raise RuntimeError('TISA Agent trên máy chưa mở nên chưa nhờ AI được. Mở TISA Agent rồi bấm lại.')
         try:
             docs = kho_list()
         except Exception:
@@ -1725,7 +1725,7 @@ def handle_phan_loai_ngay(m):
 
 
 def handle_ghi_boc_tach(m):
-    """Chủ sửa bản bóc tách trên bảng và bấm Lưu: ghi đúng trang đó trong Obsidian / bộ não TISA BOT (giữ bản cũ để quay lại)."""
+    """Chủ sửa bản bóc tách trên bảng và bấm Lưu: ghi đúng trang đó trong Obsidian / bộ não TISA Agent (giữ bản cũ để quay lại)."""
     st, note = 'da-mo', ''
     try:
         jid = str((m.get('data') or {}).get('job') or '')
@@ -1768,7 +1768,7 @@ def handle_ghi_boc_tach(m):
 
 
 # ---------------- Giám sát việc bị kẹt ----------------
-# Việc đang chạy mà quá KET_PHUT phút không có tiến độ: soi sổ webhook của TISA BOT để biết lượt làm việc cuối ra sao
+# Việc đang chạy mà quá KET_PHUT phút không có tiến độ: soi sổ webhook của TISA Agent để biết lượt làm việc cuối ra sao
 # (còn chạy, lỗi, hay đã kết thúc mà bỏ dở), ghi lý do lên bảng để chủ thấy và bấm Làm tiếp / Tạm dừng / Kết thúc.
 KET_PHUT = 20
 RUN_ST = ('dang-chay', 'da-duyet', 'cho-that', 'can-sua')
@@ -1787,7 +1787,7 @@ def _gio(ts):
 
 
 def _luot_cuoi(jid):
-    """Lượt TISA BOT cuối cùng nhận việc này: (trạng thái sự kiện, trạng thái lượt, giờ bắt đầu, giờ xong, lỗi, lời cuối)."""
+    """Lượt TISA Agent cuối cùng nhận việc này: (trạng thái sự kiện, trạng thái lượt, giờ bắt đầu, giờ xong, lỗi, lời cuối)."""
     import sqlite3
     d = tisa_dir()
     f = d / 'webhook_events.sqlite3' if d else None
@@ -1829,17 +1829,17 @@ def giam_sat_ket():
         ds = ', '.join('%s phần %s%s' % (ten.get(p.get('agent')) or p.get('agent'), p.get('n'), (' (%s%%)' % p['pct']) if p.get('pct') else '') for p in con[:6])
         k = {'moc': moc, 'tu': moc, 'luc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
         if L is None:
-            k['ly_do'] = 'Không đọc được sổ việc của TISA BOT trên máy để biết nguyên nhân.'
+            k['ly_do'] = 'Không đọc được sổ việc của TISA Agent trên máy để biết nguyên nhân.'
         elif not L:
-            k['ly_do'] = 'TISA BOT chưa nhận được việc này. Kiểm tra TISA BOT trên máy có đang mở không, rồi bấm Nhờ %s làm tiếp.' % tam
+            k['ly_do'] = 'TISA Agent chưa nhận được việc này. Kiểm tra TISA Agent trên máy có đang mở không, rồi bấm Nhờ %s làm tiếp.' % tam
         else:
             lt = str(L.get('luot') or '')
             if lt in ('pending', 'queued', 'running', 'dispatched', 'claimed', 'in_progress') and now - float(L.get('bat_dau') or L.get('nhan_luc') or 0) < 3 * 3600:
-                continue   # TISA BOT vẫn đang làm lượt này: chưa coi là kẹt
+                continue   # TISA Agent vẫn đang làm lượt này: chưa coi là kẹt
             if lt in ('failed', 'dead', 'error', 'cancelled', 'canceled', 'expired'):
-                k['ly_do'] = 'Lượt làm việc của TISA BOT bị lỗi lúc %s: %s' % (_gio(L.get('xong_luc') or L.get('bat_dau')), L.get('loi') or lt)
+                k['ly_do'] = 'Lượt làm việc của TISA Agent bị lỗi lúc %s: %s' % (_gio(L.get('xong_luc') or L.get('bat_dau')), L.get('loi') or lt)
             elif lt in ('pending', 'queued', 'running', 'dispatched', 'claimed', 'in_progress'):
-                k['ly_do'] = 'TISA BOT nhận việc lúc %s nhưng chạy quá 3 giờ không báo gì, có thể đã treo.' % _gio(L.get('bat_dau') or L.get('nhan_luc'))
+                k['ly_do'] = 'TISA Agent nhận việc lúc %s nhưng chạy quá 3 giờ không báo gì, có thể đã treo.' % _gio(L.get('bat_dau') or L.get('nhan_luc'))
             else:
                 nen = any(w in (L.get('loi_cuoi') or '').lower() for w in ('nền', 'song song', 'đang chờ', 'đang chạy'))
                 k['ly_do'] = ('Lượt làm việc cuối của %s kết thúc lúc %s nhưng còn %d phần chưa xong%s.%s' % (
@@ -1880,7 +1880,7 @@ def _tu_lam_tiep(r):
 
 
 def giam_sat_tin():
-    """Tin chủ nhắn trong việc đã chuyển cho TISA BOT nhưng không ai trả lời (lượt xử lý chết vì khởi động lại hay lỗi): gửi lại, tối đa 2 lần."""
+    """Tin chủ nhắn trong việc đã chuyển cho TISA Agent nhưng không ai trả lời (lượt xử lý chết vì khởi động lại hay lỗi): gửi lại, tối đa 2 lần."""
     docs = board('GET', '/api/db/messages', timeout=30).get('docs') or []
     da_tra = {d.get('replyTo') for d in docs if d.get('kind') == 'tra-loi' and d.get('replyTo')}
     now = time.time()
@@ -1905,7 +1905,7 @@ def giam_sat_tin():
             continue
         L = _luot_cuoi(mid)
         if L and str(L.get('luot') or '') in DANG_CHAY and now - float(L.get('bat_dau') or L.get('nhan_luc') or 0) < 20 * 60:
-            continue            # TISA BOT vẫn đang xử lý tin này
+            continue            # TISA Agent vẫn đang xử lý tin này
         lan = int(m.get('lanLai') or 0)
         if lan >= TIN_LAI_TOI_DA:
             board('PATCH', '/api/db/messages/' + mq, {'status': 'loi', 'note': 'Chưa có ai trả lời sau %d lần gửi. Anh bấm Gửi lại hoặc nhắn lại.' % (lan + 1)})
@@ -1991,7 +1991,7 @@ def _rj(p):
 
 
 def sync_ket_noi():
-    """Đọc tên và trạng thái các kết nối của TISA BOT (không đọc khóa) rồi báo lên bảng."""
+    """Đọc tên và trạng thái các kết nối của TISA Agent (không đọc khóa) rồi báo lên bảng."""
     d = tisa_dir()
     if not d:
         return False
@@ -2028,7 +2028,7 @@ def cmd_dong_bo(a):
     ok = sync_ket_noi()
     root = kho_root()
     out({'ok': True, 'kho_tep_moi_tu_bang': n, 'kho_tren_may': len(_cat_load(root)['items']) if root else 0,
-         'ket_noi': 'đã báo lên bảng' if ok else 'không thấy thư mục TISA BOT'})
+         'ket_noi': 'đã báo lên bảng' if ok else 'không thấy thư mục TISA Agent'})
 
 
 def cmd_tra_loi(a):
@@ -2090,7 +2090,7 @@ def tisa_up():
 
 
 def cmd_cau_noi(a):
-    log('Cầu nối bảng -> TISA BOT đang chạy (mỗi %ss). Kho tư liệu chạy trên máy, không đưa tệp của máy lên mạng.' % a.moi)
+    log('Cầu nối bảng -> TISA Agent đang chạy (mỗi %ss). Kho tư liệu chạy trên máy, không đưa tệp của máy lên mạng.' % a.moi)
     fails, ver_j, ver_m, up_at, up = 0, None, None, 0, True
     me = Path(BANG)
     try:
@@ -2127,7 +2127,7 @@ def cmd_cau_noi(a):
                 try:
                     sync_ket_noi()
                 except Exception as e:
-                    log('Chưa đồng bộ được kết nối TISA BOT: %s' % e)
+                    log('Chưa đồng bộ được kết nối TISA Agent: %s' % e)
             if time.time() - ket_at > 300:
                 ket_at = time.time()
                 try:
@@ -2149,17 +2149,17 @@ def cmd_cau_noi(a):
             if time.time() - up_at > 30:
                 was, up, up_at = up, tisa_up(), time.time()
                 if was != up:
-                    log('TISA BOT %s' % ('đang chạy' if up else 'chưa mở: việc mới được giữ trên bảng'))
+                    log('TISA Agent %s' % ('đang chạy' if up else 'chưa mở: việc mới được giữ trên bảng'))
             if not up:
-                time.sleep(15)   # TISA BOT chưa mở: không nhận việc, bảng tự báo "chưa thấy TISA BOT" sau 3 phút
+                time.sleep(15)   # TISA Agent chưa mở: không nhận việc, bảng tự báo "chưa thấy TISA Agent" sau 3 phút
                 continue
             q = board('GET', '/api/v1/queue' + ('?since=%s' % ver_j if ver_j is not None else ''), timeout=20)
             ok = True
             for j in q.get('jobs', []):
                 try:
                     st = send_to_tisa(j)
-                    board('POST', '/api/v1/ack/' + j['id'], {'state': 'da-gui', 'note': 'TISA BOT nhận (%s)' % st})
-                    log('Đã chuyển cho TISA BOT: %s %s' % (j['id'], j.get('title', '')[:60]))
+                    board('POST', '/api/v1/ack/' + j['id'], {'state': 'da-gui', 'note': 'TISA Agent nhận (%s)' % st})
+                    log('Đã chuyển cho TISA Agent: %s %s' % (j['id'], j.get('title', '')[:60]))
                 except Exception as e:
                     ok = False
                     log('Chưa chuyển được %s: %s' % (j['id'], e))
@@ -2173,7 +2173,7 @@ def cmd_cau_noi(a):
                         sync_ket_noi()
                         board('POST', '/api/v1/tin/%s/ack' % m['id'], {})
                         board('PATCH', '/api/db/messages/' + urllib.parse.quote(m['id']), {'status': 'da-mo', 'note': 'đã đồng bộ'})
-                        log('Đã đồng bộ kết nối TISA BOT theo yêu cầu')
+                        log('Đã đồng bộ kết nối TISA Agent theo yêu cầu')
                     except Exception as e:
                         log('Chưa đồng bộ được kết nối: %s' % e)
                     continue
@@ -2231,9 +2231,9 @@ def cmd_kiem_tra(a):
         print('Bảng: CHƯA kết nối được:', e)
     try:
         with urllib.request.urlopen(C['TISA_URL'].rstrip('/') + '/health', timeout=5) as r:
-            print('TISA BOT: đang chạy (%s)' % r.status)
+            print('TISA Agent: đang chạy (%s)' % r.status)
     except Exception as e:
-        print('TISA BOT: không thấy ở', C['TISA_URL'], e)
+        print('TISA Agent: không thấy ở', C['TISA_URL'], e)
 
 
 # ---------------- Chat nội bộ: đường nhanh (CHAT-NOI-BO) ----------------
@@ -2267,7 +2267,7 @@ def _chat_nhanh(m):
 
 
 def _chat_song():
-    """Đường chat nhanh trong TISA BOT còn sống (nó chạm tệp chat-song mỗi vài giây)."""
+    """Đường chat nhanh trong TISA Agent còn sống (nó chạm tệp chat-song mỗi vài giây)."""
     try:
         return time.time() - (Path.home() / '.doi-quan-ai' / 'chat-song').stat().st_mtime < 45
     except OSError:
@@ -2282,7 +2282,7 @@ def _chat_gan():
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Nối TISA BOT với bảng giao việc Đội Quân AI')
+    ap = argparse.ArgumentParser(description='Nối TISA Agent với bảng giao việc Đội Quân AI')
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('lay'); s.add_argument('job'); s.set_defaults(f=cmd_lay)
     s = sp.add_parser('ke-hoach'); s.add_argument('job'); s.add_argument('file'); s.set_defaults(f=cmd_ke_hoach)

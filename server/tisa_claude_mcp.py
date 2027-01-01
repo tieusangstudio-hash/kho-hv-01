@@ -1,10 +1,10 @@
-"""tisa_claude_mcp.py - Nối MCP của CLAUDE CODE vào TISA BOT, mặc định, kèm thẻ báo "đã kết nối" ở trang Kết nối (chủ yêu cầu 18/11/2026).
+"""tisa_claude_mcp.py - Nối MCP của CLAUDE CODE vào TISA Agent, mặc định, kèm thẻ báo "đã kết nối" ở trang Kết nối (chủ yêu cầu 18/11/2026).
 
-Chủ: "anh đã kết nối cổng MCP quảng cáo Facebook bên Claude Code rồi; muốn TISA BOT tự dùng MCP đó để báo cáo, xem số liệu, lên chiến dịch, tắt bật cam. Kết nối qua
-API và MCP trên TISA BOT thì phức tạp quá. Mặc định luôn: máy đang dùng Claude Code gắn vào TISA BOT thì tự dùng được MCP luôn, và hiện ra để biết đã nối thành công."
+Chủ: "anh đã kết nối cổng MCP quảng cáo Facebook bên Claude Code rồi; muốn TISA Agent tự dùng MCP đó để báo cáo, xem số liệu, lên chiến dịch, tắt bật cam. Kết nối qua
+API và MCP trên TISA Agent thì phức tạp quá. Mặc định luôn: máy đang dùng Claude Code gắn vào TISA Agent thì tự dùng được MCP luôn, và hiện ra để biết đã nối thành công."
 
 Cách hoạt động (không cấu hình gì thêm):
-- Engine Claude của TISA BOT chạy bằng Claude Code (claude-agent-sdk). Khi cài đặt `mcp.strict` = False (mặc định), nó nạp luôn MCP mà Claude Code của máy đang có: MCP tự
+- Engine Claude của TISA Agent chạy bằng Claude Code (claude-agent-sdk). Khi cài đặt `mcp.strict` = False (mặc định), nó nạp luôn MCP mà Claude Code của máy đang có: MCP tự
   thêm (`claude mcp add`, ~/.claude.json, .mcp.json) và các kết nối đồng bộ từ tài khoản claude.ai (Meta Ads, Google Drive, Canva...). Module này:
   1. ép `mcp.strict` về False MỘT LẦN khi chưa từng làm (nếu ai đó đã bật chặn thì chỉ gỡ lần đầu; anh bật lại sau đó thì giữ);
   2. định kỳ chạy `claude mcp list` (có kiểm sức khoẻ, hơi lâu) ở luồng nền rồi cất kết quả, để trang Kết nối hiện ngay;

@@ -2,7 +2,7 @@
 
 Why it exists. Opening an .xlsx or a .docx in the Files page only offered a download, and a PDF relies on the
 browser's own viewer, which a phone on Android does not have inside a page. The owner asked for a basic way to LOOK at
-these three kinds of file inside TISA BOT, on a phone first. Nothing here edits a file.
+these three kinds of file inside TISA Agent, on a phone first. Nothing here edits a file.
 
 Three shapes come back, all plain JSON the dashboard draws itself:
   sheet  one worksheet as rows of shown text, a page of rows at a time (.xlsx, .xlsm)

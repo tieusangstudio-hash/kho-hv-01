@@ -1,6 +1,6 @@
 /* Khung trình duyệt cạnh ô chat (V3.43, chủ yêu cầu 22/11/2026).
    Nút "Trình duyệt" trên thanh khung chat mở một khung bên phải: thấy trực tiếp trình duyệt AI đang dùng, tự bấm, gõ, đăng nhập
-   ngay trong khung (kể cả khi mở TISA BOT qua tên miền, trên máy khác). Giao việc ở ô chat bên trái, AI làm trong đúng tab đang xem.
+   ngay trong khung (kể cả khi mở TISA Agent qua tên miền, trên máy khác). Giao việc ở ô chat bên trái, AI làm trong đúng tab đang xem.
    Máy chủ: server/tisa_khung_trinh_duyet.py (WebSocket /trinh-duyet/khung/ws). Không ghi lại phím hay chữ anh gõ. */
 (function () {
   "use strict";
@@ -197,7 +197,7 @@
       "<div class='tkd-may-thanh'><button type='button' class='tkd-nut' data-k='che_td'>Về trình duyệt</button><input data-may-chu placeholder='Gõ chữ gửi vào máy rồi Enter' aria-label='Gõ vào máy chủ'>" +
         "<button type='button' class='tkd-nut' data-mk='enter'>Enter</button><button type='button' class='tkd-nut' data-mk='escape'>Esc</button>" +
         "<button type='button' class='tkd-nut' data-mk='cmd+a'>⌘A</button><button type='button' class='tkd-nut' data-mk='tab'>Tab</button>" +
-        "<button type='button' class='tkd-nut tkd-mk' data-mo-khoa title='Máy đang khóa màn hình: TISA BOT gõ mật khẩu máy (cất trong Keychain của máy đó) để mở'>Mở khóa máy</button>" +
+        "<button type='button' class='tkd-nut tkd-mk' data-mo-khoa title='Máy đang khóa màn hình: TISA Agent gõ mật khẩu máy (cất trong Keychain của máy đó) để mở'>Mở khóa máy</button>" +
         "<div class='tkd-mk-o' hidden><input type='password' data-mk-pw autocomplete='current-password' placeholder='Mật khẩu đăng nhập của máy' aria-label='Mật khẩu máy chủ'>" +
         "<button type='button' class='tkd-nut cam' data-mk-luu>Lưu và mở khóa</button><small>Kiểm đúng với máy rồi cất vào Keychain của máy đó, không nằm trong chat. Chỉ nhập một lần.</small></div></div>" +
       "<div class='tkd-man' tabindex='-1'><canvas class='tkd-hinh' role='img' aria-label='Màn hình trình duyệt của AI'></canvas><img class='tkd-may' alt='Màn hình máy chủ'><textarea class='tkd-go' aria-label='Gõ vào trang' autocapitalize='off' autocomplete='off' spellcheck='false'></textarea><div class='tkd-nha' hidden></div><div class='tkd-bao' role='status' hidden></div><div class='tkd-duoi'></div></div>" +
@@ -347,7 +347,7 @@
     }
     var chrome = !MAY && (laChrome() || CHON_CHROME), het = HS.ds && !HS.ds.length;
     return mucMenu({ a: "data-cd='r'", ic: I.ngam, on: !MAY && !chrome, ten: "Trình duyệt ngầm", nhan: "Nên dùng", chu: "Nằm ngay trong khung này, không mở cửa sổ nào ra ngoài." }) +
-      mucMenu({ a: "data-cd='c'", ic: I.chrome, on: chrome, tat: het, ten: "Google Chrome của anh", chu: het ? "Máy đang chạy TISA BOT không có Google Chrome nào đã đăng nhập." : "AI mở trang ở cửa sổ Chrome bên ngoài, dùng tài khoản đã đăng nhập sẵn." }) +
+      mucMenu({ a: "data-cd='c'", ic: I.chrome, on: chrome, tat: het, ten: "Google Chrome của anh", chu: het ? "Máy đang chạy TISA Agent không có Google Chrome nào đã đăng nhập." : "AI mở trang ở cửa sổ Chrome bên ngoài, dùng tài khoản đã đăng nhập sẵn." }) +
       (chrome && !het ? "<label>Hồ sơ Chrome<select data-k='hs' aria-label='Hồ sơ Chrome'>" + moHs() + "</select></label>" : "") +
       (MAN_HINH ? "<hr>" + mucMenu({ a: "data-k='che_may'", ic: I.may, on: MAY, ten: "Xem màn hình máy tính", chu: "Khi AI dùng chuột, bàn phím ngoài trình duyệt." }) : "") +
       "<hr>" + mucMenu({ a: "data-k='giai_thich'", ic: I.hoi, ten: "Hai trình duyệt khác nhau thế nào?" });
@@ -379,11 +379,11 @@
     function li(ds, l) { return ds.map(function (t) { return "<li" + (l ? " class='luu'" : "") + ">" + (l ? I.luu : I.tick) + t + "</li>"; }).join(""); }
     dat(el.querySelector(".tkd-gt"), "<div class='tkd-gt-dau'><h2>Trình duyệt ngầm và Google Chrome</h2><button type='button' class='tkd-ic' data-k='gt_dong' aria-label='Đóng phần giải thích' title='Đóng'>" + I.dong + "</button></div>" +
       "<div class='tkd-gt-than'><div class='tkd-gt-hai'>" +
-      "<section class='" + (c ? "" : "on") + "'><header><i>" + I.ngam + "</i>Trình duyệt ngầm<em>Nên dùng</em></header><p>Trình duyệt riêng của TISA BOT, nằm ngay trong khung này. Không mở cửa sổ nào ra màn hình.</p>" +
+      "<section class='" + (c ? "" : "on") + "'><header><i>" + I.ngam + "</i>Trình duyệt ngầm<em>Nên dùng</em></header><p>Trình duyệt riêng của TISA Agent, nằm ngay trong khung này. Không mở cửa sổ nào ra màn hình.</p>" +
         "<h4>Lợi ích</h4><ul>" + li(["AI làm việc mà anh vẫn dùng chuột, bàn phím bình thường.", "Đăng nhập một lần trong khung, lần sau AI vào thẳng.", "Tách riêng, không đụng tới Google Chrome của anh.", "Chạy được trên VPS, xem được từ máy khác và điện thoại."]) + "</ul>" +
         "<h4>Dùng khi</h4><p>Việc hằng ngày: đăng bài, trả lời khách, tra cứu, điền biểu mẫu, lấy số liệu, việc chạy lâu.</p><div class='day'></div>" +
         (c ? "<button type='button' class='tkd-nut cam' data-cd='r'>Dùng trình duyệt ngầm</button>" : "<b>Ô chat này đang dùng</b>") + "</section>" +
-      "<section class='c" + (c ? " on" : "") + "'><header><i>" + I.chrome + "</i>Google Chrome của anh</header><p>Chính Google Chrome trên máy đang chạy TISA BOT. AI mở thêm trang ở cửa sổ Chrome bên ngoài.</p>" +
+      "<section class='c" + (c ? " on" : "") + "'><header><i>" + I.chrome + "</i>Google Chrome của anh</header><p>Chính Google Chrome trên máy đang chạy TISA Agent. AI mở thêm trang ở cửa sổ Chrome bên ngoài.</p>" +
         "<h4>Lợi ích</h4><ul>" + li(["Dùng luôn tài khoản anh đã đăng nhập sẵn trong Chrome.", "Dùng được tiện ích đã cài trong Chrome."]) + "</ul>" +
         "<h4>Cần biết</h4><ul>" + li(["Chọn xong chưa mở gì cả. Tới lúc cần AI mới mở trang trong Chrome.", "Lần đầu, mở Chrome vào <b>chrome://inspect/#remote-debugging</b>, bật ô Allow remote debugging. Chrome hỏi thì bấm Cho phép.", "VPS không có Google Chrome."], 1) + "</ul>" +
         "<h4>Dùng khi</h4><p>Trang không cho đăng nhập trong trình duyệt ngầm, hoặc việc cần tiện ích của Chrome.</p><div class='day'></div>" +
@@ -456,7 +456,7 @@
   }
 
   function coTep(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
-  // Anh chọn tệp cho ô tải lên của trang: gửi lên máy chạy TISA BOT rồi đưa vào đúng ô đó.
+  // Anh chọn tệp cho ô tải lên của trang: gửi lên máy chạy TISA Agent rồi đưa vào đúng ô đó.
   function duaTep(ds) {
     if (!ds || !ds.length) return;
     var ma = [], i = 0; hop = null; veHop();
@@ -522,7 +522,7 @@
         if (d.m) meta = { w: d.m.w || meta.w, h: d.m.h || meta.h };
         veHinh(d.d);
       } else if (d.t === "trang") { var cu0 = trong(); TT = d; KHOAN = null; veTabs(); if (RIENG) moRieng(); else if (trong() && !cu0) taiTk(); }
-      else if (d.t === "san_sang") { bao(d.ngoai ? "Đang xem trang TISA BOT mở trong Chrome của anh (chỉ trang của việc này)" : ""); sanSang(null, !!d.ngoai); }
+      else if (d.t === "san_sang") { bao(d.ngoai ? "Đang xem trang TISA Agent mở trong Chrome của anh (chỉ trang của việc này)" : ""); sanSang(null, !!d.ngoai); }
       else if (d.t === "cho") { bao(""); sanSang({ loi: d.loi || "" }, !!d.ngoai); }
       else if (d.t === "cai") { SAN = false; CAI = d; bao(""); veNha(); }
       else if (d.t === "bao") bao(d.chu, !!d.giu);
@@ -537,7 +537,7 @@
       if (ws !== w) return;          // mình tự đóng (đổi ô chat, nối lại): không hẹn nối thêm
       ws = null;
       if (!mo) return;
-      if (ev && ev.code === 4401) { bao("Phiên đăng nhập TISA BOT đã hết. Anh tải lại trang rồi đăng nhập lại.", true); return; }
+      if (ev && ev.code === 4401) { bao("Phiên đăng nhập TISA Agent đã hết. Anh tải lại trang rồi đăng nhập lại.", true); return; }
       thu++;
       var l = loiCuoi; loiCuoi = null; SAN = false;
       hop = null; veHop();
@@ -545,7 +545,7 @@
       veNha();
       if (l && l.tay) { baoMat(l.chu, 0); return; }          // cần anh bấm Cho phép trên Chrome: chờ anh bấm Nối lại, không tự nối để khỏi bật hộp hỏi liên tục
       var giay = Math.min(30, l ? 5 * thu : thu);
-      baoMat(l ? l.chu : "Mất kết nối với máy chủ TISA BOT.", giay);
+      baoMat(l ? l.chu : "Mất kết nối với máy chủ TISA Agent.", giay);
       henNoi = setTimeout(noi, 1000 * giay);
     };
   }
@@ -747,7 +747,7 @@
     el.classList.toggle("may", MAY); man.classList.toggle("may", MAY);
     veDau(); veNha(); veNhac();
     clearTimeout(henMay);
-    if (MAY) { bao("Đang xem màn hình máy tính đang chạy TISA BOT. Anh bấm, gõ được trực tiếp.", false); vongMay(); }
+    if (MAY) { bao("Đang xem màn hình máy tính đang chạy TISA Agent. Anh bấm, gõ được trực tiếp.", false); vongMay(); }
   }
   function vuaMay() {
     if (!mayImg || !mayImg.naturalWidth || !man) return;
@@ -772,7 +772,7 @@
         o.placeholder = KHOA.khoa ? "Máy chủ đang khóa: gõ mật khẩu máy rồi Enter (chữ được ẩn)" : "Gõ chữ gửi vào máy chủ rồi Enter";
         o.autocomplete = KHOA.khoa ? "off" : "";
       }
-      if (KHOA.khoa && !cu) bao("Máy chủ đang ở màn hình khóa. Bấm Mở khóa máy để TISA BOT mở giúp.", true);
+      if (KHOA.khoa && !cu) bao("Máy chủ đang ở màn hình khóa. Bấm Mở khóa máy để TISA Agent mở giúp.", true);
     });
   }
   function moKhoa() {
@@ -805,7 +805,7 @@
     mayDang = true;
     var w = Math.round((man.clientWidth || 800) * Math.min(2, window.devicePixelRatio || 1));
     fetch("/trinh-duyet/khung/man-hinh?canh=" + Math.max(640, Math.min(w, 1800)) + "&_=" + (++mayLan), { credentials: "same-origin", cache: "no-store" })
-      .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error((j && (j.loi || j.detail)) || ("mã " + r.status + (r.status === 404 ? ", máy chủ TISA BOT chưa khởi động lại bản mới" : ""))); }); return r.blob(); })
+      .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error((j && (j.loi || j.detail)) || ("mã " + r.status + (r.status === 404 ? ", máy chủ TISA Agent chưa khởi động lại bản mới" : ""))); }); return r.blob(); })
       .then(function (b) {
         var u = URL.createObjectURL(b);
         mayImg.onload = function () { if (mayUrl && mayUrl !== u) URL.revokeObjectURL(mayUrl); mayUrl = u; vuaMay(); };
@@ -863,8 +863,8 @@
     }
     if (!glEl.hidden && glEl.getAttribute("data-trinh") === g.trinh) return;
     glEl.setAttribute("data-trinh", g.trinh);
-    glEl.innerHTML = "<p><b>" + esc(g.ten_trinh) + " trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\"</b><br>TISA BOT cần quyền này để làm việc trong Chrome đã đăng nhập của anh. Anh bấm hộ từ đây, không cần ngồi máy chủ. " +
-      "Bật Toàn quyền thì lần sau TISA BOT tự bấm.</p><button type='button' class='tkd-nut cam' data-gl='1'>Cho phép</button><button type='button' class='tkd-nut' data-gl='0'>Huỷ</button>";
+    glEl.innerHTML = "<p><b>" + esc(g.ten_trinh) + " trên máy chủ đang hỏi \"Cho phép gỡ lỗi từ xa?\"</b><br>TISA Agent cần quyền này để làm việc trong Chrome đã đăng nhập của anh. Anh bấm hộ từ đây, không cần ngồi máy chủ. " +
+      "Bật Toàn quyền thì lần sau TISA Agent tự bấm.</p><button type='button' class='tkd-nut cam' data-gl='1'>Cho phép</button><button type='button' class='tkd-nut' data-gl='0'>Huỷ</button>";
     glEl.hidden = false;
   }
 
@@ -919,7 +919,7 @@
     if (them) capNhatNut();
   }
   /* (V3.43, chủ 22/11) Hộp "Tự thêm MCP server": thêm ô Kết nối tự động. Anh gõ tên app/công cụ, bấm Tự động: Đạt Đấu Nối tìm MCP hoặc API chính thức,
-     mở trang nhà cung cấp trong Chrome đã đăng nhập của anh, lấy link/khóa, thêm vào TISA BOT và kiểm tra; khung Trình duyệt bên cạnh cho anh xem bot làm. */
+     mở trang nhà cung cấp trong Chrome đã đăng nhập của anh, lấy link/khóa, thêm vào TISA Agent và kiểm tra; khung Trình duyệt bên cạnh cho anh xem bot làm. */
   function camTuDong() {
     D.querySelectorAll(".mcpf-dan").forEach(function (dan) {
       var than = dan.parentNode; if (!than || than.querySelector(".tkd-td")) return;
@@ -927,17 +927,17 @@
       o.innerHTML = "<label for='tkdTdTen'>" + ICON + " Kết nối tự động</label>" +
         "<div class='tkd-td-hang'><input class='js-input' id='tkdTdTen' autocomplete='off' spellcheck='false' placeholder='Tên app cần kết nối, ví dụ: Notion, Google Sheets, Canva, TikTok Ads'>" +
         "<button type='button' class='tkd-td-nut'>Tự động</button></div>" +
-        "<small>TISA BOT tự tìm cách kết nối chính thức, mở trình duyệt bên cạnh và làm giúp anh. Gặp đăng nhập, mã OTP hay bấm Cho phép thì anh làm trong khung.</small>";
+        "<small>TISA Agent tự tìm cách kết nối chính thức, mở trình duyệt bên cạnh và làm giúp anh. Gặp đăng nhập, mã OTP hay bấm Cho phép thì anh làm trong khung.</small>";
       than.insertBefore(o, dan);
       var inp = o.querySelector("input"), nut = o.querySelector("button");
       function chay() {
         var ten = String(inp.value || "").trim();
         if (!ten) { inp.focus(); return; }
         if (!window.TISANhoAI) { nut.textContent = "Chưa sẵn sàng, thử lại"; return; }
-        var text = "Đấu nối tự động (skill dq-dau-noi-cong-cu): kết nối \"" + ten + "\" vào TISA BOT để em dùng được trong chat.\n" +
+        var text = "Đấu nối tự động (skill dq-dau-noi-cong-cu): kết nối \"" + ten + "\" vào TISA Agent để em dùng được trong chat.\n" +
           "1. Tìm cách kết nối CHÍNH THỨC của " + ten + ": ưu tiên MCP server chính thức (link https hoặc lệnh npx/uvx), không có thì API key/OAuth của nhà cung cấp. Nói rõ cách đã chọn.\n" +
           "2. Mở trang của nhà cung cấp trong trình duyệt (Chrome có sẵn đăng nhập của anh), tự bấm, tạo khóa hoặc link. Trang bắt đăng nhập, mã OTP, CAPTCHA, thanh toán thì dừng và nhờ anh làm trong khung Trình duyệt.\n" +
-          "3. Thêm vào TISA BOT (Kết nối > MCP: Tự thêm MCP server, hoặc ô API tương ứng), lưu và kiểm tra kết nối chạy thật.\n" +
+          "3. Thêm vào TISA Agent (Kết nối > MCP: Tự thêm MCP server, hoặc ô API tương ứng), lưu và kiểm tra kết nối chạy thật.\n" +
           "4. Báo lại ngắn: đã nối gì, kiểm tra ra sao, còn thiếu gì. Không ghi khóa vào chat hay bộ não.";
         var hop = o.closest(".pkm, .conn-modal, [role=dialog]");
         var dong = hop && hop.querySelector("[data-close], .pkm-x, .modal-close, button[aria-label='Đóng'], button[aria-label='Close']");
@@ -963,7 +963,7 @@
   // Chỉ trên máy tính (điện thoại: khung che hết ô chat). Anh đóng khung thì không tự mở lại cho ô chat đó.
   // (V3.44) Cùng một vòng hỏi: (1) tự mở khung khi bot dùng trình duyệt HOẶC điều khiển máy tính; (2) khung đang mở thì tự chuyển sang
   // "Màn hình máy chủ" khi bot của ô chat đang điều khiển máy (anh chưa tự chọn); (3) Chrome máy chủ hỏi "Cho phép gỡ lỗi từ xa?" thì hiện thẻ
-  // Cho phép / Huỷ ở MỌI máy đang mở TISA BOT (kể cả điện thoại), anh bấm hộ được mà không cần ngồi máy chủ.
+  // Cho phép / Huỷ ở MỌI máy đang mở TISA Agent (kể cả điện thoại), anh bấm hộ được mà không cần ngồi máy chủ.
   var henTu = 0;
   setInterval(function () {
     if (D.hidden || henTu) return;

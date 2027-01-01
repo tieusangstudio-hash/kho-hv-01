@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hồ sơ của anh</title>
 <style>
-/* Trang Hồ sơ của anh (/tisa-ho-so/), mở trong khung TISA BOT. tisa_ho_so.py làm phần việc (V3.03). */
+/* Trang Hồ sơ của anh (/tisa-ho-so/), mở trong khung TISA Agent. tisa_ho_so.py làm phần việc (V3.03). */
 :root { --nhan: #ff6b35; --chinh: #172f72; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0f9f6e; --do: #d92d20; --vang: #b7791f; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; }
 * { box-sizing: border-box; }
@@ -68,10 +68,10 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--nen2); pa
 
   <div class="the tu-dong">
     <h2>⚡ Tự động điền từ Bộ Não Thứ 2</h2>
-    <p class="sub">Anh đã có bộ não đầy đủ thông tin rồi thì khỏi gõ lại: TISA BOT đọc kho tri thức của anh, nhờ AI rút ra tên, cách xưng hô, nghề, công việc, nguyên tắc và điền sẵn vào các ô bên dưới. Anh xem lại rồi bấm Lưu. TISA BOT chỉ đọc, không sửa gì trong bộ não.</p>
+    <p class="sub">Anh đã có bộ não đầy đủ thông tin rồi thì khỏi gõ lại: TISA Agent đọc kho tri thức của anh, nhờ AI rút ra tên, cách xưng hô, nghề, công việc, nguyên tắc và điền sẵn vào các ô bên dưới. Anh xem lại rồi bấm Lưu. TISA Agent chỉ đọc, không sửa gì trong bộ não.</p>
     <div class="chon-bn">
       <label class="truong">Bộ Não Thứ 2 nằm ở đâu
-        <small>Chọn thư mục TISA BOT tìm thấy, hoặc dán đường dẫn thư mục của anh.</small>
+        <small>Chọn thư mục TISA Agent tìm thấy, hoặc dán đường dẫn thư mục của anh.</small>
         <select id="bnChon"></select>
         <input type="text" id="bnTay" placeholder="Hoặc dán đường dẫn, ví dụ /Users/ten-ban/Desktop/Bo-Nao" style="margin-top:8px" autocomplete="off">
       </label>
@@ -115,7 +115,7 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--nen2); pa
     <div class="luoi">
       <div class="rong"><label class="truong">Tóm tắt những điều bot cần nhớ từ Bộ Não<small>Sản phẩm, giá, lịch, khu vực, quy trình quan trọng. Nút tự động ở trên sẽ viết sẵn phần này.</small><textarea id="tom_tat_bo_nao" maxlength="900"></textarea></label><div class="dem" data-d="tom_tat_bo_nao"></div></div>
       <div class="rong"><label class="truong">Bộ Não Thứ 2 nằm ở<small>Đường dẫn thư mục để bot biết chỗ đọc thêm.</small><input type="text" id="bo_nao" maxlength="300" autocomplete="off"></label></div>
-      <label class="kiem rong"><input type="checkbox" id="bat_buoc_bo_nao" checked><div><b>Bắt buộc bot nghiên cứu Bộ Não Thứ 2 trước khi trả lời</b><span>Việc liên quan tới anh, công việc, khách, sản phẩm, giá, lịch: bot đọc bộ não trước, không đoán, thiếu thì nói thật. (Bot chỉ đọc được thư mục mà TISA BOT có quyền truy cập.)</span></div></label>
+      <label class="kiem rong"><input type="checkbox" id="bat_buoc_bo_nao" checked><div><b>Bắt buộc bot nghiên cứu Bộ Não Thứ 2 trước khi trả lời</b><span>Việc liên quan tới anh, công việc, khách, sản phẩm, giá, lịch: bot đọc bộ não trước, không đoán, thiếu thì nói thật. (Bot chỉ đọc được thư mục mà TISA Agent có quyền truy cập.)</span></div></label>
     </div>
   </div>
 
@@ -178,7 +178,7 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--nen2); pa
   }
   async function tuDong() {
     var duong = $("bnTay").value.trim() || $("bnChon").value;
-    $("tuDong").disabled = true; tt($("ttTd"), "TISA BOT đang đọc Bộ Não Thứ 2 và nhờ AI phân tích (khoảng 20 đến 60 giây)...");
+    $("tuDong").disabled = true; tt($("ttTd"), "TISA Agent đang đọc Bộ Não Thứ 2 và nhờ AI phân tích (khoảng 20 đến 60 giây)...");
     $("daDoc").hidden = true;
     var j = await api("/tisa-ho-so/api/tu-dong", { duong_dan: duong });
     $("tuDong").disabled = false;

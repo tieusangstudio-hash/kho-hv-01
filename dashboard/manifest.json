@@ -1,7 +1,7 @@
 {
-  "name": "TISA BOT",
+  "name": "TISA Agent",
   "short_name": "TISA",
-  "description": "TISA BOT - trợ lý AI cá nhân báo cáo kinh doanh và cuộc sống",
+  "description": "TISA Agent - trợ lý AI cá nhân báo cáo kinh doanh và cuộc sống",
   "id": "/",
   "start_url": "/",
   "scope": "/",

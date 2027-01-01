@@ -1,5 +1,5 @@
-/* TISA BOT Coach 1:1 | Bảng sơ đồ: khởi động trang. Chạy sau board-core.js, board-sync.js và mm.js.
-   Lấy từ Bảng chung Coach 1:1 của hocvientisa.com, đổi chữ và bảng mẫu theo cách học của TISA BOT:
+/* TISA Agent Coach 1:1 | Bảng sơ đồ: khởi động trang. Chạy sau board-core.js, board-sync.js và mm.js.
+   Lấy từ Bảng chung Coach 1:1 của hocvientisa.com, đổi chữ và bảng mẫu theo cách học của TISA Agent:
    mục tiêu lớn ở gốc, chia xuống mục tiêu phụ, rồi ráp các hệ thống (đa kênh, leadpage, CRM) nối bằng mũi tên. */
 (function () {
   "use strict";
@@ -83,7 +83,7 @@
     var info = B.info(); initialRO = info.readOnly;
     var nm = info.student || CFG.ten || "";
     $("bd-title").firstChild.nodeValue = CFG.admin ? (nm ? "Bảng của " + nm : "Bảng của học viên") : (nm ? "Bảng của " + nm : "Bảng sơ đồ Coach 1:1");
-    document.title = (CFG.admin ? "Bảng của " + (nm || "học viên") : "Coach 1:1") + " | TISA BOT";
+    document.title = (CFG.admin ? "Bảng của " + (nm || "học viên") : "Coach 1:1") + " | TISA Agent";
     if (info.readOnly) {
       $("bd-ro").hidden = false; root.classList.add("mm-embed", "mm-embed-ro");
       if (info.banSao) $("bd-ro").textContent = "Chưa kết nối được máy trung tâm của thầy. Đang xem bản lưu gần nhất trên máy này (chỉ xem). Có mạng lại thì tải lại trang.";

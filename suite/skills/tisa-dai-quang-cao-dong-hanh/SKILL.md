@@ -57,7 +57,7 @@ Skill của **Đại Quảng Cáo** (`dq-dai-quang-cao`). Dùng khi anh/chị g�
 | Công cụ của MCP quảng cáo đã nối (ví dụ `ads_*` của Meta) | Đọc sâu, tạo chiến dịch tạm dừng khi MCP có quyền ghi |
 | `tisa_browser_look`, `tisa_browser_do` | Chưa có API/MCP ghi: làm trên trang quản lý quảng cáo theo skill `dq-chay-qc-tren-trinh-duyet` |
 
-Không thấy công cụ `tisa_qc_*` trong danh sách: gọi `tisa_search_tools query="quảng cáo"` để nạp. Vẫn không có: báo anh/chị cập nhật TISA BOT, trong lúc đó đọc thẻ Kết nối ở trang `/tisa-quang-cao/` bằng trình duyệt.
+Không thấy công cụ `tisa_qc_*` trong danh sách: gọi `tisa_search_tools query="quảng cáo"` để nạp. Vẫn không có: báo anh/chị cập nhật TISA Agent, trong lúc đó đọc thẻ Kết nối ở trang `/tisa-quang-cao/` bằng trình duyệt.
 
 ## Phối hợp
 Chân dung khách và từ khóa: dùng bản của Content Phễu 5 Tầng nếu có trong `04-ket-qua/`. Ảnh quảng cáo: Thiết Kế Thương Hiệu Pro (hoặc Hòa). Video: Sản Xuất Video - Flow, Video Chuyên Gia (hoặc Dũng). Nối công cụ: Đạt Đấu Nối. Nội dung công khai: qua Liêm Kiểm Duyệt. Số liệu định kỳ: Bảo Báo Cáo.

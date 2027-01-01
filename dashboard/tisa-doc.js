@@ -1,6 +1,6 @@
-/* tisa-doc.js (01/01/2027): MỘT đường đọc thành tiếng cho mọi trang của TISA BOT, thay cho giọng đọc có sẵn của máy tính.
+/* tisa-doc.js (01/01/2027): MỘT đường đọc thành tiếng cho mọi trang của TISA Agent, thay cho giọng đọc có sẵn của máy tính.
    Chủ: "Đạt nói giọng cũ nghe như robot, nâng cấp hết các chỗ nói giọng robot thành giọng mới, truyền cảm hơn".
-   Trước đây mỗi trang tự gọi speechSynthesis (giọng Linh của macOS, giọng có sẵn của Windows), không đi qua bộ giọng Việt của TISA BOT.
+   Trước đây mỗi trang tự gọi speechSynthesis (giọng Linh của macOS, giọng có sẵn của Windows), không đi qua bộ giọng Việt của TISA Agent.
 
    TISADoc.doc(chu, o) trả "xong" | "ngung" (bị ngắt) | "chan" (trình duyệt chặn tiếng, cần một cú bấm) | "hong" (không ra tiếng).
      o.ai     mã cộng sự đang nói, ví dụ "tisa-dau-noi" (Đạt): đọc đúng giọng của người đó

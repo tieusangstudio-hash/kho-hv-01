@@ -3677,7 +3677,7 @@
     });
   }
 
-  // Nhóm đang mở vừa bị xoá (0.173.0: TISA BOT xoá bằng công cụ tisa_team, hay tab khác bấm xoá): đóng khung chat về trạng
+  // Nhóm đang mở vừa bị xoá (0.173.0: TISA Agent xoá bằng công cụ tisa_team, hay tab khác bấm xoá): đóng khung chat về trạng
   // thái trống thay vì giữ một nhóm không còn, ô soạn vẫn mở mà gửi tin nào cũng lỗi.
   function closeGone(id) {
     if (!S || S.activeId !== id) return;
@@ -4177,7 +4177,7 @@
       }).catch(function () {}).then(loadRepos);
   }
 
-  // 0.449.0: GitHub repos attached to the team chat (team-github.js). Work/Help steps edit them and TISA BOT pushes once a
+  // 0.449.0: GitHub repos attached to the team chat (team-github.js). Work/Help steps edit them and TISA Agent pushes once a
   // job is done, like a private chat.
   function loadRepos() {
     var sid = sessionId(), G = window.TISATeamGithub;
@@ -4398,7 +4398,7 @@
     });
   }
 
-  // 2026-11-13: one line saying what a team document holds, read by every member turn. TISA BOT writes it (tool
+  // 2026-11-13: one line saying what a team document holds, read by every member turn. TISA Agent writes it (tool
   // tisa_project team=...), the owner writes or fixes it with the pencil. Only a document attached to the team (with an
   // id) has a row to describe.
   function descLine(x) {

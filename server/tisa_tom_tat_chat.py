@@ -103,7 +103,7 @@ _HE_THONG = ("Bạn đặt TÊN cho một cuộc hội thoại để chủ doanh
              "Quy tắc: tiếng Việt có dấu; TỐI ĐA 7 từ và dưới 50 ký tự; nêu đúng chủ đề hoặc việc cụ thể (làm gì, về cái gì, tên riêng nếu có); "
              "bắt đầu bằng động từ hoặc danh từ chính; bỏ lời chào, lời dặn, tên skill, tên công cụ nội bộ (ví dụ 'Dùng skill dq-...'); "
              "không dấu ngoặc kép, không chấm cuối, không viết 'Hội thoại về', 'Cuộc trò chuyện'. Chỉ dùng thông tin đã cho, không bịa. "
-             "Ví dụ tên tốt: 'Nối Canva vào TISA BOT', 'Lên kịch bản video bán nhà Gò Vấp', 'Sửa lỗi mở khóa máy Mac', 'Báo cáo quảng cáo Facebook tuần này'. "
+             "Ví dụ tên tốt: 'Nối Canva vào TISA Agent', 'Lên kịch bản video bán nhà Gò Vấp', 'Sửa lỗi mở khóa máy Mac', 'Báo cáo quảng cáo Facebook tuần này'. "
              "Trả CHỈ tên, một dòng, không giải thích.")
 
 

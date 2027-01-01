@@ -1,46 +1,46 @@
 <!-- translated-from: QUICKSTART.en.md sha256:338011fb77ad -->
-# TISA BOT - Mulai cepat
+# TISA Agent - Mulai cepat
 
 *[English](../../../QUICKSTART.en.md) · [Tiếng Việt](../../../QUICKSTART.md) · [简体中文](../zh/QUICKSTART.md) · [Español](../es/QUICKSTART.md) · [日本語](../ja/QUICKSTART.md) · [हिन्दी](../hi/QUICKSTART.md) · [Português](../pt-BR/QUICKSTART.md) · [한국어](../ko/QUICKSTART.md) · [Русский](../ru/QUICKSTART.md) · [Deutsch](../de/QUICKSTART.md) · [Français](../fr/QUICKSTART.md) · **Bahasa Indonesia***
 
 > Ini adalah terjemahan otomatis dari panduan mulai cepat berbahasa Inggris.
 
-Jalankan TISA BOT dalam beberapa menit. Panduan lengkap: [docs/en/](../../../docs/en/README.md).
+Jalankan TISA Agent dalam beberapa menit. Panduan lengkap: [docs/en/](../../../docs/en/README.md).
 
 ## Komputer pribadi (Windows, macOS) - unduh penginstal
 
-Pasang TISA BOT seperti aplikasi biasa: unduh satu file, buka, lalu Anda punya ikon TISA BOT untuk diklik setiap hari. Penginstal memeriksa apa yang belum ada di komputer (Git, Python, Node, otak AI) dan hanya memasang itu.
+Pasang TISA Agent seperti aplikasi biasa: unduh satu file, buka, lalu Anda punya ikon TISA Agent untuk diklik setiap hari. Penginstal memeriksa apa yang belum ada di komputer (Git, Python, Node, otak AI) dan hanya memasang itu.
 
-- **Windows 10/11:** unduh [TISA-BOT-Setup.exe](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-Setup.exe), klik dua kali, lalu tekan Next sampai selesai. Kemajuan pemasangan tampil di dalam jendela Setup itu sendiri, langkah demi langkah (beberapa menit), tanpa jendela hitam terpisah. Setelah selesai ada ikon TISA BOT di Desktop dan menu Start.
+- **Windows 10/11:** unduh [TISA-BOT-Setup.exe](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-Setup.exe), klik dua kali, lalu tekan Next sampai selesai. Kemajuan pemasangan tampil di dalam jendela Setup itu sendiri, langkah demi langkah (beberapa menit), tanpa jendela hitam terpisah. Setelah selesai ada ikon TISA Agent di Desktop dan menu Start.
 - **macOS 11 atau lebih baru:** buka **Terminal** (Launchpad, ketik Terminal), tempel baris ini lalu tekan Enter. Dengan cara ini macOS tidak menampilkan peringatan:
   ```
   curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/macos/get-tisa-bot.sh | bash
   ```
-  Perintah ini mengunduh TISA BOT, menyalin **TISA BOT** ke **Applications**, dan memasangnya langsung di jendela Terminal itu (mungkin meminta Anda membuat akun admin TISA BOT dan kata sandi Mac sekali). Setelah itu, buka TISA BOT dari Launchpad.
+  Perintah ini mengunduh TISA Agent, menyalin **TISA Agent** ke **Applications**, dan memasangnya langsung di jendela Terminal itu (mungkin meminta Anda membuat akun admin TISA Agent dan kata sandi Mac sekali). Setelah itu, buka TISA Agent dari Launchpad.
 
-  Lebih suka file? Unduh [TISA-BOT-macOS.dmg](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-macOS.dmg), buka, seret **TISA BOT** ke **Applications**, lalu buka dari Launchpad. File ini belum ditandatangani dengan Apple Developer ID, jadi macOS memblokir saat pertama dibuka: cara mengizinkannya ada di bagian unduhan yang diblokir di bawah.
+  Lebih suka file? Unduh [TISA-BOT-macOS.dmg](https://github.com/tieusangstudio-hash/tisa-bot/releases/download/desktop/TISA-BOT-macOS.dmg), buka, seret **TISA Agent** ke **Applications**, lalu buka dari Launchpad. File ini belum ditandatangani dengan Apple Developer ID, jadi macOS memblokir saat pertama dibuka: cara mengizinkannya ada di bagian unduhan yang diblokir di bawah.
 
-Mengklik ikon membuka TISA BOT di jendelanya sendiri (tanpa bilah alamat), TISA BOT berjalan bersama komputer, dan tombol **Update** di aplikasi berfungsi seperti biasa. Data Anda ada di folder `TISABot` dalam folder pengguna; mencopot aplikasi tetap menyimpan folder itu.
+Mengklik ikon membuka TISA Agent di jendelanya sendiri (tanpa bilah alamat), TISA Agent berjalan bersama komputer, dan tombol **Update** di aplikasi berfungsi seperti biasa. Data Anda ada di folder `TISABot` dalam folder pengguna; mencopot aplikasi tetap menyimpan folder itu.
 
-**Windows: pasang tanpa layar peringatan (disarankan).** Penginstal Windows sudah ditandatangani kode (penerbit: SignPath Foundation), tetapi file yang baru dirilis masih jarang diunduh, jadi unduhan lewat browser masih bisa diblokir pada kali pertama. Tempel satu baris saja dan Anda mendapat penginstal yang sama dengan logo TISA BOT, tanpa diblokir: tekan Start, ketik `PowerShell`, buka, tempel baris ini lalu tekan Enter:
+**Windows: pasang tanpa layar peringatan (disarankan).** Penginstal Windows sudah ditandatangani kode (penerbit: SignPath Foundation), tetapi file yang baru dirilis masih jarang diunduh, jadi unduhan lewat browser masih bisa diblokir pada kali pertama. Tempel satu baris saja dan Anda mendapat penginstal yang sama dengan logo TISA Agent, tanpa diblokir: tekan Start, ketik `PowerShell`, buka, tempel baris ini lalu tekan Enter:
 ```
 irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/get-tisa-bot.ps1 | iex
 ```
 
-Apa yang diubah penginstal di komputer Anda, siapa yang menandatanganinya, dan apa yang dikirim TISA BOT ke mana: [Code signing policy](../../../docs/code-signing-policy.md) · [Privacy policy](../../../PRIVACY.md) (dalam bahasa Inggris).
+Apa yang diubah penginstal di komputer Anda, siapa yang menandatanganinya, dan apa yang dikirim TISA Agent ke mana: [Code signing policy](../../../docs/code-signing-policy.md) · [Privacy policy](../../../PRIVACY.md) (dalam bahasa Inggris).
 
 Jika Anda sudah mengunduh file lewat browser dan diblokir:
 - Edge atau Chrome menampilkan "TISA-BOT-Setup.exe isn't commonly downloaded" dan tidak menyimpan file: di kotak Downloads, arahkan kursor ke baris itu, klik tiga titik, pilih **Keep**, lalu **Show more** dan **Keep anyway**.
 - Windows menampilkan "Windows protected your PC": klik **More info**, lalu **Run anyway**.
-- Antivirus menghapus file, atau Windows memblokirnya tanpa tombol **Run anyway** (Smart App Control aktif): pasang tanpa file .exe. Pasang [Git](https://git-scm.com/download/win), buka PowerShell, tempel baris ini lalu tekan Enter. Setelah selesai, TISA BOT terbuka di http://localhost:7777 dan berjalan bersama komputer:
+- Antivirus menghapus file, atau Windows memblokirnya tanpa tombol **Run anyway** (Smart App Control aktif): pasang tanpa file .exe. Pasang [Git](https://git-scm.com/download/win), buka PowerShell, tempel baris ini lalu tekan Enter. Setelah selesai, TISA Agent terbuka di http://localhost:7777 dan berjalan bersama komputer:
   ```
   git clone https://github.com/tieusangstudio-hash/tisa-bot.git "$env:USERPROFILE\TISABot"; cd "$env:USERPROFILE\TISABot"; powershell -ExecutionPolicy Bypass -File install.ps1
   ```
-- macOS bilang tidak bisa membuka aplikasi: buka **System Settings → Privacy & Security**, gulir ke bawah, klik **Open Anyway**, lalu buka TISA BOT lagi.
+- macOS bilang tidak bisa membuka aplikasi: buka **System Settings → Privacy & Security**, gulir ke bawah, klik **Open Anyway**, lalu buka TISA Agent lagi.
 
 ## Opsi 1 - VPS Hostinger (Docker Manager, sekali klik)
 
-> 🛒 **Belum punya VPS?** [Sewa VPS Hostinger di sini](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager sudah tersedia, jadi TISA BOT terpasang sekali klik. Setelah siap, kembali ke langkah di bawah.
+> 🛒 **Belum punya VPS?** [Sewa VPS Hostinger di sini](https://www.hostinger.com?REFERRALCODE=TISAOS). Docker Manager sudah tersedia, jadi TISA Agent terpasang sekali klik. Setelah siap, kembali ke langkah di bawah.
 
 1. hPanel → VPS → **Docker Manager** → **Compose** → **Compose from URL**.
 2. Tempel URL ini:

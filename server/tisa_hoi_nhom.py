@@ -615,7 +615,7 @@ def _tep_thu_muc(tm, brain="brain") -> tuple:
         if p.is_file():          # anh dán thẳng một tệp ảnh
             return ([p], "") if p.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) else ([], "Tệp này không phải ảnh hay video: %s" % p.name)
         if not p.is_dir():
-            return [], "Không thấy thư mục %s trên máy đang chạy TISA BOT." % tm
+            return [], "Không thấy thư mục %s trên máy đang chạy TISA Agent." % tm
         ds = sorted(f for f in p.iterdir() if f.suffix.lower() in (DUOI_ANH | DUOI_VIDEO) and not f.name.startswith(".") and f.is_file())
         return ds, "" if ds else "Thư mục này không có ảnh hay video nào (TISA không lấy trong thư mục con)."
     except PermissionError:
@@ -1144,7 +1144,7 @@ def _gan_khung(tk: str) -> str:
 
 
 def _tk_dung(tk: str = "", brain="brain") -> str:
-    """Trình duyệt (tài khoản Facebook) dùng cho việc này: của đợt/lịch, không có thì tài khoản mặc định của menu, cuối cùng là trình duyệt TISA BOT đang dùng."""
+    """Trình duyệt (tài khoản Facebook) dùng cho việc này: của đợt/lịch, không có thì tài khoản mặc định của menu, cuối cùng là trình duyệt TISA Agent đang dùng."""
     B = _B()
     co = {x["id"] for x in _ds_dung()}
     for x in (tk, _doc_json(brain)["cai_dat"].get("tai_khoan")):
@@ -1331,7 +1331,7 @@ async def dat_ngam(tk: str, bat: bool) -> dict:
     if _viec["loai"]:
         raise ValueError("Đang có việc chạy, chờ xong hoặc bấm Dừng rồi mới đổi.")
     if not hasattr(B, "dat_chay_ngam"):
-        raise ValueError("Tính năng này cần khởi động lại TISA BOT mới chạy.")
+        raise ValueError("Tính năng này cần khởi động lại TISA Agent mới chạy.")
     r = B.dat_chay_ngam(tk, bool(bat))
     if not r.get("ok"):
         raise ValueError(r.get("loi") or "Không đổi được.")
@@ -2943,7 +2943,7 @@ def _chay_lich_mot(L: dict, khoa: str, brain="brain") -> str:
 
 
 def _don_dot_do_dang(brain="brain") -> int:
-    """Máy tắt hoặc TISA BOT khởi động lại lúc đợt đang chạy: đợt đó kẹt chữ "đang chạy" mãi. Chuyển sang Đã dừng kèm lý do để anh bấm Chạy tiếp. Chỉ đợt của máy này."""
+    """Máy tắt hoặc TISA Agent khởi động lại lúc đợt đang chạy: đợt đó kẹt chữ "đang chạy" mãi. Chuyển sang Đã dừng kèm lý do để anh bấm Chạy tiếp. Chỉ đợt của máy này."""
     n, may = 0, _may()[1]
     with _khoa:
         if _viec["loai"] == "dang":
@@ -2958,7 +2958,7 @@ def _don_dot_do_dang(brain="brain") -> int:
             con = any(v.get("tt") == "cho" for v in x["kq"].values())
             x["trang_thai"] = "dung" if con else "xong"
             if con:
-                x["ly_dung"] = "TISA BOT khởi động lại (hoặc máy tắt) lúc đợt đang chạy. Anh bấm Chạy tiếp để đăng các nhóm còn lại."
+                x["ly_dung"] = "TISA Agent khởi động lại (hoặc máy tắt) lúc đợt đang chạy. Anh bấm Chạy tiếp để đăng các nhóm còn lại."
             n += 1
         if n:
             _ghi_json(d, brain)

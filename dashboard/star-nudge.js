@@ -1,4 +1,4 @@
-/* star-nudge.js - mời tặng TISA BOT một ngôi sao trên GitHub (0.324.0, chủ repo 25/10/2026).
+/* star-nudge.js - mời tặng TISA Agent một ngôi sao trên GitHub (0.324.0, chủ repo 25/10/2026).
 
    Server quyết định CÓ MỜI KHÔNG (server/star_nudge.py: ngưỡng dùng, thời gian chờ, trạng thái
    chung cho mọi thiết bị). File này chỉ lo ba việc:
@@ -6,7 +6,7 @@
    1. Báo khoảnh khắc vui cho server, đúng lúc người dùng rảnh tay:
       - heart: vừa thả tim / like một câu trả lời (chat-reactions.js phát `tisa:react-positive`).
         Chủ repo: "lần đầu thả tim ấy là lúc dễ add sao nhất".
-      - work: việc nền vừa trả kết quả, hay một lượt TISA BOT làm nhiều bước vừa xong (app.js gọi
+      - work: việc nền vừa trả kết quả, hay một lượt TISA Agent làm nhiều bước vừa xong (app.js gọi
         TISAStar.moment("work")).
       - load: mở app (server tự xem có cột mốc mới hay bản vừa cập nhật không).
       - manual: người dùng tự bấm nút sao ở góc trái hay trên trang Cập nhật.
@@ -62,7 +62,7 @@
     return false;
   }
 
-  // ── Linh vật: đúng ngôi sao cam của logo TISA BOT (dashboard/logo.svg) ─────────────────────
+  // ── Linh vật: đúng ngôi sao cam của logo TISA Agent (dashboard/logo.svg) ─────────────────────
   // Chủ repo 25/10: "lấy sao giống hình icon tisa sẵn có". Cùng đường hình, cùng màu thân
   // #FD6100 và viền #FBBA9C với logo; chỉ đổi nét mặt theo từng màn:
   //   vui   - mắt cười ^^ y như logo (màn mời);
@@ -99,7 +99,7 @@
     if (laDienThoai()) {
       return '<div class="sn-gh sn-gh-dt" aria-hidden="true">'
         + '<div class="sn-gh-ten"><span class="sn-gh-ava"></span>tieusangstudio-hash / <b>tisa-os</b></div>'
-        + '<div class="sn-gh-mota">TISA BOT</div>'
+        + '<div class="sn-gh-mota">TISA Agent</div>'
         + '<div class="sn-gh-hang">' + nutStar + '<span class="sn-gh-nut">' + ic("git-branch") + " Fork</span></div></div>";
     }
     return '<div class="sn-gh" aria-hidden="true">'
@@ -268,7 +268,7 @@
     if (b) veNutGoc(b);
   });
 
-  /** Thẻ "Ủng hộ TISA BOT" cố định trên trang Cập nhật (console.js gắn nút bấm). */
+  /** Thẻ "Ủng hộ TISA Agent" cố định trên trang Cập nhật (console.js gắn nút bấm). */
   function theUngHo() {
     return '<div class="sn-ho"><div class="sn-lv">' + linhVat("vui") + "</div>"
       + '<div class="sn-ho-chu"><b>' + esc(t("star.support_title")) + "</b><span>" + esc(t("star.support_body")) + "</span></div>"

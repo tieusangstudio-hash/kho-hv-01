@@ -1,7 +1,7 @@
 """V4.54: lấy số điện thoại khách trong CRM làm tệp đối tượng (Custom Audience) để chạy quảng cáo bám đuổi (RMKT)
 và làm nguồn cho tệp tương tự (Lookalike).
 
-Nguồn: Web CRM của TISA BOT (mỗi "bộ web" có crm/.local/app.sqlite, mở CHỈ ĐỌC), hoặc tệp CSV anh/chị đưa.
+Nguồn: Web CRM của TISA Agent (mỗi "bộ web" có crm/.local/app.sqlite, mở CHỈ ĐỌC), hoặc tệp CSV anh/chị đưa.
 Nhóm: mua (đã trả tiền), tiem_nang (để lại thông tin chưa mua), tat_ca. Lọc theo ngày. Luôn bỏ số trong danh sách
 "không liên hệ" của CRM. Số được chuẩn hóa về dạng 84xxxxxxxxx, bỏ trùng.
 
@@ -257,7 +257,7 @@ def day_api(ten: str = "", tep_id: str = "", tk_id: str = "", **k) -> str:
         j = Q._http("POST", "%s/%s/customaudiences" % (goc, act), data={
             "name": ten or "TISA %s %s" % (_TEN_NHOM[g["nhom"]], _dt.date.today().strftime("%d/%m/%Y")),
             "subtype": "CUSTOM", "customer_file_source": "USER_PROVIDED_ONLY",
-            "description": "TISA BOT lấy từ CRM: %s" % _TEN_NHOM[g["nhom"]], "access_token": token}, hinh="form")
+            "description": "TISA Agent lấy từ CRM: %s" % _TEN_NHOM[g["nhom"]], "access_token": token}, hinh="form")
         if (m := Q._loi_fb(j)):
             if "terms" in json.dumps(j).lower() or "tos" in json.dumps(j).lower():
                 m = "Tài khoản chưa đồng ý Điều khoản đối tượng tùy chỉnh: anh/chị mở business.facebook.com/ads/manage/customaudiences/tos và bấm Chấp nhận."
@@ -304,7 +304,7 @@ def dang_ky_hub(add) -> None:
             return "LOI: %s" % e
 
     add("tisa_qc_tep_khach",
-        "Lấy khách trong Web CRM của TISA BOT (hoặc tệp CSV) làm tệp đối tượng Facebook để chạy bám đuổi (RMKT) và làm nguồn tương tự (LAL). "
+        "Lấy khách trong Web CRM của TISA Agent (hoặc tệp CSV) làm tệp đối tượng Facebook để chạy bám đuổi (RMKT) và làm nguồn tương tự (LAL). "
         "nhom = mua (đã trả tiền) | tiem_nang (để lại thông tin chưa mua) | tat_ca; lọc tu/den (YYYY-MM-DD) hoặc ngay_gan (N ngày gần nhất). "
         "Tự chuẩn hóa số 84xxxxxxxxx, bỏ trùng, bỏ danh sách không liên hệ. op=dem (chỉ đếm), op=xuat (tệp CSV riêng tư để tải lên Trình quản lý "
         "quảng cáo, MCP không thêm người vào tệp được), op=day_api (tài khoản nối API: tạo tệp hoặc thêm vào tep_id, băm SHA-256 trước khi gửi), "

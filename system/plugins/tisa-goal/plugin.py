@@ -1,4 +1,4 @@
-"""Plugin bundled: tool `tisa_goal` - bộ não tự lập hoặc cập nhật mục tiêu bền (TISA BOT Resonance, M2).
+"""Plugin bundled: tool `tisa_goal` - bộ não tự lập hoặc cập nhật mục tiêu bền (TISA Agent Resonance, M2).
 
 Vì sao là tool của bộ não
 =========================
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_NOTE = ("Note: TISA BOT keeps working on this goal in the BACKGROUND, step by step, within {budget} model calls; the "
+_NOTE = ("Note: TISA Agent keeps working on this goal in the BACKGROUND, step by step, within {budget} model calls; the "
          "result, or the reason it had to stop, appears in this chat on its own. Nobody has to approve anything, and "
          "the user stops it in words (op=cancel). Say exactly that and promise no specific time. The background worker "
          "only has the user's words and the goal frame, it CANNOT read files or other data: do the part that needs "
@@ -133,13 +133,13 @@ def _scope_note(store, p, g, mref: str) -> str:
     st = sc.get("state")
     lines = []
     if st == "granted":
-        lines.append(f"Write scope: TISA BOT writes {path} by itself, nobody has to allow it.")
+        lines.append(f"Write scope: TISA Agent writes {path} by itself, nobody has to allow it.")
     elif st == "pending":
         lines.append(f"Write scope: NOT allowed yet. The goal card asks the owner whether {path} may be written. Say "
                      "exactly that; do not say it was written or will be written. What you submit now is kept as a "
-                     "draft only; once the owner allows it, TISA BOT publishes that same draft.")
+                     "draft only; once the owner allows it, TISA Agent publishes that same draft.")
     elif st == "denied":
-        lines.append(f"Write scope: the owner refused {path} for this goal, so TISA BOT will NOT write it. Do not say it "
+        lines.append(f"Write scope: the owner refused {path} for this goal, so TISA Agent will NOT write it. Do not say it "
                      "was or will be written. If the user wants a file after all, op=update with a different path.")
     elif st in ("revoked", "missing"):
         lines.append("Write scope: no write permission right now (the owner revoked it or has not allowed it).")
@@ -161,7 +161,7 @@ def _turn(vault_root):
     t = turn_context.current()
     if t is None:
         return ("ERROR: Không xác định được lượt chat đang gọi tool (engine này chưa mang được ngữ cảnh lượt tới "
-                "TISA BOT)." + _PLAIN)
+                "TISA Agent)." + _PLAIN)
     ag = t.get("agent") or {}
     if not ag.get("key"):
         return ("ERROR: Cộng hưởng chỉ dùng trong cuộc trò chuyện với một trợ lý đã bật Cộng hưởng (trang Cộng sự)."
@@ -200,9 +200,9 @@ def _command(store, p, ag: dict, vault, op: str, goal_id: str) -> str:
         return f"ERROR: Could not {op} the goal: {e}."
     if not res.get("ok"):
         return f"ERROR: Could not {op} the goal: {res.get('reason') or res.get('status') or 'refused'}."
-    done = {"pause": "Paused goal {id}: TISA BOT does nothing more on it until the user says to continue (op=resume).",
+    done = {"pause": "Paused goal {id}: TISA Agent does nothing more on it until the user says to continue (op=resume).",
             "resume": "Goal {id} continues in the background; its result appears in this chat on its own.",
-            "cancel": "Cancelled goal {id}. What TISA BOT already did stays as it is; say that, do not call it undone."}
+            "cancel": "Cancelled goal {id}. What TISA Agent already did stays as it is; say that, do not call it undone."}
     return done[op].format(id=goal_id)
 
 
@@ -284,7 +284,7 @@ async def tisa_goal(args, ctx):
 
 
 _DESC = (
-    "Set or update a lasting GOAL that TISA BOT keeps working on in the background after this chat turn. op=create ONLY "
+    "Set or update a lasting GOAL that TISA Agent keeps working on in the background after this chat turn. op=create ONLY "
     "when the user hands you a result to pursue AFTER the turn (do, self-check, fix from feedback, maintain, watch, "
     "wait for an event, keep open until met) and you can say how to tell it is done (criteria) and a horizon. Do NOT "
     "call it for: a question, advice, planning, work finished within the turn, or a plan you proposed yourself. "
@@ -292,7 +292,7 @@ _DESC = (
     "relevant_quote must quote the user's words VERBATIM. Never invent a deadline or a target: with no deadline from "
     "the user, horizon.kind=review (an internal review point). The user says they do not know what they want: "
     "user_unsure=true, stage=discovery. The user adds to an open goal: op=update with goal_id and expected_revision "
-    "(see op=list); send only the fields that change, empty fields stay as they are. NOBODY APPROVES A GOAL: TISA BOT "
+    "(see op=list); send only the fields that change, empty fields stay as they are. NOBODY APPROVES A GOAL: TISA Agent "
     "starts at once and writes the product file itself, so prefer criteria the host can check (artifact_contract); a "
     "human_confirmation criterion does not wait for a click, it passes once a product exists. A product path "
     "(criteria params.path) is a .md or .txt file inside the brain, NOT under TISA/, agents/, workflows/, skills/, "
@@ -351,7 +351,7 @@ _SCHEMA = {
 
 
 _SUBMIT_MSG = {
-    "no_turn": "Không xác định được lượt chat đang gọi (engine này chưa mang được ngữ cảnh lượt tới TISA BOT).",
+    "no_turn": "Không xác định được lượt chat đang gọi (engine này chưa mang được ngữ cảnh lượt tới TISA Agent).",
     "not_agent_turn": "Chỉ nộp được trong cuộc trò chuyện với một trợ lý đã bật Cộng hưởng.",
     "invalid_content": "content phải là toàn văn sản phẩm, không rỗng.",
     "path_rejected": "Đường đích không nhận (ngoài brain, có . hay .., đuôi không phải .md/.txt, hay thư mục cấm).",
@@ -365,7 +365,7 @@ _SUBMIT_MSG = {
     "scope_decided": "Chủ dự án đã quyết phạm vi; lượt này không nộp thêm được.",
     "revision_changed": "Mục tiêu đã sang revision khác; nộp theo handoff mới.",
     "agent_changed": "Công tắc trợ lý vừa đổi; không nhận lời nộp.",
-    "storage_error": "TISA BOT chưa lưu được bản nộp; thử lại sau.",
+    "storage_error": "TISA Agent chưa lưu được bản nộp; thử lại sau.",
 }
 
 
@@ -395,7 +395,7 @@ async def tisa_submit_deliverable(args, ctx):
         return f"ERROR {code}: {_SUBMIT_MSG.get(code, code)}{extra}"
     st = res["status"]
     what = {"candidate": "chờ host đăng vào file đích cuối lượt",
-            "awaiting_scope": "giữ làm NHÁP; file đích chưa được cho phép, chủ dự án bấm Cho phép thì TISA BOT đăng đúng "
+            "awaiting_scope": "giữ làm NHÁP; file đích chưa được cho phép, chủ dự án bấm Cho phép thì TISA Agent đăng đúng "
                               "bản này",
             "published": "đã đăng"}.get(st, st)
     return (f"Đã nhận bản nộp {res['submission_id']} (sha256 {res['sha256'][:12]}, {res['size']} byte): {what}."

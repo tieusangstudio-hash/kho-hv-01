@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nhiều máy</title>
 <style>
-/* Trang Nhiều máy (/tisa-nhieu-may/), mở trong khung TISA BOT. tisa_nhieu_may.py làm phần việc, Trạm TISA (Cloudflare) giữ sổ máy và kho.
+/* Trang Nhiều máy (/tisa-nhieu-may/), mở trong khung TISA Agent. tisa_nhieu_may.py làm phần việc, Trạm TISA (Cloudflare) giữ sổ máy và kho.
    V5.11 (chủ 25/12/2026: "đơn giản nhanh chóng nhất có thể... bấm vô là nó tự làm tự triển khai"): chưa bật thì một nút Bật; đã bật thì danh sách máy,
    nút Thêm máy (một lệnh dán vào máy mới) và nút đổi máy chính ngay ở tên máy. Mọi thứ khác gập trong Nâng cao. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0e9f6e; --do: #dc2626; --vang: #b45309; }
@@ -201,7 +201,7 @@ details[open] summary { margin-bottom: 8px; }
 <body>
 <div class="wrap">
   <h1>Nhiều máy</h1>
-  <p class="sub">Dùng TISA BOT trên nhiều máy tính, chung một bộ não. Máy chính nhận khách và chạy lịch, máy phụ dự phòng và làm việc nặng.</p>
+  <p class="sub">Dùng TISA Agent trên nhiều máy tính, chung một bộ não. Máy chính nhận khách và chạy lịch, máy phụ dự phòng và làm việc nặng.</p>
 
   <div id="viecHop" class="the an" aria-live="polite">
     <h2 id="viecTen">Đang làm</h2>
@@ -212,7 +212,7 @@ details[open] summary { margin-bottom: 8px; }
   <!-- ===================== MÁY NÀY ĐANG NHẬN DỮ LIỆU TỪ MÁY CHÍNH ===================== -->
   <div id="dangNhan" class="the an" aria-live="polite">
     <h2 id="nhanTen">Đang thêm máy này</h2>
-    <p class="mo" id="nhanMo">Không cần làm gì, cứ để TISA BOT chạy. Xong là tự vào lại.</p>
+    <p class="mo" id="nhanMo">Không cần làm gì, cứ để TISA Agent chạy. Xong là tự vào lại.</p>
     <div class="thanh"><i id="nhanThanh"></i></div>
     <div class="tt" id="nhanChu"></div>
     <div class="hang an" id="nhanLai"><button class="nut" id="nutNhanLai">Thử lại</button></div>
@@ -222,7 +222,7 @@ details[open] summary { margin-bottom: 8px; }
   <div id="chuaNoi" class="an">
     <div class="the" id="moiVps">
       <div class="dau"><h2 style="margin:0">Trả lời khách cả khi tắt máy tính</h2><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a></div>
-      <p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA BOT chỉ cách thuê từng nút, thuê xong thì tự cài hết, kể cả bật Nhiều máy.</p>
+      <p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA Agent chỉ cách thuê từng nút, thuê xong thì tự cài hết, kể cả bật Nhiều máy.</p>
     </div>
     <div class="the">
       <h2>Máy này là máy chính</h2>
@@ -235,7 +235,7 @@ details[open] summary { margin-bottom: 8px; }
           <div class="than"><p>Trang Cloudflare tự mở ra. Đăng nhập rồi kéo xuống cuối, bấm nút <b>Authorize</b> (hoặc <b>Allow</b>). Chưa có tài khoản thì bấm <b>Sign up</b>, đăng ký miễn phí.</p>
             <div class="an" id="batMa"><p class="mo">Gõ mã này vào trang Cloudflare:</p><span class="ma-cf" id="batMaChu"></span></div></div></li>
         <li class="b" data-b="3"><span class="stt">3</span><h3>Bật kho lưu trữ R2 <span class="ai">Chỉ khi được hỏi</span></h3>
-          <div class="than"><p>Tài khoản Cloudflare mới phải bật R2 một lần. 10 GB đầu miễn phí, Cloudflare có thể hỏi thẻ để xác minh. Bật xong thì quay lại đây, TISA BOT tự làm tiếp.</p></div></li>
+          <div class="than"><p>Tài khoản Cloudflare mới phải bật R2 một lần. 10 GB đầu miễn phí, Cloudflare có thể hỏi thẻ để xác minh. Bật xong thì quay lại đây, TISA Agent tự làm tiếp.</p></div></li>
         <li class="b" data-b="4"><span class="stt">4</span><h3>Dựng kho <span class="ai">Máy tự làm</span></h3>
           <div class="than"><p>Dựng xong thì trang này chuyển sang danh sách máy, có nút <b>Thêm máy</b>. Bộ não tự lên kho ở chế độ nền.</p></div></li>
       </ol>
@@ -258,7 +258,7 @@ details[open] summary { margin-bottom: 8px; }
       <summary>Cách khác</summary>
       <div>
         <h3>Tự đặt mật khẩu bộ não, tự dán token Cloudflare</h3>
-        <p class="mo">Không điền gì thì TISA BOT tự lo hết. Token: bấm <a id="linkToken" href="#" target="_blank" rel="noopener">mở trang tạo token</a>, quyền đã chọn sẵn, bấm Continue to summary rồi Create Token.</p>
+        <p class="mo">Không điền gì thì TISA Agent tự lo hết. Token: bấm <a id="linkToken" href="#" target="_blank" rel="noopener">mở trang tạo token</a>, quyền đã chọn sẵn, bấm Continue to summary rồi Create Token.</p>
         <label class="o">Token Cloudflare<input type="password" id="token" autocomplete="off"></label>
         <label class="o">Mật khẩu bộ não (ít nhất 8 ký tự)<input type="password" id="mk1" autocomplete="new-password"></label>
         <label class="o">Tên miền riêng cho kho (bỏ trống cũng được)<input type="text" id="tenMien" placeholder="ví dụ bot.tenmien.com, phải là tên chưa dùng"></label>
@@ -306,7 +306,7 @@ details[open] summary { margin-bottom: 8px; }
       <div id="chungBang"></div>
       <details class="giu-them"><summary>Cách dùng</summary>
         <ul class="chung-cach">
-          <li>Cập nhật TISA BOT ở mọi máy lên cùng bản, rồi bấm <b>Dùng chung tất cả</b> một lần ở máy nào cũng được.</li>
+          <li>Cập nhật TISA Agent ở mọi máy lên cùng bản, rồi bấm <b>Dùng chung tất cả</b> một lần ở máy nào cũng được.</li>
           <li>Kết nối nào báo cần đăng nhập thì đăng nhập một lần ở một máy bất kỳ, các máy khác tự nhận.</li>
           <li>Đổi khóa API ở một máy thì các máy khác tự đổi theo.</li>
           <li>Zalo cá nhân, NotebookLM, Google Keep chỉ mở được ở một máy. Cộng sự ở máy khác vẫn dùng được: máy đó tự nhờ máy đang giữ làm rồi nhận kết quả. Máy đang giữ phải bật.</li>
@@ -332,7 +332,7 @@ details[open] summary { margin-bottom: 8px; }
             <button class="nut cam" id="nutLayLenh">Tiếp tục</button></div></li>
         <li class="b" data-b="2"><span class="stt">2</span><h3>Máy mới là máy gì?</h3>
           <div class="than"><div class="chon-may"><button data-he="mac">Máy Mac<small>MacBook, iMac, Mac mini</small></button><button data-he="win">Máy Windows<small>Dell, HP, Asus, máy bàn</small></button><button data-he="vps">VPS<small>Máy chủ thuê, chạy 24/7</small></button></div>
-            <div id="vpsCan" class="an"><p>VPS trả lời khách cả khi máy tính tắt. TISA BOT chỉ cách thuê từng nút một. Thuê xong, điền địa chỉ và mật khẩu VPS là máy tự cài hết, không phải dán lệnh.</p><div class="hang"><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a><button class="nut phu" data-tiep="3">Tôi tự dán lệnh</button></div></div></div></li>
+            <div id="vpsCan" class="an"><p>VPS trả lời khách cả khi máy tính tắt. TISA Agent chỉ cách thuê từng nút một. Thuê xong, điền địa chỉ và mật khẩu VPS là máy tự cài hết, không phải dán lệnh.</p><div class="hang"><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a><button class="nut phu" data-tiep="3">Tôi tự dán lệnh</button></div></div></div></li>
         <li class="b" data-b="3"><span class="stt">3</span><h3>Chép lệnh ở máy này</h3>
           <div class="than"><div class="chuoi"><button class="nut cam" id="nutChepMoi">Chép lệnh</button><span class="mo" id="moiHan"></span></div>
             <details><summary class="mo">Xem lệnh</summary><div class="o-lenh"><code id="lenhMoi">Đang lấy lệnh...</code></div></details></div></li>
@@ -350,7 +350,7 @@ details[open] summary { margin-bottom: 8px; }
             <div class="tt" id="moiChu"></div>
             <div class="hang an" id="moiLai"><button class="nut phu" id="nutMoiLai">Thử lại</button></div></div></li>
         <li class="b" data-b="8"><span class="stt">8</span><h3 id="deCuoi">Ở máy mới, đăng nhập Claude và ChatGPT</h3>
-          <div class="than"><div id="cuoiVps" class="an"><p>Ở danh sách <b>Các máy</b> phía trên, dòng VPS:</p><p>1. Bấm <b>Gắn AI</b>, đăng nhập gói Claude, ChatGPT hoặc dán khóa API. Trang mở ra chỉ từng nút.</p><p>2. Quay lại đây, bấm <b>Cho làm máy chính</b>.</p><p class="mo">Từ đó VPS trả lời khách và chạy lịch, tắt máy tính vẫn chạy. Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính: muốn VPS giữ thì đổi ở mục Máy nào giữ kết nối nào.</p></div><p id="cuoiMay">TISA BOT tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
+          <div class="than"><div id="cuoiVps" class="an"><p>Ở danh sách <b>Các máy</b> phía trên, dòng VPS:</p><p>1. Bấm <b>Gắn AI</b>, đăng nhập gói Claude, ChatGPT hoặc dán khóa API. Trang mở ra chỉ từng nút.</p><p>2. Quay lại đây, bấm <b>Cho làm máy chính</b>.</p><p class="mo">Từ đó VPS trả lời khách và chạy lịch, tắt máy tính vẫn chạy. Nick Zalo đang khóa vào máy tính thì vẫn ở máy tính: muốn VPS giữ thì đổi ở mục Máy nào giữ kết nối nào.</p></div><p id="cuoiMay">TISA Agent tự mở trên máy mới. Bấm <b>Hệ thống</b> ở góc dưới bên trái, chọn <b>Models</b>, đăng nhập từng tài khoản. Chỉ làm một lần.</p>
             <p class="mo">Tài khoản này không tự sang được, vì hai máy dùng chung một lượt đăng nhập sẽ làm nhau bị văng. HeyGen, SnapGen, Canva cũng vậy: dùng tới thì đăng nhập.</p>
             <button class="nut" id="nutMoiXong">Xong, đóng hướng dẫn</button></div></li>
       </ol>
@@ -388,7 +388,7 @@ details[open] summary { margin-bottom: 8px; }
         <h3>Thứ gì đi theo, thứ gì ở lại</h3>
         <div class="hai-cot">
           <div class="khung"><b>Tự đi theo giữa các máy</b><ul><li>Cộng sự, trí nhớ, kỹ năng, lịch: luôn đi</li><li>Ghi chú, tài liệu, kết quả: đi khi được chọn ở mục Bộ não chung</li><li>Ảnh, video, âm thanh nhỏ hơn 1 MB</li><li>Khóa API, kết nối, chatbot, cài đặt (máy chính gửi cho máy phụ)</li></ul></div>
-          <div class="khung"><b>Ở lại máy tạo ra nó</b><ul><li>Video, ảnh, âm thanh từ 1 MB</li><li>Tệp lớn hơn <span id="toiDa">90</span> MB, tệp làm dở</li><li>Dự án web, video để trong thư mục cài TISA BOT</li></ul></div>
+          <div class="khung"><b>Ở lại máy tạo ra nó</b><ul><li>Video, ảnh, âm thanh từ 1 MB</li><li>Tệp lớn hơn <span id="toiDa">90</span> MB, tệp làm dở</li><li>Dự án web, video để trong thư mục cài TISA Agent</li></ul></div>
         </div>
         <p class="mo" style="margin-top:10px">Hai máy sửa cùng một tệp gần như cùng lúc: bản lên trước được giữ, bản còn lại cất ở thư mục <code>_xung-dot</code> trong bộ não. Tệp xóa ở một máy cũng xóa ở máy kia, bản cũ nằm trong thùng rác của Nhiều máy.</p>
       </div>
@@ -396,11 +396,11 @@ details[open] summary { margin-bottom: 8px; }
         <h3>Mật khẩu bộ não</h3>
         <p class="mo">Chỉ cần khi mất hết các máy, hoặc khi ghép kiểu cũ. Nên chép ra một nơi an toàn.</p>
         <div class="hang" id="hangMk"><button class="nut phu nho" id="nutHienMk">Hiện mật khẩu</button><code id="chuMk" class="an" style="font-size:15px;font-weight:700"></code><button class="nut phu nho an" id="nutChepMk">Chép</button></div>
-        <p class="mo an" id="mkTuDat">Mật khẩu này do anh/chị tự đặt lúc bật Nhiều máy, TISA BOT không cất lại.</p>
+        <p class="mo an" id="mkTuDat">Mật khẩu này do anh/chị tự đặt lúc bật Nhiều máy, TISA Agent không cất lại.</p>
       </div>
       <div>
         <h3>Tạo dòng ghép kiểu cũ</h3>
-        <p class="mo">Dành cho máy đang chạy TISA BOT bản cũ chưa hiểu lệnh thêm máy. Máy chính gói cả bộ não gửi đi nên lâu hơn.</p>
+        <p class="mo">Dành cho máy đang chạy TISA Agent bản cũ chưa hiểu lệnh thêm máy. Máy chính gói cả bộ não gửi đi nên lâu hơn.</p>
         <label class="o">Mật khẩu bộ não<input type="password" id="mkMa" autocomplete="off"></label>
         <div class="hang"><button class="nut phu" id="nutMa">Tạo dòng ghép</button></div>
         <div id="ketQuaMa" class="an"><div class="dong-ghep"><code id="dongMa"></code><button class="nut phu nho" id="nutChep">Chép</button></div><p class="mo" id="hanMa"></p></div>
@@ -507,7 +507,7 @@ details[open] summary { margin-bottom: 8px; }
       thanh("viecThanh", v.phan_tram);
       $("viecChu").textContent = v.loi || v.chu || "";
       $("viecChu").className = "tt" + (v.loi ? " loi" : v.xong ? " ok" : "");
-      if (v.loai === "ghep" && v.xong && !v.loi) $("viecChu").textContent = "Đã nhận dữ liệu. TISA BOT đang khởi động lại, mở lại trang sau 1 đến 2 phút.";
+      if (v.loai === "ghep" && v.xong && !v.loi) $("viecChu").textContent = "Đã nhận dữ liệu. TISA Agent đang khởi động lại, mở lại trang sau 1 đến 2 phút.";
       if (v.loai === "ma_ghep" && v.ket_qua && v.ket_qua.dong_ghep) {
         if (maDaHien !== v.ket_qua.dong_ghep) { maDaHien = v.ket_qua.dong_ghep; $("dongMa").textContent = maDaHien; hien("ketQuaMa", true); }
         var con = Math.max(0, Math.round((v.ket_qua.het * 1000 - Date.now()) / 60000));
@@ -544,7 +544,7 @@ details[open] summary { margin-bottom: 8px; }
   function nhoDat() {
     daNhoDat = true;
     var link = (S && S.link_token) || "https://dash.cloudflare.com/profile/api-tokens";
-    var loi = "Nhiều máy: lấy chìa khóa Cloudflare (API token) để TISA BOT dựng kho Trạm TISA. Đọc kỹ năng dq-dau-noi-cong-cu trước.\n" +
+    var loi = "Nhiều máy: lấy chìa khóa Cloudflare (API token) để TISA Agent dựng kho Trạm TISA. Đọc kỹ năng dq-dau-noi-cong-cu trước.\n" +
       "Mục tiêu: tạo MỘT API token Cloudflare với đúng các quyền đã điền sẵn trong đường dẫn, rồi cất token vào máy bằng tisa_browser_do op=luu_keychain ten=tram-cloudflare. " +
       "TUYỆT ĐỐI KHÔNG in token ra chat, không chép vào tệp hay ô nào khác: luu_keychain đưa thẳng giá trị vào kho khóa, em không cần nhìn thấy.\n" +
       "Các bước:\n1. Mở đường dẫn: " + link + "\n" +
@@ -556,7 +556,7 @@ details[open] summary { margin-bottom: 8px; }
     try {
       if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: loi, tieu_de: "Lấy chìa khóa Cloudflare" }, location.origin);
       else if (window.TISANhoAI) window.TISANhoAI(loi, "Lấy chìa khóa Cloudflare");
-      else bao("Mở trang này trong TISA BOT (Hệ thống, Nhiều máy) để Đạt Đấu Nối làm giúp, hoặc dán token ở mục Cách khác.", "loi");
+      else bao("Mở trang này trong TISA Agent (Hệ thống, Nhiều máy) để Đạt Đấu Nối làm giúp, hoặc dán token ở mục Cách khác.", "loi");
     } catch (e) { bao("Chưa nhờ được Đạt: " + e.message, "loi"); }
   }
   function batMay(d) { daNhoDat = false; return api("/tisa-nhieu-may/api/bat", d); }
@@ -575,7 +575,7 @@ details[open] summary { margin-bottom: 8px; }
     var co = (r.da_dn || []).map(tenMay);
     if (!r.giu) return co.length ? ["", "Đang đăng nhập riêng ở " + co.join(" và ")] : ["", "Chưa đăng nhập ở máy nào"];
     if (r.tt === "may_tat") return ["hong", o + " đang tắt nên chưa dùng được"];
-    if (r.tt === "chua_ro") return ["cho", o + " giữ, máy đó cần cập nhật TISA BOT mới báo được tình trạng"];
+    if (r.tt === "chua_ro") return ["cho", o + " giữ, máy đó cần cập nhật TISA Agent mới báo được tình trạng"];
     if (r.tt === "can_dn") return ["cho", "Cần đăng nhập một lần ở " + o];
     if (r.tt === "loi") return ["hong", "Đang ở " + o + ", kết nối báo lỗi"];
     if (r.tt === "chay") return ["tot", (r.khoa ? "Đang dùng ở " : "Chỉ đăng nhập ở ") + o];
@@ -603,7 +603,7 @@ details[open] summary { margin-bottom: 8px; }
     var C = (K || {}).chung;
     hien("khungChung", !!(K && K.bat && C && K.may.length > 1));
     if (!C || !K.bat) return;
-    $("chungLuu").textContent = C.cu.length ? "Máy " + C.cu.join(", ") + " còn bản cũ nên chưa dùng chung được. Mở máy đó, cập nhật TISA BOT, máy tự vào nhóm dùng chung." : "";
+    $("chungLuu").textContent = C.cu.length ? "Máy " + C.cu.join(", ") + " còn bản cũ nên chưa dùng chung được. Mở máy đó, cập nhật TISA Agent, máy tự vào nhóm dùng chung." : "";
     hien("chungLuu", C.cu.length > 0);
     var conKhoa = K.muc.some(function (r) { return r.loai === "dn" && (r.da_dn || []).length; });
     hien("nutChungHet", !C.het || conKhoa || C.chua > 0);
@@ -660,7 +660,7 @@ details[open] summary { margin-bottom: 8px; }
     if (!K || !K.muc) return;
     var cu = K.may.filter(function (m) { return !m.ho_tro; }).map(function (m) { return m.ten; });
     var luu = [];
-    if (cu.length) luu.push("Máy " + cu.join(", ") + " chưa có bản biết khóa kết nối. Mở máy đó, cập nhật TISA BOT, rồi mới khóa hay chuyển sang được.");
+    if (cu.length) luu.push("Máy " + cu.join(", ") + " chưa có bản biết khóa kết nối. Mở máy đó, cập nhật TISA Agent, rồi mới khóa hay chuyển sang được.");
     if (K.loi && !K.da_hoi) luu.push("Chưa hỏi được kho chung: " + K.loi);
     if (K.tin_cho) luu.push(K.tin_cho + " tin Fanpage đang chờ gửi sang máy giữ Trang, máy tự gửi lại.");
     $("giuLuu").textContent = luu.join(" "); hien("giuLuu", luu.length > 0);
@@ -737,7 +737,7 @@ details[open] summary { margin-bottom: 8px; }
     hien("theVps", !!kieu);
     if (kieu === vpsDaVe) return;
     vpsDaVe = kieu;
-    $("theVps").innerHTML = kieu === "moi" ? '<div class="dau"><h2 style="margin:0">Trả lời khách cả khi tắt máy tính</h2><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a></div><p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA BOT chỉ cách thuê từng nút, thuê xong thì tự cài hết.</p>'
+    $("theVps").innerHTML = kieu === "moi" ? '<div class="dau"><h2 style="margin:0">Trả lời khách cả khi tắt máy tính</h2><a class="nut cam" href="/tisa-cai-vps/">Cài VPS giúp tôi</a></div><p class="mo" style="margin-top:8px">Thuê một VPS, khoảng 275.000 đ/tháng. TISA Agent chỉ cách thuê từng nút, thuê xong thì tự cài hết.</p>'
       : kieu ? '<div class="dau"><h2 style="margin:0">AI trả lời trên VPS này</h2><a class="nut' + (kieu === "co" ? " phu" : " cam") + '" href="/tisa-cai-vps/ai">' + (kieu === "co" ? "Đổi AI" : "Gắn AI") + '</a></div><p class="mo" style="margin-top:8px">' + (kieu === "co" ? "Đã gắn, VPS trả lời khách được." : "Chưa có. Đăng nhập gói Claude, ChatGPT đang trả tiền, hoặc dán khóa API.") + "</p>" : "";
   }
   function veMay() {
@@ -808,7 +808,7 @@ details[open] summary { margin-bottom: 8px; }
       heDaVe = he;
       $("moCuaSo").innerHTML = CACH[he].mo;
       $("danLenh").innerHTML = CACH[he].dan + '<div class="cua-so" role="img" aria-label="Cửa sổ sau khi dán lệnh và bấm Enter"><div class="tua"><i></i><i></i><i></i>&nbsp;' + CACH[he].ten + '</div><div class="trong">' + CACH[he].dau +
-        (he === "win" ? " powershell -NoProfile ...\n\n  Them may nay vao TISA BOT\n  <u>[1/3] Noi voi may chinh</u>" : " curl -fsSL https://...\n\n  Thêm máy này vào TISA BOT\n  <u>[1/3] Nối với máy chính</u>") + "</div></div><p>Thấy dòng <b>[1/3]</b> như hình là đúng, cứ để cửa sổ đó mở. " + CACH[he].hoi + "</p>";
+        (he === "win" ? " powershell -NoProfile ...\n\n  Them may nay vao TISA Agent\n  <u>[1/3] Noi voi may chinh</u>" : " curl -fsSL https://...\n\n  Thêm máy này vào TISA Agent\n  <u>[1/3] Nối với máy chính</u>") + "</div></div><p>Thấy dòng <b>[1/3]</b> như hình là đúng, cứ để cửa sổ đó mở. " + CACH[he].hoi + "</p>";
     }
     document.querySelectorAll(".chon-may button").forEach(function (b) { var c = b.getAttribute("data-he") === he; b.classList.toggle("chon", c); b.setAttribute("aria-pressed", c); });
     var luat = S.kich_hoat || {}, du = luat.toi_da && !may && (S.may || []).length >= luat.toi_da;
@@ -829,7 +829,7 @@ details[open] summary { margin-bottom: 8px; }
     if (!may && m.het && !co && buocMoi > 3) { buocMoi = 3; veBuoc("buocMoi", 3); }
     // bước 6: máy mới báo gì thì tự đánh dấu phần đó
     var o = may ? (xong ? 5 : phanCua(ban)) : 1, pt = (/(\d+)%/.exec(ban) || [])[0] || "";
-    var P = ["Nối với máy này", may && /cập nhật/.test(ban) ? "Cập nhật TISA BOT" : "Cài TISA BOT", "Nhận cộng sự, kỹ năng, trí nhớ, khóa API", "Nhận phần còn lại (chạy nền)"];
+    var P = ["Nối với máy này", may && /cập nhật/.test(ban) ? "Cập nhật TISA Agent" : "Cài TISA Agent", "Nhận cộng sự, kỹ năng, trí nhớ, khóa API", "Nhận phần còn lại (chạy nền)"];
     $("moiPhan").innerHTML = P.map(function (t, i) {
       var k = i + 1, dang = k === o && (may || nay === 7);
       return '<li class="' + (k < o ? "xong" : dang ? "nay" : "") + '"><span>' + t + "</span><span>" + (dang ? pt || (k === 1 ? "đang chờ" : "đang làm") : k === 2 && o < 2 ? "5 đến 15 phút" : "") + "</span></li>";

@@ -7,7 +7,7 @@ Hai việc, một thư mục Drive cho mỗi việc:
      giữ cấu trúc ngày/việc. Chạy khi bấm "Tải kết quả lên ngay" hoặc tự động khi có kết quả mới.
 
 Dùng API Drive qua tisa_drive.py (OAuth, khóa cất trong Keychain trên Mac, tệp mã hóa trên Windows/Linux; không bao giờ qua bảng hay AI).
-Chia việc: máy chủ TISA BOT (routes /tisa-kho-drive/api/*) lo phần tương tác (nối, duyệt thư mục, chọn, bật tắt, yêu cầu chạy);
+Chia việc: máy chủ TISA Agent (routes /tisa-kho-drive/api/*) lo phần tương tác (nối, duyệt thư mục, chọn, bật tắt, yêu cầu chạy);
 cầu nối Đội Quân AI (suite/bridge/bang.py) gọi tick() mỗi vài giây: nó biết đường dẫn kho và văn phòng thật, và là nơi duy nhất chạy việc nặng.
 Cấu hình và sổ ở STATE_DIR/kho-drive/ (cau-hinh.json, trang-thai.json, so-ve.json, so-len.json). Không ghi khóa vào các tệp này.
 """
@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 
 import tisa_drive as D
-import tisa_drive_chung as C       # (30/12/2026) một kết nối Drive cho cả TISA BOT: C.mo() là Drive đang nối
+import tisa_drive_chung as C       # (30/12/2026) một kết nối Drive cho cả TISA Agent: C.mo() là Drive đang nối
 
 try:
     import config as _cfg

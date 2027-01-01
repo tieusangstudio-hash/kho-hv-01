@@ -1,14 +1,14 @@
-"""Tiến trình nền do engine bỏ lại: TISA BOT nhận theo dõi, xong thì tự báo và tự làm tiếp (0.64.66).
+"""Tiến trình nền do engine bỏ lại: TISA Agent nhận theo dõi, xong thì tự báo và tự làm tiếp (0.64.66).
 
 Vì sao có file này
 ==================
-Chủ repo báo 2026-09-27, kèm nguyên đoạn chat: nhờ TISA BOT làm video, TISA BOT trả lời "Đang render
+Chủ repo báo 2026-09-27, kèm nguyên đoạn chat: nhờ TISA Agent làm video, TISA Agent trả lời "Đang render
 nền, xong mình ghép tiếng và gửi video" rồi im. Video render xong lúc 14:57 mà phải tới 16:14,
-khi chủ hỏi "xong video chưa", TISA BOT mới biết.
+khi chủ hỏi "xong video chưa", TISA Agent mới biết.
 
 Gốc rễ: engine có shell (Codex, Grok Build, Antigravity) tự bật lệnh dài chạy ngầm (`cmd &`,
-`nohup cmd &`) rồi kết thúc lượt. TISA BOT chỉ biết tự báo về cho việc Kanban, loop và nhắc hẹn.
-Một tiến trình do engine tự bật thì TISA BOT không hề biết nó tồn tại, nên không có gì đánh thức
+`nohup cmd &`) rồi kết thúc lượt. TISA Agent chỉ biết tự báo về cho việc Kanban, loop và nhắc hẹn.
+Một tiến trình do engine tự bật thì TISA Agent không hề biết nó tồn tại, nên không có gì đánh thức
 khung chat khi nó xong. Còn lời hứa "xong mình gửi" là lời của model, không có cơ chế nào đứng
 sau.
 
@@ -105,7 +105,7 @@ def nhom_con_song(pgid: int) -> bool:
 
     Tiến trình đã chết mà chưa ai dọn (zombie, trạng thái Z) vẫn làm killpg(0) thành công. Máy
     thật có tiến trình số 1 dọn chúng (tini trong Docker, systemd, launchd), nhưng một container
-    chạy thẳng uvicorn làm PID 1 thì không: khi đó việc đã xong mà TISA BOT tưởng còn chạy mãi. Nên
+    chạy thẳng uvicorn làm PID 1 thì không: khi đó việc đã xong mà TISA Agent tưởng còn chạy mãi. Nên
     có /proc thì hỏi thêm trạng thái từng thành viên, chỉ tính người còn sống thật.
     """
     if not POSIX or not pgid:
@@ -263,7 +263,7 @@ def ghi_nhom(tag: str, pid: int) -> None:
 # ---------------------------------------------------------------------------------------
 # The owner reported on 2026-11-04 that a long video render or edit started from the chat never
 # reported back, neither in the chat nor in the bell. The process group test above cannot see
-# Claude Code's work: TISA BOT keeps its `claude` process warm between turns (it does not exit), the
+# Claude Code's work: TISA Agent keeps its `claude` process warm between turns (it does not exit), the
 # SDK starts it without a session of its own, and its Bash tool runs every command in a NEW
 # session. So `nohup ffmpeg ... &` left behind by Claude Code was never adopted, and
 # `tisa_job op=then` silently dropped its instruction at the end of the turn.
@@ -388,7 +388,7 @@ def _marked(mark: str) -> List[dict]:
 
 
 def groups_left_by_mark(mark) -> List[int]:
-    """Process groups the engine marked `mark` left running (see ENV_MARK). Groups TISA BOT already
+    """Process groups the engine marked `mark` left running (see ENV_MARK). Groups TISA Agent already
     tracks, the server's own group and groups holding an engine the server started are skipped."""
     m = _clean_mark(mark)
     if not POSIX or not m:
@@ -538,9 +538,9 @@ def nhan_nuoi_theo_tag(tag: str, brain_root: str, chat_id: str, *, hua: bool = F
 
 
 def theo_doi_nhom(pgid: int, mo_ta: str, cwd: str, brain_root: str, chat_id: str) -> str:
-    """Nhận theo dõi NGAY một nhóm tiến trình TISA BOT tự bật (terminal của engine API, 0.256.0).
+    """Nhận theo dõi NGAY một nhóm tiến trình TISA Agent tự bật (terminal của engine API, 0.256.0).
 
-    Khác `nhan_nuoi_theo_tag`: không cần đợi hết lượt rồi dò nhóm còn sống, vì chính TISA BOT bật
+    Khác `nhan_nuoi_theo_tag`: không cần đợi hết lượt rồi dò nhóm còn sống, vì chính TISA Agent bật
     tiến trình và biết chắc mã nhóm. Trả mã việc (rỗng nếu không theo dõi được).
     """
     if not POSIX or not pgid or not chat_id:
@@ -557,7 +557,7 @@ def theo_doi_nhom(pgid: int, mo_ta: str, cwd: str, brain_root: str, chat_id: str
         "sau_khi_xong": _lay_loi_dan(chat_id),
         "noi_tiep": False,
         "do_sau": 0,
-        "helper_checked": True,   # TISA BOT started it on request: the owner's work by definition
+        "helper_checked": True,   # TISA Agent started it on request: the owner's work by definition
     }
     v["noi_tiep"] = bool(v["sau_khi_xong"])
     with _KHOA:
@@ -641,7 +641,7 @@ def bo_tag(tag: str) -> None:
 # ---------------------------------------------------------------------------------------
 # Engines that answer before they exit (Antigravity)
 # ---------------------------------------------------------------------------------------
-# 2026-11-24: TISA BOT closes an Antigravity turn as soon as agy prints its result line, while agy
+# 2026-11-24: TISA Agent closes an Antigravity turn as soon as agy prints its result line, while agy
 # still spends 2-3 s shutting its own language server down. Adopted at that moment, agy's own
 # process group would pass for work the turn left behind. So the turn notes the event its reader
 # sets once agy is gone, and adoption waits for it first.
@@ -694,7 +694,7 @@ def _member_ids(members: List[dict]) -> List[str]:
 
 
 def _unwatched_state(v: dict) -> str:
-    """A job past its watch time: "ours" while its group is still the one TISA BOT watched, "gone" once it is not,
+    """A job past its watch time: "ours" while its group is still the one TISA Agent watched, "gone" once it is not,
     "unknown" for a live group with no fingerprint (unwatched before the fingerprint existed). Once unwatched, a
     pgid can die and be reused by an unrelated group (a container restart resets pids), so a live pgid is not
     enough: a member fingerprinted when watching stopped must still be there. Refreshes the fingerprint."""

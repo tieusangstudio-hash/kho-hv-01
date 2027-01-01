@@ -252,7 +252,7 @@
       try { r.start(); } catch (x) { S.rec = null; S.hong++; if (S.hong < 8) setTimeout(nghe, 600); }
     }
     function thuTieng() {                                                   // trình duyệt không tự nghe ra chữ: thu tiếng, bấm lại micro thì gửi máy chủ nghe
-      if (!navigator.mediaDevices || !window.MediaRecorder) return loiMic("Trình duyệt này không dùng được micro. " + GC + " mở TISA BOT bằng Chrome hoặc Edge, hoặc gõ vào ô bên cạnh.");
+      if (!navigator.mediaDevices || !window.MediaRecorder) return loiMic("Trình duyệt này không dùng được micro. " + GC + " mở TISA Agent bằng Chrome hoặc Edge, hoặc gõ vào ô bên cạnh.");
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (m) {
         if (!S.nghe || S.thu || ban() || !S.mo) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
         var manh = [], r = S.thu = new MediaRecorder(m); veNut();
@@ -354,7 +354,7 @@
     function chaoVao(id) { noiSan(id, CHAO[A[id].__so % CHAO.length]); }
     function goi() { return fetch(GOC + "/tinh-trang", { credentials: "same-origin", cache: "no-store" }).then(function (r) { if (r.status === 401 || r.status === 403) throw new Error("quyen"); if (!r.ok) throw new Error("khong"); return r.json(); }); }
     function mo(ds, o) {
-      if (!X.co) { X.toast("Phần nói chuyện chạy trong TISA BOT. " + GC + " mở Văn phòng từ TISA BOT giúp em."); return false; }
+      if (!X.co) { X.toast("Phần nói chuyện chạy trong TISA Agent. " + GC + " mở Văn phòng từ TISA Agent giúp em."); return false; }
       ds = (ds || []).filter(function (x) { return A[x]; }).slice(0, TOI_DA); if (!ds.length) return false;
       if (S.mo) { ds.forEach(function (x) { if (them(x) && !ban()) chaoVao(x); }); return true; }
       o = o || {}; S.mo = true; S.ds = ds.slice(); S.hoi = ""; S.log = []; S.su = []; S.hang = []; S.the = []; S.boLoi = {}; RG = {}; S.moGiong = false; S.daGiao = 0; S.ghi = []; S.noi = ""; S.nghi = S.chay = S.chon = S.ketThuc = false; S.baoDen = 0; S.lan++; S.phien = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -369,7 +369,7 @@
         if (S.ds.length === 1) chaoVao(S.ds[0]); else noiSan(S.ds[0], "Dạ cả đội có mặt rồi {a}, {a} nói đi ạ.");
         if (o.moi) { S.chon = true; veChon(); }
       }).catch(function (e) {
-        if (S.phien !== p || !S.mo) return; S.nghe = false; S.tt = { nao: "x" }; veNut(); bao(e && e.message === "quyen" ? "Tài khoản này chưa được mở phần nói chuyện với cộng sự. Nhờ chủ máy cấp quyền." : "Bản TISA BOT đang chạy chưa có phần nói chuyện. " + GC + " khởi động lại TISA BOT rồi thử lại."); S.baoDen = Date.now() + 6e5;
+        if (S.phien !== p || !S.mo) return; S.nghe = false; S.tt = { nao: "x" }; veNut(); bao(e && e.message === "quyen" ? "Tài khoản này chưa được mở phần nói chuyện với cộng sự. Nhờ chủ máy cấp quyền." : "Bản TISA Agent đang chạy chưa có phần nói chuyện. " + GC + " khởi động lại TISA Agent rồi thử lại."); S.baoDen = Date.now() + 6e5;
       });
       return true;
     }

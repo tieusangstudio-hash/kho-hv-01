@@ -75,9 +75,9 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
   async function goi(duong, body) {
     var o = { credentials: "same-origin", cache: "no-store" }, r, j = {};
     if (body) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
-    try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được TISA BOT. Kiểm tra mạng rồi bấm lại."); }
+    try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được TISA Agent. Kiểm tra mạng rồi bấm lại."); }
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "TISA BOT chưa trả lời, đợi một phút rồi bấm lại."));
+    if (!r.ok || j.ok === false) throw new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA Agent rồi mở lại trang này." : "TISA Agent chưa trả lời, đợi một phút rồi bấm lại."));
     return j;
   }
   function api(viec, d) { return goi("/tisa-noi-cong-cu/api/" + viec, d); }
@@ -103,7 +103,7 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
     goc.textContent = "";
     if (!S) return goc.appendChild(h("p", { "class": LOI ? "loi" : "mo" }, LOI ? LOI.chu : "Đang mở..."));
     goc.appendChild(h("h1", null, "Nối công cụ"));
-    goc.appendChild(p("Bấm vào công cụ cần nối, làm được hết trên điện thoại. Mật khẩu chỉ gõ trên trang của chính hãng đó, TISA BOT không hỏi mật khẩu.", 1));
+    goc.appendChild(p("Bấm vào công cụ cần nối, làm được hết trên điện thoại. Mật khẩu chỉ gõ trên trang của chính hãng đó, TISA Agent không hỏi mật khẩu.", 1));
     var nhom = "", ds = null;
     S.ds.forEach(function (x) {
       if (x.nhom !== nhom) { nhom = x.nhom; goc.appendChild(h("h2", null, nhom)); ds = goc.appendChild(h("div", { "class": "ds" })); }
@@ -155,7 +155,7 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
       var g = x.id === "gemini";
       return cac([
         buoc("1", "Lấy khóa ở trang " + (g ? "Google" : x.ten), [p(g ? "Đăng nhập Gmail, bấm Create API key, rồi chép khóa." : "Đăng nhập Composio, mở Connect my agent, chép khóa bắt đầu bằng ck_."), hang(link("Lấy khóa", x.lay))]),
-        buoc("2", "Dán khóa vào đây", [p("Khóa được mã hóa trong TISA BOT của anh/chị. Đừng gửi khóa cho ai qua tin nhắn."), nhap("Khóa " + x.ten, K.khoa, function (v) { K.khoa = v; }, 1), hang(nut(ban ? "Đang thử khóa..." : "Thử và lưu", function () { luuKhoa(x); }))])]);
+        buoc("2", "Dán khóa vào đây", [p("Khóa được mã hóa trong TISA Agent của anh/chị. Đừng gửi khóa cho ai qua tin nhắn."), nhap("Khóa " + x.ten, K.khoa, function (v) { K.khoa = v; }, 1), hang(nut(ban ? "Đang thử khóa..." : "Thử và lưu", function () { luuKhoa(x); }))])]);
     },
     zalo: function (x) {
       var z = K.zalo;
@@ -172,17 +172,17 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
     claude: function (x) {
       var c = S.claude, url = "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Meta%20Ads&connectorUrl=https%3A%2F%2Fmcp.facebook.com%2Fads";
       var co = c.da_vao && c.engine_la_claude;
-      return [p("Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA BOT dùng qua gói Claude đó.", 1)].concat(cac([
-        buoc("1", co ? "TISA BOT đang dùng gói Claude" : "Cho TISA BOT dùng gói Claude", co ? p("Ở bước 2, đăng nhập đúng tài khoản Claude này.") : [p(c.da_vao ? "Gói Claude đã đăng nhập nhưng TISA BOT đang trả lời bằng AI khác. Chọn Claude làm AI chính." : "Cần gói Claude Pro hoặc Max. Dán khóa API thì không mượn được Facebook Ads."),
+      return [p("Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA Agent dùng qua gói Claude đó.", 1)].concat(cac([
+        buoc("1", co ? "TISA Agent đang dùng gói Claude" : "Cho TISA Agent dùng gói Claude", co ? p("Ở bước 2, đăng nhập đúng tài khoản Claude này.") : [p(c.da_vao ? "Gói Claude đã đăng nhập nhưng TISA Agent đang trả lời bằng AI khác. Chọn Claude làm AI chính." : "Cần gói Claude Pro hoặc Max. Dán khóa API thì không mượn được Facebook Ads."),
           hang(S.vps ? h("a", { "class": "nut", href: "/tisa-cai-vps/ai" }, "Nối gói Claude") : nut("Mở trang Models", function () { raNgoai("models"); }))], co),
         buoc("2", "Thêm Facebook Ads ở Claude", [p("Tên và địa chỉ đã điền sẵn. Bấm Add (Thêm), rồi Connect (Kết nối). Chữ trên nút có thể hơi khác."), p("Đăng nhập Facebook có quyền chạy quảng cáo, chọn Trang và doanh nghiệp, bấm lưu."),
           hang(link("Mở Claude", url), nutChep("Chép link", url)), p("Điện thoại nhảy sang ứng dụng Claude mà không thấy chỗ thêm: bấm Chép link, mở Safari hoặc Chrome rồi dán vào.", 1)]),
-        buoc("3", "Kiểm tra", [p("TISA BOT hỏi lại Claude, mất khoảng một phút."), hang(nut(K.quet ? "Đang kiểm tra..." : "Kiểm tra", kiemClaude))])]));
+        buoc("3", "Kiểm tra", [p("TISA Agent hỏi lại Claude, mất khoảng một phút."), hang(nut(K.quet ? "Đang kiểm tra..." : "Kiểm tra", kiemClaude))])]));
     },
     dat: function (x) {
       var n = x.nhanh;
       return (n ? [p(n.chu), hang(nut("Dùng " + theo(n.id).ten, function () { doi(n.id); }))] : []).concat([p(x.ly_do),
-        p("Đạt mở trình duyệt ngay trong TISA BOT và làm các bước. Tới chỗ mật khẩu hay mã xác nhận, anh/chị tự gõ vào trình duyệt đó."), hang(nut("Nhờ Đạt nối giúp", function () { nhoDat(x); }, n ? 1 : 0))]);
+        p("Đạt mở trình duyệt ngay trong TISA Agent và làm các bước. Tới chỗ mật khẩu hay mã xác nhận, anh/chị tự gõ vào trình duyệt đó."), hang(nut("Nhờ Đạt nối giúp", function () { nhoDat(x); }, n ? 1 : 0))]);
     },
     khac: function (x) {
       return [p("Gõ tên công cụ hoặc trang web. Đạt tìm cách nối, tới chỗ mật khẩu thì anh/chị tự gõ."), nhap("Tên công cụ", K.khoa, function (v) { K.khoa = v; }),
@@ -227,7 +227,7 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
       await xong(x);
     });
   }
-  async function xong(x, chu) { K.dn = null; K.dan = K.khoa = ""; K.them = false; K.quet = 0; nho(); S = await api("xem"); BAO = { id: x.id, chu: chu || "Đã nối " + x.ten + ". TISA BOT dùng được ngay." }; }
+  async function xong(x, chu) { K.dn = null; K.dan = K.khoa = ""; K.them = false; K.quet = 0; nho(); S = await api("xem"); BAO = { id: x.id, chu: chu || "Đã nối " + x.ten + ". TISA Agent dùng được ngay." }; }
   function luuKhoa(x) {
     if (!K.khoa.trim()) { LOI = { id: x.id, chu: "Dán khóa vào ô trước đã." }; return ve(); }
     return lam(x, "khoa", async function () {
@@ -272,7 +272,7 @@ h2 { margin: 26px 0 8px; font-size: 15px; color: var(--mo); font-weight: 700; }
       }
       var x = theo("facebook-ads"); K.quet = 0;
       if (x.tt === "xong") BAO = { id: x.id, chu: "Đã nối Facebook Ads. Làm tiếp bước 4 để chạy quảng cáo." };
-      else LOI = { id: x.id, chu: x.tt === "tat" ? x.chu : x.qua_claude ? "Claude đã có Facebook Ads nhưng chưa đăng nhập. Mở Claude, bấm Connect ở dòng Meta Ads." : "Chưa thấy Facebook Ads trong tài khoản Claude. Kiểm tra bước 2 đã bấm Add và Connect, đúng tài khoản Claude đang dùng ở TISA BOT." };
+      else LOI = { id: x.id, chu: x.tt === "tat" ? x.chu : x.qua_claude ? "Claude đã có Facebook Ads nhưng chưa đăng nhập. Mở Claude, bấm Connect ở dòng Meta Ads." : "Chưa thấy Facebook Ads trong tài khoản Claude. Kiểm tra bước 2 đã bấm Add và Connect, đúng tài khoản Claude đang dùng ở TISA Agent." };
     } catch (e) { K.quet = 0; LOI = { id: "facebook-ads", chu: e.message }; }
     ve();
   }

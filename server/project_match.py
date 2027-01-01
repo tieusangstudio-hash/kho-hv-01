@@ -3,7 +3,7 @@
 A chat has `sessions.project_id`, but only the dashboard could set it, and a project carried nothing that tells which
 chats are its. This module scores the chats of one brain that sit in no project against each project of that brain:
 
-    a project's words   its name, its instructions, its notes (a "term" note is a keyword the owner or TISA BOT chose),
+    a project's words   its name, its instructions, its notes (a "term" note is a keyword the owner or TISA Agent chose),
                         the names of its files and links, and the titles and first messages of chats already in it;
     a chat's words      its title, its first message, and its first few messages.
 

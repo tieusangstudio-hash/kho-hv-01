@@ -20,7 +20,7 @@ import re
 from urllib.parse import quote
 
 # Hộp cách ly. `sandbox` không kèm `allow-same-origin` nghĩa là trang nhận một GỐC RỖNG: script
-# trong đó không đọc được cookie đăng nhập TISA BOT, không gọi được API của app dưới danh nghĩa
+# trong đó không đọc được cookie đăng nhập TISA Agent, không gọi được API của app dưới danh nghĩa
 # người đang mở. Đây là điều kiện để dám phục vụ HTML do người dùng viết trên cùng tên miền với
 # dashboard - thiếu nó thì chính chủ bấm vào link của mình lúc đang đăng nhập là trao toàn
 # quyền cho nội dung file.
@@ -450,9 +450,9 @@ def json_an_toan(o) -> str:
 # ---------------------------------------------------------------- trang HỘI THOẠI (0.171.0)
 #
 # Một đoạn chat được chia sẻ công khai. Server tự dựng, KHÔNG có script, cùng khung với trang
-# markdown nên cùng CSP_TINH. Chỉ hiện câu người hỏi và câu TISA BOT trả lời: tool, khối ngữ cảnh
+# markdown nên cùng CSP_TINH. Chỉ hiện câu người hỏi và câu TISA Agent trả lời: tool, khối ngữ cảnh
 # máy chèn vào đầu tin (file đính kèm, file đang ghim, ngữ cảnh giao diện, lệnh /plan) và khối
-# điều khiển ẩn của TISA BOT đều bị gỡ. Đó là chữ của máy, người đọc link không cần, và khối file
+# điều khiển ẩn của TISA Agent đều bị gỡ. Đó là chữ của máy, người đọc link không cần, và khối file
 # đính kèm còn chứa đường dẫn trên máy chủ.
 
 # Khớp `_KHOI_NGU_CANH` của dashboard/app.js (chuNguoiGo): khối đầu tin do giao diện tự chèn.
@@ -479,7 +479,7 @@ def chu_nguoi_go(text: str) -> str:
 
 
 def chu_tisa_hien(text: str) -> str:
-    """Câu TISA BOT hiện ra: bỏ HTML comment (khối điều khiển TISA_* luôn vô hình)."""
+    """Câu TISA Agent hiện ra: bỏ HTML comment (khối điều khiển TISA_* luôn vô hình)."""
     return _COMMENT_RE.sub("", str(text or "")).strip()
 
 

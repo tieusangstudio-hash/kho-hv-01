@@ -67,7 +67,7 @@ Anh/chị đồng ý thì lập lịch bằng `/ts-lap-lich-tu-dong` (ví dụ 8
 Không làm tròn số theo hướng đẹp. Số đọc từ ảnh mờ ghi "đọc từ ảnh, có thể sai". Nền tảng báo lỗi đọc (dòng "LỖI ĐỌC"): nêu tài khoản bị thiếu số trong báo cáo.
 
 ## 7. Gửi qua Zalo admin
-- Nơi nhận mặc định: **Zalo admin** (địa chỉ `zalo:admin`, tự đổi sang Zalo admin thật ở trang Kênh Admin lúc gửi). Chưa khai Zalo admin thì nhắc anh/chị vào trang Kênh Admin khai ID, trong lúc đó gửi vào chat TISA BOT.
+- Nơi nhận mặc định: **Zalo admin** (địa chỉ `zalo:admin`, tự đổi sang Zalo admin thật ở trang Kênh Admin lúc gửi). Chưa khai Zalo admin thì nhắc anh/chị vào trang Kênh Admin khai ID, trong lúc đó gửi vào chat TISA Agent.
 - Lịch báo cáo đặt bằng `tisa_schedule op=create` với `chat_id="zalo:admin"`, gắn cho Đại Quảng Cáo. Đặt từ chính khung chat Zalo admin thì lịch tự gửi về đó.
 - Zalo không hiện bảng và chữ đậm: viết chữ thường, mỗi ý một dòng, dùng biểu tượng (📊 🔴 🟡 ✅ ⏸ 📈), số làm tròn dễ đọc ("1,2 triệu", "48 nghìn"). Tin dài máy tự chia thành nhiều tin (khoảng 2.000 ký tự một tin); bản đầy đủ lưu tệp, tin Zalo chỉ gửi bản gọn kèm câu "Bản đầy đủ: <đường dẫn tệp>".
 

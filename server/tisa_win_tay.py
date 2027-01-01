@@ -8,7 +8,7 @@ màu cam để bấm nút". Hai chỗ khác nhau giữa hai phần:
 - TAY. Cú bấm và phím gửi kiểu "ngầm" (PostMessage) thì Chrome lờ đi, phím tắt có Ctrl không ăn. Ở đây: con chuột cam bay tới chỗ cần bấm, bấm
   thật bằng SendInput, trả con trỏ của người dùng về chỗ cũ, rồi SO HÌNH trước và sau để biết có ăn không.
 
-Chỉ dùng khi TISA BOT chạy trên Windows. Phần tính toán (không đụng hệ thống) kiểm được trên mọi máy.
+Chỉ dùng khi TISA Agent chạy trên Windows. Phần tính toán (không đụng hệ thống) kiểm được trên mọi máy.
 """
 from __future__ import annotations
 
@@ -285,7 +285,7 @@ def _len_truoc(w: dict, han: float) -> bool:
 
 
 def quyen_cao(pid: int) -> bool:
-    """Cửa sổ chạy quyền quản trị còn TISA BOT thì không: Windows chặn cú bấm và phím mà không báo gì."""
+    """Cửa sổ chạy quyền quản trị còn TISA Agent thì không: Windows chặn cú bấm và phím mà không báo gì."""
     try:
         sh, k = ctypes.windll.shell32, _P["k"]
         if sh.IsUserAnAdmin():

@@ -121,7 +121,7 @@ class Deps:
     # `agent_mode(root, slug) -> {"provider", "model", "reasoning"}`: what a turn with this agent runs on when the
     # discussion picked nothing (the agent's settings, or the main model it follows). Empty: the panel names no model.
     agent_mode: Callable[[str, str], dict] = lambda root, slug: {}
-    # `provider_ok(provider) -> bool`: a card a discussion may pick (a provider TISA BOT knows).
+    # `provider_ok(provider) -> bool`: a card a discussion may pick (a provider TISA Agent knows).
     provider_ok: Callable[[str], bool] = lambda provider: False
     # `learn_owner(conv, msgs, sent, instruction, draft) -> {"learned", "path", "reason"}`: "Bot học câu này" on a reply
     # card's Send, the same hook as the inbox's own draft Send (chatbot_runtime.learn_from_owner). Blocking. None: the
@@ -150,7 +150,7 @@ def wire(deps: Deps) -> None:
 def agent_of(conv: dict) -> dict:
     """The agent behind the bot of conversation `conv`: {"ok": True, "brain", "root", "slug", "name", "avatar",
     "bot_name", "bot_icon"}, or {"ok": False, "code": "no_bot" | "no_agent"}. `avatar` is the face picked on the agent's
-    card (agent_avatar.for_agent: the TISA BOT shape and colours, or the uploaded picture), so the panel shows the agent
+    card (agent_avatar.for_agent: the TISA Agent shape and colours, or the uploaded picture), so the panel shows the agent
     itself rather than its bot's icon."""
     bot = chatbot_store.get_bot(str((conv or {}).get("bot_id") or "")) if (conv or {}).get("bot_id") else None
     if not bot:
@@ -283,7 +283,7 @@ def action_fields(body: str) -> dict:
 # ---------------------------------------------------------------- what the agent reads each turn
 
 _HOW_TO_ANSWER = (
-    "You are talking with your owner (the shop owner), NOT with the customer, in a side panel of the TISA BOT inbox "
+    "You are talking with your owner (the shop owner), NOT with the customer, in a side panel of the TISA Agent inbox "
     "next to this customer's chat. Nobody but the owner sees this panel. Help the owner handle this customer: read "
     "the chat, explain, advise, and take what the owner teaches you.\n"
     "- In this panel you only read: your files, your documents and read-only tools. You do not send messages, write "
@@ -926,7 +926,7 @@ def _name_session(sid: str, conv: dict) -> None:
 # ---------------------------------------------------------------- the two cards
 
 def use_reply(conv_id: int, text: str) -> dict:
-    """"Put it in the reply box": the proposed message becomes the chat's waiting draft, exactly where a TISA BOT draft
+    """"Put it in the reply box": the proposed message becomes the chat's waiting draft, exactly where a TISA Agent draft
     lands, so the owner edits and sends it there (and "Bot học câu này" still works)."""
     t = str(text or "").strip()
     if not t:
@@ -1376,7 +1376,7 @@ def register_routes(app, deps: Deps) -> None:
     async def inbox_agent_chat_send(conv_id: int, text: str = Form(""), stream: str = Form(""), files: str = Form("")):
         """One message to the agent. `files`: a JSON list of paths `/upload` returned (`staged`). `stream=1`: a
         `text/event-stream` of {"type": "stage", "stage"} lines, then {"type": "done", "status", "body"} (the same
-        shape as the inbox's "TISA BOT soạn"). The turn is not cancelled when the page leaves (the answer is still saved
+        shape as the inbox's "TISA Agent soạn"). The turn is not cancelled when the page leaves (the answer is still saved
         in the discussion); only Stop (`.../agent-chat/stop`) cancels it."""
         paths = _files(files)
         if str(stream).strip() not in ("1", "true"):

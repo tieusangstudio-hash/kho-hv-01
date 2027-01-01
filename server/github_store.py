@@ -1,9 +1,9 @@
 """Durable state of GitHub work per conversation and repo (spec docs/dev/2026-10-github-trong-chat-spec.md, section 14).
 
-One row per (conversation, repo): its branch, the commit TISA BOT last pushed, the PR, and three SEPARATE state fields
+One row per (conversation, repo): its branch, the commit TISA Agent last pushed, the PR, and three SEPARATE state fields
 (section 12.1) from which the status icons are computed:
 
-    exec   idle | running | done | stuck            what TISA BOT is doing on it right now
+    exec   idle | running | done | stuck            what TISA Agent is doing on it right now
     ci     none | pending | running | green | red | no_ci | cancelled    for the pushed commit ONLY
     integ  no_pr | pr_open | ready | merged | conflict | merge_failed
     post_merge  "" | pending | green | red      checks of the merge commit on the base branch
@@ -328,7 +328,7 @@ def store() -> Store:
 
 def waits_on_ci(r: Dict[str, Any]) -> bool:
     """The row's commit still waits for a CI result. A merged PR waits for nothing: when it was merged while
-    TISA BOT could not reach GitHub, its CI mark stays the "pending" it had, and that must not read as work going on."""
+    TISA Agent could not reach GitHub, its CI mark stays the "pending" it had, and that must not read as work going on."""
     return r.get("ci") in ("pending", "running") and r.get("integ") != "merged"
 
 

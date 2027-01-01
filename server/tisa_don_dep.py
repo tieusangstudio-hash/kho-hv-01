@@ -6,9 +6,9 @@ Chị học viên bảo Minh dọn 12 tệp ảnh/video làm hỏng (14,5 MB), �
 được: lệnh PowerShell bị chặn với "Blocked by Policy". Hai lớp không nối với nhau:
   - Công tắc Quyền xóa (tisa_desktop.cho_xoa_den) chỉ mở khóa thao tác ĐIỀU KHIỂN MÁY (gõ lệnh xóa vào cửa sổ dòng lệnh,
     phím Delete trong Finder/Explorer). Nó không đi tới công cụ chạy lệnh của engine.
-  - Lệnh xóa của engine (Bash/PowerShell của Claude Code, Codex) bị chính lớp an toàn của engine chặn; TISA BOT không có
+  - Lệnh xóa của engine (Bash/PowerShell của Claude Code, Codex) bị chính lớp an toàn của engine chặn; TISA Agent không có
     chữ "Blocked by Policy" nào. Không nên tắt lớp đó.
-Thiếu một đường xóa HỢP LỆ, CÓ PHẠM VI, CÓ KIỂM SOÁT. Module này là đường đó, chạy trong tiến trình TISA BOT (công cụ hub
+Thiếu một đường xóa HỢP LỆ, CÓ PHẠM VI, CÓ KIỂM SOÁT. Module này là đường đó, chạy trong tiến trình TISA Agent (công cụ hub
 `tisa_don_dep`), nên engine nào cũng dùng được và không phải đi vòng qua lệnh xóa của hệ điều hành.
 
 Nguyên tắc
@@ -407,11 +407,11 @@ def _cam(k: str) -> str:
             return "chính thư mục bộ não"
     for cam in (_khoa_duong(STATE_DIR), _khoa_duong(ROOT), _khoa_duong(RAC), _khoa_duong(_brains_dir())):
         if k == cam or _trong(cam, k):
-            return "thư mục của TISA BOT"
+            return "thư mục của TISA Agent"
     if _trong(k, _khoa_duong(RAC)) or _trong(k, _khoa_duong(DIR)):
-        return "thùng rác hoặc sổ dọn dẹp của TISA BOT"
+        return "thùng rác hoặc sổ dọn dẹp của TISA Agent"
     if _trong(k, _khoa_duong(ROOT)) and not nao_cua(k):
-        return "mã chương trình TISA BOT"
+        return "mã chương trình TISA Agent"
     return ""
 
 
@@ -796,7 +796,7 @@ def dua_vao_rac(duong: list, ly_do: str = "", boi: str = "", vault_root: str = "
       - Tự dọn (tu_dong): chỉ ảnh, video, âm thanh, tệp tạm, thư mục chỉ chứa những thứ đó; không đụng vùng bảo vệ.
       - xoa_han_luon: xóa hẳn ngay sau khi vào thùng rác, cần Quyền xóa đang bật.
       - chu_bam: chính chủ chọn tệp rồi bấm trên trang Kho tệp (đường chỉ trình duyệt gọi được, AI không gọi được): như đang bật
-        Quyền xóa cho đúng các tệp này. Thư mục hệ thống, mã TISA BOT, gốc bộ não vẫn không bao giờ đụng.
+        Quyền xóa cho đúng các tệp này. Thư mục hệ thống, mã TISA Agent, gốc bộ não vẫn không bao giờ đụng.
     Mọi kiểm tra chạy trên cả đường dẫn đưa vào lẫn đường dẫn thật (qua symlink): một lối tắt trong bộ não trỏ ra
     ngoài không mở đường dọn thư mục bên ngoài.
     """
@@ -1557,7 +1557,7 @@ def _sau_viec(task: dict) -> str:
     if status == "review":
         danh_dau(sorted(bo), "trung_gian", viec=tid, boi="việc " + tid)
         if _luat("don_sau_viec", cs):
-            return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt việc xong, TISA BOT đưa chúng vào Thùng rác TISA theo luật anh "
+            return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt việc xong, TISA Agent đưa chúng vào Thùng rác TISA theo luật anh "
                     "đã duyệt sẵn (khôi phục được %d ngày)." % (len(bo), _dl(tong), cs["giu_thung_rac_ngay"]))
         return ("🧹 Có %d tệp nháp/bản bị thay (%s). Anh duyệt việc xong, chúng vào danh sách đề xuất dọn ở trang Dọn dẹp để anh duyệt."
                 % (len(bo), _dl(tong)))
@@ -2097,7 +2097,7 @@ def gan(app) -> None:
                 except Exception:  # noqa: BLE001
                     hop = o.split("://", 1)[-1].rstrip("/") == h
             if not hop:
-                return JSONResponse({"ok": False, "loi": "Chỉ bấm được từ trang của TISA BOT trong trình duyệt.", "error": "Chỉ bấm được từ trang của TISA BOT trong trình duyệt."}, status_code=403)
+                return JSONResponse({"ok": False, "loi": "Chỉ bấm được từ trang của TISA Agent trong trình duyệt.", "error": "Chỉ bấm được từ trang của TISA Agent trong trình duyệt."}, status_code=403)
         return await call_next(request)
 
     @app.post("/tisa-don-dep/api/duyet")

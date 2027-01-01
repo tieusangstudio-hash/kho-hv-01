@@ -1,7 +1,7 @@
 /* tisa-kenh-an.js - ẨN BỚT FANPAGE, NICK KHÔNG DÙNG ở Chatbot (V2.91).
    Kéo Facebook về có thể ra hàng chục Fanpage (chủ có 47) mà chatbot chỉ trả lời vài trang. Ở đây chọn trang nào HIỆN, trang nào ẨN.
    Ẩn chỉ là không hiển thị trong danh sách kênh, bộ chọn kênh và danh sách hội thoại "Tất cả kênh"; không xoá, không tắt bot, không đổi gì ở
-   Facebook. Danh sách ẩn lưu trên máy chủ TISA BOT (server/tisa_kenh_an.py), có bản nhớ tạm trong trình duyệt. Không dùng ký tự em dash. */
+   Facebook. Danh sách ẩn lưu trên máy chủ TISA Agent (server/tisa_kenh_an.py), có bản nhớ tạm trong trình duyệt. Không dùng ký tự em dash. */
 (function () {
   "use strict";
   var KEY = "tisa.kenh.an", an = {}, tat = [], dangMo = null;

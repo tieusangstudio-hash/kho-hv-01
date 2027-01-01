@@ -10,7 +10,7 @@ Cách làm
 ========
 1. Một trang /tisa-kho-tep/ gom kết quả của mọi ô chat trong mọi bộ não, chia theo VIỆC (một thư mục hoặc một tệp trong nơi chứa kết
    quả), xếp theo ngày, tháng, lọc theo cộng sự. Biết việc của ai nhờ đường dẫn được nhắc trong lịch sử chat.
-2. Ngồi ngay máy chạy TISA BOT thì bấm là tệp mở bằng ứng dụng trên máy (tisa_mo_tep), máy khác thì xem trong trình duyệt.
+2. Ngồi ngay máy chạy TISA Agent thì bấm là tệp mở bằng ứng dụng trên máy (tisa_mo_tep), máy khác thì xem trong trình duyệt.
 3. Mỗi tệp có một LỚP: kq (kết quả), cu (bản cũ đã có bản mới hơn), do (tệp dựng dở), tam (tệp tạm). Ba lớp sau là "tệp rác" của một việc
    đã nghỉ vài ngày. Việc nào chỉ có tệp nằm trong thư mục dựng dở thì coi hết là kết quả, để không dọn nhầm.
 4. Dọn = Thùng rác TISA (tisa_don_dep, khôi phục được) hoặc xoá hẳn, chủ chọn lúc bấm.
@@ -53,7 +53,7 @@ MOC_CU = (90, 60, 30, 14, 7, 3)
 NHO_TOI_DA = 300               # chủ tự tick thì đưa cả tệp nhỏ, mỗi việc nhiều nhất chừng này (mỗi tệp mất một lượt gửi)
 QUET_GIU = 20.0                # quét ổ xong thì dùng lại trong ngần này giây
 ANH_TOI_DA = 6000
-THU_MUC_DRIVE = "TISA BOT - Kho tệp"
+THU_MUC_DRIVE = "TISA Agent - Kho tệp"
 MAC_DINH = {
     "nghi_ngay": 2,            # việc không đụng tới ngần này ngày mới tính tệp rác
     "tu_don": False,           # tự đưa tệp rác vào Thùng rác TISA sau khi việc nghỉ
@@ -864,7 +864,7 @@ def _ghi_so_drive(thu_muc: str, muc: dict) -> None:
     d = _doc(p, {})
     if not isinstance(d, dict):
         d = {}
-    d["ghi_chu"] = "Các tệp dưới đây đã chuyển lên Google Drive cho nhẹ máy, bản ở máy đã xoá. Mở bằng link, hoặc vào Kho tệp của TISA BOT bấm Lấy về máy."
+    d["ghi_chu"] = "Các tệp dưới đây đã chuyển lên Google Drive cho nhẹ máy, bản ở máy đã xoá. Mở bằng link, hoặc vào Kho tệp của TISA Agent bấm Lấy về máy."
     d["tep"] = [x for x in d.get("tep") or [] if x.get("ten") != muc["ten"]] + [muc]
     _ghi(p, d)
 

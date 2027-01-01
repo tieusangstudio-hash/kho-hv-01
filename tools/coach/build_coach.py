@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Ghép trang Coach 1:1 của TISA BOT (dashboard/tisa-coach/) từ bộ vẽ sơ đồ của tool.hocvientisa.com.
+"""Ghép trang Coach 1:1 của TISA Agent (dashboard/tisa-coach/) từ bộ vẽ sơ đồ của tool.hocvientisa.com.
 
 Giống academy/source/coach-board/build.py của web Học Viện TISA: lấy nguyên khối CSS + script của embed.html (bộ vẽ),
 chỉ thay vỏ trang và kho lưu. Khác: mở thêm `MindMapApp.coach` (đọc ô đang chọn, thêm nhánh, lưu ghi chú) cho khung Hỏi AI.
 
 Chạy (cần mã nguồn công cụ, có trong gói mã nguồn web TISA):
     TISA_TOOL_PUBLIC=~/TISABot/web-source-repo/web-phu/tool/public python tools/coach/build_coach.py
-Kết quả ghi vào dashboard/tisa-coach/ và được commit sẵn, nên máy cài TISA BOT không cần chạy lại.
+Kết quả ghi vào dashboard/tisa-coach/ và được commit sẵn, nên máy cài TISA Agent không cần chạy lại.
 """
 import hashlib
 import os
@@ -44,7 +44,7 @@ XUAT = "window.MindMapApp = { init, onShow, initEmbed, reloadEmbed };"
 if mod.count(XUAT) != 1:
     raise SystemExit("Không thấy dòng xuất MindMapApp (bộ vẽ đã đổi?)")
 mod = mod.replace(XUAT, "window.MindMapApp = { init, onShow, initEmbed, reloadEmbed, coach: { S: () => S, setSel, pushUndo, reindex, refresh, touch, "
-                  "newNodeId, saveNow, syncUI, nextBranchColor, lighterSide } }; /* TISA BOT Coach 1:1: khung Hỏi AI dùng */")
+                  "newNodeId, saveNow, syncUI, nextBranchColor, lighterSide } }; /* TISA Agent Coach 1:1: khung Hỏi AI dùng */")
 u0 = find(idx, lambda l: l.startswith("window.TisaUI = (() => {"))
 u1 = find(idx, lambda l: l == "})();", u0)
 tisaui = idx[u0:u1 + 1]
@@ -72,7 +72,7 @@ html = f"""<!doctype html>
 <meta name="referrer" content="same-origin">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="light">
-<title>Coach 1:1 | TISA BOT</title>
+<title>Coach 1:1 | TISA Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
@@ -84,7 +84,7 @@ html = f"""<!doctype html>
   <header class="bd-bar">
     <a class="bd-back" id="bd-back" href="/tisa-coach/" hidden title="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="bd-back-t">Quay lại</span></a>
     <span class="bd-logo" aria-hidden="true">S</span>
-    <h1 class="bd-title" id="bd-title">Bảng sơ đồ<small>Coach 1:1 · TISA BOT</small></h1>
+    <h1 class="bd-title" id="bd-title">Bảng sơ đồ<small>Coach 1:1 · TISA Agent</small></h1>
     <span class="bd-pill" id="bd-peer" hidden role="status"><i></i><span></span></span>
     <span class="bd-pill" id="bd-st" data-s="loading" role="status" aria-live="polite"><i></i><span>Đang tải…</span></span>
     <button type="button" class="bd-ai" id="bd-ai" hidden aria-pressed="false" title="Hỏi AI về ô đang chọn">✨ <span>Hỏi AI</span></button>
@@ -123,7 +123,7 @@ DAU = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <meta name="robots" content="noindex,nofollow">
-<title>Coach 1:1 | TISA BOT</title>
+<title>Coach 1:1 | TISA Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {FONT1}
@@ -136,7 +136,7 @@ coach = DAU + f"""<link rel="stylesheet" href="/tisa-coach/tai-nguyen/coach-app.
   <header class="ca-bar">
     <a class="ca-back" id="ca-back" href="/tisa-coach/" hidden title="Danh sách học viên">‹ <span>Danh sách học viên</span></a>
     <span class="ca-logo" aria-hidden="true">S</span>
-    <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 12 chặng · TISA BOT</small></h1>
+    <h1 class="ca-title" id="ca-title">Coach 1:1<small>Lộ trình 12 chặng · TISA Agent</small></h1>
     <div class="ca-tabs" id="ca-tabs" role="group" aria-label="Chế độ xem"><button data-tab="lt" aria-pressed="true">Lộ trình</button><button data-tab="sd" aria-pressed="false">Sơ đồ</button><button data-tab="bc" aria-pressed="false" id="ca-tab-bc" hidden>🧭 Buổi coach</button></div>
     <button class="ca-btn" id="ca-vebd" hidden title="Vẽ lại sơ đồ tổng từ toàn bộ bài làm: mục tiêu, số liệu, khách hàng, kênh, phễu…">🗺 Vẽ bản đồ tổng</button>
     <button class="ca-btn" id="ca-full" hidden title="Sơ đồ chiếm cả màn hình để xem và ghi chú cho tiện">⛶ Toàn màn hình</button>

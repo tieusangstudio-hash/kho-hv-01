@@ -284,7 +284,7 @@
   // The sheet lists the three modes with a line each on what they do, then "Customer info" (the Info panel has no button
   // of its own on a phone: the chip is the one place for the chat's settings).
   var MODES = [["ai", "sparkles"], ["draft", "pen-line"], ["human", "hand"]];
-  // Owner 2026-12-02: "TISA BOT soạn" left the mode bar and the phone sheet; the composer's own button already has TISA BOT
+  // Owner 2026-12-02: "TISA Agent soạn" left the mode bar and the phone sheet; the composer's own button already has TISA Agent
   // write a draft, and the bar needed the room. A chat already in that mode still shows it, so it can be seen and left.
   function modesFor(mode) {
     return MODES.filter(function (m) { return m[0] !== "draft" || mode === "draft"; });
@@ -316,7 +316,7 @@
   function draftHtml(d, busy, icon) {
     var I = icon || noIcon, x = d || {};
     // The owner's order is not repeated over the draft (owner 2026-11-27: on a phone it pushed the draft off screen).
-    // The title only says TISA BOT followed it; the order stays in a hover tooltip.
+    // The title only says TISA Agent followed it; the order stays in a hover tooltip.
     var head = x.instruction ? tt("ib.dr_cmd") : tt("ib.dr_ready");
     var tip = x.instruction ? ' title="' + esc(x.instruction) + '"' : "";
     return '<div class="ib-draft"><div class="ib-draft-h">' + I("sparkles") + ' <span' + tip + '>' + esc(head) + '</span></div>' +

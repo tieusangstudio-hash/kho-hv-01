@@ -1,11 +1,11 @@
-"""A plan account its provider LOCKED (terms of service): the breaker that stops TISA BOT moving to the card's next account.
+"""A plan account its provider LOCKED (terms of service): the breaker that stops TISA Agent moving to the card's next account.
 
-2026-12-09 (owner): a TISA BOT user's Antigravity account was locked, with Google's sentence "This service has been
+2026-12-09 (owner): a TISA Agent user's Antigravity account was locked, with Google's sentence "This service has been
 disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product."
 Google's consumer FAQ calls wrapping `agy` in other apps and automated account rotation unsupported. Until now a lock
 read as one more refused run: the account rested 6 hours (aux_engine.cooldown_for, a 403) while the same job ran at
 once on the card's next Google account, and the locked one was tried again 6 hours later. The owner keeps rotation on
-subscription plans and the people who use it accept that risk; this module does what TISA BOT can: not make a lock worse.
+subscription plans and the people who use it accept that risk; this module does what TISA Agent can: not make a lock worse.
 
 The breaker: the first lock seen on a plan card pauses the WHOLE card (every account of it). Chat turns, customer bots,
 workflow steps, team turns and background work then use the next card of the usage order, never another account of
@@ -239,10 +239,10 @@ def _tell(provider: str, account: str, detail: str) -> None:
         import inbox
         import localefmt
         inbox.add(localefmt.chu(
-            f"{name}: {vi_acc} vừa bị nhà cung cấp khoá (báo vi phạm điều khoản). TISA BOT đã tạm ngắt cả thẻ {name} và "
+            f"{name}: {vi_acc} vừa bị nhà cung cấp khoá (báo vi phạm điều khoản). TISA Agent đã tạm ngắt cả thẻ {name} và "
             "KHÔNG tự chuyển sang tài khoản khác của thẻ này; việc mới chạy bằng model kế tiếp trong thứ tự (nếu có). "
             f"Nên làm: kháng nghị theo email của nhà cung cấp. {vi_do}" + (f" Chi tiết: {detail}" if detail else ""),
-            f"{name}: {en_acc} was just locked by its provider (a terms of service violation). TISA BOT paused the whole "
+            f"{name}: {en_acc} was just locked by its provider (a terms of service violation). TISA Agent paused the whole "
             f"{name} card and will NOT move to another account of it; new work runs on the next model in the order "
             f"(if any). What to do: appeal through the provider's email. {en_do}"
             + (f" Details: {detail}" if detail else "")),

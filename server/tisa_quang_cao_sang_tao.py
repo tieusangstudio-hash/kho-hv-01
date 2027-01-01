@@ -37,7 +37,7 @@ MAX_ANH_BYTE = 25 * 1024 * 1024
 MAX_VIDEO_BYTE = 600 * 1024 * 1024
 CHO_TOI_DA = 240
 
-LUAT_HINH = ("\n\n(Đây là việc từ trang Quảng Cáo của TISA BOT. TRƯỚC HẾT đọc bộ não của doanh nghiệp (00-DOC-TRUOC, 01-ho-so, 02-kien-thuc) để hiểu ĐÚNG sản phẩm, "
+LUAT_HINH = ("\n\n(Đây là việc từ trang Quảng Cáo của TISA Agent. TRƯỚC HẾT đọc bộ não của doanh nghiệp (00-DOC-TRUOC, 01-ho-so, 02-kien-thuc) để hiểu ĐÚNG sản phẩm, "
              "khách hàng, màu sắc, giọng thương hiệu và quy tắc. Chỉ trả lời bằng MỘT khối JSON đúng khuôn, không giải thích thêm, không tạo ảnh, không đăng gì, không chạm vào tài khoản quảng cáo.)")
 
 
@@ -147,7 +147,7 @@ def _brief(d: dict, vai: str, folder: str, cs: dict) -> str:
     tang = next((t for t in A.TANG if t["id"] == int(d.get("tang") or 3)), A.TANG[2])
     sp = A._cat(d.get("san_pham"), 900)
     pa = d.get("pa") if isinstance(d.get("pa"), dict) else {}
-    L = ["Giao cho %s: làm %s cho quảng cáo %s, theo phiếu từ trang Quảng Cáo của TISA BOT." % (cs["ten"], "ẢNH" if vai == "thiet-ke" else "VIDEO", Q.NEN.get(nen, nen)),
+    L = ["Giao cho %s: làm %s cho quảng cáo %s, theo phiếu từ trang Quảng Cáo của TISA Agent." % (cs["ten"], "ẢNH" if vai == "thiet-ke" else "VIDEO", Q.NEN.get(nen, nen)),
          "", "BƯỚC 1 (bắt buộc): ĐỌC BỘ NÃO trước khi làm: 00-DOC-TRUOC, muc-luc, 01-ho-so (sản phẩm, khách hàng, thương hiệu), 02-kien-thuc. Làm ĐÚNG sản phẩm, giá, giọng và quy tắc ở đó. Thiếu thông tin thì ghi rõ chỗ thiếu, đừng bịa.",
          "", "TẦNG PHỄU %d: %s (%s). Mục tiêu: %s" % (tang["id"], tang["ten"], tang["khach"], tang["muc_tieu"]), "SẢN PHẨM, DỊCH VỤ: " + sp]
     for nhan, k in (("Khách hàng mục tiêu", "khach"), ("Điểm khác biệt", "khac_biet"), ("Phong cách hình", "phong_cach")):
@@ -170,7 +170,7 @@ def _brief(d: dict, vai: str, folder: str, cs: dict) -> str:
         L += ["", "CẦN %d ẢNH (tỉ lệ %s):" % (len(mm), "dọc 9:16" if d.get("ty_le") == "portrait" else "vuông 1:1")]
         for i, m in enumerate(mm, 1):
             L.append("%d. Ý chính: %s | Chữ in trên ảnh: %s | Mô tả: %s" % (i, A._cat(m.get("y"), 200) or "(theo bài)", A._cat(m.get("chu"), 90) or "(không)", A._cat(m.get("mo_ta"), 350) or "(chưa có)"))
-        L += ["", "Dùng công cụ tạo ảnh của TISA BOT (tạo ảnh bằng ChatGPT) nếu có. Chữ tiếng Việt trên ảnh phải đúng dấu, kiểm lại từng ảnh. Đưa 2 phương án nếu được."]
+        L += ["", "Dùng công cụ tạo ảnh của TISA Agent (tạo ảnh bằng ChatGPT) nếu có. Chữ tiếng Việt trên ảnh phải đúng dấu, kiểm lại từng ảnh. Đưa 2 phương án nếu được."]
     else:
         cc = [c for c in (d.get("muc") or []) if isinstance(c, dict)][:12]
         do_dai = A.so_giay(d.get("do_dai"))

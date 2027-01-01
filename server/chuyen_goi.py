@@ -1,6 +1,6 @@
 """Hết lượt giữa chừng thì gói kế tiếp LÀM TIẾP, không đứng yên (V5.31, 30/12/2026).
 
-Học viên báo: gói Claude 1 hết lượt mà TISA BOT không tự sang gói Claude 2, chuyển tay cũng không chạy, việc đứng im.
+Học viên báo: gói Claude 1 hết lượt mà TISA Agent không tự sang gói Claude 2, chuyển tay cũng không chạy, việc đứng im.
 Dựng lại bằng máy chủ Claude giả thì thấy hai chỗ hỏng:
 
 1. Claude Code có vài câu báo hết lượt mà bộ nhận dạng chưa biết ("You've hit your Opus limit", "You're out of usage
@@ -13,7 +13,7 @@ Dựng lại bằng máy chủ Claude giả thì thấy hai chỗ hỏng:
 
 Chống làm trùng, hai lớp:
 - Khối bàn giao kể đúng những việc đã làm kèm kết quả và dặn không gọi lại.
-- `mot_lan`: thao tác RA NGOÀI (gửi tin, đăng bài, tạo đơn) đi qua cổng công cụ của TISA BOT mà lần chạy trước đã làm xong thì lần làm
+- `mot_lan`: thao tác RA NGOÀI (gửi tin, đăng bài, tạo đơn) đi qua cổng công cụ của TISA Agent mà lần chạy trước đã làm xong thì lần làm
   tiếp nhận lại kết quả cũ, không gọi thật lần hai. Chỉ có tác dụng ở lần làm TIẾP; lượt thường không đổi gì.
 
 Module không import main.
@@ -36,7 +36,7 @@ MO = "<!-- TISA_LAM_TIEP -->"
 DONG = "<!-- /TISA_LAM_TIEP -->"
 _KHOI_RE = re.compile(r"\s*" + re.escape(MO) + r".*?" + re.escape(DONG), re.S)
 _KET_QUA_MAX = 2000
-_GIU_S = 26 * 3600       # quá hạn này thì sổ của một phiên bỏ đi (giờ mở lại xa nhất mà TISA BOT tự chạy là 24 giờ)
+_GIU_S = 26 * 3600       # quá hạn này thì sổ của một phiên bỏ đi (giờ mở lại xa nhất mà TISA Agent tự chạy là 24 giờ)
 
 
 def bat() -> bool:

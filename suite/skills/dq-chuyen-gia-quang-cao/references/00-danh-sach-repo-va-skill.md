@@ -25,7 +25,7 @@ Thang độ tin cậy: Cao = có cấu trúc rõ, đọc được nội dung g�
 
 | # | Nguồn | URL | Sao | Tin cậy | Nên lấy gì |
 |---|---|---|---|---|---|
-| 11 | AgriciDaniel/claude-ads | https://github.com/AgriciDaniel/claude-ads | 11,1k | Vừa | Triết lý kiểm tra: mỗi mục ra "đạt / không đạt / chưa biết / không áp dụng", dữ liệu thiếu thì ghi "chưa biết", không đoán. Mặc định chỉ đọc, thay đổi tài khoản chỉ ở dạng bản nháp. Rất hợp nguyên tắc "chủ duyệt" của TISA BOT |
+| 11 | AgriciDaniel/claude-ads | https://github.com/AgriciDaniel/claude-ads | 11,1k | Vừa | Triết lý kiểm tra: mỗi mục ra "đạt / không đạt / chưa biết / không áp dụng", dữ liệu thiếu thì ghi "chưa biết", không đoán. Mặc định chỉ đọc, thay đổi tài khoản chỉ ở dạng bản nháp. Rất hợp nguyên tắc "chủ duyệt" của TISA Agent |
 | 12 | alirezarezvani/claude-skills | https://github.com/alirezarezvani/claude-skills | 30,1k | Vừa | Tách `paid-ads` (chiến lược chiến dịch) khỏi `ad-creative` (chỉ viết nội dung): cách chia việc cho chuyên viên |
 | 13 | openclaudia/openclaudia-skills | https://github.com/openclaudia/openclaudia-skills | 746 | Vừa | Có `facebook-ads`, `google-ads`, `video-ad-analysis`, `google-ads-report`: tham khảo cấu trúc báo cáo |
 | 14 | kostja94/marketing-skills | https://github.com/kostja94/marketing-skills | 1,1k | Vừa | Nhánh `meta-ads` (Pixel, Conversions API, lookalike): checklist thiết lập đo lường |

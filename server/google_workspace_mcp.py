@@ -2,9 +2,9 @@
 
 Why this exists (2026-11-27). Google made its Workspace MCP servers and its Workspace CLI (`gwscli`) generally available
 on 2026-11-24. The CLI is a terminal client for these same servers: every `gwscli <service> <action>` is a `tools/call`
-on `https://<service>mcp.googleapis.com/mcp/v1`. TISA BOT is an MCP hub, so it talks to the servers directly instead of
+on `https://<service>mcp.googleapis.com/mcp/v1`. TISA Agent is an MCP hub, so it talks to the servers directly instead of
 running the CLI in a shell: the hub's permission levels, audit and rate limit stay in front of every call, every brain
-gets the tools, and sign-in goes through TISA BOT's own OAuth page, which works on a VPS behind a domain. `gwscli auth
+gets the tools, and sign-in goes through TISA Agent's own OAuth page, which works on a VPS behind a domain. `gwscli auth
 login` needs a browser on the machine that runs it (a local listener on 127.0.0.1), the dead end the community
 `workspace-mcp` card had.
 
@@ -266,7 +266,7 @@ async def _run(spec, svc, tool: str, arguments: dict, extra: dict | None = None,
     auth = await _auth(spec)
     if not auth:
         return ("ERROR: Google Workspace is not signed in. Ask the owner to press Connect (or Reconnect) on this "
-                "connection in TISA BOT's Connections page.")
+                "connection in TISA Agent's Connections page.")
     async with _client() as client:
         status, obj = await _post(client, url, "tools/call", params, tool, auth)
         if status == 401:

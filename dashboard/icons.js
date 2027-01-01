@@ -24,7 +24,7 @@
   var RAW = window.LucideIcons || {};
   var FALLBACK = "circle-help";
 
-  // ---- Icon RIÊNG của TISA BOT (không có trong Lucide) ----------------------------------
+  // ---- Icon RIÊNG của TISA Agent (không có trong Lucide) ----------------------------------
   // "tisa-pet" là chính khuôn mặt linh vật: thân tròn cam, vành quỹ đạo mảnh, và đôi mắt
   // LIẾC chéo lên phải - đúng dáng của con pet ở mép màn hình và của dấu ấn trên thanh bên.
   // Trước đây trang Linh vật mượn mặt cười chung của Lucide, nên cái tab dẫn tới con pet lại
@@ -171,7 +171,7 @@
     // official Zalo mark (the "Zalo" word in its speech bubble). Then, same day: "zalo cắt cho nét vào đừng để nền trắng
     // như vậy thiếu chuyên nghiệp": logos/zalo-mark.png is that mark cut out of the white ground of logos/zalo.png
     // (white turned to transparency, edges kept smooth) and cropped tight, so it fills its box like Messenger's.
-    // TISA BOT giữ dấu Zalo riêng của TISA (khung xanh chữ "Zalo") khi gộp lõi 0.704: không đổi icon giao diện TISA.
+    // TISA Agent giữ dấu Zalo riêng của TISA (khung xanh chữ "Zalo") khi gộp lõi 0.704: không đổi icon giao diện TISA.
     zalo: {
       nhan: "Zalo",
       mau: "#0068FF",

@@ -11,7 +11,7 @@ import importlib, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 
 def co(m):
-    if m in ("faster_whisper", "onnxruntime"):       # bộ nghe TISA BOT đã tải sẵn cũng tính là có
+    if m in ("faster_whisper", "onnxruntime"):       # bộ nghe TISA Agent đã tải sẵn cũng tính là có
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         try:
             import bo_nghe

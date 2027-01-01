@@ -1,7 +1,7 @@
 """tisa_cf_dang_nhap.py - lấy quyền Cloudflare bằng MỘT lần bấm Cho phép (V5.11, chủ 25/12/2026: "bấm vô là nó tự làm tự triển khai").
 
 Trước đây muốn dựng Trạm phải có token API: người dùng tự tạo, hoặc nhờ Đạt Đấu Nối mở trình duyệt làm giúp. Giờ dùng wrangler, công cụ chính thức
-của Cloudflare: nó mở trang Cloudflare, người dùng bấm Allow, TISA BOT nhận một quyền ngắn hạn để tự dựng Trạm bằng API. Dựng xong là trả quyền
+của Cloudflare: nó mở trang Cloudflare, người dùng bấm Allow, TISA Agent nhận một quyền ngắn hạn để tự dựng Trạm bằng API. Dựng xong là trả quyền
 (wrangler logout) và xóa thư mục tạm. Mọi thứ nằm trong một thư mục riêng, KHÔNG đụng lượt đăng nhập wrangler sẵn có của máy.
 
 Không chạy được (máy không có Node, mạng chặn, quá giờ) thì báo LoiDangNhap: trang Nhiều máy chuyển sang nhờ Đạt Đấu Nối thao tác trên trình duyệt."""

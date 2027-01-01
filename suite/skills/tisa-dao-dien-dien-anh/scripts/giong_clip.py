@@ -40,7 +40,7 @@ def ff():
             import imageio_ffmpeg
             p = imageio_ffmpeg.get_ffmpeg_exe()
         except Exception:
-            dung("không thấy ffmpeg. Chạy script bằng Python của TISA BOT, hoặc cài ffmpeg.")
+            dung("không thấy ffmpeg. Chạy script bằng Python của TISA Agent, hoặc cài ffmpeg.")
     return p
 
 

@@ -55,7 +55,7 @@ def cau_lenh(b: dict, cau: str) -> str:
     return (
         "BÀI LÀM CỦA CHẶNG NÀY (đầy đủ):\n" + _cat(b.get("du_lieu"), 30000) + "\n\n"
         "KỸ NĂNG ĐANG CÓ TRÊN MÁY HỌC VIÊN (chỉ được chọn trong danh sách này, ghi đúng slug):\n" + ds_kn + "\n\n"
-        "VIỆC: Thiết kế CỘNG SỰ AI trong TISA BOT để làm việc thật cho doanh nghiệp này, dựa trên bài làm của chặng trên và hồ sơ học viên. "
+        "VIỆC: Thiết kế CỘNG SỰ AI trong TISA Agent để làm việc thật cho doanh nghiệp này, dựa trên bài làm của chặng trên và hồ sơ học viên. "
         "KHUNG VAI TRÒ của chặng: " + vai + ". Việc chính: " + viec + ". Kỹ năng nên có nếu máy có: " + (kn_goi_y or "tùy việc") + ".\n"
         "Đề xuất 1 cộng sự chính theo đúng khung; chỉ thêm cộng sự thứ 2 nếu bài làm cho thấy rõ một mảng việc khác cần người riêng.\n"
         "YÊU CẦU CHẤT LƯỢNG:\n"

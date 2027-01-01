@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Ghi hồ sơ một web vào bộ não để trang "Quản lý web" của TISA BOT tự nhận (nút "Tìm web đã tạo" quét 04-ket-qua).
+"""Ghi hồ sơ một web vào bộ não để trang "Quản lý web" của TISA Agent tự nhận (nút "Tìm web đã tạo" quét 04-ket-qua).
 Dùng: python3 ghi-chep-web.py --bo-nao <thư mục bộ não> --ten "Tên web" --link https://... [--ten-mien https://...] [--thu-muc-ma <đường dẫn mã nguồn>] [--ten-web "Tên hiện trên thẻ"] [--nen-tang Cloudflare] [--ghi-chu "..."]
---thu-muc-ma QUAN TRỌNG với web mẫu (Web CRM, Lead Page & Sale Page): TISA BOT dựa vào đường dẫn này để biết hồ sơ thuộc thẻ nào ở trang Quản lý web, rồi tự cập nhật tên miền, tên web, SEO trên thẻ đó.
-Ghi lại mỗi lần đổi tên miền hay tên web (ghi hồ sơ mới, TISA BOT lấy hồ sơ mới nhất).
+--thu-muc-ma QUAN TRỌNG với web mẫu (Web CRM, Lead Page & Sale Page): TISA Agent dựa vào đường dẫn này để biết hồ sơ thuộc thẻ nào ở trang Quản lý web, rồi tự cập nhật tên miền, tên web, SEO trên thẻ đó.
+Ghi lại mỗi lần đổi tên miền hay tên web (ghi hồ sơ mới, TISA Agent lấy hồ sơ mới nhất).
 Ghi vào: <bộ não>/04-ket-qua/web/<ngày>-<tên>/ghi-chep.md . Không ghi khóa hay mật khẩu."""
 import argparse
 import datetime

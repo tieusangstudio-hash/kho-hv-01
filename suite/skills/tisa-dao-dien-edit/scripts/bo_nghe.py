@@ -1,6 +1,6 @@
 """Bộ nghe lời nói (faster-whisper) cho các script dựng video.
 
-Máy đã có bộ nghe offline của TISA BOT (VPS tự tải sẵn, hoặc đã bấm Cài bộ nghe) thì dùng luôn thư viện và mô hình đó, khỏi tải lại khoảng 1 GB.
+Máy đã có bộ nghe offline của TISA Agent (VPS tự tải sẵn, hoặc đã bấm Cài bộ nghe) thì dùng luôn thư viện và mô hình đó, khỏi tải lại khoảng 1 GB.
 Không có thì dùng faster-whisper cài bằng pip như thường.
 """
 import importlib
@@ -10,15 +10,15 @@ from pathlib import Path
 
 
 def _kho():
-    """Các chỗ TISA BOT đặt bộ nghe: lib/ là thư viện, models/ là mô hình."""
+    """Các chỗ TISA Agent đặt bộ nghe: lib/ là thư viện, models/ là mô hình."""
     ds = [os.environ.get("TISA_BO_NGHE"), os.path.join(os.environ["TISA_STATE_DIR"], "local-ear") if os.environ.get("TISA_STATE_DIR") else None]
-    ds += [str(p / "server" / "local-ear") for p in list(Path(sys.executable).parents)[:4]]      # <TISA BOT>/.venv/bin/python
+    ds += [str(p / "server" / "local-ear") for p in list(Path(sys.executable).parents)[:4]]      # <TISA Agent>/.venv/bin/python
     ds += [str(Path.home() / "TISABot" / "server" / "local-ear"), "/opt/TISABot/server/local-ear", "/data/local-ear"]
     return [Path(d) for d in dict.fromkeys(x for x in ds if x) if os.path.isdir(d)]
 
 
 def san_sang(mon="faster_whisper"):
-    """True nếu nạp được `mon` (faster_whisper, hay onnxruntime đi kèm nó). Thư viện của TISA BOT đứng cuối sys.path nên không thay gói nào máy đang có."""
+    """True nếu nạp được `mon` (faster_whisper, hay onnxruntime đi kèm nó). Thư viện của TISA Agent đứng cuối sys.path nên không thay gói nào máy đang có."""
     try:
         importlib.import_module(mon)
         return True
@@ -74,7 +74,7 @@ def mo(ten="small", device="cpu", compute_type="auto", **kw):
         raise ImportError("Chưa có bộ nghe faster-whisper")
     from faster_whisper import WhisperModel
     if compute_type == "auto" and device == "cpu" and _may_nho():
-        compute_type = "int8"       # nhẹ bộ nhớ nhất, cùng kiểu với bộ nghe của TISA BOT
+        compute_type = "int8"       # nhẹ bộ nhớ nhất, cùng kiểu với bộ nghe của TISA Agent
     kho = None if os.path.isdir(ten) else co_mo_hinh(ten)
     if kho:
         kw["download_root"] = kho

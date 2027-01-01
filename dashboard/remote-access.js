@@ -36,7 +36,7 @@
     }).join(", ");
   }
   // Opened through the domain (not 127.0.0.1): ask Cloudflare which data centre this browser reached. /cdn-cgi/trace is
-  // served by Cloudflare itself on every proxied hostname, so it never touches TISA BOT.
+  // served by Cloudflare itself on every proxied hostname, so it never touches TISA Agent.
   function hoiTramTrinhDuyet() {
     if (_coloHoi) return;
     _coloHoi = true;
@@ -116,7 +116,7 @@
       h += '<div class="ra-warn">' + esc(t("ra.mismatch", { svc: svc })) + "</div>";
     });
     // 27/11/2026 (chủ: Cloudflare miễn phí có lúc đưa tên miền đi vòng qua châu Âu nên chậm): nói rõ đường đi thật.
-    // Hai chặng: máy chạy TISA BOT nối vào trạm nào (log cloudflared), và trình duyệt đang xem vào trạm nào (/cdn-cgi/trace).
+    // Hai chặng: máy chạy TISA Agent nối vào trạm nào (log cloudflared), và trình duyệt đang xem vào trạm nào (/cdn-cgi/trace).
     if (st.state === "running" && st.mode !== "tailscale" && (st.locations || []).length) {
       h += '<div class="ra-hint">' + esc(t("ra.loc_tunnel", { tram: tenTram(st.locations) })) + "</div>";
     }

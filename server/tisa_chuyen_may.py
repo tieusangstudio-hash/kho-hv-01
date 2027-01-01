@@ -1,15 +1,15 @@
-"""tisa_chuyen_may.py - Chuyển TISA BOT sang máy khác hoặc VPS bằng MỘT file (V2.76, chủ chốt 10/11/2026).
+"""tisa_chuyen_may.py - Chuyển TISA Agent sang máy khác hoặc VPS bằng MỘT file (V2.76, chủ chốt 10/11/2026).
 
 Chủ dặn: "chuyển qua phải đi kèm toàn bộ hệ thống MCP với API, bộ não và các thiết lập để không mất thời gian setup lại".
 
-Gói gồm mọi thứ TISA BOT tự sinh ra trên máy cũ, tức mọi tệp KHÔNG thuộc mã nguồn (git không theo dõi):
+Gói gồm mọi thứ TISA Agent tự sinh ra trên máy cũ, tức mọi tệp KHÔNG thuộc mã nguồn (git không theo dõi):
 - mọi bộ não (BRAINS_DIR), kể cả skill, cộng sự, quy trình, trí nhớ, tệp đính kèm;
 - settings.json kèm `.secret_key` (khoá API, token kênh, MCP đều mã hoá bằng khoá này, thiếu nó là mất hết);
 - mcp_servers.json, .oauth_mcp.json, .hub_token, kết nối kênh, chatbot, lịch sử chat, việc định kỳ, webhook, mọi CSDL;
-- plugin, gói Store, ảnh đại diện, connector-home (phiên đăng nhập Zalo...), tệp .env của TISA BOT;
+- plugin, gói Store, ảnh đại diện, connector-home (phiên đăng nhập Zalo...), tệp .env của TISA Agent;
 - dữ liệu Đội Quân AI (DOI_QUAN_HOME) và tệp .env của nó (DOI_QUAN_ENV).
-CHỈ MANG DỮ LIỆU. Chương trình TISA BOT (mã nguồn, giao diện, tài liệu, công cụ) KHÔNG BAO GIỜ đi trong gói: máy mới giữ nguyên bản
-đang cài của nó. Bản ghi tên bản TISA BOT của máy cũ nằm trong kê khai để máy mới đối chiếu: máy mới thấp bản hơn máy cũ thì
+CHỈ MANG DỮ LIỆU. Chương trình TISA Agent (mã nguồn, giao diện, tài liệu, công cụ) KHÔNG BAO GIỜ đi trong gói: máy mới giữ nguyên bản
+đang cài của nó. Bản ghi tên bản TISA Agent của máy cũ nằm trong kê khai để máy mới đối chiếu: máy mới thấp bản hơn máy cũ thì
 dừng, yêu cầu cập nhật trước, vì dữ liệu của bản mới không nên đặt vào chương trình bản cũ.
 (V2.78: bản cũ hơn từng gói cả mã nguồn của máy cũ khi máy không có git, áp dụng xong là chương trình máy mới bị thay bằng bản cũ.)
 
@@ -18,7 +18,7 @@ máy cũ đang chạy. Chủ thử xong mới trỏ tên miền Cloudflare về 
 
 V3.11 (chủ báo 18/11/2026, sau khi chuyển thật lần đầu): (1) máy mới KHÔNG được tự nối lại đường hầm Cloudflare của máy cũ (settings mang theo cả token đường hầm,
 nên hai máy cùng trả lời một tên miền, chủ thấy lúc dữ liệu máy cũ lúc dữ liệu máy mới, tưởng là "đồng bộ" và "mất hết"); (2) gói mang thêm các kết nối MCP nằm ngoài
-thư mục TISA BOT (Claude Code ~/.claude.json, Codex ~/.codex/config.toml), máy mới chỉ THÊM cái chưa có, không ghi đè.
+thư mục TISA Agent (Claude Code ~/.claude.json, Codex ~/.codex/config.toml), máy mới chỉ THÊM cái chưa có, không ghi đè.
 
 Không mang: mã nguồn (máy mới giữ bản của nó), .venv, node_modules, bộ nhớ đệm, nhật ký, pid, phiên đăng nhập web cũ, đường dẫn
 chương trình riêng của máy cũ, và đăng nhập gói Claude / ChatGPT của máy cũ (đăng nhập lại 1 lần trên máy mới).
@@ -33,7 +33,7 @@ máy cũ thành đường dẫn máy mới trong tệp cấu hình và CSDL.
 
 Dùng được từ dòng lệnh cho VPS (file lớn, chép bằng scp):
     python server/tisa_chuyen_may.py dong-goi <file-ra> [--kho=hinh_anh,video,am_thanh,lam_tiep,lon_khac | --tat-ca-kho]   (hỏi mật khẩu; mặc định chỉ NỀN TẢNG)
-    python server/tisa_chuyen_may.py nhan <file.tisapack>         (hỏi mật khẩu, rồi khởi động lại TISA BOT)
+    python server/tisa_chuyen_may.py nhan <file.tisapack>         (hỏi mật khẩu, rồi khởi động lại TISA Agent)
 """
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ CHE_DO_THU = VIEC / "che-do-thu.json"
 
 
 def la_ma_nguon_goc(rel: str) -> bool:
-    """Tệp trong thư mục cài TISA BOT có phải CHƯƠNG TRÌNH (không mang) không. Chỉ .env và thư mục lạ của riêng máy là dữ liệu."""
+    """Tệp trong thư mục cài TISA Agent có phải CHƯƠNG TRÌNH (không mang) không. Chỉ .env và thư mục lạ của riêng máy là dữ liệu."""
     p = [x for x in rel.replace("\\", "/").split("/") if x]
     if not p:
         return True
@@ -208,9 +208,9 @@ def giai_ma(nguon: Path, dich: Path, mat_khau: str) -> None:
     with open(nguon, "rb") as f, open(dich, "wb") as ra:
         dau = f.read(len(MAGIC) + 1 + 16 + 8 + 4)
         if len(dau) < 37 or not dau.startswith(MAGIC):
-            raise ValueError("Đây không phải file chuyển máy của TISA BOT.")
+            raise ValueError("Đây không phải file chuyển máy của TISA Agent.")
         if dau[len(MAGIC)] != PHIEN_BAN:
-            raise ValueError("File được tạo bởi bản TISA BOT khác, hãy cập nhật TISA BOT rồi thử lại.")
+            raise ValueError("File được tạo bởi bản TISA Agent khác, hãy cập nhật TISA Agent rồi thử lại.")
         muoi, goc = dau[9:25], dau[25:33]
         aes = AESGCM(_khoa_tu_mat_khau(mat_khau, muoi))
         so, het = 0, False
@@ -300,7 +300,7 @@ def _trong(p: str, goc: str) -> bool:
 def danh_sach() -> list:
     """Mọi tệp sẽ vào gói: [(đường dẫn thật, tên trong gói)].
 
-    goc/...         tệp riêng của máy nằm trong thư mục cài TISA BOT (.env, plugin, công cụ tự thêm...)
+    goc/...         tệp riêng của máy nằm trong thư mục cài TISA Agent (.env, plugin, công cụ tự thêm...)
     trang-thai/...  thư mục trạng thái (settings, khoá, CSDL, kết nối MCP, chatbot) - máy mới đặt vào TISA_STATE_DIR của nó
     bo-nao/...      mọi bộ não - máy mới đặt vào BRAINS_DIR của nó
     doi-quan-home/, doi-quan-env/  dữ liệu và cấu hình Đội Quân AI
@@ -564,9 +564,9 @@ def dong_goi(mat_khau: str, ra: Path, bao=None, chon=(), bo_tien_to=(), loc=None
             "can_cho_may_moi": can_cho_may_moi(ra.stat().st_size)}
 
 
-# ---------------------------------------------------------------- MCP nằm ngoài thư mục TISA BOT (V3.11)
-# Chủ báo máy mới thiếu MCP: TISA BOT dùng cả kết nối riêng của nó (mcp_servers.json, đã vào gói) lẫn kết nối "sẵn có của máy" do Claude Code
-# (~/.claude.json) và Codex (~/.codex/config.toml) giữ. Hai nơi sau không nằm trong thư mục TISA BOT nên bản V2.76 không mang.
+# ---------------------------------------------------------------- MCP nằm ngoài thư mục TISA Agent (V3.11)
+# Chủ báo máy mới thiếu MCP: TISA Agent dùng cả kết nối riêng của nó (mcp_servers.json, đã vào gói) lẫn kết nối "sẵn có của máy" do Claude Code
+# (~/.claude.json) và Codex (~/.codex/config.toml) giữ. Hai nơi sau không nằm trong thư mục TISA Agent nên bản V2.76 không mang.
 _RE_MCP_CODEX = re.compile(r'^\[mcp_servers\.("[^"]+"|[^\].]+)(?:\.[^\]]+)?\]\s*$')
 
 
@@ -684,7 +684,7 @@ def ap_mcp_may(nguon: Path, cap: list) -> dict:
                     shutil.copy2(cf, cf.with_name(f"config.toml.truoc-chuyen-may-{gio}"))
                 cf.parent.mkdir(parents=True, exist_ok=True)
                 with open(cf, "a", encoding="utf-8") as f:
-                    f.write(("\n" if ht and not ht.endswith("\n") else "") + "\n# --- thêm từ máy cũ khi chuyển máy (TISA BOT) ---\n" + "\n".join(k for _, k in them))
+                    f.write(("\n" if ht and not ht.endswith("\n") else "") + "\n# --- thêm từ máy cũ khi chuyển máy (TISA Agent) ---\n" + "\n".join(k for _, k in them))
                 for t, k in them:
                     ra["them"].append("Codex: " + t)
                     m = re.search(r'command\s*=\s*"([^"]+)"', k)
@@ -738,7 +738,7 @@ def nhan(file: Path, mat_khau: str, bao=None) -> dict:
             except KeyError:
                 raise ValueError("File thiếu phần kê khai, không phải gói chuyển máy hợp lệ.")
             if ke_khai.get("loai") != "tisa-chuyen-may":
-                raise ValueError("File không phải gói chuyển máy của TISA BOT.")
+                raise ValueError("File không phải gói chuyển máy của TISA Agent.")
             ds = [m for m in z.infolist() if not m.is_dir() and m.filename != "tisa-chuyen-may.json"]
             bo_qua = 0
             khong_ghi = []
@@ -760,7 +760,7 @@ def nhan(file: Path, mat_khau: str, bao=None) -> dict:
                     if mode & 0o111 and os.name != "nt":
                         os.chmod(dich, mode | 0o600)            # giữ quyền chạy của tập lệnh (zip không tự giữ khi giải nén)
                     elif dau_goi != "bo-nao" and os.name != "nt":
-                        os.chmod(dich, 0o600)                   # mật khẩu, khóa kết nối, hội thoại: chỉ tài khoản chạy TISA BOT đọc được
+                        os.chmod(dich, 0o600)                   # mật khẩu, khóa kết nối, hội thoại: chỉ tài khoản chạy TISA Agent đọc được
                 except OSError:
                     khong_ghi.append(m.filename)                # Windows: tên không hợp lệ hoặc đường dẫn quá dài; một tệp lỗi không làm hỏng cả gói
                     continue
@@ -795,8 +795,8 @@ def hen_ap_dung(khoi_dong_lai: bool = True, dong_y_quay_lai: bool = False, dong_
         raise ValueError("Chưa có dữ liệu nhận về để áp dụng.")
     tom = json.loads((VIEC / "cho-ap-dung-tom-tat.json").read_text(encoding="utf-8"))
     if tom.get("so_sanh_ban") == "may-nay-cu-hon" and not dong_y_ban_cu:
-        raise ValueError(f"Máy này đang chạy TISA BOT bản {tom.get('ban_may_nay')}, thấp hơn máy cũ (bản {tom.get('ban_may_cu')}). "
-                         "Hãy cập nhật TISA BOT trên máy này lên bản mới nhất (menu Hệ thống, Cập nhật), rồi tải file lên lại. "
+        raise ValueError(f"Máy này đang chạy TISA Agent bản {tom.get('ban_may_nay')}, thấp hơn máy cũ (bản {tom.get('ban_may_cu')}). "
+                         "Hãy cập nhật TISA Agent trên máy này lên bản mới nhất (menu Hệ thống, Cập nhật), rồi tải file lên lại. "
                          "Dữ liệu của bản mới không nên đặt vào chương trình bản cũ.")
     if tom.get("cung_may") and not dong_y_quay_lai:
         raise ValueError("Gói này được tạo từ CHÍNH máy này, áp dụng sẽ đưa dữ liệu quay về lúc "
@@ -809,7 +809,7 @@ def hen_ap_dung(khoi_dong_lai: bool = True, dong_y_quay_lai: bool = False, dong_
         import tisa_khoi_dong_lai
         tisa_khoi_dong_lai.hen_khoi_dong_lai("chuyển máy: áp dụng dữ liệu máy cũ")
     except Exception as e:  # noqa: BLE001
-        raise ValueError(f"Đã nhận dữ liệu nhưng chưa khởi động lại được ({e}). Hãy tắt rồi mở lại TISA BOT.")
+        raise ValueError(f"Đã nhận dữ liệu nhưng chưa khởi động lại được ({e}). Hãy tắt rồi mở lại TISA Agent.")
 
 
 # ---------------------------------------------------------------- áp dụng (đầu lần khởi động mới)
@@ -1014,7 +1014,7 @@ def hen_khoi_phuc() -> None:
         import tisa_khoi_dong_lai
         tisa_khoi_dong_lai.hen_khoi_dong_lai("chuyển máy: khôi phục bản trước")
     except Exception as e:  # noqa: BLE001
-        raise ValueError(f"Đã hẹn khôi phục nhưng chưa khởi động lại được ({e}). Hãy tắt rồi mở lại TISA BOT.")
+        raise ValueError(f"Đã hẹn khôi phục nhưng chưa khởi động lại được ({e}). Hãy tắt rồi mở lại TISA Agent.")
 
 
 def _khoi_phuc(nguon: Path) -> int:
@@ -1182,7 +1182,7 @@ def _ap_dung_goi() -> None:
             pass
 
 
-# ---------------------------------------------------------------- MCP của chính TISA BOT sau khi đổi máy (V3.11)
+# ---------------------------------------------------------------- MCP của chính TISA Agent sau khi đổi máy (V3.11)
 _RE_PY = re.compile(r"[\\/]\.venv[\\/](?:bin|Scripts)[\\/]python(?:3(?:\.\d+)?)?(?:\.exe)?$", re.I)
 
 
@@ -1201,7 +1201,7 @@ def _ghi_mcp_tisa(p: Path, d: dict) -> None:
 
 
 def sua_lenh_mcp_tisa() -> dict:
-    """Kết nối MCP kiểu stdio của TISA BOT (mcp_servers.json) chạy bằng Python của môi trường cài đặt: .venv/bin/python trên Mac, .venv\\Scripts\\python.exe
+    """Kết nối MCP kiểu stdio của TISA Agent (mcp_servers.json) chạy bằng Python của môi trường cài đặt: .venv/bin/python trên Mac, .venv\\Scripts\\python.exe
     trên Windows. Đổi hệ điều hành thì đường dẫn đó SAI dù tiền tố đã được đổi (chủ báo thiếu MCP sau khi chuyển Mac sang Windows). Đặt lại đúng cho máy này,
     rồi báo kết nối nào vẫn thiếu chương trình (Node/npx, uvx...). Trả {"da_sua": [...], "thieu": [...]}."""
     ra = {"da_sua": [], "thieu": []}
@@ -1278,7 +1278,7 @@ def _bat_lai_dq() -> bool:
 
 
 def _doi_trang_thai_mcp(ids, bat: bool, loc_zalo: bool = False, tru: tuple = ()) -> list:
-    """Bật/tắt các kết nối MCP của TISA BOT. loc_zalo: chọn mọi kết nối Zalo đang bật (cùng một tài khoản Zalo đăng nhập ở hai máy sẽ đá nhau). `tru`: loại kết nối không đụng tới.
+    """Bật/tắt các kết nối MCP của TISA Agent. loc_zalo: chọn mọi kết nối Zalo đang bật (cùng một tài khoản Zalo đăng nhập ở hai máy sẽ đá nhau). `tru`: loại kết nối không đụng tới.
     Trả danh sách id đã đổi."""
     p, d = _doc_mcp_tisa()
     if not isinstance(d, dict) or not isinstance(d.get("connections"), list):
@@ -1468,9 +1468,9 @@ def kiem_tra_may_moi() -> list:
     if ban_cu and ban_nay:
         vc, vn = _ver(ban_cu), _ver(ban_nay)
         ok = bool(vc and vn and vn >= vc)
-        them("Phiên bản TISA BOT", ok, f"Máy cũ bản {ban_cu}, máy này bản {ban_nay}." + ("" if ok else " Máy này thấp hơn: hãy cập nhật TISA BOT lên bản mới nhất."))
+        them("Phiên bản TISA Agent", ok, f"Máy cũ bản {ban_cu}, máy này bản {ban_nay}." + ("" if ok else " Máy này thấp hơn: hãy cập nhật TISA Agent lên bản mới nhất."))
     else:
-        them("Phiên bản TISA BOT", None, f"Máy này đang chạy bản {ban_nay or 'không rõ'}.")
+        them("Phiên bản TISA Agent", None, f"Máy này đang chạy bản {ban_nay or 'không rõ'}.")
     try:
         nao = [p for p in BRAINS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")] if BRAINS_DIR.is_dir() else []
         so_md = sum(1 for p in nao for _ in p.rglob("*.md")) if nao else 0
@@ -1534,9 +1534,9 @@ def kiem_tra_may_moi() -> list:
             tam.append("sao lưu GitHub")
         them("CÁCH LY khỏi máy cũ", True, "Máy này đang chạy ĐỘC LẬP, đã tạm dừng: " + ", ".join(tam) + ". Dữ liệu anh làm ở máy này không chảy sang máy cũ và ngược lại. Chuyển chính thức ở bước 3 mới bật lại.")
     if d.get("mcp_tisa_sua"):
-        them("MCP của TISA BOT: đã đặt lại chương trình Python cho máy này", True, ", ".join(d["mcp_tisa_sua"]) + ".")
+        them("MCP của TISA Agent: đã đặt lại chương trình Python cho máy này", True, ", ".join(d["mcp_tisa_sua"]) + ".")
     if d.get("mcp_tisa_thieu"):
-        them("MCP của TISA BOT cần cài chương trình", False, "; ".join(d["mcp_tisa_thieu"]) + ". Cài Node.js (npx) hoặc uv (uvx) trên máy này rồi bấm kiểm tra lại.")
+        them("MCP của TISA Agent cần cài chương trình", False, "; ".join(d["mcp_tisa_thieu"]) + ". Cài Node.js (npx) hoặc uv (uvx) trên máy này rồi bấm kiểm tra lại.")
     if d.get("khong_ghi"):
         them("Tệp không chép được", False, f"{d['khong_ghi']} tệp không chép được sang máy này (tên có ký tự Windows không cho, hoặc đường dẫn quá dài). Ví dụ: " + "; ".join(d.get("mau_khong_ghi") or []) + ". Đổi tên ngắn hơn ở máy cũ rồi đóng gói lại nếu cần các tệp đó.")
     if d.get("khac_he_dieu_hanh"):
@@ -1611,7 +1611,7 @@ def chan_qua_ten_mien(req, d) -> str:
     if not t["qua_ten_mien"] or (d or {}).get("xac_nhan_may") is True:
         return ""
     return (f"Anh đang mở trang này qua địa chỉ {t['host'] or '(không rõ)'}, không phải địa chỉ local. Nếu tên miền này đang trỏ về MÁY CŨ thì thao tác này sẽ chạy trên MÁY CŨ "
-            f"và thay dữ liệu máy cũ. Máy đang trả lời tên là \"{t['ten_may']}\". Hãy mở TISA BOT trên chính máy mới bằng http://localhost:cổng rồi làm lại; "
+            f"và thay dữ liệu máy cũ. Máy đang trả lời tên là \"{t['ten_may']}\". Hãy mở TISA Agent trên chính máy mới bằng http://localhost:cổng rồi làm lại; "
             "chỉ khi chắc chắn máy này đúng là máy cần nhận thì tick ô xác nhận máy.")
 
 
@@ -1859,7 +1859,7 @@ def _cli(argv) -> int:
             if kq.get("bo_qua_ma_nguon"):
                 print(f"(Gói của bản cũ có kèm chương trình máy cũ: đã bỏ qua {kq['bo_qua_ma_nguon']} tệp, giữ nguyên chương trình của máy này.)")
             hen_ap_dung(khoi_dong_lai=False)
-            print("Bước cuối: khởi động lại TISA BOT (VPS: sudo systemctl restart <tên dịch vụ TISA BOT>, hoặc tắt rồi mở lại),")
+            print("Bước cuối: khởi động lại TISA Agent (VPS: sudo systemctl restart <tên dịch vụ TISA Agent>, hoặc tắt rồi mở lại),")
             print("dữ liệu máy cũ sẽ được áp dụng ngay đầu lần chạy mới.")
             print("Máy này sẽ CHẠY THỬ: các kênh nhận tin tạm tắt, máy cũ vẫn chạy. Mở trang Chuyển máy chủ để kiểm tra và làm bước trỏ tên miền.")
     except ValueError as e:

@@ -152,8 +152,8 @@ Trước hết đọc bộ não để khỏi hỏi lại điều đã có (sản
 5. **Mẫu và hạn chế:** thích web nào làm mẫu (cho xem URL), không muốn giống ai, hạn chót, có tốn tiền gì (tên miền, ảnh, gói Cloudflare) thì chủ phải duyệt.
 Nếu cần hỏi thêm lượt hai: số trang, cần thanh toán hay đăng nhập không, khách để lại thông tin sẽ lưu ở đâu (CRM trên máy hay đám mây), ai sẽ sửa nội dung về sau, có cần tiếng Anh không.
 
-### 4.2 Gói web mẫu TISA BOT hay dựng mới
-Gói **Web CRM + Lead Page** (gói `tisa.web-crm-lead` của Học Viện TISA; đọc trong `overlay/server/tisa_web_mau.py`): một bộ gồm thư mục `crm/` (Node.js) và `lead/` (trang tĩnh); cài một lần qua trình cài gói của TISA BOT; chạy ngay trên máy chủ (nghe 127.0.0.1, cần Node từ 22.13 trở lên theo mã); nhân bản được thêm 3, 4, 5 trang Lead/Sale (chép `lead/` thành `lead-2`, `lead-3`...), cùng đổ khách vào CRM của bộ; chatbot ghi khách vào CRM hoặc lấy số trong CRM để kết bạn Zalo và nhắn chăm sóc; trang Lead được TISA BOT phát ở `/tisa-web/trang/<slug>/`, form gửi về `/tisa-web/crm-form/<bộ>` chỉ nhận ghi, có giới hạn tần suất, CRM không lộ ra ngoài.
+### 4.2 Gói web mẫu TISA Agent hay dựng mới
+Gói **Web CRM + Lead Page** (gói `tisa.web-crm-lead` của Học Viện TISA; đọc trong `overlay/server/tisa_web_mau.py`): một bộ gồm thư mục `crm/` (Node.js) và `lead/` (trang tĩnh); cài một lần qua trình cài gói của TISA Agent; chạy ngay trên máy chủ (nghe 127.0.0.1, cần Node từ 22.13 trở lên theo mã); nhân bản được thêm 3, 4, 5 trang Lead/Sale (chép `lead/` thành `lead-2`, `lead-3`...), cùng đổ khách vào CRM của bộ; chatbot ghi khách vào CRM hoặc lấy số trong CRM để kết bạn Zalo và nhắn chăm sóc; trang Lead được TISA Agent phát ở `/tisa-web/trang/<slug>/`, form gửi về `/tisa-web/crm-form/<bộ>` chỉ nhận ghi, có giới hạn tần suất, CRM không lộ ra ngoài.
 | Tình huống | Chọn |
 |---|---|
 | Cần bắt khách để lại số, 1 đến 5 trang bán hàng/lead cùng một khuôn, muốn nối ngay CRM và Zalo, chủ ít kỹ thuật | **Gói mẫu**, rồi đổi giao diện bằng kỹ năng `tisa-thiet-ke-web` (8 chủ đề). Luật cứng: không đổi thuộc tính form, `lead-config.js`, cách nối CRM |

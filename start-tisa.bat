@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title Khoi dong TISA BOT
+title Khoi dong TISA Agent
 cd /d "%~dp0"
 
-echo Bat TISA BOT chay NEN - khong con cua so den (port 7777)...
+echo Bat TISA Agent chay NEN - khong con cua so den (port 7777)...
 REM Viec tat instance cu + chay server AN giao het cho start-tisa.vbs (cua so an hoan toan).
 REM Log ghi vao server\tisa.log (mo file do neu can xem loi). Tat server: stop-tisa.bat.
 wscript //nologo start-tisa.vbs

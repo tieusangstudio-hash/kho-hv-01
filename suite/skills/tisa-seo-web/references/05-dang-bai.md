@@ -7,7 +7,7 @@ Chủ nói "đăng luôn bài này" thì chỉ có hiệu lực cho bài đó.
 
 ## Đường đăng theo loại web
 **WordPress**
-1. Nối một lần: chủ vào WordPress > Người dùng > Hồ sơ > Mật khẩu ứng dụng, đặt tên "TISA BOT", bấm Thêm. Em chạy `python scripts/dang_wordpress.py noi https://ten-mien.vn --ten <tên đăng nhập>`, một hộp hiện ra để chủ tự dán. **Không dán mật khẩu vào chat.** Nên dùng tài khoản vai trò Biên tập viên, không cần Quản trị.
+1. Nối một lần: chủ vào WordPress > Người dùng > Hồ sơ > Mật khẩu ứng dụng, đặt tên "TISA Agent", bấm Thêm. Em chạy `python scripts/dang_wordpress.py noi https://ten-mien.vn --ten <tên đăng nhập>`, một hộp hiện ra để chủ tự dán. **Không dán mật khẩu vào chat.** Nên dùng tài khoản vai trò Biên tập viên, không cần Quản trị.
 2. Đưa lên: `python scripts/dang_wordpress.py dang https://ten-mien.vn bai.md --chuyen-muc "..."` (nháp). Thêm `--dang-luon` hoặc `--hen 2027-01-05T08:00:00` khi được phép. Sửa bài cũ: `--id`.
 3. Mở WordPress điền tiêu đề, mô tả cho Google ở ô Yoast hoặc Rank Math.
 Không dùng được mật khẩu ứng dụng (tường lửa chặn) thì đi bằng Trình duyệt TISA, chủ đăng nhập, em dán bài và lưu nháp.

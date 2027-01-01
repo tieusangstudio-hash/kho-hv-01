@@ -1,4 +1,4 @@
-"""Duyệt ổ đĩa, thư mục và tệp trên CHÍNH máy đang chạy TISA BOT (bộ TISA, V2.96).
+"""Duyệt ổ đĩa, thư mục và tệp trên CHÍNH máy đang chạy TISA Agent (bộ TISA, V2.96).
 
 Dùng cho cửa sổ "Lấy dữ liệu từ máy tính" ở nút + của khung chat: chọn thư mục hoặc tệp ngay trên máy để AI làm việc
 tại chỗ, không phải tải lên. Việc ghim thư mục làm việc do đường /coding/session/{sid}/pin sẵn có đảm nhiệm, file này
@@ -7,7 +7,7 @@ chỉ LIỆT KÊ (đọc), không đọc nội dung, không ghi, không xoá, kh
 - /may-tinh/diem : lối tắt (Màn hình nền, Tài liệu, Tải xuống, Ảnh, Video, Bộ não...), ổ đĩa, tên máy.
 - /may-tinh/duyet: liệt kê thư mục con và tệp của một thư mục (ẩn tệp ẩn, tệp hệ thống), kèm đường dẫn cha và đường dẫn từng tầng.
 
-Hàng rào: vẫn đòi phiên đăng nhập như mọi đường khác của TISA BOT (do lớp bảo vệ chung), chỉ đọc tên, cỡ, ngày sửa.
+Hàng rào: vẫn đòi phiên đăng nhập như mọi đường khác của TISA Agent (do lớp bảo vệ chung), chỉ đọc tên, cỡ, ngày sửa.
 """
 import os
 import platform
@@ -131,9 +131,9 @@ def _tang(p: str):
 
 def _loi_quyen(p: str) -> str:
     if sys.platform == "darwin":
-        return ("macOS đang chặn TISA BOT mở thư mục này. Mở Cài đặt hệ thống > Quyền riêng tư và bảo mật > "
-                "Truy cập toàn bộ ổ đĩa (hoặc Tệp và thư mục), bật cho TISA BOT rồi bấm Làm mới.")
-    return "Không có quyền mở thư mục này. Thử thư mục khác, hoặc chạy TISA BOT bằng tài khoản có quyền."
+        return ("macOS đang chặn TISA Agent mở thư mục này. Mở Cài đặt hệ thống > Quyền riêng tư và bảo mật > "
+                "Truy cập toàn bộ ổ đĩa (hoặc Tệp và thư mục), bật cho TISA Agent rồi bấm Làm mới.")
+    return "Không có quyền mở thư mục này. Thử thư mục khác, hoặc chạy TISA Agent bằng tài khoản có quyền."
 
 
 def _duyet(path: str, hien_an: bool, brain_root: str) -> dict:
@@ -199,7 +199,7 @@ def gan(app, brain_root_fn=None):
         nao = _goc_nao()
         ds = _loi_tat(home)
         if nao and _la_thu_muc(Path(nao)):
-            ds.insert(0, {"ma": "bo-nao", "ten": "Bộ não TISA BOT", "duong_dan": nao})
+            ds.insert(0, {"ma": "bo-nao", "ten": "Bộ não TISA Agent", "duong_dan": nao})
         ds.append({"ma": "home", "ten": "Thư mục cá nhân", "duong_dan": str(home)})
         try:
             ten_may = socket.gethostname().replace(".local", "")

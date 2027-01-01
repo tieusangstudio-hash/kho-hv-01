@@ -1,13 +1,13 @@
-"""Link cố định cho TISA BOT bằng API Cloudflare (V4.20).
+"""Link cố định cho TISA Agent bằng API Cloudflare (V4.20).
 
 Chủ dặn 09/12/2026: học viên/nhân viên ở nhà phải vào được bằng một link đẹp, cố định theo tên miền của chủ
 (vd https://nhanvien.hocvientisa.com/nv/). Không bắt chủ tự vào Zero Trust tạo tunnel bằng tay, và không để link
 tự đổi mỗi lần khởi động lại như link tạm trycloudflare.
 
-Chủ chỉ dán một khoá API Cloudflare (API Token) một lần và gõ tên miền con. TISA BOT tự:
+Chủ chỉ dán một khoá API Cloudflare (API Token) một lần và gõ tên miền con. TISA Agent tự:
   1. đọc danh sách tên miền (zone) khoá được quyền,
   2. tạo (hoặc dùng lại) một tunnel tên "tisabot-<tên miền con>" do Cloudflare quản cấu hình,
-  3. trỏ tên miền con đó về TISA BOT trên máy này (ingress),
+  3. trỏ tên miền con đó về TISA Agent trên máy này (ingress),
   4. tạo/sửa bản ghi DNS CNAME <tên miền con> -> <tunnel>.cfargotunnel.com (có bật proxy),
   5. lấy token chạy tunnel và bật Truy cập từ xa ở chế độ token (remote_tunnel.py lo phần chạy cloudflared).
 
@@ -116,7 +116,7 @@ async def cai_dat(api_token: str, zone_id: str, nhan: str, dich: str, ghi_de: bo
                             json={"name": ten_tunnel, "config_src": "cloudflare"})
             tid = moi["id"]
 
-        # 2. Cấu hình: tên miền con -> TISA BOT trên máy này; còn lại trả 404.
+        # 2. Cấu hình: tên miền con -> TISA Agent trên máy này; còn lại trả 404.
         await _cf(c, "PUT", "/accounts/%s/cfd_tunnel/%s/configurations" % (acc, tid), "trỏ tên miền về máy này",
                   json={"config": {"ingress": [{"hostname": host, "service": dich, "originRequest": {}},
                                                {"service": "http_status:404"}]}})
@@ -125,7 +125,7 @@ async def cai_dat(api_token: str, zone_id: str, nhan: str, dich: str, ghi_de: bo
         dich_dns = "%s.cfargotunnel.com" % tid
         ds = await _cf(c, "GET", "/zones/%s/dns_records" % zone_id, "đọc bản ghi DNS", params={"name": host})
         ban_ghi = {"type": "CNAME", "name": host, "content": dich_dns, "proxied": True, "ttl": 1,
-                   "comment": "TISA BOT - truy cập từ xa"}
+                   "comment": "TISA Agent - truy cập từ xa"}
         if ds:
             khac = [r for r in ds if not (r.get("type") == "CNAME" and r.get("content") == dich_dns)]
             if khac and not ghi_de:

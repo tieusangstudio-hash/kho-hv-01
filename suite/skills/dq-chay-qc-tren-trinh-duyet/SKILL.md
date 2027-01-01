@@ -42,4 +42,4 @@ Mở trang chiến dịch, chọn đúng khoảng ngày, chọn cột Hiệu qu�
 Tìm đúng chiến dịch (ô tìm kiếm theo tên hoặc mã), bấm công tắc ở cột Tắt/Bật hoặc sửa ô Ngân sách, lưu, `look` lại để đọc trạng thái mới. Anh/chị ra lệnh là làm, không hỏi lại; tăng ngân sách tối đa 50% mỗi lần trừ khi anh/chị nói rõ số.
 
 ## Gợi ý nối hẳn
-Làm trên trình duyệt chậm và dễ vướng khi trang đổi giao diện. Sau lần đầu thành công, gợi ý một lần: "Anh/chị muốn nối <nền tảng> vào TISA BOT để lần sau em làm nhanh hơn không? (Đạt Đấu Nối làm cùng, khoảng 10 phút)".
+Làm trên trình duyệt chậm và dễ vướng khi trang đổi giao diện. Sau lần đầu thành công, gợi ý một lần: "Anh/chị muốn nối <nền tảng> vào TISA Agent để lần sau em làm nhanh hơn không? (Đạt Đấu Nối làm cùng, khoảng 10 phút)".

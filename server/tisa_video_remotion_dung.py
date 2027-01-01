@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Dựng kiểu Studio (V4.15): phần chạy bằng Python của bộ dựng Remotion (cần sherpa_onnx, numpy, soundfile, scipy, Pillow).
 
-TISA BOT (server/tisa_video_remotion.py) gọi tệp này bằng Python của skill tisa-edit-video-studio, KHÔNG import trong server.
+TISA Agent (server/tisa_video_remotion.py) gọi tệp này bằng Python của skill tisa-edit-video-studio, KHÔNG import trong server.
   python tisa_video_remotion_dung.py props <thư mục việc>   kế hoạch AI (plan.json) -> props/{sid}.json, rend/{sid}.wav, rend/{sid}_sfx.json
   python tisa_video_remotion_dung.py bia   <thư mục việc>   chọn khung mặt nét nhất ở đoạn đầu + ghép tờ giấy tiêu đề -> bia.png
   python tisa_video_remotion_dung.py ghep  <thư mục việc>   1 khung bìa + các cảnh Remotion + giọng/nhạc/SFX -> ra/<tên>_master.mp4, .srt

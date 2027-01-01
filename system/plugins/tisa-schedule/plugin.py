@@ -311,12 +311,12 @@ def _list_loops(vault_root: str) -> list:
     return out
 
 
-# Words that hand a job back to TISA BOT itself instead of an assistant. TISA Core's own file (agents/tisa-core.md)
+# Words that hand a job back to TISA Agent itself instead of an assistant. TISA Core's own file (agents/tisa-core.md)
 # counts too: a job with no assistant already runs as TISA Core.
 _AGENT_BACK_TO_TISA = {"tisa", "tisa-core", "core", "none", "-"}
-_AGENT_CLEAR = "-"        # reminders.AGENT_CLEAR, the value /reminders/update reads as "back to TISA BOT"
+_AGENT_CLEAR = "-"        # reminders.AGENT_CLEAR, the value /reminders/update reads as "back to TISA Agent"
 # The slug shape both runners accept (reminders.agent_slug, self_improve._agent_slug). A file stem outside it would be
-# stored and then dropped at run time, so the job would quietly run as TISA BOT.
+# stored and then dropped at run time, so the job would quietly run as TISA Agent.
 _AGENT_SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
 
 
@@ -352,7 +352,7 @@ def _list_agents(vault_root: str) -> list:
 
 
 def _resolve_agent(vault_root: str, value: str) -> tuple:
-    """(slug, error) for op=update's `agent`. slug is _AGENT_CLEAR to give the job back to TISA BOT. Takes a slug, or an
+    """(slug, error) for op=update's `agent`. slug is _AGENT_CLEAR to give the job back to TISA Agent. Takes a slug, or an
     assistant's display name when exactly one assistant carries it; two assistants with the same name are an error
     that lists both slugs, so the model asks instead of guessing."""
     raw = str(value or "").strip()
@@ -374,7 +374,7 @@ def _resolve_agent(vault_root: str, value: str) -> tuple:
         return "", (f"ERROR: {len(by_name)} assistants are named '{raw}': " + ", ".join(sorted(by_name))
                     + ". Ask the owner which one and pass its slug. Nothing was changed.")
     return "", (f"ERROR: no assistant '{raw}' in this brain. Assistants: {known}. Pass 'tisa' to give the job back "
-                "to TISA BOT. Nothing was changed.")
+                "to TISA Agent. Nothing was changed.")
 
 
 def _cancel_loop_file(vault_root: str, slug: str) -> str:
@@ -439,7 +439,7 @@ async def _post_reminder(payload: dict, brain_name: str = "") -> str:
     if not data.get("ok"):
         if data.get("can_force"):
             # THIẾU ĐIỀU KIỆN, không phải lỗi cú pháp. Model TUYỆT ĐỐI không được tự vượt rào:
-            # phải nói thiếu gì rồi để user quyết. Đây đúng cái khách phàn nàn - TISA BOT dựng cron
+            # phải nói thiếu gì rồi để user quyết. Đây đúng cái khách phàn nàn - TISA Agent dựng cron
             # "báo qua Telegram" trong khi Telegram còn chưa đấu, rồi im lặng không nói gì.
             return (f"ERROR: {data.get('error')}\n"
                     "→ BÁO LẠI CHO USER đúng thứ còn thiếu ở trên và HỎI: đấu Telegram trước, "
@@ -464,8 +464,8 @@ async def _post_reminder(payload: dict, brain_name: str = "") -> str:
     if data.get("speak"):
         ra += " Kết quả sẽ kèm tin thoại đọc thành tiếng."
     if data.get("call"):
-        ra += (" Tới giờ TISA BOT sẽ GỌI ĐẾN trên trang TISA BOT đang mở: bấm Nghe là vào cuộc gọi và TISA BOT đọc"
-               " kết quả; không mở TISA BOT thì kết quả vẫn tới như tin nhắn thường.")
+        ra += (" Tới giờ TISA Agent sẽ GỌI ĐẾN trên trang TISA Agent đang mở: bấm Nghe là vào cuộc gọi và TISA Agent đọc"
+               " kết quả; không mở TISA Agent thì kết quả vẫn tới như tin nhắn thường.")
     gan = [x for x in (data.get("lich_gan") or []) if isinstance(x, dict)]
     if gan:
         # Đặt lại kế hoạch mà quên hủy lịch cũ thì cả hai cùng chạy (07/12: banner cũ vẫn gửi đè ảnh mới).
@@ -738,7 +738,7 @@ def _agent_note(agent, mode: str = "") -> str:
     if not agent:
         return ""
     if agent == _AGENT_CLEAR:
-        return " From the next run the job runs as TISA BOT itself, under no assistant."
+        return " From the next run the job runs as TISA Agent itself, under no assistant."
     if mode in ("notify", "script"):
         return (f" The job is now filed under assistant '{agent}' on the Tasks page. It runs no model, so nothing "
                 "else changes; results go to the same recipient as before.")
@@ -760,8 +760,8 @@ async def _do_update(vault_root: str, args: dict) -> str:
     if isinstance(args.get("remember_last"), bool):
         fields["remember_last"] = args["remember_last"]
     if str(args.get("agent") or "").strip():
-        # Hand the job to another assistant (or back to TISA BOT). Checked against the brain's assistant files first, so
-        # a typo never leaves a job pointing at nobody (it would quietly run as TISA BOT).
+        # Hand the job to another assistant (or back to TISA Agent). Checked against the brain's assistant files first, so
+        # a typo never leaves a job pointing at nobody (it would quietly run as TISA Agent).
         agent, err = _resolve_agent(vault_root, str(args["agent"]))
         if err:
             return err
@@ -818,7 +818,7 @@ async def _do_list(vault_root: str) -> str:
             trang = "bật" if lp["enabled"] else "tắt"
             lines.append(f"- [{lp['id']}] {lp['name']} - mỗi {lp['interval_min']} phút, "
                          f"đang {trang}, mode {lp['mode']}"
-                         + (f", assistant {lp['agent']}" if lp.get("agent") else ", runs as TISA BOT"))
+                         + (f", assistant {lp['agent']}" if lp.get("agent") else ", runs as TISA Agent"))
     rem = await _get_reminders(vault_root)
     pending = rem.get("pending") or []
     if pending:
@@ -830,7 +830,7 @@ async def _do_list(vault_root: str) -> str:
                      if r.get("cron") else "")
             if r.get("mode") == "script" and r.get("script"):
                 extra += f" (script {r.get('script')})"
-            extra += f", assistant {r.get('agent')}" if r.get("agent") else ", runs as TISA BOT"
+            extra += f", assistant {r.get('agent')}" if r.get("agent") else ", runs as TISA Agent"
             if int(r.get("missed_total") or 0):
                 # issue 1480: runs skipped because an earlier one was late or long
                 extra += f" - {int(r.get('missed_total'))} runs skipped because an earlier run was late"
@@ -887,7 +887,7 @@ def register(ctx) -> None:
             "ĐỦ ĐIỀU KIỆN MỚI TẠO: trước khi op=create, tự hỏi việc này tới giờ chạy có ĐỦ thứ "
             "cần không (nguồn dữ liệu đã đấu chưa, kênh báo kết quả đã có chưa). Thiếu thì NÓI "
             "THẲNG thiếu gì và hỏi user, KHÔNG tạo trước rồi im lặng để nó chạy thất bại mỗi ngày. "
-            "CHỈ GỌI khi user ra lệnh rõ ràng với lịch tự động của TISA BOT; KHÔNG gọi chỉ vì câu có "
+            "CHỈ GỌI khi user ra lệnh rõ ràng với lịch tự động của TISA Agent; KHÔNG gọi chỉ vì câu có "
             "'đặt lịch', booking, tư vấn 1-1, cuộc hẹn, hoặc đang bàn về sản phẩm/UX/marketing. "
             "Trong các trường hợp đó phải trả lời hội thoại bình thường, không op=list/create/cancel. "
             "Tool TỰ CHỌN kho: lịch "
@@ -940,8 +940,8 @@ def register(ctx) -> None:
                 "speak": {"type": "boolean",
                           "description": "true = tới giờ gửi kèm TIN THOẠI đọc kết quả thành tiếng (user muốn nghe)."},
                 "call": {"type": "boolean",
-                         "description": ("true = tới giờ TISA BOT GỌI ĐẾN như cuộc gọi trên trang TISA BOT đang mở, user bấm "
-                                         "Nghe thì TISA BOT đọc kết quả và nói chuyện tiếp (\"7h gọi đọc báo cáo cho anh\").")},
+                         "description": ("true = tới giờ TISA Agent GỌI ĐẾN như cuộc gọi trên trang TISA Agent đang mở, user bấm "
+                                         "Nghe thì TISA Agent đọc kết quả và nói chuyện tiếp (\"7h gọi đọc báo cáo cho anh\").")},
                 "remember_last": {"type": "boolean",
                                   "description": ("true = mỗi lần chạy nhận lại kết quả lần trước (theo dõi, "
                                                   "báo cái mới). Chỉ cho nhắc hẹn tự làm, không cho loop.")},
@@ -956,7 +956,7 @@ def register(ctx) -> None:
                 "agent": {"type": "string",
                           "description": ("op=update: hand the job to another assistant from the Partners page, by "
                                           "slug (agents/<slug>.md) or by its name when only one assistant has it; "
-                                          "'tisa' gives it back to TISA BOT. From the next run the job runs as that "
+                                          "'tisa' gives it back to TISA Agent. From the next run the job runs as that "
                                           "assistant (its prompt, memory and rules) and the Tasks page files it "
                                           "under it. op=list shows who runs each job. One call per job id.")},
                 "id": {"type": "string",

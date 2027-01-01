@@ -706,7 +706,7 @@ def _dat_cap(el, ten, kieu, a, b) -> int:
 
 
 def doi_khung(w: dict, x: float, y: float, rong=None, cao=None, theo=None) -> str:
-    """Dời (và đổi cỡ) cửa sổ. `theo(x, y)`: gọi ở mỗi nhịp để con trỏ TISA BOT đi theo. Trả "" hoặc lý do không làm được."""
+    """Dời (và đổi cỡ) cửa sổ. `theo(x, y)`: gọi ở mỗi nhịp để con trỏ TISA Agent đi theo. Trả "" hoặc lý do không làm được."""
     app = _ung_dung(w["pid"])
     if not app:
         return "ứng dụng không trả lời"

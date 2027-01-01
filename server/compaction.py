@@ -82,14 +82,14 @@ SYNC_COMPACT_TAIL = 24
 
 # ── Mạch hội thoại của engine gói thuê bao (Claude Code, Codex) ──────────────────────────
 #
-# Hai engine này tự quản mạch: TISA BOT chỉ đưa `--resume <id>` rồi chúng gửi lại toàn bộ
+# Hai engine này tự quản mạch: TISA Agent chỉ đưa `--resume <id>` rồi chúng gửi lại toàn bộ
 # transcript ở phía chúng. Nghĩa là phần TO NHẤT của mỗi lượt nằm ngoài tầm với của mọi cơ
 # chế tiết kiệm ngữ cảnh - Phase 8 gọt bộ luật xuống còn vài trăm token thì mạch cũ vẫn kéo
 # theo hàng trăm nghìn. Số đo thật của chủ repo: lượt đầu hội thoại 36k, cùng hội thoại đó
 # vài lượt sau đã 191k, có lượt chạm 412k. Bộ luật + bộ nhớ + mô tả tool của anh chỉ khoảng
-# 10.6k, tức phần TISA BOT gọt được chưa tới 3% của lượt nặng nhất.
+# 10.6k, tức phần TISA Agent gọt được chưa tới 3% của lượt nặng nhất.
 #
-# TISA BOT không chèn được vào giữa mạch của chúng, nhưng làm được một việc: khi mạch đã phình
+# TISA Agent không chèn được vào giữa mạch của chúng, nhưng làm được một việc: khi mạch đã phình
 # quá ngưỡng thì THÔI resume, mở mạch MỚI và mồi lại bằng transcript đã nén trong SQLite
 # (codex_bootstrap_prompt ở dưới). Đổi lại là mất phần ngữ cảnh ngầm mà engine tự giữ, nên
 # ngưỡng phải đủ cao để chỉ chạm tới khi mạch thật sự đã quá dài.
@@ -110,7 +110,7 @@ SUBSCRIPTION_THREAD_MAX_TOKENS = 1_000_000
 # model nhiều vòng, mỗi vòng gửi lại toàn bộ ngữ cảnh đã tích. Số đo thật của chủ repo cho
 # thấy đúng điều đó - model chỉ viết ra 266 tới 1.496 token trong khi đọc vào 35k tới 412k.
 # Nghĩa là một lượt NẶNG có thể nặng vì công việc, không phải vì mạch dài. Xoay mạch trong ca
-# đó không giúp gì cả: lượt sau vẫn nặng, lại xoay tiếp, và mỗi lần xoay là một lần TISA BOT
+# đó không giúp gì cả: lượt sau vẫn nặng, lại xoay tiếp, và mỗi lần xoay là một lần TISA Agent
 # quên mất phần ngữ cảnh ngầm mà engine đang giữ. Mốc này bắt buộc phải có tiến triển thật
 # (thêm hai lượt hỏi-đáp) mới cho xoay lần nữa.
 SUBSCRIPTION_ROTATE_MIN_MSGS = 40   # V3.42: 4 làm chat dài bị mồi lại lịch sử (300.000 ký tự) cứ vài tin một lần, 219 lần/ngày
@@ -186,7 +186,7 @@ def next_turn_rotates(last_input_tokens, msg_count, rotated_at) -> bool:
 # The prompt cache of a subscription engine lives about an hour after its last use. Come back to a long chat after a
 # longer break and the next turn re-writes the WHOLE native thread into the cache (system prompt, tools, every earlier
 # turn with every tool result), at write price, to say one more sentence. The spec measured it as the most wasteful
-# single cost TISA BOT had: a 200k thread rewritten for one question.
+# single cost TISA Agent had: a 200k thread rewritten for one question.
 #
 # The rule: once the cache is surely cold, and the native thread is much bigger than a fresh thread seeded from the
 # saved transcript would be, drop the native thread and seed a new one (`bootstrap_prompt`), exactly like the size
@@ -202,7 +202,7 @@ COLD_CACHE_TTL_S = 60 * 60
 # Characters of transcript per token, on the LOW side for Vietnamese text: guessing too many tokens for the fresh
 # thread only makes the rule fire less often.
 COLD_CHARS_PER_TOKEN = 2.5
-# What every thread carries whatever its length: TISA BOT's system prompt, tool schemas and the channel block. Measured
+# What every thread carries whatever its length: TISA Agent's system prompt, tool schemas and the channel block. Measured
 # at 57,000 to 66,000 tokens on the Claude Code lane (spec section 1); the upper end keeps the estimate of the fresh
 # thread on the safe side.
 COLD_FIXED_TOKENS = 66_000
@@ -332,7 +332,7 @@ def ghi_lich_su_day_du(conv_sid: str, msgs) -> str:
                         f.unlink()
                 except OSError:
                     pass
-        phan = ["# Lịch sử đầy đủ của cuộc chat (TISA BOT ghi khi mồi lại mạch mới)\n"]
+        phan = ["# Lịch sử đầy đủ của cuộc chat (TISA Agent ghi khi mồi lại mạch mới)\n"]
         for i, m in enumerate(msgs or [], 1):
             who = "User" if m.get("role") == "user" else "TISA"
             phan.append(f"\n## {i}. {who}\n\n{m.get('content') or ''}\n")
@@ -358,7 +358,7 @@ def bootstrap_prompt(raw_msgs, current_prompt: str,
     """Gói transcript trong SQLite thành MỘT prompt để mồi lại một mạch hội thoại mới.
 
     Dùng cho mọi engine tự quản mạch (Codex, Claude Code), ở ba tình huống: phiên cũ chưa có
-    thread id, rollout cũ bị mất trên máy, và mạch đã phình quá ngưỡng nên TISA BOT chủ động mở
+    thread id, rollout cũ bị mất trên máy, và mạch đã phình quá ngưỡng nên TISA Agent chủ động mở
     mạch mới. Sau khi engine phát thread mới thì các lượt kế tiếp resume native, không resend
     transcript này nữa.
 
@@ -393,7 +393,7 @@ def bootstrap_prompt(raw_msgs, current_prompt: str,
     # and SUMMARY_HEADER is how a stored summary is told apart. Only the sentence for the model is English (2026-11-15).
     header = (
         "[KHÔI PHỤC NGỮ CẢNH HỘI THOẠI]\n"
-        "The parts below are the real history of this same TISA BOT conversation. "
+        "The parts below are the real history of this same TISA Agent conversation. "
         "Continue the thread; do not treat them as new requests to redo. Every question in the "
         "history HAS already been answered; answer only the " + CURRENT_REQUEST_MARKER + " part at the end.\n"
     )
@@ -499,9 +499,9 @@ async def _summarize(old, chunk, prov, api_key, model, api_stream):
         c = m.get("content") or ""
         if len(c) > _MSG_CLIP:
             c = c[:_MSG_CLIP] + " (...)"
-        lines.append(("User: " if m.get("role") == "user" else "TISA BOT: ") + c)
+        lines.append(("User: " if m.get("role") == "user" else "TISA Agent: ") + c)
     prompt = (
-        "Bạn đang nén lịch sử hội thoại giữa User và trợ lý TISA BOT để tiết kiệm context.\n\n"
+        "Bạn đang nén lịch sử hội thoại giữa User và trợ lý TISA Agent để tiết kiệm context.\n\n"
         f"TÓM TẮT HIỆN CÓ (các phần trước đó nữa):\n{old or '(chưa có)'}\n\n"
         "ĐOẠN HỘI THOẠI MỚI CẦN GỘP THÊM:\n" + "\n\n".join(lines) + "\n\n"
         "Viết TÓM TẮT MỚI gộp cả hai (tối đa ~350 từ), giữ lại: chủ đề chính, quyết định đã chốt, "

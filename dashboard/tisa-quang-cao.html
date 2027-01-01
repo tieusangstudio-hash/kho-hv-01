@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quảng Cáo</title>
 <style>
-/* Trang Quảng Cáo (/tisa-quang-cao/), mở trong khung TISA BOT. tisa_quang_cao.py làm phần việc. Chỉ đọc số liệu, không tiêu tiền. */
+/* Trang Quảng Cáo (/tisa-quang-cao/), mở trong khung TISA Agent. tisa_quang_cao.py làm phần việc. Chỉ đọc số liệu, không tiêu tiền. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --chinh: #172f72; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; --xanh: #0f9f6e; --do: #d92d20; --vang: #b7791f;
   --fb: #2563eb; --tt: #0d9488; --gg: #d97706; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; --fb: #60a5fa; --tt: #2dd4bf; --gg: #fbbf24; }
@@ -519,7 +519,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
         <button type="button" class="nut phu nho an" id="thoatPhong">✕ Thu nhỏ</button>
         <button type="button" class="link-nho" id="nutDoc" aria-expanded="false" style="margin-left:auto">ⓘ Cách đọc bảng</button>
       </div>
-      <p class="tb-nho an" id="docBang">Bấm dòng chiến dịch để mở nhóm quảng cáo, bấm nhóm để xem từng bài. Cột Đánh giá lấy từ Việc nên làm ở Tổng quan, bấm vào để xem gợi ý. Kéo mép phải tên cột để chỉnh độ rộng (bấm đúp để về cỡ gốc). Thanh xanh nhạt trong cột chi tiêu cho thấy chiến dịch nào tốn tiền hơn. Số liệu là cả kỳ đã chọn, rê chuột vào tên cột để xem ý nghĩa. Người tiếp cận không cộng được giữa các dòng nên dòng tổng để trống. Số từng bài quảng cáo lấy từ Meta lần đầu bấm xem rồi lưu lại trong TISA BOT.</p>
+      <p class="tb-nho an" id="docBang">Bấm dòng chiến dịch để mở nhóm quảng cáo, bấm nhóm để xem từng bài. Cột Đánh giá lấy từ Việc nên làm ở Tổng quan, bấm vào để xem gợi ý. Kéo mép phải tên cột để chỉnh độ rộng (bấm đúp để về cỡ gốc). Thanh xanh nhạt trong cột chi tiêu cho thấy chiến dịch nào tốn tiền hơn. Số liệu là cả kỳ đã chọn, rê chuột vào tên cột để xem ý nghĩa. Người tiếp cận không cộng được giữa các dòng nên dòng tổng để trống. Số từng bài quảng cáo lấy từ Meta lần đầu bấm xem rồi lưu lại trong TISA Agent.</p>
       <div class="bang-cuon bang-rong" id="bangCd"></div>
     </div>
   </section>
@@ -587,7 +587,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
   }
   function hoi(text) {
     if (window.parent !== window) window.parent.postMessage({ tisa: "hoi-tro-ly", text: text }, location.origin);
-    else { try { navigator.clipboard.writeText(text); } catch (e) {} alert("Đã chép câu hỏi. Mở TISA BOT và dán vào ô chat."); }
+    else { try { navigator.clipboard.writeText(text); } catch (e) {} alert("Đã chép câu hỏi. Mở TISA Agent và dán vào ô chat."); }
   }
 
   /* ----- chuyển tab và bộ lọc ----- */
@@ -687,9 +687,9 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
   function veKhoThe() {
     var el = $("khoThe"); if (!el || !st.d) return;
     var k = (st.d.kho || {}).facebook;
-    if (!k) { el.innerHTML = '<h2 style="margin-bottom:2px">Tài khoản lấy số</h2><p class="sub" style="margin:0">Nối Facebook ở thẻ bên trên, máy sẽ tự lấy số về lưu trong TISA BOT và cập nhật mỗi giờ.</p>'; return; }
+    if (!k) { el.innerHTML = '<h2 style="margin-bottom:2px">Tài khoản lấy số</h2><p class="sub" style="margin:0">Nối Facebook ở thẻ bên trên, máy sẽ tự lấy số về lưu trong TISA Agent và cập nhật mỗi giờ.</p>'; return; }
     var t = k.tien || {}, dis = t.dang ? " disabled" : "";
-    var h = '<h2 style="margin-bottom:2px">Tài khoản lấy số Facebook</h2><p class="sub" style="margin:0 0 10px">Máy lấy số các tài khoản được chọn về lưu trong TISA BOT, tự cập nhật mỗi giờ. ' +
+    var h = '<h2 style="margin-bottom:2px">Tài khoản lấy số Facebook</h2><p class="sub" style="margin:0 0 10px">Máy lấy số các tài khoản được chọn về lưu trong TISA Agent, tự cập nhật mỗi giờ. ' +
       (k.co ? "Đang có số từ " + esc(ngayVN(k.tu)) + " đến " + esc(ngayVN(k.den)) + " (" + k.so_dong + " dòng), lần cuối " + esc(gioVN(k.luc)) + "." : "Chưa có số nào.") + "</p>";
     if (t.dang) h += '<div class="canh">Đang lấy số... ' + esc(t.msg || "") + "</div>";
     if (!t.dang && t.loi) h += '<div class="loi-hop">Lần lấy số gần nhất báo lỗi: ' + esc(t.loi) + "</div>";
@@ -1242,7 +1242,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
     var q = ["Báo cáo chi phí và doanh thu quảng cáo " + (st.kieu === "30-ngay" ? "30 ngày" : "7 ngày") + " qua của tất cả nền tảng", "Chiến dịch nào đang tốn tiền mà ít khách nhất?", "Đề xuất chia lại ngân sách quảng cáo tuần này", "Mẫu quảng cáo nào đang chạy tốt nhất, vì sao?", "So sánh Facebook, TikTok và Google: nơi nào ra khách rẻ nhất?"];
     $("cauHoi").innerHTML = q.map(function (x, i) { return '<button type="button" data-q="' + i + '">' + esc(x) + "</button>"; }).join(""); $("cauHoi").qs = q;
   }
-  $("cauHoi").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b || !st.d) return; var q0 = this.qs[+b.dataset.q]; tuVan(q0 + (/[?.]$/.test(q0) ? " " : ". ") + "Số liệu trên bảng TISA BOT hiện tại: " + tomTat()); });
+  $("cauHoi").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b || !st.d) return; var q0 = this.qs[+b.dataset.q]; tuVan(q0 + (/[?.]$/.test(q0) ? " " : ". ") + "Số liệu trên bảng TISA Agent hiện tại: " + tomTat()); });
   $("hoiGui").addEventListener("click", function () { var v = $("hoiTuDo").value.trim(); if (v && st.d) tuVan(v + ". " + tomTat()); $("hoiTuDo").value = ""; });
   $("hoiTuDo").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("hoiGui").click(); } });
 
@@ -1276,7 +1276,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
       var tt = du ? ["ok", "● Đã nối đầy đủ"] : noi ? ["ok", "● Đã nối · mới xem được số"] : loi ? ["loi", "⚠ Có kết nối nhưng chưa chạy"] : chiKho ? ["dung", "◐ Có số trong máy, chưa nối để tự cập nhật"] : ["dung", "○ Chưa nối"];
       var dong = function (bt, ten, phu) { return "<li><i>" + bt + "</i><span>" + ten + (phu ? "<small>" + phu + "</small>" : "") + "</span></li>"; };
       var h = '<div class="kn-the" id="kn-' + n + '"><div class="kn-dau"><span class="kn-lg" style="background:' + KN_LG[n][1] + '">' + KN_LG[n][0] + "</span><div><b>" + NEN[n] + '</b><span class="nhan-tt ' + tt[0] + '">' + tt[1] + '</span></div></div><ul class="kn-lam">' +
-        (cc.length || n === "facebook" ? dong(ccOk ? "✅" : cc.length ? "⚠" : "○", "MCP của Claude Code", ccOk ? "Đã nối: <b>" + ccTen + "</b>. TISA BOT tự dùng, không cần kết nối lại" : cc.length ? "Có trong Claude Code nhưng cần đăng nhập lại: mở Claude Code, vào Connectors" : "Chưa thấy trong Claude Code. Thêm Meta Ads ở Connectors của Claude Code rồi bấm Kiểm tra lại" + (KN_CC.engine_la_claude === false ? " (đang chọn engine không phải Claude nên MCP này chưa dùng được)" : "")) : "") +
+        (cc.length || n === "facebook" ? dong(ccOk ? "✅" : cc.length ? "⚠" : "○", "MCP của Claude Code", ccOk ? "Đã nối: <b>" + ccTen + "</b>. TISA Agent tự dùng, không cần kết nối lại" : cc.length ? "Có trong Claude Code nhưng cần đăng nhập lại: mở Claude Code, vào Connectors" : "Chưa thấy trong Claude Code. Thêm Meta Ads ở Connectors của Claude Code rồi bấm Kiểm tra lại" + (KN_CC.engine_la_claude === false ? " (đang chọn engine không phải Claude nên MCP này chưa dùng được)" : "")) : "") +
         dong(noi ? "✅" : chiKho ? "◐" : "○", "Xem số", chiKho ? "Đang xem số lấy lần cuối " + esc(gioVN(kho.luc)) + ". Nối lại để máy tự cập nhật" : noi ? (khoCo ? "Máy tự cập nhật mỗi giờ · lần cuối " + esc(gioVN(kho.luc)) : apiOk ? "Qua API, mở trang là có số" : "Qua MCP, bấm ↻ Cập nhật số để lấy") : "Chưa nối") +
         dong(apiOk || ccOk ? "✅" : noi ? "◐" : "○", "Bật, tắt, đổi tiền", apiOk ? "Ra lệnh trong chat hoặc bấm trong bảng Chiến dịch" : ccOk ? "Qua MCP của Claude Code: ra lệnh trong chat, AI làm. Bật hoặc đổi tiền AI hỏi anh trước" : noi ? "Qua trình duyệt: ra lệnh trong chat, AI tự bấm. Nối API có quyền quản lý để làm ngay" : "Chưa nối") +
         dong(du ? "✅" : "◐", "Lên chiến dịch mới", du ? "Nhanh, qua " + (ccOk ? "MCP của Claude Code" : mcpGhi ? "MCP" : "API") + ". Luôn tạo ở trạng thái tạm dừng" : "Qua trình duyệt: AI tự bấm, chậm hơn. Anh đăng nhập nền tảng một lần") + "</ul>";
@@ -1360,7 +1360,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
       var tra;
       if (x.loi) tra = '<div class="loi-hop">' + esc(x.loi) + '</div><button type="button" class="nut phu nho" data-tv-lai="' + i + '" style="margin-top:6px">Hỏi lại</button>';
       else if (x.a) tra = '<div class="doc" style="font-size:14px;line-height:1.7">' + dinhDang(x.a) + "</div>" + (x.xong ? "" : '<div class="mo" style="font-size:12.5px">Đang viết tiếp...</div>') +
-        (thatBai ? '<div class="mo" style="font-size:12.5px;margin-top:6px">Lượt này bị gián đoạn (thường do TISA BOT vừa khởi động lại). <button type="button" class="nut phu nho" data-tv-lai="' + i + '">Hỏi lại</button></div>' : "");
+        (thatBai ? '<div class="mo" style="font-size:12.5px;margin-top:6px">Lượt này bị gián đoạn (thường do TISA Agent vừa khởi động lại). <button type="button" class="nut phu nho" data-tv-lai="' + i + '">Hỏi lại</button></div>' : "");
       else tra = '<div class="mo">' + (x.tin ? esc(TV.cs ? TV.cs.ten : "Cộng sự") + " đang đọc câu hỏi và soạn trả lời (thường 20 đến 60 giây). Đã chờ " + cho + " giây" + (cho > 120 ? ". Lâu hơn bình thường, nếu quá 3 phút anh bấm Hỏi lại." : "...") : "Đang gửi câu hỏi...") + "</div>" +
         (cho > 120 ? '<button type="button" class="nut phu nho" data-tv-lai="' + i + '" style="margin-top:6px">Hỏi lại</button>' : "");
       return '<div class="tv-q"><b>' + (TV.che_do === "dong-hanh" ? "Anh/chị" : "Anh hỏi") + '</b><div class="mo" style="font-size:13px;max-height:90px;overflow:auto">' + dinhDang(x.q.slice(0, 600)) + (x.q.length > 600 ? "…" : "") + '</div></div><div class="tv-a"><b>' + esc(TV.cs ? TV.cs.ten : "Cộng sự") + "</b>" + tra + "</div>";
@@ -1418,7 +1418,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
     // Mỗi câu hỏi một bộ đếm riêng: trước đây dùng chung một biến nên câu hỏi sau tắt bộ đếm câu trước và ngược lại, câu trả lời về rồi mà trang vẫn kẹt "đang đọc".
     x.h = setInterval(async function () {
       if (!TV || TV.ds.indexOf(x) < 0) { clearInterval(x.h); return; }
-      if (Date.now() - x.t0 > 6 * 60 * 1000) { clearInterval(x.h); if (!x.xong && !x.a) { x.loi = "Cộng sự chưa trả lời kịp. Kiểm tra TISA BOT đang chạy, rồi hỏi lại."; veTv(); } return; }
+      if (Date.now() - x.t0 > 6 * 60 * 1000) { clearInterval(x.h); if (!x.xong && !x.a) { x.loi = "Cộng sự chưa trả lời kịp. Kiểm tra TISA Agent đang chạy, rồi hỏi lại."; veTv(); } return; }
       var r; try { r = await api("/tisa-quang-cao/api/tu-van/" + x.tin); } catch (e) { return; }
       if (!r || !r.ok) { if (!x.a) veTv(); return; }
       if (r.text !== x.a || r.xong !== x.xong) { x.a = r.text; x.xong = r.xong; veTv(); } else if (!x.a) veTv();
@@ -1456,7 +1456,7 @@ details ol { margin: 8px 0 2px; padding-left: 20px; color: var(--mo); font-size:
   $("tvGui").addEventListener("click", function () { var i = $("tvHoiTiep"), v = i.value.trim(); if (!v || !TV) return; i.value = ""; tuVan(v); });
   $("tvHoiTiep").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("tvGui").click(); } });
   function toast(m) { var e = document.createElement("div"); e.className = "toast"; e.textContent = m; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 5000); }
-  // Nhờ TISA BOT làm giúp: tự cấp Toàn quyền (không xóa tệp) rồi giao việc trong khung chat (tisa-trinh-duyet.js ở khung cha).
+  // Nhờ TISA Agent làm giúp: tự cấp Toàn quyền (không xóa tệp) rồi giao việc trong khung chat (tisa-trinh-duyet.js ở khung cha).
   function nho(text, tieuDe) { if (window.parent !== window) window.parent.postMessage({ tisa: "nho-tisabot", text: text, tieu_de: tieuDe || "" }, location.origin); else if (window.TISANhoAI) window.TISANhoAI(text, tieuDe); else hoi(text); }
   window.TisaQC = { esc: esc, api: api, hoi: hoi, nho: nho, tuVan: tuVan, toast: toast, tabHienTai: function () { return st.tab; }, chonNenKetNoi: function (n) { st.knNhay = n; danNen = ""; datTab("tk"); } };
   veLocNen(); veCauHoi(); tai(); viecSan();

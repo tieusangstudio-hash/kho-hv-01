@@ -1,4 +1,4 @@
-"""tisa_quang_cao_kho.py - KHO SỐ LIỆU QUẢNG CÁO của TISA BOT (V2.90).
+"""tisa_quang_cao_kho.py - KHO SỐ LIỆU QUẢNG CÁO của TISA Agent (V2.90).
 
 Trước đây mỗi lần đổi kỳ xem là phải quét lại, và số chỉ cất một bản (kỳ lấy gần nhất), nên bảng chiến dịch thiếu dòng. Nay:
   - Quét từ Meta bằng API (máy làm, không nhờ AI đọc hộ nên không bị cắt chữ, không sót dòng), lưu từng NGÀY, từng NHÓM quảng cáo
@@ -10,7 +10,7 @@ Trước đây mỗi lần đổi kỳ xem là phải quét lại, và số ch�
 
 Nguồn mã truy cập (chỉ ĐỌC, quyền ads_read):
   1. Tài khoản Facebook anh đã nhập mã API ở tab Tài khoản và kết nối.
-  2. Kết nối "Meta Ads (tự tạo app, chỉ đọc)" đã đăng nhập (mã nằm trong két của TISA BOT, không đưa ra trình duyệt).
+  2. Kết nối "Meta Ads (tự tạo app, chỉ đọc)" đã đăng nhập (mã nằm trong két của TISA Agent, không đưa ra trình duyệt).
 Không ghi, không bật tắt, không sửa gì trong tài khoản quảng cáo.
 """
 from __future__ import annotations

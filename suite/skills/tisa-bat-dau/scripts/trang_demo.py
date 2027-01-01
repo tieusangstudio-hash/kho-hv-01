@@ -2,7 +2,7 @@
 """Sinh trang xem mẫu (trang-mau.html) cho lệnh "Bắt đầu" của bộ Video Chuyên Gia TISA.
 
 Trang là MỘT file HTML chứa sẵn mọi thứ (mã graphic, phông, ảnh, video nền): mở bằng trình duyệt bất kỳ (máy tính hoặc
-điện thoại), qua TISA BOT ở địa chỉ nào cũng được, tải về mở cũng được, không cần mạng, không gọi tệp nào khác.
+điện thoại), qua TISA Agent ở địa chỉ nào cũng được, tải về mở cũng được, không cần mạng, không gọi tệp nào khác.
 Mỗi mẫu một thẻ: số, tên, dải màu, khung 9:16 có người nói làm nền và BỘ GRAPHIC THẬT của mẫu chạy ngay bằng HTML
 (đóng gói sẵn bằng cong-cu/trang-mau-html/dung_trang.py), nút từng kiểu graphic, nút xem lớn, dòng "hợp với...".
 Tự quét MỌI thư mục `tisa-edit-*`: mẫu nhân bản 16, 17... chưa có bộ graphic HTML thì hiện video demo nếu có.

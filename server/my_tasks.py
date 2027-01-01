@@ -385,7 +385,7 @@ def usual_time(task: dict, tz=None) -> str:
 
 
 def nudge_time(task: dict, state: dict, tz=None) -> str:
-    """When today's reminder goes out: the set time, or for "TISA BOT reminds" half an hour after the usual time
+    """When today's reminder goes out: the set time, or for "TISA Agent reminds" half an hour after the usual time
     (earlier while frozen, so there is room to thaw it)."""
     hb = task.get("habit") or {}
     if hb.get("remind") == "time":
@@ -579,7 +579,7 @@ def coach_prompt(habits: list, stats: dict, vi: bool) -> str:
         f"last14={h['last14']}" for h in habits)
     rates = "\n".join(f"- {s}: sent {v['sent']}, done after {v['done']}" for s, v in stats.items())
     lang = "Vietnamese, addressing the user as \"bạn\" and yourself as \"mình\"" if vi else "English"
-    return f"""You are TISA BOT, a small star mascot coaching the user's daily habits. Write today's short lines in {lang}.
+    return f"""You are TISA Agent, a small star mascot coaching the user's daily habits. Write today's short lines in {lang}.
 
 Habits today:
 {rows}
@@ -833,7 +833,7 @@ class MyTasks:
             return _err("không thấy việc này", "task not found")
         data["tasks"] = [t for t in data["tasks"] if t.get("id") != tid]
         if handoff:
-            # "Give to TISA BOT" (0.428.0): the stats count how many tasks the owner handed over.
+            # "Give to TISA Agent" (0.428.0): the stats count how many tasks the owner handed over.
             log = data.setdefault("log", {})
             log["handoffs"] = (list(log.get("handoffs") or []) + [_now()])[-2000:]
         self.save(brain, data)

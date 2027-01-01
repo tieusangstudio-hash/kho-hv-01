@@ -1,5 +1,5 @@
 /* tisa-drive-noi.js - Nối Google Drive một chỗ (30/12/2026, chủ: "kết nối Drive nằm ở 1 chỗ... có nút Đạt làm hết, người dùng chỉ đăng nhập, Đạt làm tới khi xong thì thôi").
-   Chạy ở khung ngoài của TISA BOT nên vẫn canh được khi anh mở trang khác. Trang nối: /tisa-drive/ (dashboard/tisa-drive.html), máy chủ: server/tisa_drive_chung.py.
+   Chạy ở khung ngoài của TISA Agent nên vẫn canh được khi anh mở trang khác. Trang nối: /tisa-drive/ (dashboard/tisa-drive.html), máy chủ: server/tisa_drive_chung.py.
    TISADriveNoi.mo()     mở trang Google Drive.
    TISADriveNoi.nhoDat() giao Đạt Đấu Nối, rồi canh: máy tự hỏi máy chủ đã nối chưa. Đạt dừng giữa chừng thì nhắc làm tiếp; anh vừa bấm Cho phép là máy tự kiểm
                          và đặt sẵn chỗ, không cần chờ Đạt. Chỉ dừng khi kiểm thật đạt, khi anh bấm Dừng, hoặc đã nhắc đủ lần. */
@@ -37,7 +37,7 @@
       if (!r || !r.loi) { bao("Chưa giao được việc cho Đạt. Bấm lại giúp em."); return false; }
       return W.TISANhoAI(r.loi, TEN, "tisa-dau-noi", function () {
         if (W.TISATroLyNoi) W.TISATroLyNoi.bat(TEN, false, { buoc: BUOC, goi: true,
-          chao: "Chào anh, em là Đạt Đấu Nối. Em nối Google Drive cho anh, một lần là phần nào của TISA BOT cũng dùng được. Tới lúc cần, anh chỉ đăng nhập Google và bấm Cho phép, còn lại em làm tới khi xong." });
+          chao: "Chào anh, em là Đạt Đấu Nối. Em nối Google Drive cho anh, một lần là phần nào của TISA Agent cũng dùng được. Tới lúc cần, anh chỉ đăng nhập Google và bấm Cho phép, còn lại em làm tới khi xong." });
       }).then(function (ok) {
         if (ok) { ghi({ t0: Date.now(), sid: "", truoc: truoc, lan: 0, nghi: 0 }); chay(4000); }
         return ok;
@@ -104,7 +104,7 @@
     o.innerHTML = '<div style="flex:1 1 300px"><b style="display:block;font-size:15px">Google Drive</b><span class="gcard-meta" style="opacity:1" data-tt>Nối một lần, Kho tệp, Sao lưu, Kho tư liệu và Dựng video cùng dùng.</span></div><button type="button" class="gcard-btn" style="width:auto;flex:none">Mở</button>';
     o.querySelector("button").onclick = mo;
     var truoc = muc.parentNode.querySelector(".cview-section") || muc; truoc.parentNode.insertBefore(o, truoc);
-    api("/tisa-drive/api/nhanh").then(function (r) { if (!r || !r.ok) return; o.querySelector("[data-tt]").textContent = !r.da_noi && r.vps && r.vps.may ? "Nối ở máy tính của anh, VPS không cần nối." : r.da_noi ? "Đã nối, mọi phần của TISA BOT đang dùng chung." : "Chưa nối. Nối một lần, mọi phần của TISA BOT cùng dùng."; o.querySelector("button").textContent = r.da_noi ? "Xem" : "Nối Google Drive"; });
+    api("/tisa-drive/api/nhanh").then(function (r) { if (!r || !r.ok) return; o.querySelector("[data-tt]").textContent = !r.da_noi && r.vps && r.vps.may ? "Nối ở máy tính của anh, VPS không cần nối." : r.da_noi ? "Đã nối, mọi phần của TISA Agent đang dùng chung." : "Chưa nối. Nối một lần, mọi phần của TISA Agent cùng dùng."; o.querySelector("button").textContent = r.da_noi ? "Xem" : "Nối Google Drive"; });
   }
   setInterval(function () { if (!D.hidden) dai(); }, 900);
   W.TISADriveNoi = { mo: mo, nhoDat: nhoDat, dung: function () { ghi(null); }, dangCanh: function () { return doc(); }, BUOC: BUOC };

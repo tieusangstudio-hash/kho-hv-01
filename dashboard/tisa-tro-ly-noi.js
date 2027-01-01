@@ -1,13 +1,13 @@
-/* tisa-tro-ly-noi.js - Cửa sổ trợ lý NỔI khi TISA BOT hỗ trợ cài đặt, kết nối (V3.04, chủ yêu cầu 17/11/2026).
+/* tisa-tro-ly-noi.js - Cửa sổ trợ lý NỔI khi TISA Agent hỗ trợ cài đặt, kết nối (V3.04, chủ yêu cầu 17/11/2026).
 
-   Vấn đề: bấm "Kết nối tự động" thì TISA BOT tự mở trang Kết nối và hộp nhập mã, che mất khung chat nên anh không thấy AI nói gì,
+   Vấn đề: bấm "Kết nối tự động" thì TISA Agent tự mở trang Kết nối và hộp nhập mã, che mất khung chat nên anh không thấy AI nói gì,
    không ra lệnh được, không bật mic được. Cửa sổ này nổi trên MỌI trang và hộp thoại:
      - báo AI đang làm tới đâu (câu mới nhất của AI, các việc vừa làm trong trình duyệt);
      - hiện thẻ "Anh cần làm" khi AI chờ anh (đăng nhập, bấm Cho phép...) kèm nút "Tôi làm xong rồi" (lời của người dùng, 21/12 chủ sửa);
      - ô chat để gõ với AI, và nút GỌI: dùng đúng tính năng gọi điện nói chuyện qua lại của khung chat (#voiceBtn), không có mic hay đọc to riêng;
      - nút Dừng AI ngay, thu nhỏ, kéo đi chỗ khác.
    V3.05: khi đang gọi, cửa sổ này đưa lời báo của phần đang làm, việc anh cần làm và việc xin duyệt cho GIỌNG GỌI đọc (keDoc), nên chỉ có một giọng hướng dẫn.
-   Không có khung chat riêng: dùng chính khung chat của TISA BOT (#chatInput, #sendBtn, #chatArea) nên lời nói nằm trong cùng một cuộc trò chuyện. */
+   Không có khung chat riêng: dùng chính khung chat của TISA Agent (#chatInput, #sendBtn, #chatArea) nên lời nói nằm trong cùng một cuộc trò chuyện. */
 (function () {
   "use strict";
   var W = window, D = document;
@@ -88,11 +88,11 @@
     el.innerHTML = "<div class='tln-dau' id='tlnDau'><i class='tln-cham' id='tlnCham'></i><b><span id='tlnTieu'></span><small id='tlnTrang'>Đang chờ</small></b>" +
       "<button type='button' class='tln-nut-dau to' data-tln='cd' title='Cài đặt mô hình và mức nỗ lực của trợ lý đấu nối' aria-label='Cài đặt trợ lý'>⚙</button><button type='button' class='tln-nut-dau to' data-tln='noi' id='tlnNoi' title='Bật/tắt: tự gọi và nói khi kết nối' aria-label='Bật tắt giọng nói'>🔊</button><button type='button' class='tln-nut-dau to' data-tln='to' id='tlnTo' title='Phóng to / thu về' aria-label='Phóng to'>⤢</button><button type='button' class='tln-nut-dau' data-tln='thu' title='Thu nhỏ' aria-label='Thu nhỏ'>–</button><button type='button' class='tln-nut-dau' data-tln='dong' title='Đóng' aria-label='Đóng'>✕</button></div>" +
       "<div class='tln-chrome' id='tlnChrome'><span id='tlnChromeT'>Chrome: đang kiểm tra...</span><button type='button' data-tln='chrome'>Đổi</button></div>" +
-      "<div class='tln-than'><div class='tln-buoc' id='tlnBuoc' hidden></div><div id='tlnNguoi'></div><div class='tln-anh' id='tlnAnh' hidden></div><div class='tln-ai' id='tlnAi'><small>TISA BOT nói</small><span id='tlnAiText'>Em đang bắt đầu, anh chờ em một chút nhé.</span></div><div class='tln-nk' id='tlnNk'></div></div>" +
+      "<div class='tln-than'><div class='tln-buoc' id='tlnBuoc' hidden></div><div id='tlnNguoi'></div><div class='tln-anh' id='tlnAnh' hidden></div><div class='tln-ai' id='tlnAi'><small>TISA Agent nói</small><span id='tlnAiText'>Em đang bắt đầu, anh chờ em một chút nhé.</span></div><div class='tln-nk' id='tlnNk'></div></div>" +
       "<div class='tln-tt' id='tlnTt'></div>" +
       "<div class='tln-tep' id='tlnTep' hidden></div><div class='tln-chat'><button type='button' class='tln-nut tln-clip' data-tln='anh' title='Đính kèm hình hoặc tệp (cũng dán được bằng Ctrl+V, hoặc kéo thả vào đây)' aria-label='Đính kèm hình'>📎</button>" +
       "<input type='text' id='tlnIn' placeholder='Gõ hoặc dán hình (Ctrl+V)...' autocomplete='off'><button type='button' class='tln-nut chinh' data-tln='gui'>Gửi</button></div>" +
-      "<div class='tln-chan'><button type='button' class='tln-nut goi' id='tlnGoi' data-tln='goi' title='Gọi điện nói chuyện qua lại với TISA BOT'>📞 Gọi</button><button type='button' class='tln-nut' data-tln='chat' title='Mở khung chat'>💬 Khung chat</button><button type='button' class='tln-nut do' data-tln='dung' title='Dừng AI ngay'>⏹ Dừng AI</button></div>";
+      "<div class='tln-chan'><button type='button' class='tln-nut goi' id='tlnGoi' data-tln='goi' title='Gọi điện nói chuyện qua lại với TISA Agent'>📞 Gọi</button><button type='button' class='tln-nut' data-tln='chat' title='Mở khung chat'>💬 Khung chat</button><button type='button' class='tln-nut do' data-tln='dung' title='Dừng AI ngay'>⏹ Dừng AI</button></div>";
     D.body.appendChild(el);
     pill = D.createElement("button"); pill.type = "button"; pill.className = "tln-pill"; pill.hidden = true; pill.innerHTML = "<span>🤖</span><span id='tlnPillT'>Trợ lý đang hỗ trợ</span>";
     pill.addEventListener("click", function () { thu = false; ep = true; nhoTrangThai(); hien(); });
@@ -168,7 +168,7 @@
   function tiepTuc() {
     return Promise.all([api("/trinh-duyet/tiep-tuc", {}), api("/may-ai/tiep-tuc", {})]).then(function () { dungNow = false; });
   }
-  /* V3.24 (chủ 19/11/2026): gửi hình vào ô chat nổi để TISA BOT nhìn thấy màn hình anh đang thấy. Dán (Ctrl+V), kéo thả hoặc bấm 📎; tệp đi chung đường đính kèm của khung chat. */
+  /* V3.24 (chủ 19/11/2026): gửi hình vào ô chat nổi để TISA Agent nhìn thấy màn hình anh đang thấy. Dán (Ctrl+V), kéo thả hoặc bấm 📎; tệp đi chung đường đính kèm của khung chat. */
   function veTep() {
     var e = D.getElementById("tlnTep"); if (!e) return;
     var A = W.TISAAttach, ds = (A && A.list && A.list()) || [];
@@ -189,7 +189,7 @@
     if (!t) t = "Anh gửi hình này, em xem giúp anh nhé.";
     if (dungNow) tiepTuc();   // anh nhắn việc mới thì AI được làm tiếp, không bắt anh tìm nút
     if (guiVaoChat(t)) {
-      o.value = ""; tt("Đã gửi cho TISA BOT, đang chờ trả lời...", false); lanCuoi.luc = Date.now();
+      o.value = ""; tt("Đã gửi cho TISA Agent, đang chờ trả lời...", false); lanCuoi.luc = Date.now();
       setTimeout(lam, 700); setTimeout(lam, 2500); setTimeout(veTep, 300); setTimeout(veTep, 1500);
     }
   }
@@ -219,7 +219,7 @@
   }
 
   /* ---------- giọng dẫn: MỘT giọng duy nhất (V3.05, chủ báo 18/11/2026) ----------
-     Đang gọi thì TISA BOT nói chuyện (ChatGPT Live) là người hướng dẫn DUY NHẤT. Phần đang làm việc (chạy ở khung chat) báo gì, cần anh làm gì,
+     Đang gọi thì TISA Agent nói chuyện (ChatGPT Live) là người hướng dẫn DUY NHẤT. Phần đang làm việc (chạy ở khung chat) báo gì, cần anh làm gì,
      xin anh duyệt gì thì đưa cho giọng gọi ĐỌC (app.js docQuaLive: đọc cùng giọng, máy chủ chờ lúc im mới đọc), không để hai bên nói hai giọng,
      và bot gọi điện biết ngay việc đang làm tới đâu vì chính nó vừa nói ra. */
   function ngan(t) {
@@ -376,7 +376,7 @@
     W.TISALayChrome().then(function (d) {
       var e = D.getElementById("tlnChrome"), t = D.getElementById("tlnChromeT"); if (!e || !t) return;
       var c = d.chon;
-      t.textContent = c ? "Chrome đang dùng: " + (c.ten || c.thu_muc) + (c.email ? " (" + c.email + ")" : "") : (d.ds.length ? "Chưa chọn Chrome: TISA BOT dùng trình duyệt riêng" : "Dùng trình duyệt riêng của TISA BOT");
+      t.textContent = c ? "Chrome đang dùng: " + (c.ten || c.thu_muc) + (c.email ? " (" + c.email + ")" : "") : (d.ds.length ? "Chưa chọn Chrome: TISA Agent dùng trình duyệt riêng" : "Dùng trình duyệt riêng của TISA Agent");
       e.classList.toggle("chua", !c && d.ds.length > 0);
     });
   }
@@ -419,7 +419,7 @@
     }
     if (choGoi && Date.now() - choGoiLuc > 120000) choGoi = false;
     tieuDe = tenMoi;
-    D.getElementById("tlnTieu").textContent = "TISA BOT hỗ trợ: " + tieuDe;
+    D.getElementById("tlnTieu").textContent = "TISA Agent hỗ trợ: " + tieuDe;
     mo = true; thu = false; lanCuoi = { text: "", luc: Date.now(), nk: "", steps: "", goc: "" }; daDoc = ""; daDocNguoi = ""; daDocDuyet = {}; daChao = false;
     var a = bongAi(); lanCuoi.goc = a ? chuanVb(a.innerText) : "";
     var h0 = bongHienThi(); lanCuoi.gocHt = h0 ? chuanVb(h0.innerText) : ""; lanCuoi.ht = lanCuoi.gocHt;

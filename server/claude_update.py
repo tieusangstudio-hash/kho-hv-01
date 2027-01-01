@@ -1,19 +1,19 @@
-"""Giữ Claude Code trên máy luôn ở bản mới, để model mới tự hiện trong TISA BOT.
+"""Giữ Claude Code trên máy luôn ở bản mới, để model mới tự hiện trong TISA Agent.
 
 Danh sách model của gói Claude Code đọc từ CHÍNH binary `claude` (`claude_cli.list_models`),
-nên TISA BOT chỉ thấy model mới khi Claude Code đã lên bản biết model đó. Lỗi thật chủ repo báo
-29/09/2026: Sonnet 5.5 ra rồi mà TISA BOT không có. Binary trên máy đứng ở 2.1.232 (14/08) suốt
+nên TISA Agent chỉ thấy model mới khi Claude Code đã lên bản biết model đó. Lỗi thật chủ repo báo
+29/09/2026: Sonnet 5.5 ra rồi mà TISA Agent không có. Binary trên máy đứng ở 2.1.232 (14/08) suốt
 sáu tuần, vì:
 
-- Claude Code chỉ tự cập nhật khi người ta mở nó gõ tay. TISA BOT gọi nó chạy ngầm, nên không
-  bao giờ kích hoạt được đường đó. Máy chỉ dùng Claude qua TISA BOT là kẹt vĩnh viễn.
+- Claude Code chỉ tự cập nhật khi người ta mở nó gõ tay. TISA Agent gọi nó chạy ngầm, nên không
+  bao giờ kích hoạt được đường đó. Máy chỉ dùng Claude qua TISA Agent là kẹt vĩnh viễn.
 - `~/.claude.json` có thể mang `autoUpdates: false`, và app Claude Desktop đặt
   `DISABLE_AUTOUPDATER=1` cho các tiến trình nó đẻ ra.
 
-Nên TISA BOT tự chạy `claude update` mỗi ngày một lần, và có nút bấm để chạy ngay.
+Nên TISA Agent tự chạy `claude update` mỗi ngày một lần, và có nút bấm để chạy ngay.
 
 Bản Docker KHÔNG đi đường này: CLI cài bằng `npm -g` dưới quyền root trong ảnh, tiến trình
-TISA BOT chạy bằng user `tisa` nên không ghi đè được. Ở đó Claude Code mới tới theo ảnh TISA BOT mới
+TISA Agent chạy bằng user `tisa` nên không ghi đè được. Ở đó Claude Code mới tới theo ảnh TISA Agent mới
 (CI ép lấy bản mới nhất mỗi lần build, xem `.github/workflows/docker-publish.yml`).
 """
 from __future__ import annotations
@@ -113,7 +113,7 @@ def phien_ban(cli: str, timeout: int = 30) -> str:
 
 
 def _lenh_nang(cli: str) -> list:
-    """`claude update`, trừ khi bản đang dùng do root cài (VPS chạy TISA BOT bằng tài khoản thường): lệnh đó sẽ hỏng vì
+    """`claude update`, trừ khi bản đang dùng do root cài (VPS chạy TISA Agent bằng tài khoản thường): lệnh đó sẽ hỏng vì
     không có quyền ghi, nên cài bản riêng vào ~/.local như Codex đang làm (V6.19). Bản riêng cũng nâng bằng đường này."""
     try:
         cua_ta = os.path.realpath(cli).startswith(str(claude_cli.ban_rieng_claude().resolve()) + os.sep)
@@ -136,9 +136,9 @@ def cap_nhat(ly_do: str = "tay", target: str = "") -> dict:
     now = time.time()
     if deploy_info.deploy_mode() == "docker":
         return {"ok": False, "docker": True,
-                "error": localefmt.chu("Bản Docker nhận Claude Code mới theo mỗi bản cập nhật TISA BOT, "
+                "error": localefmt.chu("Bản Docker nhận Claude Code mới theo mỗi bản cập nhật TISA Agent, "
                                        "không cập nhật riêng được.",
-                                       "The Docker build gets a new Claude Code with each TISA BOT update; "
+                                       "The Docker build gets a new Claude Code with each TISA Agent update; "
                                        "it cannot be updated on its own.")}
     cli = claude_cli.find_claude_cli()
     if not cli:
@@ -167,7 +167,7 @@ def cap_nhat(ly_do: str = "tay", target: str = "") -> dict:
 
 
 # ---- A sign-in needs a recent enough Claude Code (2026-11-30) ----
-# Owner's report that day: many owners stuck on "Not signed in" after updating TISA BOT. Connect Claude runs
+# Owner's report that day: many owners stuck on "Not signed in" after updating TISA Agent. Connect Claude runs
 # `claude auth login` (step 1 since 2026-11-28, with the code the sign-in page shows pasted back) and the card asks
 # `claude auth status --json`. Claude Code has `claude auth` only since 2.1.41, and its `auth login` takes a pasted code
 # only since 2.1.126 (Claude Code's changelog). A machine with the daily update off, or one whose update kept failing,
@@ -192,7 +192,7 @@ def version_tuple(v) -> tuple:
 
 def older_than(v, floor: str) -> bool:
     """Whether a KNOWN version is older than `floor`. An unknown version is never called old: the sign-in then says
-    for itself what is wrong, instead of TISA BOT updating on a guess."""
+    for itself what is wrong, instead of TISA Agent updating on a guess."""
     have, need = version_tuple(v), version_tuple(floor)
     return bool(have) and have < need
 
@@ -229,14 +229,14 @@ def outdated_for_signin(cli: str = None) -> bool:
 
 
 def _too_old(ver: str, why: str = "") -> dict:
-    """The answer when the CLI is too old and TISA BOT could not bring it up: the version, and the one command to run."""
+    """The answer when the CLI is too old and TISA Agent could not bring it up: the version, and the one command to run."""
     why = f" ({why})" if why else ""
     return {"ok": False, "outdated": True, "version": ver, "error": localefmt.chu(
-        f"Claude Code trên máy là bản {ver}, quá cũ để đăng nhập (cần {MIN_SIGNIN} trở lên). TISA BOT chưa tự cập nhật "
-        f"được{why}. Mở terminal trên máy chạy TISA BOT (Windows: PowerShell), gõ: claude update (cài bằng npm thì gõ: "
+        f"Claude Code trên máy là bản {ver}, quá cũ để đăng nhập (cần {MIN_SIGNIN} trở lên). TISA Agent chưa tự cập nhật "
+        f"được{why}. Mở terminal trên máy chạy TISA Agent (Windows: PowerShell), gõ: claude update (cài bằng npm thì gõ: "
         "npm install -g @anthropic-ai/claude-code@latest), xong bấm Kết nối Claude lại.",
-        f"Claude Code on this machine is version {ver}, too old to sign in ({MIN_SIGNIN} or newer is needed). TISA BOT "
-        f"could not update it{why}. Open a terminal on the machine running TISA BOT (Windows: PowerShell), run: claude "
+        f"Claude Code on this machine is version {ver}, too old to sign in ({MIN_SIGNIN} or newer is needed). TISA Agent "
+        f"could not update it{why}. Open a terminal on the machine running TISA Agent (Windows: PowerShell), run: claude "
         "update (installed with npm: npm install -g @anthropic-ai/claude-code@latest), then click Connect Claude "
         "again.")}
 
@@ -244,8 +244,8 @@ def _too_old(ver: str, why: str = "") -> dict:
 def _updating(ver: str) -> dict:
     """The answer while `claude update` runs in the background: the card asks again every few seconds."""
     return {"ok": False, "updating": True, "version": ver, "error": localefmt.chu(
-        f"Claude Code bản {ver} đã cũ, TISA BOT đang cập nhật lên bản mới rồi mới đăng nhập. Chờ 1-2 phút.",
-        f"Claude Code {ver} is too old: TISA BOT is updating it before the sign-in. This takes 1-2 minutes.")}
+        f"Claude Code bản {ver} đã cũ, TISA Agent đang cập nhật lên bản mới rồi mới đăng nhập. Chờ 1-2 phút.",
+        f"Claude Code {ver} is too old: TISA Agent is updating it before the sign-in. This takes 1-2 minutes.")}
 
 
 def _update_worker(cli: str, ver: str) -> None:
@@ -296,8 +296,8 @@ def ensure_for_signin(cli: str = None, strict: bool = True, now: float = None) -
                 return {"ok": True, "version": ver}
             why = ""
             if deploy_info.deploy_mode() == "docker":
-                why = localefmt.chu("bản Docker nhận Claude Code mới theo bản TISA BOT, hãy cập nhật TISA BOT",
-                                    "the Docker build gets Claude Code with TISA BOT, update TISA BOT")
+                why = localefmt.chu("bản Docker nhận Claude Code mới theo bản TISA Agent, hãy cập nhật TISA Agent",
+                                    "the Docker build gets Claude Code with TISA Agent, update TISA Agent")
             elif env_off():
                 why = localefmt.chu(f"máy đặt {_ENV}=0", f"this machine sets {_ENV}=0")
             elif recent:

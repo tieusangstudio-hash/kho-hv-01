@@ -5,10 +5,10 @@ Có thì DỪNG và nói rõ nguyên nhân, không gõ mù. Thứ đang điều 
 
   CỨNG (chặn gõ):  cầu nối tiện ích trình duyệt (chrome-native-host, ví dụ tiện ích Claude in Chrome), chromedriver, playwright-mcp chạy kiểu --extension
                    hoặc --cdp-endpoint (nối vào Chrome đang mở), chrome-devtools-mcp, puppeteer, selenium, Chrome đang mở cổng gỡ lỗi
-                   (--remote-debugging-port/pipe) hoặc cờ tự động hóa (--enable-automation) mà KHÔNG phải trình duyệt riêng của TISA BOT.
+                   (--remote-debugging-port/pipe) hoặc cờ tự động hóa (--enable-automation) mà KHÔNG phải trình duyệt riêng của TISA Agent.
   MỀM (chỉ báo):    playwright-mcp chạy với hồ sơ riêng (--user-data-dir): mở Chrome RIÊNG, không đụng Chrome chính của anh.
 
-Trình duyệt riêng của chính TISA BOT (thư mục trinh-duyet/ho-so) không tính là chen.
+Trình duyệt riêng của chính TISA Agent (thư mục trinh-duyet/ho-so) không tính là chen.
 
 Ưu tiên cửa sổ riêng: mo_chrome(ho_so, url) mở MỘT cửa sổ mới của đúng hồ sơ Chrome cần dùng (tên hồ sơ như thấy trong Chrome, ví dụ TIEUSANGSTUDIO).
 Dùng đúng tiến trình Chrome đang chạy (không mở Chrome thứ hai, không đụng phiên đăng nhập).
@@ -96,7 +96,7 @@ def phat_hien(ps_text: str | None = None, ho_so_tisa: str = "") -> dict:
         if not dong:
             continue
         if any(x in dong for x in ho_tisa):
-            continue                                     # trình duyệt riêng của TISA BOT
+            continue                                     # trình duyệt riêng của TISA Agent
         if "grep " in dong or "tisa_chong_chen" in dong:
             continue
         if _TRINH_DUYET.search(dong) and trinh_duyet_rieng(dong):
@@ -222,7 +222,7 @@ def lenh_mo_chrome(ho_so_thu_muc: str, url: str = "", cua_so_moi: bool = True) -
     return cmd
 
 
-# ---------------------------------------------------------------- hồ sơ Chrome anh ĐÃ CHỌN (ghim): TISA BOT chỉ dùng đúng hồ sơ này
+# ---------------------------------------------------------------- hồ sơ Chrome anh ĐÃ CHỌN (ghim): TISA Agent chỉ dùng đúng hồ sơ này
 def doc_da_chon() -> dict | None:
     # (V4.17) Tài khoản đang thao tác là MỘT hồ sơ Chrome cụ thể (thẻ "hồ sơ Chrome" ở menu Hội nhóm): dùng đúng hồ sơ của thẻ đó,
     # để nhiều hồ sơ Chrome là nhiều tài khoản riêng (xoay tua được). Thẻ "Chrome của anh" chung thì vẫn dùng hồ sơ ghim như cũ.
@@ -267,11 +267,11 @@ def mo_chrome(ten_ho_so: str = "", url: str = "", chay: bool = True, cua_so_moi:
     """Mở trang trong hồ sơ Chrome. Bỏ trống ten_ho_so thì dùng hồ sơ anh đã chọn. Đã chọn rồi mà xin hồ sơ KHÁC thì từ chối (không nhảy sang hồ sơ khác)."""
     ghim = doc_da_chon()
     if ghim and ten_ho_so and not (tim_ho_so(ten_ho_so, [{"thu_muc": ghim["thu_muc"], "ten": ghim["ten"], "email": ghim.get("email", "")}])):
-        return ("KHOA_HO_SO: Anh đã chọn hồ sơ Chrome \"%s\" cho TISA BOT dùng, em không mở hồ sơ \"%s\" (có thể chưa đăng nhập tài khoản nào). "
-                "Muốn đổi, anh chọn lại trong bảng Điều khiển máy tính của TISA BOT." % (ghim["ten"] or ghim["thu_muc"], ten_ho_so))
+        return ("KHOA_HO_SO: Anh đã chọn hồ sơ Chrome \"%s\" cho TISA Agent dùng, em không mở hồ sơ \"%s\" (có thể chưa đăng nhập tài khoản nào). "
+                "Muốn đổi, anh chọn lại trong bảng Điều khiển máy tính của TISA Agent." % (ghim["ten"] or ghim["thu_muc"], ten_ho_so))
     if not ten_ho_so:
         if not ghim:
-            return "CHUA_CHON: Anh chưa chọn hồ sơ Chrome nào cho TISA BOT dùng. Hỏi anh dùng hồ sơ nào (op=chon_chrome ho_so=<tên> sau khi anh đồng ý), hoặc dùng Trình duyệt TISA."
+            return "CHUA_CHON: Anh chưa chọn hồ sơ Chrome nào cho TISA Agent dùng. Hỏi anh dùng hồ sơ nào (op=chon_chrome ho_so=<tên> sau khi anh đồng ý), hoặc dùng Trình duyệt TISA."
         ten_ho_so = ghim["thu_muc"]
     h = tim_ho_so(ten_ho_so)
     if not h:

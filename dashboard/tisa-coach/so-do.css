@@ -1524,7 +1524,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-siz
 @media (max-width:380px){.bd-title{font-size:14px}.bd-pill{height:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ---- TISA BOT Coach 1:1: khung Hỏi AI theo ô (coach-ai.js) ---- */
+/* ---- TISA Agent Coach 1:1: khung Hỏi AI theo ô (coach-ai.js) ---- */
 .bd-ai{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#5b3fd6,#8b5cf6);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(91,63,214,.3)}
 .bd-ai[aria-pressed="true"]{background:#ff7a1a;box-shadow:0 2px 8px rgba(255,122,26,.35)}
 .bd-out{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-weight:600;font-size:12.5px;cursor:pointer}

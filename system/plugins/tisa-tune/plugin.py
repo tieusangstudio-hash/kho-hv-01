@@ -18,9 +18,9 @@ def register(ctx):
         "tisa_tune",
         "Cách việc nền (tự học, nhắc hẹn, loop, Kanban) tự chọn model, làm theo lời NGƯỜI DÙNG trong chat. Dùng khi "
         "họ than tốn token hay hết hạn mức nhanh, bảo tiết kiệm, bảo làm cho kỹ hay cho chắc, hỏi việc nền đang chạy "
-        "model gì và vì sao, chê hay khen kết quả một việc nền, hoặc dặn TISA BOT nên tự học thế nào. "
+        "model gì và vì sao, chê hay khen kết quả một việc nền, hoặc dặn TISA Agent nên tự học thế nào. "
         "op=status: ý định chung, model từng việc đang dùng kèm số lần chạy và hỏng, các thay đổi gần đây. "
-        "op=intent {level, job?}: ghi ý định. level=save (ưu tiên tiết kiệm), balanced (để TISA BOT tự cân), sure (ưu "
+        "op=intent {level, job?}: ghi ý định. level=save (ưu tiên tiết kiệm), balanced (để TISA Agent tự cân), sure (ưu "
         "tiên chắc ăn). Không truyền job = mọi việc nền; có job = riêng việc đó. "
         "op=feedback {job, good, note?}: người dùng nói kết quả một việc sai (good=false, lần sau việc đó dùng model "
         "mạnh hơn một bậc) hoặc đúng (good=true). "

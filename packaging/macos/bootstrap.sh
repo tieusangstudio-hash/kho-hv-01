@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT - first install on a Mac (TISA BOT.app opens Terminal on this file).
+# TISA Agent - first install on a Mac (TISA Agent.app opens Terminal on this file).
 #
 #   bash bootstrap.sh            # installs into ~/TISABot (TISA_HOME to change it)
 #
@@ -8,10 +8,10 @@
 #   1. Git: Apple's Command Line Tools. macOS shows its own "Install" dialog for them.
 #   2. Python >= 3.10: macOS only ships 3.9, so if none is found, uv (astral.sh) downloads a
 #      standalone Python 3.12 into the home folder. No admin rights, nothing system wide.
-#   3. Clones TISA BOT into ~/TISABot. A clone, not a copy, because the Update button in the app
+#   3. Clones TISA Agent into ~/TISABot. A clone, not a copy, because the Update button in the app
 #      updates with git (server/updater.py).
 #   4. install.sh does the rest: Node (nodejs.org build when there is no brew), the four CLI
-#      brains, the venv, .env, the admin account, the login auto-start, then opens TISA BOT.
+#      brains, the venv, .env, the admin account, the login auto-start, then opens TISA Agent.
 # Running it again is safe: every step that is already done is skipped.
 # ============================================================
 set -u
@@ -27,8 +27,8 @@ warn() { echo -e "    ${YELLOW}[!]${NC} $*"; }
 fail() {
   echo -e "    ${RED}[LOI]${NC} $*"
   echo ""
-  echo "Cai dat chua xong. Sua xong thi mo lai TISA BOT, cac buoc da xong se duoc bo qua."
-  echo "Setup did not finish. Fix the line above, then open TISA BOT again."
+  echo "Cai dat chua xong. Sua xong thi mo lai TISA Agent, cac buoc da xong se duoc bo qua."
+  echo "Setup did not finish. Fix the line above, then open TISA Agent again."
   exit 1
 }
 
@@ -36,7 +36,7 @@ export PATH="$HOME/.local/bin:$HOME/.tisa/node/bin:/opt/homebrew/bin:/usr/local/
 
 echo ""
 echo " =========================================="
-echo "  TISA BOT - kiem tra va cai nhung gi may con thieu"
+echo "  TISA Agent - kiem tra va cai nhung gi may con thieu"
 echo "  Thu muc cai: $TISA_HOME"
 echo " =========================================="
 
@@ -52,7 +52,7 @@ if ! xcode-select -p >/dev/null 2>&1 || ! git --version >/dev/null 2>&1; then
     sleep 5
   done
 fi
-git --version >/dev/null 2>&1 || fail "Chua co Git. Chay: xcode-select --install, cai xong roi mo lai TISA BOT."
+git --version >/dev/null 2>&1 || fail "Chua co Git. Chay: xcode-select --install, cai xong roi mo lai TISA Agent."
 ok "$(git --version)"
 
 # ---------------------------------------------------------------- [B] python
@@ -66,7 +66,7 @@ have_py() {
   return 1
 }
 if ! have_py; then
-  warn "Chua co Python 3.10+ (macOS chi kem 3.9). Dang tai Python 3.12 rieng cho TISA BOT (uv)..."
+  warn "Chua co Python 3.10+ (macOS chi kem 3.9). Dang tai Python 3.12 rieng cho TISA Agent (uv)..."
   if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1 || true
   fi
@@ -79,22 +79,22 @@ if ! have_py; then
     fi
   fi
 fi
-have_py || fail "Chua cai duoc Python 3.12. Tai o https://www.python.org/downloads/macos/ roi mo lai TISA BOT."
+have_py || fail "Chua cai duoc Python 3.12. Tai o https://www.python.org/downloads/macos/ roi mo lai TISA Agent."
 for c in python3.12 python3.11 python3.13 python3.10 python3; do
   if command -v "$c" >/dev/null 2>&1 && py_ok "$c"; then ok "$("$c" --version) ($(command -v "$c"))"; break; fi
 done
 
 # ---------------------------------------------------------------- [C] source
-step C "Tai TISA BOT ve may"
+step C "Tai TISA Agent ve may"
 if [ -d "$TISA_HOME/.git" ]; then
-  ok "Da co ban TISA BOT o $TISA_HOME, giu nguyen (cap nhat bang nut Cap nhat trong app)"
+  ok "Da co ban TISA Agent o $TISA_HOME, giu nguyen (cap nhat bang nut Cap nhat trong app)"
 else
   if [ -e "$TISA_HOME" ] && [ -n "$(ls -A "$TISA_HOME" 2>/dev/null)" ]; then
-    fail "Thu muc $TISA_HOME da co file nhung khong phai ban TISA BOT tai bang git. Doi ten no roi mo lai TISA BOT."
+    fail "Thu muc $TISA_HOME da co file nhung khong phai ban TISA Agent tai bang git. Doi ten no roi mo lai TISA Agent."
   fi
   # blob:none keeps every commit (the updater merges and rolls back on them) and downloads
   # file contents only when needed.
-  git clone --filter=blob:none --branch "$BRANCH" "$REPO" "$TISA_HOME" || fail "Khong tai duoc TISA BOT (kiem tra mang Internet)."
+  git clone --filter=blob:none --branch "$BRANCH" "$REPO" "$TISA_HOME" || fail "Khong tai duoc TISA Agent (kiem tra mang Internet)."
   ok "Da tai ve $TISA_HOME"
 fi
 
@@ -105,5 +105,5 @@ bash ./install.sh || fail "install.sh bao loi, doc cac dong phia tren."
 
 echo ""
 ok "Xong. Trinh duyet tu mo trang noi may, bam Dong y la dung duoc. Dong cua so nay duoc roi."
-echo "    Lan sau: mo TISA BOT trong Launchpad hoac Applications, hoac vao tisaagent.com bam Vao TISA BOT."
-echo "    Done. Next time, open TISA BOT from Launchpad or Applications. You can close this window."
+echo "    Lan sau: mo TISA Agent trong Launchpad hoac Applications, hoac vao tisaagent.com bam Vao TISA Agent."
+echo "    Done. Next time, open TISA Agent from Launchpad or Applications. You can close this window."

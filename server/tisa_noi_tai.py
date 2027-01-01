@@ -3,7 +3,7 @@
 Một cuộc gọi ChatGPT Live (gói ChatGPT, qua Codex app-server, âm thanh WebRTC thẳng từ trình duyệt) chỉ để NGHE và NÓI:
   - nghe: chữ về từng tiếng trong lúc người dùng còn đang nói. Câu ngắn rõ nghĩa làm ngay sau khoảng 0,3 giây im; câu cần AI thì AI bắt đầu nghĩ TRƯỚC
     trong lúc chờ biết chắc người dùng đã nói xong (handoff của ChatGPT Live).
-  - nói: đọc đúng từng chữ câu TISA BOT đưa (appendSpeech). Ngoài ra chỉ tự trả lời chuyện phiếm.
+  - nói: đọc đúng từng chữ câu TISA Agent đưa (appendSpeech). Ngoài ra chỉ tự trả lời chuyện phiếm.
 Việc trên máy KHÔNG do ChatGPT Live làm: nó chỉ chuyển lời, tisa_noi_la_lam làm và giữ mọi rào an toàn.
 
 Đo 20/12/2026 (giọng tổng hợp tiếng Việt, 12 câu): chữ cuối về 0,7 đến 0,8 giây sau khi dứt lời, handoff 0,8 đến 1,8 giây, tiếng trả lời 0,8 đến 1,0 giây sau khi đưa chữ.
@@ -426,7 +426,7 @@ class Phien:
                 if it.get("type") == "handoff_request" and not self.tam_dung:
                     self.t_chuyen = time.monotonic()
                     self.tai.chuyen_loi(str(it.get("input_transcript") or ""))
-            elif k == "turn/started":           # mỗi lần chuyển lời Codex tự mở một lượt: chặn, việc do TISA BOT làm
+            elif k == "turn/started":           # mỗi lần chuyển lời Codex tự mở một lượt: chặn, việc do TISA Agent làm
                 t = str((p.get("turn") or {}).get("id") or p.get("turnId") or "")
                 if t:
                     self._chay(self._im("turn/interrupt", {"threadId": self.tid, "turnId": t}))

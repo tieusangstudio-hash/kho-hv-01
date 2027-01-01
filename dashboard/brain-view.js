@@ -37,7 +37,7 @@
       apply(!root.classList.contains("brain-overlays-hidden"), true);
     });
 
-    // Đồng bộ nếu người dùng mở TISA BOT ở nhiều tab.
+    // Đồng bộ nếu người dùng mở TISA Agent ở nhiều tab.
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEY) apply(event.newValue === "1", false);
     });

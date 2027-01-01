@@ -2,9 +2,9 @@
 
 ***Tiếng Việt** · [English](en/17-troubleshooting.md)*
 
-Trang này gom các trục trặc hay gặp khi dùng TISA BOT và cách xử lý từng bước. Phần lớn sự cố chỉ cần một trong hai thao tác: khởi động lại server, hoặc tải lại trình duyệt bằng Ctrl+Shift+R. Cuối trang có mục Câu hỏi thường gặp (FAQ) ngắn gọn.
+Trang này gom các trục trặc hay gặp khi dùng TISA Agent và cách xử lý từng bước. Phần lớn sự cố chỉ cần một trong hai thao tác: khởi động lại server, hoặc tải lại trình duyệt bằng Ctrl+Shift+R. Cuối trang có mục Câu hỏi thường gặp (FAQ) ngắn gọn.
 
-Nếu bạn mới cài TISA BOT lần đầu, xem trước [Bắt đầu & thiết lập lần đầu](01-bat-dau-thiet-lap.md). Nếu bạn đang chỉnh biến môi trường, xem [Cấu hình .env](16-cau-hinh-env.md).
+Nếu bạn mới cài TISA Agent lần đầu, xem trước [Bắt đầu & thiết lập lần đầu](01-bat-dau-thiet-lap.md). Nếu bạn đang chỉnh biến môi trường, xem [Cấu hình .env](16-cau-hinh-env.md).
 
 ## Trước khi đọc: hai thao tác cứu hộ hay dùng nhất
 
@@ -26,21 +26,21 @@ Rất nhiều lỗi biến mất sau một trong hai việc này, nên thử tr�
 | **Cổng 7777 bị giữ**, bản mới không lên được | Tắt tiến trình cũ TRƯỚC rồi mới bật lại. Windows: chạy `stop-tisa.bat`, hoặc `taskkill /F /PID <pid>` với PID đang giữ cổng. Docker: `docker compose down` rồi `docker compose up -d`. |
 | **Hostinger không pull được image** | Đặt package GHCR ở chế độ **Public** (GitHub, repo, mục Packages, chọn `tisa-os`, Package settings, Visibility = Public). Sau đó đợi GitHub Action build xong (xem tab Actions của repo) rồi Deploy lại. |
 | Mở app ra **màn tạo tài khoản admin** trên server public | Chưa có admin nên ai mở link trước sẽ tạo được admin. Tạo tài khoản ngay (mật khẩu tối thiểu 8 ký tự), hoặc lần sau đặt sẵn env `TISA_ADMIN_USER` và `TISA_ADMIN_PASSWORD` lúc deploy để đăng nhập luôn. Vào được rồi thì bật 2FA. |
-| **Claude báo chưa đăng nhập** (TISA BOT không trả lời được) | Kết nối lại "bộ não" Claude 1 lần. Cách trong app: mở **Models**, ở thẻ Claude Code bấm **Kết nối Claude**, mở link, dán mã nếu trang hiện mã rồi bấm **Xác nhận mã**. Đường lui bằng lệnh: `claude auth login --claudeai` (Docker: chạy trong App terminal), nhưng kiểu đăng nhập này có thể hết hạn giữa chừng. |
+| **Claude báo chưa đăng nhập** (TISA Agent không trả lời được) | Kết nối lại "bộ não" Claude 1 lần. Cách trong app: mở **Models**, ở thẻ Claude Code bấm **Kết nối Claude**, mở link, dán mã nếu trang hiện mã rồi bấm **Xác nhận mã**. Đường lui bằng lệnh: `claude auth login --claudeai` (Docker: chạy trong App terminal), nhưng kiểu đăng nhập này có thể hết hạn giữa chừng. |
 | **Claude token sắp hết hạn / đã hết hạn** | Token dài hạn của Claude dùng được 1 năm. Mở **Models**, ở thẻ Claude Code bấm **Lấy token mới** rồi đăng nhập claude.ai thêm một lần là có thêm một năm. |
 | **Trang Tệp tin báo lỗi ở "Đang tải..."** | Máy chủ chưa có endpoint Tệp tin (báo lỗi 404). **Khởi động lại server** để nạp endpoint mới, rồi nhấn **Ctrl+Shift+R**. |
 | Ảnh trong hội thoại cũ hiện ô xám **Ảnh đã hết hạn** | Đúng thiết kế: `attachments/` và `inbox/` là vùng cache, file quá 30 ngày (hoặc khi vượt trần 300MB) bị dọn. Xem mục "Ảnh và file cũ biến mất" bên dưới để biết cách giữ lại hoặc tắt hẳn. |
 | Voice / micro không bật được | Trình duyệt chỉ cấp quyền micro trên **HTTPS** (hoặc localhost). Mở qua `http://<ip>:7777` sẽ luôn bị chặn. Dùng URL `https://` (Hostinger `*.hstgr.cloud`, Cloudflare Tunnel, hoặc tên miền riêng có SSL). Xem [Thương hiệu & tên miền riêng](15-thuong-hieu-ten-mien.md). |
 | Cập nhật trong app xong mà **phiên bản không đổi** | Đợi thêm; nếu vẫn báo bản cũ, kiểm tra log cập nhật: `update.log` trong thư mục state (`server/update.log` khi chạy local, `/data/state/update.log` trên Docker), hoặc `docker compose logs`. |
-| **`tisa` báo 401** hoặc "token không hợp lệ" | Token sai hoặc đã bị thu hồi. Tạo cái mới ở **Tích hợp > Token API** rồi `tisa login <địa-chỉ>` lại. Xem [TISA BOT CLI](24-cli-terminal.md). |
+| **`tisa` báo 401** hoặc "token không hợp lệ" | Token sai hoặc đã bị thu hồi. Tạo cái mới ở **Tích hợp > Token API** rồi `tisa login <địa-chỉ>` lại. Xem [TISA Agent CLI](24-cli-terminal.md). |
 | **`tisa task add` / `tisa brain ls` báo 403** | Token của bạn là loại **chỉ chat**. Những lệnh này cần token **toàn quyền** - tạo thêm một cái ở Tích hợp > Token API. |
-| **`tisa up` báo không thấy bản cài TISA BOT** | Đúng như nó nói: gói CLI KHÔNG chứa server bên trong. Đặt `TISA_HOME` trỏ tới thư mục TISA BOT, chạy lệnh từ trong thư mục đó, hoặc `tisa login <địa-chỉ>` để nối tới một TISA BOT đang chạy nơi khác. |
+| **`tisa up` báo không thấy bản cài TISA Agent** | Đúng như nó nói: gói CLI KHÔNG chứa server bên trong. Đặt `TISA_HOME` trỏ tới thư mục TISA Agent, chạy lệnh từ trong thư mục đó, hoặc `tisa login <địa-chỉ>` để nối tới một TISA Agent đang chạy nơi khác. |
 
 Các mục dưới đây giải thích chi tiết hơn từng dòng trong bảng.
 
 ## Sửa code mà không thấy đổi
 
-TISA BOT gồm hai phần chạy khác nhau, nên cách làm mới cũng khác:
+TISA Agent gồm hai phần chạy khác nhau, nên cách làm mới cũng khác:
 
 1. **Đổi phần lõi (file Python `.py` trong `server/`)**: server đang chạy vẫn giữ bản cũ trong bộ nhớ. Bạn phải **tắt và bật lại server**:
    - Windows: chạy `stop-tisa.bat`, đợi vài giây, rồi chạy `start-tisa.vbs`.
@@ -52,7 +52,7 @@ Nếu làm cả hai vẫn không đổi, kiểm tra bạn có đang mở đúng 
 
 ## Cổng 7777 bị giữ, bản mới không lên
 
-Cổng mặc định của TISA BOT là **7777**. Khi một tiến trình cũ chưa tắt hẳn mà bạn bật bản mới, bản mới sẽ báo lỗi vì cổng đang bận. Xử lý theo thứ tự:
+Cổng mặc định của TISA Agent là **7777**. Khi một tiến trình cũ chưa tắt hẳn mà bạn bật bản mới, bản mới sẽ báo lỗi vì cổng đang bận. Xử lý theo thứ tự:
 
 1. Tắt tiến trình cũ trước. Windows: chạy `stop-tisa.bat`. Nếu vẫn còn, tìm PID đang giữ cổng rồi `taskkill /F /PID <pid>`. Docker: `docker compose down`.
 2. Bật lại. Windows: `start-tisa.vbs`. Docker: `docker compose up -d`.
@@ -68,7 +68,7 @@ Khi deploy bằng Hostinger Docker Manager mà nó không tải được image, 
 
 ## Mở app ra màn tạo tài khoản admin trên server public
 
-Khi TISA BOT chạy public (Docker/VPS/Hostinger) mà chưa có admin, lần đầu mở app sẽ ra màn tạo tài khoản, chỉ hỏi tên đăng nhập và mật khẩu. Nghĩa là **ai mở link trước sẽ tạo được admin** (mà engine chạy toàn quyền trên máy), nên:
+Khi TISA Agent chạy public (Docker/VPS/Hostinger) mà chưa có admin, lần đầu mở app sẽ ra màn tạo tài khoản, chỉ hỏi tên đăng nhập và mật khẩu. Nghĩa là **ai mở link trước sẽ tạo được admin** (mà engine chạy toàn quyền trên máy), nên:
 
 1. **Đặt sẵn admin lúc deploy (khuyến nghị)**: hai env `TISA_ADMIN_USER` và `TISA_ADMIN_PASSWORD` trong compose hoặc `.env`. Khi đó mở app là đăng nhập luôn.
 2. **Không đặt env**: tạo tài khoản ngay sau khi deploy, mật khẩu tối thiểu 8 ký tự.
@@ -78,15 +78,15 @@ Chi tiết bảo mật và cách đặt mật khẩu xem [Bảo mật & tài kho
 
 ## Claude báo chưa đăng nhập
 
-Khi bạn chạy engine Claude, TISA BOT chạy Claude Code bằng một **token dài hạn** lấy từ thẻ Claude Code: kết nối 1 lần là dùng được 1 năm, giữ qua mọi restart/update, và không bị đăng xuất giữa chừng. Nếu TISA BOT không trả lời hoặc báo chưa đăng nhập:
+Khi bạn chạy engine Claude, TISA Agent chạy Claude Code bằng một **token dài hạn** lấy từ thẻ Claude Code: kết nối 1 lần là dùng được 1 năm, giữ qua mọi restart/update, và không bị đăng xuất giữa chừng. Nếu TISA Agent không trả lời hoặc báo chưa đăng nhập:
 
 1. **Cách trong giao diện:** mở **Models** (nhóm **Kết nối** trên thanh nav trái). Ở thẻ Claude Code, dòng trạng thái sẽ hiện **○ Chưa đăng nhập**. Bấm **Kết nối Claude**, app hiện một link; mở link để đăng nhập claude.ai; nếu trang hiện một mã code thì dán vào ô rồi bấm **Xác nhận mã** (máy có trình duyệt có thể không hiện mã, thẻ tự xong sau vài giây). Khi xong, trạng thái đổi thành **● Đã kết nối**. Có nút **↻ Kiểm tra lại** để làm mới trạng thái.
 2. **Dán token làm ở nơi khác:** chạy `claude setup-token` trên một máy bất kỳ (trên Windows bắt buộc làm cách này), rồi ở thẻ Claude Code bấm **Dán token**, dán token (bắt đầu bằng `sk-ant-oat01-`) và bấm **Lưu token**.
 3. **Đường lui bằng lệnh:** chạy `claude auth login --claudeai` một lần (trên Docker thì chạy trong **App terminal**), mở link, dán code. Đây là kiểu đăng nhập cũ, có thể hết hạn giữa chừng.
 
-Máy còn chạy bằng kiểu đăng nhập cũ thì thẻ hiện nút **Chuyển sang token dài hạn**: bấm vào để khỏi bị dừng giữa chừng. TISA BOT lưu token (đã mã hoá) trong cài đặt của chính nó nên không mất khi update. Xem thêm [Models & engine](10-models-va-engine.md).
+Máy còn chạy bằng kiểu đăng nhập cũ thì thẻ hiện nút **Chuyển sang token dài hạn**: bấm vào để khỏi bị dừng giữa chừng. TISA Agent lưu token (đã mã hoá) trong cài đặt của chính nó nên không mất khi update. Xem thêm [Models & engine](10-models-va-engine.md).
 
-**Token sắp hết hạn hoặc đã hết hạn.** Anthropic cho mỗi token dùng 1 năm. Thẻ Claude Code luôn hiện ngày hết hạn và chuyển màu vàng trong hai tuần cuối; từ một tuần trước, TISA BOT để một thông báo mỗi ngày trong chuông. Bấm **Lấy token mới** trên thẻ, đăng nhập claude.ai thêm một lần là có thêm một năm.
+**Token sắp hết hạn hoặc đã hết hạn.** Anthropic cho mỗi token dùng 1 năm. Thẻ Claude Code luôn hiện ngày hết hạn và chuyển màu vàng trong hai tuần cuối; từ một tuần trước, TISA Agent để một thông báo mỗi ngày trong chuông. Bấm **Lấy token mới** trên thẻ, đăng nhập claude.ai thêm một lần là có thêm một năm.
 
 ## Trang Tệp tin báo lỗi ở "Đang tải..."
 
@@ -98,7 +98,7 @@ Nếu hiện dòng báo phiên đăng nhập hết hạn (lỗi 401), chỉ cầ
 
 Cuộn lại một hội thoại cũ mà thấy chỗ ảnh chỉ còn một ô xám ghi **Ảnh đã hết hạn**, hoặc file bạn từng gửi lên không mở được nữa: đây là hành vi cố ý, không phải lỗi.
 
-Hai thư mục `attachments/` và `inbox/` của brain (ảnh TISA BOT tạo, file bạn gửi qua chat hoặc Telegram) được coi là **vùng cache**, không phải tri thức. Tri thức là file `.md`. TISA BOT tự dọn chúng theo hai luật:
+Hai thư mục `attachments/` và `inbox/` của brain (ảnh TISA Agent tạo, file bạn gửi qua chat hoặc Telegram) được coi là **vùng cache**, không phải tri thức. Tri thức là file `.md`. TISA Agent tự dọn chúng theo hai luật:
 
 | Luật | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -122,34 +122,34 @@ Lưu ý nếu bạn đang bật đồng bộ GitHub: `attachments/` và `inbox/`
 
 ## Nhà cung cấp báo vượt hạn mức
 
-Gói miễn phí của các nhà cung cấp API (Groq rõ nhất) siết **bốn thứ song song**, và chúng đòi bốn cách xử lý khác hẳn nhau. TISA BOT đọc câu báo lỗi rồi tự phân loại, nên đọc thông báo trong chat là biết mình đang dính cái nào:
+Gói miễn phí của các nhà cung cấp API (Groq rõ nhất) siết **bốn thứ song song**, và chúng đòi bốn cách xử lý khác hẳn nhau. TISA Agent đọc câu báo lỗi rồi tự phân loại, nên đọc thông báo trong chat là biết mình đang dính cái nào:
 
-- **Token mỗi phút, lượt này quá to.** TISA BOT tự rút gọn ngữ cảnh rồi gửi lại. Không vừa nữa thì bật mức **Tối ưu** ở đầu trang Mức dùng, hoặc hỏi câu ngắn hơn.
-- **Token mỗi phút, cửa sổ đang đầy.** Các lượt trước chưa trôi qua. TISA BOT tự chờ đúng số giây nhà cung cấp nói rồi gửi lại. Rút gọn câu hỏi không giúp gì.
+- **Token mỗi phút, lượt này quá to.** TISA Agent tự rút gọn ngữ cảnh rồi gửi lại. Không vừa nữa thì bật mức **Tối ưu** ở đầu trang Mức dùng, hoặc hỏi câu ngắn hơn.
+- **Token mỗi phút, cửa sổ đang đầy.** Các lượt trước chưa trôi qua. TISA Agent tự chờ đúng số giây nhà cung cấp nói rồi gửi lại. Rút gọn câu hỏi không giúp gì.
 - **Số lượt mỗi phút.** Gọi quá dày. Chờ một lát rồi hỏi lại.
 - **Hạn mức theo NGÀY** (token hoặc số lượt). Hết quota ngày. Rút gọn câu hỏi hoàn toàn không giúp. Phải chờ sang ngày mới, đổi tạm sang bộ não khác ở trang **Models**, hoặc nâng gói với nhà cung cấp.
 
-Nếu TISA BOT không nhận ra loại nào, nó sẽ **đưa nguyên văn câu báo lỗi của nhà cung cấp** ra thay vì đoán. Gửi nguyên câu đó khi báo lỗi thì dễ lần ra hơn nhiều.
+Nếu TISA Agent không nhận ra loại nào, nó sẽ **đưa nguyên văn câu báo lỗi của nhà cung cấp** ra thay vì đoán. Gửi nguyên câu đó khi báo lỗi thì dễ lần ra hơn nhiều.
 
-Mẹo giảm hẳn tần suất gặp: chọn mức **Tối ưu** hoặc **Siêu tiết kiệm** ở đầu trang **Mức dùng** (từ 0.24.7 máy mới đã mặc định ở Siêu tiết kiệm). Sau lần đầu bị từ chối, TISA BOT nhớ luôn hạn mức thật của tài khoản đó (do chính nhà cung cấp nói ra) và tự canh ngữ cảnh dưới ngưỡng cho các lượt sau, không cần khai gì cả.
+Mẹo giảm hẳn tần suất gặp: chọn mức **Tối ưu** hoặc **Siêu tiết kiệm** ở đầu trang **Mức dùng** (từ 0.24.7 máy mới đã mặc định ở Siêu tiết kiệm). Sau lần đầu bị từ chối, TISA Agent nhớ luôn hạn mức thật của tài khoản đó (do chính nhà cung cấp nói ra) và tự canh ngữ cảnh dưới ngưỡng cho các lượt sau, không cần khai gì cả.
 
-### Nhà cung cấp gãy một nhịp thì TISA BOT tự hỏi lại
+### Nhà cung cấp gãy một nhịp thì TISA Agent tự hỏi lại
 
-Từ bản 0.24.4, lượt gọi model gãy vì lỗi **tạm thời** (429 gọi quá dày, 5xx quá tải, mạng chớp tắt) được tự chạy lại tối đa ba lần, cách nhau vài giây. Nhà cung cấp có gửi kèm `Retry-After` thì TISA BOT nghe theo đúng số giây đó. Bạn thường không thấy gì cả, chỉ là câu trả lời tới chậm hơn một hai giây.
+Từ bản 0.24.4, lượt gọi model gãy vì lỗi **tạm thời** (429 gọi quá dày, 5xx quá tải, mạng chớp tắt) được tự chạy lại tối đa ba lần, cách nhau vài giây. Nhà cung cấp có gửi kèm `Retry-After` thì TISA Agent nghe theo đúng số giây đó. Bạn thường không thấy gì cả, chỉ là câu trả lời tới chậm hơn một hai giây.
 
-Hai trường hợp TISA BOT **cố ý không** chạy lại:
+Hai trường hợp TISA Agent **cố ý không** chạy lại:
 
 - **Câu trả lời đã bắt đầu hiện ra.** Chạy lại là bạn đọc câu trả lời hai lần.
 - **Lượt đó đã chạy công cụ** (gửi tin, ghi file, đặt lịch). Chạy lại cả vòng là làm những việc đó lần thứ hai. Thà báo lỗi.
 
-Hết ba lần vẫn hỏng thì TISA BOT báo nguyên văn lỗi của nhà cung cấp, kèm chữ *(đã thử lại 3 lần)* để bạn biết đây không phải sự cố chớp nhoáng. Lỗi **không** tạm thời (sai khoá, sai tên model, hết quota ngày, vượt kích thước ngữ cảnh) thì báo ngay từ lần đầu, vì thử lại y nguyên chỉ tốn thêm một lượt gọi để nhận lại đúng lỗi đó.
+Hết ba lần vẫn hỏng thì TISA Agent báo nguyên văn lỗi của nhà cung cấp, kèm chữ *(đã thử lại 3 lần)* để bạn biết đây không phải sự cố chớp nhoáng. Lỗi **không** tạm thời (sai khoá, sai tên model, hết quota ngày, vượt kích thước ngữ cảnh) thì báo ngay từ lần đầu, vì thử lại y nguyên chỉ tốn thêm một lượt gọi để nhận lại đúng lỗi đó.
 
 ## Xem nhật ký (log) ở đâu
 
 Có vài nơi xem "nhật ký" tùy loại thông tin:
 
-1. **Nhật ký TISA BOT tự chạy nền**: mở nhóm **Làm việc** ở thanh nav trái, chọn **Việc định kỳ**, kéo xuống mục **Nhật ký gần đây**. Đây là nơi ghi lại các lượt TISA BOT tự thức làm nhiệm vụ, lọc được theo từng loop. Xem [Việc định kỳ & Nhắc hẹn](08-viec-dinh-ky.md).
-2. **Nhật ký tự học**: trang **Tự học** (nhóm **Bộ não**) có hai khung riêng là **TISA BOT đã tự học gì (commit gần nhất)** và **Nhật ký học**. Xem [Tự học](22-tu-hoc.md).
+1. **Nhật ký TISA Agent tự chạy nền**: mở nhóm **Làm việc** ở thanh nav trái, chọn **Việc định kỳ**, kéo xuống mục **Nhật ký gần đây**. Đây là nơi ghi lại các lượt TISA Agent tự thức làm nhiệm vụ, lọc được theo từng loop. Xem [Việc định kỳ & Nhắc hẹn](08-viec-dinh-ky.md).
+2. **Nhật ký tự học**: trang **Tự học** (nhóm **Bộ não**) có hai khung riêng là **TISA Agent đã tự học gì (commit gần nhất)** và **Nhật ký học**. Xem [Tự học](22-tu-hoc.md).
 3. **Trang Cập nhật** (nhóm **Hệ thống**, tiêu đề trang là **Nhật ký cập nhật**): đây là nơi xem phiên bản đang chạy và lịch sử tính năng mới theo từng bản. Không còn trang "Logs" hay "Nhật ký hoạt động" riêng nào nữa; mục `logs` trên rail chính là trang này.
 4. **Log kỹ thuật của server** (khi cần soi lỗi sâu):
    - Windows chạy ngầm bằng `start-tisa.vbs`: log ghi ở `server\tisa.log`.
@@ -165,29 +165,29 @@ Không, nếu chạy bằng Docker. Mọi ghi chú, brain, settings và cả tok
 
 ### Cập nhật trong app hoạt động thế nào?
 
-Mở **Hệ thống → Cài đặt → Cập nhật**; thẻ **TISA BOT** hiện phiên bản đang chạy và tự kiểm tra bản mới trên GitHub. Nếu có bản mới, dòng trạng thái hiện **🆕 Có bản mới** kèm khung **Bản mới có gì**, và nút **⬆ Cập nhật ngay** xuất hiện khi môi trường hỗ trợ. Bấm nút, xác nhận, app chạy qua 6 bước hiện trên thanh tiến trình (Chuẩn bị, Tải code, Cài thư viện, Khởi động lại, Kiểm tra sức khoẻ, Xong) rồi tự tải lại trang. Nếu bản mới lỗi, TISA BOT **tự quay về bản cũ** và báo **↩ Bản mới lỗi, đã tự quay về bản cũ**. Bên dưới thẻ là timeline nhật ký cập nhật của các bản đã ra.
+Mở **Hệ thống → Cài đặt → Cập nhật**; thẻ **TISA Agent** hiện phiên bản đang chạy và tự kiểm tra bản mới trên GitHub. Nếu có bản mới, dòng trạng thái hiện **🆕 Có bản mới** kèm khung **Bản mới có gì**, và nút **⬆ Cập nhật ngay** xuất hiện khi môi trường hỗ trợ. Bấm nút, xác nhận, app chạy qua 6 bước hiện trên thanh tiến trình (Chuẩn bị, Tải code, Cài thư viện, Khởi động lại, Kiểm tra sức khoẻ, Xong) rồi tự tải lại trang. Nếu bản mới lỗi, TISA Agent **tự quay về bản cũ** và báo **↩ Bản mới lỗi, đã tự quay về bản cũ**. Bên dưới thẻ là timeline nhật ký cập nhật của các bản đã ra.
 
 Bản cài trực tiếp trên máy (Windows, Linux, macOS) luôn tự cập nhật được. Bản Docker chỉ tự cập nhật tại chỗ khi container **Watchtower** đang chạy.
 
 Từ 0.55.56 Watchtower **đi kèm sẵn** trong cả compose VPS lẫn compose Hostinger, nên cài mới là có nút. Còn thiếu nút nghĩa là stack đang chạy bằng file compose cũ: trước đó Watchtower nằm trong `profiles: ["update"]` (lệnh `docker compose up -d` không bật nó) và stack Hostinger thì không kèm nó. Cách ra là lấy compose mới rồi dựng lại - VPS chạy `curl -fsSLO https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/docker-compose.yml` rồi `docker compose up -d --pull always`, Hostinger bấm **Redeploy** trong Docker Manager. Chưa muốn đổi file thì bật riêng bằng `docker compose --profile update up -d`. Khung Cập nhật tự nói máy bạn rơi vào trường hợp nào.
 
-**Muốn khỏi bấm nút, để TISA BOT tự cập nhật**: thêm `TISA_AUTO_UPDATE=true` vào `.env` (Hostinger: ô Environment) rồi dựng lại stack. Mặc định tắt, vì tự cập nhật nghĩa là app tự khởi động lại bất cứ lúc nào có bản mới, cắt ngang việc nền đang chạy. Chu kỳ mặc định 24 giờ, đổi bằng `TISA_AUTO_UPDATE_INTERVAL` (giây).
+**Muốn khỏi bấm nút, để TISA Agent tự cập nhật**: thêm `TISA_AUTO_UPDATE=true` vào `.env` (Hostinger: ô Environment) rồi dựng lại stack. Mặc định tắt, vì tự cập nhật nghĩa là app tự khởi động lại bất cứ lúc nào có bản mới, cắt ngang việc nền đang chạy. Chu kỳ mặc định 24 giờ, đổi bằng `TISA_AUTO_UPDATE_INTERVAL` (giây).
 
-**Stack báo "Partially running" sau khi cập nhật compose**: gần như luôn là container `<tên>-watchtower` không đụng được Docker socket của host (Hostinger từng dính đúng lỗi này). App TISA BOT KHÔNG bị ảnh hưởng - nó là container riêng, vẫn chạy bình thường; chỉ là nút "Cập nhật ngay" không dùng được và bạn quay lại cách Redeploy. Xem lý do thật trong log: `docker logs tisa-watchtower`.
+**Stack báo "Partially running" sau khi cập nhật compose**: gần như luôn là container `<tên>-watchtower` không đụng được Docker socket của host (Hostinger từng dính đúng lỗi này). App TISA Agent KHÔNG bị ảnh hưởng - nó là container riêng, vẫn chạy bình thường; chỉ là nút "Cập nhật ngay" không dùng được và bạn quay lại cách Redeploy. Xem lý do thật trong log: `docker logs tisa-watchtower`.
 
-**Cập nhật xong thì tên miền báo 404 và container TISA BOT biến mất khỏi Docker**: Watchtower dừng TISA BOT, xoá container cũ, rồi mới dựng bản mới. Trên VPS ổ đĩa chậm, bước xoá có thể chạy quá hạn giờ của Watchtower (log `tisa-watchtower` có dòng `Failed to remove container ... context deadline exceeded`): Watchtower bỏ dở, không dựng bản mới, còn Docker vẫn xoá xong container cũ. Từ bản có container `tisa-guard`, chuyện này tự lành: thấy TISA BOT biến mất hay bị dừng giữa chừng quá 2 phút là `tisa-guard` dựng lại (lên đúng bản mới) hoặc bật lại, xem nó làm gì bằng `docker logs tisa-guard`. Máy chưa có `tisa-guard` thì bấm **Redeploy** (VPS: lấy compose mới như trên rồi `docker compose up -d --pull always`) một lần là TISA BOT lên lại, kèm luôn `tisa-guard` cho các lần sau. Dữ liệu nằm trong volume nên không mất.
+**Cập nhật xong thì tên miền báo 404 và container TISA Agent biến mất khỏi Docker**: Watchtower dừng TISA Agent, xoá container cũ, rồi mới dựng bản mới. Trên VPS ổ đĩa chậm, bước xoá có thể chạy quá hạn giờ của Watchtower (log `tisa-watchtower` có dòng `Failed to remove container ... context deadline exceeded`): Watchtower bỏ dở, không dựng bản mới, còn Docker vẫn xoá xong container cũ. Từ bản có container `tisa-guard`, chuyện này tự lành: thấy TISA Agent biến mất hay bị dừng giữa chừng quá 2 phút là `tisa-guard` dựng lại (lên đúng bản mới) hoặc bật lại, xem nó làm gì bằng `docker logs tisa-guard`. Máy chưa có `tisa-guard` thì bấm **Redeploy** (VPS: lấy compose mới như trên rồi `docker compose up -d --pull always`) một lần là TISA Agent lên lại, kèm luôn `tisa-guard` cho các lần sau. Dữ liệu nằm trong volume nên không mất.
 
 **Gõ lệnh compose mà báo `not found`** - ba kiểu, ba nguyên nhân khác hẳn:
 
 | Báo lỗi | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | `no configuration file provided: not found` | Đứng sai thư mục. Tên thư mục tuỳ lúc clone: `tisa` nếu theo đúng lệnh trong DEPLOY.md, `tisa-os` nếu clone thẳng không đổi tên | `cd` vào đúng thư mục chứa `docker-compose.yml`. Không nhớ nó đâu thì hỏi Docker: `docker ps --format '{{.Names}}\t{{.Label "com.docker.compose.project.working_dir"}}'` |
-| `docker: command not found` | Đang gõ **bên trong** container TISA BOT (terminal của app) chứ không phải trên máy chủ | SSH vào VPS rồi gõ |
+| `docker: command not found` | Đang gõ **bên trong** container TISA Agent (terminal của app) chứ không phải trên máy chủ | SSH vào VPS rồi gõ |
 | `docker: 'compose' is not a docker command` | Compose bản cũ (v1) | Viết có gạch nối: `docker-compose --profile update up -d` |
 
 ### Chạy nhiều brain (second brain) được không?
 
-Được. TISA BOT quản lý nhiều brain trong thư mục `brains/`. Ở dropdown chọn brain trên giao diện, bạn có thể:
+Được. TISA Agent quản lý nhiều brain trong thư mục `brains/`. Ở dropdown chọn brain trên giao diện, bạn có thể:
 
 1. Tạo brain mới: bấm nút thêm brain, đặt tên khi được hỏi.
 2. Chuyển brain: chọn brain khác trong dropdown; mọi thao tác Tệp tin, đồ thị và bộ nhớ sẽ theo brain đang chọn.
@@ -197,15 +197,15 @@ Xem chi tiết ở [Second Brain: bộ nhớ, Wiki, INGEST](13-second-brain-bo-n
 
 ### Lỡ xoá brain thì cứu được không?
 
-Được, trong 30 ngày. Xoá brain không phải là xoá vĩnh viễn: TISA BOT chuyển cả thư mục brain vào **thùng rác cục bộ** `brain-trash` nằm trong thư mục state (`server/brain-trash` khi chạy local, `/data/state/brain-trash` trên Docker), đặt tên dạng `<tên brain>__<ngày giờ>`. Bản sao này được giữ 30 ngày rồi mới bị dọn, và nó **không** đi lên repo đồng bộ. Muốn cứu, copy thư mục đó trở lại `brains/` rồi tải lại trang.
+Được, trong 30 ngày. Xoá brain không phải là xoá vĩnh viễn: TISA Agent chuyển cả thư mục brain vào **thùng rác cục bộ** `brain-trash` nằm trong thư mục state (`server/brain-trash` khi chạy local, `/data/state/brain-trash` trên Docker), đặt tên dạng `<tên brain>__<ngày giờ>`. Bản sao này được giữ 30 ngày rồi mới bị dọn, và nó **không** đi lên repo đồng bộ. Muốn cứu, copy thư mục đó trở lại `brains/` rồi tải lại trang.
 
-Ngược lại, việc xoá sẽ được **lan sang các máy khác** đang đồng bộ chung repo (TISA BOT ghi một "giấy báo tử" để máy kia không hồi sinh brain đã xoá). Nên nếu muốn phục hồi, làm sớm và làm trên máy còn giữ bản trong thùng rác.
+Ngược lại, việc xoá sẽ được **lan sang các máy khác** đang đồng bộ chung repo (TISA Agent ghi một "giấy báo tử" để máy kia không hồi sinh brain đã xoá). Nên nếu muốn phục hồi, làm sớm và làm trên máy còn giữ bản trong thùng rác.
 
 ### Ảnh và file gửi lên có được giữ mãi không?
 
 Không. `attachments/` và `inbox/` là vùng cache: mặc định file quá **30 ngày** hoặc phần vượt trần **300 MB** sẽ bị dọn, thư mục stage tạm thì **3 ngày**. Ảnh đã bị dọn hiện thành ô xám **Ảnh đã hết hạn** trong hội thoại cũ. Cách giữ lại hoặc tắt hẳn xem mục "Ảnh và file cũ biến mất" ở trên.
 
-### Đổi giọng nói của TISA BOT thế nào?
+### Đổi giọng nói của TISA Agent thế nào?
 
 Giọng đọc mặc định là `en-US-EmmaMultilingualNeural` (Edge TTS đa ngôn ngữ), tốc độ `+5%`. Muốn đổi giọng hoặc tốc độ, đặt hai biến trong file `.env` rồi khởi động lại server:
 

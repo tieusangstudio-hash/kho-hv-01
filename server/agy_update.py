@@ -1,16 +1,16 @@
-"""Giữ Antigravity CLI (`agy`) trên máy luôn ở bản mới, để model mới tự hiện trong TISA BOT (0.137.0).
+"""Giữ Antigravity CLI (`agy`) trên máy luôn ở bản mới, để model mới tự hiện trong TISA Agent (0.137.0).
 
 Danh sách model của Antigravity đọc thẳng từ `agy models` (`antigravity_cli.list_models`), nên
-TISA BOT chỉ thấy model mới khi `agy` đã lên bản biết model đó. Báo lỗi 14/10/2026: Gemini 4 Argon
-ra rồi mà trình chọn model của TISA BOT không có.
+TISA Agent chỉ thấy model mới khi `agy` đã lên bản biết model đó. Báo lỗi 14/10/2026: Gemini 4 Argon
+ra rồi mà trình chọn model của TISA Agent không có.
 
 Cùng bệnh với Claude Code (`claude_update`): `agy` chỉ tự cập nhật khi người ta mở nó gõ tay, còn
-TISA BOT gọi nó chạy ngầm. Bản Docker còn kẹt nặng hơn: container cài `agy` MỘT LẦN vào thư mục người
+TISA Agent gọi nó chạy ngầm. Bản Docker còn kẹt nặng hơn: container cài `agy` MỘT LẦN vào thư mục người
 dùng trên ổ dữ liệu (`docker/entrypoint.sh`), sống qua mọi lần cập nhật image, và từ đó không ai
 cập nhật nó nữa.
 
-Nên TISA BOT tự chạy `agy update` mỗi ngày một lần. Khác Claude Code, đường này chạy được cả trong
-Docker: `agy` nằm ở `~/.local/bin` của chính user chạy TISA BOT, nên ghi đè được. Tắt bằng
+Nên TISA Agent tự chạy `agy update` mỗi ngày một lần. Khác Claude Code, đường này chạy được cả trong
+Docker: `agy` nằm ở `~/.local/bin` của chính user chạy TISA Agent, nên ghi đè được. Tắt bằng
 TISA_AGY_AUTO_UPDATE=0.
 """
 from __future__ import annotations

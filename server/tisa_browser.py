@@ -1,9 +1,9 @@
-"""tisa_browser.py - Trình duyệt TISA (V2.98): một cửa sổ Chrome (hoặc Edge) riêng của TISA BOT mà AI Agent điều khiển như người thật.
+"""tisa_browser.py - Trình duyệt TISA (V2.98): một cửa sổ Chrome (hoặc Edge) riêng của TISA Agent mà AI Agent điều khiển như người thật.
 
-Người dùng mở cửa sổ này, TỰ đăng nhập các trang cần dùng (mật khẩu, mã xác thực do người dùng gõ, TISA BOT không nhận), rồi giao việc cho agent:
+Người dùng mở cửa sổ này, TỰ đăng nhập các trang cần dùng (mật khẩu, mã xác thực do người dùng gõ, TISA Agent không nhận), rồi giao việc cho agent:
 agent nhìn trang, tự tìm nút, di chuột, bấm, gõ, cuộn, chờ, kiểm tra kết quả. Dùng cho việc không có MCP hay API (tạo Fanpage, đăng bài, lấy mã...).
 
-Cách làm: Chrome chạy với hồ sơ riêng (thư mục dữ liệu bền, không chung Chrome cá nhân) và cổng điều khiển chỉ nghe 127.0.0.1. TISA BOT nói chuyện
+Cách làm: Chrome chạy với hồ sơ riêng (thư mục dữ liệu bền, không chung Chrome cá nhân) và cổng điều khiển chỉ nghe 127.0.0.1. TISA Agent nói chuyện
 với nó bằng giao thức DevTools (websockets, không cần cài thêm gì, không tải trình duyệt). Agent gọi hai công cụ của hub:
   - tisa_browser_look (chỉ xem): open, look, screenshot, tabs, status
   - tisa_browser_do   (thao tác): click, type, press, scroll, select, upload, wait, wait_user, back, forward, reload, new_tab, switch_tab, close_tab
@@ -11,7 +11,7 @@ với nó bằng giao thức DevTools (websockets, không cần cài thêm gì, 
 Rào chắn (nằm TRONG công cụ, agent không tự gỡ được):
   - Ô mật khẩu, mã xác thực, số thẻ, CAPTCHA: agent KHÔNG gõ, chỉ chờ người dùng làm (op wait_user).
   - Thanh toán, nạp tiền, mua: agent không bấm; người dùng tự bấm bước cuối. Trang ngân hàng, ví, sàn coin: mọi thao tác bị chặn.
-  - Đăng công khai, gửi, xóa, đổi bảo mật, đăng ký tài khoản: tool trả "CAN_DUYET", người dùng bấm Duyệt trong TISA BOT (đường /trinh-duyet/duyet,
+  - Đăng công khai, gửi, xóa, đổi bảo mật, đăng ký tài khoản: tool trả "CAN_DUYET", người dùng bấm Duyệt trong TISA Agent (đường /trinh-duyet/duyet,
     sau đăng nhập), agent gọi lại với duyet_id. Mã duyệt dùng một lần, 10 phút, khớp đúng việc.
   - Nút Dừng ngay: mọi thao tác ngừng cho tới khi người dùng cho tiếp tục. Nhật ký từng bước.
   - Cổng điều khiển không bật --remote-allow-origins nên trang web trong trình duyệt không nối được vào cổng này.
@@ -406,7 +406,7 @@ def _ten_hs(hs: str = "") -> str:
     return next((x["ten"] for x in _doc_hs()["ds"] if x["id"] == h), "Trình duyệt")
 
 
-CONG_NGOAI = 1        # (V3.02) trình duyệt "ngoài" = Chrome anh đang mở TISA BOT: không có cổng riêng, đi qua tisa_browser_ngoai
+CONG_NGOAI = 1        # (V3.02) trình duyệt "ngoài" = Chrome anh đang mở TISA Agent: không có cổng riêng, đi qua tisa_browser_ngoai
 
 
 def _ngoai(hs: str = "") -> str:
@@ -422,7 +422,7 @@ def _kn(hs: str = ""):
 
 
 def tao_ho_so_ngoai(trinh: str) -> dict:
-    """Thêm (hoặc lấy lại) mục "Chrome đang mở TISA BOT". Không tạo hồ sơ, không mở tiến trình nào."""
+    """Thêm (hoặc lấy lại) mục "Chrome đang mở TISA Agent". Không tạo hồ sơ, không mở tiến trình nào."""
     import tisa_browser_ngoai as N
     trinh = trinh if trinh in N.TEN else "chrome"
     d = _doc_hs()
@@ -757,7 +757,7 @@ def dat_muc(muc: str, phut: int = 0) -> dict:
 
 
 def hoc_mien_toi(host: str) -> None:
-    """Ghi nhớ tên miền anh đang dùng để mở bảng TISA BOT (chỉ gọi từ đường đã đăng nhập): trang này là chính TISA BOT, được nhận mã dán vào."""
+    """Ghi nhớ tên miền anh đang dùng để mở bảng TISA Agent (chỉ gọi từ đường đã đăng nhập): trang này là chính TISA Agent, được nhận mã dán vào."""
     h = str(host or "").split(",")[0].strip().lower()
     if h and h not in _mien_toi:
         _mien_toi.add(h)
@@ -765,9 +765,9 @@ def hoc_mien_toi(host: str) -> None:
 
 
 def la_bang_tisa(url) -> bool:
-    """Trang này là CHÍNH bảng TISA BOT (cửa sổ ứng dụng hoặc tab anh đang dùng TISA BOT, cả qua tên miền Trạm)? AI không được nhận nó làm tab của mình,
+    """Trang này là CHÍNH bảng TISA Agent (cửa sổ ứng dụng hoặc tab anh đang dùng TISA Agent, cả qua tên miền Trạm)? AI không được nhận nó làm tab của mình,
     khung Trình duyệt cạnh ô chat cũng không hiện nó (thấy 22/11/2026: tab "TISABOT 02" lọt vào danh sách tab của ô chat). Chặt hơn la_trang_cua_toi:
-    localhost chỉ tính đúng cổng của TISA BOT, để AI vẫn làm được trên web đang dựng ở cổng khác của anh."""
+    localhost chỉ tính đúng cổng của TISA Agent, để AI vẫn làm được trên web đang dựng ở cổng khác của anh."""
     try:
         h = (urllib.parse.urlparse(str(url or "")).netloc or "").lower()
     except ValueError:
@@ -862,7 +862,7 @@ def quyet_dinh(duyet_id: str, dong_y: bool) -> dict:
     return {"ok": True}
 
 
-# ---------------------------------------------------------------- hỏi anh chọn web để mở (hộp chọn hiện trong TISA BOT)
+# ---------------------------------------------------------------- hỏi anh chọn web để mở (hộp chọn hiện trong TISA Agent)
 _chon: dict = {}
 HIEU_LUC_CHON = 15 * 60
 
@@ -949,7 +949,7 @@ def _tab_khop(ds_tab: list, url: str):
 
 async def _bat_tieu_diem(p) -> None:
     """Cho trang tin là nó đang được xem và đang có tiêu điểm, KỂ CẢ khi anh đã mở tab khác lên hoặc cửa sổ khác che mất (V3.20, chủ yêu cầu 18/11/2026:
-    anh làm việc ở tab khác, TISA BOT vẫn thao tác tab của nó). Không đổi tab anh đang xem; chỉ có hiệu lực trong kết nối này."""
+    anh làm việc ở tab khác, TISA Agent vẫn thao tác tab của nó). Không đổi tab anh đang xem; chỉ có hiệu lực trong kết nối này."""
     try:
         await p.gui("Emulation.setFocusEmulationEnabled", {"enabled": True}, timeout=3)
     except Exception:  # noqa: BLE001
@@ -1038,9 +1038,9 @@ async def _hoi_mo(a: dict) -> str:
     return "HET_GIO: Anh chưa chọn web nào sau %d giây. Nói với anh, hỏi lại khi anh quay lại." % han
 
 
-# ---------------------------------------------------------------- dán mã thẳng vào cửa sổ TISA BOT (không qua mô hình)
-# AI (điều khiển máy tính) bấm chọn một ô trong cửa sổ TISA BOT, rồi gọi op=dan_vao_tisa: giá trị đọc từ trang nền tảng, giữ trong RAM tối đa 20 giây,
-# giao diện TISA BOT (cửa sổ có ô đang được chọn) lấy một lần, điền vào ô và che bằng chấm tròn. Mô hình chỉ nhận lại số ký tự và tên ô.
+# ---------------------------------------------------------------- dán mã thẳng vào cửa sổ TISA Agent (không qua mô hình)
+# AI (điều khiển máy tính) bấm chọn một ô trong cửa sổ TISA Agent, rồi gọi op=dan_vao_tisa: giá trị đọc từ trang nền tảng, giữ trong RAM tối đa 20 giây,
+# giao diện TISA Agent (cửa sổ có ô đang được chọn) lấy một lần, điền vào ô và che bằng chấm tròn. Mô hình chỉ nhận lại số ký tự và tên ô.
 _dan_cho: dict = {}
 HIEU_LUC_DAN = 20
 
@@ -1048,7 +1048,7 @@ HIEU_LUC_DAN = 20
 def _don_dan() -> None:
     d = _dan_cho
     if d and time.time() - d.get("luc", 0) > HIEU_LUC_DAN and d.get("ket_qua") is None:
-        d["ket_qua"] = {"ok": False, "loi": "Hết thời gian, không có cửa sổ TISA BOT nào có ô đang được chọn."}
+        d["ket_qua"] = {"ok": False, "loi": "Hết thời gian, không có cửa sổ TISA Agent nào có ô đang được chọn."}
         d["gia_tri"] = ""
 
 
@@ -1123,16 +1123,16 @@ async def _phien_playwright(mien: list) -> tuple:
 
 async def _dan_phien(a: dict) -> str:
     """op=dan_vao_tisa kieu=phien_trinh_duyet: lấy PHIÊN ĐĂNG NHẬP của trình duyệt anh đã chọn (không mở trình duyệt nào khác) rồi chuyển vào ô đang chọn
-    của TISA BOT, mô hình không nhìn thấy. Tương đương đưa chìa khóa tài khoản nên cần anh duyệt; riêng khi anh ĐÃ CẤP Toàn quyền thì tự duyệt (anh đã giao toàn quyền và chính anh nhờ nối)."""
+    của TISA Agent, mô hình không nhìn thấy. Tương đương đưa chìa khóa tài khoản nên cần anh duyệt; riêng khi anh ĐÃ CẤP Toàn quyền thì tự duyệt (anh đã giao toàn quyền và chính anh nhờ nối)."""
     mien = [m.strip().lower().lstrip(".") for m in re.split(r"[,\s]+", str(a.get("mien") or "google.com,youtube.com")) if m.strip()][:6]
     if not mien or any(not re.match(r"^[a-z0-9.-]+\.[a-z]{2,}$", m) for m in mien):
         return "LOI: mien không hợp lệ (ví dụ mien=google.com)."
-    nc = {"host": ",".join(mien), "ten": "Lấy phiên đăng nhập %s của %s đưa vào TISA BOT" % (mien[0], _ten_hs()), "tieu_de": "Phiên đăng nhập"}
+    nc = {"host": ",".join(mien), "ten": "Lấy phiên đăng nhập %s của %s đưa vào TISA Agent" % (mien[0], _ten_hs()), "tieu_de": "Phiên đăng nhập"}
     duyet_id = str(a.get("duyet_id") or "")
     if muc_hien_tai() == "toan_quyen":
         _ghi_nk({"op": "xuat_phien", "ket_qua": "tự duyệt (toàn quyền)", "mo_ta": nc["ten"], "host": nc["host"]})
     elif not dung_duyet(duyet_id, "xuat_phien", nc):
-        k = xin_duyet("xuat_phien", nc, "Lấy phiên đăng nhập (cookie) %s từ trình duyệt \"%s\" đưa vào TISA BOT" % (", ".join(mien), _ten_hs()))
+        k = xin_duyet("xuat_phien", nc, "Lấy phiên đăng nhập (cookie) %s từ trình duyệt \"%s\" đưa vào TISA Agent" % (", ".join(mien), _ten_hs()))
         _ghi_nk({"op": "xuat_phien", "ket_qua": "chờ duyệt", "mo_ta": nc["ten"], "host": nc["host"]})
         # Chờ anh bấm Duyệt ngay trong lệnh này (tối đa 5 phút) để AI tự làm tiếp, không đứng yên chờ anh nhắn lại.
         t0 = time.time()
@@ -1149,8 +1149,8 @@ async def _dan_phien(a: dict) -> str:
         if quyet == "tu_choi":
             return "TU_CHOI: Anh không duyệt lấy phiên đăng nhập. Hỏi anh muốn làm gì tiếp."
         if not (quyet == "dong_y" and dung_duyet(k, "xuat_phien", nc)):
-            return ("CAN_DUYET: Anh chưa bấm Duyệt sau 5 phút. Đây là phiên đăng nhập của anh (tương đương đưa chìa khóa tài khoản %s cho TISA BOT). Nói rõ với anh: lấy từ trình duyệt \"%s\", "
-                    "chỉ chuyển vào ô của TISA BOT, em không nhìn thấy. Khi anh bấm Duyệt thì gọi lại đúng lệnh này với duyet_id=\"%s\"." % (mien[0], _ten_hs(), k))
+            return ("CAN_DUYET: Anh chưa bấm Duyệt sau 5 phút. Đây là phiên đăng nhập của anh (tương đương đưa chìa khóa tài khoản %s cho TISA Agent). Nói rõ với anh: lấy từ trình duyệt \"%s\", "
+                    "chỉ chuyển vào ô của TISA Agent, em không nhìn thấy. Khi anh bấm Duyệt thì gọi lại đúng lệnh này với duyet_id=\"%s\"." % (mien[0], _ten_hs(), k))
     gia_tri, so, dang_nhap = await _phien_playwright(mien)
     if not so or (mien[0].endswith("google.com") and not dang_nhap):
         return ("CHUA_DANG_NHAP: Trình duyệt \"%s\" chưa đăng nhập %s (không thấy cookie phiên). Mở trang %s trong trình duyệt này, nói anh đăng nhập (wait_user), rồi gọi lại. "
@@ -1180,7 +1180,7 @@ async def _dan_vao_tisa(a: dict) -> str:
         return "LOI: không thấy tab nguồn %s (xem op=tabs)." % tu_tab
     host = urllib.parse.urlparse(nguon.get("url", "")).netloc
     if la_trang_cua_toi(host):
-        return "LOI: tab nguồn là trang TISA BOT. Tab nguồn phải là trang nền tảng hiện mã."
+        return "LOI: tab nguồn là trang TISA Agent. Tab nguồn phải là trang nền tảng hiện mã."
     async with _Phien(nguon["webSocketDebuggerUrl"]) as ps:
         gia_tri = await ps.js("""(() => { const e = (window.__tisa && window.__tisa.marks || [])[%d - 1]; if (!e) return null;
           const v = (e.value !== undefined && String(e.value) !== '') ? e.value : (e.innerText || e.textContent || ''); return String(v).trim(); })()""" % tu_id)
@@ -1205,19 +1205,19 @@ async def _cho_dan_va_cho(gia_tri: str, mo_ta: str, them: str = "", host: str = 
             with _khoa:
                 _dan_cho.clear()
             if kq.get("ok"):
-                _ghi_nk({"op": "dan_vao_tisa", "ket_qua": "ok", "mo_ta": "Dán %s (%d ký tự, ẩn) vào ô \"%s\" của TISA BOT" % (mo_ta, kq.get("so", 0), kq.get("nhan", "")), "host": host})
-                return ("Đã dán %s (%d ký tự%s; giá trị được giấu, em không nhìn thấy) vào ô \"%s\" trong cửa sổ TISA BOT; ô hiện chấm tròn. "
-                        "KHÔNG chụp rồi đọc lại ô đó. Bấm Lưu hoặc Kết nối ở TISA BOT để hoàn tất." % (mo_ta, kq.get("so", 0), (", " + them) if them else "", kq.get("nhan") or "ô đang chọn"))
-            return ("KHONG_DAN_DUOC: %s Cách xử lý: dùng điều khiển máy tính đưa cửa sổ TISA BOT lên trước (focus_app), CLICK vào đúng ô cần dán để ô nhận con trỏ, rồi gọi lại dan_vao_tisa ngay."
-                    % (kq.get("loi") or "cửa sổ TISA BOT không nhận."))
+                _ghi_nk({"op": "dan_vao_tisa", "ket_qua": "ok", "mo_ta": "Dán %s (%d ký tự, ẩn) vào ô \"%s\" của TISA Agent" % (mo_ta, kq.get("so", 0), kq.get("nhan", "")), "host": host})
+                return ("Đã dán %s (%d ký tự%s; giá trị được giấu, em không nhìn thấy) vào ô \"%s\" trong cửa sổ TISA Agent; ô hiện chấm tròn. "
+                        "KHÔNG chụp rồi đọc lại ô đó. Bấm Lưu hoặc Kết nối ở TISA Agent để hoàn tất." % (mo_ta, kq.get("so", 0), (", " + them) if them else "", kq.get("nhan") or "ô đang chọn"))
+            return ("KHONG_DAN_DUOC: %s Cách xử lý: dùng điều khiển máy tính đưa cửa sổ TISA Agent lên trước (focus_app), CLICK vào đúng ô cần dán để ô nhận con trỏ, rồi gọi lại dan_vao_tisa ngay."
+                    % (kq.get("loi") or "cửa sổ TISA Agent không nhận."))
         await asyncio.sleep(0.5)
     with _khoa:
         _dan_cho.clear()
-    return "KHONG_DAN_DUOC: Hết thời gian chờ cửa sổ TISA BOT. Click vào ô cần dán trong cửa sổ TISA BOT rồi gọi lại."
+    return "KHONG_DAN_DUOC: Hết thời gian chờ cửa sổ TISA Agent. Click vào ô cần dán trong cửa sổ TISA Agent rồi gọi lại."
 
 
-# ---------------------------------------------------------------- điều khiển giao diện TISA BOT bằng lệnh (không cần chuột, không bị cửa sổ khác đè)
-# AI gọi op=ui_tisa lenh=mo_the|chon_o|bam|xem; cửa sổ TISA BOT đang mở (giao diện) nhận lệnh qua nhịp hỏi trạng thái, thực hiện rồi báo kết quả.
+# ---------------------------------------------------------------- điều khiển giao diện TISA Agent bằng lệnh (không cần chuột, không bị cửa sổ khác đè)
+# AI gọi op=ui_tisa lenh=mo_the|chon_o|bam|xem; cửa sổ TISA Agent đang mở (giao diện) nhận lệnh qua nhịp hỏi trạng thái, thực hiện rồi báo kết quả.
 # Kết quả chỉ gồm chữ nhãn (tên hộp, ô, nút, thông báo), KHÔNG BAO GIỜ gồm giá trị trong các ô nhập.
 _ui_cho: dict = {}
 HIEU_LUC_UI = 25
@@ -1282,7 +1282,7 @@ async def _ui_tisa(a: dict) -> str:
         await asyncio.sleep(0.4)
     with _khoa:
         _ui_cho.clear()
-    return "KHONG_CO_CUA_SO: Không có cửa sổ TISA BOT nào nhận lệnh trong %d giây (TISA BOT chưa mở trên màn hình, hoặc đang treo). Nhờ anh mở TISA BOT rồi gọi lại." % HIEU_LUC_UI
+    return "KHONG_CO_CUA_SO: Không có cửa sổ TISA Agent nào nhận lệnh trong %d giây (TISA Agent chưa mở trên màn hình, hoặc đang treo). Nhờ anh mở TISA Agent rồi gọi lại." % HIEU_LUC_UI
 
 
 # ---------------------------------------------------------------- trình duyệt
@@ -1300,14 +1300,14 @@ def tim_chrome() -> str:
             if g:
                 ds += [g + r"\Google\Chrome\Application\chrome.exe", g + r"\Microsoft\Edge\Application\msedge.exe", g + r"\BraveSoftware\Brave-Browser\Application\brave.exe"]
     else:
-        # (V6.28) Bản cài kiểu snap của Ubuntu không đọc được thư mục đăng nhập của TISA BOT (và /usr/bin/chromium-browser chỉ là lệnh nhắc cài snap): bỏ qua.
+        # (V6.28) Bản cài kiểu snap của Ubuntu không đọc được thư mục đăng nhập của TISA Agent (và /usr/bin/chromium-browser chỉ là lệnh nhắc cài snap): bỏ qua.
         ds = [shutil.which(x) or "" for x in ("google-chrome", "google-chrome-stable", "microsoft-edge", "brave-browser", "chromium")]
         ds = [d for d in ds if d and not os.path.realpath(d).startswith("/snap/") and os.path.basename(os.path.realpath(d)) != "snap"]
     return next((d for d in ds if d and Path(d).exists()), "") or _chrome_da_tai()
 
 
 def _chrome_da_tai() -> str:
-    """(V6.28) Bản Chromium TISA BOT tự tải về (VPS không có Google Chrome). Trước đây chỗ này không tìm tới, nên trên VPS trình duyệt ngầm không chạy được."""
+    """(V6.28) Bản Chromium TISA Agent tự tải về (VPS không có Google Chrome). Trước đây chỗ này không tìm tới, nên trên VPS trình duyệt ngầm không chạy được."""
     try:
         import optional_tools as OT
         return OT.downloaded_executable()
@@ -1316,7 +1316,7 @@ def _chrome_da_tai() -> str:
 
 
 def thieu_trinh_duyet() -> bool:
-    """Máy chưa có trình duyệt dùng được cho khung, TISA BOT cần tự tải. Bản rút gọn (headless shell) không tính: trang như Google, Facebook hay chặn nó đăng nhập."""
+    """Máy chưa có trình duyệt dùng được cho khung, TISA Agent cần tự tải. Bản rút gọn (headless shell) không tính: trang như Google, Facebook hay chặn nó đăng nhập."""
     exe = tim_chrome()
     if not exe:
         return True
@@ -1324,7 +1324,7 @@ def thieu_trinh_duyet() -> bool:
 
 
 REDUCED_OK = os.getenv("TISA_BROWSER_RUT_GON") == "1"
-CAU_THIEU = ("Máy đang chạy TISA BOT chưa có trình duyệt. Anh bấm nút Trình duyệt cạnh ô chat, TISA BOT tự tải về (vài phút, một lần duy nhất) rồi mở ngay trong khung.")
+CAU_THIEU = ("Máy đang chạy TISA Agent chưa có trình duyệt. Anh bấm nút Trình duyệt cạnh ô chat, TISA Agent tự tải về (vài phút, một lần duy nhất) rồi mở ngay trong khung.")
 
 
 def lenh_cai_thu_vien() -> str:
@@ -1349,14 +1349,14 @@ def thieu_thu_vien(exe: str) -> str:
 def _loi_thu_vien(loi: str) -> dict:
     """VPS chưa tự cài được thư viện (mất mạng, ổ đầy, hệ điều hành lạ): nút Thử lại đi trước, lệnh tay chỉ là đường cuối, khung gập lại."""
     return {"ok": False, "ten": "Chưa cài xong thư viện cho trình duyệt", "lenh": lenh_cai_thu_vien(),
-            "loi": (loi.rstrip(". ") + ". " if loi else "") + "TISA BOT sẽ tự thử lại. Anh/chị cũng có thể bấm Thử lại sau vài phút."}
+            "loi": (loi.rstrip(". ") + ". " if loi else "") + "TISA Agent sẽ tự thử lại. Anh/chị cũng có thể bấm Thử lại sau vài phút."}
 
 
 _KHOA_THU_VIEN = threading.Lock()
 
 
 def _cai_thu_vien_ngay() -> bool:
-    """TISA BOT đang chạy bằng quyền root (hoặc sudo không hỏi mật khẩu) thì tự cài luôn, anh khỏi phải gõ lệnh."""
+    """TISA Agent đang chạy bằng quyền root (hoặc sudo không hỏi mật khẩu) thì tự cài luôn, anh khỏi phải gõ lệnh."""
     f = Path(__file__).resolve().parent.parent / "bin" / "trinh-duyet-vps.sh"
     if os.name == "nt" or sys.platform == "darwin" or not f.is_file():
         return False
@@ -1480,7 +1480,7 @@ def _dat_thu_muc_tai(pf: Path) -> None:
 
 _KHOA_BAT: dict = {}
 _KHOA_TAB: dict = {}          # (V6.28) chọn tab trống, mở tab mới, dọn tab trống: từng ô chat một
-_DANG_VAO: dict = {}          # (V6.28) mã tab -> lúc TISA BOT bắt đầu đưa tab đó vào một trang; trang chưa kịp hiện thì tab trông như tab trống
+_DANG_VAO: dict = {}          # (V6.28) mã tab -> lúc TISA Agent bắt đầu đưa tab đó vào một trang; trang chưa kịp hiện thì tab trông như tab trống
 
 
 def _khoa_rieng(kho: dict, hs: str) -> asyncio.Lock:
@@ -1625,7 +1625,7 @@ async def _trang_chu(hs: str = "") -> None:
                  "@media(prefers-color-scheme:dark){body{background:#101636;color:#e6eaff}a{background:#1c2552!important;color:#e6eaff!important}}h1{margin:0 0 6px;font-size:30px}.m{color:#6b7599}"
                  "div{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 28px}a{padding:10px 16px;border-radius:999px;background:#fff;color:#1b2350;text-decoration:none;font-weight:600;border:1px solid #d6dcf0}"
                  "a.n{background:#ff6b35;border-color:#ff6b35;color:#fff!important}h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#6b7599;margin:26px 0 0}</style>"
-                 "<h1>Trình duyệt: %s</h1><p class='m'>Cửa sổ này do TISA BOT điều khiển. Anh đăng nhập tại đây, AI dùng lại phiên đăng nhập.</p>"
+                 "<h1>Trình duyệt: %s</h1><p class='m'>Cửa sổ này do TISA Agent điều khiển. Anh đăng nhập tại đây, AI dùng lại phiên đăng nhập.</p>"
                  "<h2>Đã đăng nhập</h2><div>%s</div><h2>Mở nhanh</h2><div>%s</div>") % (ten, ten, chips, nhanh)
         url = "data:text/html;charset=utf-8;base64," + base64.b64encode(trang.encode("utf-8")).decode()
         async with _Phien(ds[0]["webSocketDebuggerUrl"]) as p:
@@ -1710,7 +1710,7 @@ class _Phien:
     """Một kết nối DevTools tới MỘT trang (hoặc tới trình duyệt khi ws là cấp trình duyệt)."""
 
     def __new__(cls, ws_url: str = ""):
-        if str(ws_url).startswith("ngoai:"):      # (V3.02) Chrome anh đang mở TISA BOT: đi qua một kết nối chung (tisa_browser_ngoai)
+        if str(ws_url).startswith("ngoai:"):      # (V3.02) Chrome anh đang mở TISA Agent: đi qua một kết nối chung (tisa_browser_ngoai)
             import tisa_browser_ngoai as N
             return N.PhienNgoai(ws_url)
         return super().__new__(cls)
@@ -1847,7 +1847,7 @@ async def _di_toi(p, url: str, toi_da: float = 30.0) -> str:
 
 
 async def _bo_tab_ket(tid: str) -> bool:
-    """Đóng tab đã đứng, CHỈ khi tab do TISA BOT mở (Chrome của anh: không bao giờ đóng tab anh tự mở). Gọi sau khi đã có tab mới để không đóng tab cuối."""
+    """Đóng tab đã đứng, CHỈ khi tab do TISA Agent mở (Chrome của anh: không bao giờ đóng tab anh tự mở). Gọi sau khi đã có tab mới để không đóng tab cuối."""
     if not tid:
         return False
     if _ngoai() and not (chu_cua_tab(tid) or tid in (_tt.get("tab_ho_so") or {})):
@@ -1857,7 +1857,7 @@ async def _bo_tab_ket(tid: str) -> bool:
             await b.gui("Target.closeTarget", {"targetId": tid}, timeout=8)
     except Exception:  # noqa: BLE001
         return False
-    _ghi_nk({"op": "bo_tab_ket", "ket_qua": "ok", "mo_ta": "Tab bị đứng, TISA BOT đóng và làm tiếp ở tab mới"})
+    _ghi_nk({"op": "bo_tab_ket", "ket_qua": "ok", "mo_ta": "Tab bị đứng, TISA Agent đóng và làm tiếp ở tab mới"})
     return True
 
 
@@ -1914,7 +1914,7 @@ async def _trang_hien_tai() -> dict:
 
 def _tab_sai_ho_so(tab: str) -> str:
     """Anh đã chọn hồ sơ Chrome mà tab đang làm KHÔNG phải tab TISA mở trong hồ sơ đó thì chặn (V3.20, chủ báo 18/11/2026: chọn hồ sơ xong AI vẫn làm ở Chrome khác).
-    Chrome không cho biết tab thuộc hồ sơ nào, nên chỉ tin tab do chính TISA BOT mở bằng --profile-directory. Rỗng = được làm."""
+    Chrome không cho biết tab thuộc hồ sơ nào, nên chỉ tin tab do chính TISA Agent mở bằng --profile-directory. Rỗng = được làm."""
     try:
         import tisa_chong_chen as CC
         g = CC.doc_da_chon()
@@ -1927,12 +1927,12 @@ def _tab_sai_ho_so(tab: str) -> str:
         xn = tab in (_tt.get("tab_xac_nhan") or set())
     if ok or (xn and not g.get("rieng")):     # thẻ hồ sơ Chrome riêng: chỉ tin tab TISA mở trong đúng hồ sơ đó
         return ""
-    return ("SAI_HO_SO: Anh đã chọn Chrome hồ sơ \"%s\" nhưng tab em đang làm không phải tab TISA BOT mở trong hồ sơ đó (Chrome không cho biết tab thuộc hồ sơ nào, có thể là tab của hồ sơ khác). "
+    return ("SAI_HO_SO: Anh đã chọn Chrome hồ sơ \"%s\" nhưng tab em đang làm không phải tab TISA Agent mở trong hồ sơ đó (Chrome không cho biết tab thuộc hồ sơ nào, có thể là tab của hồ sơ khác). "
             "Em DỪNG, không thao tác. Gọi op=mo_chrome (bỏ trống ho_so) hoặc op=open url=... để mở tab mới trong ĐÚNG hồ sơ rồi làm tiếp ở tab đó." % (g.get("ten") or g.get("thu_muc")))
 
 
 async def ap_dung_ho_so_chrome() -> dict:
-    """Anh vừa chọn hồ sơ Chrome ở hộp chọn: chuyển TISA BOT sang "Chrome của anh" và bỏ tab đang làm (có thể ở hồ sơ khác).
+    """Anh vừa chọn hồ sơ Chrome ở hộp chọn: chuyển TISA Agent sang "Chrome của anh" và bỏ tab đang làm (có thể ở hồ sơ khác).
     (V6.28) KHÔNG mở cửa sổ nào ở đây: chọn xong mà nhảy ra một cửa sổ trắng thì không ai hiểu để làm gì. Có việc cần tới, AI mới mở đúng trang trong hồ sơ này."""
     import tisa_chong_chen as CC
     g = CC.doc_da_chon()
@@ -1961,7 +1961,7 @@ async def noi_chrome(url: str = "", cu_mo: bool = False) -> tuple:
     if k.loi != "CHUA_BAT" or k.trinh != "chrome" or not g or await asyncio.to_thread(N.dang_chay, k.trinh):
         return N.loi_de_hieu(k), ""
     if not url and not cu_mo:
-        return ("CHUA_MO: Chrome của anh đang tắt. Gọi tisa_browser_look op=open url=<trang cần làm>, TISA BOT tự mở Chrome đúng hồ sơ đã chọn rồi vào thẳng trang đó."), ""
+        return ("CHUA_MO: Chrome của anh đang tắt. Gọi tisa_browser_look op=open url=<trang cần làm>, TISA Agent tự mở Chrome đúng hồ sơ đã chọn rồi vào thẳng trang đó."), ""
     kq = await asyncio.to_thread(CC.mo_chrome, "", url, True, False)
     _ghi_nk({"op": "mo_chrome", "ket_qua": "đã mở" if str(kq).startswith("Đã mở") else "lỗi", "mo_ta": "Mở Chrome hồ sơ %s" % (g.get("ten") or g["thu_muc"])})
     if not str(kq).startswith("Đã mở"):
@@ -2045,7 +2045,7 @@ def _tab_dang_giu() -> set:
 
 def _tab_trang_ranh(ds: list, c: str) -> list:
     """(V4.29) Tab trống dùng lại được cho ô chat c, thay vì mở thêm tab trắng mới (lỗi mọc nhiều tab trắng 10/12/2026).
-    Chrome của anh: chỉ dùng lại tab trống DO TISA BOT mở (không đụng tab trống anh tự mở), và đúng hồ sơ Chrome đã chọn."""
+    Chrome của anh: chỉ dùng lại tab trống DO TISA Agent mở (không đụng tab trống anh tự mở), và đúng hồ sơ Chrome đã chọn."""
     ngoai = bool(_ngoai())
     ghim = ""
     if ngoai:
@@ -2086,8 +2086,8 @@ def _nhan_tab(tid: str, c: str) -> None:
 
 
 async def don_tab_trang(hs: str = "", giu_lai: int = 1) -> int:
-    """(V4.29) Đóng tab trống thừa (do TISA BOT mở rồi bỏ đó), chỉ giữ lại `giu_lai` tab trống dự phòng.
-    Chrome của anh: chỉ đóng tab trống TISA BOT mở. Không đóng tab đang làm của ô chat có người xem, không đóng tab duy nhất của cửa sổ."""
+    """(V4.29) Đóng tab trống thừa (do TISA Agent mở rồi bỏ đó), chỉ giữ lại `giu_lai` tab trống dự phòng.
+    Chrome của anh: chỉ đóng tab trống TISA Agent mở. Không đóng tab đang làm của ô chat có người xem, không đóng tab duy nhất của cửa sổ."""
     async with _khoa_rieng(_KHOA_TAB, hs or _hs()):
         return await _don_tab_trang(hs, giu_lai)
 
@@ -2184,7 +2184,7 @@ async def _mo_them_tab(url: str) -> str:
     if ma_ghim:
         return ma_ghim
     if ma_ghim == "":
-        raise RuntimeError("Đã mở tab trong Chrome nhưng TISA BOT chưa nhận ra tab đó. Đợi vài giây rồi thử lại, không cần mở thêm tab.")
+        raise RuntimeError("Đã mở tab trong Chrome nhưng TISA Agent chưa nhận ra tab đó. Đợi vài giây rồi thử lại, không cần mở thêm tab.")
     co_trang = bool(await asyncio.to_thread(_trang_dang_co))
     async with _Phien(await _ws_url_trinh_duyet()) as b:
         r = await b.gui("Target.createTarget", {"url": url, "newWindow": not co_trang, **({"background": True} if co_trang else {})})     # anh đã đóng hết cửa sổ (Chrome vẫn chạy nền): mở lại cửa sổ mới
@@ -2402,7 +2402,7 @@ async def tim(a: dict) -> str:
         "\n".join(_dong_phan_tu(e, False) for e in d["els"])
 
 
-# 26/11/2026 (chủ yêu cầu): con trỏ của TISA BOT trên trang web là MŨI TÊN CHUỘT màu cam viền trắng (giống con trỏ cam trên máy tính),
+# 26/11/2026 (chủ yêu cầu): con trỏ của TISA Agent trên trang web là MŨI TÊN CHUỘT màu cam viền trắng (giống con trỏ cam trên máy tính),
 # đầu mũi tên chỉ đúng điểm bấm, nhấn nhẹ mỗi lần bấm. Trước đây là một chấm tròn cam.
 _JS_CON_TRO = r"""((x, y, nhan) => { let c = document.getElementById('__tisa_cur');
   if (!c) { c = document.createElement('div'); c.id = '__tisa_cur';
@@ -2414,7 +2414,7 @@ _JS_CON_TRO = r"""((x, y, nhan) => { let c = document.getElementById('__tisa_cur
     document.documentElement.appendChild(b); }
   requestAnimationFrame(() => { c.style.left = x + 'px'; c.style.top = y + 'px'; });
   clearTimeout(window.__tisaN); window.__tisaN = setTimeout(() => { c.style.transform = 'scale(.82)'; setTimeout(() => { c.style.transform = 'scale(1)'; }, 140); }, 320);
-  document.getElementById('__tisa_bar').textContent = 'TISA BOT đang thao tác: ' + nhan;
+  document.getElementById('__tisa_bar').textContent = 'TISA Agent đang thao tác: ' + nhan;
   clearTimeout(window.__tisaT); window.__tisaT = setTimeout(() => { for (const id of ['__tisa_bar', '__tisa_cur']) { const e = document.getElementById(id); if (e) e.remove(); } }, 5000); })"""
 
 
@@ -2567,7 +2567,7 @@ def _chan_neu_can(op: str, nc: dict, duyet_id: str):
         return None
     k = xin_duyet(op, nc, mo_ta)
     _ghi_nk({"op": op, "ket_qua": "chờ duyệt", "mo_ta": mo_ta, "ten": nc.get("ten", ""), "host": nc.get("host", "")})
-    return ("CAN_DUYET: %s: \"%s\" trên %s (mức tự động hiện tại: %s). Anh phải bấm Duyệt trong TISA BOT (có thẻ nổi, anh cũng có thể chọn Duyệt và cho AI tự làm tiếp). "
+    return ("CAN_DUYET: %s: \"%s\" trên %s (mức tự động hiện tại: %s). Anh phải bấm Duyệt trong TISA Agent (có thẻ nổi, anh cũng có thể chọn Duyệt và cho AI tự làm tiếp). "
             "Nói rõ với anh sẽ làm gì rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. Chưa duyệt thì KHÔNG làm." %
             (mo_ta, nc.get("ten") or nc.get("gui") or "", nc.get("host", ""), {"hoi_het": "hỏi mọi bước", "quan_trong": "hỏi bước quan trọng"}.get(muc, muc), k))
 
@@ -2583,14 +2583,14 @@ def _doi_trinh_duyet(a: dict) -> str:
         import tisa_chong_chen as _CC
         g = _CC.doc_da_chon()
         if g and _ngoai() and x.get("loai") != "ngoai":
-            return ("KHOA_HO_SO: Anh đã chọn Chrome hồ sơ \"%s\" cho TISA BOT dùng, em không chuyển sang trình duyệt riêng của TISA \"%s\" (đó là cửa sổ trình duyệt khác, chưa đăng nhập tài khoản của anh). "
+            return ("KHOA_HO_SO: Anh đã chọn Chrome hồ sơ \"%s\" cho TISA Agent dùng, em không chuyển sang trình duyệt riêng của TISA \"%s\" (đó là cửa sổ trình duyệt khác, chưa đăng nhập tài khoản của anh). "
                     "Cần làm trong một hồ sơ Chrome khác của anh thì gọi op=mo_chrome ho_so=<tên hồ sơ Chrome>." % (g.get("ten") or g.get("thu_muc"), x["ten"]))
     except Exception:  # noqa: BLE001
         pass
     nc = {"host": "Trình duyệt TISA", "url": "", "tag": "", "ten": ("doi_trinh_duyet: %s" % x["ten"])[:100], "tieu_de": "chọn trình duyệt"}
     if not dung_duyet(str(a.get("duyet_id") or ""), "doi_trinh_duyet", nc):
-        k = xin_duyet("doi_trinh_duyet", nc, "Đổi trình duyệt TISA BOT đang dùng từ \"%s\" sang \"%s\"" % (_ten_hs(hs_dang_dung()), x["ten"]))
-        return ("CAN_DUYET: Đổi trình duyệt đang dùng sang \"%s\" (tài khoản đăng nhập khác). Anh phải bấm Duyệt trong TISA BOT. Gọi lại op=doi_trinh_duyet trinh_duyet=\"%s\" "
+        k = xin_duyet("doi_trinh_duyet", nc, "Đổi trình duyệt TISA Agent đang dùng từ \"%s\" sang \"%s\"" % (_ten_hs(hs_dang_dung()), x["ten"]))
+        return ("CAN_DUYET: Đổi trình duyệt đang dùng sang \"%s\" (tài khoản đăng nhập khác). Anh phải bấm Duyệt trong TISA Agent. Gọi lại op=doi_trinh_duyet trinh_duyet=\"%s\" "
                 "duyet_id=\"%s\" sau khi anh duyệt." % (x["ten"], x["ten"], k))
     chon_ho_so(x["id"])
     _ghi_nk({"op": "doi_trinh_duyet", "ket_qua": "đã đổi", "mo_ta": "Đã đổi sang %s sau khi anh duyệt" % x["ten"]})
@@ -2630,9 +2630,9 @@ async def _mo_chrome_ho_so(a: dict) -> str:
     if doi_ghim or chua_toan:
         nc = {"host": "Google Chrome", "url": "", "tag": "", "ten": ("mo_chrome: %s" % h["thu_muc"])[:100], "tieu_de": "mở hồ sơ Chrome"}
         if chua_toan and not dung_duyet(str(a.get("duyet_id") or ""), "mo_chrome", nc):
-            k = xin_duyet("mo_chrome", nc, "Mở Google Chrome hồ sơ \"%s\" và cho TISA BOT điều khiển các trang trong hồ sơ đó (Toàn quyền 2 giờ, không xóa tệp)" % ten_h)
+            k = xin_duyet("mo_chrome", nc, "Mở Google Chrome hồ sơ \"%s\" và cho TISA Agent điều khiển các trang trong hồ sơ đó (Toàn quyền 2 giờ, không xóa tệp)" % ten_h)
             _ghi_nk({"op": "mo_chrome", "ket_qua": "chờ duyệt", "mo_ta": "Mở Chrome hồ sơ %s" % ten_h})
-            return ("CAN_DUYET: Mở Chrome hồ sơ \"%s\" và để AI điều khiển 2 giờ. Anh bấm Duyệt trong TISA BOT. Nói anh biết em sẽ mở đúng hồ sơ này, rồi gọi lại "
+            return ("CAN_DUYET: Mở Chrome hồ sơ \"%s\" và để AI điều khiển 2 giờ. Anh bấm Duyệt trong TISA Agent. Nói anh biết em sẽ mở đúng hồ sơ này, rồi gọi lại "
                     "op=mo_chrome ho_so=\"%s\" url=\"%s\" duyet_id=\"%s\" sau khi anh duyệt." % (ten_h, ten or h["thu_muc"], url, k))
         if doi_ghim:
             CC.dat_da_chon(h["thu_muc"], ds)
@@ -2673,7 +2673,7 @@ async def _mo_chrome_ho_so(a: dict) -> str:
             co_host = [t for t in await asyncio.to_thread(_trang_dang_co) if host in str(t.get("url", "")) and not la_bang_tisa(t.get("url"))]
             moi = [t for t in co_host if truoc is None or t["id"] not in truoc]
             if not moi and truoc is not None and vong >= 12:
-                moi = co_host[-1:]           # Chrome dùng lại tab đã mở sẵn đúng trang này: nhận tab đó (không bao giờ nhận bảng TISA BOT)
+                moi = co_host[-1:]           # Chrome dùng lại tab đã mở sẵn đúng trang này: nhận tab đó (không bao giờ nhận bảng TISA Agent)
             if moi:
                 _dat_tab(moi[-1]["id"])
                 with _khoa:
@@ -2755,7 +2755,7 @@ async def thuc_hien(op: str, a: dict) -> str:
         except Exception:  # noqa: BLE001
             pass
     if c0 and not hs_cua_chat(c0) and _luot_dau_noi():
-        _gan_theo_cai_dat_dau_noi(c0)          # đúng trình duyệt/hồ sơ Chrome anh chọn cho việc nối, kể cả khi giao việc không qua nút Nhờ TISA BOT
+        _gan_theo_cai_dat_dau_noi(c0)          # đúng trình duyệt/hồ sơ Chrome anh chọn cho việc nối, kể cả khi giao việc không qua nút Nhờ TISA Agent
     if c0 and dang_xem(c0) and not hs_cua_chat(c0):
         # Anh đang mở đúng ô chat này trên dashboard mà chưa chọn trình duyệt nào cho nó: mặc định là khung Trình duyệt riêng bên phải
         # (trước đây rơi về Chrome của anh nếu từng ghim, AI mở cửa sổ Chrome ngoài còn khung đứng yên).
@@ -2903,9 +2903,9 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
         if not x:
             return "LOI: không có trình duyệt \"%s\". Các trình duyệt hiện có: %s." % (chon, ", ".join("%s" % y["ten"] for y in ds_ho_so()))
         if x["id"] != hs_dang_dung() and op != "profiles":
-            # (18/11/2026) Anh ĐÃ CHỌN một trình duyệt cho TISA BOT dùng: mỗi lệnh không được tự nhảy sang trình duyệt/hồ sơ khác (có thể chưa đăng nhập).
+            # (18/11/2026) Anh ĐÃ CHỌN một trình duyệt cho TISA Agent dùng: mỗi lệnh không được tự nhảy sang trình duyệt/hồ sơ khác (có thể chưa đăng nhập).
             _ghi_nk({"op": "khoa_trinh_duyet", "ket_qua": "từ chối đổi", "mo_ta": "Xin dùng \"%s\" trong khi anh đã chọn \"%s\"" % (x["ten"], _ten_hs(hs_dang_dung()))})
-            return ("KHOA_TRINH_DUYET: Anh đã chọn trình duyệt \"%s\" cho TISA BOT dùng nên em không chuyển sang \"%s\". Làm tiếp bằng trình duyệt đã chọn (bỏ tham số trinh_duyet). "
+            return ("KHOA_TRINH_DUYET: Anh đã chọn trình duyệt \"%s\" cho TISA Agent dùng nên em không chuyển sang \"%s\". Làm tiếp bằng trình duyệt đã chọn (bỏ tham số trinh_duyet). "
                     "Cần trình duyệt khác thì hỏi anh, rồi gọi op=doi_trinh_duyet trinh_duyet=\"%s\" (anh phải bấm Duyệt)." % (_ten_hs(hs_dang_dung()), x["ten"], x["ten"]))
         _HS.set(x["id"])
     else:
@@ -2914,7 +2914,7 @@ async def _thuc_hien_trong(op: str, a: dict) -> str:
     if op == "profiles":
         cur = hs_dang_dung()
         return "Các trình duyệt (mỗi cái đăng nhập tài khoản riêng):\n" + "\n".join("- %s%s: %s" % (y["ten"], " (đang dùng mặc định)" if y["id"] == cur else "", _tt_ho_so(y)) for y in ds_ho_so()) + \
-            "\nTISA BOT chỉ dùng trình duyệt anh đã chọn (đánh dấu ở trên); không tự nhảy sang cái khác. Cần đổi: op=doi_trinh_duyet trinh_duyet=<tên> (anh phải bấm Duyệt)."
+            "\nTISA Agent chỉ dùng trình duyệt anh đã chọn (đánh dấu ở trên); không tự nhảy sang cái khác. Cần đổi: op=doi_trinh_duyet trinh_duyet=<tên> (anh phải bấm Duyệt)."
     with _khoa:
         dung = _tt["dung"]
     if dung and op not in ("status", "tabs"):
@@ -3047,12 +3047,12 @@ async def _doi_tai(p: _Phien, toi_da: float = 15.0) -> None:
 
 
 async def _dan_ma(a: dict, p_dich: _Phien, t_dich: dict) -> str:
-    """Chép một giá trị (mã API, token, đường dẫn MCP...) từ một ô hoặc khối chữ ở tab NGUỒN rồi dán vào ô của TISA BOT ở tab hiện tại.
-    Giá trị đi thẳng từ trang này sang trang kia, KHÔNG BAO GIỜ trả về cho mô hình và không ghi vào nhật ký. Chỉ dán được vào trang của chính TISA BOT."""
+    """Chép một giá trị (mã API, token, đường dẫn MCP...) từ một ô hoặc khối chữ ở tab NGUỒN rồi dán vào ô của TISA Agent ở tab hiện tại.
+    Giá trị đi thẳng từ trang này sang trang kia, KHÔNG BAO GIỜ trả về cho mô hình và không ghi vào nhật ký. Chỉ dán được vào trang của chính TISA Agent."""
     host_dich = urllib.parse.urlparse(t_dich.get("url", "")).netloc
     if not la_trang_cua_toi(host_dich):
-        return ("BI_CHAN: dan_ma chỉ dán vào trang của chính TISA BOT (127.0.0.1, localhost hoặc tên miền anh đang dùng để mở TISA BOT). Tab hiện tại là %s. "
-                "Chuyển sang tab TISA BOT (switch_tab), look để lấy số ô, rồi gọi lại." % (host_dich or "trống"))
+        return ("BI_CHAN: dan_ma chỉ dán vào trang của chính TISA Agent (127.0.0.1, localhost hoặc tên miền anh đang dùng để mở TISA Agent). Tab hiện tại là %s. "
+                "Chuyển sang tab TISA Agent (switch_tab), look để lấy số ô, rồi gọi lại." % (host_dich or "trống"))
     tu_tab = str(a.get("tu_tab") or "")
     try:
         tu_id, den_id = int(a.get("tu_id") or 0), int(a.get("id") or 0)
@@ -3085,13 +3085,13 @@ async def _dan_ma(a: dict, p_dich: _Phien, t_dich: dict) -> str:
     if nc.get("tag") not in ("input", "textarea"):
         return "LOI: ô đích [%d] không phải ô nhập." % den_id
     if re.search(r"login|dang-nhap|signin|auth", t_dich.get("url", ""), re.I) or nc.get("ac") in ("current-password", "new-password"):
-        return "BI_CHAN: đây là trang đăng nhập TISA BOT, không dán mã vào đây. Anh tự đăng nhập, rồi mở đúng trang kết nối."
+        return "BI_CHAN: đây là trang đăng nhập TISA Agent, không dán mã vào đây. Anh tự đăng nhập, rồi mở đúng trang kết nối."
     await _chuot(p_dich, nc["x"], nc["y"], "dán mã (ẩn)")
     await p_dich.js("""(() => { const e = document.activeElement; if (e) { if (e.select) e.select(); document.execCommand('selectAll'); document.execCommand('delete'); } })()""", timeout=5)
     await p_dich.gui("Input.insertText", {"text": gia_tri})
-    _ghi_nk({"op": "dan_ma", "ket_qua": "ok", "mo_ta": "Dán mã (%d ký tự, ẩn) từ %s vào TISA BOT" % (len(gia_tri), urllib.parse.urlparse(nguon.get("url", "")).netloc),
+    _ghi_nk({"op": "dan_ma", "ket_qua": "ok", "mo_ta": "Dán mã (%d ký tự, ẩn) từ %s vào TISA Agent" % (len(gia_tri), urllib.parse.urlparse(nguon.get("url", "")).netloc),
              "ten": nc.get("ten", ""), "host": host_dich})
-    return "Đã chuyển %d ký tự (giá trị được giấu, em không nhìn thấy) vào ô [%d] \"%s\". Bấm nút Lưu hoặc Kiểm tra của TISA BOT để hoàn tất." % (len(gia_tri), den_id, nc.get("ten", ""))
+    return "Đã chuyển %d ký tự (giá trị được giấu, em không nhìn thấy) vào ô [%d] \"%s\". Bấm nút Lưu hoặc Kiểm tra của TISA Agent để hoàn tất." % (len(gia_tri), den_id, nc.get("ten", ""))
 
 
 _KEYCHAIN_CAM = {"mo-khoa"}      # mật khẩu mở khóa máy: chỉ anh tự thêm bằng lệnh security, AI không bao giờ ghi mục này
@@ -3119,7 +3119,7 @@ async def _luu_keychain(a: dict, t_nguon: dict) -> str:
     if muc_hien_tai() != "toan_quyen" and not dung_duyet(str(a.get("duyet_id") or ""), "luu_keychain", nc):
         k = xin_duyet("luu_keychain", nc, "Cất một khóa vào Keychain của máy (mục tisa-bot-%s)" % ten)
         _ghi_nk({"op": "luu_keychain", "ket_qua": "chờ duyệt", "mo_ta": "mục tisa-bot-" + ten, "ten": truong, "host": "Keychain"})
-        return ("CAN_DUYET: Cất một khóa vào Keychain (mục tisa-bot-%s). Giá trị không hiện ra. Anh phải bấm Duyệt trong TISA BOT; gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt." % (ten, k))
+        return ("CAN_DUYET: Cất một khóa vào Keychain (mục tisa-bot-%s). Giá trị không hiện ra. Anh phải bấm Duyệt trong TISA Agent; gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt." % (ten, k))
     ds = await asyncio.to_thread(_trang_dang_co)
     nguon = next((x for x in ds if x["id"].startswith(tu_tab)), None)
     if not nguon:
@@ -3486,7 +3486,7 @@ async def _thao_tac_goc(op: str, a: dict, p: _Phien, t: dict) -> str:
         _ghi_nk({"op": "wait_user", "ket_qua": "đang chờ anh", "mo_ta": ly_do, "host": urllib.parse.urlparse(url0).netloc})
         try:      # (18/11/2026) báo anh một tin ngắn (dashboard, Zalo) để anh làm giúp dù đang ở xa máy
             import tisa_bao_anh
-            tisa_bao_anh.bao("TISA BOT đang chờ anh trên trình duyệt: %s. %s em tự làm tiếp." % (
+            tisa_bao_anh.bao("TISA Agent đang chờ anh trên trình duyệt: %s. %s em tự làm tiếp." % (
                 ly_do, "Anh bấm nút Trình duyệt cạnh ô chat, làm giúp em ngay trong khung rồi" if la_ngam(_hs()) else "Anh làm giúp em rồi"))
         except Exception:  # noqa: BLE001
             pass
@@ -3574,7 +3574,7 @@ _DAU_PHIEN = {"c_user", "xs", "sessionid", "sid", "ssid", "auth_token", "li_at",
 
 def _tt_ho_so(y: dict) -> str:
     if y.get("loai") == "ngoai":
-        return "trình duyệt anh đang mở TISA BOT, có sẵn các tài khoản anh đã đăng nhập; %s" % ("đã nối" if _kn(y["id"]).song else "chưa nối (lần đầu làm việc Chrome sẽ hỏi anh Cho phép)")
+        return "trình duyệt anh đang mở TISA Agent, có sẵn các tài khoản anh đã đăng nhập; %s" % ("đã nối" if _kn(y["id"]).song else "chưa nối (lần đầu làm việc Chrome sẽ hỏi anh Cho phép)")
     return ("đang mở" if _cong_mo(y["cong"]) else "chưa mở") + (", chạy ngầm" if y.get("ngam") else "")
 
 
@@ -3732,13 +3732,13 @@ def dang_chay_ngam(hs: str):
 
 
 # ---------------------------------------------------------------- đăng ký vào hub và máy chủ
-_MO_TA_NHIN = ("Trình duyệt của TISA BOT. Mặc định là TRÌNH DUYỆT NGẦM: chạy không cửa sổ trên máy đang chạy TISA BOT (kể cả VPS không có Google Chrome), anh xem và đăng nhập ngay trong khung Trình duyệt cạnh ô chat; anh chọn Google Chrome thì dùng Chrome của anh. op=open url=... mở trang (tự bật trình duyệt nếu chưa mở); op=look xem trang hiện tại (bản gọn: "
+_MO_TA_NHIN = ("Trình duyệt của TISA Agent. Mặc định là TRÌNH DUYỆT NGẦM: chạy không cửa sổ trên máy đang chạy TISA Agent (kể cả VPS không có Google Chrome), anh xem và đăng nhập ngay trong khung Trình duyệt cạnh ô chat; anh chọn Google Chrome thì dùng Chrome của anh. op=open url=... mở trang (tự bật trình duyệt nếu chưa mở); op=look xem trang hiện tại (bản gọn: "
                "chữ và danh sách nút, ô nhập đánh số [n]; chi_tiet=true thêm toạ độ, đường dẫn); TIẾT KIỆM TOKEN (V3.45): gặp BIỂU MẪU (từ 2 ô trở lên) thì op=bieu_mau: đọc MỌI ô kèm nhãn, hướng dẫn, bắt buộc, đang có gì, chọn trong danh sách nào, lỗi trang báo; đọc hiểu xong mới điền; biết cần nút/ô nào thì op=tim chu=\"Đăng\" [vai_tro=button] (tìm cả phần chưa cuộn tới, chỉ trả vài dòng [n], rẻ hơn look nhiều); sau click/press công cụ đã tóm tắt trang đổi gì, chỉ look lại khi thật cần; op=screenshot chụp màn hình; op=tabs liệt kê tab; op=status; op=profiles liệt kê các trình duyệt (mỗi cái đăng nhập tài khoản riêng, ví dụ Facebook 1, Facebook 2); chọn cái cần dùng bằng trinh_duyet=<tên hoặc số>. TRỰC LIVE (V4.73): op=doc_live [cho=15] [cu_phap=\"chốt|c \"] [da_tra_loi=\"12,15\"] đọc bình luận MỚI trên trang live đang mở (TikTok live, video live Facebook, khung chat YouTube), chờ tối đa cho giây, đã phân loại (chốt đơn, xin nhắn riêng, hỏi, chê, chào, rác), đánh số #, tự ghi sổ ca; gọi lặp lại để trực, chỉ trả bình luận chưa đọc; op=tong_ket_live tóm tắt ca (chốt đơn kèm SĐT, câu chưa trả lời) ra tệp .md. Dùng khi việc không có MCP hay API và phải thao tác trên "
                "web. Làm theo kỹ năng dq-trinh-duyet. Agent không nhập mật khẩu, mã xác thực, CAPTCHA, không thanh toán.")
 _MO_TA_LAM = ("Điều khiển trình duyệt TISA như người thật. KHI ANH NÓI \"mở Google Chrome hồ sơ X\": gọi MỘT lệnh op=mo_chrome ho_so=<tên> [url=...] (ho_so đúng chữ menu hồ sơ Chrome, ví dụ Sang (TIÊU SANG QUẢNG CÁO)): nó mở ĐÚNG hồ sơ Chrome thật của anh, chọn làm trình duyệt đang dùng, chọn tab đó, cấp Toàn quyền 2 giờ sau khi anh duyệt; KHÔNG dùng doi_trinh_duyet sang trình duyệt riêng của TISA và KHÔNG mở Chrome mới. op=dien_bieu_mau cac_o=[{id,text}|{id,value}|{id,chon}] điền nhiều ô MỘT lượt, tự đọc lại từng ô (✓ = đúng rồi, KHÔNG điền lại; không tự bấm gửi); op=click id=n (hoặc x,y); op=type id=n text=... (tự bỏ qua nếu ô đã đúng, tự đọc lại sau khi gõ; ô đã có chữ khác thì phải kèm sua=true ly_do; xoa=false để gõ nối thêm); op=double_click | right_click | hover id=n (rê chuột để menu xổ ra); op=drag id=n den_id=m (hoặc dx dy, den_x den_y) kéo thả, kéo thanh trượt; op=press key=Enter|Tab|Escape|ArrowDown|Ctrl+A|Shift+Tab|Ctrl+Enter... [lan=5]; "
-              "op=scroll huong=down|up|left|right|top|bottom px=600 [id=n để cuộn trong khung chứa phần tử đó]; op=download id=n (bấm nút tải rồi chờ tệp về, trả đường dẫn để dùng tiếp), op=download_xem (các tệp đã tải); op=luu_pdf [ten]; op=zoom phan_tram=80; TRANG BẬT HỘP HỎI (\"Bạn có chắc...?\"): công cụ tự bấm Hủy và trả HOP_THOAI kèm câu hỏi, đúng ý anh thì gọi lại đúng lệnh đó kèm hop_thoai=dong_y; trang mở cửa sổ, tab mới thì công cụ tự sang tab đó và báo;  op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA; nói anh bấm nút Trình duyệt cạnh ô chat rồi làm ngay trong khung); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA BOT: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=noi_lai ma=<mã kết nối> (nối lại một kết nối ĐÃ CÓ bị văng: tự mở đúng trang đăng nhập của nó; thêm lenh=kiem để kiểm đã nối được chưa); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA BOT; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
+              "op=scroll huong=down|up|left|right|top|bottom px=600 [id=n để cuộn trong khung chứa phần tử đó]; op=download id=n (bấm nút tải rồi chờ tệp về, trả đường dẫn để dùng tiếp), op=download_xem (các tệp đã tải); op=luu_pdf [ten]; op=zoom phan_tram=80; TRANG BẬT HỘP HỎI (\"Bạn có chắc...?\"): công cụ tự bấm Hủy và trả HOP_THOAI kèm câu hỏi, đúng ý anh thì gọi lại đúng lệnh đó kèm hop_thoai=dong_y; trang mở cửa sổ, tab mới thì công cụ tự sang tab đó và báo;  op=select id=n value=... (cả danh sách <select> lẫn menu tự vẽ; khớp nhiều mục thì công cụ không đoán mà liệt kê); op=upload id=n path=...; op=wait ms=... text=...; op=wait_user ly_do=... (chờ anh đăng nhập, nhập mã, giải CAPTCHA; nói anh bấm nút Trình duyệt cạnh ô chat rồi làm ngay trong khung); op=ui_tisa lenh=mo_the ten=<tên thẻ> [dich_vu] [truong] | chon_o truong=<nhãn ô> | bam nhan=<chữ trên nút> | xem (điều khiển thẳng giao diện TISA Agent: mở trang Kết nối, mở thẻ, chọn ô, bấm nút; KHÔNG cần chuột; kết quả chỉ là chữ nhãn, không có giá trị trong ô); op=noi_lai ma=<mã kết nối> (nối lại một kết nối ĐÃ CÓ bị văng: tự mở đúng trang đăng nhập của nó; thêm lenh=kiem để kiểm đã nối được chưa); op=dan_vao_tisa tu_tab=<mã tab nguồn> tu_id=<số khối mã> (dán mã vào Ô ĐANG ĐƯỢC CHỌN trong cửa sổ TISA Agent; trước đó dùng điều khiển máy tính click vào ô cần dán; giá trị em không nhìn thấy); op=dan_vao_tisa kieu=phien_trinh_duyet mien=google.com (lấy PHIÊN ĐĂNG NHẬP của chính trình duyệt đã chọn, dạng storage_state, dán vào ô đang chọn; cần anh duyệt; dùng cho kết nối đòi cookie phiên như NotebookLM, cần anh duyệt trừ khi đang Toàn quyền; KHÔNG chạy lệnh login mở trình duyệt khác); op=hoi_mo ly_do=... trang=[{ten,url,mo_ta}] (nếu trình duyệt TISA đang chạy và ĐÃ CÓ SẴN tab của đúng trang thì tự chuyển sang tab đó, tài khoản đã đăng nhập sẵn, không hỏi; chưa có tab thì hiện hộp cho anh CHỌN web và trình duyệt, rồi mở trong TAB MỚI; dùng trước khi mở một web mới của nền tảng, và luôn xem op=tabs trước để tận dụng tab đã đăng nhập); "
               "op=tao_trinh_duyet ten=<tên> (tạo trình duyệt riêng cho MỘT tài khoản mạng xã hội, ví dụ \"TikTok - Shop A\"); op=chay_ngam bat=true|false [trinh_duyet=<tên>] (bật chạy ngầm SAU KHI anh đã đăng nhập; cần anh thao tác thì tắt trước); "
-              "op=gui_live text=... [tra_loi_cho=\"<số #>\"] (gửi MỘT bình luận vào ô bình luận của trang live đang mở: tự tìm ô, gõ, Enter, giãn cách, trần gửi, xin duyệt đúng câu đó theo mức tự động; TikTok tối đa 150 ký tự, YouTube 200; YouTube phải mở khung chat riêng live_chat?is_popout=1&v=...); op=luu_keychain tu_tab tu_id ten=<tên mục> [truong=<khóa JSON>] (cất khóa API/token từ trang nền tảng thẳng vào Keychain, giá trị không hiện ra; cần anh duyệt); op=dan_ma tu_tab=<mã tab nguồn> tu_id=<số ô nguồn> id=<số ô đích> (chép mã API, token từ trang nền tảng sang ô của TISA BOT mà em không nhìn thấy giá trị; chỉ dán vào trang TISA BOT); op=back|forward|reload|new_tab url|switch_tab tab|close_tab [tab=<mã> | khac=true để đóng các tab khác của việc này]. Mọi lần bấm phải sau một lần look (số n chỉ đúng cho lần look gần nhất). Việc đăng, gửi, xóa, đổi bảo mật trả CAN_DUYET: "
+              "op=gui_live text=... [tra_loi_cho=\"<số #>\"] (gửi MỘT bình luận vào ô bình luận của trang live đang mở: tự tìm ô, gõ, Enter, giãn cách, trần gửi, xin duyệt đúng câu đó theo mức tự động; TikTok tối đa 150 ký tự, YouTube 200; YouTube phải mở khung chat riêng live_chat?is_popout=1&v=...); op=luu_keychain tu_tab tu_id ten=<tên mục> [truong=<khóa JSON>] (cất khóa API/token từ trang nền tảng thẳng vào Keychain, giá trị không hiện ra; cần anh duyệt); op=dan_ma tu_tab=<mã tab nguồn> tu_id=<số ô nguồn> id=<số ô đích> (chép mã API, token từ trang nền tảng sang ô của TISA Agent mà em không nhìn thấy giá trị; chỉ dán vào trang TISA Agent); op=back|forward|reload|new_tab url|switch_tab tab|close_tab [tab=<mã> | khac=true để đóng các tab khác của việc này]. Mọi lần bấm phải sau một lần look (số n chỉ đúng cho lần look gần nhất). Việc đăng, gửi, xóa, đổi bảo mật trả CAN_DUYET: "
               "xin anh duyệt rồi gọi lại với duyet_id. CHĂM KÊNH MẠNG XÃ HỘI (Facebook, TikTok, YouTube, Messenger): trả lời bình luận, tin nhắn, đăng bài như một nhân sự: đọc và phân loại "
               "trước, soạn câu trả lời, gõ rồi kiểm tra ô có đúng chữ mới gửi (op=type tự báo LOI nếu ô không nhận chữ, khi đó CHƯA gửi gì); mỗi lần gửi công cụ tự giãn cách vài giây; "
               "kết quả có NEN_TANG_BAO_LOI hoặc TRAN_GUI_MXH (đủ trần gửi giờ/ngày) thì dừng việc gửi trên nền tảng đó và báo anh, không thử lại, không đổi cách để vượt. TikTok: mở video bằng cách bấm từ trang hồ sơ hoặc "
@@ -3875,7 +3875,7 @@ def gan(app) -> None:
 
     @app.post("/trinh-duyet/ngoai")
     async def tb_ngoai(request: Request):
-        """(V3.02) Dùng Chrome anh đang mở TISA BOT. hanh=them (thêm vào danh sách và chọn), noi (nối, Chrome hỏi Cho phép), ngat, kiem (chỉ xem)."""
+        """(V3.02) Dùng Chrome anh đang mở TISA Agent. hanh=them (thêm vào danh sách và chọn), noi (nối, Chrome hỏi Cho phép), ngat, kiem (chỉ xem)."""
         from fastapi.responses import JSONResponse
         import tisa_browser_ngoai as N
         try:

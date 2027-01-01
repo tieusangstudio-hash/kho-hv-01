@@ -1,14 +1,14 @@
-"""Coach 1:1 trong TISA BOT (V3.85): bảng sơ đồ tư duy học theo mục tiêu, có AI hỏi đáp theo từng ô.
+"""Coach 1:1 trong TISA Agent (V3.85): bảng sơ đồ tư duy học theo mục tiêu, có AI hỏi đáp theo từng ô.
 
 Ẩn mặc định. Chủ máy vào Cài đặt, nhập mã kích hoạt thì mục "Coach 1:1" mới hiện trên thanh bên trái.
 
-Ba vai của một máy TISA BOT:
+Ba vai của một máy TISA Agent:
   - "trung_tam": máy chủ của anh Sang. Nhập MÃ QUẢN TRỊ (chỉ lưu dạng băm ở đây). Tài khoản quản trị mặc định
     là tieusang: tạo học viên, cấp mỗi học viên một mã, mở bảng của bất kỳ học viên, đổi trạng thái học.
     Giữ bảng sơ đồ gốc của mọi học viên (bảng board/board_meta).
   - "hoc_vien": máy của học viên. Nhập mã học viên + địa chỉ máy trung tâm. Bảng sơ đồ đọc/ghi thẳng lên máy
     trung tâm (máy này chuyển tiếp, giữ thêm một bản sao để xem khi mất kết nối). Chủ máy là TÀI KHOẢN CHỦ;
-    chủ tạo được TÀI KHOẢN PHỤ cho nhân viên học cùng: họ mở TISA BOT của chủ, đăng nhập ở /tisa-coach/dang-nhap
+    chủ tạo được TÀI KHOẢN PHỤ cho nhân viên học cùng: họ mở TISA Agent của chủ, đăng nhập ở /tisa-coach/dang-nhap
     và chỉ vào được Coach 1:1 (dùng chung AI của máy chủ học viên).
   - "": chưa kích hoạt, mọi đường của Coach (trừ trang trạng thái) trả 404 cho trang.
 
@@ -576,7 +576,7 @@ nhỏ tại Việt Nam qua lộ trình 12 chặng: 1 Khởi động, 2 Chẩn đ
 6 Thương hiệu và sản xuất nội dung (ảnh, video, video quảng cáo), 7 Hệ thống marketing đa kênh (kênh, nội dung, phễu 0 đồng và trả phí),
 8 Leadpage, 9 Tư vấn và chốt sale (kịch bản trả lời khách, xử lý từ chối, chốt đơn, chatbot), 10 CRM, chăm sóc và bán thêm (đưa khách lên bậc cao hơn),
 11 Chạy quảng cáo (chỉ khi leadpage, kịch bản chốt và CRM đã sẵn sàng), 12 Đo lường và tối ưu.
-Học viên vừa học vừa triển khai bằng TISA BOT: các cộng sự AI (TISA AGENT, trong mục Đội Quân AI) làm thay phần việc như viết bài,
+Học viên vừa học vừa triển khai bằng TISA Agent: các cộng sự AI (TISA AGENT, trong mục Đội Quân AI) làm thay phần việc như viết bài,
 thiết kế, làm video, lên quảng cáo, chăm khách. Thầy coach duyệt từng chặng rồi mới mở chặng sau.
 Nguyên tắc:
 - Tiếng Việt có dấu. Học viên phần lớn là chủ doanh nghiệp 35 đến 50 tuổi, lớn tuổi hơn thầy: luôn lịch sự, tôn trọng như nói với người lớn.
@@ -657,7 +657,7 @@ PHAN_TH = {
                  '"an_pham": [{"ten": "", "kich_thuoc": "ví dụ 1640x624", "mo_ta": "trên ấn phẩm có gì", "prompt": "câu lệnh TIẾNG ANH để AI tạo ảnh"}]}'),
     "quy_trinh": ("QUY TRÌNH SẢN XUẤT NỘI DUNG",
                   "cách tổ chức làm nội dung đều mỗi tuần theo nhân sự thật trong hồ sơ: nhịp tuần, quy trình viết content và làm video chia rõ việc của "
-                  "người và việc của cộng sự AI trong TISA BOT, bản giao việc edit video, 3 ý tưởng video quảng cáo. 5 phương án khác nhau về nhịp và "
+                  "người và việc của cộng sự AI trong TISA Agent, bản giao việc edit video, 3 ý tưởng video quảng cáo. 5 phương án khác nhau về nhịp và "
                   "cách chia việc (chủ tự làm cùng AI, có nhân viên, thuê ngoài...)",
                   '{"ten": "", "vi_sao": "", "nhip_tuan": "mỗi tuần bao nhiêu bài, video, ai làm", '
                   '"quy_trinh_content": [{"buoc": "", "ai_lam": "Chủ | Nhân viên | Cộng sự AI", "ghi_chu": ""}], '
@@ -800,12 +800,12 @@ def dung_cau_coach(b: dict) -> tuple:
                      + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON: {\"phuong_an\": [5 phương án, mỗi phương án dạng " + khung + "]}")
     elif kieu == "th_cong_su":
         p.append("VIỆC: Bộ nhận diện thương hiệu (BỘ NHẬN DIỆN ĐÃ CHỐT trong hồ sơ) và quy trình sản xuất nội dung đã chốt. Đề xuất 2 đến 3 cộng sự AI "
-                 "trong TISA BOT làm nội dung theo đúng bộ này (ví dụ: viết content, thiết kế ảnh, kịch bản và edit video). Bản hướng dẫn của từng "
+                 "trong TISA Agent làm nội dung theo đúng bộ này (ví dụ: viết content, thiết kế ảnh, kịch bản và edit video). Bản hướng dẫn của từng "
                  "cộng sự phải chép đủ màu HEX, font, giọng văn, khẩu hiệu, thông điệp theo tệp khách, quy tắc ảnh để cộng sự làm đúng thương hiệu."
                  + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON: {" + CONG_SU_JSON + "}")
     elif kieu == "thuong_hieu":
         p.append("VIỆC: Xây BỘ NHẬN DIỆN và QUY TRÌNH SẢN XUẤT NỘI DUNG cho doanh nghiệp này (chặng 6), dựa trên chân dung khách hàng, kênh và đối thủ trong hồ sơ. "
-                 "Màu phải hợp ngành và khách hàng, có mã HEX; font có tiếng Việt (Google Fonts). Quy trình chia rõ việc của người và việc của cộng sự AI trong TISA BOT. "
+                 "Màu phải hợp ngành và khách hàng, có mã HEX; font có tiếng Việt (Google Fonts). Quy trình chia rõ việc của người và việc của cộng sự AI trong TISA Agent. "
                  "Đề xuất 2 đến 3 cộng sự AI (ví dụ: viết content, thiết kế ảnh, kịch bản và edit video)." + ((" Lưu ý thêm: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
                  '{"mau": [{"ten": "tên màu", "hex": "#4A7C59", "dung": "dùng cho gì"}], "font": {"tieu_de": "", "noi_dung": "", "ly_do": ""}, '
                  '"phong_cach_anh": ["4 đến 6 quy tắc"], "giong_van": {"tinh_cach": "", "nen": ["..."], "khong_nen": ["..."], "vi_du": "1 caption mẫu"}, '
@@ -873,7 +873,7 @@ def dung_cau_coach(b: dict) -> tuple:
     elif kieu == "trien_khai":
         p.append("VẤN ĐỀ VÀ GIẢI PHÁP HỌC VIÊN ĐÃ CHỌN (chặng %d):\n" % chang + _cat(b.get("du_lieu"), 10000))
         p.append("VIỆC: Lên KẾ HOẠCH TRIỂN KHAI CHI TIẾT giải pháp đã chọn: các bước theo thứ tự (việc gì, ai làm, khi nào, kết quả cần có), cách đo, rủi ro và cách xử lý, "
-                 "việc làm ngay hôm nay. Khớp nguồn lực và số liệu trong hồ sơ, dùng công cụ sẵn có trong TISA BOT khi hợp (Đội Quân AI, CRM, Quản lý web, Zalo, chatbot)."
+                 "việc làm ngay hôm nay. Khớp nguồn lực và số liệu trong hồ sơ, dùng công cụ sẵn có trong TISA Agent khi hợp (Đội Quân AI, CRM, Quản lý web, Zalo, chatbot)."
                  + ((" YÊU CẦU CHỈNH CỦA HỌC VIÊN: " + cau) if cau else "") + "\nTrả lời DUY NHẤT một JSON:\n"
                  '{"muc_tieu": "1 đến 2 câu, có số", "buoc": [{"ten": "tên bước ngắn, dưới 10 chữ", "viec": "cách làm, tối đa 2 câu", "ai_lam": "", "khi": "ngày hoặc tuần", "ket_qua": "1 câu"}], '
                  '"kpi": ["chỉ số theo dõi, ngắn"], "rui_ro": [{"rui_ro": "", "cach_xu_ly": ""}], "viec_hom_nay": "1 việc làm ngay"}. buoc 4 đến 7 mục. '
@@ -1423,7 +1423,7 @@ def persona_giong(session_id: str) -> Optional[tuple]:
 
 def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitable[str]]] = None, models: Optional[Callable[[], dict]] = None,
         xem_anh: Optional[Callable[..., Awaitable[dict]]] = None) -> None:
-    """chu(request): người gọi là chủ máy (đăng nhập TISA BOT, hoặc máy chưa đặt mật khẩu chạy nội bộ)."""
+    """chu(request): người gọi là chủ máy (đăng nhập TISA Agent, hoặc máy chưa đặt mật khẩu chạy nội bộ)."""
     global _ask, _xem_anh
     _ask = ask
     _xem_anh = xem_anh
@@ -1507,7 +1507,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         if not request.url.path.startswith("/tisa-coach/api/admin/") or kho().vai() != "quan_tri_phu":
             return await call_next(request)
         if not chu(request):
-            return loi("Chỉ chủ máy này (đăng nhập TISA BOT) mới quản trị được.", 403)
+            return loi("Chỉ chủ máy này (đăng nhập TISA Agent) mới quản trị được.", 403)
         import httpx
         mc = (kho().get("may_chu") or "").rstrip("/")
         body = await request.body()
@@ -1718,7 +1718,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 return loi("Không kết nối được máy trung tâm (%s). Kiểm tra lại địa chỉ và mạng." % type(e).__name__, 502)
             if not j.get("ok"):
                 if int(j.get("_status") or 0) == 404 and "không phải máy trung tâm" not in str(j.get("error") or ""):
-                    return loi("Máy trung tâm đang chạy bản cũ, chưa nhận máy quản trị thứ 2. Cập nhật TISA BOT trên máy trung tâm lên bản mới rồi bấm Kích hoạt lại.", 400)
+                    return loi("Máy trung tâm đang chạy bản cũ, chưa nhận máy quản trị thứ 2. Cập nhật TISA Agent trên máy trung tâm lên bản mới rồi bấm Kích hoạt lại.", 400)
                 return loi(j.get("error") or "Máy trung tâm từ chối.", 400)
             k.set("vai", "quan_tri_phu")
             k.set("may_chu", may_chu)
@@ -2191,7 +2191,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
 
     # ---------- Apify: token của chủ máy, quét bình luận / bài đối thủ ----------
     def token_ket_noi(moi: bool = False) -> str:
-        """Token Apify học viên đã kết nối ở phần KẾT NỐI của TISA BOT (apify_ket_noi.py), không hỏi lại."""
+        """Token Apify học viên đã kết nối ở phần KẾT NỐI của TISA Agent (apify_ket_noi.py), không hỏi lại."""
         try:
             import apify_ket_noi
             return apify_ket_noi.tim_token(moi)
@@ -2244,7 +2244,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return loi("Coach 1:1 chưa kích hoạt.", 403)
         tk = token_apify()
         if not tk:
-            return loi("TISA BOT trên máy này chưa kết nối Apify. Vào phần Kết nối, kết nối Apify rồi thử lại.", 400, can_token=True)
+            return loi("TISA Agent trên máy này chưa kết nối Apify. Vào phần Kết nối, kết nối Apify rồi thử lại.", 400, can_token=True)
         try:
             b = await doc_json(request)
         except ValueError as e:
@@ -2279,7 +2279,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return loi("Coach 1:1 chưa kích hoạt.", 403)
         tk = token_apify()
         if not tk:
-            return loi("TISA BOT trên máy này chưa kết nối Apify. Vào phần Kết nối, kết nối Apify rồi thử lại.", 400, can_token=True)
+            return loi("TISA Agent trên máy này chưa kết nối Apify. Vào phần Kết nối, kết nối Apify rồi thử lại.", 400, can_token=True)
         try:
             b = await doc_json(request)
         except ValueError as e:
@@ -2343,7 +2343,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         import httpx
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=8.0), follow_redirects=False,
-                                         headers={"User-Agent": "Mozilla/5.0 (TISA BOT Coach)"}) as c:
+                                         headers={"User-Agent": "Mozilla/5.0 (TISA Agent Coach)"}) as c:
                 for _ in range(4):
                     if not await asyncio.to_thread(_host_an_toan, url):
                         return "", "Link không hợp lệ hoặc trỏ vào mạng nội bộ."
@@ -2513,7 +2513,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             thay.add(str(p))
             ra.append({"duong_dan": str(p), "ten": p.name, "nguon": nguon})
         try:
-            them(thu_muc_bo_nao().parents[1], "Bộ não đang dùng trong TISA BOT")
+            them(thu_muc_bo_nao().parents[1], "Bộ não đang dùng trong TISA Agent")
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -2662,8 +2662,8 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         n = await asyncio.to_thread(ghi)
         return tra({"ok": True, "ghi": n, "thu_muc": "02-kien-thuc/coach-1-1"})
 
-    # ---------- chặng 7, 8: dùng nền "Quản lý web" có sẵn của TISA BOT (tisa_web + tisa_web_mau) ----------
-    # Leadpage AI dựng được phát ở /tisa-web/trang/<slug>/ và gom khách qua /tisa-web/thu/<khoa> của chính TISA BOT học viên,
+    # ---------- chặng 7, 8: dùng nền "Quản lý web" có sẵn của TISA Agent (tisa_web + tisa_web_mau) ----------
+    # Leadpage AI dựng được phát ở /tisa-web/trang/<slug>/ và gom khách qua /tisa-web/thu/<khoa> của chính TISA Agent học viên,
     # nên trang và danh sách khách hiện luôn trong mục Quản lý web; sau khóa học, học viên tiếp tục dùng đúng chỗ đó.
     _GUI_FORM = ('<script>(function(){var U="/tisa-web/thu/%s",R=%s;document.addEventListener("submit",function(e){var f=e.target;e.preventDefault();'
                  'var d={};f.querySelectorAll("input,select,textarea").forEach(function(i,n){if(/^(submit|button|hidden)$/.test(i.type))return;'
@@ -2686,7 +2686,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
     @app.post("/tisa-coach/api/web/dang")
     async def _web_dang(request: Request):
         if not chu(request):
-            return loi("Chỉ chủ máy (đăng nhập TISA BOT) mới đưa trang lên được.", 403)
+            return loi("Chỉ chủ máy (đăng nhập TISA Agent) mới đưa trang lên được.", 403)
         try:
             b = await doc_json(request)
         except ValueError as e:
@@ -2712,7 +2712,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 w = W._tim(ds, b.get("webid")) if b.get("webid") else None
                 if w is None:
                     w = {"id": "web_" + secrets.token_hex(5), "tao": W._bay_gio(), "khoa": secrets.token_urlsafe(18),
-                         "slug": W._khong_dau(ten), "lich_su": [], "nen_tang": "TISA BOT",
+                         "slug": W._khong_dau(ten), "lich_su": [], "nen_tang": "TISA Agent",
                          "ghi_chu": "Coach 1:1 chặng Leadpage" + ((" · " + loai_t) if loai_t else "")}
                     ds.append(w)
                     W._luu_ds(ds)
@@ -2937,9 +2937,9 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         except Exception as e:  # noqa: BLE001
             msg = str(e)
             if "signed out" in msg:
-                return loi("AI của TISA BOT đang đăng xuất. Chủ máy vào trang Model đăng nhập lại.", 503)
+                return loi("AI của TISA Agent đang đăng xuất. Chủ máy vào trang Model đăng nhập lại.", 503)
             if "not ready" in msg:
-                return loi("AI của TISA BOT chưa sẵn sàng. Chủ máy kiểm tra trang Model.", 503)
+                return loi("AI của TISA Agent chưa sẵn sàng. Chủ máy kiểm tra trang Model.", 503)
             return loi("AI chưa trả lời được (%s). Thử lại sau ít phút." % type(e).__name__, 502)
         tl = str(tl or "").strip().replace("\u2014", ",")
         d = {"ok": True, "kieu": kieu, "tra_loi": tl}

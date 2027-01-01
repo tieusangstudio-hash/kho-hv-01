@@ -1,4 +1,4 @@
-/* quy-trinh.css: màn hình ráp quy trình bằng khối (dashboard/quy-trinh.js, 30/12/2026). Màu nền, chữ lấy theo tông sáng tối của TISA BOT. */
+/* quy-trinh.css: màn hình ráp quy trình bằng khối (dashboard/quy-trinh.js, 30/12/2026). Màu nền, chữ lấy theo tông sáng tối của TISA Agent. */
 .qt { --q-nen: var(--bg); --q-mat: var(--bg2); --q-vien: var(--border); --q-chu: var(--text); --q-phu: var(--text2); --q-kv: rgba(143, 178, 255, .42);
   --q-chinh: #4a6bf0; --q-chinhv: #5f7cf5; --q-xanh: #143f3a; --q-xanhv: #2f8f83; --q-lam: #1f2d5e; --q-lamv: #5670c4; --q-cham: rgba(143, 178, 255, .16);
   --q-canh: rgba(255, 107, 53, .13); --q-canhv: rgba(255, 130, 67, .5); --q-do: #ff8a8a;

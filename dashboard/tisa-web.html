@@ -6,7 +6,7 @@
 <title>Quản lý web</title>
 <link rel="stylesheet" href="/tisa-giao-dien.css">
 <style>
-/* Trang Quản lý web (/tisa-web/), mở trong khung TISA BOT (menu bên trái > Quản lý web). */
+/* Trang Quản lý web (/tisa-web/), mở trong khung TISA Agent (menu bên trái > Quản lý web). */
 :root { --nhan: var(--tisa-nhan, #ff6b35); --chinh: var(--tisa-chinh, #172f72); --nen: #f5f7fc; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb;
   --xanh: #16a34a; --do: #dc2626; --vang: #d97706; --bong: 0 1px 2px rgba(23,32,51,.05), 0 8px 24px -12px rgba(23,32,51,.18); }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2a3470; --nen2: #1b2450; --bong: 0 10px 30px -14px rgba(0,0,0,.6); }
@@ -400,7 +400,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   function giaoWeb(text, tieu) {
     text = "Dùng kỹ năng dq-quan-tri-web (cộng sự Quản Trị WEB), đọc SKILL.md và sổ tay trong đó trước khi làm. " + text;
     try { if (window.parent === window) throw 0; window.parent.postMessage({ tisa: "nho-tisabot", agent: "tisa-quan-tri-web", text: text, tieu_de: tieu || "Quản Trị WEB" }, location.origin); bao("Đã giao cho Quản Trị WEB, xem tiến độ ở khung chat."); }
-    catch (e) { try { navigator.clipboard.writeText(text); } catch (x) {} bao("Đã chép yêu cầu, dán vào ô chat TISA BOT."); }
+    catch (e) { try { navigator.clipboard.writeText(text); } catch (x) {} bao("Đã chép yêu cầu, dán vào ô chat TISA Agent."); }
   }
   function noiWeb(w) { return "trang web \"" + w.ten + "\"" + (w.thu_muc ? " (mã nguồn ở thư mục `" + w.thu_muc + "` trong bộ não)" : "") + (w.ten_mien || w.link ? ", đang chạy tại " + (w.ten_mien || w.link) : ""); }
 
@@ -430,7 +430,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       return !q || [w.ten, w.link, w.ten_mien, w.thu_muc].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     if (!DS.length) {
-      $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1"><h3>Chưa có web nào</h3><p>Bấm <b>Tìm web đã làm</b> để TISA BOT tìm trong bộ não, hoặc <b>Thêm web</b> để nhập link.<br>Muốn làm web mới: bấm <b>Bắt đầu cùng Quản Trị WEB</b> ở trên.</p></div>';
+      $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1"><h3>Chưa có web nào</h3><p>Bấm <b>Tìm web đã làm</b> để TISA Agent tìm trong bộ não, hoặc <b>Thêm web</b> để nhập link.<br>Muốn làm web mới: bấm <b>Bắt đầu cùng Quản Trị WEB</b> ở trên.</p></div>';
       return;
     }
     if (!ds.length) { $("luoi").innerHTML = '<div class="trong" style="grid-column:1/-1">Không có web khớp bộ lọc.</div>'; return; }
@@ -530,7 +530,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   function veDuLieu(w) {
     var d = w.du_lieu || {};
     return '<p style="color:var(--mo);margin-top:0">Nạp nội dung web vào bộ não để Hỏi nhanh, chuyên gia và Chatbot trả lời khách đúng giá, ưu đãi, thông tin trên trang. Dữ liệu lưu ở <code>02-kien-thuc/web/' + esc(w.slug || "") + '/</code>.</p>' +
-      '<div class="khoi"><h4>🌐 Nội dung trang web</h4><p>TISA BOT mở web, lấy toàn bộ chữ hiển thị (tiêu đề, giá, ưu đãi, câu hỏi thường gặp…).</p>' +
+      '<div class="khoi"><h4>🌐 Nội dung trang web</h4><p>TISA Agent mở web, lấy toàn bộ chữ hiển thị (tiêu đề, giá, ưu đãi, câu hỏi thường gặp…).</p>' +
         (d.trang ? '<p>Lần gần nhất: <b>' + luc(d.trang.luc) + '</b> · ' + d.trang.ky_tu + ' ký tự · <code>' + esc(d.trang.tep) + '</code></p>' : "") +
         '<button class="nut nho" id="dTrang"' + (w.link || w.ten_mien ? "" : " disabled") + '>' + (d.trang ? "Lấy lại nội dung mới" : "Lấy nội dung về bộ não") + '</button></div>' +
       '<div class="khoi"><h4>📊 Google Sheet</h4><p>Bảng giá, lịch học, danh sách sản phẩm trên Google Sheet. Trong Sheet: <b>Tệp → Chia sẻ → Xuất bản lên web → chọn CSV</b>, dán link vào đây.</p>' +
@@ -562,7 +562,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   function veSua(w) {
     var bang = { Vercel: "https://vercel.com/dashboard", Netlify: "https://app.netlify.com", Cloudflare: "https://dash.cloudflare.com", "GitHub Pages": "https://github.com" }[w.nen_tang];
     return '<div class="viec">' +
-      '<div class="khoi"><h4>✏️ Nhờ AI sửa nội dung trang</h4><p>Ghi điều muốn đổi, TISA BOT sửa mã nguồn rồi đưa lên lại đúng link cũ.</p><textarea id="sYeuCau" placeholder="Ví dụ: đổi giá khoá học thành 2.990.000đ, thêm ảnh lớp học, đổi màu nút Đăng ký sang cam"></textarea><button class="nut nho" id="sSua" style="margin-top:10px">Gửi cho AI sửa</button></div>' +
+      '<div class="khoi"><h4>✏️ Nhờ AI sửa nội dung trang</h4><p>Ghi điều muốn đổi, TISA Agent sửa mã nguồn rồi đưa lên lại đúng link cũ.</p><textarea id="sYeuCau" placeholder="Ví dụ: đổi giá khoá học thành 2.990.000đ, thêm ảnh lớp học, đổi màu nút Đăng ký sang cam"></textarea><button class="nut nho" id="sSua" style="margin-top:10px">Gửi cho AI sửa</button></div>' +
       '<div class="khoi"><h4>🔗 Gắn tên miền riêng</h4><p>AI kiểm tra tên miền, chỉ từng bản ghi DNS cần thêm ở nơi mua tên miền.</p><div class="hang" style="flex-wrap:nowrap"><input type="text" id="sMien" placeholder="khoahoc.tenmien.vn" value="' + esc(host(w.ten_mien)) + '"><button class="nut nho" id="sGan">Nhờ AI gắn</button></div></div>' +
       '<div class="khoi"><h4>🚀 Đưa bản mới lên mạng</h4><p>Đã sửa mã nguồn bằng tay? Nhờ AI đưa bản mới lên đúng link cũ.</p><button class="nut phu nho" id="sDua">Nhờ AI cập nhật</button></div>' +
       '<div class="khoi"><h4>📁 Mã nguồn và trang quản trị</h4><p>' + (w.thu_muc ? "<code>" + esc(w.thu_muc) + "</code>" : "Chưa ghi thư mục mã nguồn (nhập ở tab Tổng quan).") + '</p><div class="hang">' +
@@ -608,7 +608,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       case "sDua": giaoWeb("/ts-dua-web-len-mang cập nhật bản mới của " + noiWeb(w) + " lên đúng link cũ, rồi báo tôi link và kết quả kiểm tra."); break;
       case "sThu":
         try { await goi("/tisa-mo-tep", { path: w.thu_muc, cach: "thu-muc" }); bao("Đã mở thư mục trên máy"); }
-        catch (er) { bao(er.message === "Lỗi 403" ? "Chỉ mở được trên máy đang chạy TISA BOT" : er.message); }
+        catch (er) { bao(er.message === "Lỗi 403" ? "Chỉ mở được trên máy đang chạy TISA Agent" : er.message); }
         break;
       case "nutTim": timWeb(); break;
       case "nutThemTim":
@@ -643,7 +643,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
 </script>
 
 <script>
-/* Web mẫu có sẵn (tisa_web_mau.py): Web CRM + Lead Page/Sale Page, chạy trên máy, nhân bản, nối TISA BOT, Zalo. */
+/* Web mẫu có sẵn (tisa_web_mau.py): Web CRM + Lead Page/Sale Page, chạy trên máy, nhân bản, nối TISA Agent, Zalo. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -658,9 +658,9 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     return j;
   }
   function giaoWeb(text, tieu) {
-    text = "Dùng kỹ năng dq-quan-tri-web (cộng sự Quản Trị WEB), đọc SKILL.md và sổ tay trong đó trước khi làm. Web mẫu có sẵn của TISA BOT (Web CRM và Lead Page & Sale Page, kỹ năng tisa-web-crm-lead) thì làm theo cách của gói, không dựng lại từ đầu. Việc đưa lên Cloudflare, gắn tên miền: xong thì ghi hồ sơ bằng scripts/ghi-chep-web.py kèm --thu-muc-ma (đúng thư mục mã nguồn của web) để thẻ trên trang Quản lý web tự hiện tên miền, tên web và SEO mới. " + text;
+    text = "Dùng kỹ năng dq-quan-tri-web (cộng sự Quản Trị WEB), đọc SKILL.md và sổ tay trong đó trước khi làm. Web mẫu có sẵn của TISA Agent (Web CRM và Lead Page & Sale Page, kỹ năng tisa-web-crm-lead) thì làm theo cách của gói, không dựng lại từ đầu. Việc đưa lên Cloudflare, gắn tên miền: xong thì ghi hồ sơ bằng scripts/ghi-chep-web.py kèm --thu-muc-ma (đúng thư mục mã nguồn của web) để thẻ trên trang Quản lý web tự hiện tên miền, tên web và SEO mới. " + text;
     try { if (window.parent === window) throw 0; window.parent.postMessage({ tisa: "nho-tisabot", agent: "tisa-quan-tri-web", text: text, tieu_de: tieu || "Quản Trị WEB" }, location.origin); bao("Đã giao cho Quản Trị WEB, xem tiến độ ở khung chat."); }
-    catch (e) { try { navigator.clipboard.writeText(text); } catch (x) {} bao("Đã chép yêu cầu, dán vào ô chat TISA BOT."); }
+    catch (e) { try { navigator.clipboard.writeText(text); } catch (x) {} bao("Đã chép yêu cầu, dán vào ô chat TISA Agent."); }
   }
   var IC = {
     crm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h3M8 17h6M15 13.5l1.5 1.5 3-3"/></svg>',
@@ -668,7 +668,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
   };
   function boCua(t) { return (M.bo || []).find(function (b) { return b.id === t.bo; }) || {}; }
   function linkTrang(t, cong) { return (cong ? M.cong_khai : M.goc_tisa) + "/tisa-web/trang/" + t.slug + "/"; }
-  var TAI_MAY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);     // đang xem ngay trên máy chạy TISA BOT
+  var TAI_MAY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);     // đang xem ngay trên máy chạy TISA Agent
   function gonLink(u) { return String(u || "").replace(/^https?:\/\//, "").replace(/\/+$/, ""); }
   function crmMay(b) { return "http://localhost:" + b.cong_crm; }
   function crmNgoai(b) { var u = String((b.hien && b.hien.link) || b.crm_public || "").replace(/\/+$/, ""); return /^https?:\/\/(localhost|127\.)/i.test(u) ? "" : u; }
@@ -728,7 +728,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         if (b.loi && !b.crm_chay && !b.dang_khoi_dong) them(2, ten + " chạy bị lỗi", "Khách để lại thông tin sẽ chưa vào được CRM.", nutH("chay", b.id, "Chạy lại", "x") + nutH("ai-loi", b.id, "Nhờ AI sửa"));
         if (!b.crm_chay) return;
         if (b.mat_khau_mau && (b.link_mo === "dung" || b.link_mo === "khong-ro")) them(2, ten + " đang mở công khai bằng mật khẩu mẫu 123456", "Ai có link cũng vào xem được khách của anh chị." + (khach ? " " + khach + ", đổi mật khẩu xong sẽ tự vào CRM." : ""), nutH("doi-dn", b.id, "Đổi mật khẩu", "x"));
-        if (!daNoi && b === (ds.filter(function (x) { return x.crm_chay; })[0])) them(1, ly === "chua" ? ten + " chưa nối với TISA BOT" : "TISA BOT mất nối với " + ten, "Khách nhắn Fanpage, Zalo chưa tự vào CRM." + (khach ? " " + khach + "." : ""), nutH("noi", b.id, ly === "chua" ? "Nối ngay" : "Nối lại", "x"));
+        if (!daNoi && b === (ds.filter(function (x) { return x.crm_chay; })[0])) them(1, ly === "chua" ? ten + " chưa nối với TISA Agent" : "TISA Agent mất nối với " + ten, "Khách nhắn Fanpage, Zalo chưa tự vào CRM." + (khach ? " " + khach + "." : ""), nutH("noi", b.id, ly === "chua" ? "Nối ngay" : "Nối lại", "x"));
         if (b.link_mo === "tat") them(1, esc(gonLink(crmNgoai(b))) + " đang không mở được", "Người ở ngoài chưa vào được CRM. Trên máy này vẫn mở bình thường.", nutH("dat-web", b.id, "Sửa địa chỉ", "mem", ' data-loai="bo"'));
         if (b.link_mo === "may-khac" && !boQua("may-khac:" + crmNgoai(b))) them(1, esc(gonLink(crmNgoai(b))) + " đang mở một CRM khác, không phải CRM trên máy này", "Khách từ chatbot ở máy này vào CRM trên máy này (localhost:" + b.cong_crm + ").", nutH("dat-web", b.id, "Sửa địa chỉ", "mem", ' data-loai="bo"') + nutH("bo-qua", "may-khac:" + crmNgoai(b), "Để vậy"));
       });
@@ -740,7 +740,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     var loi = WK.tt ? WK.ds.filter(function (w) { return WK.tt(w).nhom === "loi"; }) : [];
     loi.slice(0, 3).forEach(function (w) { them(1, esc(w.ten) + ": " + WK.tt(w).chu.toLowerCase(), "", '<button type="button" class="nut mem nho" data-xem-web="' + esc(w.id) + '">Xem lỗi</button>'); });
     if (loi.length > 3) them(1, "Còn " + (loi.length - 3) + " web khác cần xem lại", "Bấm lọc \u201cCần xem lại\u201d ở mục Web khác.");
-    if (WK.tt && !WK.ck && WK.ds.length) them(0, "Form trên web chưa gửi khách về TISA BOT được", "Bật Truy cập từ xa ở Hệ thống → Cài đặt để máy có địa chỉ công khai.");
+    if (WK.tt && !WK.ck && WK.ds.length) them(0, "Form trên web chưa gửi khách về TISA Agent được", "Bật Truy cập từ xa ở Hệ thống → Cài đặt để máy có địa chỉ công khai.");
     return r.sort(function (a, b) { return b.nang - a.nang; });
   }
   function veCan() {
@@ -767,7 +767,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       var t = ttBo(b), n = crmNgoai(b), khac = b.link_mo === "may-khac" || b.link_mo === "tat", d = khac && TAI_MAY ? crmMay(b) : n || crmMay(b);
       h += '<article class="the mau crm">' + bia(b, "crm", t, n && !khac) + '<div class="than"><h3>' + esc(b.ten) + '</h3>' +
         '<div class="links">' + (b.crm_chay || n ? chip(d + "/admin", gonLink(d)) : '<span class="lk">' + esc(gonLink(d)) + '</span>') + '</div>' +
-        '<div class="chi"><span>Khách, đơn hàng, sale, báo cáo</span>' + (b.crm_chay ? (noiDu(b) ? '<span class="tot-chu">✓ Đã nối TISA BOT</span>' : '<span class="nhac">Chưa nối TISA BOT</span>') : "") +
+        '<div class="chi"><span>Khách, đơn hàng, sale, báo cáo</span>' + (b.crm_chay ? (noiDu(b) ? '<span class="tot-chu">✓ Đã nối TISA Agent</span>' : '<span class="nhac">Chưa nối TISA Agent</span>') : "") +
           (b.khung && b.khung !== b.khung_moi ? '<span class="nhac">Có bản mới ' + esc(b.khung_moi) + '</span>' : "") + '</div>' +
         '</div><div class="chan-the">' + (b.crm_chay ? nutMoCrm(b) : nutH("chay", b.id, b.dang_khoi_dong ? '<span class="xoay"></span> Đang chạy…' : b.da_giai_nen ? "▶ Chạy" : "Cài và chạy", "x", b.dang_khoi_dong ? " disabled" : "")) +
           nutH("ql-bo", b.id, "Quản lý", "mem") + '</div></article>';
@@ -806,8 +806,8 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         b.crm_chay ? nutH("tat", id, "Tắt") : nutH("chay", id, b.da_giai_nen ? "▶ Chạy" : "Cài và chạy", "x", b.dang_khoi_dong ? " disabled" : "")) +
         cd("Địa chỉ", (n ? aLink(n) + (b.link_mo === "may-khac" ? ' <span class="nhac">đang mở CRM của máy khác</span>' : b.link_mo === "tat" ? ' <span class="nhac">đang không mở được</span>' : "") : "Chưa có tên miền, chỉ mở được trên máy này.") + (b.crm_chay ? "<br>Trên máy này: " + aLink(crmMay(b)) : ""), nutH("dat-web", id, n ? "Sửa" : "Đặt tên miền", "phu", ' data-loai="bo"')) +
         cd("Đăng nhập quản trị", b.mat_khau_mau ? 'Tài khoản mẫu <code>admin</code>, mật khẩu <code>123456</code>. <span class="nhac">Nên đổi trước khi dùng thật.</span>' : b.admin && b.admin.email ? esc(b.admin.email) + ", mật khẩu do anh chị đặt." : "Mật khẩu riêng đã đặt.", nutH("doi-dn", id, "Đổi")) +
-        cd("Nối với TISA BOT", !b.crm_chay ? "CRM đang tắt nên chưa kiểm tra được." : noi ? '<span class="tot-chu">Đang nối.</span> Hỏi nhanh, cộng sự và chatbot đọc, ghi được CRM này.' : '<span class="nhac">Chưa nối được.</span> Khách từ chatbot chưa tự vào CRM.', b.crm_chay ? nutH("noi", id, noi ? "Nối lại" : "Nối ngay", noi ? "phu" : "x") : "") +
-        cd("Chạy 24/7", "Đưa CRM lên Cloudflare để không cần mở máy. TISA BOT làm giúp hoặc tự làm.", nutH("cf-mo", id, "Xem cách làm"));
+        cd("Nối với TISA Agent", !b.crm_chay ? "CRM đang tắt nên chưa kiểm tra được." : noi ? '<span class="tot-chu">Đang nối.</span> Hỏi nhanh, cộng sự và chatbot đọc, ghi được CRM này.' : '<span class="nhac">Chưa nối được.</span> Khách từ chatbot chưa tự vào CRM.', b.crm_chay ? nutH("noi", id, noi ? "Nối lại" : "Nối ngay", noi ? "phu" : "x") : "") +
+        cd("Chạy 24/7", "Đưa CRM lên Cloudflare để không cần mở máy. TISA Agent làm giúp hoặc tự làm.", nutH("cf-mo", id, "Xem cách làm"));
     } else if (QL.the === "khach") {
       h += '<div class="tu-dong" id="tuDong"><h4>Khách từ chatbot vào CRM</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div>' +
         '<div class="tu-dong" id="chatWeb"><h4>Chat trên web</h4><p style="margin:0;color:var(--mo);font-size:13px">Đang tải…</p></div><div class="viec-mau">' +
@@ -835,7 +835,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       if (!song && b.da_giai_nen) h += cd('<span class="nhac">Mất mã nguồn</span>', "Thư mục của trang không còn trên máy nên khách mở sẽ thấy lỗi 404.", nutH("tao-lai", id, "Tạo lại từ trang gốc", "x"));
       h += cd("Trang lấy số điện thoại", song ? (trenMang(t) || M.cong_khai ? aLink(u) : "Chưa có link công khai. Bật Truy cập từ xa ở Hệ thống → Cài đặt, hoặc đưa trang lên mạng.") : "Chưa mở được.", song ? nutMo(u) + nutChep(u) : "") +
         (song && (t.co_trang_ban !== false || trenMang(t)) ? cd("Trang bán hàng", aLink(u + "ban-hang/"), nutMo(u + "ban-hang/") + nutChep(u + "ban-hang/")) : "") +
-        cd("Tên miền", trenMang(t) ? esc(t.hien.host) : "Đang dùng địa chỉ của TISA BOT.", nutH("dat-web", id, trenMang(t) ? "Sửa" : "Đặt tên miền", "phu", ' data-loai="trang"')) +
+        cd("Tên miền", trenMang(t) ? esc(t.hien.host) : "Đang dùng địa chỉ của TISA Agent.", nutH("dat-web", id, trenMang(t) ? "Sửa" : "Đặt tên miền", "phu", ' data-loai="trang"')) +
         cd("Khách đăng ký", "Vào " + esc(b.ten || "Web CRM") + (b.crm_chay || trenMang(t) ? "." : '. <span class="nhac">CRM đang tắt nên form chưa nhận khách.</span>'), !b.crm_chay && !trenMang(t) ? nutH("chay", b.id, b.da_giai_nen ? "▶ Chạy CRM" : "Cài và chạy", "x") : "") +
         cd("Chạy 24/7", "Đưa trang lên Cloudflare để tắt máy khách vẫn vào được, tải nhanh hơn.", nutH("cf-mo", id, "Xem cách làm"));
       var s = khoiSeo(t, "trang", id);
@@ -885,13 +885,13 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     return "Các bước theo crm/docs/DEPLOYMENT.md: (1) kiểm tra Node 22.13+ và các tài nguyên Cloudflare đang có để không trùng tên; (2) chỉnh template/business.json (tên, ownerEmail thật, siteUrl) rồi build lại; (3) tạo D1 và R2 mới, trắng, rồi sửa wrangler.jsonc (name, database_name, database_id, bucket_name, ADMIN_EMAIL); (4) nạp database/schema.sql vào D1 mới; (5) tạo owner.sql bằng `npm run owner:sql` rồi nạp vào D1; (6) đặt JWT_SECRET ngẫu nhiên bằng secret store, ENABLE_EXTERNAL_INTEGRATIONS=false; (7) `npm run build` rồi deploy; (8) đưa tôi link, thử đăng nhập, hỏi tôi có gắn tên miền riêng không; (9) khi đã có địa chỉ thật, nối lại Lead Page (crmEndpoint trong lead/lead-config.js, leadOrigins trong business.json) và chatbot, gửi thử một form và chỉ báo xong khi thấy khách vào CRM.";
   }
   function cfLenhTisa(d) {
-    if (d.tr) return "Dùng skill tisa-web-crm-lead. Đưa trang Lead/Sale \"" + d.tr.ten + "\" ở thư mục `" + cfThu(d) + "` (thuộc " + noiBo(d.b) + ") lên Cloudflare Pages bằng kết nối Cloudflare tôi đã nối vào TISA BOT, làm theo references/xuat-ban-va-ket-noi.md của skill. Trước khi đưa lên, chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi. Sau đó kiểm tra các công cụ Cloudflare đang có; nếu thiếu quyền tạo dự án Pages thì nói rõ thiếu quyền nào và hướng dẫn tôi tạo API token đúng quyền (Cloudflare Pages: Edit), đừng đoán. Nếu công cụ không tự đưa tệp lên được thì dùng `npx wrangler pages deploy` với token đó. " + cfCacBuoc(d) + " " + cfQuyTac(d);
-    return "Dùng skill tisa-web-crm-lead. Đưa " + noiBo(d.b) + " lên Cloudflare (Workers + D1 + R2) bằng kết nối Cloudflare tôi đã nối vào TISA BOT. Mã nằm ở `" + cfThu(d) + "`, làm theo crm/docs/DEPLOYMENT.md và references/xuat-ban-va-ket-noi.md của skill. Trước tiên kiểm tra các công cụ Cloudflare đang có; nếu thiếu quyền tạo Workers, D1 hoặc R2 thì nói rõ thiếu quyền nào và hướng dẫn tôi tạo API token đúng quyền, đừng đoán. Nếu công cụ không tự deploy được thì dùng `npx wrangler` với token đó. " + cfCacBuoc(d) + " " + cfQuyTac(d);
+    if (d.tr) return "Dùng skill tisa-web-crm-lead. Đưa trang Lead/Sale \"" + d.tr.ten + "\" ở thư mục `" + cfThu(d) + "` (thuộc " + noiBo(d.b) + ") lên Cloudflare Pages bằng kết nối Cloudflare tôi đã nối vào TISA Agent, làm theo references/xuat-ban-va-ket-noi.md của skill. Trước khi đưa lên, chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi. Sau đó kiểm tra các công cụ Cloudflare đang có; nếu thiếu quyền tạo dự án Pages thì nói rõ thiếu quyền nào và hướng dẫn tôi tạo API token đúng quyền (Cloudflare Pages: Edit), đừng đoán. Nếu công cụ không tự đưa tệp lên được thì dùng `npx wrangler pages deploy` với token đó. " + cfCacBuoc(d) + " " + cfQuyTac(d);
+    return "Dùng skill tisa-web-crm-lead. Đưa " + noiBo(d.b) + " lên Cloudflare (Workers + D1 + R2) bằng kết nối Cloudflare tôi đã nối vào TISA Agent. Mã nằm ở `" + cfThu(d) + "`, làm theo crm/docs/DEPLOYMENT.md và references/xuat-ban-va-ket-noi.md của skill. Trước tiên kiểm tra các công cụ Cloudflare đang có; nếu thiếu quyền tạo Workers, D1 hoặc R2 thì nói rõ thiếu quyền nào và hướng dẫn tôi tạo API token đúng quyền, đừng đoán. Nếu công cụ không tự deploy được thì dùng `npx wrangler` với token đó. " + cfCacBuoc(d) + " " + cfQuyTac(d);
   }
   function nhoTisa(text, tieu) { giaoWeb(text, tieu || "Quản Trị WEB: đưa web lên Cloudflare"); }
-  /* Cách 2 (V3.02): chưa nối Cloudflare. TISA BOT tự thao tác trên dash.cloudflare.com bằng trình duyệt đã chọn, không cần Claude. */
+  /* Cách 2 (V3.02): chưa nối Cloudflare. TISA Agent tự thao tác trên dash.cloudflare.com bằng trình duyệt đã chọn, không cần Claude. */
   function cfLenhWeb(d) {
-    var chung = "Chưa có kết nối Cloudflare trong TISA BOT nên em tự thao tác trên web: dùng đúng trình duyệt đã chọn cho AI, mở dash.cloudflare.com; chưa đăng nhập thì dừng (wait_user) để tôi tự đăng nhập, không nhập hộ mật khẩu, mã xác minh, thẻ thanh toán. Tạo API token đúng quyền tối thiểu rồi dán thẳng vào thẻ Cloudflare ở trang Kết nối của TISA BOT bằng tisa_browser_do op=dan_vao_tisa (không đọc token ra, không ghi vào chat); nối xong thì đưa lên bằng kết nối đó, nếu công cụ không tự đưa tệp lên được thì dùng `npx wrangler` với token (cần Node 22.13+), nếu máy không chạy lệnh được thì thao tác kéo thả trên trang Cloudflare. ";
+    var chung = "Chưa có kết nối Cloudflare trong TISA Agent nên em tự thao tác trên web: dùng đúng trình duyệt đã chọn cho AI, mở dash.cloudflare.com; chưa đăng nhập thì dừng (wait_user) để tôi tự đăng nhập, không nhập hộ mật khẩu, mã xác minh, thẻ thanh toán. Tạo API token đúng quyền tối thiểu rồi dán thẳng vào thẻ Cloudflare ở trang Kết nối của TISA Agent bằng tisa_browser_do op=dan_vao_tisa (không đọc token ra, không ghi vào chat); nối xong thì đưa lên bằng kết nối đó, nếu công cụ không tự đưa tệp lên được thì dùng `npx wrangler` với token (cần Node 22.13+), nếu máy không chạy lệnh được thì thao tác kéo thả trên trang Cloudflare. ";
     if (d.tr) return "Dùng skill tisa-web-crm-lead. Đưa trang Lead/Sale Page trong thư mục `" + cfThu(d) + "` (thuộc " + noiBo(d.b) + ") lên Cloudflare Pages bằng tài khoản Cloudflare của chính tôi. Đây là trang tĩnh (HTML, trang bán nằm ở thư mục ban-hang). Trước khi đưa lên, chạy soat-trang.mjs --dang của skill tisa-thiet-ke-web và sửa hết lỗi. " + chung + cfCacBuoc(d) + " " + cfQuyTac(d);
     return "Dùng skill tisa-web-crm-lead. Đưa Web CRM trong thư mục `" + cfThu(d) + "` lên Cloudflare (Workers + D1 + R2) bằng tài khoản Cloudflare của chính tôi. Đọc crm/docs/DEPLOYMENT.md và README trước. " + chung + cfCacBuoc(d) + " " + cfQuyTac(d);
   }
@@ -945,24 +945,24 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     if (!cai) h += '<div class="cf-canh">Web CRM chưa được cài trên máy này. Đóng hộp này, bấm <b>Cài và chạy</b> ở thẻ Web CRM trước, rồi quay lại đây.</div>';
     if (trang && !b.crm_public) h += '<div class="cf-canh">Form của trang gửi khách về CRM, nên CRM cần có địa chỉ công khai. Anh chị đưa CRM lên trước (Quản lý Web CRM, mục Chạy 24/7), hoặc đặt địa chỉ nếu CRM đã có tên miền.</div>';
 
-    /* Cách 1: TISA BOT làm */
-    h += '<div class="cf-cach' + (ok1 ? " goiy" : "") + '"><div class="cf-dau"><span class="cf-so">1</span><b>TISA BOT đưa lên luôn</b>' +
+    /* Cách 1: TISA Agent làm */
+    h += '<div class="cf-cach' + (ok1 ? " goiy" : "") + '"><div class="cf-dau"><span class="cf-so">1</span><b>TISA Agent đưa lên luôn</b>' +
       (dung.length ? '<span class="cf-nhan ok">● Sẵn sàng · ' + esc(dung[0].ten) + '</span>' : khongRo ? '<span class="cf-nhan">Chưa kiểm tra được</span>' : '<span class="cf-nhan can">Cần nối Cloudflare trước</span>') + '</div>' +
-      '<p class="cf-mo">Dành cho anh chị đã nối <b>MCP hoặc API Cloudflare</b> vào TISA BOT. Bấm nút, TISA BOT soạn sẵn yêu cầu đầy đủ trong Hỏi nhanh. Anh chị xem rồi bấm Gửi, trợ lý ' + (trang ? "tạo dự án Pages, đưa trang lên, nối form về CRM" : "tạo cơ sở dữ liệu, kho tệp, đưa CRM lên và nối lại form, chatbot") + '. Trợ lý hỏi trước khi tạo hay đăng gì.</p>';
-    if (khongRo) h += '<p class="cf-ghi">Chưa quét được kết nối Cloudflare. Anh chị vẫn bấm được: TISA BOT sẽ tự kiểm tra khi làm, nếu chưa có quyền sẽ báo rõ thiếu gì.</p>';
+      '<p class="cf-mo">Dành cho anh chị đã nối <b>MCP hoặc API Cloudflare</b> vào TISA Agent. Bấm nút, TISA Agent soạn sẵn yêu cầu đầy đủ trong Hỏi nhanh. Anh chị xem rồi bấm Gửi, trợ lý ' + (trang ? "tạo dự án Pages, đưa trang lên, nối form về CRM" : "tạo cơ sở dữ liệu, kho tệp, đưa CRM lên và nối lại form, chatbot") + '. Trợ lý hỏi trước khi tạo hay đăng gì.</p>';
+    if (khongRo) h += '<p class="cf-ghi">Chưa quét được kết nối Cloudflare. Anh chị vẫn bấm được: TISA Agent sẽ tự kiểm tra khi làm, nếu chưa có quyền sẽ báo rõ thiếu gì.</p>';
     else if (!dung.length) {
       var quyen = trang ? "Cloudflare Pages" : "Workers Scripts, D1 và Workers R2 Storage";
       h += '<p class="cf-ghi">' + (chiDoc.length
         ? "Đang có kết nối Cloudflare nhưng chỉ đọc hoặc chỉ là tài liệu (" + esc(chiDoc.map(function (x) { return x.ten; }).join(", ")) + "). Cần kết nối có quyền tạo " + (trang ? "dự án Pages" : "Workers, D1 và R2") + ", thường là API token có quyền Edit cho " + quyen + "."
         : "Cách nối: vào <b>Kết nối → Ứng dụng, API</b>, thêm Cloudflare bằng MCP hoặc API token có quyền Edit cho " + quyen + ".") + '</p>';
     }
-    h += '<div class="cf-hang"><button class="nut cf-nut" data-cf="tisa"' + (ok1 ? "" : " disabled") + '>🚀 Giao TISA BOT đưa lên Cloudflare</button>' +
+    h += '<div class="cf-hang"><button class="nut cf-nut" data-cf="tisa"' + (ok1 ? "" : " disabled") + '>🚀 Giao TISA Agent đưa lên Cloudflare</button>' +
       (dung.length || khongRo ? "" : '<button class="nut phu cf-nut" data-cf="kiem" style="flex:0 1 auto">↻ Tôi nối rồi, kiểm tra lại</button>') + '</div></div>';
 
-    /* Cách 2: TISA BOT thao tác trên web giúp (không cần nối Cloudflare trước) */
-    h += '<div class="cf-cach"><div class="cf-dau"><span class="cf-so">2</span><b>TISA BOT thao tác trên web giúp</b><span class="cf-nhan">Không cần nối trước</span></div>' +
-      '<p class="cf-mo">TISA BOT tự mở trang Cloudflare bằng trình duyệt của TISA BOT, ' + (trang ? "tạo dự án Pages và đưa trang lên" : "tạo cơ sở dữ liệu, kho tệp và đưa CRM lên") + '. Anh chị chỉ cần tự đăng nhập Cloudflare khi được nhờ. TISA BOT không nhập thay mật khẩu, mã xác minh hay thẻ thanh toán.</p>' +
-      '<button class="nut cf-nut" data-cf="web">🤖 Nhờ TISA BOT làm luôn</button></div>';
+    /* Cách 2: TISA Agent thao tác trên web giúp (không cần nối Cloudflare trước) */
+    h += '<div class="cf-cach"><div class="cf-dau"><span class="cf-so">2</span><b>TISA Agent thao tác trên web giúp</b><span class="cf-nhan">Không cần nối trước</span></div>' +
+      '<p class="cf-mo">TISA Agent tự mở trang Cloudflare bằng trình duyệt của TISA Agent, ' + (trang ? "tạo dự án Pages và đưa trang lên" : "tạo cơ sở dữ liệu, kho tệp và đưa CRM lên") + '. Anh chị chỉ cần tự đăng nhập Cloudflare khi được nhờ. TISA Agent không nhập thay mật khẩu, mã xác minh hay thẻ thanh toán.</p>' +
+      '<button class="nut cf-nut" data-cf="web">🤖 Nhờ TISA Agent làm luôn</button></div>';
 
     /* Cách 3: thủ công */
     var st = cfThuCong(d), li = "", cuoi = "";
@@ -1050,7 +1050,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
     function ct(k, tieu, mo, dis) { return '<label class="cong-tac"><input type="checkbox" data-db="' + k + '"' + (d[k] ? " checked" : "") + (dis ? " disabled" : "") + '><span><b>' + tieu + '</b><small>' + mo + '</small></span></label>'; }
     var nk = (d.nhat_ky || []).map(function (x) { return '<div class="nk-dong"><span>' + esc(x.ten) + ' · ' + esc(x.kenh) + ' · ' + esc(x.lien_he) + ' · tiềm năng ' + esc(x.diem) + '/4</span><span>' + esc(new Date(x.luc).toLocaleString("vi-VN")) + '</span></div>'; }).join("");
     o.innerHTML = '<h4>Khách từ chatbot vào CRM</h4>' +
-      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
+      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA Agent. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
       ct("day_khach", "Tự đẩy khách từ mọi chatbot vào CRM", "Khách nhắn Fanpage, Zalo, Zalo OA… có số điện thoại hoặc email là vào CRM ngay, kèm hội thoại gốc và mức tiềm năng.", !d.noi) +
       ct("hang_zalo", "Khách Fanpage để lại số thì xếp hàng kết bạn Zalo", "Khách Zalo đã là bạn Zalo nên không cần.", !d.noi) +
       ct("zalo_tu_chay", "Tự chạy kết bạn và nhắn chăm sóc Zalo mỗi 10 phút", "Chỉ chạy những việc anh chị đã duyệt mẫu và bật: mời kết bạn " + (z.moi_ket_ban ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ", thêm khách từ tin nhắn Zalo " + (z.them_tu_inbox ? "<b style=\"color:var(--xanh)\">đang bật</b>" : "<b>đang tắt</b>") + ". Bật bằng mục Kết bạn Zalo bên dưới.", !d.noi) +
@@ -1070,10 +1070,10 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
       }).join("") + '</select>';
     o.innerHTML = '<h4>Chat trên web</h4>' +
       '<p style="margin:0 0 8px;color:var(--mo);font-size:13px">Chọn cộng sự trả lời khách bấm nút chat ở góc web. Khách để lại số điện thoại hoặc email là vào CRM kèm hội thoại. Nhân viên nhảy vào trả lời được ở CRM → Chat trên web.</p>' +
-      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA BOT. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
+      (d.noi ? "" : '<p style="margin:0 0 6px;color:var(--vang);font-size:13px">Chưa nối CRM với TISA Agent. Bấm <b>Nối ngay</b> ở thẻ Chính trước.</p>') +
       '<div class="hang" style="gap:8px;flex-wrap:wrap">' + chon +
       (d.bat ? '<button class="nut nho" data-cw="doi">Đổi cộng sự</button><button class="nut phu nho" data-cw="tat">Tắt</button>' : '<button class="nut nho" data-cw="bat"' + (d.noi ? "" : " disabled") + '>Bật</button>') + '</div>' +
-      '<small style="display:block;margin-top:6px;color:var(--mo)">' + (d.bat ? '<b style="color:var(--xanh)">Đang trực</b>: ' + esc(d.agent_ten) + ' · đã trả lời ' + (d.da_tra_loi || 0) + ' lượt từ lúc mở TISA BOT' + (d.lan_cuoi ? " · kiểm tra lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") : "Đang tắt: khách vẫn nhắn được và thấy lời nhắn để lại số điện thoại.") +
+      '<small style="display:block;margin-top:6px;color:var(--mo)">' + (d.bat ? '<b style="color:var(--xanh)">Đang trực</b>: ' + esc(d.agent_ten) + ' · đã trả lời ' + (d.da_tra_loi || 0) + ' lượt từ lúc mở TISA Agent' + (d.lan_cuoi ? " · kiểm tra lúc " + esc(new Date(d.lan_cuoi).toLocaleTimeString("vi-VN")) : "") : "Đang tắt: khách vẫn nhắn được và thấy lời nhắn để lại số điện thoại.") +
       (d.loi ? ' · <b style="color:var(--do)">' + esc(d.loi) + '</b>' : "") + '</small>';
   }
   document.addEventListener("click", async function (e) {
@@ -1152,7 +1152,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         return nap();
       }
       if (hanh === "bo-qua") { boQua(id, true); return veCan(); }
-      if (hanh === "chi-tren-may") { bao("CRM này chưa có tên miền nên chỉ mở được trên máy đang chạy TISA BOT. Vào Quản lý, mục Chạy 24/7."); return; }
+      if (hanh === "chi-tren-may") { bao("CRM này chưa có tên miền nên chỉ mở được trên máy đang chạy TISA Agent. Vào Quản lý, mục Chạy 24/7."); return; }
       if (hanh === "tao-lai") {
         t.disabled = true; await goi("/tisa-web/api/mau/tao-lai", { id: id }); bao("Đã tạo lại trang từ trang gốc. Bấm Quản lý → Nhờ AI làm để sửa nội dung."); return nap();
       }
@@ -1160,7 +1160,7 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
         var chuCu = t.innerHTML; t.disabled = true; t.innerHTML = '<span class="xoay"></span> Đang nối…';
         try {
           var k = await goi("/tisa-web/api/mau/noi", { bo: id }), dk = k.day_khach || {};
-          bao("Đã nối TISA BOT với CRM." + (dk.da_day ? " " + dk.da_day + " khách đang chờ đã vào CRM." : dk.giu ? " Khách đang chờ sẽ vào sau khi đổi mật khẩu CRM." : ""));
+          bao("Đã nối TISA Agent với CRM." + (dk.da_day ? " " + dk.da_day + " khách đang chờ đã vào CRM." : dk.giu ? " Khách đang chờ sẽ vào sau khi đổi mật khẩu CRM." : ""));
         } catch (er) { bao(er.message + ((er.data && er.data.loi_tro_ly) ? " (" + er.data.loi_tro_ly + ")" : "")); }
         t.disabled = false; t.innerHTML = chuCu; return nap();
       }
@@ -1178,10 +1178,10 @@ dialog::backdrop { background: rgba(10,14,35,.45); }
           var ds = tr ? bb.goc + "/" + tr.thu_muc_con : b.goc + "/lead";
           giaoWeb("Dùng skill tisa-thiet-ke-web, chỉ SOÁT (chưa sửa gì) giao diện " + (tr ? "trang Lead/Sale \"" + tr.ten + "\"" : "bộ Web CRM \"" + b.ten + "\"") + " ở thư mục `" + ds + "`: chạy soat-trang.mjs, chụp 390px, 768px, 1280px và tự xem ảnh, kiểm chữ mẫu còn sót, tốc độ, chia sẻ Zalo, độ dễ đọc. Báo cáo bằng tiếng Việt dễ hiểu: lỗi phải sửa, cảnh báo nên sửa, điều làm tốt, theo thứ tự quan trọng. Hỏi tôi trước khi sửa."); break;
         case "ai-tin": giaoWeb("Viết bài tin tức chuẩn SEO cho web CRM " + noiBo(b) + ". Đọc Bộ Não Thứ 2 (hồ sơ doanh nghiệp, sản phẩm, khách hàng) trước. Gọi crm_web_status và crm_news_list để biết chuyên mục và tránh trùng chủ đề. Gợi ý cho tôi 5 chủ đề khách hay tìm trên Google (mỗi chủ đề kèm từ khóa chính), tôi chọn rồi mới viết. Viết theo references/tin-tuc-seo.md của skill tisa-web-crm-lead, không bịa số liệu, cảm nhận hay giá. Gửi bằng crm_news_post (mặc định Chờ duyệt, chỉ đăng luôn khi tôi nói rõ), sửa tới khi điểm SEO từ 80 trở lên, rồi gửi tôi link xem thử."); break;
-        case "ai-chatbot": giaoWeb("Nối chatbot vào CRM của " + noiBo(b) + " theo references/noi-chatbot-crm.md của skill tisa-web-crm-lead. TISA BOT đã có khoá và kết nối (gọi crm_chatbot_status để kiểm tra, thiếu thì gọi crm_chatbot_connect với crm_url http://localhost:" + b.cong_crm + "). Hỏi tôi muốn nối chatbot Fanpage hay Zalo nào, xin phép trước khi thêm mục Lưu khách vào CRM vào kịch bản. Chạy thử 1 khách mẫu rồi dọn sạch."); break;
+        case "ai-chatbot": giaoWeb("Nối chatbot vào CRM của " + noiBo(b) + " theo references/noi-chatbot-crm.md của skill tisa-web-crm-lead. TISA Agent đã có khoá và kết nối (gọi crm_chatbot_status để kiểm tra, thiếu thì gọi crm_chatbot_connect với crm_url http://localhost:" + b.cong_crm + "). Hỏi tôi muốn nối chatbot Fanpage hay Zalo nào, xin phép trước khi thêm mục Lưu khách vào CRM vào kịch bản. Chạy thử 1 khách mẫu rồi dọn sạch."); break;
         case "ai-zalo": giaoWeb("Thiết lập chăm sóc khách qua Zalo cho CRM của " + noiBo(b) + ": gọi crm_setup_status, rồi cùng tôi viết mẫu lời mời kết bạn (tối đa 150 ký tự) và mẫu tin chào, lưu bằng crm_zalo_settings. Mọi tự động giữ TẮT cho tới khi tôi duyệt từng mục. Nói rõ rủi ro Zalo cá nhân bị hạn chế nếu gửi nhiều. Chạy thử bằng số Zalo của chính tôi trước khi bật cho khách."); break;
         case "ai-loi": giaoWeb(noiBo(b) + " chạy bị lỗi. Đọc nhật ký ở crm/.local/tisa-chay.log và crm/.local/demo.log, tìm nguyên nhân, nói tôi nghe bằng lời dễ hiểu rồi sửa. Không xoá dữ liệu trong crm/.local, không giải nén đè lên mã đang có. Sửa xong chạy lại và mở thử trang đăng nhập.", "Quản Trị WEB: sửa lỗi Web CRM"); break;
-        case "ai-sua": giaoWeb("Sửa trang Lead/Sale \"" + tr.ten + "\" ở thư mục `" + bb.goc + "/" + tr.thu_muc_con + "` (TISA BOT đang phát trang này ở " + linkTrang(tr, !!M.cong_khai) + "). Giữ nguyên form và tệp lead-config.js. Hỏi tôi muốn sửa gì, viết theo references/cong-thuc-chuyen-doi.md của skill tisa-web-crm-lead, không bịa cảm nhận khách hay số liệu. Sửa xong dùng skill tisa-thiet-ke-web để soát (soat-trang.mjs) và mở trang kiểm tra trên máy tính và điện thoại."); break;
+        case "ai-sua": giaoWeb("Sửa trang Lead/Sale \"" + tr.ten + "\" ở thư mục `" + bb.goc + "/" + tr.thu_muc_con + "` (TISA Agent đang phát trang này ở " + linkTrang(tr, !!M.cong_khai) + "). Giữ nguyên form và tệp lead-config.js. Hỏi tôi muốn sửa gì, viết theo references/cong-thuc-chuyen-doi.md của skill tisa-web-crm-lead, không bịa cảm nhận khách hay số liệu. Sửa xong dùng skill tisa-thiet-ke-web để soát (soat-trang.mjs) và mở trang kiểm tra trên máy tính và điện thoại."); break;
         case "doi-ten-bo": case "doi-ten-trang":
           var x = hanh === "doi-ten-bo" ? b : tr, moi = await hoi("Đổi tên", "Tên mới", "", x.ten);
           if (moi) { await goi("/tisa-web/api/mau/doi-ten", { loai: hanh === "doi-ten-bo" ? "bo" : "trang", id: id, ten: moi }); nap(); }

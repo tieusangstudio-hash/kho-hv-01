@@ -81,6 +81,6 @@ def verify(db, code):
 
 if __name__ == "__main__":
     try:
-        print(localefmt.chu("Mã TISA BOT (15 phút)", "TISA BOT code (15 min)"), issue())
+        print(localefmt.chu("Mã TISA Agent (15 phút)", "TISA Agent code (15 min)"), issue())
     except ValueError as exc:
         raise SystemExit(str(exc)) from None

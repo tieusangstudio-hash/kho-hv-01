@@ -4,7 +4,7 @@
  * - Bảng điều khiển: mở cửa sổ, đi nhanh tới các trang hay dùng để đăng nhập, trang đã đăng nhập (chỉ tên miền), AI đang làm gì,
  *   nút Dừng ngay, và danh sách xin duyệt (đăng, gửi, xóa...).
  * - Thẻ nổi ở mọi trang khi AI xin duyệt hoặc đang chờ anh đăng nhập, nhập mã, giải CAPTCHA.
- * Mật khẩu và mã xác thực người dùng gõ thẳng vào cửa sổ trình duyệt, TISA BOT không nhận. Phần máy chủ: server/tisa_browser.py.
+ * Mật khẩu và mã xác thực người dùng gõ thẳng vào cửa sổ trình duyệt, TISA Agent không nhận. Phần máy chủ: server/tisa_browser.py.
  */
 (function () {
   "use strict";
@@ -15,7 +15,7 @@
   function api(url, body) {
     var o = { credentials: "same-origin" };
     if (body !== undefined) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body || {}); }
-    return fetch(url, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { loi: "Không kết nối được với TISA BOT." }; });
+    return fetch(url, o).then(function (r) { return r.json().catch(function () { return {}; }); }).catch(function () { return { loi: "Không kết nối được với TISA Agent." }; });
   }
 
   var TRANG = [
@@ -121,7 +121,7 @@
     }
     if (!u.ds) return h + "<p>Đang đọc danh sách hồ sơ Chrome trên máy...</p></div>";
     if (!u.ds.length) return h + "<p>Không thấy Chrome, Edge hay Brave nào có hồ sơ trên máy này.</p><div class='tbd-hang'><button type='button' class='tbd-nut' data-nhap='huy'>Đóng</button></div></div>";
-    h += "<p>Chọn hồ sơ Chrome anh dùng lâu nay. TISA BOT <b>chép phần đăng nhập</b> (cookie) sang một trình duyệt riêng, nên Facebook, TikTok, Zalo... thường <b>không phải đăng nhập lại</b>. <b>Riêng Google (Gmail, YouTube, NotebookLM...) thường vẫn phải đăng nhập lại một lần</b> trong trình duyệt này, vì Google tự hủy phiên bị chép sang nơi khác. AI dùng được các tài khoản đang đăng nhập trong hồ sơ đó. Không chép mật khẩu đã lưu, thẻ, lịch sử. Chrome gốc của anh không bị sửa.</p>";
+    h += "<p>Chọn hồ sơ Chrome anh dùng lâu nay. TISA Agent <b>chép phần đăng nhập</b> (cookie) sang một trình duyệt riêng, nên Facebook, TikTok, Zalo... thường <b>không phải đăng nhập lại</b>. <b>Riêng Google (Gmail, YouTube, NotebookLM...) thường vẫn phải đăng nhập lại một lần</b> trong trình duyệt này, vì Google tự hủy phiên bị chép sang nơi khác. AI dùng được các tài khoản đang đăng nhập trong hồ sơ đó. Không chép mật khẩu đã lưu, thẻ, lịch sử. Chrome gốc của anh không bị sửa.</p>";
     if (u.ds.some(function (n) { return n.dang_mo; })) h += "<p style='color:#f59e0b'>Chrome đang mở. Nên <b>đóng Chrome trước</b> rồi nhập, để lấy đủ những đăng nhập mới nhất (vẫn nhập được nếu để mở).</p>";
     h += "<input id='nhapLoc' type='text' placeholder='Gõ tên hoặc email để lọc hồ sơ' class='tbd-loc'><div class='tbd-ds-chrome' id='nhapDs'>";
     u.ds.forEach(function (n) {
@@ -147,7 +147,7 @@
       ds.map(function (x) {
         return "<button type='button' class='tbd-hs" + (x.id === xem ? " on" : "") + "' data-tbd-hs='" + esc(x.id) + "' aria-pressed='" + (x.id === xem) + "'><i class='tbd-cham " + (x.dang_chay ? "on" : "") + "'></i>" + esc(x.ten) + (x.id === mac ? " <small>✓ AI đang dùng</small>" : "") + "</button>";
       }).join("") +
-      (coChipNay ? "<button type='button' class='tbd-hs them' style='border-color:var(--mm-or,#ff6b35);color:var(--mm-or-ink,#e8572a);font-weight:700' data-tbd-ngoai='them' title='Dùng luôn " + esc(TEN_TR[tr]) + " anh đang mở TISA BOT, có sẵn mọi tài khoản anh đã đăng nhập'>+ Dùng " + esc(TEN_TR[tr]) + " này (đang mở TISA BOT)</button>" : "") +
+      (coChipNay ? "<button type='button' class='tbd-hs them' style='border-color:var(--mm-or,#ff6b35);color:var(--mm-or-ink,#e8572a);font-weight:700' data-tbd-ngoai='them' title='Dùng luôn " + esc(TEN_TR[tr]) + " anh đang mở TISA Agent, có sẵn mọi tài khoản anh đã đăng nhập'>+ Dùng " + esc(TEN_TR[tr]) + " này (đang mở TISA Agent)</button>" : "") +
       "</div>";
     if (ngoai) {
       var tt = cur.tinh_trang, ten = TEN_TR[cur.trinh] || "Chrome";
@@ -162,7 +162,7 @@
         "<li>Tích ô <b>Allow remote debugging for this browser instance</b>.</li><li>Quay lại đây bấm <b>Nối ngay</b>, " + esc(ten) + " hỏi thì bấm <b>Allow</b>.</li></ol>" +
         "<div class='tbd-hang' style='margin-top:10px'><button type='button' class='tbd-nut chinh' data-tbd-ngoai='noi'>Nối ngay</button></div>" +
         (LOI_NG ? "<p style='color:#d93025;margin:10px 0 0'><b>" + esc(LOI_NG) + "</b></p>" : "") +
-        "<p style='margin:10px 0 0'>Chỉ chạy khi TISA BOT và " + esc(ten) + " ở cùng một máy. Muốn tắt thì bỏ tích ô đó.</p></div>";
+        "<p style='margin:10px 0 0'>Chỉ chạy khi TISA Agent và " + esc(ten) + " ở cùng một máy. Muốn tắt thì bỏ tích ô đó.</p></div>";
     } else if (cur.khung || d.man_hinh === false) {
       // (V6.28) Trình duyệt ngầm không có cửa sổ (và VPS không có màn hình): xem và đăng nhập ngay trong khung cạnh ô chat.
       h += "<div class='tbd-dong'><span class='tbd-nhan'><i class='tbd-cham " + (chay ? "on" : "") + "'></i><b>" + (cur.khung ? "Chạy không cửa sổ." : "Máy này không có màn hình.") + "</b> " +
@@ -189,13 +189,13 @@
     // Thêm, đổi tên, xóa: ít dùng nên gập lại
     var ql = "<div class='tbd-hang'><button type='button' class='tbd-nut nho' data-tbd-hs-act='them'>+ Thêm trình duyệt riêng</button><button type='button' class='tbd-nut nho' data-tbd-hs-act='doi'>Đổi tên</button>" +
       (ds.length > 1 ? "<button type='button' class='tbd-nut nho' data-tbd-hs-act='xoa'>" + (ngoai ? "Bỏ khỏi danh sách" : "Xóa trình duyệt này") + "</button>" : "") + "</div>" +
-      "<p class='tbd-kn-mo' style='margin-top:8px'>Trình duyệt riêng là một cửa sổ Chrome tách biệt do TISA BOT mở, mỗi cái đăng nhập một bộ tài khoản (ví dụ Facebook A, Facebook B).</p>";
+      "<p class='tbd-kn-mo' style='margin-top:8px'>Trình duyệt riêng là một cửa sổ Chrome tách biệt do TISA Agent mở, mỗi cái đăng nhập một bộ tài khoản (ví dụ Facebook A, Facebook B).</p>";
     if (hsForm === "them" || hsForm === "doi") ql += "<div class='tbd-xn tbd-ten'><p><b>" + (hsForm === "them" ? "Tên trình duyệt mới" : "Tên mới cho \"" + esc(cur.ten) + "\"") + "</b></p><div class='tbd-hang'><input id='tbdTen' type='text' maxlength='40' value='" + (hsForm === "doi" ? esc(cur.ten) : "") + "' placeholder='Ví dụ Facebook Sang'>" +
       "<button type='button' class='tbd-nut chinh' data-tbd-hs-act='ok'>" + (hsForm === "them" ? "Tạo" : "Lưu") + "</button><button type='button' class='tbd-nut' data-tbd-hs-act='huy'>Hủy</button></div></div>";
     if (hsForm === "xoa") ql += "<div class='tbd-xn'><p><b>" + (ngoai ? "Bỏ \"" + esc(cur.ten) + "\" khỏi danh sách?</b> Chrome và tài khoản của anh không bị ảnh hưởng, AI chỉ thôi dùng nó." : "Xóa \"" + esc(cur.ten) + "\"?</b> Mọi đăng nhập trong trình duyệt này sẽ mất.") + "</p><div class='tbd-hang'><button type='button' class='tbd-nut do' data-tbd-hs-act='xoa_ok'>" + (ngoai ? "Bỏ" : "Xóa") + "</button><button type='button' class='tbd-nut' data-tbd-hs-act='huy'>Hủy</button></div></div>";
     return h + dn + "<div class='tbd-the'>" + dt("ql", "Thêm, đổi tên hoặc xóa trình duyệt", ql, !!hsForm) + "</div>";
   }
-  // (V3.02) Trình duyệt đang mở TISA BOT là loại nào (chỉ Chrome, Edge, Brave trên máy tính mới nối được).
+  // (V3.02) Trình duyệt đang mở TISA Agent là loại nào (chỉ Chrome, Edge, Brave trên máy tính mới nối được).
   var LOI_NG = "";
   var TEN_TR = { chrome: "Chrome", edge: "Edge", brave: "Brave", chromium: "Chromium" };
   function trinhNay() {
@@ -212,7 +212,7 @@
     if (d.cho_nguoi) h += "<div class='tbd-the tbd-duyet'><h3>AI đang chờ anh</h3><p>" + esc(d.cho_nguoi.ly_do) + ". Anh bấm nút Trình duyệt cạnh ô chat, làm ngay trong khung rồi AI tự làm tiếp.</p></div>";
     h += theHoSo(d) + theMuc(d);
     var dn = DNL === null ? "<p class='tbd-kn-mo'>Đang tải...</p>" : (DNL.length ? "<div class='tbd-luoi'>" + DNL.slice(0, 24).map(function (x) { return "<span class='tbd-mien" + (x.phien ? " phien" : "") + "'>" + esc(x.mien) + (x.phien ? " <i>✓</i>" : "") + "</span>"; }).join("") + "</div>" : "<p class='tbd-kn-mo'>Chưa thấy trang nào đã đăng nhập (hoặc trình duyệt chưa mở).</p>");
-    h += "<div class='tbd-the'>" + dt("dn", "Trang đã đăng nhập, mở nhanh", dn + "<div class='tbd-luoi' style='margin-top:10px'><button type='button' class='tbd-nut nho chinh' data-tbd-mo='" + esc(location.origin + "/") + "'>Mở TISA BOT</button>" + TRANG.map(function (t) { return "<button type='button' class='tbd-nut nho' data-tbd-mo='" + esc(t[1]) + "'>" + esc(t[0]) + "</button>"; }).join("") + "</div>") +
+    h += "<div class='tbd-the'>" + dt("dn", "Trang đã đăng nhập, mở nhanh", dn + "<div class='tbd-luoi' style='margin-top:10px'><button type='button' class='tbd-nut nho chinh' data-tbd-mo='" + esc(location.origin + "/") + "'>Mở TISA Agent</button>" + TRANG.map(function (t) { return "<button type='button' class='tbd-nut nho' data-tbd-mo='" + esc(t[1]) + "'>" + esc(t[0]) + "</button>"; }).join("") + "</div>") +
       dt("nk", "AI vừa làm gì", (d.nhat_ky || []).length ? "<div class='tbd-nk'>" + (d.nhat_ky || []).slice().reverse().slice(0, 8).map(dongNk).join("") + "</div>" : "<p class='tbd-kn-mo'>Chưa có thao tác nào.</p>") + "</div>";
     return h;
   }
@@ -228,15 +228,15 @@
     var m = MK;
     if (!m || m.ho_tro === undefined) return "";
     var h = "<div class='tbd-the' id='tbdMkThe'><h3>Mở khóa máy</h3>";
-    if (!m.ho_tro) return h + "<p class='tbd-kn-mo'>Máy này không phải Mac. Trên Windows, màn hình khóa nằm ngoài tầm của chương trình chạy trong phiên đăng nhập nên TISA BOT chưa mở khóa từ xa được. Cách phòng: nhờ AI giữ máy thức khi có việc dài (\"giữ máy thức\"), và anh cân nhắc tắt yêu cầu đăng nhập khi máy thức dậy trong Cài đặt Windows nếu anh chấp nhận rủi ro.</p></div>";
+    if (!m.ho_tro) return h + "<p class='tbd-kn-mo'>Máy này không phải Mac. Trên Windows, màn hình khóa nằm ngoài tầm của chương trình chạy trong phiên đăng nhập nên TISA Agent chưa mở khóa từ xa được. Cách phòng: nhờ AI giữ máy thức khi có việc dài (\"giữ máy thức\"), và anh cân nhắc tắt yêu cầu đăng nhập khi máy thức dậy trong Cài đặt Windows nếu anh chấp nhận rủi ro.</p></div>";
     var tt = !m.da_cai ? "Chưa nhập mật khẩu" : (m.bat ? "Đang BẬT" : "Đã nhập mật khẩu, đang TẮT");
-    h += "<p class='tbd-kn-mo'>Máy Mac khóa màn hình mà anh ở xa? Anh nhắn <b>\"mở khóa máy\"</b> ở bất kỳ ô chat nào trong TISA BOT, AI tự mở. Mật khẩu cất trong Keychain của máy, không nằm trong chat và AI không đọc được.</p>" +
+    h += "<p class='tbd-kn-mo'>Máy Mac khóa màn hình mà anh ở xa? Anh nhắn <b>\"mở khóa máy\"</b> ở bất kỳ ô chat nào trong TISA Agent, AI tự mở. Mật khẩu cất trong Keychain của máy, không nằm trong chat và AI không đọc được.</p>" +
       "<div class='tbd-tt' style='margin:8px 0'><span><i class='tbd-cham " + (m.da_cai && m.bat ? "on" : "") + "'></i>" + esc(tt) + "</span>" +
       (m.da_cai ? (m.bat ? "<button type='button' class='tbd-nut nho' data-mk='tat'>Tắt</button>" : "<button type='button' class='tbd-nut chinh nho' data-mk='bat'>Bật</button>") : "") + "</div>";
     if (!m.da_cai || mkDoi) {
       h += "<div class='tbd-xn tbd-ten'><p><b>" + (m.da_cai ? "Đổi mật khẩu máy" : "Nhập mật khẩu đăng nhập của máy") + "</b></p><div class='tbd-hang'><input id='tbdMkPw' type='password' autocomplete='new-password' autocapitalize='off' spellcheck='false' maxlength='200' placeholder='Mật khẩu anh dùng để mở máy'>" +
         "<button type='button' class='tbd-nut chinh' data-mk='luu'>Kiểm tra và lưu</button>" + (m.da_cai ? "<button type='button' class='tbd-nut' data-mk='huy'>Hủy</button>" : "") + "</div>" +
-        "<p class='tbd-kn-mo'>TISA BOT kiểm mật khẩu đúng với máy rồi mới lưu vào Keychain. Sai thì không lưu.</p></div>";
+        "<p class='tbd-kn-mo'>TISA Agent kiểm mật khẩu đúng với máy rồi mới lưu vào Keychain. Sai thì không lưu.</p></div>";
     } else if (mkXoa) {
       h += "<div class='tbd-xn'><p><b>Xóa mật khẩu khỏi Keychain?</b> AI sẽ không mở khóa máy được nữa cho tới khi anh nhập lại.</p><div class='tbd-hang'><button type='button' class='tbd-nut do' data-mk='xoa-ok'>Xóa</button><button type='button' class='tbd-nut' data-mk='huy'>Hủy</button></div></div>";
     } else {
@@ -271,7 +271,7 @@
       (d.dung ? "<button type='button' class='tbd-nut chinh nho' data-may-act='tiep'>Cho AI làm tiếp</button>" : "<button type='button' class='tbd-nut do nho' data-may-act='dung'>Dừng AI ngay</button>") +
       "<button type='button' class='tbd-nut nho' data-may-act='thu'>Thử chụp màn hình</button></div><div id='tbdAnhThu' style='margin-top:10px'></div></div>";
     h += veMoKhoa();
-    if (thieu) h += "<div class='tbd-the tbd-duyet'><h3>macOS cần anh bật 2 quyền</h3><p>Trợ năng: <b>" + (q.tro_nang ? "đã cấp" : "chưa") + "</b> · Ghi màn hình: <b>" + (q.ghi_man_hinh === false ? "chưa" : "đã cấp") + "</b>. Bấm nút dưới, TISA BOT mở sẵn Cài đặt; anh chỉ cần bật công tắc (bấm + nếu chưa thấy <code style='word-break:break-all'>" + esc(q.chuong_trinh || "") + "</code>). Có thể hỏi mật khẩu máy.</p>" +
+    if (thieu) h += "<div class='tbd-the tbd-duyet'><h3>macOS cần anh bật 2 quyền</h3><p>Trợ năng: <b>" + (q.tro_nang ? "đã cấp" : "chưa") + "</b> · Ghi màn hình: <b>" + (q.ghi_man_hinh === false ? "chưa" : "đã cấp") + "</b>. Bấm nút dưới, TISA Agent mở sẵn Cài đặt; anh chỉ cần bật công tắc (bấm + nếu chưa thấy <code style='word-break:break-all'>" + esc(q.chuong_trinh || "") + "</code>). Có thể hỏi mật khẩu máy.</p>" +
       "<div class='tbd-hang'><button type='button' class='tbd-nut chinh' data-may-act='cai-quyen'>Mở cài đặt giúp anh</button></div></div>";
     var xoa = d.cho_xoa_giay || 0, nx;
     if (hoiXoa) nx = "<div class='tbd-xn'><p><b>Cho AI xóa tệp?</b> Trong thời gian này AI dọn ngay không cần đề xuất, dọn được cả vùng bảo vệ và xóa hẳn (không khôi phục được). Tự tắt khi hết giờ.</p><div class='tbd-hang'><select id='tbdPhutX'><option value='10'>10 phút</option><option value='30'>30 phút</option><option value='60'>1 giờ</option></select><button type='button' class='tbd-nut do' data-may-xoa-ok='1'>Cho phép xóa</button><button type='button' class='tbd-nut' data-may-xoa-ok='0'>Hủy</button></div></div>";
@@ -520,7 +520,7 @@
   }
   function nhip() { ngam(); setTimeout(nhip, dangNgam >= 3 ? 15000 : (ST && (ST.dang_chay || ST.cho_dan || ST.cho_ui) ? 1500 : 4000)); }
 
-  /* (V2.99) Dán mã thẳng vào ô đang được chọn của cửa sổ TISA BOT. AI dùng điều khiển máy tính click vào ô, rồi gọi op=dan_vao_tisa:
+  /* (V2.99) Dán mã thẳng vào ô đang được chọn của cửa sổ TISA Agent. AI dùng điều khiển máy tính click vào ô, rồi gọi op=dan_vao_tisa:
    * giá trị đi từ trang nền tảng qua máy chủ tới ô này, KHÔNG qua mô hình và không vào chat. Ô được che bằng chấm tròn để ảnh chụp màn hình không lộ mã. */
   var danBan = false;
   function oDangChon() {
@@ -597,8 +597,8 @@
   }
   W.addEventListener("message", function (e) { if (e.data && e.data.tisaTrinhDuyet === "mo") mo(); });
 
-  /* ---------- (V3.20) Thẻ "MCP của Claude Code đã nối vào TISA BOT" ở trang Kết nối ----------
-   * Chủ yêu cầu 18/11/2026: MCP đã kết nối bên Claude Code (Meta Ads...) thì TISA BOT tự dùng, mặc định, và hiện ra để biết đã nối thành công.
+  /* ---------- (V3.20) Thẻ "MCP của Claude Code đã nối vào TISA Agent" ở trang Kết nối ----------
+   * Chủ yêu cầu 18/11/2026: MCP đã kết nối bên Claude Code (Meta Ads...) thì TISA Agent tự dùng, mặc định, và hiện ra để biết đã nối thành công.
    * Dữ liệu từ /tisa-claude-mcp/trang-thai (máy chủ chạy `claude mcp list` ở nền, cất kết quả). */
   var CMCP = { d: null, luc: 0, dang: false };
   function mauTT(t) { return t === "ok" ? "#16a34a" : t === "can_dang_nhap" ? "#d97706" : "#dc2626"; }
@@ -615,15 +615,15 @@
     }
     var d = CMCP.d, h;
     if (!d) h = "<b>MCP của Claude Code</b> · đang kiểm tra...";
-    else if (d.co_claude === false) h = "<b>MCP của Claude Code</b><div style='color:var(--mm-muted,#5b6478)'>Máy chưa có Claude Code nên chưa có MCP nào để nối. Cài Claude Code (và đăng nhập) là TISA BOT tự dùng được MCP đó, không cần cấu hình thêm.</div>";
+    else if (d.co_claude === false) h = "<b>MCP của Claude Code</b><div style='color:var(--mm-muted,#5b6478)'>Máy chưa có Claude Code nên chưa có MCP nào để nối. Cài Claude Code (và đăng nhập) là TISA Agent tự dùng được MCP đó, không cần cấu hình thêm.</div>";
     else {
       var ts = d.tom_tat || {}, ma = ts.meta_ads || {}, ds = d.may_chu || [];
       var dau = ts.ket_noi_tot > 0 ? "<span style='display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;font-weight:800;font-size:13px;margin-right:8px'>✓</span>" : "<span style='display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d97706;color:#fff;font-weight:800;margin-right:8px'>!</span>";
-      h = dau + "<b>" + (ts.ket_noi_tot > 0 ? "Đã nối MCP của Claude Code vào TISA BOT" : "Chưa có MCP nào của Claude Code đang kết nối") + "</b>" +
+      h = dau + "<b>" + (ts.ket_noi_tot > 0 ? "Đã nối MCP của Claude Code vào TISA Agent" : "Chưa có MCP nào của Claude Code đang kết nối") + "</b>" +
         "<span style='color:var(--mm-muted,#5b6478)'> · " + (ts.ket_noi_tot || 0) + "/" + (ts.tong || 0) + " kết nối đang chạy" + (d.dang_quet ? " · đang kiểm tra lại..." : "") + "</span>";
-      if (ma.co) h += "<div style='margin-top:6px'>" + (ma.ok ? "<b style='color:#16a34a'>✓ Meta Ads (Facebook Ads) đã nối</b>: nhắn TISA BOT để xem tài khoản, báo cáo số liệu, lên chiến dịch, tắt bật chiến dịch." : "<b style='color:#d97706'>Meta Ads có trong Claude Code nhưng " + chuTT(ma.trang_thai) + "</b>: mở Claude Code, vào Connectors, đăng nhập lại Meta Ads.") + "</div>";
+      if (ma.co) h += "<div style='margin-top:6px'>" + (ma.ok ? "<b style='color:#16a34a'>✓ Meta Ads (Facebook Ads) đã nối</b>: nhắn TISA Agent để xem tài khoản, báo cáo số liệu, lên chiến dịch, tắt bật chiến dịch." : "<b style='color:#d97706'>Meta Ads có trong Claude Code nhưng " + chuTT(ma.trang_thai) + "</b>: mở Claude Code, vào Connectors, đăng nhập lại Meta Ads.") + "</div>";
       else h += "<div style='margin-top:6px;color:#b45309'>Chưa thấy Meta Ads (Facebook Ads) trong Claude Code. Mở Claude Code, vào Connectors, thêm Meta Ads; xong bấm Kiểm tra lại.</div>";
-      if (d.engine_la_claude === false) h += "<div style='margin-top:6px;color:#b45309'>Lưu ý: MCP của Claude Code chỉ dùng khi TISA BOT chạy bằng Claude. Hiện đang chọn " + escH(d.engine) + ", ChatGPT/Codex có kho MCP riêng.</div>";
+      if (d.engine_la_claude === false) h += "<div style='margin-top:6px;color:#b45309'>Lưu ý: MCP của Claude Code chỉ dùng khi TISA Agent chạy bằng Claude. Hiện đang chọn " + escH(d.engine) + ", ChatGPT/Codex có kho MCP riêng.</div>";
       h += "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px'>" + ds.map(function (x) {
         return "<span title='" + escH(x.dia_chi + (x.chi_tiet ? " · " + x.chi_tiet : "")) + "' style='display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--mm-card,#fff);color:var(--mm-ink,#172033);border:1px solid var(--mm-line2,rgba(23,47,114,.15));font-size:12.5px'><i style='width:8px;height:8px;border-radius:50%;background:" + mauTT(x.trang_thai) + "'></i>" + escH(x.ten) + "</span>";
       }).join("") + "</div>";
@@ -659,8 +659,8 @@
       if (m && m.nextSibling) host.insertBefore(o, m.nextSibling); else if (m) host.appendChild(o); else host.insertBefore(o, host.firstChild);
     }
     var d = DN.d, c = (d && d.cai_dat) || {}, md = (d && d.mac_dinh) || {};
-    var mo = c.model ? c.model : "mặc định của TISA BOT", r = NHAN_R[c.reasoning || md.reasoning || "high"] || "Cao";
-    o.innerHTML = "<span style='font-size:20px'>🛠️</span><div style='flex:1;min-width:220px'><b>Trợ lý đấu nối: Đạt Đấu Nối</b><div style='color:var(--mm-muted,#5b6478);font-size:13px'>" + (d ? "Mô hình " + escH(mo) + " · nỗ lực " + escH(r) + ". Mọi nút Nhờ TISA BOT kết nối giúp đều giao việc cho cộng sự này." : "Đang kiểm tra...") + "</div></div>" +
+    var mo = c.model ? c.model : "mặc định của TISA Agent", r = NHAN_R[c.reasoning || md.reasoning || "high"] || "Cao";
+    o.innerHTML = "<span style='font-size:20px'>🛠️</span><div style='flex:1;min-width:220px'><b>Trợ lý đấu nối: Đạt Đấu Nối</b><div style='color:var(--mm-muted,#5b6478);font-size:13px'>" + (d ? "Mô hình " + escH(mo) + " · nỗ lực " + escH(r) + ". Mọi nút Nhờ TISA Agent kết nối giúp đều giao việc cho cộng sự này." : "Đang kiểm tra...") + "</div></div>" +
       "<button type='button' data-tdn-cd='1' style='padding:7px 14px;border-radius:10px;border:1px solid var(--mm-line2,rgba(23,47,114,.25));background:var(--mm-soft2,#f4f6fc);font:600 13px inherit;cursor:pointer;color:var(--mm-ink,#172033)'>⚙ Cài đặt mô hình</button>";
   }
   function chenDauNoi() {
@@ -696,7 +696,7 @@
 
   /* ---------- (V2.99) AI hỗ trợ kết nối + hộp chọn web ----------
    * Nút "AI hỗ trợ kết nối" ở thanh trên của trang Kết nối: anh gõ hoặc nói muốn nối ứng dụng nào, chọn trình duyệt cho AI, rồi AI
-   * đọc hướng dẫn, hỏi anh chọn web để mở (hộp chọn bên dưới), thao tác lấy mã và dán thẳng vào TISA BOT (mã không hiện trong chat). */
+   * đọc hướng dẫn, hỏi anh chọn web để mở (hộp chọn bên dưới), thao tác lấy mã và dán thẳng vào TISA Agent (mã không hiện trong chat). */
   var CSS3 = [
     ".tbd-kn-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;margin-right:8px;border-radius:999px;border:1px solid var(--mm-or,#ff6b35);background:var(--mm-or-wash,rgba(255,107,53,.12));color:var(--mm-or-ink,#e8541a);font:700 13px/1 inherit;cursor:pointer;white-space:nowrap;flex:none}",
     ".tbd-kn-btn svg{width:17px;height:17px;flex:none}.tbd-kn-btn:hover{filter:brightness(1.08)}.tbd-kn-btn:focus-visible{outline:2px solid var(--mm-or,#ff6b35);outline-offset:2px}",
@@ -736,7 +736,7 @@
     if (c || !hud) return;
     css3();
     var b = D.createElement("button"); b.type = "button"; b.id = "tbdKnBtn"; b.className = "tbd-kn-btn";
-    b.title = "Nhờ AI kết nối giúp: AI đọc hướng dẫn, mở web, lấy mã và dán vào TISA BOT"; b.setAttribute("aria-label", "AI hỗ trợ kết nối");
+    b.title = "Nhờ AI kết nối giúp: AI đọc hướng dẫn, mở web, lấy mã và dán vào TISA Agent"; b.setAttribute("aria-label", "AI hỗ trợ kết nối");
     b.innerHTML = ICON_KN + "<span>AI hỗ trợ kết nối</span>";
     b.addEventListener("click", function (e) { e.preventDefault(); moKn(); });
     hud.insertBefore(b, hud.firstChild);
@@ -801,7 +801,7 @@
     } else if (!u.ds.length) {
       h += "<p>Không thấy Chrome, Edge hay Brave nào có hồ sơ trên máy này.</p><div class='tbd-hang'><button type='button' class='tbd-nut nho' data-knh='huy'>Đóng</button></div>";
     } else {
-      h += "<p><b>Chọn hồ sơ Chrome anh dùng lâu nay.</b> TISA BOT chép phần đăng nhập sang một trình duyệt riêng nên Facebook, TikTok, Zalo... thường không phải đăng nhập lại (riêng Google thì thường phải đăng nhập lại một lần trong trình duyệt này). Không chép mật khẩu đã lưu, thẻ, lịch sử; Chrome gốc không bị sửa.</p>" +
+      h += "<p><b>Chọn hồ sơ Chrome anh dùng lâu nay.</b> TISA Agent chép phần đăng nhập sang một trình duyệt riêng nên Facebook, TikTok, Zalo... thường không phải đăng nhập lại (riêng Google thì thường phải đăng nhập lại một lần trong trình duyệt này). Không chép mật khẩu đã lưu, thẻ, lịch sử; Chrome gốc không bị sửa.</p>" +
         (u.ds.some(function (n) { return n.dang_mo; }) ? "<p style='color:#f59e0b'>Chrome đang mở. Nên đóng Chrome trước để lấy đủ đăng nhập mới nhất.</p>" : "") +
         "<input id='knhLoc' type='text' placeholder='Gõ tên hoặc email để lọc' class='tbd-loc'><div class='tbd-ds-chrome' id='knhDs'>";
       u.ds.forEach(function (n) {
@@ -864,9 +864,9 @@
       knQ.tb = QTB.toan_quyen ? "toan_quyen" : "quan_trong"; knQ.may = QMAY.toan_quyen ? "toan_quyen" : "quan_trong";   // V3.26: mặc định Toàn quyền khi nhờ nối công cụ (anh vẫn hạ được ở hộp này)
       knQ.pTb = knQ.pMay = 0; knQ.hs = ST.hoso_dang_dung || ((ST.ho_so_ds || [])[0] || {}).id || "";
       kn = D.createElement("div"); kn.className = "tbd-lop"; kn.setAttribute("role", "dialog"); kn.setAttribute("aria-modal", "true"); kn.setAttribute("aria-label", "AI hỗ trợ kết nối");
-      kn.innerHTML = "<div class='tbd-cua' style='width:min(720px,100%)'><div class='tbd-dau'><span class='tbd-dau-i'>" + ICON_KN + "</span><div class='tbd-dau-t'><b>AI hỗ trợ kết nối</b><span>Anh nói muốn nối gì, AI tự đọc hướng dẫn, mở web, lấy mã và dán vào TISA BOT</span></div>" +
+      kn.innerHTML = "<div class='tbd-cua' style='width:min(720px,100%)'><div class='tbd-dau'><span class='tbd-dau-i'>" + ICON_KN + "</span><div class='tbd-dau-t'><b>AI hỗ trợ kết nối</b><span>Anh nói muốn nối gì, AI tự đọc hướng dẫn, mở web, lấy mã và dán vào TISA Agent</span></div>" +
         "<button type='button' class='tbd-nut' data-kn='x' aria-label='Đóng'>Đóng</button></div><div class='tbd-than'>" +
-        "<div class='tbd-the'><h3>Anh muốn kết nối gì?</h3><textarea id='knNd' class='tbd-kn-nd' placeholder='Ví dụ: Kết nối Meta Ads để AI xem số liệu quảng cáo giúp anh.&#10;Hoặc: Lấy API key của Zalo OA rồi dán vào TISA BOT.'></textarea>" +
+        "<div class='tbd-the'><h3>Anh muốn kết nối gì?</h3><textarea id='knNd' class='tbd-kn-nd' placeholder='Ví dụ: Kết nối Meta Ads để AI xem số liệu quảng cáo giúp anh.&#10;Hoặc: Lấy API key của Zalo OA rồi dán vào TISA Agent.'></textarea>" +
         "<div class='tbd-hang' style='margin-top:8px'><button type='button' class='tbd-nut tbd-mic' id='knMic' data-kn='mic'>" + ICON_MIC + "Nói thay vì gõ</button><span class='tbd-kn-tt' id='knTt'></span></div>" +
         "<div class='tbd-luoi' style='margin-top:10px'>" + knTen.map(function (t) { return "<button type='button' class='tbd-hs' data-kn-chip='" + esc(t) + "'>" + esc(t) + "</button>"; }).join("") + "</div></div>" +
         "<div class='tbd-the'><h3><span class='tbd-kn-so'>1</span> Chọn quyền cho AI</h3><div id='knQuyen' class='tbd-kn-qs'></div></div>" +
@@ -903,7 +903,7 @@
     return "Dùng skill dq-ho-tro-ket-noi: " + nd + "\n" +
       "Quyền: trình duyệt web = " + QTB[knQ.tb][0].toLowerCase() + pt(knQ.tb, knQ.pTb) + "; điều khiển máy tính = " + QMAY[knQ.may][0].toLowerCase() + pt(knQ.may, knQ.pMay) + ". Trình duyệt cho AI: " + hsTen + ".\n" +
       "Chỉ dùng đúng trình duyệt đã chọn, không chạy lệnh mở trình duyệt khác (như `... login`, playwright).\n" +
-      (knQ.may === "tat" ? "Không cho dùng điều khiển máy tính: không gọi tisa_desktop_*, làm trong trình duyệt." : "Em làm luôn: điều khiển giao diện TISA BOT bằng lệnh tisa_browser_do op=ui_tisa (không cần chuột, không dừng vì cửa sổ khác), không mở TISA BOT trong trình duyệt, không bắt anh đăng nhập lại.");
+      (knQ.may === "tat" ? "Không cho dùng điều khiển máy tính: không gọi tisa_desktop_*, làm trong trình duyệt." : "Em làm luôn: điều khiển giao diện TISA Agent bằng lệnh tisa_browser_do op=ui_tisa (không cần chuột, không dừng vì cửa sổ khác), không mở TISA Agent trong trình duyệt, không bắt anh đăng nhập lại.");
   }
   function guiChat(text) {
     var N = W.Alpine && W.Alpine.store && W.Alpine.store("nav");
@@ -918,8 +918,8 @@
       setTimeout(function () { b.click(); }, 300);
     })();
   }
-  /* ---------- (V3.02) Nhờ TISA BOT làm giúp: dùng chung cho mọi nút "Nhờ ... làm giúp" (Quảng cáo, Cách 2, Meta, Web, Giao dự án) ----------
-   * Chủ yêu cầu 17/11/2026: không dán lệnh sang Claude nữa, TISA BOT tự thao tác bằng trình duyệt và máy tính của anh.
+  /* ---------- (V3.02) Nhờ TISA Agent làm giúp: dùng chung cho mọi nút "Nhờ ... làm giúp" (Quảng cáo, Cách 2, Meta, Web, Giao dự án) ----------
+   * Chủ yêu cầu 17/11/2026: không dán lệnh sang Claude nữa, TISA Agent tự thao tác bằng trình duyệt và máy tính của anh.
    * Bấm là tự cấp Toàn quyền 2 giờ cho trình duyệt và máy tính, riêng quyền XÓA TỆP luôn tắt. Nút Dừng AI ngay vẫn dùng được. */
   var CAM_XOA = "\n\n[Quyền đã cấp: Toàn quyền trình duyệt và điều khiển máy trong 2 giờ. TUYỆT ĐỐI KHÔNG xóa tệp hay thư mục nào. Không nhập hộ mật khẩu, mã OTP, số thẻ; gặp đăng nhập, CAPTCHA, thanh toán thì dừng và nhờ anh làm rồi làm tiếp. Anh đang xem cửa sổ trợ lý nổi (không thấy khung chat): sau mỗi bước báo MỘT câu ngắn bắt đầu bằng \"Em đang\"; khi cần anh làm gì thì nói rõ NÚT nào, Ở ĐÂU trên màn hình, rồi dùng wait_user. Viết ngắn, dễ nghe; anh có thể bấm nút Gọi trong cửa sổ trợ lý để nói chuyện qua lại với em.]";
   var nhoDang = false;
@@ -976,7 +976,7 @@
       var sm = r[1] || {}, q = sm.quyen || {}, coMay = sm.ho_tro !== false, canh = "";
       if (coMay && sm.he === "macOS" && (!q.tro_nang || q.ghi_man_hinh === false)) {
         api("/may-ai/cai-dat-quyen", {});
-        canh = " macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA BOT (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Trong lúc đó em làm bằng trình duyệt trước.";
+        canh = " macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA Agent (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Trong lúc đó em làm bằng trình duyệt trước.";
       }
       return Promise.all([
         coMay ? api("/may-ai/muc", { muc: "toan_quyen", phut: 0 }) : 0,
@@ -985,18 +985,18 @@
         guiNgam(text + CAM_XOA, tieuDe || "Hỗ trợ cài đặt", agent, tdChon, true); lam(true);
         // (V3.43, chủ 22/11) Đấu nối tự động: mở khung Trình duyệt cạnh màn hình để anh thấy bot đang làm gì, ở trang Chrome nào.
         if (W.TISAKhungTD && innerWidth > 820) setTimeout(function () { try { sessionStorage.removeItem("tkd-tat:" + ((W.TISASessions && W.TISASessions.current && W.TISASessions.current()) || "")); } catch (x) {} W.TISAKhungTD.mo({ cho: true }); }, 2500);
-        thongBaoNho("TISA BOT đang làm giúp anh. Cửa sổ trợ lý ở góc phải màn hình báo tiến độ, anh nói hoặc gõ với em được ở đó. Đã bật Toàn quyền 2 giờ (không xóa tệp)." + canh, !!canh);
+        thongBaoNho("TISA Agent đang làm giúp anh. Cửa sổ trợ lý ở góc phải màn hình báo tiến độ, anh nói hoặc gõ với em được ở đó. Đã bật Toàn quyền 2 giờ (không xóa tệp)." + canh, !!canh);
         nhoDang = false; return true;
       });
     }).catch(function (e) { nhoDang = false; if (e !== "huy-chon-chrome") thongBaoNho("Chưa bắt đầu được. Anh thử bấm lại.", true); return false; });
   }
   /* ---------- (V3.20) Chọn đúng Chrome (hồ sơ) có tài khoản cần kết nối ----------
-   * Chủ báo 18/11/2026: nhờ TISA BOT kết nối giúp thì nó hay mở Chrome mới chưa đăng nhập, hoặc mở Chrome của anh nhưng sai hồ sơ.
-   * Anh chọn MỘT hồ sơ Chrome ở đây (đọc từ Local State của Chrome: tên, email), TISA BOT chỉ mở và làm việc trong đúng hồ sơ đó. */
+   * Chủ báo 18/11/2026: nhờ TISA Agent kết nối giúp thì nó hay mở Chrome mới chưa đăng nhập, hoặc mở Chrome của anh nhưng sai hồ sơ.
+   * Anh chọn MỘT hồ sơ Chrome ở đây (đọc từ Local State của Chrome: tên, email), TISA Agent chỉ mở và làm việc trong đúng hồ sơ đó. */
   function escH(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function layHoSoChrome() { return api("/may-ai/chrome-ho-so").then(function (r) { return { chon: (r && r.da_chon) || null, ds: (r && r.ho_so) || [] }; }); }
   function tenHoSo(h) { return h ? (h.ten || h.thu_muc) + (h.email ? " (" + h.email + ")" : "") : ""; }
-  /* Trả Promise: hồ sơ đã chọn | null (anh chọn "dùng trình duyệt riêng của TISA BOT") | false (anh đóng hộp, không làm gì). batBuoc: hiện lời nhắc "cần chọn trước". */
+  /* Trả Promise: hồ sơ đã chọn | null (anh chọn "dùng trình duyệt riêng của TISA Agent") | false (anh đóng hộp, không làm gì). batBuoc: hiện lời nhắc "cần chọn trước". */
   function hopChonChrome(batBuoc) {
     return layHoSoChrome().then(function (d) {
       return new Promise(function (xong) {
@@ -1011,11 +1011,11 @@
         }).join("");
         o.innerHTML = "<div style='width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#172033;border-radius:20px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.4);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif'>" +
           "<h3 style='margin:0 0 4px;font-size:18px'>Chọn Chrome có tài khoản cần kết nối</h3>" +
-          "<p style='margin:0 0 12px;color:var(--mm-muted,#5b6478)'>" + (batBuoc ? "Anh chọn trước để TISA BOT mở đúng Chrome đã đăng nhập, không mở Chrome mới chưa có tài khoản. " : "") +
-          "TISA BOT chỉ dùng đúng hồ sơ này, không nhảy sang hồ sơ khác.</p>" +
-          (h || "<div style='padding:14px;border-radius:12px;background:#fff6f1;border:1px solid #ffd6c2'>Không đọc được danh sách hồ sơ Chrome (máy chưa cài Google Chrome, hoặc Chrome chưa được mở lần nào). TISA BOT sẽ dùng trình duyệt riêng của nó, anh đăng nhập một lần trong đó.</div>") +
+          "<p style='margin:0 0 12px;color:var(--mm-muted,#5b6478)'>" + (batBuoc ? "Anh chọn trước để TISA Agent mở đúng Chrome đã đăng nhập, không mở Chrome mới chưa có tài khoản. " : "") +
+          "TISA Agent chỉ dùng đúng hồ sơ này, không nhảy sang hồ sơ khác.</p>" +
+          (h || "<div style='padding:14px;border-radius:12px;background:#fff6f1;border:1px solid #ffd6c2'>Không đọc được danh sách hồ sơ Chrome (máy chưa cài Google Chrome, hoặc Chrome chưa được mở lần nào). TISA Agent sẽ dùng trình duyệt riêng của nó, anh đăng nhập một lần trong đó.</div>") +
           "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px'>" +
-          "<button type='button' data-hs-rieng style='flex:1;min-width:150px;padding:10px 12px;border-radius:12px;border:1px solid rgba(23,47,114,.25);background:#f4f6fc;font:600 13px inherit;cursor:pointer'>Dùng trình duyệt riêng của TISA BOT</button>" +
+          "<button type='button' data-hs-rieng style='flex:1;min-width:150px;padding:10px 12px;border-radius:12px;border:1px solid rgba(23,47,114,.25);background:#f4f6fc;font:600 13px inherit;cursor:pointer'>Dùng trình duyệt riêng của TISA Agent</button>" +
           "<button type='button' data-hs-dong style='padding:10px 14px;border-radius:12px;border:0;background:#172f72;color:#fff;font:700 13px inherit;cursor:pointer'>Đóng</button></div></div>";
         function dong(v) { o.remove(); xong(v); }
         o.addEventListener("click", function (e) {
@@ -1028,7 +1028,7 @@
           if (thuMuc) api("/may-ai/chrome-ho-so", { ho_so: thuMuc }).then(function (r) {
             if (r && r.ok) {
               try { W.dispatchEvent(new Event("tisa:chrome-chon")); } catch (x) {}
-              var ad = r.ap_dung || {};      // máy chủ đã chuyển TISA BOT sang Chrome của anh; cửa sổ Chrome chỉ mở khi có việc (V6.28)
+              var ad = r.ap_dung || {};      // máy chủ đã chuyển TISA Agent sang Chrome của anh; cửa sổ Chrome chỉ mở khi có việc (V6.28)
               thongBaoNho(ad.tin || ("Đã chọn Chrome " + tenHoSo(r.ho_so) + "."), ad.ok === false);
               dong(r.ho_so);
             }
@@ -1080,7 +1080,7 @@
     if (d.tisa === "nho-tisabot" && typeof d.text === "string") nhoAI(d.text.slice(0, 8000), typeof d.tieu_de === "string" ? d.tieu_de.slice(0, 60) : "", d.agent === "tisa-quan-tri-web" ? d.agent : "");
   });
   /* ---------- (V3.02) Nút "Kết nối tự động" cạnh từng thẻ ở trang Kết nối ----------
-   * Bấm là TISA BOT tự làm TỪ ĐẦU ĐẾN CUỐI (mở web, tạo app/khóa, dán kín vào ô, bấm Kết nối) với Toàn quyền trình duyệt và máy tính
+   * Bấm là TISA Agent tự làm TỪ ĐẦU ĐẾN CUỐI (mở web, tạo app/khóa, dán kín vào ô, bấm Kết nối) với Toàn quyền trình duyệt và máy tính
    * (không xóa tệp); chỗ nào không làm thay được (đăng nhập, mã xác thực, QR, đồng ý quyền) thì báo anh đúng một việc cần bấm.
    * Hướng dẫn chi tiết từng công cụ nằm ở tisa-ket-noi-huong-dan.json (tools/sinh_huong_dan_ket_noi.py sinh ra). */
   var HDKN = null;
@@ -1102,15 +1102,15 @@
     "google-workspace": "20-google-workspace.md", "google-ads-analytics": "20-google-workspace.md", "google-search-console": "20-google-workspace.md", "google-sheets": "20-google-workspace.md" };
   function loiKetNoiTuDong(j, ten) {
     var d = timHdKn(j, ten), L = [];
-    L.push("KẾT NỐI TỰ ĐỘNG \"" + ten + "\" vào TISA BOT, làm TỪ ĐẦU ĐẾN CUỐI, không hỏi lại những gì tự làm được.");
+    L.push("KẾT NỐI TỰ ĐỘNG \"" + ten + "\" vào TISA Agent, làm TỪ ĐẦU ĐẾN CUỐI, không hỏi lại những gì tự làm được.");
     // (21/12) Sổ tay ngắn đúng công cụ đã ở ngay dưới: làm luôn, khỏi đọc ~165 KB kỹ năng trước mỗi lần (chậm nhất là chỗ này). Kẹt mới mở thêm.
     if (d) L.push("SỔ TAY NGẮN của công cụ này ở ngay dưới: làm luôn theo đó, KHÔNG đọc trước các skill. Chỉ khi kẹt hoặc giao diện khác mô tả mới mở dq-dau-noi-cong-cu/references/" + (SO_TAY[d.id] || "10-mcp-chung.md") + " và 90-thang-go-roi.md (cách làm chung ở skill dq-ho-tro-ket-noi).");
     else L.push("Công cụ này chưa có sổ tay ngắn: đọc skill dq-ho-tro-ket-noi và dq-dau-noi-cong-cu trước rồi làm.");
-    L.push("Anh đã cấp toàn quyền điều khiển trình duyệt và máy tính (không xóa tệp). Em tự mở trang, bấm, gõ, lấy mã và dán kín vào TISA BOT. Việc nào em không làm thay được thì dừng và nói anh ĐÚNG MỘT việc cần bấm gì, ở đâu; anh xong thì em làm tiếp ngay.");
+    L.push("Anh đã cấp toàn quyền điều khiển trình duyệt và máy tính (không xóa tệp). Em tự mở trang, bấm, gõ, lấy mã và dán kín vào TISA Agent. Việc nào em không làm thay được thì dừng và nói anh ĐÚNG MỘT việc cần bấm gì, ở đâu; anh xong thì em làm tiếp ngay.");
     L.push("");
     if (d) {
       L.push("MỤC TIÊU: " + d.muc_tieu + ".");
-      // (21/12) Thẻ Google dùng OAuth client loại Web application: địa chỉ quay về theo đúng địa chỉ TISA BOT đang mở (như ô sao chép trong thẻ).
+      // (21/12) Thẻ Google dùng OAuth client loại Web application: địa chỉ quay về theo đúng địa chỉ TISA Agent đang mở (như ô sao chép trong thẻ).
       if (/^google-(workspace|ads-analytics|oauth)$/.test(d.id)) L.push("ĐỊA CHỈ QUAY VỀ (Authorized redirect URI): " + location.origin.replace("://127.0.0.1", "://localhost") + "/connect/oauth/callback");
       if ((d.can_lay || []).length) L.push("CẦN LẤY VÀ ĐIỀN: " + d.can_lay.join("; ") + ".");
       if ((d.trang || []).length) L.push("TRANG WEB: " + d.trang.join(" ; "));
@@ -1123,13 +1123,13 @@
     }
     L.push("");
     // (21/12) Cửa sổ trợ lý có bảng 5 bước và anh có thể đang GỌI ĐIỆN với em: báo theo bước để bảng tự đánh dấu, câu ngắn đọc thành lời được.
-    L.push("BÁO TIẾN ĐỘ CHO ANH: mỗi khi sang giai đoạn mới, viết MỘT dòng mở đầu đúng dạng \"Bước N/5: <việc đang làm>\" theo 5 giai đoạn: 1 Mở trang của dịch vụ; 2 Tạo app hoặc lấy khóa; 3 Dán khóa vào TISA BOT; 4 Anh đăng nhập, bấm Cho phép; 5 Kiểm tra kết nối (giai đoạn không cần thì bỏ qua, nhảy tới số kế). Câu báo ngắn, dễ đọc thành lời, không đọc mã hay khóa ra. Nối và kiểm tra xong thì viết dòng \"ĐÃ NỐI XONG\" kèm một câu anh dùng được gì ngay. Tin nhắn mở đầu \"[Anh nói qua cuộc gọi]\" là anh nói chen vào: trả lời ngắn rồi làm tiếp.");
+    L.push("BÁO TIẾN ĐỘ CHO ANH: mỗi khi sang giai đoạn mới, viết MỘT dòng mở đầu đúng dạng \"Bước N/5: <việc đang làm>\" theo 5 giai đoạn: 1 Mở trang của dịch vụ; 2 Tạo app hoặc lấy khóa; 3 Dán khóa vào TISA Agent; 4 Anh đăng nhập, bấm Cho phép; 5 Kiểm tra kết nối (giai đoạn không cần thì bỏ qua, nhảy tới số kế). Câu báo ngắn, dễ đọc thành lời, không đọc mã hay khóa ra. Nối và kiểm tra xong thì viết dòng \"ĐÃ NỐI XONG\" kèm một câu anh dùng được gì ngay. Tin nhắn mở đầu \"[Anh nói qua cuộc gọi]\" là anh nói chen vào: trả lời ngắn rồi làm tiếp.");
     L.push("");
     L.push("QUY TẮC CHUNG:");
     (j.chung || []).forEach(function (x) { L.push("- " + x); });
     return L.join("\n");
   }
-  var BUOC_KN = ["Mở trang của dịch vụ", "Tạo app hoặc lấy khóa", "Dán khóa vào TISA BOT", "Anh đăng nhập, bấm Cho phép", "Kiểm tra kết nối"];
+  var BUOC_KN = ["Mở trang của dịch vụ", "Tạo app hoặc lấy khóa", "Dán khóa vào TISA Agent", "Anh đăng nhập, bấm Cho phép", "Kiểm tra kết nối"];
   function moTroLyKn(ten) {
     if (!W.TISATroLyNoi) return;
     W.TISATroLyNoi.bat("Kết nối " + ten, false, { buoc: BUOC_KN, goi: true,
@@ -1152,7 +1152,7 @@
       if (!acc || !ten) return;
       c.setAttribute("data-tbd-auto", "1");
       var b = D.createElement("button"); b.type = "button"; b.className = "conn-chip tbd-auto"; b.setAttribute("data-tbd-auto-ten", ten);
-      b.title = "TISA BOT tự kết nối " + ten + " từ đầu đến cuối (Toàn quyền, không xóa tệp)"; b.textContent = "⚡ Kết nối tự động";
+      b.title = "TISA Agent tự kết nối " + ten + " từ đầu đến cuối (Toàn quyền, không xóa tệp)"; b.textContent = "⚡ Kết nối tự động";
       acc.appendChild(b);
     });
     Array.prototype.forEach.call(D.querySelectorAll(".cat-card:not([data-tbd-auto])"), function (c) {
@@ -1160,7 +1160,7 @@
       c.setAttribute("data-tbd-auto", "1");
       if (!ten || /^tự thêm/i.test(ten) || !bt) return;
       var b = D.createElement("button"); b.type = "button"; b.className = "gcard-btn tbd-auto"; b.setAttribute("data-tbd-auto-ten", ten);
-      b.title = "TISA BOT tự kết nối " + ten + " từ đầu đến cuối (Toàn quyền, không xóa tệp)"; b.textContent = "⚡ Kết nối tự động";
+      b.title = "TISA Agent tự kết nối " + ten + " từ đầu đến cuối (Toàn quyền, không xóa tệp)"; b.textContent = "⚡ Kết nối tự động";
       bt.insertAdjacentElement("afterend", b);
     });
   }
@@ -1238,7 +1238,7 @@
       if (m && m.he === "macOS" && (!q.tro_nang || q.ghi_man_hinh === false)) {          // macOS chưa cấp quyền: mở sẵn Cài đặt, nhờ anh bật công tắc rồi bấm lại
         api("/may-ai/cai-dat-quyen", {});
         if (nut) { nut.disabled = false; nut.textContent = "Bắt đầu nhờ AI"; }
-        ttKn("macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA BOT (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Bật xong bấm Bắt đầu lại.");
+        ttKn("macOS cần anh bật quyền Trợ năng và Ghi màn hình cho TISA Agent (em đã mở sẵn Cài đặt, anh chỉ cần bật công tắc). Bật xong bấm Bắt đầu lại.");
         return null;
       }
       if (nut) nut.textContent = "Đang bắt đầu...";
@@ -1252,7 +1252,7 @@
     });
   }
 
-  /* Hộp chọn web: AI gọi tisa_browser_do op=hoi_mo, TISA BOT hiện hộp này, anh chọn web và trình duyệt. */
+  /* Hộp chọn web: AI gọi tisa_browser_do op=hoi_mo, TISA Agent hiện hộp này, anh chọn web và trình duyệt. */
   var chonEl = null, chonKey = "";
   function veChon() {
     var ds = (ST && ST.cho_chon) || [];
@@ -1275,7 +1275,7 @@
         return "<label class='tbd-mc tbd-rd" + (i === pre ? " on" : "") + "'><span class='tbd-rdh'><input type='radio' name='tbdChonUrl' value='" + esc(t.url) + "'" + (i === pre ? " checked" : "") + "><b>" + esc(t.ten) + "</b>" + nhan + "</span><span>" + esc(t.host) + (t.mo_ta ? " · " + esc(t.mo_ta) : "") + "</span></label>";
       }).join("") +
       "<label class='tbd-mc tbd-rd'><span class='tbd-rdh'><input type='radio' name='tbdChonUrl' value='__khac'><b>Trang khác</b></span><span>Dán địa chỉ web anh muốn mở</span><input type='text' id='tbdChonKhac' placeholder='https://...' autocomplete='off'></label></div>" +
-      "<div class='tbd-the'><h3>Mở bằng trình duyệt nào?</h3><p class='tbd-kn-tt' style='margin:0 0 8px'>Chọn trình duyệt TISA BOT đang mở: AI vào thẳng các tab đã đăng nhập sẵn, khỏi mở Chrome mới và đăng nhập lại.</p><select id='tbdChonHs' class='tbd-kn-sel'>" + hs.map(function (h) { return "<option value='" + esc(h.id) + "'" + (h.id === hsChon ? " selected" : "") + ">" + esc(h.ten) + (h.dang_chay ? " (đang mở, dùng tab đã đăng nhập)" : "") + "</option>"; }).join("") + "</select></div></div>" +
+      "<div class='tbd-the'><h3>Mở bằng trình duyệt nào?</h3><p class='tbd-kn-tt' style='margin:0 0 8px'>Chọn trình duyệt TISA Agent đang mở: AI vào thẳng các tab đã đăng nhập sẵn, khỏi mở Chrome mới và đăng nhập lại.</p><select id='tbdChonHs' class='tbd-kn-sel'>" + hs.map(function (h) { return "<option value='" + esc(h.id) + "'" + (h.id === hsChon ? " selected" : "") + ">" + esc(h.ten) + (h.dang_chay ? " (đang mở, dùng tab đã đăng nhập)" : "") + "</option>"; }).join("") + "</select></div></div>" +
       "<div class='tbd-hang' style='padding:12px 16px;border-top:1px solid var(--mm-line,rgba(255,255,255,.1));justify-content:flex-end'><button type='button' class='tbd-nut' data-chon-no='" + esc(x.id) + "'>Không mở</button><button type='button' class='tbd-nut chinh' data-chon-ok='" + esc(x.id) + "'>Mở trang này</button></div></div>";
     D.body.appendChild(chonEl);
   }
@@ -1327,7 +1327,7 @@
   }, true);
 
 
-  /* (V2.99) AI điều khiển thẳng giao diện TISA BOT bằng lệnh (mở thẻ kết nối, chọn ô, bấm nút), không cần chuột nên không bị cửa sổ khác đè
+  /* (V2.99) AI điều khiển thẳng giao diện TISA Agent bằng lệnh (mở thẻ kết nối, chọn ô, bấm nút), không cần chuột nên không bị cửa sổ khác đè
    * hay vướng anh đang gõ. Kết quả báo lại CHỈ là chữ nhãn; không bao giờ gồm giá trị trong ô nhập. */
   function bo(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim(); }
   function hien(e) { if (!e || !e.getBoundingClientRect) return false; var r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && c.display !== "none"; }
@@ -1364,7 +1364,7 @@
     return out.join("\n");
   }
   async function uiMoThe(a) {
-    var N = W.Alpine && W.Alpine.store && W.Alpine.store("nav"); if (!N || !N.go) return { ok: false, kq: "Không điều khiển được trang trong TISA BOT." };
+    var N = W.Alpine && W.Alpine.store && W.Alpine.store("nav"); if (!N || !N.go) return { ok: false, kq: "Không điều khiển được trang trong TISA Agent." };
     N.go("mcp");
     await choDen(function () { return D.getElementById("mcpTabSanCo") || D.getElementById("catGrid"); }, 8000);
     var tab = [].slice.call(D.querySelectorAll("button.tab-kho")).filter(function (b) { return bo(b.textContent) === "ket noi san co"; })[0];

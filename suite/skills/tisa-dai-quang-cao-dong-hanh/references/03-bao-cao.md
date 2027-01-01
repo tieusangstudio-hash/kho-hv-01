@@ -20,7 +20,7 @@ Hỏi một lần, lưu vào hồ sơ để kỳ sau chỉ hỏi số mới:
 ## Báo cáo · Bước 4/4 · Gửi báo cáo và hẹn kỳ sau
 Gửi báo cáo theo khuôn của `dq-bao-cao-quang-cao-da-kenh` (3 con số lớn, so kỳ trước, từng chiến dịch, đề xuất ⏸ tắt / 📈 tăng / 🧬 nhân bản từ `tisa_qc_canh op=kiem`, 3 việc nên làm). Rồi hỏi:
 1. **Làm luôn việc em đề xuất?** 1. Làm việc số 1 ✅ · 2. Làm cả 3 · 3. Để em giải thích thêm
-2. **Gửi báo cáo qua đâu?** 1. **Zalo admin** ✅ (đọc ngay trên điện thoại) · 2. Telegram · 3. Chỉ trong chat TISA BOT
+2. **Gửi báo cáo qua đâu?** 1. **Zalo admin** ✅ (đọc ngay trên điện thoại) · 2. Telegram · 3. Chỉ trong chat TISA Agent
 3. **Khung giờ?** 1. **Gói chuẩn** ✅: 8h30 báo cáo hôm qua, 11h-14h-17h-20h chỉ báo khi bất thường, 22h chốt ngày, thứ Hai báo cáo tuần · 2. Chỉ 8h30 mỗi sáng · 3. Chỉ báo khi bất thường · 4. Anh/chị tự chọn giờ
 4. **Có muốn em canh quảng cáo tự động không?** (tự tắt khi vượt ngân sách hoặc đắt, tự nhân rộng chiến dịch hiệu quả) 1. Có, hỏi tiếp ✅ · 2. Chưa
    Có thì sang `08-canh-quang-cao.md`.

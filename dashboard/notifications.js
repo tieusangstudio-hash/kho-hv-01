@@ -257,7 +257,7 @@
   function moThuTiep(item) {
     // Hội thoại của một TRỢ LÝ / QUY TRÌNH phải mở ở trang Cộng sự, không đổ vào khung chat
     // của bộ não chính. Đổ nhầm thì hai chuyện xảy ra cùng lúc: người dùng nhìn một đoạn chat
-    // với trợ lý trên màn TISA BOT mà không hiểu vì sao, và phiên đang mở trở thành phiên của
+    // với trợ lý trên màn TISA Agent mà không hiểu vì sao, và phiên đang mở trở thành phiên của
     // trợ lý - tin gõ tiếp bay thẳng vào đó (đúng lỗi bản 0.59.15 đã chữa cho đường rời
     // trang, hòm thư mở lại nó bằng một cửa khác).
     // Thư về một NHÓM chat (kênh "team:<id>", vd. việc nhóm bị chặn) mở đúng nhóm ở trang Nhóm, nơi có nút giải quyết.
@@ -335,7 +335,7 @@
       render();
     } catch (e) { state.note[item.id] = window.t("noti.react_err"); render(); }
   }
-  // A markdown link shows its words only: `[TISA BOT K8 Buổi 2](https://...)` -> `TISA BOT K8 Buổi 2`, images keep their
+  // A markdown link shows its words only: `[TISA Agent K8 Buổi 2](https://...)` -> `TISA Agent K8 Buổi 2`, images keep their
   // alt text. Owner, 22/11/2026: the raw link printed in a card's title and its unbroken URL ran past the card's edge.
   // The server strips links from new notices; this covers the ones already in the bell, whose title was cut at 120
   // characters, often in the middle of the URL (no closing bracket).
@@ -826,7 +826,7 @@
     } catch (e) {}
   }
 
-  // A "TISA BOT has answered" push opens its chat (/?mo_phien=<id>). The chat code may still be loading on a cold start.
+  // A "TISA Agent has answered" push opens its chat (/?mo_phien=<id>). The chat code may still be loading on a cold start.
   function moPhien(sid) {
     var lan = 0;
     (function thu() {

@@ -1,6 +1,6 @@
 /* Cất dữ liệu của VPS vào Google Drive bằng một chạm và lấy về khi cần, làm được trên điện thoại (V6.38, 01/01/2027). Máy chủ: server/tisa_cat_drive.py.
    TISACatDrive.gan(khung, {gon}) vẽ thẻ vào `khung`. iPhone, iPad: bảng Chia sẻ của máy rồi chọn Google Drive. Android, máy tính: nút "Lưu vào Drive" của chính Google,
-   tệp đi thẳng từ trình duyệt của người dùng vào Drive của họ nên TISA BOT không cần khoá hay quyền Google nào. Mã của Google chỉ tải khi gói đã sẵn sàng. */
+   tệp đi thẳng từ trình duyệt của người dùng vào Drive của họ nên TISA Agent không cần khoá hay quyền Google nào. Mã của Google chỉ tải khi gói đã sẵn sàng. */
 (function () {
   "use strict";
   var W = window, N = navigator, A = "/tisa-sao-luu/api/", UA = N.userAgent || "";
@@ -12,7 +12,7 @@
   function api(u, body) {
     var o = { credentials: "same-origin", cache: "no-store" };
     if (body !== undefined) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(body); }
-    return fetch(A + u, o).then(function (r) { return r.json(); }).catch(function () { return { ok: false, mat: true, error: "Không nối được TISA BOT. Xem lại mạng rồi thử lại." }; });
+    return fetch(A + u, o).then(function (r) { return r.json(); }).catch(function () { return { ok: false, mat: true, error: "Không nối được TISA Agent. Xem lại mạng rồi thử lại." }; });
   }
   var CSS = ".tcd h2{margin:0 0 4px}.tcd p{margin:6px 0}.tcd .mo{color:var(--mo)}.tcd .nho{font-size:13px}.tcd .hg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}" +
     ".tcd button,.tcd a.n{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--vien);background:transparent;color:var(--chu);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}" +
@@ -61,7 +61,7 @@
     /* Nút của chính Google (developers.google.com/workspace/drive/api/guides/savetodrive). */
     function nutGoogle(g) {
       var o = el.querySelector(".gg"); if (!o || o.dataset.ma === g.ma) return; o.dataset.ma = g.ma;
-      function render() { o.textContent = ""; var d = document.createElement("div"); o.appendChild(d); try { W.gapi.savetodrive.render(d, { src: duong(g), filename: g.ten, sitename: "TISA BOT" }); S.gg = "co"; } catch (e) { hong(); } setTimeout(function () { if (o.isConnected && !o.querySelector("iframe,[role=button],button")) hong(); }, 9000); }
+      function render() { o.textContent = ""; var d = document.createElement("div"); o.appendChild(d); try { W.gapi.savetodrive.render(d, { src: duong(g), filename: g.ten, sitename: "TISA Agent" }); S.gg = "co"; } catch (e) { hong(); } setTimeout(function () { if (o.isConnected && !o.querySelector("iframe,[role=button],button")) hong(); }, 9000); }
       function hong() { S.gg = "hong"; S.cach = true; ve(); }
       if (S.gg === "hong") return; if (W.gapi && W.gapi.savetodrive) return render();
       W.___gcfg = { lang: "vi", parsetags: "explicit" };
@@ -93,10 +93,10 @@
     }
     function veVe() {
       var h = '<hr><h2>Lấy dữ liệu từ Google Drive về</h2><p class="mo">Dùng khi thuê VPS mới hoặc VPS bị mất dữ liệu.</p>', x = S.ve;
-      if (S.choLai) return h + '<div class="b" role="status"><b>Đang đặt dữ liệu vào chỗ</b><p class="mo nho">' + (S.mat || (S.d || {}).cho_khoi_dong ? "TISA BOT đang khởi động lại, khoảng một phút. Trang này tự báo khi xong, đừng đóng." : esc((((S.d || {}).viec) || {}).buoc || "Đang kiểm tra")) + "</p></div>";
+      if (S.choLai) return h + '<div class="b" role="status"><b>Đang đặt dữ liệu vào chỗ</b><p class="mo nho">' + (S.mat || (S.d || {}).cho_khoi_dong ? "TISA Agent đang khởi động lại, khoảng một phút. Trang này tự báo khi xong, đừng đóng." : esc((((S.d || {}).viec) || {}).buoc || "Đang kiểm tra")) + "</p></div>";
       if (x && x.b === "len") return h + '<div class="b" role="status"><b>Đang đưa tệp lên VPS, ' + x.pt + '%</b><p class="mo nho">' + (x.cho ? "Mạng chập chờn, đang tự nối lại." : "Giữ trang này mở tới khi xong.") + '</p><div class="ch"><i style="width:' + x.pt + '%"></i></div><div class="hg"><button type="button" data-c="thoi">Thôi</button></div></div>';
       if (x && x.b === "xem") return h + '<div class="b" role="status">Đang kiểm tra bản lưu...</div>';
-      if (x && x.b === "hoi") return h + '<div class="b"><b>Bản lưu lúc ' + esc(ngay(x.r.luc)) + "</b><p>" + (x.r.so_tep || 0).toLocaleString("vi-VN") + " tệp, " + dl(x.r.nang) + "." + (x.r.canh_bao && x.r.canh_bao.length ? " Lưu ý: " + esc(x.r.canh_bao.join("; ")) + "." : "") + '</p><p class="mo nho">Tệp trùng tên trên VPS này sẽ được thay bằng bản trong gói. Mật khẩu đăng nhập và địa chỉ của VPS giữ nguyên. Xong TISA BOT tự khởi động lại.</p><div class="hg"><button type="button" class="c" data-c="ve-that">Lấy về VPS này</button><button type="button" data-c="thoi">Thôi</button></div></div>';
+      if (x && x.b === "hoi") return h + '<div class="b"><b>Bản lưu lúc ' + esc(ngay(x.r.luc)) + "</b><p>" + (x.r.so_tep || 0).toLocaleString("vi-VN") + " tệp, " + dl(x.r.nang) + "." + (x.r.canh_bao && x.r.canh_bao.length ? " Lưu ý: " + esc(x.r.canh_bao.join("; ")) + "." : "") + '</p><p class="mo nho">Tệp trùng tên trên VPS này sẽ được thay bằng bản trong gói. Mật khẩu đăng nhập và địa chỉ của VPS giữ nguyên. Xong TISA Agent tự khởi động lại.</p><div class="hg"><button type="button" class="c" data-c="ve-that">Lấy về VPS này</button><button type="button" data-c="thoi">Thôi</button></div></div>';
       return h + '<p class="mo nho">' + (IOS ? "Bấm nút, chọn <b>Chọn tệp</b>, rồi <b>Duyệt</b>, vào <b>Drive</b> và chọn tệp có tên TISA-BOT." : DT ? "Bấm nút, mở mục <b>Drive</b> ở danh sách bên trái và chọn tệp có tên TISA-BOT." : "Tải tệp TISA-BOT từ Google Drive về máy rồi bấm nút để chọn.") + '</p><div class="hg"><button type="button" data-c="chon">Chọn tệp đã cất</button><input type="file" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" multiple hidden></div>';
     }
     function ve() {

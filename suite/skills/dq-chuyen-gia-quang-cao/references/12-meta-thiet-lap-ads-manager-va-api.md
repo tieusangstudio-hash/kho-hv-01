@@ -3,7 +3,7 @@
 Nhãn: **[CT]** chính thức (tài liệu hoặc mô tả tool Meta), **[TC]** bên thứ ba, **[UL]** ước lượng, **[XM]** cần xác minh trên màn hình thật.
 Nhãn giao diện tiếng Việt chỉ là bản dịch hay gặp; Meta đổi chữ thường xuyên: mọi nhãn tiếng Việt đều **[XM]**.
 
-Nguyên tắc bất biến của TISA BOT: **không bao giờ đưa chiến dịch vào trạng thái chạy** nếu chủ chưa gõ "duyệt". Xem mục 4 về chế độ nháp (draft) của tool Meta, vì "PAUSED" và "DRAFT" không giống nhau.
+Nguyên tắc bất biến của TISA Agent: **không bao giờ đưa chiến dịch vào trạng thái chạy** nếu chủ chưa gõ "duyệt". Xem mục 4 về chế độ nháp (draft) của tool Meta, vì "PAUSED" và "DRAFT" không giống nhau.
 
 ---
 
@@ -125,7 +125,7 @@ Mô tả tool chính chủ có hai mô hình, và **mô tả tool tự mâu thu�
 - Ngoài chế độ nháp: ad tạo ra là PAUSED trên tài khoản; "không có trường status khi tạo, muốn chạy phải gọi `ads_activate_entity`".
 - Nguồn thứ ba nói mọi thứ tạo qua MCP/CLI mặc định PAUSED [TC, mcp.directory 29/04/2026].
 
-Hệ quả cho TISA BOT:
+Hệ quả cho TISA Agent:
 1. Sau mỗi lần tạo, **luôn đọc lại** bằng `ads_get_ad_entities` (`object_ids`, đúng `level`, trường `effective_status`, `status`; với bản nháp dùng `object_state=draft`) và báo cho chủ: đang là DRAFT hay PAUSED.
 2. **Không gọi `ads_activate_entity`** nếu chưa có câu "duyệt" của chủ **trong cuộc trò chuyện hiện tại**. Với bản nháp, kích hoạt = chạy thật ngay: coi như bật quảng cáo.
 3. Nếu chủ muốn "duyệt nội dung nhưng chưa bật": để ở nháp/PAUSED, hướng dẫn mở Ads Manager xem bản nháp. Có tạo được chiến dịch thật ở trạng thái PAUSED trong chế độ nháp hay không: **[XM] trên tài khoản thật**.

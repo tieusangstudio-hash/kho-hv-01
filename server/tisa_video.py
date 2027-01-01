@@ -1,4 +1,4 @@
-"""Trình dựng video (Đợt 1 V4.10, Đợt 2 V4.11): học viên tự dựng video ngắn 9:16 (Reels/TikTok) ngay trong TISA BOT.
+"""Trình dựng video (Đợt 1 V4.10, Đợt 2 V4.11): học viên tự dựng video ngắn 9:16 (Reels/TikTok) ngay trong TISA Agent.
 
 Đợt 2: phụ đề tự động khớp từng từ, cắt khoảng lặng và tiếng đệm, kho hiệu ứng âm thanh (dashboard/tisa-video/sfx),
 mẫu chữ phối hợp có chuyển động, zoom nhấn nhịp, "AI làm giúp" theo mẫu edit (nghe lời nói ở tisa_video_nghe.py).
@@ -219,11 +219,11 @@ def bo_ma_hoa(ff: str) -> List[str]:
 def huong_dan_cai() -> str:
     py = sys.executable or "python3"
     if sys.platform == "darwin":
-        return ("Máy chưa có ffmpeg để xuất video. Cách nhanh: bấm \"Cài giúp\" (TISA BOT tự cài gói imageio-ffmpeg), "
+        return ("Máy chưa có ffmpeg để xuất video. Cách nhanh: bấm \"Cài giúp\" (TISA Agent tự cài gói imageio-ffmpeg), "
                 "hoặc mở Terminal chạy: \"%s\" -m pip install imageio-ffmpeg. Nếu đã có Homebrew: brew install ffmpeg." % py)
     if os.name == "nt":
         return ("Máy chưa có ffmpeg để xuất video. Bấm \"Cài giúp\", hoặc mở PowerShell chạy: winget install Gyan.FFmpeg "
-                "(xong thì khởi động lại TISA BOT).")
+                "(xong thì khởi động lại TISA Agent).")
     return "Máy chưa có ffmpeg để xuất video. Bấm \"Cài giúp\" hoặc cài bằng trình quản lý gói: sudo apt install ffmpeg."
 
 
@@ -231,7 +231,7 @@ _cai = {"dang": False, "loi": "", "xong": False}
 
 
 def cai_ffmpeg_nen() -> None:
-    """Cài gói imageio-ffmpeg (có sẵn ffmpeg đầy đủ) vào chính Python đang chạy TISA BOT. Chủ máy bấm nút mới chạy."""
+    """Cài gói imageio-ffmpeg (có sẵn ffmpeg đầy đủ) vào chính Python đang chạy TISA Agent. Chủ máy bấm nút mới chạy."""
     if _cai["dang"]:
         return
     _cai.update(dang=True, loi="", xong=False)
@@ -251,7 +251,7 @@ def cai_ffmpeg_nen() -> None:
                 except Exception:  # noqa: BLE001
                     pass
                 if not tim_ffmpeg(lam_moi=True):
-                    _cai["loi"] = "Đã cài gói nhưng chưa tìm thấy ffmpeg. Khởi động lại TISA BOT rồi thử lại."
+                    _cai["loi"] = "Đã cài gói nhưng chưa tìm thấy ffmpeg. Khởi động lại TISA Agent rồi thử lại."
                 else:
                     _cai["xong"] = True
         except Exception as e:  # noqa: BLE001
@@ -304,7 +304,7 @@ def trang_thai_cong_cu(co_nghe_chung: bool = False) -> dict:
 
 
 def _pip(goi: List[str], truoc: Optional[List[str]] = None) -> str:
-    """Cài gói vào chính Python đang chạy TISA BOT. Trả "" nếu được, ngược lại là lỗi. `truoc`: lệnh đứng trước, vd. nice để nhường máy."""
+    """Cài gói vào chính Python đang chạy TISA Agent. Trả "" nếu được, ngược lại là lỗi. `truoc`: lệnh đứng trước, vd. nice để nhường máy."""
     lenh = (truoc or []) + [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "-q", "--upgrade"] + goi
     _PIP["dang"] += 1
     try:
@@ -352,7 +352,7 @@ def cai_cong_cu_nen(ids: List[str]) -> None:
                     _cc["loi"] = "Máy này chưa cài được bộ nghe offline: %s" % e
             con = trang_thai_cong_cu()["thieu"]
             if not _cc["loi"] and any(i in con for i in ids):
-                _cc["loi"] = "Đã cài nhưng TISA BOT chưa nhận. Khởi động lại TISA BOT rồi mở lại trang này."
+                _cc["loi"] = "Đã cài nhưng TISA Agent chưa nhận. Khởi động lại TISA Agent rồi mở lại trang này."
             _cc["xong"] = [i for i in ids if i not in con]
             _cc["buoc"] = "Xong"
         except Exception as e:  # noqa: BLE001
@@ -1481,7 +1481,7 @@ def them_sfx(da_id: str, ten: str) -> dict:
 
 # ---------------------------------------------------------------- nghe lời nói (phụ đề, cắt lặng)
 _nghe_viec: Dict[str, dict] = {}
-_NGHE: Dict[str, Any] = {"chu": None}      # bộ nghe ra chữ của TISA BOT (gan(..., nghe=main._stt_nghe))
+_NGHE: Dict[str, Any] = {"chu": None}      # bộ nghe ra chữ của TISA Agent (gan(..., nghe=main._stt_nghe))
 _TASKS: set = set()
 
 
@@ -1562,7 +1562,7 @@ def _loi_ai(e: BaseException) -> str:
     """Câu lỗi của bộ não AI, nói cho người dùng hiểu phải làm gì."""
     t = str(e)
     if "signed out" in t or "not logged in" in t.lower():
-        return "bộ não AI chưa đăng nhập. Anh/chị vào trang Models của TISA BOT để đăng nhập rồi bấm lại"
+        return "bộ não AI chưa đăng nhập. Anh/chị vào trang Models của TISA Agent để đăng nhập rồi bấm lại"
     return t[:200]
 
 
@@ -1839,7 +1839,7 @@ def _broll_ai_chay(job: str, ds: List[dict], ti_le: str, phong_cach: str = "") -
             if c["loai"] == "gpt":          # ảnh ChatGPT (OpenAI), ảnh tham chiếu gửi thẳng từ máy
                 ko = str(tvn.lay_khoa().get("openai") or "")
                 if not ko:
-                    raise RuntimeError("Chưa có khoá OpenAI. Vào TISA BOT > Models, dán OpenAI API key rồi thử lại.")
+                    raise RuntimeError("Chưa có khoá OpenAI. Vào TISA Agent > Models, dán OpenAI API key rồi thử lại.")
                 o.update(trang_thai="dang", buoc="ChatGPT đang vẽ ảnh")
                 tcs = {x["id"]: x for x in ds_tc()}
                 anh = [thu_tc() / tcs[i]["tep"] for i in (c.get("tc") or []) if i in tcs]
@@ -1921,11 +1921,11 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         nghe: Optional[Callable[..., Awaitable[dict]]] = None,
         xem_anh: Optional[Callable[..., Awaitable[dict]]] = None,
         nhanh: Optional[Callable[..., Awaitable[str]]] = None) -> None:
-    """chu(request): người gọi là chủ máy (đăng nhập TISA BOT, token API, hoặc nhân viên được cổng phân quyền cho qua).
-    nghe(bytes, tên_tệp): bộ nghe chung của TISA BOT (ra chữ), dự phòng cho phụ đề khi không có bộ nghe mốc từng từ.
+    """chu(request): người gọi là chủ máy (đăng nhập TISA Agent, token API, hoặc nhân viên được cổng phân quyền cho qua).
+    nghe(bytes, tên_tệp): bộ nghe chung của TISA Agent (ra chữ), dự phòng cho phụ đề khi không có bộ nghe mốc từng từ.
     nhanh(hệ thống, câu hỏi): bộ não nhẹ, cho trợ lý hỏi đáp trả lời nhanh; không có thì trợ lý dùng ask."""
     _NGHE["chu"] = nghe
-    try:      # lần quét nguồn B-roll dang dở khi TISA BOT tắt: cho quét lại được
+    try:      # lần quét nguồn B-roll dang dở khi TISA Agent tắt: cho quét lại được
         for _n in kho.doc_nguon(goc()):
             if _n.get("dang"):
                 kho.cap_nhat_nguon(goc(), _n["id"], dang=False, buoc="", loi="Lần quét trước bị ngắt, bấm Quét lại.")
@@ -1943,7 +1943,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         return tra({"ok": False, "error": msg, **them}, ma)
 
     def cam():
-        return loi("Cần đăng nhập TISA BOT.", 401)
+        return loi("Cần đăng nhập TISA Agent.", 401)
 
     async def doc_json(request: Request, toi_da: int = 4 * 1024 ** 2) -> dict:
         n = int(request.headers.get("content-length") or 0)
@@ -1961,7 +1961,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
     @app.get("/tisa-video/")
     async def _trang(request: Request):
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         try:
             html = (TRANG / "index.html").read_text(encoding="utf-8")
         except OSError:
@@ -2026,7 +2026,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
 
     @app.post("/tisa-video/api/kho/nguon/chon-thu-muc")
     async def _nguon_chon(request: Request):
-        """Mở hộp chọn thư mục của máy chạy TISA BOT (Finder trên Mac). Chỉ chủ máy/admin."""
+        """Mở hộp chọn thư mục của máy chạy TISA Agent (Finder trên Mac). Chỉ chủ máy/admin."""
         if not chu(request):
             return cam()
         try:
@@ -2390,7 +2390,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return cam()
         v = _viec.get(job)
         if not v or v["du_an"] != da_id:
-            return loi("Không thấy lần xuất này (TISA BOT vừa khởi động lại?).", 404)
+            return loi("Không thấy lần xuất này (TISA Agent vừa khởi động lại?).", 404)
         return tra({"ok": True, "trang_thai": v["trang_thai"], "phan_tram": v["phan_tram"], "loi": v["loi"], "file": v["file"],
                     "giay": int(time.time() - v["bat_dau"])})
 
@@ -2478,7 +2478,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
 
     @app.post("/tisa-video/api/cai-nghe")
     async def _cai_nghe(request: Request):
-        """Cài bộ nghe offline (Whisper, ~1 GB) qua trang Công cụ của TISA BOT. Chủ máy bấm nút mới chạy."""
+        """Cài bộ nghe offline (Whisper, ~1 GB) qua trang Công cụ của TISA Agent. Chủ máy bấm nút mới chạy."""
         if not chu(request):
             return cam()
         try:
@@ -2528,7 +2528,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return cam()
         v = _nghe_viec.get(job)
         if not v or v["du_an"] != da_id:
-            return loi("Không thấy việc này (TISA BOT vừa khởi động lại?).", 404)
+            return loi("Không thấy việc này (TISA Agent vừa khởi động lại?).", 404)
         ra = {"ok": True, "trang_thai": v["trang_thai"], "buoc": v["buoc"], "loi": v["loi"], "media": v["media"],
               "giay": int(time.time() - v["bat_dau"])}
         if v["trang_thai"] == "xong" and v["ket_qua"]:
@@ -2791,7 +2791,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
     # ---- Gợi ý thông tin viết chữ từ Bộ Não Thứ 2 (hồ sơ doanh nghiệp) của chủ
     @app.post("/tisa-video/api/bo-nao/goi-y")
     async def _bo_nao_goi_y(request: Request):
-        """Đọc Bộ Não Thứ 2 (CLAUDE.md, hồ sơ, wiki doanh nghiệp) + Hồ sơ chủ trong TISA BOT, cùng lời thoại video nếu có,
+        """Đọc Bộ Não Thứ 2 (CLAUDE.md, hồ sơ, wiki doanh nghiệp) + Hồ sơ chủ trong TISA Agent, cùng lời thoại video nếu có,
         rồi nhờ AI điền các ô ở mục 2 Thiết lập: chủ đề, thương hiệu, người xem, người nói, vai trò, CTA, ưu đãi, liên hệ, từ khoá, mô tả.
         Chỉ ĐỌC bộ não, không ghi gì vào đó."""
         if not chu(request):
@@ -2825,7 +2825,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
                 text, da = "", []
         hs = "\n".join("%s: %s" % (k, _chu(ho_so.get(k), 800)) for k in ("ten", "goi_chu", "nghe_nghiep", "cong_viec", "tom_tat_bo_nao") if ho_so.get(k))
         if not text.strip() and not hs:
-            return loi("Chưa tìm thấy Bộ Não Thứ 2 hay Hồ sơ doanh nghiệp trên máy. Vào mục Hồ sơ của TISA BOT điền trước, hoặc đặt thư mục \"Bộ Não Thứ 2\" ở Desktop.")
+            return loi("Chưa tìm thấy Bộ Não Thứ 2 hay Hồ sơ doanh nghiệp trên máy. Vào mục Hồ sơ của TISA Agent điền trước, hoặc đặt thư mục \"Bộ Não Thứ 2\" ở Desktop.")
         cau = [x for x in (b.get("loi") or []) if isinstance(x, dict)][:400]
         loi_thoai = " ".join(_chu(c.get("chu"), 300) for c in cau)[:5000]
         hien = b.get("hien_tai") if isinstance(b.get("hien_tai"), dict) else {}
@@ -2837,7 +2837,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
               "lien_he: chỉ hotline hay website/fanpage CÔNG KHAI của doanh nghiệp, không dùng số cá nhân, không số tài khoản. "
               "tu_khoa: 3 đến 6 từ khoá chính, cách nhau dấu phẩy. mo_ta: 1 đến 3 câu về giọng thương hiệu và điều cần nhấn mạnh. "
               "TUYỆT ĐỐI không đưa mật khẩu, khoá API, token, số tài khoản. Chỉ trả JSON đúng các khoá: " + ", ".join(KHOA) + ".")
-        hoi = ("HỒ SƠ CHỦ TRONG TISA BOT:\n%s\n\nTÀI LIỆU BỘ NÃO:\n%s\n\nLỜI THOẠI VIDEO:\n%s\n\nCác ô người dùng đã điền (giữ ý họ nếu có):\n%s"
+        hoi = ("HỒ SƠ CHỦ TRONG TISA Agent:\n%s\n\nTÀI LIỆU BỘ NÃO:\n%s\n\nLỜI THOẠI VIDEO:\n%s\n\nCác ô người dùng đã điền (giữ ý họ nếu có):\n%s"
                % (hs or "(trống)", text or "(không có)", loi_thoai or "(chưa nghe lời nói)", json.dumps({k: _chu(hien.get(k), 300) for k in KHOA if hien.get(k)}, ensure_ascii=False)))
         try:
             tl = await asyncio.wait_for(ask(he, hoi), timeout=200)
@@ -3198,7 +3198,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
             return cam()
         b = await doc_json(request)
         if any((c or {}).get("loai") != "gpt" for c in (b.get("canh") or []) if isinstance(c, dict)) and not tvb.lay_khoa(STATE_DIR):
-            return loi("Chưa có khoá SnapGen. Vào TISA BOT > Kết nối > snapgen để dán API key.")
+            return loi("Chưa có khoá SnapGen. Vào TISA Agent > Kết nối > snapgen để dán API key.")
         ds = []
         co_tc = {x["id"] for x in ds_tc()}
         for c in (b.get("canh") or [])[:10]:
@@ -3286,7 +3286,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         """Trang chọn 15 mẫu edit (skills/tisa-bat-dau/demo.html) cùng video/ảnh demo của từng mẫu.
         Chỉ phát đúng trang đó và tệp trong skills/tisa-edit-*/demo/, không phát gì khác trong brain."""
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         tep = tep.strip("/")
         if not tep:
             return Response(status_code=307, headers={"location": "/tisa-video/mau-edit/tisa-bat-dau/demo.html"})
@@ -3306,7 +3306,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         if f.suffix.lower() == ".html":
             return FileResponse(f, media_type="text/html; charset=utf-8", headers={
                 "cache-control": "no-cache", "x-content-type-options": "nosniff",
-                # trang tĩnh: không được gọi API của TISA BOT, không gửi form đi đâu
+                # trang tĩnh: không được gọi API của TISA Agent, không gửi form đi đâu
                 "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
                                            "img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'none'; "
                                            "form-action 'none'; frame-ancestors 'self'"})
@@ -3318,7 +3318,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask: Optional[Callable[..., Awaitabl
         """V4.33: trang chọn 15 dạng video (bộ TISA Tạo Video AI): skills/tisa-tao-video-ai/demo/index.html
         cùng video mẫu dang-NN.mp4 / ảnh bìa dang-NN.jpg. Chỉ phát đúng các tệp đó."""
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         tep = tep.strip("/")
         if not tep:
             return Response(status_code=307, headers={"location": "/tisa-video/dang-video/index.html"})

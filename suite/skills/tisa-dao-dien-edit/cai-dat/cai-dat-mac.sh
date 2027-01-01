@@ -1,6 +1,6 @@
 #!/bin/bash
 # BỘ CÀI TISA ĐẠO DIỄN EDIT VIDEO — macOS
-# Trong TISA BOT: cộng sự Video Chuyên Gia tự chạy lần đầu. Tay: bash cai-dat-mac.sh [--claude] [--kiem]
+# Trong TISA Agent: cộng sự Video Chuyên Gia tự chạy lần đầu. Tay: bash cai-dat-mac.sh [--claude] [--kiem]
 #   --claude   chép các skill vào ~/.claude/skills (Claude Code / Claude Desktop)
 #   --kiem     chỉ kiểm tra, không cài gì
 # Cài vào ~/.tisa-dao-dien: Python riêng (venv) + thư viện, Node.js (nếu máy chưa có), thư viện Remotion cho graphic gốc.

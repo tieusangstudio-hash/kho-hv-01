@@ -1,4 +1,4 @@
-"""tisa_drive_chung.py - MỘT kết nối Google Drive cho cả TISA BOT (chủ yêu cầu 30/12/2026).
+"""tisa_drive_chung.py - MỘT kết nối Google Drive cho cả TISA Agent (chủ yêu cầu 30/12/2026).
 
 Chủ: "phần kết nối Drive nằm ở 1 chỗ, kết nối rồi thì những phần khác đụng đến Drive đều vào đúng Drive này lấy dữ liệu, tải bản sao lưu, đưa tài nguyên
 lên; nằm ở khu vực dễ biết, nối đơn giản nhất, có nút nhờ Đạt làm hết, người dùng chỉ đăng nhập, Đạt làm tới khi xong thì thôi."
@@ -37,13 +37,13 @@ STATE_DIR = D.STATE_DIR
 TEP = STATE_DIR / "drive-chung.json"
 ROOT = Path(__file__).resolve().parent.parent
 MB = 1024 * 1024
-TEN_THU_MUC = "TISA BOT"
+TEN_THU_MUC = "TISA Agent"
 CON = {"ket_qua": "Kết quả đội làm ra", "lam_viec": "Tư liệu đưa cho đội"}
 TEP_LOI_NHAN = "DOC-TRUOC.txt"
-LOI_NHAN = ("Thư mục này do TISA BOT tạo.\n\n"
-            "TISA BOT cất bản sao lưu, tệp đã dọn khỏi máy và kết quả đội làm ra ở đây.\n"
+LOI_NHAN = ("Thư mục này do TISA Agent tạo.\n\n"
+            "TISA Agent cất bản sao lưu, tệp đã dọn khỏi máy và kết quả đội làm ra ở đây.\n"
             "Muốn đưa tư liệu cho đội AI dùng: bỏ tệp vào thư mục \"%s\".\n"
-            "Đừng đổi tên hay dời các thư mục con, TISA BOT tìm theo đúng chỗ.\n" % CON["lam_viec"])
+            "Đừng đổi tên hay dời các thư mục con, TISA Agent tìm theo đúng chỗ.\n" % CON["lam_viec"])
 _TEN_GOC = ("My Drive", "Drive của tôi")
 _LOI_TAT = (".gdoc", ".gsheet", ".gslides", ".gform", ".gdraw", ".gmap", ".gsite", ".gscript", ".gjam", ".gtable", ".glink")
 _khoa = threading.RLock()
@@ -78,7 +78,7 @@ def _la_goc(p: str) -> bool:
 
 
 def tim_app() -> dict:
-    """{"ds": [{"goc", "email"}], "cam": bool}. "cam" = máy có ứng dụng nhưng hệ điều hành chưa cho TISA BOT đọc thư mục của nó."""
+    """{"ds": [{"goc", "email"}], "cam": bool}. "cam" = máy có ứng dụng nhưng hệ điều hành chưa cho TISA Agent đọc thư mục của nó."""
     ds, cam = [], False
     thu = os.environ.get("TISA_DRIVE_APP")              # kiểm thử: chỉ đúng thư mục giả này ("-" = coi như không có)
     if thu:
@@ -235,7 +235,7 @@ class DriveMay(D.Drive):
         try:
             ds = sorted(os.scandir(d), key=lambda e: _nfc(e.name).lower())
         except PermissionError:
-            raise D.LoiDrive("LOI: máy chưa cho TISA BOT đọc thư mục Google Drive. Máy hỏi quyền thì bấm Cho phép rồi thử lại.")
+            raise D.LoiDrive("LOI: máy chưa cho TISA Agent đọc thư mục Google Drive. Máy hỏi quyền thì bấm Cho phép rồi thử lại.")
         except OSError:
             raise D.LoiDrive("LOI: không mở được thư mục trong Google Drive. Kiểm tra ứng dụng Google Drive đang mở.")
         for e in ds:
@@ -387,7 +387,7 @@ def da_noi() -> bool:
 
 
 def mo():
-    """Drive đang nối: mọi phần của TISA BOT gọi hàm này thay vì tự mở Drive riêng."""
+    """Drive đang nối: mọi phần của TISA Agent gọi hàm này thay vì tự mở Drive riêng."""
     c = cach()
     if c == "app":
         return DriveMay(_goc_app())
@@ -444,7 +444,7 @@ def cai_app_toi_dau() -> dict:
 
 
 def noi_theo(duong: str) -> bool:
-    """Chủ vừa nối thư mục Google Drive ở trang khác (Tài khoản TISA): dùng luôn cho cả TISA BOT, khỏi nối lần hai. Đã nối rồi, hoặc chủ đã bấm Ngắt, thì thôi."""
+    """Chủ vừa nối thư mục Google Drive ở trang khác (Tài khoản TISA): dùng luôn cho cả TISA Agent, khỏi nối lần hai. Đã nối rồi, hoặc chủ đã bấm Ngắt, thì thôi."""
     if _doc().get("cach") or da_noi():
         return False
     for x in tim_app()["ds"]:
@@ -502,12 +502,12 @@ def dung_app(goc: str = "") -> dict:
     t = tim_app()
     x = next((x for x in t["ds"] if x["goc"] == goc), None) if goc else (t["ds"][0] if t["ds"] else None)
     if not x:
-        raise D.LoiDrive("LOI: " + ("Máy chưa cho TISA BOT đọc thư mục Google Drive. Mở Cài đặt máy, mục Quyền riêng tư, cho phép rồi thử lại." if t["cam"] else
-                                    "Chưa thấy ứng dụng Google Drive đã đăng nhập trên máy chạy TISA BOT."))
+        raise D.LoiDrive("LOI: " + ("Máy chưa cho TISA Agent đọc thư mục Google Drive. Mở Cài đặt máy, mục Quyền riêng tư, cho phép rồi thử lại." if t["cam"] else
+                                    "Chưa thấy ứng dụng Google Drive đã đăng nhập trên máy chạy TISA Agent."))
     try:
         os.listdir(x["goc"])
     except OSError:
-        raise D.LoiDrive("LOI: Máy chưa cho TISA BOT đọc thư mục Google Drive. Máy hỏi quyền thì bấm Cho phép rồi thử lại.")
+        raise D.LoiDrive("LOI: Máy chưa cho TISA Agent đọc thư mục Google Drive. Máy hỏi quyền thì bấm Cho phép rồi thử lại.")
     _luu(cach="app", goc=x["goc"], app_email=x["email"], luc=time.time())
     _bo_email()
     quen()
@@ -573,7 +573,7 @@ def thu_muc_goc(d, ten: str = TEN_THU_MUC, cha: str = "root") -> dict:
 
 
 def kiem_noi(dat_san: bool = True) -> dict:
-    """Kiểm THẬT: tạo (hoặc thấy) thư mục "TISA BOT", ghi một tệp, đọc lại đúng nội dung. Đạt thì đặt sẵn thư mục cho phần nào chưa có.
+    """Kiểm THẬT: tạo (hoặc thấy) thư mục "TISA Agent", ghi một tệp, đọc lại đúng nội dung. Đạt thì đặt sẵn thư mục cho phần nào chưa có.
     Không bật tự động gì: chỉ chọn chỗ, tải lên hay chép về vẫn do chủ bật."""
     d = mo()
     t = thu_muc_goc(d)
@@ -607,7 +607,7 @@ def kiem_noi(dat_san: bool = True) -> dict:
 
 # ---------------------------------------------------------------- trạng thái cho trang
 def _vps() -> dict:
-    """TISA BOT này là VPS thì Google Drive nằm ở máy tính của chủ (tisa_drive_vps.py). {} ở máy tính."""
+    """TISA Agent này là VPS thì Google Drive nằm ở máy tính của chủ (tisa_drive_vps.py). {} ở máy tính."""
     try:
         import tisa_drive_vps
         return tisa_drive_vps.xem()
@@ -669,7 +669,7 @@ def tong() -> dict:
 
 
 def dan_link(link: str) -> None:
-    """Mở TISA BOT từ máy khác (điện thoại, laptop) thì trang Google trả về 127.0.0.1 của máy đó và báo không vào được. Dán địa chỉ ấy vào đây: máy chủ
+    """Mở TISA Agent từ máy khác (điện thoại, laptop) thì trang Google trả về 127.0.0.1 của máy đó và báo không vào được. Dán địa chỉ ấy vào đây: máy chủ
     tự chuyển cho cổng đang chờ của chính nó. Chỉ nhận đúng cổng và chỉ lấy hai tham số code, state."""
     u = urllib.parse.urlparse(str(link or "").strip())
     q = urllib.parse.parse_qs(u.query)
@@ -684,19 +684,19 @@ def dan_link(link: str) -> None:
 # ---------------------------------------------------------------- lời giao việc cho Đạt Đấu Nối
 def loi_dat() -> str:
     return "\n".join([
-        "NỐI GOOGLE DRIVE CHO TISA BOT, làm TỪ ĐẦU ĐẾN KHI XONG. Các bước ở ngay dưới: làm luôn, KHÔNG đọc trước các skill (kẹt mới mở dq-ho-tro-ket-noi phần Google Drive và dq-dau-noi-cong-cu/references/20-google-workspace.md).",
+        "NỐI GOOGLE DRIVE CHO TISA Agent, làm TỪ ĐẦU ĐẾN KHI XONG. Các bước ở ngay dưới: làm luôn, KHÔNG đọc trước các skill (kẹt mới mở dq-ho-tro-ket-noi phần Google Drive và dq-dau-noi-cong-cu/references/20-google-workspace.md).",
         "Đây là kết nối CHUNG: Kho tệp, Kho tư liệu, Sao lưu, Dựng video và cả đội đều dùng. Anh không rành kỹ thuật, anh CHỈ đăng nhập Google và bấm Cho phép; mọi việc còn lại là của em.",
         "",
         "THẾ NÀO LÀ XONG: tisa_drive_do op=kiem_noi trả về \"DAT\". Chưa có chữ đó thì CHƯA XONG: không được kết thúc lượt, không được giao lại việc cho anh. Lỗi thì đọc lỗi, tự sửa, thử đường khác rồi kiểm lại.",
         "",
         "CÁC BƯỚC (bước nào đã xong thì bỏ qua):",
         "1. tisa_drive_do op=trang_thai. \"da_noi\": true thì nhảy thẳng tới bước 5. Có \"app_san\" (ứng dụng Google Drive đã đăng nhập trên máy) thì gọi op=dung_app rồi tới bước 5, khỏi cần khóa.",
-        "2. Có \"co_oauth_client\": true thì nhảy tới bước 4. Chưa có khóa mà \"cai_app\".\"duoc\" là true (Windows, Mac) thì đi đường DỄ: gọi op=cai_app. TISA BOT tải ứng dụng Google Drive từ Google rồi mở trình cài, đã cài thì mở ứng dụng lên. Nhờ anh bấm theo trình cài rồi đăng nhập Gmail trong cửa sổ Google Drive. Cứ 20 đến 30 giây gọi op=trang_thai một lần, thấy \"app_san\" thì op=dung_app rồi tới bước 5.",
+        "2. Có \"co_oauth_client\": true thì nhảy tới bước 4. Chưa có khóa mà \"cai_app\".\"duoc\" là true (Windows, Mac) thì đi đường DỄ: gọi op=cai_app. TISA Agent tải ứng dụng Google Drive từ Google rồi mở trình cài, đã cài thì mở ứng dụng lên. Nhờ anh bấm theo trình cài rồi đăng nhập Gmail trong cửa sổ Google Drive. Cứ 20 đến 30 giây gọi op=trang_thai một lần, thấy \"app_san\" thì op=dung_app rồi tới bước 5.",
         "   Chỉ lấy khóa khi máy không cài được ứng dụng (Linux, trình cài lỗi hai lần) hoặc anh muốn dùng tài khoản khác với tài khoản trong ứng dụng: mở https://console.cloud.google.com bằng đúng trình duyệt anh đã chọn. Chưa đăng nhập Google thì dùng wait_user, nói anh đăng nhập ngay trong trang đó, xong em làm tiếp. Google hỏi đồng ý điều khoản lần đầu thì cũng nhờ anh bấm.",
-        "   Dùng project TISA BOT sẵn có hoặc tạo mới. Bật Google Drive API: https://console.cloud.google.com/apis/library/drive.googleapis.com . Google Auth Platform: loại External, tên TISA BOT, email của chính anh, rồi bấm Publish app (để quyền không hết hạn sau 7 ngày).",
+        "   Dùng project TISA Agent sẵn có hoặc tạo mới. Bật Google Drive API: https://console.cloud.google.com/apis/library/drive.googleapis.com . Google Auth Platform: loại External, tên TISA Agent, email của chính anh, rồi bấm Publish app (để quyền không hết hạn sau 7 ngày).",
         "3. Tạo OAuth client ID loại \"Desktop app\". Cất Client ID và Client secret bằng tisa_browser_do op=luu_keychain ten=drive-client truong=client_id, rồi truong=client_secret (giá trị đi thẳng từ trang vào kho khóa, KHÔNG đọc ra, KHÔNG chép vào chat).",
         "4. tisa_drive_do op=dang_nhap, mở địa chỉ trả về trong trình duyệt đã chọn, wait_user để anh chọn tài khoản và bấm Cho phép (Google báo \"chưa được xác minh\" thì bấm Nâng cao rồi Tiếp tục; có ô quyền thì tick hết). Kiểm bằng op=dang_nhap_xem; hết giờ thì gọi lại op=dang_nhap.",
-        "5. tisa_drive_do op=kiem_noi: máy tự tạo thư mục \"TISA BOT\" trên Drive, ghi thử, đọc lại, đặt sẵn chỗ cho Sao lưu và Kho tư liệu. Trả \"DAT\" là xong; trả lỗi thì sửa đúng lỗi đó rồi gọi lại.",
+        "5. tisa_drive_do op=kiem_noi: máy tự tạo thư mục \"TISA Agent\" trên Drive, ghi thử, đọc lại, đặt sẵn chỗ cho Sao lưu và Kho tư liệu. Trả \"DAT\" là xong; trả lỗi thì sửa đúng lỗi đó rồi gọi lại.",
         "",
         "BÁO TIẾN ĐỘ: mỗi khi sang giai đoạn mới viết MỘT dòng mở đầu đúng dạng \"Bước N/4: <việc đang làm>\" theo 4 giai đoạn: 1 Xem máy có sẵn gì; 2 Chuẩn bị Google Drive (cài ứng dụng hoặc lấy khóa); 3 Anh đăng nhập Google; 4 Kiểm tra và đặt chỗ. Xong viết dòng \"ĐÃ NỐI XONG\" kèm tài khoản Google và một câu anh dùng được gì ngay.",
         "LUẬT: KHÔNG đọc hay chép Client secret, mật khẩu, mã xác thực ra chat. Chỉ dừng nhờ anh ở: đăng nhập, mật khẩu, mã xác thực, CAPTCHA, đồng ý điều khoản, bấm Cho phép. Không tạo tài khoản thanh toán, không nhập thẻ. Không xóa gì trên Drive.",

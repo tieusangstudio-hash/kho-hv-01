@@ -1,5 +1,5 @@
 """
-Conversation-session persistence cho TISA BOT.
+Conversation-session persistence cho TISA Agent.
 
 Lưu hội thoại web-chat (lượt user/assistant của MỌI engine: cli / codex /
 openrouter / openai / anthropic-api) vào 1 file SQLite để dashboard có thể
@@ -218,7 +218,7 @@ CREATE TABLE IF NOT EXISTS project_order (
 );
 """
 
-# 2026-11-13: what TISA BOT learnt about ONE project while working in it, and a one-line description of each attached
+# 2026-11-13: what TISA Agent learnt about ONE project while working in it, and a one-line description of each attached
 # file and link ("which document holds what"). The owner asked for a project that fills in its own context instead of
 # a box they have to write by hand. Tables of their own for the same reason as pin_order above: the columns of
 # `projects`, `project_files` and `project_links` are exact lists the qualified native trial context reads.
@@ -323,7 +323,7 @@ def loc_brain(brain, cot: str = "s.brain"):
     gửi tên gọi tắt "brain" cho brain mặc định, còn Telegram (`/brain`) và loop lưu ĐƯỜNG DẪN
     TUYỆT ĐỐI của đúng brain đó. So bằng một chuỗi duy nhất thì hai bên không bao giờ gặp
     nhau - hội thoại Telegram vẫn lưu đủ nhưng biến mất khỏi thanh bên lẫn ô tìm kiếm, và
-    người dùng thấy đúng như "TISA BOT không lưu phiên chat từ Telegram" (báo 23/08).
+    người dùng thấy đúng như "TISA Agent không lưu phiên chat từ Telegram" (báo 23/08).
     Bên gọi dựng danh sách bí danh (main.py::_brain_keys); ở đây chỉ lo phần SQL.
     """
     if not brain:
@@ -439,7 +439,7 @@ CREATE TABLE IF NOT EXISTS project_links (
 -- Tài liệu và link người dùng TỰ GẮN vào một CUỘC TRÒ CHUYỆN.
 --
 -- Khác hẳn danh sách "file & link trong cuộc này" đang có: danh sách đó SUY RA từ tin nhắn
--- (xem `main.sessions_assets`) nên nó chỉ thấy thứ TISA BOT có nhắc tên, và không ai thêm bớt
+-- (xem `main.sessions_assets`) nên nó chỉ thấy thứ TISA Agent có nhắc tên, và không ai thêm bớt
 -- được. Hai bảng dưới là phần NGƯỜI DÙNG chủ động gắn vào - đúng cái quyền họ đã có ở khung
 -- Project. Hai nguồn được trộn lúc đọc chứ không ghi đè nhau: máy đoán vẫn đoán, người vẫn
 -- thêm được thứ máy không đoán ra (file ghi lặng lẽ giữa lượt, link chưa dán vào chat).
@@ -513,13 +513,13 @@ _KHOI_DINH_KEM = re.compile(r"^\s*\[File đính kèm[^\]]*\]\s*")
 # nó phổ biến hơn khối đính kèm nhiều.
 _KHOI_GHIM = re.compile(r"^\s*\[FILE ĐANG MỞ[^\]]*\]\s*")
 # Khối ngữ cảnh giao diện (Voice V1, dashboard/ui-context.js): trang đang mở, đoạn đang bôi
-# đen, câu TISA BOT bị ngắt lời. Cùng loại với hai khối trên và cũng đi TRƯỚC câu của user.
+# đen, câu TISA Agent bị ngắt lời. Cùng loại với hai khối trên và cũng đi TRƯỚC câu của user.
 _KHOI_NGU_CANH_UI = re.compile(r"^\s*\[NGỮ CẢNH GIAO DIỆN:[^\]]*\]\s*")
 # Khối chỉ dẫn của lệnh `/plan` và `/goal` (lenh_he_thong.py): cùng loại, cũng đi TRƯỚC câu của user.
 # Hội thoại mở đầu bằng `/plan dọn kho` phải mang tên "dọn kho", không phải "[CHẾ ĐỘ KẾ HOẠCH: chỉ
 # đọc và đề xuất. Lượt này CHƯA được làm gì...". Neo đúng hai cụm này, đừng bóc mọi khối [..].
 _KHOI_LENH_HE_THONG = re.compile(r"^\s*\[(?:CHẾ ĐỘ KẾ HOẠCH|MỤC TIÊU):[^\]]*\]\s*")
-# Khối nguồn của tin do AI bên ngoài gửi qua TISA BOT Gate (chat_bridge.py, 0.440.0): cùng loại.
+# Khối nguồn của tin do AI bên ngoài gửi qua TISA Agent Gate (chat_bridge.py, 0.440.0): cùng loại.
 _KHOI_GATE = re.compile(r"^\s*\[GỬI QUA TISA BOT GATE:[^\]]*\]\s*")
 # Câu dashboard tự điền khi user đính kèm file mà KHÔNG gõ gì - không mang thông tin gì.
 _CAU_TU_DIEN = "Hãy đọc (các) file trên và phản hồi / tóm tắt nội dung chính."
@@ -606,12 +606,12 @@ def title_from_message(msg: str, gioi_han: int = TITLE_MAX) -> str:
 # không âm thầm nuốt ngân sách token của mọi câu hỏi trong đó.
 PROJECT_INSTRUCTIONS_MAX = 4000
 
-# What TISA BOT learnt about a project (2026-11-13). A note is ONE short line, never a document: the block built from
+# What TISA Agent learnt about a project (2026-11-13). A note is ONE short line, never a document: the block built from
 # these rows rides on every chat turn of the project, so the caps below are the price list of that block.
 PROJECT_NOTE_KINDS = ("fact", "decision", "term")
 PROJECT_NOTE_SOURCES = ("tisa", "owner")
 PROJECT_NOTE_MAX = 300          # characters of one note
-PROJECT_NOTES_CAP = 60          # notes kept per project; past it the oldest note TISA BOT wrote itself makes room
+PROJECT_NOTES_CAP = 60          # notes kept per project; past it the oldest note TISA Agent wrote itself makes room
 PROJECT_ASSET_NOTE_MAX = 200    # characters of the description of one file or link
 
 
@@ -734,7 +734,7 @@ class SessionStore:
                               ("compact_count", "INTEGER NOT NULL DEFAULT 0"),
                               ("channel", "TEXT NOT NULL DEFAULT 'web'"),
                               # Token VÀO của lượt gần nhất. Engine gói thuê bao (Claude Code,
-                              # Codex) tự quản mạch hội thoại của chúng, nên TISA BOT không nhìn
+                              # Codex) tự quản mạch hội thoại của chúng, nên TISA Agent không nhìn
                               # thấy thread phình tới đâu - trừ chính con số này. Nó là dấu
                               # hiệu DUY NHẤT để biết khi nào phải bắt đầu mạch mới.
                               ("last_input_tokens", "INTEGER NOT NULL DEFAULT 0"),
@@ -742,7 +742,7 @@ class SessionStore:
                               # TỤC: token vào của engine thuê bao phần lớn đến từ vòng lặp
                               # agentic bên trong nó, không phải từ độ dài mạch. Nếu một lượt
                               # nặng sinh ra bởi vòng lặp chứ không bởi mạch dài, xoay xong
-                              # lượt sau vẫn nặng, và không có mốc này thì TISA BOT xoay mãi -
+                              # lượt sau vẫn nặng, và không có mốc này thì TISA Agent xoay mãi -
                               # phá mạch hội thoại mỗi lượt mà chẳng tiết kiệm được gì.
                               ("thread_rotated_msg", "INTEGER NOT NULL DEFAULT 0"),
                               # Ghim hội thoại lên đầu danh sách. Cuộc dùng đi dùng lại không
@@ -1030,7 +1030,7 @@ class SessionStore:
                 (session_id, role, stored, now, tc_json, client_msg_id or None),
             )
             # 2026-11-09: a new message from a person brings an archived chat back to the list (like a mail reply).
-            # TISA BOT's own replies and background reports do not: a report into an archived chat stays out of sight.
+            # TISA Agent's own replies and background reports do not: a report into an archived chat stays out of sight.
             conn.execute(
                 "UPDATE sessions SET msg_count = msg_count + 1, updated_at = ?, "
                 "archived = CASE WHEN ? THEN 0 ELSE archived END WHERE id = ?",
@@ -1312,7 +1312,7 @@ class SessionStore:
 
         Dùng cho lượt nói: tin người dùng được lưu NGAY khi tới (chữ thô của máy nghe), rồi bộ
         não giọng diễn giải lại câu đó (TISA_NGHE). Bản lưu phải là câu đã diễn giải, vì đó
-        là câu TISA BOT thực sự trả lời, là câu người dùng thấy trong khung chat sau F5, và là câu
+        là câu TISA Agent thực sự trả lời, là câu người dùng thấy trong khung chat sau F5, và là câu
         đi vào vòng tự học. Trigger messages_fts_upd cập nhật chỉ mục tìm kiếm theo."""
         def _do(conn):
             row = conn.execute(
@@ -2389,7 +2389,7 @@ class SessionStore:
         p["links"] = [dict(r) for r in self._read(
             "SELECT id, url, label, pinned, added_at FROM project_links "
             "WHERE project_id = ? ORDER BY pinned DESC, added_at DESC, rowid DESC", (project_id,))]
-        # 2026-11-13: what TISA BOT learnt about the project, and the one-line description of each file and link.
+        # 2026-11-13: what TISA Agent learnt about the project, and the one-line description of each file and link.
         described = self.project_asset_notes(project_id)
         for kind, rows, key in (("file", p["files"], "path"), ("link", p["links"], "url")):
             for row in rows:
@@ -2413,7 +2413,7 @@ class SessionStore:
             params.append(_sach_icon(icon))
         if instructions is not None:
             # Cắt NGAY LÚC LƯU, không chỉ lúc dựng prompt. Trần ở tầng prompt một mình thì kho
-            # vẫn phình theo mỗi lần gõ, và người dùng thấy chữ mình lưu được nhưng TISA BOT lặng
+            # vẫn phình theo mỗi lần gõ, và người dùng thấy chữ mình lưu được nhưng TISA Agent lặng
             # lẽ chỉ đọc một phần - kiểu hỏng không ai truy ra.
             sets.append("instructions = ?")
             params.append((instructions or "").strip()[:PROJECT_INSTRUCTIONS_MAX])
@@ -2528,11 +2528,11 @@ class SessionStore:
             "UPDATE project_links SET pinned = ? WHERE id = ? AND project_id = ?",
             (1 if pinned else 0, link_id, project_id))).rowcount)
 
-    # ── what TISA BOT learnt about a project (2026-11-13) ──
+    # ── what TISA Agent learnt about a project (2026-11-13) ──
     #
     # Two kinds of row. A NOTE is one durable line about the project (a fact, a settled decision, a term). An ASSET
     # NOTE says in one line what an attached file or link holds, so the model picks the right document without
-    # opening each one. Both are written by TISA BOT while it works (tool `tisa_project`) or by the owner in the
+    # opening each one. Both are written by TISA Agent while it works (tool `tisa_project`) or by the owner in the
     # project drawer; the owner's rows are never dropped to make room.
 
     def list_project_notes(self, project_id: str) -> List[Dict[str, Any]]:
@@ -3046,7 +3046,7 @@ class SessionStore:
         sess = self.get_session(session_id)
         if not sess or (sess.get("title") or "").strip():
             return None
-        if str(first_user_message or "").startswith("[TISA BOT]") or len(str(first_user_message or "").split()) <= 3:
+        if str(first_user_message or "").startswith("[TISA Agent]") or len(str(first_user_message or "").split()) <= 3:
             # 31/12/2026: the first turn was cut short, so the first answer belongs to a later message: one that waited
             # behind it, wrapped in a note for the model (steer_inbox.followup_prompt), or just "go on". The chat is named
             # after what the owner typed first.
@@ -3061,7 +3061,7 @@ class SessionStore:
 
     def name_group_session(self, session_id: str, group_name: str) -> bool:
         """Phiên của bot trong NHÓM mang tên NHÓM (chủ dự án 2026-09-30): cả nhóm dùng chung một mạch, nên tên theo
-        tin đầu ("[Minh Quý] @TISA BOT Vũ hầy") chỉ nói người nhắn đầu tiên và các phiên trong lịch sử Agent nhìn giống
+        tin đầu ("[Minh Quý] @TISA Agent Vũ hầy") chỉ nói người nhắn đầu tiên và các phiên trong lịch sử Agent nhìn giống
         hệt nhau. Chỉ đặt khi phiên chưa có tên (không ghi đè tên chủ tự đặt) và tên nhóm đã biết: nhóm mới có lúc chưa
         có tiêu đề, lượt sau gọi lại là đặt kịp. Trả True nếu vừa đặt."""
         name = " ".join(str(group_name or "").split())[:80]

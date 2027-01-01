@@ -3,7 +3,7 @@
 Đi đúng 3 bước. Có công cụ ở bước trên thì không xuống bước dưới, trừ khi bước trên lỗi hai lần hoặc không làm được loại ảnh đó.
 
 ## Bước 1. ChatGPT Image (ưu tiên số 1)
-- Nhận biết: phiên có tool `tisa_generate_image`, tức là học viên đã đăng nhập ChatGPT trong TISA BOT.
+- Nhận biết: phiên có tool `tisa_generate_image`, tức là học viên đã đăng nhập ChatGPT trong TISA Agent.
 - Tham số: `prompt` (viết tiếng Anh), `aspect_ratio` square/landscape/portrait, `quality` (luôn `high` cho ảnh giao khách), `images` (ảnh tham chiếu, phải nằm trong bộ não).
 - Ảnh lưu vào `attachments/` của bộ não: chép sang thư mục dự án, đặt tên rõ.
 - Làm tốt: logo, mockup, ảnh người giữ đúng mặt (truyền ảnh thật vào `images`), ảnh sản phẩm, bối cảnh.
@@ -14,8 +14,8 @@ Kiểm tra lần lượt, gặp cái nào dùng được thì dùng cái đó:
 
 | Công cụ | Nhận biết | Cách dùng |
 |---|---|---|
-| **SnapGen** (Nano Banana 3, tới 4K) | Phiên có tool `snapgen_tao_anh`, hoặc TISA BOT > Kết nối > snapgen đã có khóa. Xem credit: `python scripts/tao_anh_snapgen.py --so-du` | `python scripts/tao_anh_snapgen.py "<prompt>" --ra anh/x.png --ti-le 3:4 --do-phan-giai 2K --anh-mau anh/nguoi-that.jpg`. Tỉ lệ nhận: 1:1, 3:4, 4:3, 9:16, 16:9. Mạnh nhất cho ảnh người thật, sản phẩm thật, khổ lớn |
-| **Gemini** (Nano Banana) | Có khóa Gemini trong TISA BOT (Cài đặt > Model) hoặc biến `GEMINI_API_KEY` | `python scripts/tao_anh_gemini.py "<prompt>" --ra <tệp.png> --ti-le 1:1 [--anh-mau a.png]`. Khóa hỏng thì nhờ học viên tạo khóa mới ở aistudio.google.com/apikey |
+| **SnapGen** (Nano Banana 3, tới 4K) | Phiên có tool `snapgen_tao_anh`, hoặc TISA Agent > Kết nối > snapgen đã có khóa. Xem credit: `python scripts/tao_anh_snapgen.py --so-du` | `python scripts/tao_anh_snapgen.py "<prompt>" --ra anh/x.png --ti-le 3:4 --do-phan-giai 2K --anh-mau anh/nguoi-that.jpg`. Tỉ lệ nhận: 1:1, 3:4, 4:3, 9:16, 16:9. Mạnh nhất cho ảnh người thật, sản phẩm thật, khổ lớn |
+| **Gemini** (Nano Banana) | Có khóa Gemini trong TISA Agent (Cài đặt > Model) hoặc biến `GEMINI_API_KEY` | `python scripts/tao_anh_gemini.py "<prompt>" --ra <tệp.png> --ti-le 1:1 [--anh-mau a.png]`. Khóa hỏng thì nhờ học viên tạo khóa mới ở aistudio.google.com/apikey |
 | **MCP tạo ảnh khác** đã kết nối | Trong danh sách tool của phiên có tool tạo ảnh, ví dụ Higgsfield (`generate_image`), HeyGen (`create_image`), Canva, hoặc tool có chữ `image` / `anh` trong tên. Tool đang ẩn thì tìm bằng từ khóa "generate image" | Đọc mô tả tool, chọn model ảnh tốt nhất, xem có nhận ảnh tham chiếu không. Hỏi giá hoặc credit trước khi tạo |
 
 Viết prompt cho các công cụ này theo cùng nguyên tắc ở dưới (Thấy khối **BÁO HỌC VIÊN** (script SnapGen tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày) thì chuyển lại cho học viên bằng lời dễ hiểu (model nào bỏ/thêm, độ dài, giá) trước khi tạo tiếp; báo cáo đầy đủ ở `~/.tisa-video/snapgen-api-bao-cao.md`. Nano Banana: xem thêm skill `nano-banana-image-skill`).
@@ -25,7 +25,7 @@ Không còn công cụ tạo ảnh thì thiết kế bằng HTML/CSS/SVG theo sk
 - Logo: logo chữ (`logo.kieu: chu`) hoặc biểu tượng hình học vẽ SVG (giọt, lá, núi, chữ lồng). Vẽ bằng hình cơ bản, 2 đến 3 màu, kiểm ở 16 px.
 - Nền, bìa, bài đăng: mảng màu thương hiệu, gradient nhẹ, hình khối, họa tiết, typography lớn. Không giả ảnh chụp.
 - Ảnh người, ảnh sản phẩm: xin ảnh thật của học viên (hoặc lấy từ Kho tư liệu), tách nền nếu có công cụ, rồi ghép HTML.
-- Kèm 1 đến 3 prompt tiếng Anh đã viết sẵn để học viên tự dán vào ChatGPT rồi gửi ảnh lại, và gợi ý gắn ChatGPT hoặc SnapGen trong TISA BOT để lần sau AI tạo luôn.
+- Kèm 1 đến 3 prompt tiếng Anh đã viết sẵn để học viên tự dán vào ChatGPT rồi gửi ảnh lại, và gợi ý gắn ChatGPT hoặc SnapGen trong TISA Agent để lần sau AI tạo luôn.
 
 Báo học viên 1 dòng ở chặng 0: "Em sẽ tạo ảnh bằng ChatGPT của anh/chị" (hoặc SnapGen, Gemini, hoặc "em thiết kế bằng Claude Design vì chưa có công cụ tạo ảnh").
 Tạo ảnh **tốn tiền hoặc credit**: báo số ảnh sẽ tạo, chờ đồng ý trước mỗi lượt.

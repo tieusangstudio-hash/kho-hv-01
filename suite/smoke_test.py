@@ -4,7 +4,7 @@
     python suite/smoke_test.py
 
 GitHub Actions chạy tệp này trên máy sạch sau khi cài. Trên máy đã cài cũng chạy được khi cần soát.
-Không cần đăng nhập Claude: kiểm tra đủ hai chiều giữa bảng và TISA BOT, trừ phần Claude tự làm việc.
+Không cần đăng nhập Claude: kiểm tra đủ hai chiều giữa bảng và TISA Agent, trừ phần Claude tự làm việc.
 """
 import json
 import os
@@ -63,7 +63,7 @@ def show_log():
 
 def thu_kich_hoat():
     """Máy mới phải bị cổng kích hoạt chặn, điền thông tin, nhận mã rồi mới vào được, đúng như học viên mới.
-    Chỉ chạy khi TISA BOT đang trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU): không gửi gì về máy chủ thật.
+    Chỉ chạy khi TISA Agent đang trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU): không gửi gì về máy chủ thật.
     Trả True nếu máy vừa được kích hoạt ở đây."""
     import urllib.parse
     bot_url = (os.environ.get("TISA_BOT_URL") or "http://127.0.0.1:7777").rstrip("/")
@@ -87,7 +87,7 @@ def thu_kich_hoat():
     check("Máy mới cài bị cổng kích hoạt chặn", goi(bot_url, "GET", "/agents?brain=brain", cookie=cookie)[0] == 403)
     noi = os.environ.get("TISA_KICH_HOAT_MAY_CHU", "")
     if not (tt.get("thu") and noi.startswith("http://127.0.0.1:")):
-        check("Kích hoạt thử", False, "TISA BOT chưa trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU)")
+        check("Kích hoạt thử", False, "TISA Agent chưa trỏ sang máy chủ cấp mã tạm (TISA_KICH_HOAT_MAY_CHU)")
         sys.exit(1)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         hub = subprocess.Popen([sys.executable, str(SUITE / "thu_may_chu_ma.py"), noi.rsplit(":", 1)[1], tam])
@@ -119,7 +119,7 @@ if not st:
     show_log()
     sys.exit(1)
 if "--mac-dinh" in sys.argv and thu_kich_hoat():
-    # Vừa kích hoạt: TISA BOT tự cài nốt phần bị cổng chặn, không cần khởi động lại.
+    # Vừa kích hoạt: TISA Agent tự cài nốt phần bị cổng chặn, không cần khởi động lại.
     xong = wait(lambda: (lambda s: s if s and all(v.get("ok") for v in s["buoc"].values()) else None)(status_file()), 420)
     check("Kích hoạt xong tự cài nốt, không cần khởi động lại", bool(xong))
     st = xong or status_file()
@@ -174,12 +174,12 @@ def received():
 
 
 got = wait(received, 90)
-check("TISA BOT nhận việc qua cầu nối", bool(got), (got or {}).get("summary", ""))
+check("TISA Agent nhận việc qua cầu nối", bool(got), (got or {}).get("summary", ""))
 
 r = subprocess.run([sys.executable, str(SUITE / "bridge" / "bang.py"), "kiem-tra"], capture_output=True, timeout=60)
-check("Cầu nối kiểm tra kết nối", r.returncode == 0 and "TISA BOT: đang chạy".encode("utf-8") in r.stdout, r.stdout.decode("utf-8", "replace")[-300:])
+check("Cầu nối kiểm tra kết nối", r.returncode == 0 and "TISA Agent: đang chạy".encode("utf-8") in r.stdout, r.stdout.decode("utf-8", "replace")[-300:])
 
-# Chiều ngược lại: nhân sự trên TISA BOT báo về bảng, đúng các lệnh ghi trong skill dq-bao-cao-bang.
+# Chiều ngược lại: nhân sự trên TISA Agent báo về bảng, đúng các lệnh ghi trong skill dq-bao-cao-bang.
 def bang(*args):
     r = subprocess.run([sys.executable, str(SUITE / "bridge" / "bang.py"), *args], capture_output=True, timeout=120)
     if r.returncode:
@@ -223,16 +223,16 @@ req = urllib.request.Request(cfg["BOARD_URL"] + links[0]["url"], headers={"Autho
 with urllib.request.urlopen(req, timeout=15) as r:
     check("Mở lại được ảnh đã gửi", r.read() == (ROOT / "dashboard" / "favicon.png").read_bytes())
 
-# Tin chủ nhắn trên bảng phải tới TISA BOT.
+# Tin chủ nhắn trên bảng phải tới TISA Agent.
 mid = api("POST", "/api/db/messages", {"from": "chu", "status": "moi", "to": "linh", "text": "Hỏi thử có dấu", "jobId": job, "part": 1, "kind": "hoi",
                                        "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})["id"]
 sent = wait(lambda: (lambda d: d if d.get("status") != "moi" else None)(board("/api/db/messages/" + mid)), 60)
-check("Tin nhắn từ bảng tới TISA BOT", bool(sent), (sent or {}).get("status", ""))
+check("Tin nhắn từ bảng tới TISA Agent", bool(sent), (sent or {}).get("status", ""))
 
-# TISA BOT báo tình trạng và kết nối lên bảng (mục Kết nối, chấm xanh ở chân bảng).
+# TISA Agent báo tình trạng và kết nối lên bảng (mục Kết nối, chấm xanh ở chân bảng).
 check("Đồng bộ kết nối lên bảng", bang("dong-bo"))
-check("Bảng thấy thông tin TISA BOT", bool(board("/api/db/settings/tisabot").get("checked")))
-check("Bảng báo TISA BOT đang nối", (board("/api/status").get("tisa") or {}).get("online") is True)
+check("Bảng thấy thông tin TISA Agent", bool(board("/api/db/settings/tisabot").get("checked")))
+check("Bảng báo TISA Agent đang nối", (board("/api/status").get("tisa") or {}).get("online") is True)
 
 # Chỉ chạy trên máy vừa cài: dùng mật khẩu mặc định, tạo rồi xoá nhân sự thử.
 if "--mac-dinh" in sys.argv:
@@ -241,7 +241,7 @@ if "--mac-dinh" in sys.argv:
     check("Đăng nhập admin / 123456", json.loads(login.read().decode("utf-8")).get("ok") is True)
     cookie = login.headers.get("Set-Cookie", "").split(";")[0]
     with urllib.request.urlopen(cfg["TISA_URL"] + "/auth/status", timeout=20) as r:
-        check("TISA BOT yêu cầu đăng nhập", json.loads(r.read().decode("utf-8")).get("auth_required") is True)
+        check("TISA Agent yêu cầu đăng nhập", json.loads(r.read().decode("utf-8")).get("auth_required") is True)
 
     def bot(method, path, form=None, body=None):
         data = urllib.parse.urlencode(form).encode() if form is not None else (json.dumps(body).encode() if body is not None else None)
@@ -269,25 +269,25 @@ if "--mac-dinh" in sys.argv:
     def roster():
         return {a["ma"]: a for a in board("/api/v1/kit")["doi"]}
 
-    # Bảng -> TISA BOT
+    # Bảng -> TISA Agent
     NEW = {"id": "x-thu-dong-bo", "name": "Hạnh Thử Đồng Bộ", "title": "Chuyên viên thử", "room": "tu-van", "gender": "f",
            "jobs": ["Việc thứ nhất có dấu", "Việc thứ hai"], "input": "Tâm", "output": "Báo cáo", "to": "Tâm"}
     edit_kit(lambda T: T.setdefault("custom", []).append(NEW))
-    check("Thêm nhân sự trên bảng: có cộng sự bên TISA BOT", wait(lambda: "Hạnh Thử Đồng Bộ" in agent_text("dq-hanh-thu-dong-bo"), 60))
+    check("Thêm nhân sự trên bảng: có cộng sự bên TISA Agent", wait(lambda: "Hạnh Thử Đồng Bộ" in agent_text("dq-hanh-thu-dong-bo"), 60))
     check("Cùng trách nhiệm", "Việc thứ nhất có dấu" in agent_text("dq-hanh-thu-dong-bo"))
     check("Có skill vai trò", (BRAIN / "skills" / "dq-hanh-thu-dong-bo" / "SKILL.md").exists())
     check("Vào nhóm Đội Quân AI", wait(lambda: "dq-hanh-thu-dong-bo" in team_slugs(), 60))
-    check("Trang Cộng sự của TISA BOT thấy", any(a.get("slug") == "dq-hanh-thu-dong-bo" for a in bot("GET", "/agents?brain=brain").get("agents", [])))
+    check("Trang Cộng sự của TISA Agent thấy", any(a.get("slug") == "dq-hanh-thu-dong-bo" for a in bot("GET", "/agents?brain=brain").get("agents", [])))
     edit_kit(lambda T: T.setdefault("edits", {}).update({"linh": {"name": "Linh Đổi Tên"}}))
-    check("Sửa tên trên bảng: TISA BOT đổi theo", wait(lambda: "Linh Đổi Tên" in agent_text("dq-linh-content"), 60))
+    check("Sửa tên trên bảng: TISA Agent đổi theo", wait(lambda: "Linh Đổi Tên" in agent_text("dq-linh-content"), 60))
     edit_kit(lambda T: T.__setitem__("off", list(set(T.get("off") or []) | {"hoa"})))
     check("Tắt nhân sự: rời nhóm", wait(lambda: "dq-hoa-thiet-ke" not in team_slugs(), 60))
     edit_kit(lambda T: T.__setitem__("off", [x for x in T.get("off") or [] if x != "hoa"]))
     check("Bật lại: vào nhóm", wait(lambda: "dq-hoa-thiet-ke" in team_slugs(), 60))
 
-    # TISA BOT -> bảng
+    # TISA Agent -> bảng
     bot("POST", "/agents", form={"name": "Cộng Sự Từ Bot", "slug": "cong-su-tu-bot", "role": "Trợ lý thử: làm việc thử", "skills": "ts-infographic", "brain": "brain", "prompt": "Bạn là cộng sự thử."})
-    check("Tạo cộng sự bên TISA BOT: bảng hiện", wait(lambda: any(a["ten"] == "Cộng Sự Từ Bot" for a in roster().values()), 60))
+    check("Tạo cộng sự bên TISA Agent: bảng hiện", wait(lambda: any(a["ten"] == "Cộng Sự Từ Bot" for a in roster().values()), 60))
     def has_skill():
         try:
             return "ts-infographic" in [x["ten"] for x in board("/api/db/settings/skills").get("x-cong-su-tu-bot") or []]
@@ -295,9 +295,9 @@ if "--mac-dinh" in sys.argv:
             return False
     check("Bảng hiện đúng skill của cộng sự", wait(has_skill, 60))
     bot("POST", "/agents/delete", form={"slug": "cong-su-tu-bot", "brain": "brain"})
-    check("Xoá cộng sự bên TISA BOT: bảng bỏ", wait(lambda: not any(a["ten"] == "Cộng Sự Từ Bot" for a in roster().values()), 60))
+    check("Xoá cộng sự bên TISA Agent: bảng bỏ", wait(lambda: not any(a["ten"] == "Cộng Sự Từ Bot" for a in roster().values()), 60))
 
-    # Khung chat: bảng và TISA BOT là một cuộc trò chuyện (máy thử không đăng nhập Claude nên trả lời là câu báo lỗi).
+    # Khung chat: bảng và TISA Agent là một cuộc trò chuyện (máy thử không đăng nhập Claude nên trả lời là câu báo lỗi).
     CHAT = "Chào Linh, tin thử từ bảng có dấu"
     now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     mid = api("POST", "/api/db/messages", {"kind": "chat", "dm": "linh", "model": "auto", "effort": "medium", "jobId": "", "part": 0, "to": "linh", "from": "chu", "text": CHAT, "status": "moi", "created": now_iso})["id"]
@@ -310,10 +310,10 @@ if "--mac-dinh" in sys.argv:
         sid = linh_session()
         return bool(sid) and any(text in str(x.get("content")) for x in bot("GET", "/sessions/%s/messages?limit=30" % sid).get("messages", []))
 
-    check("Tin nhắn trên bảng vào đúng phiên chat bên TISA BOT", wait(lambda: in_session(CHAT), 90))
+    check("Tin nhắn trên bảng vào đúng phiên chat bên TISA Agent", wait(lambda: in_session(CHAT), 90))
     check("Bảng nhận câu trả lời trong cùng khung chat", wait(lambda: board("/api/db/messages/" + mid).get("status") == "da-tra-loi", 120))
     from websockets.sync.client import connect
-    BACK = "Tin thử gõ bên TISA BOT có dấu"
+    BACK = "Tin thử gõ bên TISA Agent có dấu"
     with connect(cfg["TISA_URL"].replace("http", "ws", 1) + "/ws", additional_headers={"Cookie": cookie, "Origin": cfg["TISA_URL"]}) as ws:
         ws.send(json.dumps({"message": BACK, "brain": "brain", "session_id": linh_session()}, ensure_ascii=False))
         end = time.time() + 120
@@ -323,24 +323,24 @@ if "--mac-dinh" in sys.argv:
     def mirrored():
         return any(m.get("dm") == "linh" and m.get("from") == "chu" and m.get("text") == BACK for m in board("/api/db/messages").get("docs", []))
 
-    check("Tin gõ bên TISA BOT hiện trên bảng", wait(mirrored, 60))
+    check("Tin gõ bên TISA Agent hiện trên bảng", wait(mirrored, 60))
     msgs = [m for m in board("/api/db/messages").get("docs", []) if m.get("dm") == "linh" and m.get("text") == CHAT]
     check("Không bị chép đôi", len(msgs) == 1, len(msgs))
 
-    # Đổi model trên bảng: đúng danh sách của TISA BOT, ghim vào đúng phiên.
+    # Đổi model trên bảng: đúng danh sách của TISA Agent, ghim vào đúng phiên.
     def models_doc():
         try:
             return board("/api/db/settings/mo_hinh")
         except urllib.error.HTTPError:
             return None
     md = wait(models_doc, 60)
-    check("Bảng có danh sách model của TISA BOT", bool(md) and any(p.get("id") == "anthropic-cli" for p in md.get("providers", [])))
+    check("Bảng có danh sách model của TISA Agent", bool(md) and any(p.get("id") == "anthropic-cli" for p in md.get("providers", [])))
     api("POST", "/api/db/messages", {"kind": "chat", "dm": "linh", "model": "anthropic-cli|claude-haiku-4-5", "effort": "low", "jobId": "", "part": 0, "to": "linh", "from": "chu", "text": "Thử đổi model", "status": "moi", "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    check("Model chọn trên bảng ghim vào phiên bên TISA BOT", wait(lambda: "haiku" in str((board("/api/db/settings/mo_hinh").get("pins") or {}).get("linh")), 90), (board("/api/db/settings/mo_hinh").get("pins") or {}).get("linh"))
+    check("Model chọn trên bảng ghim vào phiên bên TISA Agent", wait(lambda: "haiku" in str((board("/api/db/settings/mo_hinh").get("pins") or {}).get("linh")), 90), (board("/api/db/settings/mo_hinh").get("pins") or {}).get("linh"))
     # Một bộ não chung
     def bo_nao():
         return (board("/api/db/settings/kit").get("brain") or {}).get("abs") or ""
-    check("Bảng dùng đúng bộ não của TISA BOT", Path(bo_nao()).resolve() == BRAIN.resolve(), bo_nao())
+    check("Bảng dùng đúng bộ não của TISA Agent", Path(bo_nao()).resolve() == BRAIN.resolve(), bo_nao())
     kit_doi = board("/api/db/settings/kit")
     kit_doi.pop("id", None)
     kit_doi["brain"] = dict(kit_doi.get("brain") or {}, abs="/nao-khac", path="/nao-khac")
@@ -349,7 +349,7 @@ if "--mac-dinh" in sys.argv:
     bot("POST", "/brains/new", form={"name": "Nao Thu Hai"})
     lenh = HOME / ".claude" / "skills" / "ts-viet-quang-cao" / "SKILL.md"
     check("Lệnh /ts- trong Claude chỉ đúng bộ não chung", lenh.is_file() and BRAIN.as_posix() in lenh.read_text(encoding="utf-8"))
-    check("TISA BOT tạo được bộ não khác", (BRAIN.parent / "Nao Thu Hai").is_dir())
+    check("TISA Agent tạo được bộ não khác", (BRAIN.parent / "Nao Thu Hai").is_dir())
     check("Đổi bộ não khác: bảng vẫn theo bộ não chính", Path(bo_nao()).resolve() == BRAIN.resolve() and len(list((BRAIN / "agents").glob("dq-*.md"))) >= 15, bo_nao())
     bot("POST", "/brains/delete", form={"name": "Nao Thu Hai", "confirm": "Nao Thu Hai"})
     check("Xoá được bộ não khác", not (BRAIN.parent / "Nao Thu Hai").exists())
@@ -405,7 +405,7 @@ if "--mac-dinh" in sys.argv:
             return any("everyday-assistants" in g for g in board("/api/db/settings/tisabot").get("goi") or [])
         except urllib.error.HTTPError:
             return False
-    check("Cài gói bên TISA BOT: mục Kết nối trên bảng tự hiện", wait(goi_tren_bang, 60))
+    check("Cài gói bên TISA Agent: mục Kết nối trên bảng tự hiện", wait(goi_tren_bang, 60))
     conn = [a for a in packs if a["kind"] == "connector"]
     check("TISA Store đủ kết nối", len(conn) >= 44, len(conn))
     check("Kết nối được cài sẵn", all(a.get("installed") or not (a.get("download") or {}).get("url") for a in conn), [a["id"] for a in conn if not a.get("installed") and (a.get("download") or {}).get("url")][:5])

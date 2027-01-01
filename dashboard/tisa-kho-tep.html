@@ -250,8 +250,8 @@ dialog p { margin-top: 6px; color: var(--mo); }
     var o = { method: body === undefined ? "GET" : "POST", credentials: "same-origin", cache: "no-store", headers: {} };
     if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
     return fetch(ten.charAt(0) === "/" ? ten : G + ten, o).then(function (r) { return r.json().catch(function () { return { ok: false, loi: "Máy chủ trả lời lạ (" + r.status + ")" }; }).then(function (j) {
-      if (r.status === 401) j = { ok: false, loi: "Phiên đăng nhập đã hết, tải lại trang TISA BOT để đăng nhập." }; return j; }); })
-      .catch(function () { return { ok: false, loi: "Không nối được TISA BOT. Kiểm tra máy còn mở không." }; });
+      if (r.status === 401) j = { ok: false, loi: "Phiên đăng nhập đã hết, tải lại trang TISA Agent để đăng nhập." }; return j; }); })
+      .catch(function () { return { ok: false, loi: "Không nối được TISA Agent. Kiểm tra máy còn mở không." }; });
   }
   var henBao = null;
   function bao(text, sai) {
@@ -274,7 +274,7 @@ dialog p { margin-top: 6px; color: var(--mo); }
   }
 
   /* ---------- mở tệp ---------- */
-  var cuaSo = null;      // cửa sổ xem của trang TISA BOT bên ngoài: rộng hơn khung này
+  var cuaSo = null;      // cửa sổ xem của trang TISA Agent bên ngoài: rộng hơn khung này
   try { cuaSo = cha && cha.TISAXemTep; } catch (e) {}
   function taiMay() { return S.may && S.moO !== "web"; }
   function tepXem(v, t) { return { path: t.p, brain: v.nao, name: t.ten, size: t.kt }; }
@@ -600,8 +600,8 @@ dialog p { margin-top: 6px; color: var(--mo); }
   }
   function veMoi() {
     var m = $("moi"), h = "";
-    if (S.gan) h = '<div class="dai-bao"><div><b>Nhìn màn hình máy đang chạy TISA BOT</b><br><span>Cửa sổ vừa mở ở đó hỏi số này, đúng thì bấm nút xác nhận.</span></div><span class="so">' + esc(S.gan.so) + '</span><button class="nut be" type="button" data-gan="thoi">Thôi</button></div>';
-    else if (S.ganDuoc && !GON && !matchMedia("(pointer:coarse)").matches && !boMoi()) h = '<div class="dai-bao"><div><b>Đang ngồi ngay máy chạy TISA BOT?</b><br><span>Bấm một lần, từ đó bấm tệp là mở thẳng trên máy, không phải tải về.</span></div><div class="nuts"><button class="nut be chinh" type="button" data-gan="bat">Đúng, bật mở thẳng</button><button class="nut be chim" type="button" data-gan="an">Không phải máy này</button></div></div>';
+    if (S.gan) h = '<div class="dai-bao"><div><b>Nhìn màn hình máy đang chạy TISA Agent</b><br><span>Cửa sổ vừa mở ở đó hỏi số này, đúng thì bấm nút xác nhận.</span></div><span class="so">' + esc(S.gan.so) + '</span><button class="nut be" type="button" data-gan="thoi">Thôi</button></div>';
+    else if (S.ganDuoc && !GON && !matchMedia("(pointer:coarse)").matches && !boMoi()) h = '<div class="dai-bao"><div><b>Đang ngồi ngay máy chạy TISA Agent?</b><br><span>Bấm một lần, từ đó bấm tệp là mở thẳng trên máy, không phải tải về.</span></div><div class="nuts"><button class="nut be chinh" type="button" data-gan="bat">Đúng, bật mở thẳng</button><button class="nut be chim" type="button" data-gan="an">Không phải máy này</button></div></div>';
     m.innerHTML = h;
   }
   function boMoi() { try { return localStorage.getItem("tisa-kho-khong-may") === "1"; } catch (e) { return false; } }

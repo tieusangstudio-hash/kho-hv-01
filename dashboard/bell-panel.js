@@ -2,7 +2,7 @@
 
    Owner, 29/11/2026: "gom chung vào và có nút lọc", then "fancy, đẹp, đơn giản và dễ hiểu", and on a phone "nhìn text
    được nhiều hơn": the three tabs (Mine / News / Filter) became ONE list grouped by day, with a filter button.
-     - Four kinds, a coloured dot each: needs you (red), job results (green), reminders (blue), news from TISA BOT (purple).
+     - Four kinds, a coloured dot each: needs you (red), job results (green), reminders (blue), news from TISA Agent (purple).
      - One column per notice: a small line (dot, kind, time, unread dot, the ... button), then the title and the line
        under it across the whole width. A notice that needs you carries its main button.
      - The ... menu holds what used to sit on the card: mark read, "useful, keep telling me" / "no need to tell me this

@@ -1,12 +1,12 @@
 # ============================================================
-# TISA BOT + 53 skill TISA cho Claude Code - cai tron goi tren Windows, mot lenh (28/11/2026)
+# TISA Agent + 53 skill TISA cho Claude Code - cai tron goi tren Windows, mot lenh (28/11/2026)
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows/cai-tisa-bot-day-du.ps1 | iex"
 #
-# 1. Cai TISA BOT ban chinh thuc, khong can bam (get-tisa-bot.ps1 voi TISA_SILENT=1).
+# 1. Cai TISA Agent ban chinh thuc, khong can bam (get-tisa-bot.ps1 voi TISA_SILENT=1).
 # 2. Chep 53 skill tu kho tieusangstudio-hash/tisa-skills vao %USERPROFILE%\.claude\skills.
 # 3. Ket noi Claude: may da dang nhap Claude Code thi dung chung, chua thi tu mo trang dang nhap.
-# 4. Cho TISA BOT len (chua len thi tu chay lai va in nhat ky), in link, tai khoan, nhac khoi dong lai.
+# 4. Cho TISA Agent len (chua len thi tu chay lai va in nhat ky), in link, tai khoan, nhac khoi dong lai.
 # ASCII only: Windows PowerShell 5.1 reads text without BOM in the ANSI codepage.
 # ============================================================
 & {
@@ -17,12 +17,12 @@
   $goc = "https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/windows"
 
   Write-Host ""
-  Write-Host "  [1/4] Cai TISA BOT (ban chinh thuc)" -ForegroundColor Cyan
+  Write-Host "  [1/4] Cai TISA Agent (ban chinh thuc)" -ForegroundColor Cyan
   $env:TISA_SILENT = "1"
   try {
     Invoke-Expression (Invoke-RestMethod "$goc/get-tisa-bot.ps1" -UseBasicParsing)
   } catch {
-    Write-Host "  [LOI] Cai TISA BOT chua xong: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  [LOI] Cai TISA Agent chua xong: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "  Sua xong chay lai dung lenh nay." -ForegroundColor Red
     return
   }
@@ -47,45 +47,45 @@
       Write-Host "    [!] Goi skill khong dung cau truc, bo qua buoc nay." -ForegroundColor Yellow
     }
   } catch {
-    Write-Host "    [!] Khong tai duoc bo skill: $($_.Exception.Message). TISA BOT van dung binh thuong." -ForegroundColor Yellow
+    Write-Host "    [!] Khong tai duoc bo skill: $($_.Exception.Message). TISA Agent van dung binh thuong." -ForegroundColor Yellow
   } finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
   }
 
   Write-Host ""
-  Write-Host "  [3/4] Ket noi Claude cho TISA BOT" -ForegroundColor Cyan
+  Write-Host "  [3/4] Ket noi Claude cho TISA Agent" -ForegroundColor Cyan
   # A fresh install put npm's folder on the user PATH, which this session has not read yet.
   $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + $env:Path
   $claudeOk = $false
   $cl = Get-Command claude -ErrorAction SilentlyContinue
   function DaDangNhap { try { $j = (& cmd /d /c "claude auth status --json" 2>$null | Out-String); return ($j -match '"loggedIn":\s*true') } catch { return $false } }
   if (-not $cl) {
-    Write-Host "    [!] Chua thay lenh claude, TISA BOT se nhac ket noi o trang Models." -ForegroundColor Yellow
+    Write-Host "    [!] Chua thay lenh claude, TISA Agent se nhac ket noi o trang Models." -ForegroundColor Yellow
   } elseif (DaDangNhap) {
     $claudeOk = $true
-    Write-Host "    OK  May da dang nhap Claude, TISA BOT dung chung, khong phai dang nhap lai" -ForegroundColor Green
+    Write-Host "    OK  May da dang nhap Claude, TISA Agent dung chung, khong phai dang nhap lai" -ForegroundColor Green
   } else {
     Write-Host "    Trinh duyet se mo trang dang nhap Claude: dang nhap roi bam Authorize (Cho phep)."
     Start-Process -FilePath $env:ComSpec -ArgumentList "/d /c claude auth login --claudeai" -WindowStyle Hidden
     for ($i = 0; $i -lt 100; $i++) { Start-Sleep -Seconds 3; if (DaDangNhap) { $claudeOk = $true; break } }
     if ($claudeOk) { Write-Host "    OK  Da ket noi Claude" -ForegroundColor Green }
-    else { Write-Host "    [!] Chua dang nhap Claude. Vao trang Models cua TISA BOT bam Ket noi Claude." -ForegroundColor Yellow }
+    else { Write-Host "    [!] Chua dang nhap Claude. Vao trang Models cua TISA Agent bam Ket noi Claude." -ForegroundColor Yellow }
   }
 
   Write-Host ""
-  Write-Host "  [4/4] Cho TISA BOT san sang" -ForegroundColor Cyan
+  Write-Host "  [4/4] Cho TISA Agent san sang" -ForegroundColor Cyan
   $dir = Join-Path $env:USERPROFILE "TISABot"
   function DangChay { try { Invoke-WebRequest -Uri "http://127.0.0.1:$port/" -UseBasicParsing -TimeoutSec 3 | Out-Null; return $true } catch { return $false } }
   $len = $false
   for ($i = 0; $i -lt 40; $i++) { if (DangChay) { $len = $true; break }; Start-Sleep -Seconds 3 }
   if (-not $len -and (Test-Path "$dir\start-tisa.vbs")) {
-    Write-Host "    TISA BOT chua len, dang chay lai..."
+    Write-Host "    TISA Agent chua len, dang chay lai..."
     Start-Process wscript.exe -ArgumentList "//nologo `"$dir\start-tisa.vbs`"" -WorkingDirectory $dir
     for ($i = 0; $i -lt 40; $i++) { if (DangChay) { $len = $true; break }; Start-Sleep -Seconds 3 }
   }
   $log = Join-Path $dir "server\tisa.log"
   if (-not $len -and (Test-Path $log)) {
-    Write-Host "    [!] TISA BOT van chua len. 25 dong cuoi nhat ky ($log):" -ForegroundColor Yellow
+    Write-Host "    [!] TISA Agent van chua len. 25 dong cuoi nhat ky ($log):" -ForegroundColor Yellow
     Get-Content $log -Tail 25 | ForEach-Object { Write-Host "      $_" }
   }
 
@@ -101,8 +101,8 @@
 
   Write-Host ""
   Write-Host "==================================================================" -ForegroundColor Green
-  if ($len) { Write-Host "  TISA BOT DA CHAY. Mo trinh duyet vao:" -ForegroundColor Green }
-  else { Write-Host "  TISA BOT dang khoi dong (lan dau co the mat them 1-2 phut). Mo trinh duyet vao:" -ForegroundColor Yellow }
+  if ($len) { Write-Host "  TISA Agent DA CHAY. Mo trinh duyet vao:" -ForegroundColor Green }
+  else { Write-Host "  TISA Agent dang khoi dong (lan dau co the mat them 1-2 phut). Mo trinh duyet vao:" -ForegroundColor Yellow }
   Write-Host "      http://127.0.0.1:$port      (hoac http://localhost:$port)"
   Write-Host ""
   Write-Host "  Dang nhap:"
@@ -117,7 +117,7 @@
   Write-Host "      (dung 1 nam, tat mo may khong bi vang ket noi)."
   Write-Host "    - Claude Code: go /ts- de thay 53 skill (mo lai Claude Code neu chua thay)."
   Write-Host ""
-  Write-Host "  NEN KHOI DONG LAI MAY MOT LAN de TISA BOT tu chay cung may va" -ForegroundColor Cyan
-  Write-Host "  Claude Code nap du skill moi. Bat lai may, TISA BOT tu mo." -ForegroundColor Cyan
+  Write-Host "  NEN KHOI DONG LAI MAY MOT LAN de TISA Agent tu chay cung may va" -ForegroundColor Cyan
+  Write-Host "  Claude Code nap du skill moi. Bat lai may, TISA Agent tu mo." -ForegroundColor Cyan
   Write-Host "==================================================================" -ForegroundColor Green
 }

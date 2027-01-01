@@ -3,9 +3,9 @@
 Học viên nối Fanpage hỏng khoảng một nửa số máy dù Đại Đấu Nối đã bấm hết các bước. Gốc rễ không nằm ở App ID hay App secret
 mà ở địa chỉ HTTPS của máy học viên:
   1. Đa số học viên dùng đường hầm nhanh (*.trycloudflare.com). Tên mới cần vài chục giây mới phân giải được trên Internet.
-     Meta gọi thử webhook ngay lúc TISA BOT đăng ký, gặp tên chưa phân giải là báo "không xác minh được URL gọi lại". Bản cũ chỉ
+     Meta gọi thử webhook ngay lúc TISA Agent đăng ký, gặp tên chưa phân giải là báo "không xác minh được URL gọi lại". Bản cũ chỉ
      thử một lần, ghi lỗi vào bảng kiểm tra rồi vẫn báo đã nối: bot im lặng, học viên làm lại từ đầu.
-  2. Đường hầm nhanh đổi địa chỉ mỗi lần TISA BOT khởi động lại. Webhook trong app Meta vẫn trỏ địa chỉ cũ đã chết, bot im
+  2. Đường hầm nhanh đổi địa chỉ mỗi lần TISA Agent khởi động lại. Webhook trong app Meta vẫn trỏ địa chỉ cũ đã chết, bot im
      lặng từ hôm sau. Bản cũ chỉ sửa khi học viên tự bấm Sửa ở Trang đã nối.
   3. Lỗi chỉ hiện thoáng qua trên màn hình, Đại Đấu Nối không đọc lại được nên đoán mò và làm lại.
 

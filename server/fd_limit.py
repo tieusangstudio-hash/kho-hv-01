@@ -1,6 +1,6 @@
 """Raise the process's soft limit on open files at startup (issue #2512, 2026-12-17).
 
-launchd starts a macOS service with a soft limit of 256 open files. A TISA BOT server with its SQLite stores, logs,
+launchd starts a macOS service with a soft limit of 256 open files. A TISA Agent server with its SQLite stores, logs,
 sockets and MCP child pipes came close to that, and past it every open failed with EMFILE ("Too many open files"),
 including reads of the JSON stores. The hard limit is far higher, and a process may raise its soft limit up to it
 without any privilege, so the server does that before anything else opens files.

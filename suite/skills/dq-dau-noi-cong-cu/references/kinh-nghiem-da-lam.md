@@ -10,7 +10,7 @@ Mục tiêu: lần sau làm nhanh và đúng hơn. Mỗi dòng là một điều
 ## Google
 - Màn hình đồng ý OAuth ở chế độ **Testing**: token làm mới chỉ sống 7 ngày. Dùng lâu thì chuyển sang In production (ứng dụng nội bộ cá nhân không cần xác minh nếu chỉ chủ dùng, Google vẫn cảnh báo "chưa được xác minh": bấm Nâng cao rồi Tiếp tục).
 - Phải thêm email của anh vào **người dùng thử** khi ở Testing, nếu không báo lỗi 403 access_denied.
-- OAuth client cho TISA BOT chọn loại **Desktop app**. Bật đúng API (Drive, Gmail, Sheets...) trong cùng dự án trước khi đăng nhập.
+- OAuth client cho TISA Agent chọn loại **Desktop app**. Bật đúng API (Drive, Gmail, Sheets...) trong cùng dự án trước khi đăng nhập.
 - Tài khoản mới tạo Google Cloud lần đầu phải **đồng ý Điều khoản Google Cloud** (tick "I agree", để trống ô Email updates) trước khi tạo được dự án hay client.
 
 ## Cloudflare
@@ -21,7 +21,7 @@ Mục tiêu: lần sau làm nhanh và đúng hơn. Mỗi dòng là một điều
 
 ## MCP
 - `claude mcp list` có kiểm sức khỏe nên chậm, chạy nền. Trạng thái "Needs authentication" nghĩa là cần đăng nhập lại ở Claude Code, không phải hỏng.
-- MCP của Claude Code chỉ dùng được khi TISA BOT chạy bằng engine Claude.
+- MCP của Claude Code chỉ dùng được khi TISA Agent chạy bằng engine Claude.
 - Meta Ads MCP chính chủ nối bằng đăng nhập OAuth; tạo chiến dịch luôn để trạng thái tạm dừng rồi hỏi anh trước khi bật.
 
 ## Trạng thái người thật
@@ -30,9 +30,9 @@ Mục tiêu: lần sau làm nhanh và đúng hơn. Mỗi dòng là một điều
 ## Meta / Fanpage (hộp Kết nối Meta, 19/11/2026)
 - Hộp có hai ô quyền thêm: "Nối cả Instagram của Trang" (instagram_basic, instagram_manage_messages, instagram_manage_comments) và "Đọc số liệu bài viết" (read_insights). App Meta tạo theo hướng dẫn chỉ có Messenger và 4 quyền Trang, nên **để trống hai ô khi nối lần đầu**. Tick mà app chưa có quyền thì Facebook báo "Invalid Scopes: read_insights" và từ chối cả lần đăng nhập (trang lỗi chỉ hiện cho chủ app). Nhắn tin, bình luận, đăng bài không cần hai ô này.
 - Muốn dùng sau: thêm quyền vào app Meta trước, rồi ở Trang đã nối bấm **Đổi token**, tick ô, đăng nhập Facebook lại, đọc bảng kiểm tra.
-- Facebook chỉ nhận địa chỉ quay về **https**. Nút Đăng nhập Facebook xám = TISA BOT đang mở bằng http mà chưa có địa chỉ https. Bật Truy cập từ xa (đường hầm) hoặc dùng tên miền riêng đã nối. Đường hầm nhanh đổi địa chỉ mỗi lần khởi động lại: dán lại Địa chỉ quay về vào Meta.
+- Facebook chỉ nhận địa chỉ quay về **https**. Nút Đăng nhập Facebook xám = TISA Agent đang mở bằng http mà chưa có địa chỉ https. Bật Truy cập từ xa (đường hầm) hoặc dùng tên miền riêng đã nối. Đường hầm nhanh đổi địa chỉ mỗi lần khởi động lại: dán lại Địa chỉ quay về vào Meta.
 - (V4.56, 13/12/2026) Chủ báo 4/10 máy bị "URL bị chặn": bản cũ dựng Địa chỉ quay về theo địa chỉ trình duyệt đang mở (IP, workers.dev, tên miền, đường hầm nhanh khác nhau). Nay mỗi máy dùng MỘT địa chỉ cho Meta (thứ tự: địa chỉ đã ghim > Trạm khi là máy chủ > tên miền riêng > đường hầm có tên > đường hầm nhanh). Luôn chép URI và Miền ứng dụng từ khung Tình huống trong hộp Kết nối Meta.
-- Sau một lần đăng nhập Facebook hỏng, trang không quay về TISA BOT. Đóng tab lỗi, bỏ tick quyền thêm, bấm Đăng nhập Facebook lại (nút tự mở lại sau 45 giây).
+- Sau một lần đăng nhập Facebook hỏng, trang không quay về TISA Agent. Đóng tab lỗi, bỏ tick quyền thêm, bấm Đăng nhập Facebook lại (nút tự mở lại sau 45 giây).
 - App chế độ Phát triển: chỉ quản trị viên, nhà phát triển, người thử nghiệm nhắn được. Chuyển Live phải hỏi anh. Sau khi nối nhớ vào Chatbot > Bot, tick kênh vào một bot và bật bot, nếu không bot im lặng.
 - (V4.06) Hộp có bảng **Kiểm tra trước khi nối** và mục **Lỗi gần đây**: đọc trước khi lên Meta và mỗi khi hỏng. Phần lớn lần hỏng trên máy học viên là đường https chưa thông (đường hầm vừa bật), thiếu một trong 8 quyền (pages_show_list, pages_messaging, pages_manage_metadata, pages_read_engagement, pages_read_user_content, pages_manage_engagement, pages_manage_posts, business_management), hoặc dán Địa chỉ quay về cũ sau khi đường hầm đổi địa chỉ. Không tạo kết nối thử, không dùng thẻ Meta Ads cho trả lời Fanpage.
 - Nối xong luôn bấm Kiểm tra ở Trang và báo theo bảng kiểm tra, không báo xong khi chưa thấy dòng nhắn tin và bình luận xanh.

@@ -2359,7 +2359,7 @@
   }
 
   // ---------- trả khung chat về bộ não chính khi rời trang ----------
-  // Khung chat là node MƯỢN của app: trang Cộng sự, trang Trò chuyện và màn TISA BOT dùng CHUNG
+  // Khung chat là node MƯỢN của app: trang Cộng sự, trang Trò chuyện và màn TISA Agent dùng CHUNG
   // một khung. Rời trang mà không làm gì thì đoạn chat với trợ lý còn nằm nguyên ở hai chỗ kia
   // - và tệ hơn hiển thị: `savedSessionId` vẫn là phiên agent:<slug>, nên tin gõ tiếp ở trang
   // Trò chuyện BAY VÀO ĐÚNG PHIÊN CỦA TRỢ LÝ. Đó là hai chức năng chat khác nhau, chủ dự án

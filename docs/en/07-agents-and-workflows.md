@@ -6,15 +6,15 @@ This is where you create specialised AI assistants (Agents) and chain them into 
 
 ## What this feature is
 
-- **An Agent** is an "AI employee" with a fixed role. Each agent has: a name, a role description, a detailed working instruction (system prompt), a list of skills it may use, a **model to run on**, and its **own memory** that accumulates over time. The model can come from **any provider you connected** on the Models page: Claude (Claude Code), ChatGPT (Codex), Grok Build CLI, Antigravity CLI, OpenRouter, Anthropic API, OpenAI, Google Gemini, Groq. The picker reads straight from your connected providers, so connecting more adds more choices. Every provider can read and write vault files and use MCP; Claude Code and Codex additionally have shell commands and can browse the web. If the chosen provider fails at runtime, TISA BOT falls back to another brain rather than leaving the agent silent. (Ollama cannot run agents yet, so it does not appear here.) An agent's model is REALLY applied when the workflow runs.
+- **An Agent** is an "AI employee" with a fixed role. Each agent has: a name, a role description, a detailed working instruction (system prompt), a list of skills it may use, a **model to run on**, and its **own memory** that accumulates over time. The model can come from **any provider you connected** on the Models page: Claude (Claude Code), ChatGPT (Codex), Grok Build CLI, Antigravity CLI, OpenRouter, Anthropic API, OpenAI, Google Gemini, Groq. The picker reads straight from your connected providers, so connecting more adds more choices. Every provider can read and write vault files and use MCP; Claude Code and Codex additionally have shell commands and can browse the web. If the chosen provider fails at runtime, TISA Agent falls back to another brain rather than leaving the agent silent. (Ollama cannot run agents yet, so it does not appear here.) An agent's model is REALLY applied when the workflow runs.
   - Safety note: when a workflow runs **automatically in the background** (the Kanban dispatcher, restricted file-tool mode), the agent uses Claude Code to keep the safe tool restrictions, even if you picked another provider. Your chosen model applies when you send a message on the **Partners** page.
-  - The one exception is an agent set to **ChatGPT**: its restricted background step really runs on ChatGPT (Codex). It can call only the step's own tool list through TISA BOT Hub, at the job's permission level; shell commands, web, sub-agents and apps outside the Hub are off, and file writes go through the Hub. If Codex is not installed or the restricted environment cannot be built, that step runs on Claude Code as before.
+  - The one exception is an agent set to **ChatGPT**: its restricted background step really runs on ChatGPT (Codex). It can call only the step's own tool list through TISA Agent Hub, at the job's permission level; shell commands, web, sub-agents and apps outside the Hub are off, and file writes go through the Hub. If Codex is not installed or the restricted environment cannot be built, that step runs on Claude Code as before.
 - **A Workflow** is a chain of steps, each handing one task to one agent. The result of a step can flow into the next. You can attach a **verification step**: another agent playing the reviewer, which by default assumes the result is wrong and must be proven otherwise; if it fails, the workflow retries a few times.
-- Every agent and workflow is stored as an **.md file in the vault** (the selected brain), so you can read them, edit them by hand, and TISA BOT can create them from chat.
+- Every agent and workflow is stored as an **.md file in the vault** (the selected brain), so you can read them, edit them by hand, and TISA Agent can create them from chat.
 
 Related: choosing an agent model in [Models & engines](10-models-and-engines.md); creating and enabling skills to assign in [Skills](06-skills.md).
 
-## Where to find it in TISA BOT
+## Where to find it in TISA Agent
 
 Open **Work > Partners** in the dashboard sidebar (port 7777 by default). The page has **Agents | Workflows** tabs. Skills and Plugins remain in Capabilities.
 
@@ -31,7 +31,7 @@ On narrow screens, use the list and details buttons to open the side drawers. Sw
 3. Edit its name, role, instructions, skills or model on the right and click **Save changes** (or Ctrl+S). The save bar stays at the bottom of the form: it says "Unsaved changes" with a yellow dot while something is unsaved, and "Saved" after.
 4. Use the new conversation button to start a separate chat with the same agent. Each agent can have several conversations; reopen recent conversations on the right to continue.
 
-Partner conversations are separate from TISA BOT's main chat history. Returning to a partner resumes its most recent conversation.
+Partner conversations are separate from TISA Agent's main chat history. Returning to a partner resumes its most recent conversation.
 
 **TISA Core's model** (from 0.402.0): TISA Core follows the main model by default, so changing the main model changes Core too. Picking another model in the model bar of any TISA Core chat pins it for **all of TISA Core**: every Core chat, new reports included, uses it until you change it. Pick **Follow the main chat's model** in the list to remove the pin.
 
@@ -40,7 +40,7 @@ Partner conversations are separate from TISA BOT's main chat history. Returning 
 From 0.403.0 TISA Core decides which notices ring (red dot on the bell, phone push, your Telegram).
 
 - Every notice belongs to a **group** (Reminders, Assistant suggestions, Questions for you, Chatbot and customers, Connections and sign-in, Incidents, Job results, Assistants reaching out, Teams, Costs, Updates, Other) and has a **level**: normal, important or urgent.
-- **By default only urgent notices ring**: reminders, questions waiting for you, a customer asking for a person, a failing chatbot, TISA BOT not usable, a change on a page you watch. The **Assistant suggestions** group rings from important by default (see Auto below). Other notices stay in the bell, under **Filtered (N)** at the end of the list. A job you gave from a chat still reports back into that chat.
+- **By default only urgent notices ring**: reminders, questions waiting for you, a customer asking for a person, a failing chatbot, TISA Agent not usable, a change on a page you watch. The **Assistant suggestions** group rings from important by default (see Auto below). Other notices stay in the bell, under **Filtered (N)** at the end of the list. A job you gave from a chat still reports back into that chat.
 - The bell's **Filter** tab: each group picks **Everything**, **Important and up**, **Urgent only** or **Off**; see the kinds with their own rule; see and **Undo** recent changes.
 - Every notice has two buttons, **Needed** and **Not needed**. To rate it with an emoji, press **Open in TISA Core**: the notice becomes a message in the TISA Core chat, and you put a Resonance emoji (👍 ❤️ 😂 😮 😢 😡) on it like on any answer, with "Should have spoken" or "Should stay quiet" if you like. TISA Core adjusts itself from it: Not needed filters that kind; Needed on a filtered notice makes that kind always ring; a group that gets many bad reactions moves one notch down. Each time, TISA Core says so in its chat.
 - A kind that rings a 3rd time within 6 hours is filtered as "repeated" for the rest of those 6 hours.
@@ -49,7 +49,7 @@ From 0.403.0 TISA Core decides which notices ring (red dot on the bell, phone pu
 
 ### Auto: assistants that suggest and remind on their own
 
-Turning **Auto** on for an assistant gives it **full access**. TISA BOT asks once when you turn it on.
+Turning **Auto** on for an assistant gives it **full access**. TISA Agent asks once when you turn it on.
 
 - **It looks around.** In its private chat with you, each time it wakes on its own the assistant uses every connected tool (email, calendar, sales, ads, web search...) within its role.
 - **It acts** when the job is within its role and you surely want it. Whatever it did is always reported.
@@ -62,12 +62,12 @@ Auto works this way in the **private chat** only. In a Team, permissions still f
 
 ### Improving itself when you ask
 
-Tell TISA BOT or an assistant "improve yourself", "rework the email skill", "improve the whole system"... and it does it with the `tisa_improve` tool:
+Tell TISA Agent or an assistant "improve yourself", "rework the email skill", "improve the whole system"... and it does it with the `tisa_improve` tool:
 
 - **Changes in the brain, with a backup.** The assistant's own role, instructions, skills and model (`agents/<slug>.md`), other assistants, skills, workflows, loops, memory and the brain's `CLAUDE.md`. Every change gets an id and a few lines showing what changed.
 - **Undo by saying so.** "Undo #12" puts the file back as it was; a file it created is removed. The undo has an id too, so it can be undone.
-- **TISA BOT's own code too.** Needs the GitHub card connected with a token that can reach `tieusangstudio-hash/tisa-bot`. The assistant attaches the repo to the chat and works on its own branch; after the turn TISA BOT checks locally, opens a PR, follows CI and merges on green (see [GitHub in chat](34-github-in-chat.md)). The Release workflow numbers the new version.
-- **It updates itself.** Once the new version is released, say "update now": TISA BOT waits for the chat turn to end, then runs exactly what the Update button runs, and rolls back by itself if the new version does not come up.
+- **TISA Agent's own code too.** Needs the GitHub card connected with a token that can reach `tieusangstudio-hash/tisa-bot`. The assistant attaches the repo to the chat and works on its own branch; after the turn TISA Agent checks locally, opens a PR, follows CI and merges on green (see [GitHub in chat](34-github-in-chat.md)). The Release workflow numbers the new version.
+- **It updates itself.** Once the new version is released, say "update now": TISA Agent waits for the chat turn to end, then runs exactly what the Update button runs, and rolls back by itself if the new version does not come up.
 
 Only **you** can order it: your own chat, or a Kanban job or reminder you set up. Auto's own wake-ups and customer-facing bots never change themselves; they only suggest. Plugins keep their own path (`tisa_plugin`, always off until you turn them on).
 
@@ -110,7 +110,7 @@ A tag is **not** a chat group: tagging adds the agent to no group chat. It also 
 | **Skills** | The skills available in the vault; tick the ones the agent may use. | Pick skills matching the role |
 | **Model** | A picker with 8 options, see the table below. | Sonnet for balance, Opus for deep reasoning, Haiku for fast and cheap |
 
-4. Click **Create agent** (for an existing agent the button says **Save changes**). If you forget the Name, TISA BOT says "Enter a name".
+4. Click **Create agent** (for an existing agent the button says **Save changes**). If you forget the Name, TISA Agent says "Enter a name".
 5. The new agent card appears in the list with a 🤖 icon, the model name and the assigned skill labels. With no skills assigned, the card reads "no skills assigned".
 
 A note on the Skills field: the list comes from the vault's skill folder. If the vault has no skills, the panel says so and notes that you can create the agent now and assign skills later. Creating skills is covered on the [Skills](06-skills.md) page.
@@ -130,18 +130,18 @@ A note on the Skills field: the list comes from the vault's skill folder. If the
 
 Under the Model field there is a note: agents run through the provider's CLI, so choosing Claude means Claude Code and choosing ChatGPT means Codex (which requires being signed into ChatGPT on the machine or VPS). Both read and write vault files and use MCP.
 
-**What "Default (per CLI)" really does:** left empty, TISA BOT takes the **auxiliary model** you set on the **Models** page first (only when that auxiliary model is a Claude model); with no Claude auxiliary model it falls back to the CLI's default. If you want an agent to always run on one specific model regardless of the global configuration, pick that model explicitly instead of leaving it empty.
+**What "Default (per CLI)" really does:** left empty, TISA Agent takes the **auxiliary model** you set on the **Models** page first (only when that auxiliary model is a Claude model); with no Claude auxiliary model it falls back to the CLI's default. If you want an agent to always run on one specific model regardless of the global configuration, pick that model explicitly instead of leaving it empty.
 
 ### An agent's own memory and run log
 
 Besides the `.md` file, each agent has two more things inside the brain's `memory/agents/<slug>/` folder:
 
-- **`MEMORY.md`, its own memory.** Every time the agent runs, TISA BOT reads this file and injects it into the agent's system prompt under the heading `# Your memory:`. This is where long-term knowledge accumulates: house conventions, a client list, mistakes it was corrected on. The file has **two writers**: you by hand, and the agent **adding to it as it runs**. At the end of a task, if it learned something reusable, the agent proposes it and TISA BOT writes it into the `## Lessons (self-learned)` section. TISA BOT holds the pen rather than the model, so there are hard rails: duplicate lessons are dropped, only the 15 newest lines are kept so the memory gets denser rather than longer, and the part you wrote by hand outside that section is never touched. That means the agent gets smarter with each use, with no bulk background job.
-- **`runs/`, the run log.** After each workflow step (verification steps included), TISA BOT appends an entry to `runs/<YYYY-MM-DD>.md` with the time, the task given and the result (trimmed). This is where you check "what did this agent do yesterday" without reopening the run panel. This raw log does not go into the brain's git history.
+- **`MEMORY.md`, its own memory.** Every time the agent runs, TISA Agent reads this file and injects it into the agent's system prompt under the heading `# Your memory:`. This is where long-term knowledge accumulates: house conventions, a client list, mistakes it was corrected on. The file has **two writers**: you by hand, and the agent **adding to it as it runs**. At the end of a task, if it learned something reusable, the agent proposes it and TISA Agent writes it into the `## Lessons (self-learned)` section. TISA Agent holds the pen rather than the model, so there are hard rails: duplicate lessons are dropped, only the 15 newest lines are kept so the memory gets denser rather than longer, and the part you wrote by hand outside that section is never touched. That means the agent gets smarter with each use, with no bulk background job.
+- **`runs/`, the run log.** After each workflow step (verification steps included), TISA Agent appends an entry to `runs/<YYYY-MM-DD>.md` with the time, the task given and the result (trimmed). This is where you check "what did this agent do yesterday" without reopening the run panel. This raw log does not go into the brain's git history.
 
 Both are ordinary text files: open, read and edit them through [File manager](05-file-manager.md). To teach an agent something, write it straight into `memory/agents/<slug>/MEMORY.md` and it knows on the next run.
 
-To be clear: this memory belongs to **one agent**; TISA BOT's shared memory about you and the business lives in `memory/MEMORY.md` and `memory/facts/`, see [Second Brain: memory, Wiki, INGEST](13-second-brain.md).
+To be clear: this memory belongs to **one agent**; TISA Agent's shared memory about you and the business lives in `memory/MEMORY.md` and `memory/facts/`, see [Second Brain: memory, Wiki, INGEST](13-second-brain.md).
 
 ### Editing or deleting an agent
 
@@ -165,7 +165,7 @@ Create at least one agent in the **Agents** tab before creating a workflow.
      - `{{prev}}` = the result of the immediately preceding step.
    - A **Verification** section (optional): pick an agent to review this step, and how many retries are allowed. Leave it at "- no verification -" if not needed. The retry count defaults to 1 and ranges from 0 to 5.
 5. Click **+ Step** to add another step.
-6. Click **Save**. If you forget the Name, TISA BOT says "Enter a name". New workflows are saved in the ready (active) state.
+6. Click **Save**. If you forget the Name, TISA Agent says "Enter a name". New workflows are saved in the ready (active) state.
 
 ### A step's header row
 
@@ -182,7 +182,7 @@ Each step has a header row, left to right:
 
 **Collapsing and expanding steps:** click the header row (an empty part, not a button or picker) to collapse or expand that step's body. Opening an existing workflow to **edit** collapses every step by default so you see the whole pipeline first; click a step to open it. A **new** workflow has only one step, so it opens expanded.
 
-Text you are typing is not lost when you collapse, reorder or delete another step; TISA BOT captures every step's content before each redraw.
+Text you are typing is not lost when you collapse, reorder or delete another step; TISA Agent captures every step's content before each redraw.
 
 ### A 2-step example
 
@@ -202,19 +202,19 @@ Select a workflow in the left column. The right column has **Edit**, **Export** 
 4. If approval is required, read the request and use the approval button on the right to continue. Errors and waiting states also appear in chat.
 5. The final result arrives in chat. The next message in the same conversation includes the previous result, so you can request a revision, such as "Keep the main points but make it shorter".
 
-**Run history** on the right lists recent runs. Select a run to inspect its details and reopen its conversation when it has a chat session. Recently run workflows move to the top of the list. In TISA BOT's main chat you can also ask "How did the latest workflow run go?" to query saved runs from Partners and Kanban.
+**Run history** on the right lists recent runs. Select a run to inspect its details and reopen its conversation when it has a chat session. Recently run workflows move to the top of the list. In TISA Agent's main chat you can also ask "How did the latest workflow run go?" to query saved runs from Partners and Kanban.
 
 Each step still writes its agent log under `memory/agents/<slug>/runs/`. After a connection loss, check run history before sending the request again to avoid duplicate runs.
 
 ## Creating agents and workflows in words (through chat)
 
-You are not required to use the form. In the chat with TISA BOT (see [Chat & voice](02-chat-and-voice.md)) you can ask in words, for example:
+You are not required to use the form. In the chat with TISA Agent (see [Chat & voice](02-chat-and-voice.md)) you can ask in words, for example:
 
 - "Create an agent that writes sales emails."
 - "Create a workflow that researches then writes an article."
 - "Add an editing step to workflow X."
 
-TISA BOT then writes the matching .md file into the vault, sets an accent-free slug, tags an agent or files a workflow in a group (reading the tags and groups already used in the brain and picking the closest), assigns sensible skills from what exists, and if a workflow references an agent that does not exist yet, creates that agent first. Afterwards TISA BOT reports briefly which files it created or edited. Return to the Partners page and they are there, with nothing else to do.
+TISA Agent then writes the matching .md file into the vault, sets an accent-free slug, tags an agent or files a workflow in a group (reading the tags and groups already used in the brain and picking the closest), assigns sensible skills from what exists, and if a workflow references an agent that does not exist yet, creates that agent first. Afterwards TISA Agent reports briefly which files it created or edited. Return to the Partners page and they are there, with nothing else to do.
 
 This is handy when you can describe the intent in words but do not want to fill in forms, or when you want to adjust several steps at once.
 
@@ -222,14 +222,14 @@ This is handy when you can describe the intent in words but do not want to fill 
 
 In the current brain layout, each agent is a file at `agents/<slug>.md` and each workflow at `workflows/<slug>.md`. The `slug` is lowercase, hyphenated and accent-free (so "viết email" becomes `viet-email`).
 
-**Older brains that have not migrated** keep those two folders at `TISA/agents/` and `TISA/workflows/`. TISA BOT detects it: if the new folder exists it uses it, otherwise it uses the old path. So if the Files page shows no `agents/` at the brain root, look inside `TISA/`.
+**Older brains that have not migrated** keep those two folders at `TISA/agents/` and `TISA/workflows/`. TISA Agent detects it: if the new folder exists it uses it, otherwise it uses the old path. So if the Files page shows no `agents/` at the brain root, look inside `TISA/`.
 
 Because they are text files, you can open them through [File manager](05-file-manager.md) to read or edit by hand. The file structure:
 
 - Agent: the frontmatter holds the name, role, tags (`tags`, a list), skill list and model; the body is the detailed system prompt. Its own memory and run log live outside this file, in `memory/agents/<slug>/`.
 - Workflow: the frontmatter holds the name, status (active or off), group (`group`), description and the list of steps (each with an agent, a task, and optionally a verifying agent plus a retry count).
 
-Editing by hand works too. Agent: write `tags: [Marketing, Writing]`; once `tags` is present (even `tags: []`) TISA BOT reads only it. An old agent file with just `group: Marketing` still reads as one Marketing tag; the first save adds `tags` and keeps `group` as the first tag so an older TISA BOT can still read it. Workflows and skills use `group`; without it they land in "Chung".
+Editing by hand works too. Agent: write `tags: [Marketing, Writing]`; once `tags` is present (even `tags: []`) TISA Agent reads only it. An old agent file with just `group: Marketing` still reads as one Marketing tag; the first save adds `tags` and keeps `group` as the first tag so an older TISA Agent can still read it. Workflows and skills use `group`; without it they land in "Chung".
 
 Edit and save a file and the Partners page picks up the new content on the next load.
 
@@ -249,7 +249,7 @@ Edit and save a file and the Partners page picks up the new content on the next 
 You can package an agent, skill or workflow into **one `.zip`** to send to someone else, and take someone else's package into your brain.
 
 - **Export:** each agent / skill / workflow card has a **⤓ Export** button that downloads a `.zip`. The package **includes dependencies** so the recipient can run it immediately: exporting a workflow includes the agents it uses and those agents' skills; exporting an agent includes its skills. **System** skills are not packaged, because every brain already has them.
-- **Safety:** on import, TISA BOT blocks unusual paths inside the package (nothing may be written outside the agent/skill/workflow folders) and limits the size to guard against malicious files. Even so, only import packages from sources you trust, because skill content is instructions the AI follows.
+- **Safety:** on import, TISA Agent blocks unusual paths inside the package (nothing may be written outside the agent/skill/workflow folders) and limits the size to guard against malicious files. Even so, only import packages from sources you trust, because skill content is instructions the AI follows.
 
 Note: an exported package only contains definition files. **An agent's memory and run log do not travel with it**, so the recipient gets the role and the skills, not the memories.
 
@@ -257,7 +257,7 @@ Note: an exported package only contains definition files. **An agent's memory an
 
 On the Teams page, a team's **⋯** menu has **Share team**: it downloads one `.team.tisa.zip` file with the team's partners, their skills, the leader and the pinned messages (as shared instructions). The file holds **no** chat history, keys, passwords, models or Auto switches; text that looks like an API key, a bot token or a `password: ...` line is replaced with `[REDACTED]` before writing.
 
-The person who receives it presses **Import team** at the top of the team list, picks the file, sees which partners and how many skills come in, and confirms. A partner already in the brain under the same name keeps the receiver's version; models and Auto are the receiver's choice afterwards. An older TISA BOT can still open the file with the Import button on the Partners page (it then adds the partners without building the team).
+The person who receives it presses **Import team** at the top of the team list, picks the file, sees which partners and how many skills come in, and confirms. A partner already in the brain under the same name keeps the receiver's version; models and Auto are the receiver's choice afterwards. An older TISA Agent can still open the file with the Import button on the Partners page (it then adds the partners without building the team).
 
 Every chat turn that creates, edits or removes a schedule, loop, partner, workflow or skill also leaves a small line under the answer ("Created schedule: ..."). New items get an **Undo** button: it cancels the schedule or deletes the loop, partner, workflow or skill just created.
 
@@ -287,7 +287,7 @@ The Team tab has a **Department mandate** section. Older teams have none, so not
 - **Scope**, **observe every**, **observations per day**, **jobs it may open per day**, and **stop opening jobs at N open jobs**.
 - For each kind of opportunity (documents changed, Kanban job failed, check command failing, connection down) pick: **Only record it**, **Propose it to me**, **Open a job, wait for my approval** or **Open the job itself**.
 
-TISA BOT reads the sources with code, no model. A source it cannot read shows as **missing** with the reason; no problem is made up. A change becomes an **opportunity** with its source, data version, a reason tied to the outcome and the benefit. The same data never opens twice, an opportunity you **Skip** only returns when the data changes, each source has a cooldown, and a proposal left for 48 hours expires. Past the day's job budget or the open-job limit it only proposes.
+TISA Agent reads the sources with code, no model. A source it cannot read shows as **missing** with the reason; no problem is made up. A change becomes an **opportunity** with its source, data version, a reason tied to the outcome and the benefit. The same data never opens twice, an opportunity you **Skip** only returns when the data changes, each source has a cooldown, and a proposal left for 48 hours expires. Past the day's job budget or the open-job limit it only proposes.
 
 A job the mandate opens carries the trace (mandate, version, observation, opportunity) in its request, and its outside actions still go through the approval gate. **Pause** stops observing; **Revoke** cancels the mandate's jobs that have not started and closes open proposals. Every edit is a new version with history.
 
@@ -301,7 +301,7 @@ On the Jobs tab, a waiting or running job has an **Acceptance** button to set cr
 - `cmd: pytest -q`: a check command must exit 0 (runs at the Coding page's auto level).
 - `confirm: reports/week.md`: you confirm it yourself.
 
-When a member hands in the result, TISA BOT checks the product itself (the files) against each criterion: **pass**, **fail** or **unclear**, with evidence (path, sha256 hash, size, modified time). A model's opinion is never the verdict.
+When a member hands in the result, TISA Agent checks the product itself (the files) against each criterion: **pass**, **fail** or **unclear**, with evidence (path, sha256 hash, size, modified time). A model's opinion is never the verdict.
 
 - All pass: only then is the job **done**.
 - A criterion fails: that member gets a fix step saying what failed. Past the fix rounds (2 by default) the job stops at **did not meet the criteria**; edit the job to try again.
@@ -311,13 +311,13 @@ Editing the job voids the old evidence. After acceptance, editing a product file
 
 ## Give a Team a job straight from chat (from 0.357.0)
 
-You do not need to open the Teams page to give a Team a job. Tell TISA BOT in the web chat, Telegram or Zalo, for example "have the Content team write 3 posts about fish sauce", and TISA BOT picks the right Team of the open brain and gives it **one job**. The job runs exactly as if you had given it on the Teams page: the leader coordinates, with the Team's queue, acceptance and history.
+You do not need to open the Teams page to give a Team a job. Tell TISA Agent in the web chat, Telegram or Zalo, for example "have the Content team write 3 posts about fish sauce", and TISA Agent picks the right Team of the open brain and gives it **one job**. The job runs exactly as if you had given it on the Teams page: the leader coordinates, with the Team's queue, acceptance and history.
 
 - **The result comes back to the chat you asked in**: when the job is done, cancelled, blocked or waiting for your decision. One message per state, and always a copy in the inbox.
-- **DONE is not PASSED**: the message says whether the job passed acceptance. When the Team has no acceptance check, TISA BOT says plainly that nobody confirmed a pass.
-- **Approvals stay yours**: a job that needs your approval or acceptance still stops on the job card in Teams. TISA BOT only reports, it never approves for you.
-- **No duplicates**: if TISA BOT repeats the same request, there is still one job. In the team chat that message carries a "via TISA Core" label.
-- Ask "how is that job going" and TISA BOT reads back the job's state, result and acceptance.
+- **DONE is not PASSED**: the message says whether the job passed acceptance. When the Team has no acceptance check, TISA Agent says plainly that nobody confirmed a pass.
+- **Approvals stay yours**: a job that needs your approval or acceptance still stops on the job card in Teams. TISA Agent only reports, it never approves for you.
+- **No duplicates**: if TISA Agent repeats the same request, there is still one job. In the team chat that message carries a "via TISA Core" label.
+- Ask "how is that job going" and TISA Agent reads back the job's state, result and acceptance.
 
 Only the owner (or background work the owner scheduled) can give a Team a job. Customer bots, a Team of another brain, or a step of the Team's own job are refused before any job is created.
 
@@ -338,5 +338,5 @@ Only the owner (or background work the owner scheduled) can give a Team a job. C
 - [Plugins](20-plugins.md) - an item in the Capabilities group, for tools that run real code.
 - [Models & engines](10-models-and-engines.md) - picking the main model, the auxiliary model and the providers.
 - [Work / Kanban](21-kanban-work.md) - where workflows run automatically in the background per task.
-- [Second Brain: memory, Wiki, INGEST](13-second-brain.md) - telling an agent's private memory apart from TISA BOT's shared memory.
+- [Second Brain: memory, Wiki, INGEST](13-second-brain.md) - telling an agent's private memory apart from TISA Agent's shared memory.
 - [File manager](05-file-manager.md) - opening and hand-editing agent, workflow and memory files.

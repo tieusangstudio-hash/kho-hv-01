@@ -1,6 +1,6 @@
 # Nguồn phương pháp và giấy phép
 
-Phương pháp trong bộ này viết lại bằng tiếng Việt cho người dùng TISA BOT, có dựa trên:
+Phương pháp trong bộ này viết lại bằng tiếng Việt cho người dùng TISA Agent, có dựa trên:
 
 - **social-media-research-skills** của ScrapeCreators, giấy phép MIT, https://github.com/ScrapeCreators/social-media-research-skills
   Dùng ý của sáu skill: outlier-post-finder (so với mức giữa của kênh), comment-mining, competitor-social-research, product-demand-research, trend-discovery, transcript-intelligence. Bản gốc gọi một dịch vụ trả phí khác; bản này thay bằng công cụ `tisa_nghien_cuu`. Toàn văn giấy phép: `LICENSE-social-media-research-skills.txt`.

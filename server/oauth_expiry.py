@@ -1,7 +1,7 @@
-"""Remind the owner before a sign-in TISA BOT cannot renew runs out (issue #1926 follow-up).
+"""Remind the owner before a sign-in TISA Agent cannot renew runs out (issue #1926 follow-up).
 
 Most OAuth connections carry a refresh token and stay signed in on their own. Some do not: the Facebook Pages and Meta
-Ads connections hold a ~60-day token that Meta lets TISA BOT re-exchange only while it is still valid, and often with the
+Ads connections hold a ~60-day token that Meta lets TISA Agent re-exchange only while it is still valid, and often with the
 same end date. When it ran out the Page tools just failed with "Session has expired", weeks after anyone looked.
 
 `connect_health.check_one` (the periodic health sweep, every few minutes, and the Check button) calls `review` for every
@@ -42,7 +42,7 @@ def due(info: dict, now: float = None) -> bool:
 
 
 def card_fields(info: dict, now: float = None) -> dict:
-    """What the Connections card shows: the end date of a sign-in TISA BOT cannot renew, and whether it is close."""
+    """What the Connections card shows: the end date of a sign-in TISA Agent cannot renew, and whether it is close."""
     if not info or info.get("renewable") or not info.get("expires_at"):
         return {}
     return {"expires_at": float(info["expires_at"]), "expires_soon": due(info, now)}
@@ -78,9 +78,9 @@ def notice_text(label: str, expires_at: float, now: float = None) -> tuple:
         n = max(1, int(left + 0.999))
         title = localefmt.chu(f"Đăng nhập {name} sắp hết hạn", f"{name} sign-in expires soon")
         body = localefmt.chu(
-            f"Phiên đăng nhập của {name} sẽ hết hạn sau {n} ngày ({day}) và TISA BOT không tự gia hạn được. "
+            f"Phiên đăng nhập của {name} sẽ hết hạn sau {n} ngày ({day}) và TISA Agent không tự gia hạn được. "
             "Mở trang Kết nối, bấm Kết nối lại trên thẻ này trước ngày đó để không bị gián đoạn.",
-            f"The {name} sign-in expires in {n} days ({day}) and TISA BOT cannot renew it on its own. "
+            f"The {name} sign-in expires in {n} days ({day}) and TISA Agent cannot renew it on its own. "
             "Open the Connections page and click Reconnect on its card before then to avoid a gap.")
     return title, body
 

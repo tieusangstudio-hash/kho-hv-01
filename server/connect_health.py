@@ -30,13 +30,13 @@ _task = None
 _main_loop = None       # the event loop `start()` ran on; a worker thread hands the owner notice to it (`_send`)
 
 # tisa-zalo starts by signing in with the session saved in its folder, and when Zalo turns that session down it says
-# nothing about why: the server only stops with "Not logged in. Run: tisa-zalo login". TISA BOT can still tell whether a
+# nothing about why: the server only stops with "Not logged in. Run: tisa-zalo login". TISA Agent can still tell whether a
 # session was saved at all, and both cases have one fix, a new QR scan from the card's Reconnect (zalo_login renews the
 # connection in place).
 ZALO_SIGNED_OUT = ("Zalo đã đăng xuất phiên của tài khoản này (phiên hết hạn, đăng xuất trên điện thoại, hoặc vừa đăng "
                    "nhập Zalo Web/PC ở nơi khác). Bấm Kết nối lại rồi quét mã QR bằng đúng nick này: kết nối và các bot "
-                   "đang gắn được giữ nguyên. Máy chạy TISA BOT vừa mất mạng thì bấm Kiểm tra trước.")
-ZALO_NO_SESSION = ("Kết nối Zalo này chưa có phiên đăng nhập trên máy chạy TISA BOT (thư mục phiên trống). Bấm Kết nối lại "
+                   "đang gắn được giữ nguyên. Máy chạy TISA Agent vừa mất mạng thì bấm Kiểm tra trước.")
+ZALO_NO_SESSION = ("Kết nối Zalo này chưa có phiên đăng nhập trên máy chạy TISA Agent (thư mục phiên trống). Bấm Kết nối lại "
                    "rồi quét mã QR: kết nối và các bot đang gắn được giữ nguyên.")
 
 # Bản tiếng Anh của các câu cố định bên dưới. `_state` và `_engines` vẫn GIỮ câu tiếng Việt
@@ -46,8 +46,8 @@ ZALO_NO_SESSION = ("Kết nối Zalo này chưa có phiên đăng nhập trên m
 _EN = {
     "Hết phiên đăng nhập - bấm Kết nối lại để đăng nhập lại.":
         "Signed out - click Reconnect to sign in again.",
-    "Không khởi động được trình kết nối trên máy chạy TISA BOT.":
-        "Could not start the connector on the machine running TISA BOT.",
+    "Không khởi động được trình kết nối trên máy chạy TISA Agent.":
+        "Could not start the connector on the machine running TISA Agent.",
     "Dịch vụ không phản hồi - có thể do mạng hoặc máy chủ dịch vụ.":
         "The service is not responding - possibly the network or the service's server.",
     "Lỗi không rõ": "Unknown error",
@@ -72,27 +72,27 @@ _EN = {
         "Still starting (a first run may be downloading its package) - not an error yet. Wait a "
         "moment, then click Check.",
     "Gói cài đặt của trình kết nối bị thiếu file (cài dở). Chờ khoảng hai phút rồi bấm Kiểm tra "
-    "để TISA BOT dọn bản hỏng và cài lại.":
+    "để TISA Agent dọn bản hỏng và cài lại.":
         "The connector's installed package is missing files (an interrupted install). Wait about "
-        "two minutes, then click Check and TISA BOT removes the broken copy and installs it again.",
-    "Bộ nhớ đệm npm của trình kết nối còn danh sách phiên bản cũ. Bấm Kiểm tra để TISA BOT tải "
+        "two minutes, then click Check and TISA Agent removes the broken copy and installs it again.",
+    "Bộ nhớ đệm npm của trình kết nối còn danh sách phiên bản cũ. Bấm Kiểm tra để TISA Agent tải "
     "lại danh sách mới.":
-        "The connector's npm cache holds an old list of package versions. Click Check and TISA BOT "
+        "The connector's npm cache holds an old list of package versions. Click Check and TISA Agent "
         "fetches a fresh one.",
     ZALO_SIGNED_OUT:
         "Zalo signed this account's session out (it ran out, the phone signed it out, or Zalo Web/PC was just signed "
         "in somewhere else). Click Reconnect and scan the QR code with this same account: the connection and the bots "
-        "on it stay as they are. If the machine running TISA BOT just lost its network, click Check first.",
+        "on it stay as they are. If the machine running TISA Agent just lost its network, click Check first.",
     ZALO_NO_SESSION:
-        "This Zalo connection has no saved sign-in on the machine running TISA BOT (its session folder is empty). Click "
+        "This Zalo connection has no saved sign-in on the machine running TISA Agent (its session folder is empty). Click "
         "Reconnect and scan the QR code: the connection and the bots on it stay as they are.",
-    "Composio từ chối consumer key mà TISA BOT đang dùng. Vào Composio "
+    "Composio từ chối consumer key mà TISA Agent đang dùng. Vào Composio "
     "For You → Connect my agent, lấy key ck_*, nhập vào thẻ Composio "
-    "trong TISA BOT rồi bấm Kết nối hoặc Kết nối lại. Kết nối lại riêng "
+    "trong TISA Agent rồi bấm Kết nối hoặc Kết nối lại. Kết nối lại riêng "
     "Calendar không thay đổi key này.":
-        "Composio rejected the consumer key TISA BOT is using. In Composio go to "
+        "Composio rejected the consumer key TISA Agent is using. In Composio go to "
         "For You → Connect my agent, get a ck_* key, enter it on the Composio card "
-        "in TISA BOT, then click Connect or Reconnect. Reconnecting only "
+        "in TISA Agent, then click Connect or Reconnect. Reconnecting only "
         "Calendar does not change this key.",
 }
 
@@ -168,9 +168,9 @@ def classify_error(err: str, conn=None) -> tuple[str, str]:
     low = (err or "").lower()
     if (conn or {}).get("connector_id") == "composio" and (
             _has_status(low, "401") or "bearer token rejected" in low):
-        message = ("Composio từ chối consumer key mà TISA BOT đang dùng. Vào Composio "
+        message = ("Composio từ chối consumer key mà TISA Agent đang dùng. Vào Composio "
                    "For You → Connect my agent, lấy key ck_*, nhập vào thẻ Composio "
-                   "trong TISA BOT rồi bấm Kết nối hoặc Kết nối lại. Kết nối lại riêng "
+                   "trong TISA Agent rồi bấm Kết nối hoặc Kết nối lại. Kết nối lại riêng "
                    "Calendar không thay đổi key này.")
         return "auth", message
     if "mcp.facebook.com" in str((conn or {}).get("url") or "") and (_has_status(low, "401", "403") or "restricted to certain users" in low):
@@ -187,26 +187,26 @@ def classify_error(err: str, conn=None) -> tuple[str, str]:
         # "Wait about two minutes": npx_cache leaves a folder touched in the last QUIET_SECONDS
         # alone (it may still be mid-install), so a Check right away would repair nothing.
         return "install", ("Gói cài đặt của trình kết nối bị thiếu file (cài dở). Chờ khoảng hai "
-                           "phút rồi bấm Kiểm tra để TISA BOT dọn bản hỏng và cài lại.")
+                           "phút rồi bấm Kiểm tra để TISA Agent dọn bản hỏng và cài lại.")
     # npm trusted an old cached package list (`--prefer-offline`) and found no version for a range the package now
     # asks for (#2273). The failed start already made the next one fetch fresh metadata (npx_cache.want_online).
     import npx_cache
     # Only a connection started with `--prefer-offline` gets the fresh start; elsewhere ETARGET means the version is gone.
     if npx_cache.stale_metadata(low) and _is_npx(conn) and "--prefer-offline" in ((conn or {}).get("args") or []):
-        return "install", ("Bộ nhớ đệm npm của trình kết nối còn danh sách phiên bản cũ. Bấm Kiểm tra để TISA BOT tải "
+        return "install", ("Bộ nhớ đệm npm của trình kết nối còn danh sách phiên bản cũ. Bấm Kiểm tra để TISA Agent tải "
                            "lại danh sách mới.")
     if any(s in low for s in _SPAWN_HINTS):
-        return "spawn", "Không khởi động được trình kết nối trên máy chạy TISA BOT."
+        return "spawn", "Không khởi động được trình kết nối trên máy chạy TISA Agent."
     if _has_status(low, *_NET_STATUS) or any(s in low for s in _NET_HINTS):
         return "net", "Dịch vụ không phản hồi - có thể do mạng hoặc máy chủ dịch vụ."
     return "unknown", (err or "Lỗi không rõ").strip()[:160]
 
 
-_CHU_TAM = "Chưa gia hạn được đăng nhập vì mạng hoặc dịch vụ đang bận. TISA BOT tự thử lại, chưa cần đăng nhập lại."
-_CHU_KHAC = "Một bản TISA BOT khác trên máy này đang giữ đăng nhập này. Dùng bản đó, hoặc bấm Kết nối lại để bản này giữ."
-_EN[_CHU_TAM] = ("Could not renew the sign-in because the network or the service is busy. TISA BOT will retry by itself, no need to "
+_CHU_TAM = "Chưa gia hạn được đăng nhập vì mạng hoặc dịch vụ đang bận. TISA Agent tự thử lại, chưa cần đăng nhập lại."
+_CHU_KHAC = "Một bản TISA Agent khác trên máy này đang giữ đăng nhập này. Dùng bản đó, hoặc bấm Kết nối lại để bản này giữ."
+_EN[_CHU_TAM] = ("Could not renew the sign-in because the network or the service is busy. TISA Agent will retry by itself, no need to "
                  "sign in again yet.")
-_EN[_CHU_KHAC] = "Another TISA BOT on this machine holds this sign-in. Use that one, or click Reconnect to move it here."
+_EN[_CHU_KHAC] = "Another TISA Agent on this machine holds this sign-in. Use that one, or click Reconnect to move it here."
 
 
 def _doi_loi_oauth(conn, kind: str, msg: str) -> tuple[str, str]:
@@ -272,7 +272,7 @@ async def _check_one(conn, pool=None) -> dict:
                            message="Chưa hoàn tất đăng nhập - bấm Kết nối lại để đăng nhập.")
                 _state[conn["id"]] = rec
                 return rec
-            # A sign-in TISA BOT cannot renew (Meta's ~60-day token): its end date goes on the card, and the owner is
+            # A sign-in TISA Agent cannot renew (Meta's ~60-day token): its end date goes on the card, and the owner is
             # reminded in the bell before it runs out (issue #1926 follow-up, oauth_expiry.py).
             import oauth_expiry
             rec.update(await oauth_expiry.review(conn["id"], conn.get("label") or "", oauth_mcp))
@@ -283,12 +283,12 @@ async def _check_one(conn, pool=None) -> dict:
                 rec.update(kind="auth", thieu_quyen=True,
                            message="Thiếu quyền: " + ", ".join(oauth_mcp.short_scopes(missing))
                                    + " - bấm Kết nối lại và tick đủ mọi ô quyền. Google không"
-                                   " hiện ô tick nào (quyền cũ đã cấp) thì gỡ TISA BOT tại"
+                                   " hiện ô tick nào (quyền cũ đã cấp) thì gỡ TISA Agent tại"
                                    " myaccount.google.com/permissions rồi kết nối lại.",
                            message_en="Missing permissions: "
                                       + ", ".join(oauth_mcp.short_scopes(missing))
                                       + " - click Reconnect and tick every permission box. If Google"
-                                      " shows no boxes (old permissions already granted), remove TISA BOT at"
+                                      " shows no boxes (old permissions already granted), remove TISA Agent at"
                                       " myaccount.google.com/permissions and reconnect.")
                 _state[conn["id"]] = rec
                 return rec
@@ -466,12 +466,12 @@ ENGINE_FIX = {
     "claude": "Vào trang Models để kết nối lại, rồi bấm \"Chuyển sang token dài hạn\" để tắt mở máy không bị văng nữa.",
     "codex": "Vào trang Models để kết nối lại ChatGPT.",
 }
-ENGINE_FIX_DEFAULT = "Vào trang Models để kết nối và sử dụng TISA BOT."
+ENGINE_FIX_DEFAULT = "Vào trang Models để kết nối và sử dụng TISA Agent."
 ENGINE_FIX_EN = {
     "claude": "Go to the Models page to reconnect, then press \"Switch to a long-lived token\" so restarting the machine never drops it.",
     "codex": "Go to the Models page to reconnect ChatGPT.",
 }
-ENGINE_FIX_DEFAULT_EN = "Go to the Models page to connect and use TISA BOT."
+ENGINE_FIX_DEFAULT_EN = "Go to the Models page to connect and use TISA Agent."
 
 
 _ENGINE_NOTICE_FILE = "engine_down_notified.json"   # in STATE_DIR (0.402.0)
@@ -485,7 +485,7 @@ def _engine_notice_path():
 
 def _engine_notified_saved() -> dict:
     """{engine name: time} of the down notices already sent and not yet followed by a recovery (0.402.0). Kept on disk
-    so a restart while an engine is still down does not send the same "TISA BOT is not usable" notice again."""
+    so a restart while an engine is still down does not send the same "TISA Agent is not usable" notice again."""
     try:
         d = json.loads(_engine_notice_path().read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
@@ -496,7 +496,7 @@ def _engine_notified_saved() -> dict:
 def _engine_notified_set(name: str, on: bool) -> None:
     # Under a lock and written whole (2026-11-13): the periodic probe now runs on a worker thread while a chat turn
     # can report an engine on the event loop, and a half-written file read by the other one would send the same
-    # "TISA BOT is not usable" notice twice.
+    # "TISA Agent is not usable" notice twice.
     with _notice_lock:
         d = _engine_notified_saved()
         if bool(d.get(name)) == on:
@@ -532,7 +532,7 @@ def _set_engine(name, ok, message="", source="probe"):
     if not ok and not rec["notified"] and on_engine_down:
         # Chỉ báo Telegram khi bộ não này ĐANG là Main Model. Đèn của bộ não khác (vd lượt
         # chạy việc nền bằng Claude phát hiện mất đăng nhập trên máy Main Codex) vẫn được
-        # ghi lại, nhưng câu "TISA BOT chưa dùng được" là SAI với người dùng đó - việc nền đã
+        # ghi lại, nhưng câu "TISA Agent chưa dùng được" là SAI với người dùng đó - việc nền đã
         # tự chạy tiếp bằng bộ não chat (_FallbackChain, 0.43.3).
         try:
             if name not in engines_in_use():
@@ -542,15 +542,15 @@ def _set_engine(name, ok, message="", source="probe"):
         rec["notified"] = True
         _engine_notified_set(name, True)
         try:
-            # Nói theo góc NGƯỜI DÙNG: với họ chỉ có một sự thật là chưa dùng được TISA BOT,
+            # Nói theo góc NGƯỜI DÙNG: với họ chỉ có một sự thật là chưa dùng được TISA Agent,
             # và một việc phải làm. Tên engine để trong ngoặc cho ai cần đi tra, không đặt
             # lên đầu câu.
             import localefmt
             coro = on_engine_down(localefmt.chu(
-                "⚠ TISA BOT chưa dùng được: chưa kết nối được Model AI. "
+                "⚠ TISA Agent chưa dùng được: chưa kết nối được Model AI. "
                 + ENGINE_FIX.get(name, ENGINE_FIX_DEFAULT)
                 + f" (chi tiết: {name} - {message})",
-                "⚠ TISA BOT is not usable yet: no AI model is connected. "
+                "⚠ TISA Agent is not usable yet: no AI model is connected. "
                 + ENGINE_FIX_EN.get(name, ENGINE_FIX_DEFAULT_EN)
                 + f" (details: {name} - {_EN.get(message) or message})"))
             if asyncio.iscoroutine(coro):
@@ -581,7 +581,7 @@ def flag_engine_auth_error(name, raw) -> bool:
 
     0.402.0: only a short error line counts (`looks_like_error_line`). The engine passes the result of every turn, so
     a normal answer that quoted "not logged in" or "invalid api key" used to light the red light and tell the owner
-    that TISA BOT is not usable. The check lives here, not in the engine: `claude_sdk_engine.py` is part of the pinned
+    that TISA Agent is not usable. The check lives here, not in the engine: `claude_sdk_engine.py` is part of the pinned
     improvement profile (`improvement_claude.PROFILE_SOURCES`)."""
     if not looks_like_error_line(raw):
         return False
@@ -680,7 +680,7 @@ def engines_in_use() -> set:
 
     Model việc nền KHÔNG soi ở đây nữa (0.47.4). Từ 0.43.3 việc nền có _FallbackChain:
     Claude không sẵn sàng thì nó tự chạy bằng chính bộ não chat - tức 'model việc nền
-    chưa đăng nhập' KHÔNG còn nghĩa là 'TISA BOT chưa dùng được'. Trong khi đó banner đọc
+    chưa đăng nhập' KHÔNG còn nghĩa là 'TISA Agent chưa dùng được'. Trong khi đó banner đọc
     đúng nghĩa đen như vậy, và trong một ngày (27/08) đã hai lần bắt oan máy Main Model
     Codex chỉ vì cấu hình việc nền còn trỏ một model Claude (bản đầu lọc mỗi ca
     'anthropic-cli + model rỗng' của nút Về mặc định - vẫn sót ca chọn hẳn haiku theo
@@ -689,7 +689,7 @@ def engines_in_use() -> set:
 
     2026-12-03: the card a chat turn RUNS on, not the card saved as MAIN (`chat_route`). A machine with OpenRouter
     connected and Claude Code installed but never signed in had Claude Code as MAIN (the app's default): the bar said
-    "No AI model connected" and the owner was told TISA BOT was not usable, while every turn ran on OpenRouter. The light
+    "No AI model connected" and the owner was told TISA Agent was not usable, while every turn ran on OpenRouter. The light
     now means what the bar says: no card can take a chat turn."""
     try:
         import config as _cfg
@@ -943,9 +943,9 @@ async def startup_smoke(version: str = "", pool=None, retry_after: float | None 
                            for f in failed[:5])
             try:
                 coro = notify(localefmt.chu(
-                    f"⚠ Sau khi TISA BOT khởi động lại{ban}, {len(failed)} kết nối chưa chạy: {vi}. "
+                    f"⚠ Sau khi TISA Agent khởi động lại{ban}, {len(failed)} kết nối chưa chạy: {vi}. "
                     "Mở trang Kết nối và bấm Kiểm tra.",
-                    f"⚠ After TISA BOT restarted{ver}, {len(failed)} connection(s) are not working: "
+                    f"⚠ After TISA Agent restarted{ver}, {len(failed)} connection(s) are not working: "
                     f"{en}. Open the Connections page and click Check."))
                 if asyncio.iscoroutine(coro):
                     await coro

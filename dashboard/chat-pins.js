@@ -25,7 +25,7 @@
   function area() { return document.getElementById("chatArea"); }
   function bar() { var a = area(); return a ? a.querySelector(":scope > .chat-pinbar") : null; }
 
-  // Who wrote a pin: the partner open on the Partners page, else TISA BOT.
+  // Who wrote a pin: the partner open on the Partners page, else TISA Agent.
   function who(p) {
     if (p.role === "user") return tw("ht.ban");
     var W = window.TISAWorkspace;

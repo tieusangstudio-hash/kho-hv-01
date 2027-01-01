@@ -121,7 +121,7 @@ def _goi_may(may: dict, method: str, duong: str, body=None, cho=30) -> dict:
         except ValueError:
             d = {}
         if not d.get("loi") and e.code in (401, 404, 405):   # máy kia còn bản cũ: chưa có đường nhận việc
-            raise ValueError("Máy %s chưa có bản TISA BOT mới nên chưa nhận việc từ máy khác được. Cập nhật TISA BOT trên máy đó rồi thử lại."
+            raise ValueError("Máy %s chưa có bản TISA Agent mới nên chưa nhận việc từ máy khác được. Cập nhật TISA Agent trên máy đó rồi thử lại."
                              % (may.get("ten") or ""))
         raise ValueError(d.get("loi") or "Máy %s trả lỗi %s" % (may.get("ten") or "", e.code))
     except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -153,7 +153,7 @@ def _goi_may_tho(may: dict, method: str, duong: str, than: bytes = b"", cho=60):
         except ValueError:
             d = {}
         if not d.get("loi") and e.code in (401, 404, 405):
-            raise ValueError("Máy %s chưa có bản TISA BOT mới nên chưa nhận tệp từ máy khác được. Cập nhật TISA BOT trên máy đó rồi thử lại."
+            raise ValueError("Máy %s chưa có bản TISA Agent mới nên chưa nhận tệp từ máy khác được. Cập nhật TISA Agent trên máy đó rồi thử lại."
                              % (may.get("ten") or ""))
         if e.code == 413:
             raise ValueError("Tệp quá lớn để gửi qua đường hầm (tối đa 95MB mỗi tệp).")
@@ -189,7 +189,7 @@ def _tep_hop_le(duong: str) -> str:
     except Exception:  # noqa: BLE001
         pass
     if not p.is_file() or not any(p == g or g in p.parents for g in goc):
-        raise ValueError("Tệp %s không nằm trong chỗ tải lên của TISA BOT nên không gửi đi được." % p.name)
+        raise ValueError("Tệp %s không nằm trong chỗ tải lên của TISA Agent nên không gửi đi được." % p.name)
     return str(p)
 
 
@@ -407,7 +407,7 @@ def _bo_mach(M, phien: str, ag) -> None:
 
 
 async def _chay(v: dict, brain: str, ag) -> None:
-    import main as M        # lõi TISA BOT (uvicorn chạy main:app): dùng đúng đường của /chat
+    import main as M        # lõi TISA Agent (uvicorn chạy main:app): dùng đúng đường của /chat
 
     async def tien_do(s):
         s = str(s or "").strip()
@@ -429,7 +429,7 @@ async def _chay(v: dict, brain: str, ag) -> None:
             p = M._cli_payload(out, _key)
         if _rong(p):
             p = {"ok": False, "text": "Máy này chạy việc 2 lần nhưng AI không trả lời chữ nào. Thường do engine trên máy này chưa đăng nhập, hết hạn mức, "
-                                      "hoặc model đã chọn cho cộng sự không chạy được. Mở TISA BOT trên máy này, hỏi thử một câu ở Hỏi nhanh để xem lỗi cụ thể."}
+                                      "hoặc model đã chọn cho cộng sự không chạy được. Mở TISA Agent trên máy này, hỏi thử một câu ở Hỏi nhanh để xem lỗi cụ thể."}
         v.update({"trang_thai": "xong" if p.get("ok") else "loi", "tra_loi": p.get("text") or "", "tep": p.get("files") or [],
                   "loi": "" if p.get("ok") else (p.get("text") or "Lỗi không rõ")[:500], "tien_do": "Xong"})
     except Exception as e:  # noqa: BLE001 - lỗi phải về tới máy giao việc

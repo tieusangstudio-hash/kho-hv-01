@@ -309,7 +309,7 @@
   function tisaLyDo() {
     if (tisaMuc.max < 0) return "";
     if (tisaMuc.max <= 2) return "Micro không thu được âm thanh nào (mức 0%). Micro đang tắt tiếng, chọn nhầm thiết bị, hoặc đang bị cuộc gọi/ứng dụng khác chiếm. Kiểm tra micro trong Cài đặt của Chrome và của máy rồi thử lại.";
-    return "Micro có thu được tiếng (mức " + Math.min(100, Math.round(tisaMuc.max * 100 / 128)) + "%) nhưng chưa nhận ra chữ. Anh nói rõ và chậm hơn một chút, hoặc kiểm tra TISA BOT đã đăng nhập ChatGPT (hoặc có khóa nghe) ở trang Models.";
+    return "Micro có thu được tiếng (mức " + Math.min(100, Math.round(tisaMuc.max * 100 / 128)) + "%) nhưng chưa nhận ra chữ. Anh nói rõ và chậm hơn một chút, hoặc kiểm tra TISA Agent đã đăng nhập ChatGPT (hoặc có khóa nghe) ở trang Models.";
   }
   var earKind = storedEar();   // cached answer of GET /voice/ear: "upload", "" (none) or null (not asked yet)
   var earAt = 0;        // asked again after a minute, so a key added on the Models page counts without a reload

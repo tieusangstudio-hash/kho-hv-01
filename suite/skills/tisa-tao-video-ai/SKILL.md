@@ -54,7 +54,7 @@ Skill này gồm 2 lớp:
 - Kho font, nhạc, hiệu ứng âm thanh của TISA: `references/tisa/kho-data.md`.
 
 ## Chạy ở nền tảng nào thì làm được gì
-Đọc `references/tisa/nen-tang.md` khi bắt đầu phiên nếu chưa rõ đang chạy ở đâu. Tóm tắt: Claude Code / Codex trên máy tính và cộng sự TISA BOT làm được trọn gói. Claude trên web, ChatGPT: lên kịch bản, viết prompt, tạo ảnh bằng công cụ có sẵn của nền tảng, giao "gói sản xuất" để học viên tự bấm, dựng nhẹ nếu có môi trường chạy code.
+Đọc `references/tisa/nen-tang.md` khi bắt đầu phiên nếu chưa rõ đang chạy ở đâu. Tóm tắt: Claude Code / Codex trên máy tính và cộng sự TISA Agent làm được trọn gói. Claude trên web, ChatGPT: lên kịch bản, viết prompt, tạo ảnh bằng công cụ có sẵn của nền tảng, giao "gói sản xuất" để học viên tự bấm, dựng nhẹ nếu có môi trường chạy code.
 
 ## Sau mỗi video
 Hỏi một câu: "Anh/chị muốn em lưu gì cho lần sau không (nhân vật, giọng, phong cách, bối cảnh)?" Ghi bài học vào `bai-hoc.md` của dự án và `~/.autovideo/bai-hoc.md`.

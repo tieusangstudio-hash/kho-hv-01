@@ -1,4 +1,4 @@
-// Ô "Đang chạy" trên thanh trên cùng (31/12/2026): mọi việc TISA BOT đang làm ngay lúc này ở mọi nơi (khung chat, cộng sự, việc
+// Ô "Đang chạy" trên thanh trên cùng (31/12/2026): mọi việc TISA Agent đang làm ngay lúc này ở mọi nơi (khung chat, cộng sự, việc
 // nền, Team, Giao dự án, lịch, webhook, lệnh chạy ngầm), tắt được từng việc hoặc tắt hết.
 //
 // Nút chỉ hiện khi có việc đang chạy. Số liệu: GET /tisa-giam-sat/api/dang-chay (server/tisa_giam_sat.py dang_chay). Tắt: đúng nút dừng

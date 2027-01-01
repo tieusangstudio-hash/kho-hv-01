@@ -64,7 +64,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
     var r, j = {};
     try { r = await fetch(duong, o); } catch (e) { throw new Error("Chưa gọi được VPS. Kiểm tra mạng rồi bấm lại."); }
     try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA BOT rồi mở lại trang này." : "VPS chưa trả lời, đợi một phút rồi bấm lại.")); loi.cho = j.cho; throw loi; }
+    if (!r.ok || j.ok === false) { var loi = new Error(j.loi || j.error || (r.status === 401 ? "Đăng nhập TISA Agent rồi mở lại trang này." : "VPS chưa trả lời, đợi một phút rồi bấm lại.")); loi.cho = j.cho; throw loi; }
     return j;
   }
   function ai(viec, d) { return goi("/tisa-cai-vps/ai/" + viec, d); }
@@ -107,12 +107,12 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
     }
     goc.appendChild(ds);
     if (xong) goc.appendChild(h("div", { "class": "hang" }, h("a", { "class": "nut phu", href: "/tisa-noi-cong-cu/" }, "Nối công cụ: SnapGen, HeyGen, Zalo, quảng cáo")));
-    if (!xong && K.cach === "goi") goc.appendChild(h("p", { "class": "mo", style: "margin-top:14px" }, "Gói tháng có hạn mức, và hãng tính cho việc dùng cá nhân thông thường. " + (K.hang === "claude" ? "Đã có một người dùng TISA BOT bị Claude khóa tài khoản khi để chạy nền trên VPS bằng gói. " : "") + "Đông khách, chạy suốt ngày đêm thì nên dùng khóa API."));
+    if (!xong && K.cach === "goi") goc.appendChild(h("p", { "class": "mo", style: "margin-top:14px" }, "Gói tháng có hạn mức, và hãng tính cho việc dùng cá nhân thông thường. " + (K.hang === "claude" ? "Đã có một người dùng TISA Agent bị Claude khóa tài khoản khi để chạy nền trên VPS bằng gói. " : "") + "Đông khách, chạy suốt ngày đêm thì nên dùng khóa API."));
     if (K.mo) goc.appendChild(h("div", { "class": "hang" }, nut("Thôi, giữ AI đang dùng", function () { K.mo = false; LOI = ""; thoiLink(); ve(); }, 1)));
   }
   function buocChinh() {
     if (!S.nhieu_may) return buoc("2", "Xong", h("p", null, "VPS trả lời khách được rồi."), true);
-    if (S.chinh && !DOI) return buoc("2", "VPS đang là máy chính", h("p", null, "Từ giờ tắt máy tính vẫn có TISA BOT trả lời khách và chạy lịch."), true);
+    if (S.chinh && !DOI) return buoc("2", "VPS đang là máy chính", h("p", null, "Từ giờ tắt máy tính vẫn có TISA Agent trả lời khách và chạy lịch."), true);
     if (NHAN) return buoc("2", "VPS đang nhận dữ liệu", h("p", null, "Để máy tính mở. VPS nhận xong là tự lên làm máy chính, không cần bấm lại."));
     if (DOI) return buoc("2", "Đang chuyển việc sang VPS", h("p", null, "VPS và máy tính tự khởi động lại, khoảng 1 phút. Trang này tự báo khi xong."));
     return buoc("2", "Cho VPS làm máy chính", [h("p", null, "VPS sẽ nhận khách, chạy lịch, giữ tên miền và bảng Đội Quân. Máy tính lui về dự phòng, vẫn dùng như thường."),
@@ -123,7 +123,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
     var ten = TEN[K.hang];
     if (K.cho) return [buoc("2", "Đăng nhập gói " + ten, h("p", null, K.cho))];
     if (vao && !K.link) return [buoc("2", "VPS đã đăng nhập " + ten, [h("p", null, "Bấm Dùng gói này là VPS trả lời bằng gói đó."), h("div", { "class": "hang" }, nut(ban ? "Đang hỏi thử " + ten + "..." : "Dùng gói này", xongGoi), nut("Đăng nhập tài khoản khác", layLink, 1))])];
-    if (!K.link) return [buoc("2", "Đăng nhập gói " + ten, [h("p", null, (K.hang === "claude" ? "Cần gói Claude Pro, Max hoặc Team." : "Cần gói ChatGPT Plus, Pro hoặc Business.") + " Đăng nhập ở trang của " + ten + ", TISA BOT không thấy mật khẩu."), h("div", { "class": "hang" }, nut(ban ? "Đang lấy link..." : "Lấy link đăng nhập", layLink))])];
+    if (!K.link) return [buoc("2", "Đăng nhập gói " + ten, [h("p", null, (K.hang === "claude" ? "Cần gói Claude Pro, Max hoặc Team." : "Cần gói ChatGPT Plus, Pro hoặc Business.") + " Đăng nhập ở trang của " + ten + ", TISA Agent không thấy mật khẩu."), h("div", { "class": "hang" }, nut(ban ? "Đang lấy link..." : "Lấy link đăng nhập", layLink))])];
     if (K.hang === "chatgpt") return [
       buoc("2", "Chép mã, dán vào trang ChatGPT", [h("div", { "class": "ma" }, K.ma), h("div", { "class": "hang" }, h("button", { type: "button", "class": "nut phu", bam: function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(K.ma).then(function () { b.textContent = "Đã chép"; }, function () {}); } }, "Chép mã"), link("Mở trang ChatGPT", K.link))]),
       buoc("3", ban ? "Đang hỏi thử ChatGPT..." : "Đang đợi anh/chị đăng nhập", [h("p", null, ban ? "Chờ khoảng nửa phút." : "Xong bên trang ChatGPT là ở đây tự chạy tiếp. Trang báo chưa bật mã thiết bị thì vào ChatGPT, Settings, Security, bật Device code authorization rồi lấy mã mới."), h("div", { "class": "hang" }, nut("Lấy mã mới", layLink, 1))])];
@@ -134,7 +134,7 @@ a { color: var(--tim); } :root.toi a:not(.nut) { color: #b79bff; }
   function cacBuocKhoa(g) {
     var ten = TEN[K.hang], l = (g.link || {})[K.hang] || {};
     return [
-      buoc("2", "Lấy khóa ở trang " + ten, [h("p", null, K.hang === "gemini" ? "Đăng nhập Gmail, bấm Create API key, rồi chép khóa." : "Đăng nhập, nạp tiền (5 USD là đủ dùng thử), bấm " + (K.hang === "claude" ? "Create key, đặt tên TISA BOT, ô Scope chọn Default workspace, ô hạn dùng chọn Never" : "Create new secret key, đặt tên TISA BOT") + ", rồi chép khóa. Khóa chỉ hiện một lần. Tiền trả thẳng cho hãng, dùng tới đâu trả tới đó."), h("div", { "class": "hang" }, link("Mở trang lấy khóa", l.lay), link(K.hang === "gemini" ? "Xem mức dùng" : "Nạp tiền", l.nap, 1))]),
+      buoc("2", "Lấy khóa ở trang " + ten, [h("p", null, K.hang === "gemini" ? "Đăng nhập Gmail, bấm Create API key, rồi chép khóa." : "Đăng nhập, nạp tiền (5 USD là đủ dùng thử), bấm " + (K.hang === "claude" ? "Create key, đặt tên TISA Agent, ô Scope chọn Default workspace, ô hạn dùng chọn Never" : "Create new secret key, đặt tên TISA Agent") + ", rồi chép khóa. Khóa chỉ hiện một lần. Tiền trả thẳng cho hãng, dùng tới đâu trả tới đó."), h("div", { "class": "hang" }, link("Mở trang lấy khóa", l.lay), link(K.hang === "gemini" ? "Xem mức dùng" : "Nạp tiền", l.nap, 1))]),
       buoc("3", "Dán khóa vào đây", [h("p", null, "Khóa được mã hóa trên VPS của anh/chị. Đừng gửi khóa cho ai qua Zalo hay tin nhắn."), h("input", { "class": "nhap", type: "password", id: "khoa", autocomplete: "off", spellcheck: "false", value: K.khoa, "aria-label": "Khóa API " + ten, go: function () { K.khoa = this.value; } }), h("div", { "class": "hang" }, nut(ban ? "Đang hỏi thử " + ten + "..." : "Gắn và thử", ganKhoa))])];
   }
 

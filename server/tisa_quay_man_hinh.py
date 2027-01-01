@@ -5,7 +5,7 @@
   quay_dung()                              dừng bản đang quay (SIGINT: screencapture tự đóng tệp cho đúng).
   trang_thai()                             đang quay không, tệp nào.
 
-Cần quyền macOS "Ghi màn hình" cho chương trình chạy TISA BOT (giống chụp màn hình). Không quay khi ứng dụng ở trước là ứng dụng mật khẩu, khóa, ví, ngân hàng
+Cần quyền macOS "Ghi màn hình" cho chương trình chạy TISA Agent (giống chụp màn hình). Không quay khi ứng dụng ở trước là ứng dụng mật khẩu, khóa, ví, ngân hàng
 (tisa_desktop kiểm trước khi gọi vào đây). Tối đa 1 giờ mỗi bản quay. Chỉ macOS (Windows chưa làm).
 """
 from __future__ import annotations

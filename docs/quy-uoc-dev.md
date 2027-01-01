@@ -1,8 +1,8 @@
 # Quy ước dev (phiên Claude Code làm việc trên repo này)
 
 File này tách khỏi `CLAUDE.md` ngày 2026-09-22. Lý do: `CLAUDE.md` là system prompt đi vào
-MỌI lượt chat của TISA BOT, có trần ngân sách (`tests/python/test_prompt_budget.py`), mà quy ước
-dev thì người dùng TISA BOT không bao giờ cần. Để ở đây thì viết bao nhiêu cũng được, không đánh
+MỌI lượt chat của TISA Agent, có trần ngân sách (`tests/python/test_prompt_budget.py`), mà quy ước
+dev thì người dùng TISA Agent không bao giờ cần. Để ở đây thì viết bao nhiêu cũng được, không đánh
 thuế lên lượt chat nào cả.
 
 ## Nhánh, PR và merge
@@ -84,7 +84,7 @@ không được là tiếng Việt trần:
 - **Server:** chữ trả về cho màn hình (lỗi, thông báo, nhãn) viết `localefmt.chu("tiếng Việt",
   "English")`. Không có request (Telegram, việc nền) thì nó theo `ui_lang` của máy.
 - **Prompt gửi cho model viết tiếng Anh, MỘT bản cho mọi ngôn ngữ** (chủ repo chốt 15/11/2026: "dịch nốt
-  lõi TISA BOT sang tiếng Anh"). Không đi qua i18n, không dịch ra từng thứ tiếng: model trả lời theo ngôn
+  lõi TISA Agent sang tiếng Anh"). Không đi qua i18n, không dịch ra từng thứ tiếng: model trả lời theo ngôn
   ngữ người dùng nhờ khối `# === NGÔN NGỮ ===`. Luật mới, mô tả tool mới viết tiếng Anh; phần cũ còn
   tiếng Việt thì dịch khi PR đụng tới. Giữ nguyên tiêu đề `# === ... ===` (mốc đo token) và tên mà
   chương trình tự viết hay tự đọc (`[Phiên chat: ...]`, `[NGỮ CẢNH GIAO DIỆN: ...]`...).
@@ -94,7 +94,7 @@ không được là tiếng Việt trần:
 
 ## Tên trong mã viết bằng tiếng Anh (từ 2026-11-06)
 
-Chủ repo chốt 06/11/2026: "đừng dùng các biến tiếng Việt, dự án quốc tế mà". TISA BOT có người dùng và người đóng góp
+Chủ repo chốt 06/11/2026: "đừng dùng các biến tiếng Việt, dự án quốc tế mà". TISA Agent có người dùng và người đóng góp
 ngoài Việt Nam, họ phải đọc được mã mà không cần biết tiếng Việt.
 
 - **Mọi tên MỚI viết bằng tiếng Anh:** biến, hàm, lớp, hằng số, tham số, tên file và module, tên test. Ví dụ
@@ -137,7 +137,7 @@ Chủ repo chốt 01/11/2026: "đừng lặp lại tiêu đề như vậy, thậ
 biết tiết kiệm không gian". Đầu mỗi trang đã có thanh tiêu đề chung (`.cview-head`, chữ lấy từ `page.<id>.title` và
 `page.<id>.sub`), nên:
 
-- **Thân trang không vẽ lại tên trang**, kể cả khi kèm một câu khẩu hiệu ("Webhook: sự kiện bên ngoài gọi TISA BOT làm
+- **Thân trang không vẽ lại tên trang**, kể cả khi kèm một câu khẩu hiệu ("Webhook: sự kiện bên ngoài gọi TISA Agent làm
   việc" ngay dưới tiêu đề "Webhook" là sai). Mở trang là vào thẳng thứ cần nhìn: số liệu, danh sách, nút bấm.
 - Nút (i) từng đứng cạnh cái tiêu đề thừa thì dời sang cạnh nút hành động chính, hoặc dùng `TISAInfo.pair(html, nhãn)`
   với một nhãn nói đúng nội dung bên trong ("Cách lấy cookie").

@@ -1,6 +1,6 @@
-"""Who opened the current chat turn: the owner writing, or TISA BOT itself.
+"""Who opened the current chat turn: the owner writing, or TISA Agent itself.
 
-True while TISA BOT opens a chat turn by itself: the follow-up after background work (GitHub fix rounds included), a rerun
+True while TISA Agent opens a chat turn by itself: the follow-up after background work (GitHub fix rounds included), a rerun
 at the plan's reset or after a restart. Self-learning (learn.py) queues such a turn with its conversation but starts no
 learning batch from it and does not move the owner's clock: only the owner writing does that (2026-12-06).
 

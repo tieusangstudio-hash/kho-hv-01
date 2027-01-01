@@ -1,6 +1,6 @@
 /* i18n cho dashboard - KHÔNG có bước build, KHÔNG có thư viện ngoài.
  *
- * Dashboard của TISA BOT là JS thuần phục vụ qua StaticFiles: không webpack, không vite, không
+ * Dashboard của TISA Agent là JS thuần phục vụ qua StaticFiles: không webpack, không vite, không
  * bundler. Nên mọi giải pháp i18n "chuẩn công nghiệp" đều không lắp vào được, và đó là chuyện
  * tốt: cái vừa vặn ở đây nhỏ hơn nhiều so với một khung nặng.
  *

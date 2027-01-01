@@ -1,5 +1,5 @@
 """
-Đăng nhập Zalo bằng QR ngay trong UI TISA BOT (connector "zalo" - CLI tisa-zalo).
+Đăng nhập Zalo bằng QR ngay trong UI TISA Agent (connector "zalo" - CLI tisa-zalo).
 Flow: POST /connect/zalo/start → spawn `npx -y --prefer-offline <gói> login --json` với HOME
 cô lập riêng cho tài khoản → bắt event {"event":"qr", dataUrl} đưa lên modal →
 user quét bằng app Zalo → thành công thì TỰ TẠO connection (config.home_dir trỏ
@@ -316,9 +316,9 @@ def _finish_ok(sess, obj):
         if had and own and not (own & had):
             name = str(target.get("label") or "Zalo")
             sess.update(state="error", wrong_account=True, error=localefmt.chu(
-                f"Nick vừa quét không phải nick của kết nối \"{name}\", nên TISA BOT không đổi gì. Mở app Zalo bằng đúng "
+                f"Nick vừa quét không phải nick của kết nối \"{name}\", nên TISA Agent không đổi gì. Mở app Zalo bằng đúng "
                 "nick đó rồi quét lại. Muốn nối nick khác thì dùng nút thêm kết nối Zalo.",
-                f"The account you scanned is not the account of the connection \"{name}\", so TISA BOT changed nothing. "
+                f"The account you scanned is not the account of the connection \"{name}\", so TISA Agent changed nothing. "
                 "Open the Zalo app signed in as that account and scan again. To connect another account, add a new "
                 "Zalo connection."))
             return
@@ -332,9 +332,9 @@ def _finish_ok(sess, obj):
         name = str(dup.get("label") or "Zalo")
         sess.update(state="error", duplicate=True, error=localefmt.chu(
             f"Nick Zalo vừa quét đã kết nối sẵn ở \"{name}\". Hai kết nối cùng một nick sẽ giành nhau và bot lỡ tin, nên "
-            f"TISA BOT không đổi gì. Muốn đăng nhập lại nick này thì bấm Kết nối lại trên thẻ \"{name}\".",
+            f"TISA Agent không đổi gì. Muốn đăng nhập lại nick này thì bấm Kết nối lại trên thẻ \"{name}\".",
             f"The Zalo account you scanned is already connected as \"{name}\". Two connections of one account take the "
-            f"connection from each other and the bots miss messages, so TISA BOT changed nothing. To sign this account in "
+            f"connection from each other and the bots miss messages, so TISA Agent changed nothing. To sign this account in "
             f"again, press Reconnect on the \"{name}\" card."))
         return
     if target is not None:
@@ -396,7 +396,7 @@ def _drain_stderr(sess):
 
 
 def _watch_folder(sid):
-    """What the CLI leaves in the session folder, for when its JSON lines never reach TISA BOT (issue #2238: the dialog
+    """What the CLI leaves in the session folder, for when its JSON lines never reach TISA Agent (issue #2238: the dialog
     stayed on "starting" while qr.png sat in the folder). The saved QR picture shows as soon as it is complete, and an
     account the CLI saved finishes the sign-in."""
     saved_at = 0.0
@@ -502,8 +502,8 @@ def _watchdog(sid):
     else:
         mins, tail = max(1, _TIMEOUT // 60), _stderr_tail(sess)
         msg = localefmt.chu(
-            f"Sau {mins} phút Zalo vẫn chưa gửi mã QR. Xem máy chạy TISA BOT có vào được mạng không, rồi bấm thử lại.",
-            f"Zalo sent no QR code within {mins} minutes. Check that the machine running TISA BOT is online, then press "
+            f"Sau {mins} phút Zalo vẫn chưa gửi mã QR. Xem máy chạy TISA Agent có vào được mạng không, rồi bấm thử lại.",
+            f"Zalo sent no QR code within {mins} minutes. Check that the machine running TISA Agent is online, then press "
             "try again.") + (f" ({tail})" if tail else "")
     _fail(sess, msg)
     if sess.get("state") == "error":
@@ -535,8 +535,8 @@ def start(label=None, conn_id=None):
                 return {"ok": True, "sid": other_sid}
     argv = _npx_argv()
     if not argv:
-        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA BOT - tải tại nodejs.org",
-                                                    "Node.js 20+ (the npx command) must be installed on the machine running TISA BOT - download it at nodejs.org")}
+        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy TISA Agent - tải tại nodejs.org",
+                                                    "Node.js 20+ (the npx command) must be installed on the machine running TISA Agent - download it at nodejs.org")}
     sid = uuid.uuid4().hex[:10]
     slug = mcp_store._slugify(label or "zalo")
     # Kèm sid: 2 tài khoản đặt CÙNG tên gợi nhớ vẫn phải 2 home riêng (account active của

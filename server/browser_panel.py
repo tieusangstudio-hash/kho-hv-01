@@ -1,4 +1,4 @@
-"""The Browser page: one real Chromium on the machine that runs TISA BOT, shown live on the dashboard.
+"""The Browser page: one real Chromium on the machine that runs TISA Agent, shown live on the dashboard.
 
 Spec: docs/dev/2026-12-trinh-duyet-tren-tisa-spec.txt. The owner signs in to sites here (OTP, captcha and all), then
 saves the session into the Cookies vault, where the AI picks it up (`tisa_login`). In short:
@@ -7,7 +7,7 @@ saves the session into the Cookies vault, where the AI picks it up (`tisa_login`
   nothing here is a tool in the MCP Hub. The Cookies vault is the only bridge (D3).
 - Every tab lives in one private browser context (Target.createBrowserContext): cookies stay in RAM, never in the
   profile on disk (D4). Sign-ins linked to the vault are saved back to it before the browser stops.
-- TISA BOT talks to Chromium over the DevTools protocol itself (cdp_client.py): a pipe on Linux and macOS, so no port is
+- TISA Agent talks to Chromium over the DevTools protocol itself (cdp_client.py): a pipe on Linux and macOS, so no port is
   open; 127.0.0.1 on Windows (D6).
 - One viewer at a time (D7). The browser starts with the first viewer and stops after TISA_BROWSER_IDLE_MIN minutes
   with nobody watching (D8), at most TISA_BROWSER_MAX_TABS tabs.
@@ -165,7 +165,7 @@ def viewport_for(w, h, dpr, mode: str, phone: bool) -> dict:
 
 
 def block_patterns(tisa_port: int, extra_ports=()) -> list:
-    """Fetch.enable patterns for the few addresses a page must never reach (spec 5.12): TISA BOT itself and the cloud
+    """Fetch.enable patterns for the few addresses a page must never reach (spec 5.12): TISA Agent itself and the cloud
     metadata services. Everything else, LAN and localhost on other ports included, stays open."""
     pats = []
     ports = [int(p) for p in (tisa_port, *extra_ports) if p]
@@ -173,7 +173,7 @@ def block_patterns(tisa_port: int, extra_ports=()) -> list:
         for host in ("127.*", "localhost", "[::1]", "0.0.0.0", "[::]"):
             pats.append(f"*://{host}:{port}/*")
         if port not in (80, 443):
-            # A domain that resolves to 127.0.0.1 would slip past the names above; TISA BOT's own port is unusual
+            # A domain that resolves to 127.0.0.1 would slip past the names above; TISA Agent's own port is unusual
             # enough on the web to block on every host.
             pats.append(f"*://*:{port}/*")
     for host in ("169.254.169.254", "metadata.google.internal", "[fd00:ec2::254]", "100.100.100.200"):
@@ -287,7 +287,7 @@ def tree_memory_mb(pid: int) -> Optional[int]:
 def find_executable() -> tuple:
     """(path, kind) of the browser to run: kind is custom, downloaded or system; ("", "missing") when none.
 
-    Order (spec 5.2): TISA_BROWSER_PATH; the build TISA BOT downloaded on the Tools page, headless shell first (half
+    Order (spec 5.2): TISA_BROWSER_PATH; the build TISA Agent downloaded on the Tools page, headless shell first (half
     the RAM of a full Chromium); the system Chrome or Edge, run with --headless=new.
     """
     custom = str(os.getenv("TISA_BROWSER_PATH", "") or "").strip()
@@ -340,10 +340,10 @@ class Tab:
     mode: str = ""            # the UA mode applied to this tab ("desktop" or "mobile")
     metrics: tuple = ()
     casting: bool = False
-    own: bool = False         # TISA BOT opened it (New tab, the first tab, a woken tab), not a page's window.open
+    own: bool = False         # TISA Agent opened it (New tab, the first tab, a woken tab), not a page's window.open
 
     def public(self) -> dict:
-        # `own` decides the dashboard's start page: only a blank tab TISA BOT opened gets it. A page can open a blank
+        # `own` decides the dashboard's start page: only a blank tab TISA Agent opened gets it. A page can open a blank
         # window and write into it (a receipt, a print preview); that window keeps about:blank and must stay seen.
         return {"id": self.id, "title": self.title, "url": self.url, "loading": self.loading,
                 "crashed": self.crashed, "sleeping": self.sleeping, "own": self.own}
@@ -406,7 +406,7 @@ class _Run:
     agents: dict
     started_at: float = field(default_factory=time.time)
     extra_ports: tuple = ()
-    job: object = None      # Windows: the Job object that takes the browser down with TISA BOT (winproc.job_kill_on_close)
+    job: object = None      # Windows: the Job object that takes the browser down with TISA Agent (winproc.job_kill_on_close)
 
 
 class BrowserPanel:
@@ -436,7 +436,7 @@ class BrowserPanel:
         self._relogin: dict = {}       # site -> login id the owner is signing in again for (Cookies page button)
         self._seq_tab = 0
         self._waking = 0               # sleeping tabs being loaded: their slot is already counted
-        self._opening = 0              # TISA BOT's own Target.createTarget calls still waiting for their answer
+        self._opening = 0              # TISA Agent's own Target.createTarget calls still waiting for their answer
         self._nav_tasks: set = set()   # Page.navigate calls in flight (_navigate_call)
 
     # ---------------- status ----------------
@@ -605,13 +605,13 @@ class BrowserPanel:
                     proc = subprocess.Popen([path, *flags], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                             stderr=stderr,
                                             creationflags=winproc.no_window() | winproc.CREATE_NEW_PROCESS_GROUP)
-                    # On Linux and macOS the browser exits when its DevTools pipe closes, so a TISA BOT that crashes
-                    # takes it along. On Windows DevTools is a port that outlives TISA BOT, and the browser would keep
-                    # running with every preloaded sign-in. The job kills it as soon as TISA BOT's handle to it closes;
+                    # On Linux and macOS the browser exits when its DevTools pipe closes, so a TISA Agent that crashes
+                    # takes it along. On Windows DevTools is a port that outlives TISA Agent, and the browser would keep
+                    # running with every preloaded sign-in. The job kills it as soon as TISA Agent's handle to it closes;
                     # its helpers stay out of the job and exit once the browser is gone (winproc.job_kill_on_close).
                     job = winproc.job_kill_on_close(proc)
                     if job is None:
-                        print(f"{_LOG} no Windows job object: the browser may outlive a crash of TISA BOT",
+                        print(f"{_LOG} no Windows job object: the browser may outlive a crash of TISA Agent",
                               file=sys.stderr)
                 else:
                     flags += ["--remote-debugging-pipe", "about:blank"]
@@ -1038,7 +1038,7 @@ class BrowserPanel:
                 return
             tab = self._tabs.get(tid)
             if tab is None:
-                # TISA BOT's own new tab attaches before Target.createTarget answers, and its first nav must already
+                # TISA Agent's own new tab attaches before Target.createTarget answers, and its first nav must already
                 # say `own`, or the dashboard's start page blinks. A page's window.open names its opener.
                 tab = Tab(id=tid, url=info.get("url") or "about:blank", title=info.get("title") or "",
                           own=bool(self._opening or self._waking) and not info.get("openerId"))
@@ -1052,7 +1052,7 @@ class BrowserPanel:
                 go("Page.enable", session=sid), go("Inspector.enable", session=sid),
                 *self._view_calls(tab), go("Runtime.runIfWaitingForDebugger", session=sid))
             if tid != self._active and not self._waking and not tab.own:
-                # A tab a page opened (a target=_blank link, a window.open): show it. TISA BOT's own new tab is shown by
+                # A tab a page opened (a target=_blank link, a window.open): show it. TISA Agent's own new tab is shown by
                 # _create_tab; showing it here as well could pull the view back to it after a second New tab.
                 await self._activate(tid)
             elif tid == self._active:

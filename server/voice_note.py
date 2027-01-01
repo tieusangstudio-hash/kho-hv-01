@@ -1,4 +1,4 @@
-"""Voice notes: TISA BOT records a short spoken message and attaches it to its answer (0.202.0).
+"""Voice notes: TISA Agent records a short spoken message and attaches it to its answer (0.202.0).
 
 Idea borrowed from OpenMausBot's voice notes. Some answers are better heard than read: a morning
 summary to play while driving, a reminder read out to someone at home. The tool `tisa_voice_note`
@@ -10,7 +10,7 @@ readable and searchable without playing anything.
 Edge TTS (free, the app's default voice engine), picked by the language of the text unless a
 voice is named. At most MAX_CHARS characters, the same limit OpenMausBot uses.
 
-0.255.0: when ElevenLabs is the chosen voice (Settings > Voice) the note is spoken by it, so TISA BOT
+0.255.0: when ElevenLabs is the chosen voice (Settings > Voice) the note is spoken by it, so TISA Agent
 sounds the same in a note as in the chat. If ElevenLabs fails (quota, key revoked) the note falls
 back to Edge rather than not being made.
 """
@@ -112,7 +112,7 @@ async def make(vault_root: str, text: str, voice: str = "", synth=None) -> dict:
 # ---- Telegram voice messages (2026-12-08) ----
 # Telegram shows a file as a voice message (waveform, playback speed, "Voice message" in the notification) only when it
 # arrives through sendVoice as Ogg Opus. The mp3 sent through sendAudio landed as a music track with a file name, so a
-# note read aloud looked like a downloaded song rather than a message from TISA BOT.
+# note read aloud looked like a downloaded song rather than a message from TISA Agent.
 
 OPUS_RATE = 48000       # Ogg Opus granule positions always count 48 kHz samples, whatever the input rate
 OPUS_TIMEOUT_S = 60

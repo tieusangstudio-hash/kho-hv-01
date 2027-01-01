@@ -68,9 +68,9 @@ def _domain_deploy_target(request: Request = None):
 
 def _detect_public_ip():
     """This server's public address, or None. BLOCKING (DNS plus up to three HTTPS requests): call it in a thread,
-    never on the event loop. Owner report 25/10/2026: every page that opened TISA BOT asked /domain/status, which ran this
+    never on the event loop. Owner report 25/10/2026: every page that opened TISA Agent asked /domain/status, which ran this
     on the loop; on a server whose DNS or outbound HTTPS is slow that froze the whole server for 12 to 24 seconds, and
-    everyone else's live socket missed its pong ("Mất kết nối" as soon as another person opened TISA BOT)."""
+    everyone else's live socket missed its pong ("Mất kết nối" as soon as another person opened TISA Agent)."""
     import time as _t
     c = _PUBLIC_IP_CACHE
     if c["ip"] and _t.time() - c["ts"] < PUBLIC_IP_TTL:
@@ -115,9 +115,9 @@ def hostinger_names(base: str, label: str) -> list:
 
     `label.base`, then for the default instance the bare `base` too. 0.304.0: no DNS guessing any more. 0.302.0 picked
     ONE name by comparing addresses, and the gateway's lookup read the VPS's /etc/hosts first (Ubuntu maps its own
-    hostname to 127.0.1.1), so Caddy got a certificate for srv123.hstgr.cloud while TISA BOT checked tisa.srv123...:
+    hostname to 127.0.1.1), so Caddy got a certificate for srv123.hstgr.cloud while TISA Agent checked tisa.srv123...:
     nobody was moved to https (owner report 24/10/2026, Ubuntu 26). The gateway now serves both names; whichever DNS
-    sends to this VPS gets a certificate, and TISA BOT tries them in this order.
+    sends to this VPS gets a certificate, and TISA Agent tries them in this order.
     """
     if not base:
         return []
@@ -144,15 +144,15 @@ def hostinger_suggestion(ip, ptr_lookup=None) -> str:
 
     0.302.0 (owner 24/10/2026: Open in hPanel led to localhost). Hostinger does not tell a pasted compose its VPS
     hostname (TRAEFIK_HOST and HOSTNAME are not set for Compose-from-URL), so the owner had to dig the
-    srv<id>.hstgr.cloud name out of hPanel. Hostinger's reverse DNS of the VPS IP carries that name, so TISA BOT can
+    srv<id>.hstgr.cloud name out of hPanel. Hostinger's reverse DNS of the VPS IP carries that name, so TISA Agent can
     offer the exact line to paste.
     """
     names = hostinger_names(_hostinger_base(ip, ptr_lookup), _instance_label())
     return names[0] if names else ""
 
 
-# 0.304.0: the gateway service writes what it is doing into a volume TISA BOT mounts read-only (docker-compose.hostinger.yml):
-# "state=idle|busy|serving" and "names=<the names Caddy serves>". TISA BOT then checks exactly the names that have a
+# 0.304.0: the gateway service writes what it is doing into a volume TISA Agent mounts read-only (docker-compose.hostinger.yml):
+# "state=idle|busy|serving" and "names=<the names Caddy serves>". TISA Agent then checks exactly the names that have a
 # certificate, and Settings can say which step is stuck. Missing file = an older compose or no gateway at all.
 GATEWAY_STATUS_FILE = "/gateway/gateway.txt"
 
@@ -185,7 +185,7 @@ def auto_candidates(ip, gateway=None) -> list:
 
 
 # 0.302.0: who answers on a candidate link. A random id per server process; /domain/auto only sends the browser to an
-# https link that answers with THIS id, so it never moves anyone to another site or another TISA BOT on the same VPS.
+# https link that answers with THIS id, so it never moves anyone to another site or another TISA Agent on the same VPS.
 _WHOAMI = __import__("secrets").token_hex(12)
 _AUTO = {"url": "", "ts": 0.0}
 AUTO_TTL_OK, AUTO_TTL_MISS = 300.0, 90.0
@@ -202,7 +202,7 @@ async def _answers_as_me(url: str) -> bool:
 
 
 async def _auto_link() -> str:
-    """The first candidate link that answers as THIS TISA BOT over valid https, or "" (cached a few minutes)."""
+    """The first candidate link that answers as THIS TISA Agent over valid https, or "" (cached a few minutes)."""
     import asyncio as _aio
     import time as _t
     now = _t.time()
@@ -219,9 +219,9 @@ async def _auto_link() -> str:
 
 
 def public_base_url() -> str:
-    """This TISA BOT's public https address with no request at hand, or "" when unknown. Order: the domain set in
-    Settings, DOMAIN_NAME, the link `_auto_link` last found answering as this TISA BOT (cached, never fetched here).
-    Used where a link must leave the dashboard: the TISA BOT Sync install command, an OAuth sign-in link sent in chat."""
+    """This TISA Agent's public https address with no request at hand, or "" when unknown. Order: the domain set in
+    Settings, DOMAIN_NAME, the link `_auto_link` last found answering as this TISA Agent (cached, never fetched here).
+    Used where a link must leave the dashboard: the TISA Agent Sync install command, an OAuth sign-in link sent in chat."""
     d = _norm_domain((cfgmod.read_settings().get("domain") or {}).get("custom") or "") \
         or _norm_domain(os.getenv("DOMAIN_NAME", ""))
     return f"https://{d}" if d else str(_AUTO.get("url") or "")
@@ -240,18 +240,18 @@ def _req_is_secure(request: Request) -> bool:
 #   no_route     the proxy in front (Traefik on Hostinger) has no route for this hostname: its own 404
 #   cert_pending the route reaches this server, but the certificate is not issued yet (only works unverified)
 #   bad_gateway  the proxy has a route but cannot reach the app (502/503/504)
-#   other_tisa  another TISA BOT answered (a second stack on the same VPS, or the domain saved differently there)
+#   other_tisa  another TISA Agent answered (a second stack on the same VPS, or the domain saved differently there)
 #   other_site   some other website answered: DNS or the route points somewhere else
 #   cert_invalid the certificate is wrong and the page behind it is not ours either
 #   unreachable  nothing answers on port 443
 # Why /tls-check: it is public, and it answers 200 only when the hostname is the domain saved on THIS server,
-# so it tells this TISA BOT apart from any other site or TISA BOT behind the same address.
+# so it tells this TISA Agent apart from any other site or TISA Agent behind the same address.
 PROBE_CODES = ("ok", "no_route", "cert_pending", "bad_gateway", "other_tisa", "other_site", "cert_invalid",
                "unreachable")
 
 
 def _classify_answer(status: int, body: str, verified: bool) -> str:
-    """Code for an HTTP answer to /tls-check. Pure, so tests can feed it real Traefik and TISA BOT answers."""
+    """Code for an HTTP answer to /tls-check. Pure, so tests can feed it real Traefik and TISA Agent answers."""
     text = (body or "").strip()
     tisa_json = text.startswith("{") and '"ok"' in text
     if status == 200 and tisa_json and '"ok": true' in text.replace('":true', '": true'):
@@ -279,23 +279,23 @@ def _probe_reason(code: str, hostinger: bool) -> str:
         return localefmt.chu("DNS đã tới máy chủ nhưng proxy phía trước chưa có đường cho tên miền này.",
                              "DNS reaches the server but the proxy in front has no route for this domain.")
     if code == "cert_pending":
-        return localefmt.chu("Đường đã thông tới TISA BOT nhưng chứng chỉ chưa cấp xong. Đợi vài phút rồi Kiểm tra lại; "
+        return localefmt.chu("Đường đã thông tới TISA Agent nhưng chứng chỉ chưa cấp xong. Đợi vài phút rồi Kiểm tra lại; "
                              "lâu hơn 10 phút thì xem cổng 80 có mở cho Let's Encrypt không.",
-                             "The route reaches TISA BOT but the certificate is not issued yet. Wait a few minutes and "
+                             "The route reaches TISA Agent but the certificate is not issued yet. Wait a few minutes and "
                              "check again; after 10 minutes, check that port 80 is open for Let's Encrypt.")
     if code == "bad_gateway":
-        return localefmt.chu("Proxy đã nhận tên miền nhưng không gọi được TISA BOT (502). Kiểm tra container TISA BOT đang "
+        return localefmt.chu("Proxy đã nhận tên miền nhưng không gọi được TISA Agent (502). Kiểm tra container TISA Agent đang "
                              "chạy và nhãn loadbalancer.server.port=7777.",
-                             "The proxy knows the domain but cannot reach TISA BOT (502). Check that the TISA BOT "
+                             "The proxy knows the domain but cannot reach TISA Agent (502). Check that the TISA Agent "
                              "container is running and loadbalancer.server.port=7777.")
     if code == "other_tisa":
-        return localefmt.chu("Tên miền này đang mở một bản TISA BOT KHÁC (ví dụ stack thứ hai trên cùng VPS). Kiểm tra "
+        return localefmt.chu("Tên miền này đang mở một bản TISA Agent KHÁC (ví dụ stack thứ hai trên cùng VPS). Kiểm tra "
                              "DOMAIN_NAME của từng stack.",
-                             "This domain opens a DIFFERENT TISA BOT (for example a second stack on the same VPS). "
+                             "This domain opens a DIFFERENT TISA Agent (for example a second stack on the same VPS). "
                              "Check each stack's DOMAIN_NAME.")
     if code in ("other_site", "cert_invalid"):
-        return localefmt.chu("Tên miền đang mở một trang khác, không phải TISA BOT này. Kiểm tra bản ghi DNS và cấu hình "
-                             "proxy.", "The domain opens another site, not this TISA BOT. Check the DNS record and the "
+        return localefmt.chu("Tên miền đang mở một trang khác, không phải TISA Agent này. Kiểm tra bản ghi DNS và cấu hình "
+                             "proxy.", "The domain opens another site, not this TISA Agent. Check the DNS record and the "
                              "proxy setup.")
     if hostinger:
         return localefmt.chu("Không kết nối được cổng 443 của VPS.", "Cannot connect to the VPS on port 443.")
@@ -350,16 +350,16 @@ def _make_router() -> APIRouter:
 
     @router.get("/domain/whoami")
     async def domain_whoami():
-        """Public: lets /domain/auto tell this TISA BOT apart from anything else answering on a candidate link."""
+        """Public: lets /domain/auto tell this TISA Agent apart from anything else answering on a candidate link."""
         return JSONResponse({"id": _WHOAMI})
 
     @router.get("/domain/auto")
     async def domain_auto(request: Request):
-        """Public: the https link a browser that opened TISA BOT by IP should move to, or "" (0.302.0).
+        """Public: the https link a browser that opened TISA Agent by IP should move to, or "" (0.302.0).
 
         Owner 24/10/2026: "khi cài nó tự cài 1 đường dẫn của vps hostinger sẵn để khách hàng mở luôn". hPanel's Open
         reaches http://<ip>:7777; the page asks here and moves to https://tisa.srv<id>.hstgr.cloud (served by the
-        gateway, or by Traefik with DOMAIN_NAME) once that link answers as THIS TISA BOT over a valid certificate.
+        gateway, or by Traefik with DOMAIN_NAME) once that link answers as THIS TISA Agent over a valid certificate.
         Hostinger stack only, cached a few minutes.
         """
         if _domain_deploy_target(request) != "hostinger":
@@ -444,8 +444,8 @@ def _make_router() -> APIRouter:
             return JSONResponse({
                 "ok": False,
                 "error": localefmt.chu(
-                    "Hostinger quản lý HTTPS bằng Traefik. Hãy đặt DOMAIN_NAME trong Docker Manager rồi Redeploy; TISA BOT không thể sửa route của hPanel từ bên trong container.",
-                    "Hostinger manages HTTPS with Traefik. Set DOMAIN_NAME in Docker Manager and Redeploy; TISA BOT cannot change hPanel routes from inside the container."),
+                    "Hostinger quản lý HTTPS bằng Traefik. Hãy đặt DOMAIN_NAME trong Docker Manager rồi Redeploy; TISA Agent không thể sửa route của hPanel từ bên trong container.",
+                    "Hostinger manages HTTPS with Traefik. Set DOMAIN_NAME in Docker Manager and Redeploy; TISA Agent cannot change hPanel routes from inside the container."),
                 "hostinger": True,
                 "domain": custom,
                 "docs": "https://github.com/tieusangstudio-hash/tisa-bot/blob/main/docs/15-thuong-hieu-ten-mien.md",

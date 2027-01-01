@@ -3,10 +3,10 @@
 Cách chạy:
   - Trình duyệt (dashboard/tisa-cuoc-hop.html) ghi âm và cắt thành đoạn ở chỗ người ta ngừng nói (5-14 giây), gửi từng đoạn lên.
     Rớt mạng thì đoạn nằm chờ trong máy (IndexedDB) rồi gửi bù, nên cuộc họp dài không mất vì một lần gửi hỏng.
-  - Mỗi đoạn được bộ nghe chung của TISA BOT (main._stt_nghe: Groq, gói ChatGPT, OpenAI, Gemini, bộ nghe offline) chép thành chữ.
+  - Mỗi đoạn được bộ nghe chung của TISA Agent (main._stt_nghe: Groq, gói ChatGPT, OpenAI, Gemini, bộ nghe offline) chép thành chữ.
   - Họp online: micro (kênh "m", người ghi) và tiếng máy (kênh "h", người bên kia) ghi riêng, nên bản chép biết ai nói.
   - Kết thúc: AI chính viết tóm tắt, quyết định, việc cần làm; mỗi ý kèm mốc thời gian để bấm nghe lại đúng chỗ.
-  - Bản ghi chú lưu thêm một tệp .md trong bộ não (02-kien-thuc/cuoc-hop/) để hỏi TISA BOT về cuộc họp cũ.
+  - Bản ghi chú lưu thêm một tệp .md trong bộ não (02-kien-thuc/cuoc-hop/) để hỏi TISA Agent về cuộc họp cũ.
 
 Dữ liệu: STATE_DIR/cuoc-hop/<mã>/hop.json và am/<đoạn>.<đuôi>. Xoá thì chuyển vào _da_xoa, 30 ngày sau mới xoá hẳn.
 Mỗi cuộc họp có `chu` ("" = chủ máy, hoặc mã nhân viên): ai ghi thì người đó thấy.
@@ -297,7 +297,7 @@ def _an() -> dict:
 
 
 def cai_ffmpeg() -> dict:
-    """Người dùng bấm nút mới chạy: cài gói imageio-ffmpeg vào chính Python của TISA BOT."""
+    """Người dùng bấm nút mới chạy: cài gói imageio-ffmpeg vào chính Python của TISA Agent."""
     if _cai["dang"] or tim_ffmpeg():
         return {"ok": True}
     _cai.update(dang=True, loi="")
@@ -311,7 +311,7 @@ def cai_ffmpeg() -> dict:
             if r.returncode != 0:
                 _cai["loi"] = _cat(r.stderr, 300) or "Cài chưa được."
             elif not tim_ffmpeg():
-                _cai["loi"] = "Đã cài xong, khởi động lại TISA BOT rồi thử lại."
+                _cai["loi"] = "Đã cài xong, khởi động lại TISA Agent rồi thử lại."
         except Exception as e:  # noqa: BLE001
             _cai["loi"] = _cat(e, 300)
         finally:

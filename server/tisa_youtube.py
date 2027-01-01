@@ -310,7 +310,7 @@ def dang_nhap_bat_dau(chuyen_huong_cong: int = 0, tgian_cho: int = 300) -> dict:
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(("<h3>%s</h3>" % (("Xong, đã nối kênh %s. Anh quay lại TISA BOT." % ten) if ok else "Chưa nối được, quay lại TISA BOT xem lý do.")).encode())
+            self.wfile.write(("<h3>%s</h3>" % (("Xong, đã nối kênh %s. Anh quay lại TISA Agent." % ten) if ok else "Chưa nối được, quay lại TISA Agent xem lý do.")).encode())
 
     sv = HTTPServer(("127.0.0.1", chuyen_huong_cong), H)
     port = sv.server_port
@@ -335,7 +335,7 @@ def dang_nhap_bat_dau(chuyen_huong_cong: int = 0, tgian_cho: int = 300) -> dict:
 
 
 def dan_link(link: str) -> dict:
-    """(V6.41) Mở TISA BOT bằng điện thoại hay máy khác thì Google quay về 127.0.0.1 của máy đó và trang báo không vào được. Dán nguyên địa chỉ ấy vào đây,
+    """(V6.41) Mở TISA Agent bằng điện thoại hay máy khác thì Google quay về 127.0.0.1 của máy đó và trang báo không vào được. Dán nguyên địa chỉ ấy vào đây,
     máy chủ tự chuyển cho cổng đang chờ của chính nó. Chỉ nhận đúng cổng, chỉ lấy code, state, error."""
     u = urllib.parse.urlparse(str(link or "").strip())
     q = urllib.parse.parse_qs(u.query)
@@ -631,7 +631,7 @@ def _duyet(a: dict, op: str, mo_ta: str):
     if B.dung_duyet(str(a.get("duyet_id") or ""), "youtube_" + op, nc):
         return None
     k = B.xin_duyet("youtube_" + op, nc, mo_ta)
-    return ("CAN_DUYET: %s. Anh phải bấm Duyệt trong TISA BOT (thẻ duyệt hiện đúng nội dung). Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. "
+    return ("CAN_DUYET: %s. Anh phải bấm Duyệt trong TISA Agent (thẻ duyệt hiện đúng nội dung). Nói rõ với anh rồi gọi lại đúng lệnh này với duyet_id=\"%s\" sau khi anh duyệt. "
             "Chưa duyệt thì KHÔNG làm." % (mo_ta, k))
 
 
@@ -659,7 +659,7 @@ def thuc_hien(a: dict, turn) -> str:
     ok, kenh_goi, ly = _cho_phep(turn, op)
     if not ok:
         _nk(kenh_goi, op, "từ chối", ly[:80])
-        return ("TU_CHOI: Việc YouTube này chỉ làm khi chính anh nhắn từ dashboard TISA BOT hoặc Zalo của anh (việc nền trên bảng chỉ được đọc; "
+        return ("TU_CHOI: Việc YouTube này chỉ làm khi chính anh nhắn từ dashboard TISA Agent hoặc Zalo của anh (việc nền trên bảng chỉ được đọc; "
                 "trả lời được khi anh để Toàn quyền). %s" % ly)
     try:
         if op == "trang_thai":
@@ -669,7 +669,7 @@ def thuc_hien(a: dict, turn) -> str:
                          "tra_loi_moi_kenh": dd.get("tra_loi", {}), "tran_tra_loi_kenh_ngay": TRAN_TRA_LOI_NGAY},
                          "khong_lam_duoc_qua_api": "thả tim, ghim bình luận, đổi tên kênh, handle, ảnh đại diện: dùng Trình duyệt TISA"})
         if op == "dang_nhap":
-            k = _duyet(a, "dang_nhap", "Cho TISA BOT quyền quản lý bình luận, chat live, video và xem số liệu của kênh YouTube (OAuth, khóa cất trong Keychain)")
+            k = _duyet(a, "dang_nhap", "Cho TISA Agent quyền quản lý bình luận, chat live, video và xem số liệu của kênh YouTube (OAuth, khóa cất trong Keychain)")
             if k:
                 return k
             r = dang_nhap_bat_dau()
@@ -677,7 +677,7 @@ def thuc_hien(a: dict, turn) -> str:
             return ("Mở địa chỉ này bằng Trình duyệt TISA của ĐÚNG tài khoản Google sở hữu kênh (tisa_browser_look op=open url=...). Trên trang Google: chọn tài khoản, "
                     "chọn đúng KÊNH nếu tài khoản có nhiều kênh, tick đủ các ô quyền, bấm Cho phép. Gặp \"Google chưa xác minh ứng dụng này\" thì bấm Nâng cao rồi "
                     "Đi tới (ứng dụng của chính anh). Đây là bước người thật làm: gọi tisa_browser_do op=wait_user ly_do=\"bấm Cho phép trên trang Google\". "
-                    "Anh dùng điện thoại, hoặc mở TISA BOT từ máy khác: bảo anh mở trang Nối công cụ (menu Kết nối), thẻ Kênh YouTube, bấm Đăng nhập YouTube rồi dán link ở đó. "
+                    "Anh dùng điện thoại, hoặc mở TISA Agent từ máy khác: bảo anh mở trang Nối công cụ (menu Kết nối), thẻ Kênh YouTube, bấm Đăng nhập YouTube rồi dán link ở đó. "
                     "Xong gọi tisa_youtube_do op=dang_nhap_xem. Địa chỉ (hết hạn sau 5 phút): %s" % r["url"])
         if op == "dang_nhap_xem":
             kq = _dn.get("ket_qua") or "chua_bat_dau"
@@ -696,7 +696,7 @@ def thuc_hien(a: dict, turn) -> str:
             return "Kênh mặc định giờ là \"%s\" (%s)." % (v.get("ten"), k)
         if op == "bo_kenh":
             k, v = _chon_kenh(str(a.get("kenh") or ""))
-            m = _duyet(a, "bo_kenh", "Gỡ kết nối API của kênh YouTube \"%s\" khỏi TISA BOT (không ảnh hưởng kênh)" % v.get("ten"))
+            m = _duyet(a, "bo_kenh", "Gỡ kết nối API của kênh YouTube \"%s\" khỏi TISA Agent (không ảnh hưởng kênh)" % v.get("ten"))
             if m:
                 return m
             with _lock:

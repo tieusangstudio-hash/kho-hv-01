@@ -3,7 +3,7 @@
 Owner 26/11/2026: "connect Muse like ChatGPT and Claude, paste it into the Models page, use it as a fallback, and let
 it run background work". Muse has no public API. Muse Gateway (a separate program, `muse serve`, by default on
 127.0.0.1:8080) logs in with each Muse account's session cookie and serves an OpenAI-style API on /v1; it already
-pools its accounts (every request goes to the least busy enabled account). TISA BOT talks to it over HTTP:
+pools its accounts (every request goes to the least busy enabled account). TISA Agent talks to it over HTTP:
 
 - the admin routes add an account from a pasted cookie, switch one off or on, replace its cookie, remove it;
 - /v1/chat/completions runs a chat turn or a background job.
@@ -17,7 +17,7 @@ Everything else (permission levels, the round cap, the loop guard) stays the loo
 
 The admin key comes from the Models page (encrypted in settings, `model.muse_key`), else MUSE_ADMIN_KEY, else the
 gateway's own config.json on this machine. It is only ever sent to the gateway's address. Cookies are not stored by
-TISA BOT at all: they go straight to the gateway, which keeps them.
+TISA Agent at all: they go straight to the gateway, which keeps them.
 """
 from __future__ import annotations
 
@@ -383,17 +383,17 @@ def tool_names(tools) -> set:
 
 
 def tools_prompt(tools, choice=None) -> str:
-    """The protocol and the tool list, as one system message (English, like every prompt TISA BOT sends a model)."""
+    """The protocol and the tool list, as one system message (English, like every prompt TISA Agent sends a model)."""
     lines = [
         "# === TOOLS ===",
-        "You work inside TISA BOT and can use the tools listed below. TISA BOT runs them on the owner's machine and "
+        "You work inside TISA Agent and can use the tools listed below. TISA Agent runs them on the owner's machine and "
         "sends back the result. Use them instead of saying you cannot do something, and instead of running the same "
         "work in your own sandbox: only these tools reach the owner's files and connections.",
         "To call tools, reply with ONLY this block, nothing before or after it:",
         "<tool_calls>",
         '[{"name": "tool_name", "arguments": {"param": "value"}}]',
         "</tool_calls>",
-        "The list may hold several calls. TISA BOT then sends each result in a message that starts with "
+        "The list may hold several calls. TISA Agent then sends each result in a message that starts with "
         "[tool result: tool_name]. Read it, then call more tools or write the final answer as plain text without "
         "the block. Never write a tool result yourself, and never use the block for anything but a real call.",
     ]
@@ -423,7 +423,7 @@ def _args(raw) -> dict:
 
 def gateway_messages(messages, tools=None, choice=None) -> list:
     """OpenAI messages (with tool calls and results) as plain messages the gateway takes. The gateway also needs the
-    last message to come from the user: trailing notes TISA BOT adds as system messages are folded into one."""
+    last message to come from the user: trailing notes TISA Agent adds as system messages are folded into one."""
     out = []
     if tools:
         out.append({"role": "system", "content": tools_prompt(tools, choice)})
@@ -453,7 +453,7 @@ def gateway_messages(messages, tools=None, choice=None) -> list:
     while out and out[-1]["role"] == "system" and len(out) > 1 and any(x["role"] != "system" for x in out):
         tail.insert(0, out.pop()["content"])
     if tail:
-        out.append({"role": "user", "content": "[TISA BOT]\n" + "\n\n".join(tail)})
+        out.append({"role": "user", "content": "[TISA Agent]\n" + "\n\n".join(tail)})
     if not out or out[-1]["role"] != "user":
         out.append({"role": "user", "content": "Continue."})
     return out

@@ -37,9 +37,9 @@ def after_tools(ev: dict, ran_tool: bool) -> dict:
         out = {**ev, "resume_failed": False}
         if ev.get("type") == "error":
             out["content"] = localefmt.chu(
-                "Mạch hội thoại phía Claude Code đã đầy sau khi một công cụ đã chạy, nên TISA BOT không chạy lại yêu cầu "
+                "Mạch hội thoại phía Claude Code đã đầy sau khi một công cụ đã chạy, nên TISA Agent không chạy lại yêu cầu "
                 "(công cụ có thể đã làm xong việc của nó). Tin nhắn kế tiếp sẽ mở mạch mới từ lịch sử đã lưu.",
-                "The Claude Code conversation thread filled up after a tool had already run, so TISA BOT did not run the "
+                "The Claude Code conversation thread filled up after a tool had already run, so TISA Agent did not run the "
                 "request again (the tool may have done its part). Your next message starts a new thread from the "
                 "saved history.")
         return out
@@ -49,9 +49,9 @@ def after_tools(ev: dict, ran_tool: bool) -> dict:
 def _notice() -> dict:
     return {"type": "error", "resume_failed": True, "thread_full": True,
             "content": localefmt.chu(
-                "Mạch hội thoại phía Claude Code đã đầy (tự nén liên tục mà không xuể). TISA BOT mở mạch mới và mồi "
+                "Mạch hội thoại phía Claude Code đã đầy (tự nén liên tục mà không xuể). TISA Agent mở mạch mới và mồi "
                 "lại từ lịch sử đã lưu.",
-                "The Claude Code conversation thread is full (it kept compacting without room to spare). TISA BOT "
+                "The Claude Code conversation thread is full (it kept compacting without room to spare). TISA Agent "
                 "opens a new thread and primes it from the saved history.")}
 
 

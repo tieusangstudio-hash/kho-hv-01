@@ -148,7 +148,7 @@ def _mo_cai(tam: Path) -> None:
         finally:
             _chay("/usr/bin/hdiutil", "detach", "-force", gan, cho=60)
         if not _dung_cua_google(pkg):
-            raise tk.LoiCong("Tệp cài không có chữ ký của Google nên TISA BOT không mở.")
+            raise tk.LoiCong("Tệp cài không có chữ ký của Google nên TISA Agent không mở.")
         _bao("cai", 85, "Trình cài Google Drive vừa mở: bấm Tiếp tục, Cài đặt, rồi gõ mật khẩu máy Mac.")
         _chay("/usr/bin/open", pkg)
     else:
@@ -156,7 +156,7 @@ def _mo_cai(tam: Path) -> None:
         _tai(TAI["win32"], exe)
         _bao("kiem", 75, "Đang kiểm chữ ký của Google")
         if not _dung_cua_google(exe):
-            raise tk.LoiCong("Tệp cài không có chữ ký của Google nên TISA BOT không mở.")
+            raise tk.LoiCong("Tệp cài không có chữ ký của Google nên TISA Agent không mở.")
         _bao("cai", 85, "Windows hỏi có cho phép không thì bấm Yes (Có). Google Drive tự cài, khoảng một phút.")
         import ctypes
         if ctypes.windll.shell32.ShellExecuteW(None, "runas", str(exe), "--silent --desktop_shortcut", None, 1) <= 32:
@@ -261,7 +261,7 @@ def _ung_vien():
             yield dv, "", nha / t
 
 
-def sach_ten(ten: str, mac_dinh: str = "TISA BOT") -> str:
+def sach_ten(ten: str, mac_dinh: str = "TISA Agent") -> str:
     """Tên thư mục chủ tự đặt trong Google Drive. Bỏ các dấu mà Windows không cho đặt tên."""
     t = re.sub(r"\s+", " ", re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", str(ten or ""))).strip(" .")[:60].strip(" .")
     return t or mac_dinh

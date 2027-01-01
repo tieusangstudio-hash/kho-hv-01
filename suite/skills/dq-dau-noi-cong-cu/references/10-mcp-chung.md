@@ -69,7 +69,7 @@ Việc chỉ người thật làm: đăng nhập, bấm Cho phép, mã OTP/2FA.
 - Server HTTP không có stderr phía client: xem tab Network của DevTools hoặc `curl`.
 - Chế độ DevTools của Claude Desktop: tạo `developer_settings.json` với `{"allowDevTools": true}` rồi Cmd+Option+I (cần xác minh trên bản hiện hành).
 
-## 9. Mẹo vận hành cho TISA BOT
+## 9. Mẹo vận hành cho TISA Agent
 - Ưu tiên server từ xa có OAuth (không phải giữ khóa trên máy khách). Chỉ dùng stdio khi không có lựa chọn khác.
 - Đặt tên server ngắn, không trùng tên dành riêng. Mỗi server đặt đúng phạm vi (user nếu dùng ở mọi dự án).
 - Mọi server ghi dữ liệu (đăng bài, chạy quảng cáo, gửi tin, thanh toán): bật chế độ hỏi duyệt từng lần gọi tool. Nhớ nguyên tắc: nội dung đọc từ email/web/tài liệu có thể chứa lệnh giả (prompt injection); README của workspace-mcp và Google, Stripe đều cảnh báo.

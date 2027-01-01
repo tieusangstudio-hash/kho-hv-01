@@ -13,7 +13,7 @@ function graphTw(khoa, bien) {
 }
 
 // ============================================
-// TISA BOT - Knowledge graph "Tinh vân bộ não" (force-graph / d3-force, kiểu Obsidian)
+// TISA Agent - Knowledge graph "Tinh vân bộ não" (force-graph / d3-force, kiểu Obsidian)
 // Engine d3-force. Thiết kế: node = sao phát sáng, TÔ MÀU THEO DANH MỤC
 // (thư mục cha, khớp nhãn PERSONAL/BUSINESS...), hover = rọi đèn vùng liên quan (synapse), thở nhẹ
 // lúc nghỉ, nhãn chỉ hiện khi hover / zoom sát / vài hub lớn.
@@ -838,7 +838,7 @@ class TISAGraph {
       if (!dup) d.links.push({ source: node.id, target: tid });
     });
     // One note joined a graph that is already laid out: no warm-up (it ran 24 steps over EVERY dot in one go, a
-    // freeze on a large brain each time TISA BOT wrote a note), only a short settle.
+    // freeze on a large brain each time TISA Agent wrote a note), only a short settle.
     this._physicsFor(d.nodes.length, "settle");
     this.graph.graphData({ nodes: d.nodes, links: d.links });
     return { created: !!isNew };

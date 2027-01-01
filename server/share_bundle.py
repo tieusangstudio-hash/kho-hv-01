@@ -1,5 +1,5 @@
 """
-share_bundle.py - Xuất/Nhập năng lực TISA BOT (agent / skill / workflow) dưới dạng gói .zip để
+share_bundle.py - Xuất/Nhập năng lực TISA Agent (agent / skill / workflow) dưới dạng gói .zip để
 CHIA SẺ giữa các brain / người dùng.
 
 Gói "tisa-bundle" = 1 file .zip:
@@ -153,7 +153,7 @@ def build_bundle(kind, slug, *, agents_dir, workflows_dir, skills_root,
         return None, None
 
     # primary = cái ĐẦU TIÊN tìm thấy - giữ nguyên hình dạng manifest v1 để gói chọn-nhiều
-    # mở được bằng mọi bản TISA BOT cũ (import chỉ đọc items + file, không đọc primary).
+    # mở được bằng mọi bản TISA Agent cũ (import chỉ đọc items + file, không đọc primary).
     goc = [i for i in items if i["type"] == kind and i["slug"] in slugs]
     prim = goc[0] if goc else None
     manifest = {

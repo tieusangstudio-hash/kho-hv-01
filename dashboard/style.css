@@ -1163,7 +1163,7 @@ li.task-done > .dv-ttext { text-decoration: line-through; text-decoration-color:
   padding: 8px 12px; border-radius: 12px 12px 3px 12px; max-width: 90%;
   line-height: 1.55; font-size: 16px; font-family: var(--font-chat);
 }
-/* 0.440.0: label above a message an outside AI posted through TISA BOT Gate ("từ ChatGPT"). */
+/* 0.440.0: label above a message an outside AI posted through TISA Agent Gate ("từ ChatGPT"). */
 .msg-user .msg-via { font-size: 14px; color: var(--text3); margin: 0 4px 3px; }
 /* Bong bóng câu trả lời: giới hạn chiều dài dòng, nền nhẹ và nhịp chữ riêng để đoạn dài
    vẫn dễ quét. Khối mã và bảng có cơ chế cuộn riêng; khung hẹp tự co theo màn hình. */
@@ -1548,7 +1548,7 @@ li.task-done > .dv-ttext { text-decoration: line-through; text-decoration-color:
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* Bước mới nhất hiện ngay trên dòng tóm tắt lúc đang chạy (khối mặc định gấp, 0.64.44):
-   không phải bấm mở vẫn biết TISA BOT đang làm gì. Cắt một dòng để không đẩy khung chat. */
+   không phải bấm mở vẫn biết TISA Agent đang làm gì. Cắt một dòng để không đẩy khung chat. */
 .steps-sum { max-width: 100%; min-width: 0; }
 .steps-sum-text { flex-shrink: 0; }
 .steps-sum-now {
@@ -1796,7 +1796,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 /* 0.231.0: send is hidden while the box is empty (voice chat takes its place), but while dictating it is the
    "stop and send" button, so it stays even before the first word lands. */
 .hud-voice.dictating #sendBtn { display: flex !important; }
-/* 2026-11-19 (owner): Stop and send share one spot while TISA BOT works. Dictating is typing by voice, so Stop steps aside
+/* 2026-11-19 (owner): Stop and send share one spot while TISA Agent works. Dictating is typing by voice, so Stop steps aside
    for send here too, even before the first words reach the box. */
 .hud-voice.dictating #stopBtn { display: none !important; }
 /* The voice chat button sits where send appears, so it wears the same filled circle: one spot, two jobs. In a call
@@ -2107,7 +2107,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 /* Dòng nhắc dưới các chip (file chưa tải lên được): chiếm trọn một hàng để không chen vào chip. */
 .attach-bar .attach-note { flex-basis: 100%; font-size: 13px; color: var(--warn-ink, #b45309); }
 /* Chip FILE ĐANG MỞ (ghim): phải nhìn ra ngay là khác đính kèm một lần - nó sống qua nhiều
-   lượt chat nên người dùng cần thấy "à, TISA BOT vẫn đang làm việc trên file này". */
+   lượt chat nên người dùng cần thấy "à, TISA Agent vẫn đang làm việc trên file này". */
 .attach-chip.pinned {
   background: var(--accent-wash-2); border-color: var(--accent-line); max-width: 300px;
 }
@@ -2455,7 +2455,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .mic-meter { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 2px 0 6px; }
 .mic-meter-bar { height: 100%; width: 0%; background: var(--accent); transition: width 80ms linear; }
 .mic-result { font-size: 16px; line-height: 1.5; color: var(--text2); min-height: 1.5em; margin-bottom: 8px; }
-/* Ô chọn kèm nút ngay bên phải (Giọng TISA BOT + Nghe thử ở thẻ Giọng nói): cả cụm chiếm đúng chỗ
+/* Ô chọn kèm nút ngay bên phải (Giọng TISA Agent + Nghe thử ở thẻ Giọng nói): cả cụm chiếm đúng chỗ
    của một ô chọn trong hàng "nhãn trái, ô chọn phải". */
 .qs-field > .v2-voice-row { flex: 0 1 400px; min-width: 0; }
 .qs-block .opt-sub { font-size: 12.5px; line-height: 1.5; color: var(--text3); }
@@ -2628,7 +2628,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .cside-item.archived .ci-title { color: var(--text2); font-weight: 500; }
 .ci-title { color: var(--text); font-size: 14px; font-weight: 600;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 0.491.0: a chat TISA BOT answered after the owner last looked at it: red dot before the title, title in full weight. */
+/* 0.491.0: a chat TISA Agent answered after the owner last looked at it: red dot before the title, title in full weight. */
 .ci-unread { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red);
   margin-right: 6px; vertical-align: middle; position: relative; top: -1px; }
 .cside-item.has-unread .ci-title { font-weight: 800; }
@@ -2864,7 +2864,7 @@ button.lim-acc-btn[aria-expanded="true"] .lim-acc-cv { transform: rotate(180deg)
   font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .lim-acc-add svg { flex: none; color: var(--accent-ink, var(--accent)); }
 .lim-acc-add:hover, .lim-acc-add:focus-visible { background: var(--bg3); outline: none; }
-/* An API card's panel: the balance, TISA BOT's own spending, the provider's billing page. */
+/* An API card's panel: the balance, TISA Agent's own spending, the provider's billing page. */
 .lim-money { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .lim-big { font-size: 24px; font-weight: 600; color: var(--text); white-space: nowrap; }
 .lim-of { font-size: 13px; color: var(--text3); text-align: right; }
@@ -3234,7 +3234,7 @@ body.jv-artpanel-open { overflow: hidden; }
   background: var(--panel-solid); }
 .note-editor[hidden] { display: none; }
 .note-editor.ne-full { position: fixed; inset: 0; z-index: 1000;
-  /* VÙNG AN TOÀN (0.65.30, cùng bài với .jv-lb): mở TISA BOT từ màn hình chính iPhone thì thanh
+  /* VÙNG AN TOÀN (0.65.30, cùng bài với .jv-lb): mở TISA Agent từ màn hình chính iPhone thì thanh
      trạng thái trong suốt (black-translucent) đè lên mép trên, nên thanh tên file + nút nằm lẫn
      dưới đồng hồ và vạch pin. Đệm ở chính lớp này; box-sizing border-box toàn cục nên inset:0
      vẫn phủ kín màn hình. Máy không có tai thỏ thì env() bằng 0, không đổi gì.
@@ -3250,7 +3250,7 @@ body.jv-artpanel-open { overflow: hidden; }
    (chủ repo báo 27/08, ảnh chụp 'AGENTS.md' còn 'ENTS.md'). Nâng cả stacking context
    lên trong lúc phóng to là đủ, và 250 vẫn THẤP HƠN thông báo/panel artifact/modal
    (350, 390, 3200+) nên các lớp đó vẫn nổi lên trên đúng như trước.
-   Màn TISA BOT (.hud) không cần luật này: .hud không có z-index nên .ne-full nằm thẳng
+   Màn TISA Agent (.hud) không cần luật này: .hud không có z-index nên .ne-full nằm thẳng
    ở tầng gốc và vốn đã phủ được rail. */
 body.ne-full-on .cview { z-index: 250; }
 /* flex-wrap: hàng nút (8 nút, không nút nào xuống dòng được) phải TỰ RỚT xuống dòng dưới khi
@@ -3994,7 +3994,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .cb-src { font-size: 11.5px; color: var(--text3); margin-top: 5px;
           display: inline-flex; align-items: center; gap: 4px; }
 
-/* ===== Nhắc thêm TISA BOT vào Màn hình chính (install-nudge.js) =====
+/* ===== Nhắc thêm TISA Agent vào Màn hình chính (install-nudge.js) =====
    Bảng trượt từ đáy chứ không phải hộp giữa màn: trên điện thoại đáy là chỗ ngón cái với
    tới, và nó không che mất nội dung người ta đang đọc ở nửa trên. */
 .inud-wrap { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: flex-end; }
@@ -4028,7 +4028,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .inud-cai:disabled { opacity: .6; cursor: default; }
 
 /* ===== Chip project + ngăn kéo Hướng dẫn / File / Link ==========================
-   Chip đứng ở thanh tiêu đề khung chat (màn TISA BOT và trang Trò chuyện), ngăn kéo mở ra từ
+   Chip đứng ở thanh tiêu đề khung chat (màn TISA Agent và trang Trò chuyện), ngăn kéo mở ra từ
    chip. MỘT khung duy nhất cho cả hai bề ngang: rộng thì nó trượt vào từ phải, hẹp thì nó
    dâng lên từ đáy. Nhân đôi DOM cho hai bản là nhân đôi luôn số chỗ để quên khi sửa. */
 .proj-chip-host { display: inline-flex; min-width: 0; }
@@ -4046,7 +4046,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 /* Chấm báo "project này đã có nội dung" chỉ dùng ở bản hẹp, chỗ hai con số bị giấu đi. */
 .pc-dot { display: none; }
 /* Bản hẹp KHÔNG thu chip về một cái thư mục tròn nữa (chủ repo yêu cầu 01/09). Thanh tiêu đề
-   vừa bỏ chữ "Trò chuyện với TISA BOT" nên đã có đất, mà một icon không tên thì phải bấm vào mới
+   vừa bỏ chữ "Trò chuyện với TISA Agent" nên đã có đất, mà một icon không tên thì phải bấm vào mới
    biết đang chat trong project nào - đúng câu hỏi chip sinh ra để trả lời. Chỉ bỏ hai con số
    file/link và siết bề ngang lại, còn TÊN thì giữ. */
 @media (max-width: 860px) {
@@ -4153,7 +4153,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
   color: var(--text); font-size: 13.5px; }
 .pd-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--text3); font-size: 11.5px; }
-/* 2026-11-13: one line saying what an attached file or link holds (TISA BOT writes it, the owner can fix it). It wraps
+/* 2026-11-13: one line saying what an attached file or link holds (TISA Agent writes it, the owner can fix it). It wraps
    to two lines instead of cutting at the edge: the whole point of the line is to be read. */
 .pd-row-desc { color: var(--text2); font-size: 13px; line-height: 1.45; white-space: normal;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -4181,7 +4181,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .pd-tabs::-webkit-scrollbar { display: none; }
 .pd-tab { flex: 1 0 auto; white-space: nowrap; }
 
-/* Tab "Đã học" (2026-11-13): the notes TISA BOT keeps about the project. A note is a sentence to read, so it wraps in
+/* Tab "Đã học" (2026-11-13): the notes TISA Agent keeps about the project. A note is a sentence to read, so it wraps in
    full and uses the reading size of the drawer (14px, 15px on a phone), not the small size of a file path. */
 .pd-learn-head { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; }
 .pd-nrow { display: flex; align-items: flex-start; gap: 6px; padding: 9px 9px 9px 11px; border-radius: 9px;
@@ -4613,7 +4613,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .pet-face { fill: var(--pet-face, #f28c28); }
 .pet-eyes { fill: var(--pet-eye, #201e1e); }
 .pet-line { fill: none; stroke: var(--pet-eye, #201e1e); stroke-width: 7; stroke-linecap: round; }
-/* Vành quỹ đạo: MỘT path có dash xoay. Chỉ thấy rõ khi TISA BOT đang làm việc thật
+/* Vành quỹ đạo: MỘT path có dash xoay. Chỉ thấy rõ khi TISA Agent đang làm việc thật
    (thinking / speaking), lúc nghỉ thì mờ gần hết đúng như chủ dự án chốt. */
 .pet-ring {
   /* NÉT MẢNH. Bản 0.59.4 để 7 (và 13 lúc đang làm việc) cho dễ thấy, nhưng chủ dự án nhìn bản
@@ -4625,7 +4625,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
      `strokeDashoffset` lên chính thẻ này MỖI KHUNG HÌNH, và chuyển cảnh bị khởi động lại
      theo từng lần ghi - đo thật: sau 800ms nét mới bò tới 12,087px trên đường về 13px, nên
      đổi trạng thái xong nhìn vẫn như chưa đổi. Đổi tức thì cũng đúng ý hơn: người dùng cần
-     thấy NGAY là TISA BOT vừa bắt đầu làm việc. */
+     thấy NGAY là TISA Agent vừa bắt đầu làm việc. */
   transition: opacity .3s ease;
   /* Phóng to hơn thân để vòng CHẠY BÊN NGOÀI chứ không nằm đè lên mép thân: dùng chung path
      với thân nên không phóng thì nét vẽ bị thân nuốt mất một nửa. 1,14 chứ không phải 1,1 -
@@ -4908,7 +4908,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .cb-rp-pre { white-space: pre-wrap; font-size: 12.5px; background: var(--surface-3); border-radius: 8px;
   padding: 8px 10px; margin: 4px 0; }
 
-/* ===== Thanh gọi (call-bar.js, 0.65.18): bấm mic là gọi TISA BOT ===== */
+/* ===== Thanh gọi (call-bar.js, 0.65.18): bấm mic là gọi TISA Agent ===== */
 .call-bar { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 8px; padding: 6px 8px 6px 12px;
   border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1, rgba(127,127,127,.06)); font-size: 13px; }
 .call-bar[hidden] { display: none; }
@@ -4935,7 +4935,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 /* Nút mic khi đang gọi: thành nút Cúp máy đỏ. */
 .mic-big.in-call { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; }
 
-/* Resonance M4: thẻ "TISA BOT đang hướng tới" (chat-resonance.js). Nằm trong bong bóng của tin mang khối
+/* Resonance M4: thẻ "TISA Agent đang hướng tới" (chat-resonance.js). Nằm trong bong bóng của tin mang khối
    TISA_RESONANCE; trạng thái đọc sống qua GET /goals/{id}. Một cột, nút xuống dòng được trên điện thoại. */
 .rs-card {
   margin-top: 12px; padding: 12px 14px; border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
@@ -5189,7 +5189,7 @@ div.info-body > * { margin: 0; font-size: inherit; }
    select's background, and most selects here have a see-through one, so Windows draws the list white under light text.
    Every option gets a solid theme background and the theme's text colour, in both themes. */
 select option, select optgroup { background-color: var(--bg2); color: var(--text); }
-/* 0.206.0: a message sent while TISA BOT works shows where it is (read by the running turn, or waiting to run next). */
+/* 0.206.0: a message sent while TISA Agent works shows where it is (read by the running turn, or waiting to run next). */
 .msg-user .steer-note { font-size: 12px; color: var(--text3); text-align: right; margin: 3px 4px 0; }
 .msg-user .steer-note .steer-now { margin-left: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent, #ff6b35); background: transparent; color: var(--accent, #ff6b35); font: inherit; font-weight: 700; cursor: pointer; }
 .msg-user .steer-note .steer-now:hover { background: var(--accent, #ff6b35); color: #fff; }
@@ -5498,7 +5498,7 @@ a.cp-mi.gh-more-conn { text-decoration: none; color: inherit; }
 .ne-html-prev { padding: 0; display: flex; flex-direction: column; border-left: none; background: #fff; }
 .ne-html-prev .jv-html-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; display: block; }
 
-/* Brain picker (0.431.0, brain-picker.js): drawn by TISA BOT over the hidden #graphSource, the same on every device. */
+/* Brain picker (0.431.0, brain-picker.js): drawn by TISA Agent over the hidden #graphSource, the same on every device. */
 .graph-select.bp-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0;
   pointer-events: none; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0; border: 0; }
 .bp-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; height: 30px;
@@ -5692,7 +5692,7 @@ a.cp-mi.gh-more-conn { text-decoration: none; color: inherit; }
 .jv-math-block .katex-display { margin: 0; }
 .jv-math[data-tex] { font-family: var(--font-mono, monospace); opacity: .85; }
 
-/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.704.1 (06/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA Agent ==== */
 .notification-panel.menu-open { min-height: min(560px, calc(100dvh - 90px)); }
 .c-need { --cat: var(--red); }
 .c-remind { --cat: var(--link-ink); }
@@ -6361,7 +6361,7 @@ a.jv-mt-open .ic { width: 17px; height: 17px; }
 .cside-nv select { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border, rgba(127,127,127,.25)); background: var(--bg-2, transparent); color: inherit; font: inherit; font-size: 13px; }
 .cside-nv-ghi { margin-top: 6px; padding: 7px 9px; border-radius: 9px; font-size: 12px; line-height: 1.4; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); }
 
-/* ==== Gộp lõi 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA BOT ==== */
+/* ==== Gộp lõi 0.720.0 (13/12/2026): chỉ thêm kiểu dáng cho tính năng MỚI; kiểu dáng cũ giữ của TISA Agent ==== */
 .jv-video { display: block; max-width: min(100%, 440px); max-height: 70vh; border-radius: 8px; margin: 6px 0; background: #000; }
 code.jv-appcode { cursor: help; }
 .cb-nl-who .cb-nl-id { font-size: 13px; color: var(--text2); white-space: normal; overflow-wrap: anywhere; }

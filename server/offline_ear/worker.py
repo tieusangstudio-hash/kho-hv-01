@@ -56,7 +56,7 @@ def decode(path):
 
 
 def transcribe(lib, model, model_dir, path, lang, threads):
-    # 0.444.4: lower priority than the TISA BOT server, so a long clip never makes the dashboard or /health wait.
+    # 0.444.4: lower priority than the TISA Agent server, so a long clip never makes the dashboard or /health wait.
     try:
         os.nice(10)
     except (AttributeError, OSError):

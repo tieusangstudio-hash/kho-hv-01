@@ -1,7 +1,7 @@
-"""Quản lý web (bộ TISA): các trang web làm từ ô chat TISA BOT và đã đưa lên mạng.
+"""Quản lý web (bộ TISA): các trang web làm từ ô chat TISA Agent và đã đưa lên mạng.
 
-Chủ yêu cầu 09/11/2026: một trang để kiểm soát mọi web tạo từ TISA BOT (Vercel, Netlify, tên miền riêng...),
-kiểm tra kết nối, chỉnh sửa, và để TISA BOT vào web lấy dữ liệu hỗ trợ tư vấn.
+Chủ yêu cầu 09/11/2026: một trang để kiểm soát mọi web tạo từ TISA Agent (Vercel, Netlify, tên miền riêng...),
+kiểm tra kết nối, chỉnh sửa, và để TISA Agent vào web lấy dữ liệu hỗ trợ tư vấn.
 
 - Danh sách web lưu ở STATE_DIR/tisa_web/web.json. Web mới tự hiện khi bot ghi kết quả đưa web lên mạng vào
   04-ket-qua (nút "Tìm web đã tạo" quét các ghi chép đó), hoặc chủ thêm tay.
@@ -11,7 +11,7 @@ kiểm tra kết nối, chỉnh sửa, và để TISA BOT vào web lấy dữ li
 - Form khách để lại thông tin: mỗi web có một địa chỉ nhận riêng /tisa-web/thu/<khoá> (công khai, chỉ nhận ghi,
   có giới hạn tần suất và kích thước). Khách lưu vào STATE_DIR và vào bộ não.
 
-Mọi đường /tisa-web/ khác đòi phiên đăng nhập của chủ (lớp chặn chung của TISA BOT).
+Mọi đường /tisa-web/ khác đòi phiên đăng nhập của chủ (lớp chặn chung của TISA Agent).
 Máy chủ chỉ tải địa chỉ công khai trên Internet, không với vào mạng nội bộ (chặn SSRF).
 """
 import asyncio
@@ -571,7 +571,7 @@ def gan(app):
                     pass
         return {"khach": list(reversed(ra))}
 
-    # ---------- công khai: web gửi form khách về TISA BOT ----------
+    # ---------- công khai: web gửi form khách về TISA Agent ----------
     @app.options("/tisa-web/thu/{khoa}")
     async def _thu_options(khoa: str):
         return Response(status_code=204, headers=CORS)

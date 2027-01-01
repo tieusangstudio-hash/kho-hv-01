@@ -42,13 +42,13 @@ Ghi chú thực tế:
 - **Idempotency**: không gọi lặp khi lỗi mạng; đọc lại danh sách chiến dịch theo tên trước khi tạo lại (tránh nhân đôi chiến dịch thật).
 - Báo cáo `conversion` đếm **sự kiện tối ưu đã chọn**, không đổi nghĩa với các định nghĩa khác (kiểm chứng 7/10/2026 trong tài liệu v1.3 [BL: AgriciDaniel/claude-ads/ads/references/tiktok-audit.md]).
 
-## 4. MCP chính thức của TikTok for Business (cách khuyến nghị cho TISA BOT)
+## 4. MCP chính thức của TikTok for Business (cách khuyến nghị cho TISA Agent)
 
 - TikTok ra **TikTok Ads MCP** (công bố khoảng 13/5/2026 tại TikTok World; **Agentic Hub** - chợ AI Skills - công bố 30/6/2026) [CH: [blog](https://ads.tiktok.com/business/en/blog/tiktok-agentic-hub-ai-agents-skills-mcp), [help](https://ads.tiktok.com/resources/help/article/about-tiktok-for-business-mcp-server)].
 - Hai endpoint: **đầy đủ** `https://business-api.tiktok.com/open_mcp/tt-ads-mcp-flat` (~400 công cụ, cần ngữ cảnh lớn, khuyên dùng với Claude) và **tải dần** `https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer` (~40 công cụ lõi, khám phá thêm khi cần).
 - Khả năng: tạo chiến dịch, báo cáo, chỉnh ngân sách/bid, đối tượng, tạm dừng nhóm, thao tác creative. Có connector trên Claude, Perplexity, Manus... Xác thực **OAuth qua trình duyệt** bằng tài khoản TikTok for Business, không cần tự quản API key (có nguồn bên thứ ba nói hiệu lực ~30 ngày phải cấp lại, nguồn khác nói không hết hạn: **cần xác minh**).
 - Hướng dẫn kết nối chi tiết nằm ở trang "How to connect to TikTok for Business MCP Server" (chưa đọc được); địa chỉ hỗ trợ MCP có ghi trên trang blog Agentic Hub (xem link nguồn).
-- **Rủi ro:** trang chính thức không mô tả cổng duyệt/phạm vi quyền; MCP có thể chạy tự động nhiều bước. => TISA BOT phải **tự áp luật**: (1) mọi lệnh tạo luôn kèm trạng thái tắt; (2) cấm gọi công cụ bật chạy/tăng ngân sách khi chủ chưa gõ "duyệt"; (3) in bản tóm tắt (đối tượng, ngân sách, video, link) trước khi tạo; (4) ghi nhật ký mọi lệnh ghi.
+- **Rủi ro:** trang chính thức không mô tả cổng duyệt/phạm vi quyền; MCP có thể chạy tự động nhiều bước. => TISA Agent phải **tự áp luật**: (1) mọi lệnh tạo luôn kèm trạng thái tắt; (2) cấm gọi công cụ bật chạy/tăng ngân sách khi chủ chưa gõ "duyệt"; (3) in bản tóm tắt (đối tượng, ngân sách, video, link) trước khi tạo; (4) ghi nhật ký mọi lệnh ghi.
 - Nhiều MCP "TikTok Ads" của cộng đồng (AdsMCP, PaidSync, markifact...) **không thuộc TikTok**; không dùng khi đã có bản chính thức, nếu dùng phải rà quyền và nguồn.
 
 ## 5. Pixel và Events API

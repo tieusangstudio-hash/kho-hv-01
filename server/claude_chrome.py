@@ -3,7 +3,7 @@
 Claude Code only adds its `mcp__claude-in-chrome__*` tools to a print-mode run (what the Agent SDK starts) when it gets
 `--chrome` or CLAUDE_CODE_ENABLE_CFC=1: the "Enabled by default" choice of `/chrome` (`claudeInChromeDefaultEnabled` in
 `.claude.json`) only counts for an interactive `claude`. So an owner who paired the extension and turned that on still
-had no browser tools in a TISA BOT chat. TISA BOT now passes `--chrome` for an owner chat turn when that choice is on and
+had no browser tools in a TISA Agent chat. TISA Agent now passes `--chrome` for an owner chat turn when that choice is on and
 this `claude` knows the flag. Measured on Claude Code 2.1.340 with no browser and no extension: the 20 tools appear,
 start-up takes no longer, and on an API key or a `setup-token` login the CLI silently adds nothing.
 

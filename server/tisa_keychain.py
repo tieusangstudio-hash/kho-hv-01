@@ -6,7 +6,7 @@
   co(dich_vu)             có mục hay không (không lấy giá trị).
   xoa(dich_vu)            xóa mục (chỉ dùng trong kiểm thử và khi anh yêu cầu).
 
-Tên mục của TISA BOT đều bắt đầu bằng "tisa-bot-": tisa-bot-mo-khoa (mật khẩu máy), tisa-bot-drive (JSON khóa Google Drive), tisa-bot-<dịch vụ>.
+Tên mục của TISA Agent đều bắt đầu bằng "tisa-bot-": tisa-bot-mo-khoa (mật khẩu máy), tisa-bot-drive (JSON khóa Google Drive), tisa-bot-<dịch vụ>.
 macOS: Keychain. Windows và Linux (từ V3.34): tệp STATE_DIR/tisa-kho-khoa.json, từng giá trị mã hóa bằng Fernet qua secrets_store (khóa máy .secret_key), quyền 600. Đặt TISA_KHOA_TEP=1 để buộc dùng tệp ngay cả trên Mac (kiểm thử).
 """
 from __future__ import annotations

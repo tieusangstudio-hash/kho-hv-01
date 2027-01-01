@@ -406,7 +406,7 @@
       });
     }
     // Phone (0.216.0, owner): swipe a message to the left to quote it, like Zalo. It presses the message's own Quote
-    // button, so the quote is exactly what that button takes (the whole message, TISA BOT's original markdown).
+    // button, so the quote is exactly what that button takes (the whole message, TISA Agent's original markdown).
     var SW = typeof window !== "undefined" && window.TISAMsgSwipe;
     if (SW) {
       SW.bind(root, {

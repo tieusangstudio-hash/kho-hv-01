@@ -69,7 +69,7 @@ function trang(env, tieuDe, chu, ma = 503) {
 
 const tat = (env) => (env.LOAI === "nhanvien"
   ? trang(env, "Hệ thống đang tạm nghỉ", "Trang này tự mở lại khi hệ thống chạy. Cần gấp thì nhắn quản lý của bạn.")
-  : trang(env, "Máy này đang tắt", "Bật máy lên, mở TISA BOT rồi đợi khoảng một phút. Trang này tự mở lại."));
+  : trang(env, "Máy này đang tắt", "Bật máy lên, mở TISA Agent rồi đợi khoảng một phút. Trang này tự mở lại."));
 
 export default {
   async fetch(req, env) {
@@ -77,7 +77,7 @@ export default {
     try {
       if (url.pathname.startsWith("/_cua/")) return await api(req, env, url.pathname.slice("/_cua".length));
       const may = await mayCua(env);
-      if (!may) return trang(env, "Link chưa gắn với máy nào", "Mở TISA BOT, vào Hệ thống, Nhiều máy để gắn link này.", 404);
+      if (!may) return trang(env, "Link chưa gắn với máy nào", "Mở TISA Agent, vào Hệ thống, Nhiều máy để gắn link này.", 404);
       if (!may.dia_chi || Date.now() / 1000 - (may.lan_cuoi || 0) > MAY_TAT_SAU) return tat(env);
       const goc = new URL(may.dia_chi), mo = url.origin;
       if (goc.host === url.host) return tat(env);                          // máy lỡ báo chính link này làm địa chỉ: đừng tự gọi mình

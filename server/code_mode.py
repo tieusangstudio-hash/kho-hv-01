@@ -1,14 +1,14 @@
 """`tisa_code`: run a short Python script that calls connection tools and returns only what it prints.
 
 Why: Cloudflare's "Code Mode" showed that a model writing a little code against an API spends far fewer tokens than a
-model calling tools one by one, because the intermediate results never pass through the conversation. TISA BOT already
+model calling tools one by one, because the intermediate results never pass through the conversation. TISA Agent already
 hides tool definitions behind the tool search and shapes large results into views with a ref (tisa_query). What was
 still missing is CHAINING: read orders, then look up each customer, then join with the ad spend, all in one step, with
 only the final numbers coming back. This tool does that.
 
 Hard rules, enforced here and not by the prompt:
   - Reads, plus one kind of write. A script can only reach connection tools through `call(tool, args)`, and every
-    call must pass `tool_result_tools.is_plain_read` (the same strict test tisa_query uses for reads TISA BOT repeats by
+    call must pass `tool_result_tools.is_plain_read` (the same strict test tisa_query uses for reads TISA Agent repeats by
     itself), or be a write through a custom API connection's `api_request` (`is_gateway_write`). Such a write is
     refused in a gated Team step, counted against a cap per run (`max_writes`) and per connection over 10 minutes
     (`writes_per_window`), and reported back by name. Every call then goes through the tool's normal guarded route:

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Đồ nghề của VPS (V6.34): máy chủ Linux tự có đủ công cụ để làm việc, người dùng không phải gõ lệnh nào.
 
-Trên VPS, TISA BOT chạy bằng tài khoản thường, không có quyền quản trị. Trước V6.34 thiếu thư viện cho trình duyệt thì khung Trình duyệt bảo người dùng
-dán một lệnh vào cửa sổ dòng lệnh. Nay TISA BOT lấy đúng các gói đó từ kho của hệ điều hành về một thư mục RIÊNG (`STATE_DIR/do-nghe`), không đụng vào hệ
+Trên VPS, TISA Agent chạy bằng tài khoản thường, không có quyền quản trị. Trước V6.34 thiếu thư viện cho trình duyệt thì khung Trình duyệt bảo người dùng
+dán một lệnh vào cửa sổ dòng lệnh. Nay TISA Agent lấy đúng các gói đó từ kho của hệ điều hành về một thư mục RIÊNG (`STATE_DIR/do-nghe`), không đụng vào hệ
 thống nên không cần mật khẩu: apt tải và tự kiểm chữ ký, dpkg-deb bung ra, rồi trình duyệt được chỉ sang đó qua LD_LIBRARY_PATH.
 
 Thứ tự cài, cái nhẹ và cần ngay đi trước, cái nặng sau cùng, chạy ngầm trong lúc người dùng đã vào làm việc được:
@@ -112,7 +112,7 @@ def _thu_muc_lib() -> List[str]:
 
 def dung_kho() -> None:
     """Chỉ các chương trình con (trình duyệt, Playwright, Remotion) sang thư viện và phông chữ đã bung. Gọi lúc khởi động và ngay sau khi bung xong.
-    Kho chỉ có gói mà máy đang thiếu nên không đè lên gói nào của hệ thống; chính tiến trình TISA BOT không bị ảnh hưởng."""
+    Kho chỉ có gói mà máy đang thiếu nên không đè lên gói nào của hệ thống; chính tiến trình TISA Agent không bị ảnh hưởng."""
     libs = _thu_muc_lib()
     if libs:
         cu = [x for x in os.environ.get("LD_LIBRARY_PATH", "").split(":") if x and x not in libs]
@@ -145,7 +145,7 @@ def nhe() -> List[str]:
 
 
 def dang_cai() -> bool:
-    """VPS đang tự cài công cụ: việc nặng khác của TISA BOT đợi xong hãy chạy, khỏi dồn một lúc."""
+    """VPS đang tự cài công cụ: việc nặng khác của TISA Agent đợi xong hãy chạy, khỏi dồn một lúc."""
     return la_may_chu() and bool(_tt["dang"])
 
 
@@ -168,7 +168,7 @@ def _goi_con_thieu(goi: List[str]) -> List[str]:
 
 
 def _apt() -> List[str]:
-    """apt dùng danh sách và kho tải riêng trong thư mục của TISA BOT. Trạng thái gói đã cài vẫn đọc của hệ thống (chỉ đọc)."""
+    """apt dùng danh sách và kho tải riêng trong thư mục của TISA Agent. Trạng thái gói đã cài vẫn đọc của hệ thống (chỉ đọc)."""
     for d in (GOC / "apt" / "lists" / "partial", GOC / "apt" / "cache" / "archives" / "partial"):
         d.mkdir(parents=True, exist_ok=True)
     a = ["-o", "Dir::State::Lists=%s" % (GOC / "apt" / "lists"), "-o", "Dir::Cache=%s" % (GOC / "apt" / "cache"), "-o", "Debug::NoLocking=1",
@@ -179,7 +179,7 @@ def _apt() -> List[str]:
 def _cai_rieng(goi: List[str]) -> str:
     """Tải các gói còn thiếu rồi bung vào thư mục riêng. Trả "" nếu xong, ngược lại là lý do."""
     if not (shutil.which("apt-get") and shutil.which("dpkg-deb") and shutil.which("dpkg-query")):
-        return "Hệ điều hành của VPS không phải Ubuntu hay Debian nên TISA BOT chưa tự lấy thư viện được."
+        return "Hệ điều hành của VPS không phải Ubuntu hay Debian nên TISA Agent chưa tự lấy thư viện được."
     can = _goi_con_thieu(goi)
     if not can:
         return ""
@@ -222,7 +222,7 @@ def _cai_rieng(goi: List[str]) -> str:
 
 
 def _cai_he_thong() -> bool:
-    """TISA BOT đang có quyền quản trị (chạy bằng root hoặc sudo không hỏi mật khẩu): cài thẳng vào hệ thống như bộ cài."""
+    """TISA Agent đang có quyền quản trị (chạy bằng root hoặc sudo không hỏi mật khẩu): cài thẳng vào hệ thống như bộ cài."""
     import tisa_browser as B
     return B._cai_thu_vien_ngay()      # noqa: SLF001
 
@@ -460,7 +460,7 @@ _hen = threading.Event()               # đánh thức lượt đang đợi
 
 
 def yeu_cau() -> bool:
-    """Người dùng bấm nút cài giúp (ở tisaagent.com hoặc trong TISA BOT): làm ngay, kể cả món họ từng gỡ."""
+    """Người dùng bấm nút cài giúp (ở tisaagent.com hoặc trong TISA Agent): làm ngay, kể cả món họ từng gỡ."""
     if not la_may_chu():
         return False
     _tt["ep"] = True
@@ -505,7 +505,7 @@ def gan(app, chu) -> None:
     @app.on_event("startup")
     async def _khoi_dong():
         if not os.getenv("TISA_SKIP_DO_NGHE"):
-            # VPS vừa cài xong thì bắt đầu sớm; những lần khởi động sau đợi TISA BOT chạy êm đã.
+            # VPS vừa cài xong thì bắt đầu sớm; những lần khởi động sau đợi TISA Agent chạy êm đã.
             bat_dau(float(os.getenv("TISA_DO_NGHE_CHO") or (65 if SO.exists() else 20)))
 
     @app.get("/do-nghe")

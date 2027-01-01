@@ -24,7 +24,7 @@ Bộ việc của cộng sự **Chuyên Gia SEO Web** (`chuyen-gia-seo`). Một 
 Tất cả tệp trên nằm trong `references/`. Chạy công cụ bằng `"{{PY}}" "{{BRAIN}}/skills/tisa-seo-web/scripts/<tên>.py"`, thêm `--help` để xem cách dùng. Trong các tệp hướng dẫn, `python scripts/...` là viết tắt của lệnh đầy đủ này.
 
 ## Skill chuyên sâu tiếng Anh (chỉ mở khi cần đào sâu)
-`seo-audit`, `site-architecture`, `schema`, `ai-seo`, `seo-content-brief`, `programmatic-seo`, `competitor-profiling`, `link-building`, `directory-submissions`, `public-relations`. Có sẵn trong TISA BOT từ trước: `content-strategy`, `copywriting`, `copy-editing`, `customer-research`, `humanizer`. Máy nào có thêm bộ `seo-*` (ví dụ `seo-cluster`, `seo-technical`, `seo-backlinks`) thì đọc tham khảo được, không bắt buộc. Chỗ nào khác skill này thì **theo skill này**, nhất là phần mua link và tự tạo tài khoản.
+`seo-audit`, `site-architecture`, `schema`, `ai-seo`, `seo-content-brief`, `programmatic-seo`, `competitor-profiling`, `link-building`, `directory-submissions`, `public-relations`. Có sẵn trong TISA Agent từ trước: `content-strategy`, `copywriting`, `copy-editing`, `customer-research`, `humanizer`. Máy nào có thêm bộ `seo-*` (ví dụ `seo-cluster`, `seo-technical`, `seo-backlinks`) thì đọc tham khảo được, không bắt buộc. Chỗ nào khác skill này thì **theo skill này**, nhất là phần mua link và tự tạo tài khoản.
 
 ## Khi nhận việc
 | Chủ nói | Làm |

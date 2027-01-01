@@ -1,4 +1,4 @@
-"""Lớp gọi HTTP tới máy chủ TISA BOT. Không biết gì về cách hiển thị."""
+"""Lớp gọi HTTP tới máy chủ TISA Agent. Không biết gì về cách hiển thị."""
 import json
 
 import httpx
@@ -12,14 +12,14 @@ class Client:
     def __init__(self, url: str, token: str = "", timeout: float = 900.0):
         if not url:
             raise LoiTISA(
-                "Chưa biết TISA BOT của bạn ở đâu.\n"
+                "Chưa biết TISA Agent của bạn ở đâu.\n"
                 "Chạy:  tisa login <địa-chỉ>      ví dụ: tisa login https://tisa.example.com\n"
                 "Hoặc đặt biến môi trường TISA_URL.")
         self.url = url.rstrip("/")
         self.token = token or ""
         # 900 giây, và đây là chủ ý: một lượt agentic có thể đọc file, gọi vài tool rồi mới
         # trả lời. Cắt ngang ở phút thứ nhất là vứt hết công đã bỏ ra, mà người dùng thì
-        # không hiểu vì sao "TISA BOT không trả lời".
+        # không hiểu vì sao "TISA Agent không trả lời".
         self.timeout = timeout
 
     def _headers(self) -> dict:
@@ -85,5 +85,5 @@ class Client:
     def _loi_mang(self, e) -> str:
         return (f"Không kết nối được tới {self.url}.\n"
                 f"Chi tiết: {type(e).__name__}: {e}\n"
-                "Kiểm tra: TISA BOT có đang chạy không, địa chỉ có đúng không, "
+                "Kiểm tra: TISA Agent có đang chạy không, địa chỉ có đúng không, "
                 "và máy này có ra được tới đó không.")

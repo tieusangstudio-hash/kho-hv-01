@@ -10,7 +10,7 @@ Dùng:
 `quay` làm lần lượt: tải ảnh và giọng lên, hỏi giá thật, dừng nếu vượt --tran, gửi, chờ, tải về clip/<ma>.mp4.
 Mã việc ghi vào prompts/api-viec.json TRƯỚC khi gửi. Mất mạng thì chạy lại đúng lệnh cũ: cùng một mã nên không bị trừ tiền hai lần.
 Quay lại bản khác của clip đã xong phải thêm --lam-lai.
-Khóa: biến HF_API_KEY_ID, HF_API_KEY_SECRET, hoặc mục tisa-bot-higgsfield-api trong kho khóa của TISA BOT (trường key_id, key_secret).
+Khóa: biến HF_API_KEY_ID, HF_API_KEY_SECRET, hoặc mục tisa-bot-higgsfield-api trong kho khóa của TISA Agent (trường key_id, key_secret).
 """
 import argparse
 import hashlib
@@ -124,7 +124,7 @@ def sang_wav(p):
             import imageio_ffmpeg
             ff = imageio_ffmpeg.get_ffmpeg_exe()
         except Exception:
-            dung("không thấy ffmpeg để đổi giọng sang WAV. Chạy bằng Python của TISA BOT.")
+            dung("không thấy ffmpeg để đổi giọng sang WAV. Chạy bằng Python của TISA Agent.")
     ra = Path(tempfile.mkdtemp()) / (p.stem + ".wav")
     subprocess.run([ff, "-v", "error", "-y", "-i", str(p), "-ac", "1", "-ar", "44100", str(ra)], check=True)
     return ra

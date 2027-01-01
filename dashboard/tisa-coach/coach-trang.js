@@ -1,6 +1,6 @@
 /* Coach 1:1, chặng 8 (Leadpage, mã 7), V4.06: BỘ TRANG CỦA TÔI.
  * Học viên làm nhiều trang thay vì 1: tặng quà 0đ, thu data, bán hàng, sự kiện, đặt lịch, cảm ơn. Các trang nối thành phễu
- * (gửi form xong tự sang trang kế tiếp), mỗi trang đưa lên Quản lý web của TISA BOT thành một thẻ riêng, khách tách theo trang.
+ * (gửi form xong tự sang trang kế tiếp), mỗi trang đưa lên Quản lý web của TISA Agent thành một thẻ riêng, khách tách theo trang.
  * Mỗi trang: mong muốn → AI lên kế hoạch (sửa tay được) → AI dựng trang theo bộ nhận diện → sửa bằng lời → đưa lên Quản lý web.
  * Dữ liệu: X("c7_bo") = { ds: [trang], gy: { ds, loi_khuyen, luc }, ck: { nh, stk, chu }, chon: id }
  *   trang = { id, loai, ten, sp, y, kh, h: { k, s }, ls: [{ k, s }], cu: 1 (HTML cũ ở X("c7_html")), web, sau, tien, nd, luc }
@@ -213,13 +213,13 @@
   function veWeb(p, co, s) {
     var w = p.web;
     if (laThay()) return w ? '<p class="goi-y">Trang đang chạy trên Quản lý web của học viên: <b>' + esc(w.url || w.duong) + "</b></p>" : '<p class="goi-y">Học viên chưa đưa trang này lên.</p>';
-    if (!co) return '<p class="goi-y">Dựng trang xong thì đưa lên Quản lý web của TISA BOT để có link chạy thật.</p>';
-    var h = '<p class="goi-y">Trang chạy ngay trên TISA BOT của anh/chị, thành một thẻ trong mục <b>Quản lý web</b>. Khách để lại thông tin được lưu theo từng trang, hiện ở đây, ở Quản lý web và ở chặng CRM. Sau khóa học anh/chị sửa trang, xem khách ở đúng chỗ đó.</p>' +
+    if (!co) return '<p class="goi-y">Dựng trang xong thì đưa lên Quản lý web của TISA Agent để có link chạy thật.</p>';
+    var h = '<p class="goi-y">Trang chạy ngay trên TISA Agent của anh/chị, thành một thẻ trong mục <b>Quản lý web</b>. Khách để lại thông tin được lưu theo từng trang, hiện ở đây, ở Quản lý web và ở chặng CRM. Sau khóa học anh/chị sửa trang, xem khách ở đúng chỗ đó.</p>' +
       '<div class="hanh-dong"><button class="ca-btn chinh" data-c45="lp-dang"' + (s && !UI.dang ? "" : " disabled") + ">" + (w ? "🔄 Cập nhật trang đang chạy" : "🚀 Đưa trang lên Quản lý web") + "</button>" + (UI.dang === "dang" ? '<span class="dang-cho">Đang đưa lên…</span>' : "") +
       (w ? '<a class="ca-btn vien" href="' + esc(w.duong) + '" target="_blank" rel="noopener">Xem trang ↗</a><button class="ca-btn vien" data-c45="lp-ql">Mở trong Quản lý web</button>' : "") + "</div>";
     if (w) {
       var url = w.url || (location.origin + w.duong);
-      h += '<div class="lp-link"><b>Link:</b> <code>' + esc(url) + '</code> <button class="ai-nho" data-chep="' + esc(url) + '">Chép</button>' + (w.url ? "" : '<small>Link này chỉ mở được trên máy này. Bật Truy cập từ xa trong TISA BOT để có link công khai gửi khách.</small>') + "</div>" +
+      h += '<div class="lp-link"><b>Link:</b> <code>' + esc(url) + '</code> <button class="ai-nho" data-chep="' + esc(url) + '">Chép</button>' + (w.url ? "" : '<small>Link này chỉ mở được trên máy này. Bật Truy cập từ xa trong TISA Agent để có link công khai gửi khách.</small>') + "</div>" +
         (p.sau && !(tim(p.sau) || {}).web ? '<p class="cb vang">Trang kế tiếp "' + esc((tim(p.sau) || {}).ten || "") + (p.loai === "cam_on" ? '" chưa đưa lên, nút dẫn sang đó chưa bấm được.' : '" chưa đưa lên, khách gửi form xong sẽ chỉ thấy lời cảm ơn.') + ' Đưa trang đó lên là trang này tự nối.</p>' : "") +
         (p.loai !== "cam_on" ? '<div id="lp-khach-' + esc(p.id) + '" class="lp-khach"><span class="dang-cho">Đang tải khách…</span></div>' : "");
     }
@@ -272,7 +272,7 @@
   function taiKhachCRM() {
     webs().forEach(function (p) {
       var el = document.getElementById("lp-crm-" + p.id); if (!el) return;
-      if (laThay()) { el.innerHTML = '<p class="goi-y">Danh sách khách nằm trên TISA BOT của học viên (mục Quản lý web).</p>'; return; }
+      if (laThay()) { el.innerHTML = '<p class="goi-y">Danh sách khách nằm trên TISA Agent của học viên (mục Quản lý web).</p>'; return; }
       fetch("/tisa-coach/api/web/khach?id=" + encodeURIComponent(p.web.webid), { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
         var k = j.khach || [];
         el.innerHTML = k.length ? '<p class="goi-y">' + j.tong + " khách. Mới nhất ở trên:</p>" + bangKhach(k.slice(0, 30)) : '<p class="goi-y">Chưa có khách nào.</p>';

@@ -1,7 +1,7 @@
 """Thử thật lệnh Thêm máy trên một máy trắng (GitHub Actions, .github/workflows/them-may.yml). Chỉ dùng thư viện có sẵn của Python.
 
 Trên cùng một máy: Trạm chạy cục bộ bằng wrangler dev, máy chính A chạy từ mã đang thử (cổng 7810, dữ liệu trong thư mục tạm), rồi dán ĐÚNG lệnh mà
-trang Nhiều máy của A đưa ra. Lệnh phải tự cài TISA BOT vào ~/TISABot (VPS Linux: /opt/TISABot), tự nối, tự nhận cài đặt và bộ não.
+trang Nhiều máy của A đưa ra. Lệnh phải tự cài TISA Agent vào ~/TISABot (VPS Linux: /opt/TISABot), tự nối, tự nhận cài đặt và bộ não.
 Không chạm Trạm thật, không cần khóa nào.
 """
 import http.cookiejar, http.server, json, os, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
@@ -12,7 +12,7 @@ KHO = Path(__file__).resolve().parent.parent
 TAM = Path(os.environ.get("RUNNER_TEMP") or "/tmp") / "thu-them-may"
 WIN = os.name == "nt"
 LIN = sys.platform.startswith("linux")
-NHA_B = Path("/opt/TISABot") if LIN else Path.home() / "TISABot"      # nơi lệnh cài TISA BOT vào
+NHA_B = Path("/opt/TISABot") if LIN else Path.home() / "TISABot"      # nơi lệnh cài TISA Agent vào
 MK = "mat-khau-may-thu-2026"
 TRAM, A, B, TEP = "http://127.0.0.1:8950", "http://127.0.0.1:7810", "http://127.0.0.1:7777", 8951
 BD = time.time()
@@ -111,7 +111,7 @@ def chinh():
             (nao / rel).write_text(nd, encoding="utf-8")
     dung(a.goi("/tisa-nhieu-may/api/chon", {"bo": ["ket_qua", "cong_su"]}).get("bo") == ["ket_qua"], "bỏ chọn kết quả đã làm, phần bắt buộc không bỏ được")
     lenh = a.goi("/tisa-nhieu-may/api/them-may", {})["moi"]["lenh"]["win" if WIN else "vps" if LIN else "mac"]
-    dung(not NHA_B.exists(), "máy này chưa có TISA BOT")
+    dung(not NHA_B.exists(), "máy này chưa có TISA Agent")
 
     # Nút Bật Nhiều máy: công cụ của Cloudflare đưa ra được trang xin quyền trên hệ này. Có link là dừng, không đăng nhập.
     sys.path.insert(0, str(KHO / "server"))
@@ -134,7 +134,7 @@ def chinh():
     chu = (TAM / "dan.log").read_bytes().decode("utf-8", "replace")
     print(chu, flush=True)
     noi(f"lệnh kết thúc, mã {r.returncode}, {time.time() - t:.0f} giây")
-    dung(r.returncode == 0 and "XONG. TISA BOT" in chu, "lệnh chạy tới hết")
+    dung(r.returncode == 0 and "XONG. TISA Agent" in chu, "lệnh chạy tới hết")
     # Máy nhanh thì có chặng trôi qua trước khi kịp in, nên chỉ cần thấy một chặng bất kỳ.
     chang = ("Dang noi voi may chinh", "Dang tai cong su", "Dang mo goi cai dat", "Dang khoi dong lai de dung cai dat moi") if WIN else (
         "Đang nối với máy chính", "Đang tải cộng sự", "Đang mở gói cài đặt", "Đang khởi động lại để dùng cài đặt mới")
@@ -144,11 +144,11 @@ def chinh():
     dung(b.vao(), "vào máy mới bằng mật khẩu của máy chính")
     if LIN:                 # chạy bằng tài khoản thường, chỉ nghe trong máy, tự bật cùng VPS
         ps = subprocess.run("systemctl show tisa -p User -p UnitFileState -p Restart; ss -ltnH 'sport = :7777'; sudo stat -c %U:%a /opt/TISABot/.env", shell=True, capture_output=True, text=True).stdout
-        dung("User=tisa" in ps and "UnitFileState=enabled" in ps and "Restart=always" in ps, "TISA BOT chạy bằng tài khoản thường, tự bật cùng VPS", ps)
+        dung("User=tisa" in ps and "UnitFileState=enabled" in ps and "Restart=always" in ps, "TISA Agent chạy bằng tài khoản thường, tự bật cùng VPS", ps)
         dung("127.0.0.1:7777" in ps and "0.0.0.0:7777" not in ps and "tisa:600" in ps, "không mở cổng ra Internet, tệp mật khẩu chỉ chủ đọc được", ps)
         subprocess.run("sudo chmod -R a+rX /opt/TISABot/brains && sudo setfacl -R -m u:$USER:rwX -d -m u:$USER:rwX /opt/TISABot/brains 2>/dev/null || sudo chmod -R a+rwX /opt/TISABot/brains", shell=True)
     nb = NHA_B / "brains/Brain Default"
-    MB = "memory" if LIN else "Memory"          # Linux: TISA BOT dồn Memory vào memory, hai tên là một thư mục
+    MB = "memory" if LIN else "Memory"          # Linux: TISA Agent dồn Memory vào memory, hai tên là một thư mục
     dung((nb / MB / "tri-nho-thu.md").is_file() and len(list((nb / "skills/ky-nang-thu").rglob("tệp số *.md"))) == 120, "vừa vào đã có đủ trí nhớ, kỹ năng, không phải đợi")
     den(lambda: (nb / MB / "tri-nho-thu.md").read_text(encoding="utf-8") == "trí nhớ của máy chính" and (nb / "skills/ky-nang-thu/SKILL.md").exists(), "bộ não đã về máy mới")
     den(lambda: any(m["he"] == ("windows" if WIN else "linux" if LIN else "mac") and not m["ban"].startswith("Đang") for m in a.goi("/tisa-nhieu-may/api/tinh-trang")["may"] if m["dang_bat"] and m["id"] != a.goi("/tisa-nhieu-may/api/tinh-trang")["may_id"]), "máy A thấy máy mới đã xong")

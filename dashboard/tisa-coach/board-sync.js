@@ -1,4 +1,4 @@
-/* TISA BOT Coach 1:1 (V3.85) lấy từ Bảng chung Coach 1:1 của hocvientisa.com; thêm khóa mmai_<id> (lịch sử Hỏi AI theo ô)
+/* TISA Agent Coach 1:1 (V3.85) lấy từ Bảng chung Coach 1:1 của hocvientisa.com; thêm khóa mmai_<id> (lịch sử Hỏi AI theo ô)
    và bản sao trên máy học viên (banSao: máy trung tâm chưa kết nối thì mở bản lưu gần nhất ở chế độ chỉ xem).
    Coach 1:1 | Bảng sơ đồ chung: kho dữ liệu thay cho TisaStore của công cụ sơ đồ (tool.hocvientisa.com).
    Cùng giao diện get / set / del / keys / onChange như bản gốc nên bộ vẽ sơ đồ chạy nguyên, chỉ khác nơi lưu:

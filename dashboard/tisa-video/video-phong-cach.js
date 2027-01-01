@@ -1,4 +1,4 @@
-/* TISA BOT, Trình dựng video, Đợt 3 (V4.12): graphic động theo 14 bộ phong cách của Học Viện TISA.
+/* TISA Agent, Trình dựng video, Đợt 3 (V4.12): graphic động theo 14 bộ phong cách của Học Viện TISA.
    Mỗi bộ có màu, font, kiểu thẻ riêng; mỗi mẫu graphic quy về 1 trong 14 bố cục chung (bo) vẽ bằng canvas,
    nên xem trước và xuất ra file giống hệt nhau. Khối graphic nằm ở làn Chữ: k.gr = {pc, mau, bo, truong, full, mau1, mau_chu, mau_nen, font1, font2}. */
 (function () {

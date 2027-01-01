@@ -7,7 +7,7 @@ các cỡ, ảnh đại diện vuông, SVG (nếu có vtracer) và bảng màu t
   python scripts/logo_bien_the.py logo-chon.png --ra ... --mau-1 "#8C1C13"     # bản 1 màu theo màu thương hiệu
   python scripts/logo_bien_the.py --cai-vtracer                                # cài vtracer (đổi logo sang SVG) một lần
 
-Cần Pillow (Python của TISA BOT đã có). Nền được tách theo vùng nối với mép ảnh, nên phần trắng NẰM TRONG
+Cần Pillow (Python của TISA Agent đã có). Nền được tách theo vùng nối với mép ảnh, nên phần trắng NẰM TRONG
 logo (ví dụ lòng chữ O trắng có viền khép kín) vẫn giữ nguyên.
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""tisa_chuot_rieng_win.py - CON CHUỘT RIÊNG của TISA BOT trên WINDOWS (V3.20, chủ yêu cầu 18/11/2026: "không riêng macbook").
+"""tisa_chuot_rieng_win.py - CON CHUỘT RIÊNG của TISA Agent trên WINDOWS (V3.20, chủ yêu cầu 18/11/2026: "không riêng macbook").
 
 Cùng giao diện với tisa_chuot_rieng.py (macOS) để tisa_desktop dùng chung một đường:
 - KHÔNG dùng SendInput / mouse_event / SetCursorPos (những lệnh đó kéo con trỏ thật của anh và giành bàn phím).
@@ -6,7 +6,7 @@ Cùng giao diện với tisa_chuot_rieng.py (macOS) để tisa_desktop dùng chu
 - Nút bấm Win32 (class Button): gửi BM_CLICK, bấm được cả khi cửa sổ nằm sau.
 - Gõ chữ: WM_CHAR vào ô đang có tiêu điểm của cửa sổ đích (kể cả tiếng Việt có dấu, không qua bộ gõ).
 - Chụp RIÊNG một cửa sổ kể cả khi bị che (PrintWindow với PW_RENDERFULLCONTENT).
-- Con trỏ của TISA BOT: mũi tên cam và viền cam nhẹ quanh màn hình (cửa sổ trong suốt, xuyên chuột) do tisa_con_tro_win.py vẽ, dự phòng bằng PowerShell.
+- Con trỏ của TISA Agent: mũi tên cam và viền cam nhẹ quanh màn hình (cửa sổ trong suốt, xuyên chuột) do tisa_con_tro_win.py vẽ, dự phòng bằng PowerShell.
 - "Nói là làm" không dùng đường gửi ngầm này mà bấm thật (tisa_win_tay.py): Chrome và nhiều ứng dụng lờ tin nhắn chuột gửi ngầm.
 
 CHƯA KIỂM TRÊN WINDOWS THẬT (phát triển trên máy Mac, chỉ kiểm phần logic bằng đối tượng giả). Mọi lỗi đều rơi về chuột thật như trước, riêng con trỏ cam lỗi thì
@@ -177,7 +177,7 @@ _MAN = {"luc": 0.0, "ds": []}
 
 def liet_ke_cua_so(tat_ca: bool = False) -> list:
     """Cửa sổ ứng dụng đang mở, TRƯỚC ra SAU (thứ tự xếp lớp): [{id (hwnd), pid, ung_dung, tieu_de, x, y, w, h, lop, alpha}]. Bỏ cửa sổ thu nhỏ, ẩn,
-    cửa sổ công cụ, cửa sổ bị Windows 'cloak' (ở màn hình ảo khác) và con trỏ cam của TISA BOT."""
+    cửa sổ công cụ, cửa sổ bị Windows 'cloak' (ở màn hình ảo khác) và con trỏ cam của TISA Agent."""
     if not _nap():
         return []
     L = _L

@@ -1,7 +1,7 @@
-"""cap_nhat.py - Cập nhật TISA BOT đang có trên máy bằng một lệnh, dùng khi nút Cập nhật trong TISA BOT báo lỗi.
+"""cap_nhat.py - Cập nhật TISA Agent đang có trên máy bằng một lệnh, dùng khi nút Cập nhật trong TISA Agent báo lỗi.
 
-Lệnh lấy ở tisaagent.com/cap-nhat, tự tải tệp này và tisa_kho_ma.py về rồi chạy bằng Python của chính TISA BOT đó. Tải xong bản mới trong lúc
-TISA BOT vẫn chạy, rồi giao cho bộ cập nhật của bản mới (dừng, hòa trộn, bật lại, kiểm; hỏng thì tự lùi về bản cũ). Bộ não, cài đặt, đăng
+Lệnh lấy ở tisaagent.com/cap-nhat, tự tải tệp này và tisa_kho_ma.py về rồi chạy bằng Python của chính TISA Agent đó. Tải xong bản mới trong lúc
+TISA Agent vẫn chạy, rồi giao cho bộ cập nhật của bản mới (dừng, hòa trộn, bật lại, kiểm; hỏng thì tự lùi về bản cũ). Bộ não, cài đặt, đăng
 nhập nằm yên tại chỗ.
 
     python cap_nhat.py <thư mục TISABot> <https://tisaagent.com>
@@ -24,12 +24,12 @@ def noi(chu: str) -> None:
 
 
 def dung(chu: str) -> None:
-    print("\n  CHƯA CẬP NHẬT: " + chu + "\n  TISA BOT trên máy vẫn như cũ.", flush=True)
+    print("\n  CHƯA CẬP NHẬT: " + chu + "\n  TISA Agent trên máy vẫn như cũ.", flush=True)
     sys.exit(1)
 
 
 def _cai_dat_may(goc: Path) -> dict:
-    """Cổng, thư mục trạng thái mà TISA BOT trên máy này đang dùng: tệp .env trước, dịch vụ của máy (launchd, systemd) đè lên."""
+    """Cổng, thư mục trạng thái mà TISA Agent trên máy này đang dùng: tệp .env trước, dịch vụ của máy (launchd, systemd) đè lên."""
     can, ra = ("TISA_PORT", "TISA_STATE_DIR"), {}
     try:
         for d in (goc / ".env").read_text(encoding="utf-8-sig", errors="replace").splitlines():
@@ -75,7 +75,7 @@ def main() -> int:
         sys.exit(__doc__)
     goc = Path(sys.argv[1]).resolve()
     if not (goc / ".git").exists() or not (goc / "server" / "updater.py").exists():
-        dung(f"Không thấy TISA BOT cài bằng git ở {goc}.")
+        dung(f"Không thấy TISA Agent cài bằng git ở {goc}.")
     cd = _cai_dat_may(goc)
     st, cong = Path(cd.get("TISA_STATE_DIR") or goc / "server").resolve(), cd.get("TISA_PORT") or "7777"
     os.environ.update(TISA_TAI_KHOAN_CONG=sys.argv[2].rstrip("/"), TISA_STATE_DIR=str(st), TISA_PORT=str(cong), **({"TISA_NAME": cd["TISA_NAME"]} if cd.get("TISA_NAME") else {}))
@@ -83,7 +83,7 @@ def main() -> int:
     import tisa_kho_ma as kho
     kho.ROOT, kho.STATE_DIR, kho.THU_MUC, kho.NGUON = goc, st, st / "kho-ma", st / "kho-ma" / "nguon.json"
     cu, lan = kho.ban_may(), {"n": -10}
-    noi(f"TISA BOT đang có: {cu}, ở {goc}")
+    noi(f"TISA Agent đang có: {cu}, ở {goc}")
     if kho.git("rev-parse", "-q", "--verify", "MERGE_HEAD").returncode == 0:
         dung("Mã trên máy đang gộp dở một bản khác. Nhắn Học Viện TISA để được giúp.")
 
@@ -100,7 +100,7 @@ def main() -> int:
         if kho.git("merge-base", "--is-ancestor", b["commit"], "HEAD").returncode == 0:
             noi("Xong. Máy đã ở bản mới nhất.")
             return 0
-        noi("Đang tải bản mới (TISA BOT vẫn chạy bình thường)...")
+        noi("Đang tải bản mới (TISA Agent vẫn chạy bình thường)...")
         d = kho.chuan_bi(bao)
         r = kho.git("fetch", "-q", d["tep"], "+refs/heads/main:" + kho.REF_MOI)
         if r.returncode != 0:
@@ -123,7 +123,7 @@ def main() -> int:
         trang_thai.write_text(json.dumps({**doc_tt(), "phase": "preparing", "result": None, "error": None}), encoding="utf-8")
     except OSError:
         pass
-    noi("Đang đổi sang bản mới, TISA BOT tắt khoảng một đến ba phút...")
+    noi("Đang đổi sang bản mới, TISA Agent tắt khoảng một đến ba phút...")
     r = subprocess.run([sys.executable, str(tam), "--old-sha", kho.git("rev-parse", "HEAD").stdout.strip(), "--old-version", cu, "--target", d["version"],
                         "--port", str(cong), "--tu-ban-moi"], cwd=str(goc), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        **({"creationflags": 0x08000000} if sys.platform == "win32" else {}))
@@ -137,7 +137,7 @@ def main() -> int:
         dung(str(s.get("error") or f"Bộ cập nhật dừng giữa chừng (mã {r.returncode}). Xem {st / 'update.log'}."))
     if s.get("note"):
         noi(str(s["note"]))
-    noi(f"Xong. TISA BOT đã ở bản V{d['ban']}.")
+    noi(f"Xong. TISA Agent đã ở bản V{d['ban']}.")
     return 0
 
 

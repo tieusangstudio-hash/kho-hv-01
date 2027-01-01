@@ -1,6 +1,6 @@
 """One rubric for every independent check of finished work (after Harness2, github.com/google-research/harness2).
 
-TISA BOT checks finished work in three places: the acceptance checker of a background job (tasks.py), the verify agent of
+TISA Agent checks finished work in three places: the acceptance checker of a background job (tasks.py), the verify agent of
 a workflow step (main.py, both runners) and the verify run of a loop (self_improve.py). Each asked only what its own
 job asked: the job's done conditions, the step's task, the loop's goal. Two things none of them asked, though they are
 the heart of a report, were whether its numbers match the data they came from and whether they agree with each other.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT - macOS launcher (start)
+# TISA Agent - macOS launcher (start)
 # Starts the FastAPI server (if not already running) and opens
 # the dashboard in the default browser. No Docker required.
 #
@@ -29,7 +29,7 @@ fi
 # Open the dashboard as an app window (no address bar, own Dock icon) when a Chromium browser
 # is installed, the same way the Windows launcher uses Edge --app. Otherwise the default browser.
 # V5.08: a machine that was just installed opens in the default browser, where the student is already signed in to
-# tisaagent.com; a connected one opens in the browser it was connected from, where the TISA BOT login lives.
+# tisaagent.com; a connected one opens in the browser it was connected from, where the TISA Agent login lives.
 open_ui() {
   local b mo ds=("Google Chrome" "Microsoft Edge" "Brave Browser")
   mo="$(curl -s -m 5 "${URL}/auth/status" 2>/dev/null | sed -n 's/.*"tisa_mo": *"\([a-z]*\)".*/\1/p')"
@@ -66,7 +66,7 @@ if [ -f "${HOME}/Library/LaunchAgents/${LABEL}.plist" ]; then
 fi
 
 if [ ! -x "${PY}" ]; then
-  osascript -e 'display alert "TISA BOT" message "Chua cai moi truong. Chay ./install.sh trong thu muc du an truoc."' 2>/dev/null || true
+  osascript -e 'display alert "TISA Agent" message "Chua cai moi truong. Chay ./install.sh trong thu muc du an truoc."' 2>/dev/null || true
   echo "Missing venv at ${PY} - run ./install.sh first." >&2
   exit 1
 fi

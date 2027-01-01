@@ -20,7 +20,7 @@ def input_bytes(data):
 
 
 def _proposal_method():
-    """Adapt upstream diagnosis/attribution to existing TISA BOT evidence and fields."""
+    """Adapt upstream diagnosis/attribution to existing TISA Agent evidence and fields."""
     return {
         'diagnosis': {
             'lenses': {

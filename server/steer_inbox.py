@@ -1,8 +1,8 @@
-"""Send more while TISA BOT is working (0.206.0).
+"""Send more while TISA Agent is working (0.206.0).
 
 Before this, a message typed while a turn was running was silently dropped by the dashboard (and refused by the
 server). Claude Code folds a message sent mid-turn into the work at its next step; Codex calls it "steer" (Enter) and
-also has "queue" (Tab, runs after). TISA BOT does both, whatever brain is in use:
+also has "queue" (Tab, runs after). TISA Agent does both, whatever brain is in use:
 
 - A turn that can take input mid-way (Claude Code: after each tool call, through a PostToolUse hook; the API engines:
   before the next model round, appended to the last tool result) reads the pending messages at its next step.
@@ -37,7 +37,7 @@ def note_for(texts: List[str], goal: bool = False, dap_ngay: bool = False) -> st
     goal_line = ("Đây là lời bổ sung cho mục tiêu đang theo đuổi (khối [MỤC TIÊU:] của lượt này): gộp nó vào điều "
                  "kiện mục tiêu, làm tiếp mục tiêu theo hướng đã chỉnh, và khi báo dòng TISA_GOAL thì tính cả phần "
                  "bổ sung này.\n") if goal else ""
-    dau = ("\n\n[TISA BOT] Người dùng vừa gửi thêm "
+    dau = ("\n\n[TISA Agent] Người dùng vừa gửi thêm "
            + ("một tin" if len(texts) == 1 else f"{len(texts)} tin")
            + " trong lúc bạn đang làm. Đây là lời của chính họ:\n" + body + "\n" + goal_line)
     if dap_ngay:
@@ -55,12 +55,12 @@ def followup_prompt(texts: List[str], nhuong: bool = False) -> str:
     `nhuong` (31/12/2026): the owner cut the running turn short so this message goes first ("do this one now")."""
     body = "\n\n".join(texts)
     if nhuong:
-        return ("[TISA BOT] Người dùng dừng việc bạn đang làm dở để bạn làm tin dưới đây trước. Làm tin này ngay, đừng tự quay lại việc cũ. "
+        return ("[TISA Agent] Người dùng dừng việc bạn đang làm dở để bạn làm tin dưới đây trước. Làm tin này ngay, đừng tự quay lại việc cũ. "
                 "Làm xong thì nhắc một câu việc trước còn dở tới đâu, để họ nhắn làm tiếp nếu cần:\n\n" + body)
     if len(texts) == 1:
-        return ("[TISA BOT] Tin dưới đây người dùng gửi trong lúc lượt trước còn đang chạy; lượt trước đã xong. "
+        return ("[TISA Agent] Tin dưới đây người dùng gửi trong lúc lượt trước còn đang chạy; lượt trước đã xong. "
                 "Giờ làm theo tin này:\n\n" + body)
-    return (f"[TISA BOT] {len(texts)} tin dưới đây người dùng gửi trong lúc lượt trước còn đang chạy; lượt trước đã xong. "
+    return (f"[TISA Agent] {len(texts)} tin dưới đây người dùng gửi trong lúc lượt trước còn đang chạy; lượt trước đã xong. "
             "Giờ làm theo các tin này, theo đúng thứ tự:\n\n" + body)
 
 

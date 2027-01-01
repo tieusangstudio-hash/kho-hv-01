@@ -12,7 +12,7 @@ Gói skill chỉ chứa **mục lục** (nhẹ). Tệp thật tải về máy m�
 ```
 python3 "<thư mục skill>/scripts/tisa/tai_kho.py" trang-thai        # đã có gì
 python3 "<thư mục skill>/scripts/tisa/tai_kho.py" tai --phan nhac font  # tải phần cần (sfx tải riêng khi đồng ý)
-python3 "<thư mục skill>/scripts/tisa/tai_kho.py" tai --tu-thu-muc ~/TISABot/server/video/_kho   # máy đã có TISA BOT: liên kết, không tải lại
+python3 "<thư mục skill>/scripts/tisa/tai_kho.py" tai --tu-thu-muc ~/TISABot/server/video/_kho   # máy đã có TISA Agent: liên kết, không tải lại
 ```
 Nguồn tải ghi trong `kho-data/nguon.json` (mã tệp Google Drive của từng gói zip). Chưa có mã thì lệnh báo và chỉ link thư mục Drive để học viên tự tải, giải nén vào `~/.tisa-video/kho/<phần>/`.
 

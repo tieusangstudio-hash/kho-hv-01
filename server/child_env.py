@@ -1,17 +1,17 @@
 """What a child process inherits from the server's environment: everything except the secrets.
 
 After Harness2's fix "stop passing API keys and host tokens to agent subprocesses" (google-research/harness2#37,
-2026-11-01). TISA BOT started every stdio MCP server and every CLI engine (Claude Code, Codex, Grok Build, Antigravity)
+2026-11-01). TISA Agent started every stdio MCP server and every CLI engine (Claude Code, Codex, Grok Build, Antigravity)
 with a copy of its whole environment. On a Docker install that copy holds the dashboard's admin password
-(`TISA_ADMIN_PASSWORD`) and the update token, and TISA BOT itself puts the saved ElevenLabs key there. An agent that runs
+(`TISA_ADMIN_PASSWORD`) and the update token, and TISA Agent itself puts the saved ElevenLabs key there. An agent that runs
 `env` while debugging then copies them into its transcript, which goes to the model provider and into the chat
 history; an MCP package can write them into its own logs or a crash report.
 
 This guards against that kind of leak. It is not a sandbox: a child running as the same OS user can still read
-TISA BOT's state files.
+TISA Agent's state files.
 
 Two tiers:
-- TISA BOT's own secrets (`OWN_SECRETS`, and any `TISA_*` name that looks like a credential) never reach a child.
+- TISA Agent's own secrets (`OWN_SECRETS`, and any `TISA_*` name that looks like a credential) never reach a child.
 - Every other credential-looking name (`*_API_KEY`, `*_TOKEN`, `*_SECRET`, `*PASSWORD*`...) is also kept from stdio
   MCP servers. They are third-party packages, and a connection that needs a key sets it in its own `env`, which the
   caller adds back on top. CLI engines keep these, because an engine may run on a provider key the owner put in the
@@ -38,7 +38,7 @@ _NOT_CREDENTIAL = frozenset({"SSH_AUTH_SOCK", "GPG_AGENT_INFO", "GNUPGHOME"})
 
 
 def is_own_secret(name: str) -> bool:
-    """A secret of TISA BOT or of its deploy files: never passed to any child."""
+    """A secret of TISA Agent or of its deploy files: never passed to any child."""
     n = str(name or "").upper()
     return n in OWN_SECRETS or (n.startswith("TISA_") and bool(_CREDENTIAL.search(n[len("TISA_"):])))
 
@@ -54,19 +54,19 @@ def _source(base: Optional[Mapping[str, str]]) -> Mapping[str, str]:
 
 
 def for_engine(base: Optional[Mapping[str, str]] = None) -> dict:
-    """The environment of a CLI engine: the server's (or `base`) without TISA BOT's own secrets."""
+    """The environment of a CLI engine: the server's (or `base`) without TISA Agent's own secrets."""
     return {k: v for k, v in _source(base).items() if not is_own_secret(k)}
 
 
 def for_mcp(base: Optional[Mapping[str, str]] = None) -> dict:
-    """The base environment of a stdio MCP server: no TISA BOT secret and no other credential. The caller puts the
+    """The base environment of a stdio MCP server: no TISA Agent secret and no other credential. The caller puts the
     connection's own `env` on top, so a key the owner configured for this connection still arrives."""
     return {k: v for k, v in _source(base).items() if not is_own_secret(k) and not is_credential(k)}
 
 
 def withheld_from_mcp(base: Optional[Mapping[str, str]] = None, given: Optional[Mapping[str, str]] = None) -> List[str]:
     """Names of credentials in the server's environment that a stdio MCP server does not get and its connection does
-    not set either (TISA BOT's own secrets left out): what to name in a log line when a server fails for want of one."""
+    not set either (TISA Agent's own secrets left out): what to name in a log line when a server fails for want of one."""
     own = {str(k).upper() for k in (given or {})}
     return sorted(k for k in _source(base)
                   if is_credential(k) and not is_own_secret(k) and str(k).upper() not in own)
@@ -74,5 +74,5 @@ def withheld_from_mcp(base: Optional[Mapping[str, str]] = None, given: Optional[
 
 def blanked(base: Optional[Mapping[str, str]] = None) -> dict:
     """For a launcher that always copies the server's environment and only lets the caller override names (the
-    Claude Agent SDK): each of TISA BOT's own secrets set to an empty string."""
+    Claude Agent SDK): each of TISA Agent's own secrets set to an empty string."""
     return {k: "" for k in _source(base) if is_own_secret(k)}

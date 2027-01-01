@@ -38,8 +38,8 @@ _DEPS: PluginZipDeps = None
 
 
 def _deny():
-    return JSONResponse({"ok": False, "error": localefmt.chu("Cần đăng nhập vào TISA BOT để cài plugin.",
-                                                         "Sign in to TISA BOT to install plugins.")},
+    return JSONResponse({"ok": False, "error": localefmt.chu("Cần đăng nhập vào TISA Agent để cài plugin.",
+                                                         "Sign in to TISA Agent to install plugins.")},
                         status_code=401)
 
 

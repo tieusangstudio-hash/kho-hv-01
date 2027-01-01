@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""setup_suite.py - nối ba phần thành một: TISA BOT, Bảng giao việc, 52 skill + 15 nhân sự, Claude.
+"""setup_suite.py - nối ba phần thành một: TISA Agent, Bảng giao việc, 52 skill + 15 nhân sự, Claude.
 
-TISA BOT tự chạy tệp này mỗi lần khởi động, nên chạy lại bao nhiêu lần cũng an toàn:
+TISA Agent tự chạy tệp này mỗi lần khởi động, nên chạy lại bao nhiêu lần cũng an toàn:
 - Skill và hồ sơ nhân sự: bản mới của TISA đè lên bản cũ của TISA. Tệp học viên đã tự sửa thì GIỮ NGUYÊN.
 - Webhook, nhóm, cấu hình bảng: chỉ tạo khi chưa có. Kết nối Claude: chỉ thêm, không xoá, không ghi đè.
 Không bao giờ in mã bí mật ra màn hình hay nhật ký.
@@ -53,17 +53,17 @@ Mọi tệp làm xong cho người dùng (ảnh, slide, video, âm thanh, PDF, W
 Mỗi lần làm một thư mục mới, mọi tệp của lần đó nằm chung trong thư mục ấy (kèm `ket-qua.md` nếu có ghi chú).
 Không để tệp kết quả ở `attachments/`, `exports/` hay gốc bộ não; `attachments/` chỉ giữ ảnh chèn vào ghi chú.
 Trả lời người dùng bằng link tới tệp trong thư mục đó, đường dẫn tính từ gốc bộ não.
-Trên máy tính chủ có lối tắt **TISA BOT - Kết quả** ngoài Desktop mở thẳng thư mục này.
+Trên máy tính chủ có lối tắt **TISA Agent - Kết quả** ngoài Desktop mở thẳng thư mục này.
 
 ## Web đã đưa lên mạng
 
 Mỗi lần đưa một trang web lên mạng (Vercel, Netlify, Cloudflare...) hoặc gắn tên miền, ghi `ket-qua.md` trong thư mục của
 trang có frontmatter `loai: web`, `link: <link chính>`, `ten-mien: <tên miền riêng nếu có>`. Trang **Kết nối → Quản lý web**
-của TISA BOT tìm web theo các dòng này. Khi tư vấn về một web, đọc thêm `02-kien-thuc/web/<tên-web>/` (nội dung trang,
+của TISA Agent tìm web theo các dòng này. Khi tư vấn về một web, đọc thêm `02-kien-thuc/web/<tên-web>/` (nội dung trang,
 Google Sheet, khách để lại thông tin) nếu có.
 """ + BRAIN_NOTE_END + "\n"
 
-DESKTOP_LINK = "TISA BOT - Kết quả"
+DESKTOP_LINK = "TISA Agent - Kết quả"
 
 
 status = {"luc": time.strftime("%Y-%m-%d %H:%M:%S"), "buoc": {}}
@@ -128,7 +128,7 @@ def _noi_bo_nao(data, f):
     if not t.startswith("---") or cuoi < 0:
         return data
     cuoi += 4
-    return (t[:cuoi] + "\n\n> **Máy này đã cài TISA BOT:** Bộ Não Thứ 2 là thư mục `%s`, dùng chung cho TISA BOT và Đội Quân AI. "
+    return (t[:cuoi] + "\n\n> **Máy này đã cài TISA Agent:** Bộ Não Thứ 2 là thư mục `%s`, dùng chung cho TISA Agent và Đội Quân AI. "
             "Ở Bước 0, đọc và lưu tại đây; không tạo bộ não mới.\n" % posix(BRAIN) + t[cuoi:]).encode("utf-8")
 
 
@@ -226,7 +226,7 @@ def install_files():
     MANIFEST.write_text(json.dumps(man, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
-# ---------------------------------------------------------------- gọi TISA BOT và bảng
+# ---------------------------------------------------------------- gọi TISA Agent và bảng
 def bot_call(method, path, body=None):
     headers = {"Content-Type": "application/json", "User-Agent": "tisa-suite/1", "Origin": BOT}
     session = os.environ.get("TISA_SUITE_SESSION")
@@ -258,7 +258,7 @@ def ensure_webhook():
     except urllib.error.URLError as e:
         if c.get("TISA_HOOK_ID") and c.get("TISA_HOOK_TOKEN"):
             return note("Webhook nhận việc", True, "đã có")
-        return note("Webhook nhận việc", False, "chưa gọi được TISA BOT: %s" % e)
+        return note("Webhook nhận việc", False, "chưa gọi được TISA Agent: %s" % e)
     if c.get("TISA_HOOK_ID") and c.get("TISA_HOOK_TOKEN") and any(h.get("id") == c["TISA_HOOK_ID"] for h in hooks):
         return note("Webhook nhận việc", True, "đã có")
     try:
@@ -271,11 +271,11 @@ def ensure_webhook():
             got = bot_call("POST", "/webhooks", {"brain": "brain", "name": HOOK_NAME, "target": "task", "level": "full", "text": HOOK_TEXT})
             hook_id = (got.get("hook") or {}).get("id")
         if not (hook_id and got.get("token")):
-            return note("Webhook nhận việc", False, "TISA BOT chưa trả mã webhook")
+            return note("Webhook nhận việc", False, "TISA Agent chưa trả mã webhook")
         env_set(TISA_HOOK_ID=hook_id, TISA_HOOK_TOKEN=got["token"])
         note("Webhook nhận việc", True, "đã tạo")
     except urllib.error.HTTPError as e:
-        note("Webhook nhận việc", False, "TISA BOT trả %s" % e.code)
+        note("Webhook nhận việc", False, "TISA Agent trả %s" % e.code)
 
 
 def ensure_team():
@@ -290,7 +290,7 @@ def ensure_team():
                                                        "description": "Đội 15 nhân sự, Tâm Tổng Quản chia việc.", "client_req_id": "tisa-suite-doi-quan"})
         note("Nhóm Đội Quân AI", bool(got.get("ok")), "%s thành viên" % len(members))
     except urllib.error.HTTPError as e:
-        note("Nhóm Đội Quân AI", False, "TISA BOT trả %s: %s" % (e.code, e.read()[:200].decode("utf-8", "replace")))
+        note("Nhóm Đội Quân AI", False, "TISA Agent trả %s: %s" % (e.code, e.read()[:200].decode("utf-8", "replace")))
     except urllib.error.URLError as e:
         note("Nhóm Đội Quân AI", False, e)
 
@@ -307,7 +307,7 @@ def ensure_board_kit():
         kit["brain"] = {"path": posix(BRAIN), "abs": posix(BRAIN), "office": OFFICE}
         kit["engine"] = "tisa"
         board_call("PUT", "/api/db/settings/kit", kit)
-        note("Cấu hình bảng", True, "đã nối bộ não và TISA BOT")
+        note("Cấu hình bảng", True, "đã nối bộ não và TISA Agent")
     except (urllib.error.URLError, OSError, ValueError) as e:
         note("Cấu hình bảng", False, e)
 
@@ -402,7 +402,7 @@ def connect_claude():
     if "doi-quan-ai" not in have and claude_add(claude, "doi-quan-ai", spec):
         added.append("doi-quan-ai")
     # Claude Desktop: thêm máy chủ giao việc, và đưa MCP đang có trên Desktop sang Claude Code.
-    # TISA BOT chạy bằng Claude Code nên thấy ngay các MCP này (và connector trên tài khoản claude.ai).
+    # TISA Agent chạy bằng Claude Code nên thấy ngay các MCP này (và connector trên tài khoản claude.ai).
     cfg = desktop_config()
     desk = {}
     if cfg.parent.exists():
@@ -431,7 +431,7 @@ def connect_claude():
 
 
 def desktop_shortcut():
-    """Lối tắt "TISA BOT - Kết quả" ngoài Desktop, mở thẳng 04-ket-qua của bộ não.
+    """Lối tắt "TISA Agent - Kết quả" ngoài Desktop, mở thẳng 04-ket-qua của bộ não.
     macOS/Linux: liên kết mềm. Windows: junction (mklink /J), không cần quyền quản trị.
     Đã có tệp cùng tên mà không phải lối tắt của mình thì không đụng tới."""
     if os.environ.get("TISA_KHONG_LOI_TAT"):

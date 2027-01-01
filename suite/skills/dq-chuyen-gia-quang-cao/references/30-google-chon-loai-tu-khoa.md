@@ -19,7 +19,7 @@ Search chỉ **gom nhu cầu đã có**, không tạo nhu cầu [BL: coreyhaines
 | **Call** | Muốn khách gọi | - | **Quảng cáo chỉ gọi (call-only ads) đã bị gỡ tùy chọn tạo từ 2/2026 và ngừng hiển thị 2/2027**; thay bằng **RSA + call asset** [CH: [help 16619010](https://support.google.com/google-ads/answer/16619010)] |
 | **Smart campaign** | - | - | API **ngừng tạo Smart Campaign từ 23/9/2026**; chiến dịch cũ vẫn chạy; chuyển sang PMax [CH: Google Ads API release notes v25.2] |
 
-**Khuyến nghị quy trình cho TISA BOT:** (1) Search theo từ khóa có ý định cao; (2) thêm **remarketing/Demand Gen** sau khi có >= vài trăm lượt truy cập; (3) PMax chỉ khi >= ~30 chuyển đổi/tháng và có tracking sạch [UL từ playbook trên]. Không bao giờ chạy PMax làm chiến dịch đầu tiên.
+**Khuyến nghị quy trình cho TISA Agent:** (1) Search theo từ khóa có ý định cao; (2) thêm **remarketing/Demand Gen** sau khi có >= vài trăm lượt truy cập; (3) PMax chỉ khi >= ~30 chuyển đổi/tháng và có tracking sạch [UL từ playbook trên]. Không bao giờ chạy PMax làm chiến dịch đầu tiên.
 
 ## 3. Nghiên cứu từ khóa (Keyword Planner + sổ tay)
 

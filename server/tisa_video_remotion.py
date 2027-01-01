@@ -9,7 +9,7 @@ nhấn cam) -> cắt khoảng lặng (cuts.py/prep.py của skill) -> Remotion d
 Dùng skill `tisa-edit-video-studio` có sẵn trong bộ não (remotion/, pipeline/, assets/sfx). Phần nặng chạy bằng Python
 của skill (tisa_video_remotion_dung.py), server chỉ xếp hàng, gọi AI và theo dõi.
 
-AI trong chat của TISA BOT gọi được qua công cụ hub `tisa_video_dung_studio` / `tisa_video_xem_studio` (chỉ chủ),
+AI trong chat của TISA Agent gọi được qua công cụ hub `tisa_video_dung_studio` / `tisa_video_xem_studio` (chỉ chủ),
 nên không cần phiên đăng nhập trình duyệt như trang Trình dựng.
 """
 from __future__ import annotations
@@ -95,7 +95,7 @@ def _node() -> str:
 
 
 def _bin_ff(ff: str) -> str:
-    """Script của skill gọi đúng tên `ffmpeg`: tạo thư mục có lối tắt ffmpeg -> bản TISA BOT tìm được."""
+    """Script của skill gọi đúng tên `ffmpeg`: tạo thư mục có lối tắt ffmpeg -> bản TISA Agent tìm được."""
     if os.path.basename(ff) == "ffmpeg":
         return os.path.dirname(ff)
     d = goc() / "_bin"
@@ -117,7 +117,7 @@ def kiem_tra() -> dict:
         thieu.append("bộ dựng Studio Remotion (kỹ năng tisa-edit-video-studio). Anh/chị chọn một trong 14 bộ graphic khác là dựng được ngay")
     else:
         if not (sk / "remotion" / "node_modules" / "remotion").is_dir():
-            thieu.append("thư viện Remotion của bộ dựng (nhờ TISA BOT chạy npm install trong thư mục remotion của kỹ năng tisa-edit-video-studio)")
+            thieu.append("thư viện Remotion của bộ dựng (nhờ TISA Agent chạy npm install trong thư mục remotion của kỹ năng tisa-edit-video-studio)")
         if not _python(sk):
             thieu.append("Python có sherpa-onnx, numpy, soundfile, scipy, Pillow")
         if not _model(sk):
@@ -476,7 +476,7 @@ def _manh(x: dict) -> List[list]:
 def _hoi_ai(jid: str, he: str, hoi: str) -> str:
     ask, vong = _VONG.get("ask"), _VONG.get("vong")
     if ask is None or vong is None:
-        raise RuntimeError("Chưa có bộ não AI cho TISA BOT (cần kết nối Claude hoặc bộ não khác).")
+        raise RuntimeError("Chưa có bộ não AI cho TISA Agent (cần kết nối Claude hoặc bộ não khác).")
     fut = asyncio.run_coroutine_threadsafe(asyncio.wait_for(ask(he, hoi), timeout=420), vong)
     while not fut.done():
         if doc(jid).get("huy"):
@@ -818,7 +818,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
 
     add("tisa_video_dung_studio", "Dựng video người nói (talking-head, A-roll HeyGen...) thành video hoàn chỉnh theo phong cách Studio Remotion của Học Viện TISA "
         "(tím lavender nhấn cam, hook, graphic chuyển động theo từng câu, phụ đề karaoke bám lời có từ khoá, zoom câu nhấn, SFX, nhạc nền "
-        "nhỏ dưới giọng, ẢNH BÌA giấy nghiêng ở khung đầu, kèm .srt). Chạy ngay trong TISA BOT, KHÔNG cần đăng nhập trình duyệt. "
+        "nhỏ dưới giọng, ẢNH BÌA giấy nghiêng ở khung đầu, kèm .srt). Chạy ngay trong TISA Agent, KHÔNG cần đăng nhập trình duyệt. "
         "KẾT QUẢ LÀ MỘT DỰ ÁN MỚI TRONG TRÌNH DỰNG VIDEO (không phải tệp rời): mỗi graphic Remotion là một lớp trên làn Hình (kéo, phóng to thu nhỏ, dời giờ, xoá), "
         "phụ đề karaoke là khối chữ sửa được, nhạc + SFX ở làn âm thanh, ảnh bìa ở đầu; chủ mở dự án để kiểm, sửa, rồi bấm Xuất video. "
         "Khi được giao dựng/edit video kiểu Studio/Remotion thì DÙNG CÔNG CỤ NÀY thay vì chạy skill tisa-edit-video-studio bên ngoài. "
@@ -846,11 +846,11 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
     @app.on_event("startup")
     async def _rm_vong():
         _VONG["vong"] = asyncio.get_running_loop()
-        # việc dang dở khi TISA BOT tắt: đánh dấu để bấm chạy lại
+        # việc dang dở khi TISA Agent tắt: đánh dấu để bấm chạy lại
         for d in liet_ke():
             if d.get("trang_thai") in ("cho", "dang"):
                 try:
-                    sua(d["id"], trang_thai="loi", loi="TISA BOT khởi động lại khi đang dựng. Bấm Dựng lại.")
+                    sua(d["id"], trang_thai="loi", loi="TISA Agent khởi động lại khi đang dựng. Bấm Dựng lại.")
                 except Exception:  # noqa: BLE001
                     pass
 
@@ -859,7 +859,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
     @app.get("/tisa-video/dung-studio")
     async def _rm_trang(request: Request):
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         try:
             return HTMLResponse(trang.read_text("utf-8"), headers={"cache-control": "no-store"})
         except OSError:

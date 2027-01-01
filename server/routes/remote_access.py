@@ -42,8 +42,8 @@ def _make_router() -> APIRouter:
         if (loi := _DEPS.browser_session_error(request)) is not None:
             return loi
         if not cfgmod.auth_enabled():
-            return _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở TISA BOT ra Internet.",
-                        "Set a login password first (Settings, Account), then open TISA BOT to the Internet.",
+            return _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở TISA Agent ra Internet.",
+                        "Set a login password first (Settings, Account), then open TISA Agent to the Internet.",
                         409, need_password=True)
         mode = (mode or "").strip().lower()
         if mode not in remote_tunnel.MODES:
@@ -88,12 +88,12 @@ def _make_router() -> APIRouter:
         await asyncio.to_thread(remote_tunnel.MANAGER.stop)
         return {"ok": True, **(await asyncio.to_thread(remote_tunnel.MANAGER.status))}
 
-    # V4.20: link cố định theo tên miền riêng, TISA BOT tự tạo tunnel + DNS bằng API Cloudflare (tisa_cf_ten_mien.py).
+    # V4.20: link cố định theo tên miền riêng, TISA Agent tự tạo tunnel + DNS bằng API Cloudflare (tisa_cf_ten_mien.py).
     async def _than_cf(request: Request):
         if (loi := _DEPS.browser_session_error(request)) is not None:
             return None, loi
         if not cfgmod.auth_enabled():
-            return None, _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở TISA BOT ra Internet.",
+            return None, _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở TISA Agent ra Internet.",
                               "Set a login password first.", 409, need_password=True)
         try:
             body = await request.json()

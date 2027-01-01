@@ -18,7 +18,7 @@
     if (opt.body) { o.body = JSON.stringify(opt.body); o.headers["content-type"] = "application/json"; }
     if (opt.form) o.body = opt.form;
     return fetch(API + duong, o).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Máy chủ trả lỗi " + r.status }; }); })
-      .catch(function () { return { ok: false, error: "Không kết nối được TISA BOT." }; });
+      .catch(function () { return { ok: false, error: "Không kết nối được TISA Agent." }; });
   }
   var tbHen = 0;
   function bao(msg, loi) { var e = $("#thongBao"); e.textContent = msg; e.className = "tv-thong-bao" + (loi ? " loi" : ""); e.hidden = false; clearTimeout(tbHen); tbHen = setTimeout(function () { e.hidden = true; }, loi ? 7000 : 3000); }
@@ -105,7 +105,7 @@
     var html = "<h2 class=\"st-h2\">Bạn muốn làm video gì hôm nay?</h2><p class=\"st-mo\">Chọn một loại video, gõ ý tưởng. AI viết kịch bản, tạo nhân vật, sản phẩm, bối cảnh nhất quán, dựng từng cảnh bằng Veo, đọc lời tiếng Việt và ghép thành video hoàn chỉnh. Bạn duyệt từng bước hoặc để AI làm toàn bộ.</p>" +
       "<div class=\"st-the\"><h3>✨ Bắt đầu video mới</h3><div class=\"st-luoi\">" + m.mau.map(function (x) {
         return "<button class=\"st-mau\" data-act=\"moi\" data-mau=\"" + x.id + "\"><span>" + x.icon + "</span><b>" + h(x.ten) + "</b><small>" + h(x.huong || "Tự viết hướng đi theo ý bạn") + "</small></button>"; }).join("") + "</div>" +
-      (m.snapgen ? "" : "<p class=\"st-meo\" style=\"margin-top:10px\">⚠️ Chưa có khoá SnapGen: vẫn làm được kịch bản, giọng đọc, và tự tạo video trên Flow (labs.google) rồi tải clip lên. Muốn TISA BOT tự tạo ảnh, video: vào TISA BOT &gt; Kết nối &gt; snapgen.</p>") + "</div>";
+      (m.snapgen ? "" : "<p class=\"st-meo\" style=\"margin-top:10px\">⚠️ Chưa có khoá SnapGen: vẫn làm được kịch bản, giọng đọc, và tự tạo video trên Flow (labs.google) rồi tải clip lên. Muốn TISA Agent tự tạo ảnh, video: vào TISA Agent &gt; Kết nối &gt; snapgen.</p>") + "</div>";
     html += "<div class=\"st-the\"><h3>📚 Kho thương hiệu <span class=\"gian\"></span><button class=\"tv-nut nho\" data-act=\"kho_quan_ly\">⚙ Quản lý kho</button></h3>" +
       "<p class=\"st-meo\" style=\"margin:-4px 0 10px\">Gương mặt KOL/KOC và sản phẩm hay dùng. Lưu một lần, video nào cũng bấm chọn là dùng, giữ đúng một khuôn mặt và một sản phẩm.</p><div id=\"khoDau\"><p class=\"st-meo\">Đang mở kho…</p></div></div>";
     taiKho().then(function () { var k = $("#khoDau"); if (k) k.innerHTML = (S.kho.ds || []).length ? luoiKho(S.kho.ds, {}, "kho_sua", true) : "<div class=\"st-kho-trong\"><b>Kho đang trống.</b> Thêm gương mặt KOL/KOC và 5-10 sản phẩm hay bán của công ty.</div>" + luoiKho([], {}, "kho_sua", true); });
@@ -177,7 +177,7 @@
     }
     if (g.nguon === "tai_len") html += "<div class=\"st-gchon\"><div class=\"gian\"><b>" + (g.tep ? "✅ Đã có file giọng" : "Chưa có file giọng") + "</b><span>Tạo giọng ở HeyGen (hoặc tự thu âm), xuất file mp3/wav cả bài rồi tải lên. Giọng chạy suốt video, các cảnh nối theo thứ tự.</span></div><button class=\"tv-nut\" data-act=\"tai_giong\">⬆ " + (g.tep ? "Đổi file giọng" : "Tải file giọng") + "</button></div>";
     if (g.nguon === "nhan_ban") html += "<div class=\"st-gchon\">" + (g.mau ? "<button class=\"st-play\" data-act=\"nghe_thu\" title=\"Nghe thử\">▶</button>" : "") + "<div class=\"gian\"><b>" + (g.mau ? "✅ Đã có giọng mẫu" : "Chưa có giọng mẫu") + "</b><span>Tải 1 file 10-20 giây bạn tự nói rõ, không nhạc nền. Máy nhân bản đúng giọng này cho MỌI cảnh nên giọng đồng nhất từ đầu tới cuối.</span></div><button class=\"tv-nut\" data-act=\"tai_giong_mau\">⬆ " + (g.mau ? "Đổi giọng mẫu" : "Tải giọng mẫu") + "</button></div>";
-    if (g.nguon === "eleven") html += "<div class=\"st-gchon\"><button class=\"st-play\" data-act=\"nghe_thu\" title=\"Nghe thử\">▶</button><div class=\"gian\"><b>ElevenLabs</b><span>Dùng giọng đã chọn trong TISA BOT &gt; Giọng nói.</span></div>" +
+    if (g.nguon === "eleven") html += "<div class=\"st-gchon\"><button class=\"st-play\" data-act=\"nghe_thu\" title=\"Nghe thử\">▶</button><div class=\"gian\"><b>ElevenLabs</b><span>Dùng giọng đã chọn trong TISA Agent &gt; Giọng nói.</span></div>" +
       "<label class=\"st-toc\"><small>Tốc độ đọc <b id=\"tocSo\">" + (g.toc || 1.1) + "x</b></small><input type=\"range\" min=\"0.9\" max=\"1.3\" step=\"0.05\" value=\"" + (g.toc || 1.1) + "\" data-toc></label></div><p class=\"st-meo\" id=\"ngheTT\"></p>";
     return html;
   }
@@ -265,7 +265,7 @@
     else if (/INVALID_FILE|content type|ảnh tham chiếu/i.test(l)) ngan = "Ảnh tham chiếu bị từ chối. Bấm Tạo lại.";
     else if (/safety|policy|blocked|moderat/i.test(l)) ngan = "Bị chặn vì nội dung nhạy cảm. Sửa prompt ✏️ rồi tạo lại.";
     else if (/quá lâu|timeout|timed out/i.test(l)) ngan = "Chờ quá lâu. Bấm Tạo lại.";
-    else if (/401|403|khoá|key/i.test(l)) ngan = "Khoá SnapGen chưa đúng. Kiểm tra ở TISA BOT > Kết nối.";
+    else if (/401|403|khoá|key/i.test(l)) ngan = "Khoá SnapGen chưa đúng. Kiểm tra ở TISA Agent > Kết nối.";
     return "<details class=\"loi\"><summary>⚠️ " + h(ngan) + "</summary><small>" + h(l) + "</small></details>";
   }
   function theCanh(c, i, loai) {
@@ -299,7 +299,7 @@
       var fl = S.flow || {}, daVao = fl.mo && fl.flow && fl.dang_nhap;
       html += "<div class=\"st-flow\"><div class=\"st-hang\"><b style=\"font-size:15px\">🌐 AI tự làm clip trên Google Flow</b><span class=\"gian\"></span>" +
         "<span class=\"st-fl-tt " + (daVao ? "ok" : "") + "\">" + (daVao ? "✅ Flow đã sẵn sàng" : fl.mo ? "⏳ Chưa thấy đăng nhập Flow" : "○ Chưa mở Flow") + "</span></div>" +
-        "<ol><li>Bấm <b>Mở Flow để đăng nhập</b>: một cửa sổ Chrome riêng của TISA BOT mở trang Flow. Anh đăng nhập tài khoản Google của mình (chỉ lần đầu, lần sau tự nhớ).</li>" +
+        "<ol><li>Bấm <b>Mở Flow để đăng nhập</b>: một cửa sổ Chrome riêng của TISA Agent mở trang Flow. Anh đăng nhập tài khoản Google của mình (chỉ lần đầu, lần sau tự nhớ).</li>" +
         "<li>Bấm <b>🤖 AI làm clip trên Flow</b>: AI tự tạo dự án, tải ảnh khung đầu, dán prompt, bấm tạo, chờ xong rồi đưa clip về đúng cảnh. Anh/chị xem được AI làm trong cửa sổ Flow.</li>" +
         "<li>Gặp CAPTCHA hay xác minh: AI dừng, báo anh/chị tự làm, xong AI làm tiếp. Dùng credit Flow trong tài khoản Google của anh.</li></ol>" +
         "<div class=\"st-hang\" style=\"margin-top:10px\"><button class=\"tv-nut\" data-act=\"flow_mo\">🌐 Mở Flow để đăng nhập</button>" +

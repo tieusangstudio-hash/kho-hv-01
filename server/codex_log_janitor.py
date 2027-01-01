@@ -4,8 +4,8 @@ Why
 ---
 Codex CLI writes one `rollout-*.jsonl` file per session under `<CODEX_HOME>/sessions/YYYY/MM/DD/` (and
 `archived_sessions/`), and never deletes any. A file holds every message, every command the model ran with its full
-output, and the reasoning and token counts of every turn. TISA BOT makes them grow fast: `codex exec` takes no system
-prompt, so TISA BOT puts its whole prompt at the head of every turn's message (claude_cli.CodexCLI._query_exec), and
+output, and the reasoning and token counts of every turn. TISA Agent makes them grow fast: `codex exec` takes no system
+prompt, so TISA Agent puts its whole prompt at the head of every turn's message (claude_cli.CodexCLI._query_exec), and
 every background job on Codex (loops, reminders, Kanban, teams, judges) is a session file of its own. A VPS reached
 tens of GB this way, growing by hundreds of MB a day.
 
@@ -14,12 +14,12 @@ The rule
 Once a day, for the Codex folder of every ChatGPT account (account 1 and each extra one of plan_accounts):
 
 - **Age:** a log not written for `TISA_CODEX_LOG_DAYS` days (default 7) goes. A chat that resumes its Codex session
-  writes to the same file, so a chat in use keeps its log; a chat quiet for longer than that is re-seeded from TISA BOT's
+  writes to the same file, so a chat in use keeps its log; a chat quiet for longer than that is re-seeded from TISA Agent's
   own history on its next turn. Tool transcripts may only have existed in the original rollout.
 - **Size:** the 1 GB budget tightens the old 3 GB ceiling. An explicit `TISA_CODEX_LOG_MAX_GB` wins.
-- **Only TISA BOT's own (V5.21):** account 1 is `~/.codex`, the folder the owner's own Codex app, editor extension and
-  terminal use too. There a log goes only when its first line says TISA BOT started it (`_ours`); a chat the owner had
-  in the Codex app is never touched and does not count in the size. An extra account's folder belongs to TISA BOT whole.
+- **Only TISA Agent's own (V5.21):** account 1 is `~/.codex`, the folder the owner's own Codex app, editor extension and
+  terminal use too. There a log goes only when its first line says TISA Agent started it (`_ours`); a chat the owner had
+  in the Codex app is never touched and does not count in the size. An extra account's folder belongs to TISA Agent whole.
 - **Never:** a log written in the last hour (a session may be running), anything that is not a regular
   `rollout-*` file inside `sessions/` or `archived_sessions/` (config, logins, Codex's own databases), a symlink.
 
@@ -125,12 +125,12 @@ def _logs(home: Path) -> List[Dict[str, Any]]:
     return out
 
 
-# How TISA BOT names itself to `codex app-server` (codex_steer, codex_realtime, codex_models).
+# How TISA Agent names itself to `codex app-server` (codex_steer, codex_realtime, codex_models).
 OWN_ORIGINATORS = ("tisa", "tisa_os", "tisa-os")
 
 
 def _own_folders() -> List[str]:
-    """Where TISA BOT runs Codex: its own folder, its state, the brains. Real paths, no trailing slash. Its `tisa-*`
+    """Where TISA Agent runs Codex: its own folder, its state, the brains. Real paths, no trailing slash. Its `tisa-*`
     folders under the temp folder are matched by name in `_ours`."""
     root = Path(__file__).resolve().parent.parent
     out = [root, Path(STATE_DIR), Path(os.environ.get("BRAINS_DIR") or root / "brains")]
@@ -138,7 +138,7 @@ def _own_folders() -> List[str]:
 
 
 def _ours(path: str, folders: List[str]) -> bool:
-    """Did TISA BOT start this session? Read from the log's first line (`session_meta`). Anything unclear is not ours:
+    """Did TISA Agent start this session? Read from the log's first line (`session_meta`). Anything unclear is not ours:
     keeping a file costs disk space, deleting the owner's chat cannot be undone."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -158,7 +158,7 @@ def _ours(path: str, folders: List[str]) -> bool:
 
 
 def _shared(home: Path) -> bool:
-    """`home` is the Codex folder of the machine's own user, not one TISA BOT made for an extra account."""
+    """`home` is the Codex folder of the machine's own user, not one TISA Agent made for an extra account."""
     try:
         import plan_accounts
         return not Path(_real(home)).is_relative_to(Path(_real(plan_accounts.root())))

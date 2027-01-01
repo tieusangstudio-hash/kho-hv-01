@@ -18,7 +18,7 @@ Quy ước: số sao và giấy phép lấy từ trang GitHub vào ngày 19/11/2
 | 7 | Viết đặc tả | Gói bước 2 đến 6 thành một tệp `DESIGN.md` + sơ đồ khối (mẫu ở mục 1.3) | Mẫu 9 phần của awesome-design-md, hoặc định dạng design.md | `DESIGN.md` |
 | 8 | Đổi theo thương hiệu chủ | Lập bảng ánh xạ: màu, phông, ảnh, icon, giọng chữ, nội dung. Mọi thứ nhận diện đều lấy của chủ. Chữ viết lại từ hồ sơ sản phẩm thật | Bộ não (hồ sơ thương hiệu) | Bảng ánh xạ |
 | 9 | Dựng và đối chiếu | Dựng bản của chủ, chụp đặt cạnh web mẫu: nếu nhìn thoáng qua có thể nhầm là cùng một web thì phải đổi thêm (xem luật mục 2). Rồi chạy Lighthouse, axe, kiểm điện thoại | Lighthouse, axe-core, `soat-trang.mjs` (kỹ năng `tisa-thiet-ke-web`) | Bản xem thử |
-| 10 | Lưu hồ sơ | Ghi URL mẫu, ngày, điều học được, điều đã đổi, điều cố ý không lấy | `ghi-chep-web.py` (nội bộ TISA BOT) | Hồ sơ trong bộ não |
+| 10 | Lưu hồ sơ | Ghi URL mẫu, ngày, điều học được, điều đã đổi, điều cố ý không lấy | `ghi-chep-web.py` (nội bộ TISA Agent) | Hồ sơ trong bộ não |
 
 Hạn chế cần nói với chủ: trang vẽ bằng canvas/WebGL không phân tích được bằng DOM (theo README dembrandt); trang nặng JavaScript cần chờ tải xong; chế độ tối phải bật riêng; style kéo từ domain khác có thể không đọc được qua `styleSheets` (nhưng `getComputedStyle` vẫn đọc được giá trị cuối cùng).
 

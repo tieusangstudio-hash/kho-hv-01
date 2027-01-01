@@ -2,7 +2,7 @@
 # Cách chạy: bấm chuột phải tệp này > "Run with PowerShell". Hoặc trong PowerShell:
 #   powershell -ExecutionPolicy Bypass -File cai-dat-windows.ps1 [-Claude] [-TisaBot] [-Kiem]
 #   -Claude   nối các skill vào %USERPROFILE%\.claude\skills (Claude Code / Claude Desktop)
-#   -TisaBot  cài cộng sự "Video Chuyên Gia" vào TISA BOT (%USERPROFILE%\TISABot)
+#   -TisaBot  cài cộng sự "Video Chuyên Gia" vào TISA Agent (%USERPROFILE%\TISABot)
 #   -Kiem     chỉ kiểm tra
 # Cài vào %USERPROFILE%\.tisa-dao-dien: Python riêng (venv) + thư viện, Node.js bản gọn (nếu máy chưa có), thư viện Remotion.
 param([switch]$Claude, [switch]$TisaBot, [switch]$Kiem)

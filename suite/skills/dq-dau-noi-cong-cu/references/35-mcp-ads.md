@@ -50,7 +50,7 @@ Nguồn: https://ads.tiktok.com/resources/help/article/about-tiktok-for-business
 - Không có hạn mức tốc độ công bố trong trang đã đọc.
 - Hướng khác: Marketing API tự tạo app (`40-tiktok.md`).
 
-## 6. Quy tắc đọc/ghi và TẠM DỪNG cho TISA BOT
+## 6. Quy tắc đọc/ghi và TẠM DỪNG cho TISA Agent
 1. Lần nối đầu: kiểm tra bằng công cụ đọc (liệt kê tài khoản + báo cáo 7 ngày).
 2. Tạo chiến dịch: luôn ghi `status = PAUSED` rõ ràng (Meta chính chủ không đảm bảo mặc định; pipeboard mặc định PAUSED; TikTok chưa rõ). Sau khi tạo, đọc lại để xác nhận `PAUSED`, xem trước quảng cáo, rồi chờ chủ gõ "duyệt" mới bật.
 3. Ngân sách và thời gian: đặt trần ngân sách ngày theo chỉ dẫn chủ; không sửa ngân sách bằng nhiều thao tác liên tiếp; tránh vòng lặp hàng loạt (giới hạn tốc độ).

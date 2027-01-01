@@ -61,11 +61,11 @@ def _main():
 
 async def _gui_async(m, noi_dung: str) -> list:
     kq = []
-    ok, err = await m._notify_owner("", noi_dung, kind="system", label="TISA BOT cần anh", source="may", level="urgent", dedup="bao-anh:" + noi_dung[:60])
+    ok, err = await m._notify_owner("", noi_dung, kind="system", label="TISA Agent cần anh", source="may", level="urgent", dedup="bao-anh:" + noi_dung[:60])
     kq.append("dashboard+chuông %s" % ("ok" if ok else "lỗi:" + str(err)[:30]))
     z = _zalo_dau()
     if z:
-        ok2, err2 = await m._notify_owner("zalo:" + z, noi_dung, kind="system", label="TISA BOT cần anh", source="may", level="urgent", dedup="bao-anh-zalo:" + noi_dung[:60])
+        ok2, err2 = await m._notify_owner("zalo:" + z, noi_dung, kind="system", label="TISA Agent cần anh", source="may", level="urgent", dedup="bao-anh-zalo:" + noi_dung[:60])
         kq.append("zalo %s" % ("ok" if ok2 else "lỗi:" + str(err2)[:30]))
     return kq
 
@@ -99,7 +99,7 @@ def bao(noi_dung: str, loop=None) -> dict:
 def cho_nguoi_that(het_chan, ly_do: str, phut: int = 15, loop=None, dung=None, xong=None, bao_fn=None) -> str:
     """Chặn (ở luồng nền) tới khi het_chan() True. Trả "XONG" | "ANH_BAO_XONG" | "DA_DUNG" | "HET_GIO". `bao_fn` thay `bao` khi kiểm thử."""
     gui = bao_fn or (lambda t: bao(t, loop))
-    gui("TISA BOT đang chờ anh: %s. Anh làm giúp em rồi em tự làm tiếp." % ly_do)
+    gui("TISA Agent đang chờ anh: %s. Anh làm giúp em rồi em tự làm tiếp." % ly_do)
     t0 = last = time.time()
     while time.time() - t0 < max(0.01, phut) * 60:
         if dung and dung():

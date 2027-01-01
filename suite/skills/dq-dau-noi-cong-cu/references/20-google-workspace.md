@@ -47,7 +47,7 @@ Nguyên tắc: bắt đầu bằng scope chỉ đọc, chỉ nâng lên ghi khi 
 - Nối: `tisa_youtube_do op=dang_nhap` → mở địa chỉ bằng Trình duyệt TISA đã đăng nhập đúng tài khoản Google của kênh → anh chọn kênh, Cho phép → `op=dang_nhap_xem`. Mỗi kênh một lần; tài khoản Google có nhiều kênh (Brand Account) thì Google hỏi chọn kênh.
 - Kiểm tra chỉ đọc: `op=trang_thai`, rồi `op=binh_luan so=5`.
 - Lỗi: `accessNotConfigured` / `SERVICE_DISABLED` = chưa bật API; `insufficientPermissions` = lúc Cho phép chưa tick đủ ô, nối lại; `LOI_DANG_NHAP invalid_grant` = quyền thử nghiệm hết 7 ngày hoặc anh đã thu hồi, nối lại; `quotaExceeded` = hết 10.000 điểm hôm nay, chờ Google đặt lại (khoảng 14-15 giờ chiều giờ Việt Nam).
-- Thu hồi: `op=bo_kenh kenh=<tên>` (gỡ khỏi TISA BOT) và myaccount.google.com/permissions (thu hồi hẳn).
+- Thu hồi: `op=bo_kenh kenh=<tên>` (gỡ khỏi TISA Agent) và myaccount.google.com/permissions (thu hồi hẳn).
 
 ## Lỗi hay gặp và cách xử
 - **"Ứng dụng chưa được xác minh" / access_blocked**: (1) email chưa nằm trong Test users -> thêm; (2) quản trị Workspace chặn ứng dụng bên thứ ba (Admin Console > Security > API controls) -> nhờ quản trị cho phép; (3) ứng dụng đã in production nhưng chưa xác minh, giới hạn 100 người mới (https://support.google.com/cloud/answer/7454865).
@@ -59,7 +59,7 @@ Nguyên tắc: bắt đầu bằng scope chỉ đọc, chỉ nâng lên ghi khi 
 - Thiếu quyền ghi: scope chỉ đọc đã cấp -> thêm scope, thu hồi quyền cũ rồi cấp lại.
 
 ## Kiểm tra đã nối thật (nên là lệnh CHỈ ĐỌC)
-- Trong TISA BOT: gọi tool kiểu "liệt kê 3 email mới nhất (chỉ tiêu đề)" hoặc "liệt kê lịch hôm nay", "liệt kê 5 file Drive gần đây". Kết quả phải có dữ liệu thật của đúng tài khoản; nếu rỗng, kiểm tra tài khoản đã đăng nhập.
+- Trong TISA Agent: gọi tool kiểu "liệt kê 3 email mới nhất (chỉ tiêu đề)" hoặc "liệt kê lịch hôm nay", "liệt kê 5 file Drive gần đây". Kết quả phải có dữ liệu thật của đúng tài khoản; nếu rỗng, kiểm tra tài khoản đã đăng nhập.
 - Độc lập: Inspector `tools/list` (xem `10-mcp-chung.md`). Chuẩn bị tài khoản test trước khi chạm vào hộp thư thật.
 
 ## Thu hồi / xoá

@@ -1,12 +1,12 @@
 """tisa_cai_vps.py - "Cài VPS giúp tôi" (V6.10, chủ 30/12/2026: "hướng dẫn đăng ký gói giống anh luôn rồi từng bước bấm vô nút nào để học viên có thể nhờ
-TISA BOT làm hết tất cả cho tiện").
+TISA Agent làm hết tất cả cho tiện").
 
-Người dùng thuê VPS xong chỉ điền địa chỉ và mật khẩu. TISA BOT trên máy tính của họ tự dò cổng đăng nhập (BKNS dùng 26266, nơi khác dùng 22), vào VPS,
+Người dùng thuê VPS xong chỉ điền địa chỉ và mật khẩu. TISA Agent trên máy tính của họ tự dò cổng đăng nhập (BKNS dùng 26266, nơi khác dùng 22), vào VPS,
 xem có hợp không, chạy đúng bộ cài đang có (packaging/linux/them-may.sh, hoặc lệnh lấy ở tisaagent.com) rồi báo phần trăm. Không ai phải gõ dòng lệnh.
 
 Ba điều giữ chắc:
   - Mật khẩu VPS chỉ nằm trong bộ nhớ của lượt cài đang chạy. Không ghi ra tệp, không vào nhật ký, không trả về trang, không gửi đi đâu ngoài chính VPS đó.
-  - Bộ cài chạy tách hẳn trên VPS: máy tính tắt, mất mạng hay TISA BOT khởi động lại thì VPS vẫn cài tiếp. Bấm lại là theo dõi tiếp hoặc làm tiếp, không cài hai lần.
+  - Bộ cài chạy tách hẳn trên VPS: máy tính tắt, mất mạng hay TISA Agent khởi động lại thì VPS vẫn cài tiếp. Bấm lại là theo dõi tiếp hoặc làm tiếp, không cài hai lần.
   - Chỉ chạy bộ cài của TISA. Dòng người dùng dán vào chỉ được lấy ra mã, không bao giờ chạy nguyên văn.
 """
 from __future__ import annotations
@@ -124,7 +124,7 @@ def ma_cai(chu: str) -> str:
 
 # ================================================================ vào VPS
 def thu_vien(bao=lambda chu: None):
-    """Thư viện SSH. Chưa có thì cài vào chính Python của TISA BOT, một lần (vài MB, không biên dịch gì)."""
+    """Thư viện SSH. Chưa có thì cài vào chính Python của TISA Agent, một lần (vài MB, không biên dịch gì)."""
     try:
         return importlib.import_module("paramiko")
     except ImportError:
@@ -298,7 +298,7 @@ tail -c 6000 "$D/ra.log" 2>/dev/null
 CHAY = r"""#!/bin/bash
 {
 D=%(nha)s
-umask 022        # thư mục $D khóa riêng rồi. Thừa hưởng 077 của giao_viec thì Node, Claude cài ra chỉ root đọc được, TISA BOT (tài khoản tisa) không chạy nổi
+umask 022        # thư mục $D khóa riêng rồi. Thừa hưởng 077 của giao_viec thì Node, Claude cài ra chỉ root đọc được, TISA Agent (tài khoản tisa) không chạy nổi
 cd /; export HOME=/root
 rm -f "$D/ma-thoat"; echo $$ > "$D/pid"
 exec > "$D/ra.log" 2>&1 < /dev/null
@@ -355,14 +355,14 @@ def tien_do(dong: list, tien: str, giay: float) -> tuple:
         return 12, "Đang cài công cụ của Ubuntu" if b == "[1/4]" else "Đang nối VPS với máy này"
     if b == "[2/3]":
         n = pt([tien or ""])
-        return (15 + int(n * .65) if n is not None else 15), "Đang cài TISA BOT và Claude trên VPS"
+        return (15 + int(n * .65) if n is not None else 15), "Đang cài TISA Agent và Claude trên VPS"
     if b == "[3/3]":
         n = pt(dong[vt + 1:])
         return 82 + int((n or 0) * .17), "VPS đang nhận cộng sự, kỹ năng, kết nối từ máy này"
     if b == "[2/4]":
-        return bo(60, 18, 30), "VPS đang tải TISA BOT"
+        return bo(60, 18, 30), "VPS đang tải TISA Agent"
     if b == "[3/4]":
-        return bo(300, 30, 92), "Đang cài TISA BOT và Claude trên VPS"
+        return bo(300, 30, 92), "Đang cài TISA Agent và Claude trên VPS"
     if b == "[4/4]":
         return 95, "VPS đang vào tài khoản của anh/chị"
     return 8, "VPS đang tải bộ cài"
@@ -396,12 +396,12 @@ def xet_may(b: dict) -> None:
     """VPS có dùng được không. Nói rõ phải bấm gì ở trang nhà cung cấp."""
     ten = b.get("TEN") or "hệ điều hành khác"
     if not b.get("APT") or not re.search(r"ubuntu|debian", (b.get("HE", "") + " " + b.get("GIONG", "")).lower()):
-        raise LoiVps(f"VPS đang chạy {ten}, TISA BOT cần Ubuntu 24.04. Ở trang quản lý VPS bấm Cài lại hệ điều hành, chọn Ubuntu 24, chờ vài phút rồi bấm Thử lại.", "he_dieu_hanh")
+        raise LoiVps(f"VPS đang chạy {ten}, TISA Agent cần Ubuntu 24.04. Ở trang quản lý VPS bấm Cài lại hệ điều hành, chọn Ubuntu 24, chờ vài phút rồi bấm Thử lại.", "he_dieu_hanh")
     if not b.get("DICH_VU"):
-        raise LoiVps("Gói này không phải VPS đầy đủ nên TISA BOT không tự bật lại được. Chọn gói VPS (KVM), không chọn Container.", "he_dieu_hanh")
+        raise LoiVps("Gói này không phải VPS đầy đủ nên TISA Agent không tự bật lại được. Chọn gói VPS (KVM), không chọn Container.", "he_dieu_hanh")
     ram, trong = int(b.get("RAM") or 0), int(b.get("TRONG") or 0)
     if ram and ram < NHO:
-        raise LoiVps(f"VPS có {ram / 1024:.1f} GB RAM, TISA BOT cần từ 2 GB, nên dùng 4 GB trở lên. Nâng gói ở trang quản lý VPS rồi bấm Thử lại.".replace(".", ",", 1), "cau_hinh")
+        raise LoiVps(f"VPS có {ram / 1024:.1f} GB RAM, TISA Agent cần từ 2 GB, nên dùng 4 GB trở lên. Nâng gói ở trang quản lý VPS rồi bấm Thử lại.".replace(".", ",", 1), "cau_hinh")
     if trong and trong < 2000:
         raise LoiVps(f"VPS chỉ còn {trong} MB trống. Cần ít nhất 8 GB trống.", "cau_hinh")
 
@@ -441,13 +441,13 @@ def _lam(v: Vps, cong: int, ma: str, khoa_doi: bool, lam_lai: bool) -> None:
     lan = 0
     while True:
         lan += 1
-        _dat(gd="do_cong", phan_tram=2, chu="Đang tìm VPS" if lan < 3 else "VPS đang khởi động, TISA BOT đợi rồi tự vào")
+        _dat(gd="do_cong", phan_tram=2, chu="Đang tìm VPS" if lan < 3 else "VPS đang khởi động, TISA Agent đợi rồi tự vào")
         c, kq = do_cong(v.dia_chi, cong)
         if c:
             cong = c
             break
         if time.time() - bd > CHO_VPS_LEN or (cong and lan > 6):
-            raise LoiVps(f"Cổng {cong} của VPS không trả lời. Bỏ trống ô Cổng để TISA BOT tự dò." if cong else
+            raise LoiVps(f"Cổng {cong} của VPS không trả lời. Bỏ trống ô Cổng để TISA Agent tự dò." if cong else
                          "VPS chưa trả lời. Xem trang quản lý VPS: trạng thái phải là Đang bật và địa chỉ IP đúng như đã điền."
                          if all(x == "im" for x in kq.values()) else "VPS đang bật nhưng chưa thấy cổng đăng nhập. Tìm số cổng (SSH port) trong email của nơi thuê, điền vào ô Cổng.", "cong")
         _nghi(6)
@@ -482,7 +482,7 @@ def _lam(v: Vps, cong: int, ma: str, khoa_doi: bool, lam_lai: bool) -> None:
         raise LoiVps("VPS này đã ở trong nhóm rồi, không cần cài nữa.", "da_co")
     # 3. giao việc, hoặc theo tiếp việc đang chạy
     if b.get("DANG_CHAY"):
-        _dat(gd="cai", phan_tram=8, chu="VPS đang cài dở, TISA BOT theo dõi tiếp")
+        _dat(gd="cai", phan_tram=8, chu="VPS đang cài dở, TISA Agent theo dõi tiếp")
     else:
         xet_may(b)
         tiep = b.get("CO_LENH") and not lam_lai and not ma and (_he_moi() or b.get("DA_GHEP"))      # lệnh đã dùng để ghép thì chỉ chạy lại chính nó mới làm tiếp được
@@ -506,7 +506,7 @@ def _lam(v: Vps, cong: int, ma: str, khoa_doi: bool, lam_lai: bool) -> None:
                 so = _doc()
                 so["gan_day"] = {"dia_chi": v.dia_chi, "cong": cong, "may": _viec.get("may") or "", "luc": int(time.time())}
                 _ghi(so)
-                _dat(gd="xong", phan_tram=100, chu="Xong. TISA BOT đã chạy trên VPS và tự bật lại mỗi khi VPS khởi động.")
+                _dat(gd="xong", phan_tram=100, chu="Xong. TISA Agent đã chạy trên VPS và tự bật lại mỗi khi VPS khởi động.")
                 return
             c = cau_loi(dong)
             if "đã ở trong Nhiều máy rồi" in c:
@@ -561,7 +561,7 @@ def bat_dau(dia_chi: str, cong="", ten: str = "", mat_khau: str = "", lenh: str 
         except Exception as e:  # noqa: BLE001 - chỉ ghi tên lỗi: chữ của lỗi lạ có thể kèm dữ liệu đăng nhập
             print(f"[tisa_cai_vps] lỗi lạ: {type(e).__name__}", file=sys.stderr)
             loi = str(e) if type(e).__name__ in ("LoiTram", "LoiCong", "ValueError") else ""
-            _dat(gd="loi", loi=(loi[:300] or "TISA BOT gặp lỗi khi cài VPS. Bấm Thử lại."), ma_loi="la")
+            _dat(gd="loi", loi=(loi[:300] or "TISA Agent gặp lỗi khi cài VPS. Bấm Thử lại."), ma_loi="la")
         finally:
             v.dong()
             _dat(dang_chay=False)
@@ -663,7 +663,7 @@ VE = """<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewpor
 <h1 id="h" style="font-size:24px">Đang nhận lệnh cài...</h1><p id="p"></p><a id="a" href="/tisa-cai-vps/" style="color:#6d28d9;font-weight:700">Mở trang Cài VPS</a></main><script>
 (function(){var m=location.hash.slice(1).split("."),h=document.getElementById("h"),p=document.getElementById("p");history.replaceState(null,"",location.pathname);
 fetch("/tisa-cai-vps/nhan",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({n:m[0]||"",ma:m[1]||""})}).then(function(r){return r.json()}).then(function(j){
-h.textContent=j.ok?"Đã nhận lệnh cài":"Chưa nhận được lệnh cài";p.textContent=j.ok?"Quay lại cửa sổ TISA BOT, máy đang tự cài tiếp. Đóng thẻ này được rồi.":"Quay lại trang Cài VPS trong TISA BOT, bấm Cài VPS giúp tôi lần nữa."}).catch(function(){h.textContent="Chưa nhận được lệnh cài"})})();
+h.textContent=j.ok?"Đã nhận lệnh cài":"Chưa nhận được lệnh cài";p.textContent=j.ok?"Quay lại cửa sổ TISA Agent, máy đang tự cài tiếp. Đóng thẻ này được rồi.":"Quay lại trang Cài VPS trong TISA Agent, bấm Cài VPS giúp tôi lần nữa."}).catch(function(){h.textContent="Chưa nhận được lệnh cài"})})();
 </script></body></html>"""
 
 
@@ -722,7 +722,7 @@ def gan(app, chu=None, tai_may=None) -> None:
         try:
             if viec == "cai":
                 if not kin(request):
-                    return loi("Trang này đang mở qua đường không khóa. Mở TISA BOT ngay trên máy tính rồi làm lại.", 403)
+                    return loi("Trang này đang mở qua đường không khóa. Mở TISA Agent ngay trên máy tính rồi làm lại.", 403)
                 return JSONResponse(await asyncio.to_thread(bat_dau, str(b.get("dia_chi") or "")[:300], str(b.get("cong") or "")[:6], str(b.get("ten") or "")[:40],
                                                             str(b.get("mat_khau") or ""), str(b.get("lenh") or "")[:600], bool(b.get("khoa_doi")), bool(b.get("lam_lai"))))
             if viec == "huy":

@@ -1,8 +1,8 @@
-"""One address for TISA BOT's own code and files: git.tisaos.com (0.685.0).
+"""One address for TISA Agent's own code and files: git.tisaos.com (0.685.0).
 
-git.tisaos.com answers from GitHub, then GitLab, then a Cloudflare R2 copy, so TISA BOT keeps working when one provider
+git.tisaos.com answers from GitHub, then GitLab, then a Cloudflare R2 copy, so TISA Agent keeps working when one provider
 is down or locks the account. Connections saved before the move, and Store packs built before it, still carry the old
-GitHub addresses of TISA BOT's own repositories; `rewrite` turns those into git.tisaos.com ones when a connector starts,
+GitHub addresses of TISA Agent's own repositories; `rewrite` turns those into git.tisaos.com ones when a connector starts,
 so nothing has to be reinstalled. Other people's GitHub addresses are left alone.
 """
 import re
@@ -17,8 +17,8 @@ _TAG_ARCHIVE = re.compile(r"https://codeload\.github\.com/blogminhquy/(tisa-[a-z
 
 
 def rewrite(value):
-    """`value` with every old GitHub address of a TISA BOT repository replaced; anything else comes back unchanged."""
-    # TISA BOT (gộp lõi 0.704.1): mã và Store của TISA BOT ở GitHub tieusangstudio-hash, không có
+    """`value` with every old GitHub address of a TISA Agent repository replaced; anything else comes back unchanged."""
+    # TISA Agent (gộp lõi 0.704.1): mã và Store của TISA Agent ở GitHub tieusangstudio-hash, không có
     # git.tisaos.com. Giữ nguyên mọi địa chỉ.
     return value
     if not isinstance(value, str) or "github" not in value:

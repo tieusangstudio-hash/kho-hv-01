@@ -12,7 +12,7 @@ A) Device-code (mặc định, hợp VPS headless): spec pin từ source chính 
 
 B) Browser OAuth (Authorization Code + PKCE) - CHO WORKSPACE CHẶN device-code. Đúng luồng
    `codex login` mặc định: mở /oauth/authorize trên trình duyệt, đăng nhập, OpenAI redirect
-   kèm ?code=...&state=... về http://localhost:1455/auth/callback. Vì TISA BOT có thể chạy trên
+   kèm ?code=...&state=... về http://localhost:1455/auth/callback. Vì TISA Agent có thể chạy trên
    VPS (trình duyệt ở máy user, không tới được server), ta dùng kiểu "dán lại URL callback":
    user copy URL redirect (dù trang localhost không tải được) rồi dán vào, server tách code +
    đổi token. Không cần server tự bind cổng localhost nên chạy được cả local lẫn headless.
@@ -24,14 +24,14 @@ có thể vỡ khi OpenAI đổi. Token lưu trong settings.json (gitignored).
 
 LUẬT MỘT NGUỒN SỰ THẬT (0.59.34). `~/.codex/auth.json` do CHÍNH Codex CLI giữ, và Codex tự
 xoay refresh_token khi cần. OpenAI HUỶ refresh_token cũ ngay khi nó được dùng, nên hai bên
-cùng ôm một mã là bên xoay sau cầm mã đã chết. Bản trước để TISA BOT ghi đè file đó vô điều
+cùng ôm một mã là bên xoay sau cầm mã đã chết. Bản trước để TISA Agent ghi đè file đó vô điều
 kiện ở MỖI lượt chat và tự refresh bằng bản sao trong settings.json, nên phân kỳ là chuyện
-sớm muộn: TISA BOT refresh hỏng, `valid_creds` trả lại token hết hạn, rồi cặp token chết đó
+sớm muộn: TISA Agent refresh hỏng, `valid_creds` trả lại token hết hạn, rồi cặp token chết đó
 được ghi đè lên bộ đang tốt của Codex - cả hai bên cùng phải đăng nhập lại. Đúng câu lỗi
 "your refresh token was already used" của vụ 30/07 (xem 0.9.x và test_connect_health).
 
 Nay: ĐỌC đĩa trước khi ghi. Mã trên đĩa mới hơn thì KÉO VỀ chứ không đè; đĩa là tài khoản
-khác (máy tự `codex login`) thì KHÔNG đụng vào; refresh hỏng thì KHÔNG ghi gì cả. TISA BOT vẫn
+khác (máy tự `codex login`) thì KHÔNG đụng vào; refresh hỏng thì KHÔNG ghi gì cả. TISA Agent vẫn
 tự refresh khi nó là bên duy nhất giữ mã, vì tạo ảnh và giọng nói cũng ăn token này và
 không đi qua Codex CLI.
 """
@@ -108,7 +108,7 @@ def doc_codex_auth():
 def _han_cua(access_token):
     """Mốc hết hạn của một access token nhặt từ đĩa: đọc claim `exp` của chính JWT đó.
 
-    Không đọc được thì tin DÈ DẶT (5 phút). Đoán dài quá là lượt sau TISA BOT gọi API bằng token
+    Không đọc được thì tin DÈ DẶT (5 phút). Đoán dài quá là lượt sau TISA Agent gọi API bằng token
     đã chết rồi tưởng mình bị mất phiên; đoán ngắn chỉ tốn thêm một lần refresh.
     """
     try:
@@ -121,11 +121,11 @@ def _han_cua(access_token):
 
 
 def _cung_tai_khoan(dtok, o):
-    """Bộ token trên đĩa có cùng tài khoản với bộ TISA BOT đang giữ không?
+    """Bộ token trên đĩa có cùng tài khoản với bộ TISA Agent đang giữ không?
 
-    Máy có thể đã tự `codex login` bằng tài khoản KHÁC. Bộ đó không phải của TISA BOT: không kéo
+    Máy có thể đã tự `codex login` bằng tài khoản KHÁC. Bộ đó không phải của TISA Agent: không kéo
     về, và tuyệt đối không ghi đè lên. Bên nào không khai tài khoản thì coi như khớp, giữ
-    nguyên hành vi cũ cho đường thường (file do chính TISA BOT ghi luôn có account_id).
+    nguyên hành vi cũ cho đường thường (file do chính TISA Agent ghi luôn có account_id).
     """
     a = (dtok.get("account_id") or "").strip()
     b = (o.get("account_id") or "").strip()
@@ -133,7 +133,7 @@ def _cung_tai_khoan(dtok, o):
 
 
 def _la_token_cua_tisa(dtok, o):
-    """File trên đĩa có đúng là bộ token TISA BOT đã bắc cầu sang không?
+    """File trên đĩa có đúng là bộ token TISA Agent đã bắc cầu sang không?
 
     Phải khớp DƯƠNG ít nhất một trường. Chưa từng kết nối (o rỗng) thì không trường nào khớp
     nên trả False - đó là điều ta muốn, vì lúc ấy file kia là phiên người dùng tự tạo.
@@ -147,12 +147,12 @@ def _la_token_cua_tisa(dtok, o):
 
 
 def _disk_is_newer(dtok, o):
-    """Whether the pair in ~/.codex/auth.json was issued AFTER the pair TISA BOT holds (2026-11-22).
+    """Whether the pair in ~/.codex/auth.json was issued AFTER the pair TISA Agent holds (2026-11-22).
 
     Different refresh tokens used to mean "Codex CLI rotated it, take the disk pair". They also mean the opposite:
-    TISA BOT refreshed (bots, image, voice, the model list all call `valid_creds`) and saved the new pair to settings
-    only, so the disk still held the refresh token TISA BOT had just spent. The next Codex turn then copied that dead
-    token over the live one, the live one was lost, and both TISA BOT and Codex were told "refresh token was already
+    TISA Agent refreshed (bots, image, voice, the model list all call `valid_creds`) and saved the new pair to settings
+    only, so the disk still held the refresh token TISA Agent had just spent. The next Codex turn then copied that dead
+    token over the live one, the live one was lost, and both TISA Agent and Codex were told "refresh token was already
     used" (owner's report: ChatGPT signed out for no reason). The access tokens decide: the one that expires later
     was issued later. When either cannot be read, the disk wins, as before."""
     d_exp = _decode_jwt_claims((dtok or {}).get("access_token") or "").get("exp")
@@ -168,7 +168,7 @@ def _disk_is_newer(dtok, o):
 
 
 def _write_codex_file(o, access_token, account_id):
-    """Write TISA BOT's pair to ~/.codex/auth.json in one step (a temporary file, then a rename), so a Codex process
+    """Write TISA Agent's pair to ~/.codex/auth.json in one step (a temporary file, then a rename), so a Codex process
     reading it never sees half a file."""
     path = _codex_auth_path()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -461,7 +461,7 @@ def valid_creds():
 
     Kèm cờ ``stale=True`` khi refresh HỎNG và ta đành trả lại token cũ. Nơi gọi dùng cờ đó để
     KHÔNG ghi bộ token đã chết đè lên ~/.codex/auth.json. Thiếu cờ này thì một lần refresh
-    trượt là TISA BOT tự tay bẻ luôn phiên Codex CLI đang tốt trên máy.
+    trượt là TISA Agent tự tay bẻ luôn phiên Codex CLI đang tốt trên máy.
     """
     o = cfgmod.read_settings()["model"].get("openai_oauth") or {}
     if not o.get("access_token") and not o.get("refresh_token"):
@@ -477,7 +477,7 @@ def valid_creds():
         # Hết hạn. TRƯỚC khi tự refresh, xem Codex CLI đã xoay giúp chưa: mã trên đĩa MỚI HƠN mã
         # trong tay ta nghĩa là nó xoay rồi, và OpenAI đã huỷ mã của ta ngay lúc đó. Refresh bằng
         # mã chết vừa chắc chắn hỏng, vừa đẩy ta vào nhánh `stale` một cách vô cớ. Mã trên đĩa
-        # CŨ HƠN là mã TISA BOT vừa tiêu (`_disk_is_newer`): kéo nó về là tự giết phiên.
+        # CŨ HƠN là mã TISA Agent vừa tiêu (`_disk_is_newer`): kéo nó về là tự giết phiên.
         dtok = doc_codex_auth()
         drt = (dtok.get("refresh_token") or "").strip()
         if (drt and drt != (o.get("refresh_token") or "").strip() and _cung_tai_khoan(dtok, o)
@@ -508,8 +508,8 @@ _MAIN_REFRESH_LOCK = threading.Lock()
 
 
 def _mirror_to_codex(o, dtok):
-    """TISA BOT just refreshed: the pair on disk holds the refresh token it spent. Write the new pair there at once
-    (2026-11-22), so a Codex turn never refreshes with the spent one. Only over TISA BOT's own bridged pair (the same
+    """TISA Agent just refreshed: the pair on disk holds the refresh token it spent. Write the new pair there at once
+    (2026-11-22), so a Codex turn never refreshes with the spent one. Only over TISA Agent's own bridged pair (the same
     account); an empty disk is left to `write_codex_auth`, another account's `codex login` is never touched."""
     if not (dtok or {}).get("refresh_token") or not _cung_tai_khoan(dtok, o):
         return
@@ -531,7 +531,7 @@ def valid_creds_for(account_key: str):
 
     Extra logins are stored in STATE_DIR/accounts/<id>/codex/auth.json.
     The owner may reorder them without changing account 1's settings.json.
-    Refresh is serialized inside TISA BOT and written atomically, preserving the
+    Refresh is serialized inside TISA Agent and written atomically, preserving the
     same Codex auth file; do not swap accounts when a refresh fails.
     """
     import plan_accounts
@@ -640,7 +640,7 @@ def write_codex_auth():
     """
     o = cfgmod.read_settings()["model"].get("openai_oauth") or {}
     if not (o.get("access_token") or o.get("refresh_token")):
-        return False          # TISA BOT chưa kết nối: phiên trên đĩa là của máy, không đụng vào
+        return False          # TISA Agent chưa kết nối: phiên trên đĩa là của máy, không đụng vào
     dtok = doc_codex_auth()
     drt = (dtok.get("refresh_token") or "").strip()
     if drt:
@@ -649,7 +649,7 @@ def write_codex_auth():
         if drt != (o.get("refresh_token") or "").strip() and _disk_is_newer(dtok, o):
             _nhan_token_tu_codex(dtok)
             return True
-        # An OLDER pair on disk is the one TISA BOT already spent (2026-11-22): it is overwritten below, never taken.
+        # An OLDER pair on disk is the one TISA Agent already spent (2026-11-22): it is overwritten below, never taken.
     creds = valid_creds()
     if not creds or not creds.get("access_token") or creds.get("stale"):
         return False
@@ -708,7 +708,7 @@ def _list_models_backend(creds):
 
 
 def list_models(account_key=None):
-    """Lấy model LIVE từ chính Codex, không ghim version model trong TISA BOT.
+    """Lấy model LIVE từ chính Codex, không ghim version model trong TISA Agent.
 
     Nguồn chính là ``codex app-server`` / ``model/list``: cùng catalog và cùng
     quyền account mà model picker chính thức của Codex dùng. Endpoint backend
@@ -729,7 +729,7 @@ def list_models(account_key=None):
         creds = valid_creds()
         if not creds or not creds.get("access_token"):
             return None
-        # TISA BOT có luồng OAuth riêng; bắc cầu token sang kho Codex trước để
+        # TISA Agent có luồng OAuth riêng; bắc cầu token sang kho Codex trước để
         # app-server nhìn đúng account ngay cả khi user chưa từng chạy `codex login`.
         write_codex_auth()
         live = codex_models.list_models()
@@ -754,7 +754,7 @@ def disconnect():
     # Dọn luôn bộ token đã bắc cầu sang Codex, không thì "Ngắt kết nối" chỉ xoá nửa trong
     # settings còn file trên đĩa vẫn đăng nhập - `codex exec` chạy tiếp bằng tài khoản người
     # dùng tưởng đã ngắt. CHỈ xoá khi file đúng là của phiên này: máy có thể đã `codex login`
-    # riêng, và xoá nhầm là người dùng mất phiên họ tự tạo mà TISA BOT không dựng lại được.
+    # riêng, và xoá nhầm là người dùng mất phiên họ tự tạo mà TISA Agent không dựng lại được.
     dtok = doc_codex_auth()
     if dtok and _la_token_cua_tisa(dtok, o):
         try:

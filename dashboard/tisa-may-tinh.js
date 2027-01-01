@@ -1,6 +1,6 @@
 /* tisa-may-tinh.js (V2.96, chủ 17/11/2026): "Lấy dữ liệu từ máy tính" trong nút + của khung chat.
  *
- * Mở một cửa sổ chọn ổ đĩa, thư mục và tệp NGAY TRÊN máy đang chạy TISA BOT. Chọn xong thì ghim thư mục đó làm thư mục làm
+ * Mở một cửa sổ chọn ổ đĩa, thư mục và tệp NGAY TRÊN máy đang chạy TISA Agent. Chọn xong thì ghim thư mục đó làm thư mục làm
  * việc của cuộc trò chuyện (đường ghim sẵn có: AI đọc, sửa, tạo tệp tại chỗ), kèm tên các tệp đã chọn chèn vào ô nhập.
  * Tệp giữ nguyên chỗ cũ: không sao chép, không tải lên. Chỉ LIỆT KÊ qua /may-tinh/diem và /may-tinh/duyet.
  */
@@ -12,7 +12,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function api(url) {
     return fetch(url, { credentials: "same-origin" }).then(function (r) { return r.json().catch(function () { return {}; }); })
-      .catch(function () { return { loi: "Không kết nối được với TISA BOT." }; });
+      .catch(function () { return { loi: "Không kết nối được với TISA Agent." }; });
   }
   function kb(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
   function ngay(t) {
@@ -56,7 +56,7 @@
   var LOC = [["tat-ca", "Tất cả"], ["anh", "Ảnh"], ["video", "Video"], ["tai-lieu", "Tài liệu"]];
   var NHOM = { anh: ["anh"], video: ["video"], "tai-lieu": ["van-ban", "bang", "slide"] };
 
-  /* ---------- kiểu dáng: token --mm-* của TISA BOT (tối mặc định, sáng khi data-theme=light) ---------- */
+  /* ---------- kiểu dáng: token --mm-* của TISA Agent (tối mặc định, sáng khi data-theme=light) ---------- */
   var CSS = [
     ".mt-lop{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2.2vw,28px);background:rgba(6,10,26,.8);animation:mtVao .16s ease}",
     "@keyframes mtVao{from{opacity:0}to{opacity:1}}@keyframes mtLen{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}",

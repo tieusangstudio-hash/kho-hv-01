@@ -1,6 +1,6 @@
 # 10. Meta Ads: chiến lược, chọn mục tiêu, cấu trúc tài khoản (cập nhật 19/11/2026)
 
-Dành cho: chuyên viên quảng cáo của TISA BOT, chủ doanh nghiệp nhỏ Việt Nam, ngân sách 200 đến 500 nghìn đồng/ngày.
+Dành cho: chuyên viên quảng cáo của TISA Agent, chủ doanh nghiệp nhỏ Việt Nam, ngân sách 200 đến 500 nghìn đồng/ngày.
 Nhãn độ tin cậy dùng xuyên suốt:
 - **[CT]** = tài liệu/công cụ chính thức của Meta.
 - **[TC]** = kinh nghiệm thực chiến hoặc blog bên thứ ba, chưa có xác nhận của Meta.

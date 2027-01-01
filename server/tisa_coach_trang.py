@@ -61,7 +61,7 @@ def cau_lenh(kieu: str, b: dict, cau: str) -> str:
                 "Yêu cầu: tiếng Việt có dấu; đẹp trên điện thoại trước, máy tính vẫn gọn (khung giữa tối đa 1080px); CSS trong thẻ <style>, không dùng framework; "
                 "font lấy từ Google Fonts (thẻ <link>); bố cục rõ ràng, khoảng trắng thoáng, nút bấm to, màu nút nổi theo bộ nhận diện; "
                 "form có các ô theo kế hoạch, mỗi ô có name là tên ô viết thường không dấu nối gạch dưới (ví dụ name=\"ho_ten\", name=\"so_dien_thoai\"), "
-                "ô số điện thoại type=\"tel\" required, form để action=\"#\" (TISA BOT tự nối nơi nhận khi đưa lên); có thể có 2 form (đầu và cuối trang) nhưng cùng các ô; "
+                "ô số điện thoại type=\"tel\" required, form để action=\"#\" (TISA Agent tự nối nơi nhận khi đưa lên); có thể có 2 form (đầu và cuối trang) nhưng cùng các ô; "
                 "KHÔNG dùng thẻ <script>, không dùng thuộc tính onclick; hiệu ứng chỉ bằng CSS; "
                 "ảnh: không dùng link ảnh ngoài (trừ mã QR nếu được đưa sẵn), dùng khung màu, biểu tượng emoji hoặc chỗ đặt ảnh có chữ mô tả ảnh nên thay; "
                 "nút dẫn sang trang khác trong bộ dùng đúng href đã cho; tổng dưới 25.000 ký tự." +

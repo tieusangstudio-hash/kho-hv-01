@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ĐƯA GÓI LỚP VÀO TRÌNH DỰNG VIDEO CỦA TISA BOT — mỗi graphic một lớp sửa được.
+"""ĐƯA GÓI LỚP VÀO TRÌNH DỰNG VIDEO CỦA TISA Agent — mỗi graphic một lớp sửa được.
 
-Chạy bằng Python của TISA BOT (để dùng đúng hàm lưu dự án của Trình dựng):
+Chạy bằng Python của TISA Agent (để dùng đúng hàm lưu dự án của Trình dựng):
     ~/TISABot/.venv/bin/python vao_trinh_dung.py --goi DU_AN/lop --ten "Tên video" [--nguoi "Đạo diễn Edit"] [--da <mã dự án cũ>]
-    (Windows: %USERPROFILE%\\TISABot\\.venv\\Scripts\\python.exe; TISA BOT cài chỗ khác thì đặt TISABOT_DIR)
+    (Windows: %USERPROFILE%\\TISABot\\.venv\\Scripts\\python.exe; TISA Agent cài chỗ khác thì đặt TISABOT_DIR)
 
 Gói lớp do xuat_lop.py tạo. Dự án ra:
     làn Video  = nen.mp4 (người nói, bố cục, B-roll, graphic toàn màn hình, chuyển cảnh, có giọng)
@@ -21,11 +21,11 @@ def tim_tisabot():
     for p in (os.environ.get("TISABOT_DIR"), Path.home() / "TISABot", Path.home() / "tisa-bot"):
         if p and (Path(p) / "server" / "tisa_video.py").is_file():
             return Path(p)
-    sys.exit("Không thấy TISA BOT (thư mục có server/tisa_video.py). Đặt biến TISABOT_DIR tới thư mục TISA BOT.")
+    sys.exit("Không thấy TISA Agent (thư mục có server/tisa_video.py). Đặt biến TISABOT_DIR tới thư mục TISA Agent.")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Đưa gói lớp (xuat_lop.py) vào một dự án Trình dựng video TISA BOT")
+    ap = argparse.ArgumentParser(description="Đưa gói lớp (xuat_lop.py) vào một dự án Trình dựng video TISA Agent")
     ap.add_argument("--goi", required=True, help="thư mục lop/ có lop.json")
     ap.add_argument("--ten", default="Video đạo diễn edit"); ap.add_argument("--nguoi", default="Đạo diễn Edit")
     ap.add_argument("--da", help="mã dự án có sẵn để thay timeline (bỏ trống = tạo dự án mới)")
@@ -99,7 +99,7 @@ def main():
     so_hinh = sum(1 for k in khoi if k["lan"] == "hinh")
     print("XONG: dự án %s — %d lớp hình, %d dòng phụ đề, %d SFX, %s nhạc" % (da2["id"], so_hinh, len(lp.get("phu_de") or []), len(lp.get("sfx") or []),
                                                                              "có" if lp.get("nhac") else "không"))
-    # Link tương đối: bấm trong ô chat là mở đúng địa chỉ người dùng đang vào TISA BOT (127.0.0.1, IP, tên miền, Cloudflare).
+    # Link tương đối: bấm trong ô chat là mở đúng địa chỉ người dùng đang vào TISA Agent (127.0.0.1, IP, tên miền, Cloudflare).
     print("LINK_CHO_ANH (gửi nguyên dòng markdown này, giữ dạng bắt đầu bằng /, không thêm địa chỉ máy): "
           "[Mở dự án trong Trình dựng](/tisa-video/#da=%s)" % da2["id"])
 

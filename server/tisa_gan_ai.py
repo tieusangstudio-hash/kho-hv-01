@@ -1,15 +1,15 @@
 """tisa_gan_ai.py - Gắn AI cho VPS: đăng nhập gói đang trả tiền (V6.19) hoặc dán khóa API (V6.08).
 
-Chủ: "claude gắn vô VPS hay ChatGPT gắn vô sẽ gắn như thế nào để TISA BOT hoạt động trên VPS".
+Chủ: "claude gắn vô VPS hay ChatGPT gắn vô sẽ gắn như thế nào để TISA Agent hoạt động trên VPS".
 
 Hai cách, chủ chọn (31/12/2026: "phải cho người ta đăng nhập cái gói người ta mua nữa, chứ API thì tốn tiền dữ lắm"):
   - Gói tháng, đăng nhập ngay trên VPS của học viên bằng đúng công cụ của hãng:
-      Claude: `claude auth login` của Claude Code nguyên bản. Claude Code tự giữ phiên, TISA BOT không đọc, không chép sang máy khác, không gửi lên tisaagent.com.
+      Claude: `claude auth login` của Claude Code nguyên bản. Claude Code tự giữ phiên, TISA Agent không đọc, không chép sang máy khác, không gửi lên tisaagent.com.
       ChatGPT: mã thiết bị của Codex (learn.chatgpt.com/docs/auth), như thẻ ChatGPT ở trang Models.
       Gemini: Google không cho phần mềm khác dùng gói AI Pro/Ultra (antigravity.google/docs/faq), nên chỉ có khóa API.
     Gói tháng tính cho việc dùng cá nhân thông thường, có hạn mức, và Anthropic khuyên phần mềm khác dùng khóa API (code.claude.com/docs/en/legal-and-compliance). Màn hình phải nói rõ điều đó.
   - Khóa API, dùng tới đâu trả tới đó, hợp khi đông khách.
-Dán khóa, TISA BOT hỏi thử hãng một câu ngắn thật: khóa sai, tài khoản hết tiền là báo ngay, khỏi đợi tới lúc khách nhắn mới biết. Được thì lưu rồi đặt làm model chính.
+Dán khóa, TISA Agent hỏi thử hãng một câu ngắn thật: khóa sai, tài khoản hết tiền là báo ngay, khỏi đợi tới lúc khách nhắn mới biết. Được thì lưu rồi đặt làm model chính.
 
 Tệp này dùng chung y nguyên cho cả hai bản (V6.21): trang /tisa-cai-vps/ai của VPS trong Nhiều máy, và trang Tài khoản TISA.
 """
@@ -46,7 +46,7 @@ _cho: dict = {}                # lượt đăng nhập đang chờ. Điện tho�
 
 
 def la_vps() -> bool:
-    """TISA BOT đang chạy trên VPS chứ không phải máy tính của chủ."""
+    """TISA Agent đang chạy trên VPS chứ không phải máy tính của chủ."""
     try:
         import tisa_may_chu
         return bool(tisa_may_chu.la_may_chu())
@@ -293,7 +293,7 @@ def goi_xong(hang: str, muc: str = "") -> dict:
         ds = openai_oauth.list_models() or []
         ds = asyncio.run(ds) if asyncio.iscoroutine(ds) else ds
     ds = [str(x.get("id") or "") if isinstance(x, dict) else str(x) for x in ds]
-    # VPS mới cài: Claude Code chưa kịp tải danh mục, chỉ biết model lúc nó ra đời. Thử bản mới nhất TISA BOT biết trước, gói không có thì mới lùi về danh sách đó.
+    # VPS mới cài: Claude Code chưa kịp tải danh mục, chỉ biết model lúc nó ra đời. Thử bản mới nhất TISA Agent biết trước, gói không có thì mới lùi về danh sách đó.
     moi = GOI[hang]["du"].get(muc)
     cu, model = _chon(hang, ds, muc, GOI), _chon(hang, ds + [moi] if moi else ds, muc, GOI)
     duoc, chu = _hoi_goi(hang, model)

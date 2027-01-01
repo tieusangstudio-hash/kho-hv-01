@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# TISA BOT - them mot may Mac vao Nhieu may bang MOT lenh (V5.11)
+# TISA Agent - them mot may Mac vao Nhieu may bang MOT lenh (V5.11)
 #
 #   curl -fsSL https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/packaging/macos/them-may.sh | bash -s -- '<loi moi>'
 #
@@ -8,9 +8,9 @@
 #   https://dia-chi-tram#MA_GHEP.KHOA_CUA_LAN_GHEP
 # Lam lan luot, khong hoi gi them:
 #   1. dung ma ghep NGAY (cai dat co the lau hon 15 phut), cat ket qua vao ~/.tisa/them-may (chi chu may doc duoc);
-#   2. cai TISA BOT bang bootstrap.sh, co roi thi cap nhat len ban moi nhat;
-#   3. dat tep cho-ghep.json cho TISA BOT tu tai va nhan cai dat, khoa API, ket noi; bo nao ve tiep o che do nen;
-#   4. mo TISA BOT, vao thang.
+#   2. cai TISA Agent bang bootstrap.sh, co roi thi cap nhat len ban moi nhat;
+#   3. dat tep cho-ghep.json cho TISA Agent tu tai va nhan cai dat, khoa API, ket noi; bo nao ve tiep o che do nen;
+#   4. mo TISA Agent, vao thang.
 # Dut giua chung thi chay lai DUNG lenh cu la lam tiep.
 # Ca tep nam trong ham chinh(): lenh doc tep nay tu ong dan, chuong trinh con doc nham vao ong la mat phan con lai.
 # ============================================================
@@ -24,7 +24,7 @@ chinh() {
   [ -t 1 ] || { X=""; L=""; V=""; D=""; N=""; }
 
   if [ "$(uname -s)" != "Darwin" ]; then
-    chet "Lệnh này dành cho máy Mac. Máy Linux: cài TISA BOT như thường, mở Hệ thống, Nhiều máy rồi dán lệnh này vào ô nhận."
+    chet "Lệnh này dành cho máy Mac. Máy Linux: cài TISA Agent như thường, mở Hệ thống, Nhiều máy rồi dán lệnh này vào ô nhận."
   fi
   MOI="$(printf '%s' "$MOI" | tr -d ' \r\n\t')"
   TRAM="${MOI%%#*}"; TRAM="${TRAM%/}"
@@ -47,13 +47,13 @@ chinh() {
   fi
 
   echo ""
-  echo "  ${X}Thêm máy này vào TISA BOT${N}"
+  echo "  ${X}Thêm máy này vào TISA Agent${N}"
   echo "  Không cần làm gì thêm, cứ để cửa sổ này mở."
   echo ""
 
   local sach="$TRANG_THAI/nhieu-may/cau-hinh.json"
   if [ -f "$sach" ] && grep -Eq '"bat": *true' "$sach"; then
-    chet "Máy này đã ở trong Nhiều máy rồi, không cần thêm nữa. Muốn chuyển sang nhóm khác thì mở TISA BOT, Hệ thống, Nhiều máy, bấm Tách máy này ra."
+    chet "Máy này đã ở trong Nhiều máy rồi, không cần thêm nữa. Muốn chuyển sang nhóm khác thì mở TISA Agent, Hệ thống, Nhiều máy, bấm Tách máy này ra."
   fi
   if [ "$(df -Pk "$HOME" | awk 'NR==2{print int($4/1048576)}')" -lt 8 ]; then
     chet "Máy còn dưới 8 GB trống, chưa đủ chỗ. Dọn bớt rồi chạy lại lệnh."
@@ -88,21 +88,21 @@ chinh() {
   NHIP_PID=$!
   trap thoi_nhip EXIT
 
-  # ---- 2. cai hoac cap nhat TISA BOT
+  # ---- 2. cai hoac cap nhat TISA Agent
   if [ -d "$THU_MUC/.git" ] && [ -x "$THU_MUC/.venv/bin/python" ]; then
-    buoc 2 "Cập nhật TISA BOT trên máy này"
+    buoc 2 "Cập nhật TISA Agent trên máy này"
     cap_nhat
   else
-    buoc 2 "Cài TISA BOT (khoảng 5 đến 15 phút)"
+    buoc 2 "Cài TISA Agent (khoảng 5 đến 15 phút)"
     cai_moi "$NGUON"
     TRANG_THAI="$THU_MUC/server"
   fi
-  cho_may_chu || chet "TISA BOT chưa chạy lên được. Chạy lại đúng lệnh này để làm tiếp. Nhật ký: $GHI"
-  xong "TISA BOT đang chạy"
+  cho_may_chu || chet "TISA Agent chưa chạy lên được. Chạy lại đúng lệnh này để làm tiếp. Nhật ký: $GHI"
+  xong "TISA Agent đang chạy"
 
   # ---- 3. nhan cai dat
   buoc 3 "Nhận cài đặt, khóa API, kết nối từ máy chính"
-  [ -f "$THU_MUC/server/tisa_them_may.py" ] || chet "Bản TISA BOT trên máy này chưa hỗ trợ lệnh thêm máy. Mở TISA BOT, bấm Cập nhật rồi chạy lại đúng lệnh này."
+  [ -f "$THU_MUC/server/tisa_them_may.py" ] || chet "Bản TISA Agent trên máy này chưa hỗ trợ lệnh thêm máy. Mở TISA Agent, bấm Cập nhật rồi chạy lại đúng lệnh này."
   mkdir -p "$TRANG_THAI/nhieu-may"
   ( umask 077; printf '{"tram":"%s","may_id":"%s","khoa":"%s","goi":"%s","khoa_moi":"%s","ten":"%s","the":"%s"}' \
       "$TRAM" "$MAY_ID" "$KHOA_MAY" "$GOI" "$KHOA_MOI" "$TEN_MAY" "$THE" > "$TRANG_THAI/nhieu-may/cho-ghep.tam" )
@@ -117,7 +117,7 @@ chinh() {
       xong) break ;;
       loi) dong ""; chet "$(o "$tra" loi) Chạy lại đúng lệnh này để làm tiếp." ;;
       khong_co) im=$((im + 1)); [ "$im" -gt 40 ] && chet "Chưa nhận được cài đặt. Chạy lại đúng lệnh này để làm tiếp." ;;
-      "") im=$((im + 1)); [ "$im" -gt 200 ] && chet "TISA BOT chưa lên lại. Chạy lại đúng lệnh này để làm tiếp."; dong "Đang khởi động lại TISA BOT..." ;;
+      "") im=$((im + 1)); [ "$im" -gt 200 ] && chet "TISA Agent chưa lên lại. Chạy lại đúng lệnh này để làm tiếp."; dong "Đang khởi động lại TISA Agent..." ;;
       *) im=0; cu="$(o "$tra" chu)"; dong "$cu $(so "$tra" phan_tram)%" ;;
     esac
     sleep 3
@@ -129,7 +129,7 @@ chinh() {
   rm -f "$so_ghep" "$TIEN"
   open "http://127.0.0.1:$PORT/tisa-nhieu-may/nhan/vao?the=$THE" >/dev/null 2>&1
   echo ""
-  echo "  ${L}XONG. TISA BOT vừa mở trong trình duyệt.${N}"
+  echo "  ${L}XONG. TISA Agent vừa mở trong trình duyệt.${N}"
   echo "  Bộ não đang về tiếp ở chế độ nền: cộng sự, kỹ năng, trí nhớ về trước, kết quả cũ về sau."
   echo "  Chỉ còn một việc làm tay: đăng nhập Claude, ChatGPT một lần trên máy này."
   echo "  Đóng cửa sổ này được rồi."
@@ -142,7 +142,7 @@ buoc() { echo "  ${X}[$1/3]${N} $2"; }
 xong() { echo "        ${L}Xong${N}  $1"; }
 dong() { [ -t 1 ] && printf '\r\033[K        %s' "$1" || { [ -n "$1" ] && [ "$1" != "${DONG_CU:-}" ] && echo "        $1"; DONG_CU="$1"; }; return 0; }
 chet() { echo ""; echo "  ${D:-}[!]${N:-} $1"; echo ""; exit 1; }
-# Lay mot o chu / o so trong JSON. May Mac moi chua co python nen dung sed. Tram va TISA BOT tra JSON mot dong.
+# Lay mot o chu / o so trong JSON. May Mac moi chua co python nen dung sed. Tram va TISA Agent tra JSON mot dong.
 o() { printf '%s' "$1" | sed -n 's/.*"'"$2"'": *"\([^"]*\)".*/\1/p' | head -1; }
 so() { printf '%s' "$1" | sed -n 's/.*"'"$2"'": *\([0-9]*\).*/\1/p' | head -1; }
 
@@ -156,7 +156,7 @@ bao_nhip() {   # may chinh thay tien do cua may nay
   local ban
   while :; do
     ban="$(cat "$TIEN" 2>/dev/null | cut -c1-30)"
-    goi POST /nhip "{\"dia_chi\":\"\",\"ban\":\"${ban:-Đang cài TISA BOT}\",\"he\":\"mac\",\"ten\":\"$TEN_MAY\"}" "$MAY_ID.$KHOA_MAY" >/dev/null 2>&1
+    goi POST /nhip "{\"dia_chi\":\"\",\"ban\":\"${ban:-Đang cài TISA Agent}\",\"he\":\"mac\",\"ten\":\"$TEN_MAY\"}" "$MAY_ID.$KHOA_MAY" >/dev/null 2>&1
     sleep 10
   done
 }
@@ -180,7 +180,7 @@ cap_nhat() {
   cu="$(git -C "$THU_MUC" rev-parse HEAD 2>/dev/null)"
   moi="$(git ls-remote "${TISA_REPO:-https://github.com/tieusangstudio-hash/tisa-bot.git}" refs/heads/main 2>/dev/null | cut -f1)"
   if [ -n "$moi" ] && [ "$cu" != "$moi" ] && ! git -C "$THU_MUC" merge-base --is-ancestor "$moi" HEAD 2>/dev/null; then
-    echo "Đang cập nhật TISA BOT" > "$TIEN"
+    echo "Đang cập nhật TISA Agent" > "$TIEN"
     ( cd "$THU_MUC" && .venv/bin/python server/updater.py --old-sha "$cu" --old-version "$(cat VERSION 2>/dev/null)" --port "$PORT" ) >>"$GHI" 2>&1 </dev/null \
       || echo "        ${V}Chưa cập nhật được, dùng bản đang có.${N}"
   fi
@@ -190,7 +190,7 @@ cai_moi() {
   local tam ma pt d
   tam="$(mktemp -d)"
   curl -fsSL "$1/macos/bootstrap.sh" -o "$tam/bootstrap.sh" || chet "Không tải được bộ cài. Kiểm tra mạng rồi chạy lại lệnh."
-  echo "Đang cài TISA BOT" > "$TIEN"
+  echo "Đang cài TISA Agent" > "$TIEN"
   # Man hinh chi hien cac moc chinh, toan bo chu cua bo cai nam trong cai.log.
   TISA_KHONG_MO=1 TISA_HOME="$THU_MUC" TISA_PORT="$PORT" bash "$tam/bootstrap.sh" </dev/null 2>&1 | while IFS= read -r d; do
     printf '%s\n' "$d" >> "$GHI"
@@ -199,20 +199,20 @@ cai_moi() {
       *"[A]"*) pt=5; dong "Kiểm tra Git..." ;;
       *"Command Line Tools"*"Install"*) dong ""; echo "        ${V}macOS đang hỏi cài Command Line Tools: bấm Install (Cài đặt). Tải khoảng 5 đến 15 phút.${N}" ;;
       *"[B]"*) pt=20; dong "Kiểm tra Python..." ;;
-      *"[C]"*) pt=30; dong "Đang tải TISA BOT..." ;;
+      *"[C]"*) pt=30; dong "Đang tải TISA Agent..." ;;
       *"[D]"*) pt=45; dong "Đang cài các phần AI và thư viện, bước này lâu nhất..." ;;
-      *"auto-start"*) pt=95; dong "Đang bật TISA BOT..." ;;
+      *"auto-start"*) pt=95; dong "Đang bật TISA Agent..." ;;
       *"[LOI]"*) dong ""; echo "        ${D}$(printf '%s' "$d" | sed $'s/\033\\[[0-9;]*m//g; s/^ *//')${N}" ;;
     esac
-    [ -n "$pt" ] && echo "Đang cài TISA BOT $pt%" > "$TIEN"
+    [ -n "$pt" ] && echo "Đang cài TISA Agent $pt%" > "$TIEN"
   done
   ma="${PIPESTATUS[0]}"
   rm -rf "$tam"
   dong ""
-  [ "$ma" = "0" ] || chet "Cài TISA BOT chưa xong. Chạy lại đúng lệnh này để làm tiếp, phần đã cài sẽ được bỏ qua. Nhật ký: $GHI"
+  [ "$ma" = "0" ] || chet "Cài TISA Agent chưa xong. Chạy lại đúng lệnh này để làm tiếp, phần đã cài sẽ được bỏ qua. Nhật ký: $GHI"
 }
 
-bieu_tuong() {   # bieu tuong TISA BOT trong Applications, hong thi thoi
+bieu_tuong() {   # bieu tuong TISA Agent trong Applications, hong thi thoi
   local dich="/Applications" tam mnt nguon
   [ "${TISA_KHONG_BIEU_TUONG:-0}" = "1" ] && return 0
   ls -d /Applications/TISA*.app "$HOME"/Applications/TISA*.app 2>/dev/null | grep -q . && return 0      # ten cu hay ten moi deu la bieu tuong nay
@@ -222,7 +222,7 @@ bieu_tuong() {   # bieu tuong TISA BOT trong Applications, hong thi thoi
     mnt="$(hdiutil attach -nobrowse -readonly "$tam/t.dmg" 2>/dev/null | awk -F'\t' '/\/Volumes\//{print $NF}')"
     nguon="$(ls -d "$mnt"/TISA*.app 2>/dev/null | head -1)"
     if [ -d "$nguon" ]; then
-      cp -R "$nguon" "$dich/TISA BOT.app" 2>/dev/null && xattr -dr com.apple.quarantine "$dich/TISA BOT.app" 2>/dev/null
+      cp -R "$nguon" "$dich/TISA Agent.app" 2>/dev/null && xattr -dr com.apple.quarantine "$dich/TISA Agent.app" 2>/dev/null
     fi
     [ -n "$mnt" ] && hdiutil detach -quiet "$mnt" 2>/dev/null
   fi

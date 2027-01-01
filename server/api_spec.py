@@ -685,7 +685,7 @@ def _away_from_home(url, auth_query):
 async def _get(client, url, origin, auth_headers, auth_query, extra, secret_values=()):
     """(text, reason). The key and extra headers ride only on the base origin, re-checked on every redirect hop. A
     hop away from the base URL's host and the address asked for carries no secret in its URL and goes only to a
-    public https address: a description server could otherwise point the TISA BOT server at loopback, its local
+    public https address: a description server could otherwise point the TISA Agent server at loopback, its local
     network or a cloud metadata address."""
     home = {origin, http_api_mcp._origin(url)}
     for _hop in range(MAX_REDIRECTS + 1):

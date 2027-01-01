@@ -58,7 +58,7 @@ def _env() -> dict:
 
 
 class ChuaCoBang(ValueError):
-    """Chưa có Bảng giao việc Đội Quân AI chạy cùng TISA BOT."""
+    """Chưa có Bảng giao việc Đội Quân AI chạy cùng TISA Agent."""
 
 
 def _bang(method: str, path: str, body=None):
@@ -74,7 +74,7 @@ def _bang(method: str, path: str, body=None):
     except urllib.error.HTTPError as e:
         raise ValueError("Bảng giao việc báo lỗi %s." % e.code)
     except (urllib.error.URLError, TimeoutError, OSError):
-        raise ChuaCoBang("Không nối được Bảng giao việc. Kiểm tra TISA BOT đã chạy đủ chưa rồi thử lại.")
+        raise ChuaCoBang("Không nối được Bảng giao việc. Kiểm tra TISA Agent đã chạy đủ chưa rồi thử lại.")
 
 
 def ung_vien(nen: str = "", vai: str = "quang-cao") -> list:

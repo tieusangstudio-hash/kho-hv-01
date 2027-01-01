@@ -1,4 +1,4 @@
-// Trạm TISA: một Cloudflare Worker của chính chủ, dựng một lần, để nhiều máy chạy TISA BOT dùng chung một bộ não (bản thử 21/11/2026).
+// Trạm TISA: một Cloudflare Worker của chính chủ, dựng một lần, để nhiều máy chạy TISA Agent dùng chung một bộ não (bản thử 21/11/2026).
 //
 // Trạm KHÔNG chạy AI, không dựng video. Nó chỉ:
 //   1. Làm CỔNG: tên miền chính trỏ vào Worker này; Worker chuyển người dùng, điện thoại, webhook sang máy đang giữ vai "cong" (máy chủ).
@@ -322,9 +322,9 @@ function layCookie(req, ten) {
 
 function trangBaoTri(ds, chu) {
   const dong = ds.map((m) => `<li><b>${esc(m.ten)}</b> (${esc(m.he || "?")}) ${m.dang_bat ? "đang bật" : "đang tắt"}${m.dang_bat && m.id !== chu ? ` <a href="/_tram/chon/${m.id}">mở máy này</a>` : ""}</li>`).join("");
-  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TISA BOT</title>
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TISA Agent</title>
 <body style="font-family:system-ui;max-width:560px;margin:40px auto;padding:0 16px;color:#1B2A4A">
-<h2>Máy chủ TISA BOT đang tắt</h2><p>Trạm vẫn chạy nhưng máy đang làm chủ không trả lời. Bật lại máy chủ, hoặc mở một máy phụ rồi vào Cài đặt, Nhiều máy, bấm <b>Tiếp quản</b>.</p>
+<h2>Máy chủ TISA Agent đang tắt</h2><p>Trạm vẫn chạy nhưng máy đang làm chủ không trả lời. Bật lại máy chủ, hoặc mở một máy phụ rồi vào Cài đặt, Nhiều máy, bấm <b>Tiếp quản</b>.</p>
 <ul>${dong || "<li>Chưa có máy nào ghép với Trạm.</li>"}</ul></body>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "retry-after": "60" } });
 }
 

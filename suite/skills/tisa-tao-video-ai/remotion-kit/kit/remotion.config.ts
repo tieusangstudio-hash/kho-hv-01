@@ -5,7 +5,7 @@ Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setConcurrency(null); // tự chọn theo số core
 
-// VPS (Linux không màn hình): nhường máy cho TISA BOT; máy nhỏ thì vẽ từng khung một để không hết bộ nhớ.
+// VPS (Linux không màn hình): nhường máy cho TISA Agent; máy nhỏ thì vẽ từng khung một để không hết bộ nhớ.
 if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
   try { os.setPriority(10); } catch { /* không được phép thì giữ như thường */ }
   const ram = Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity); // tính cả giới hạn của Docker

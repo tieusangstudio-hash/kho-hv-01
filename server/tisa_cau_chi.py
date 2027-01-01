@@ -65,7 +65,7 @@ def khoa_phien(engine) -> str:
 
 
 def cau_noi(so: int, han: int) -> str:
-    return ("TISA BOT đã DỪNG lượt này vì phiên chạy %d bước trong 1 giờ (quá ngưỡng %d), nghi vòng lặp không dừng. "
+    return ("TISA Agent đã DỪNG lượt này vì phiên chạy %d bước trong 1 giờ (quá ngưỡng %d), nghi vòng lặp không dừng. "
             "Việc làm dở vẫn được giữ. Anh đọc lại kết quả rồi nhắn tiếp nếu muốn chạy tiếp." % (so, han))
 
 

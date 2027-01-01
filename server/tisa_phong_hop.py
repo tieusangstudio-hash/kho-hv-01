@@ -273,7 +273,7 @@ def _giong_viet(doi: list) -> dict:
     bảng Đội Quân gọi tắt là `linh`, ô chat gọi `dq-linh-content`, nên khớp theo tên rồi mới theo mã."""
     v = _viet()
     if v is None:
-        return {"co": False, "ly_do": "Bản TISA BOT này chưa có bộ giọng Việt."}
+        return {"co": False, "ly_do": "Bản TISA Agent này chưa có bộ giọng Việt."}
     try:
         if not v.dung_duoc():
             return {"co": False, "ly_do": _viet_ly_do(v)}

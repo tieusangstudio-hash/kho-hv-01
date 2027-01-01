@@ -11,7 +11,7 @@ SnapGen thỉnh thoảng kẹt ở hàng chờ (đứng 1% nhiều phút, chưa 
 thì script dừng, in mã lượt; chuyển sang ChatGPT Image cho kịp, lúc sau xem lại bằng --cho <mã>.
 
 TỐN CREDIT THẬT (~3 credit ảnh 1K, nhiều hơn với 2K/4K): chỉ chạy khi học viên đã duyệt số ảnh.
-Khóa: biến SNAPGEN_API_KEY hoặc khóa đã dán ở TISA BOT > Kết nối > snapgen. Không in khóa.
+Khóa: biến SNAPGEN_API_KEY hoặc khóa đã dán ở TISA Agent > Kết nối > snapgen. Không in khóa.
 Ảnh tham chiếu trên máy được tải lên SnapGen (miễn phí, link sống 7 ngày) rồi gửi kèm lệnh tạo.
 SnapGen hay đổi model: script tự kiểm tài liệu docs.snapgen.ai mỗi 7 ngày (kiem_snapgen.py của skill tisa-tao-video-ai,
 miễn phí), đổi luật thì in BÁO HỌC VIÊN. Model bị bỏ trả 400 MODEL_NOT_SUPPORTED_BY_GOOGLE, không trừ credit.
@@ -31,12 +31,12 @@ TI_LE = {"1:1", "16:9", "9:16", "3:4", "4:3"}  # SnapGen chỉ nhận 5 tỉ l�
 
 def _mo_dun():
     if not SERVER.exists():
-        raise SystemExit("Không thấy TISA BOT trên máy này. SnapGen chỉ dùng được trong TISA BOT (hoặc qua công cụ snapgen_tao_anh).")
+        raise SystemExit("Không thấy TISA Agent trên máy này. SnapGen chỉ dùng được trong TISA Agent (hoặc qua công cụ snapgen_tao_anh).")
     sys.path.insert(0, str(SERVER))
     import tisa_video_broll_ai as sg  # noqa: E402
     k = sg.lay_khoa(SERVER)
     if not k:
-        raise SystemExit("Chưa có khóa SnapGen. Vào TISA BOT > Kết nối > snapgen để dán API key.")
+        raise SystemExit("Chưa có khóa SnapGen. Vào TISA Agent > Kết nối > snapgen để dán API key.")
     return sg, k
 
 

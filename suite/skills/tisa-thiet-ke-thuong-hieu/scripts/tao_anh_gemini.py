@@ -40,7 +40,7 @@ def lay_khoa() -> str:
 def tao(prompt: str, ra: Path, ti_le="1:1", anh_mau=()) -> str:
     khoa = lay_khoa()
     if not khoa:
-        raise SystemExit("Chưa có khóa Gemini. Vào TISA BOT > Cài đặt > Model để dán khóa Gemini, hoặc đặt biến GEMINI_API_KEY.")
+        raise SystemExit("Chưa có khóa Gemini. Vào TISA Agent > Cài đặt > Model để dán khóa Gemini, hoặc đặt biến GEMINI_API_KEY.")
     parts = [{"text": prompt}]
     for a in anh_mau:
         p = Path(a)
@@ -60,7 +60,7 @@ def tao(prompt: str, ra: Path, ti_le="1:1", anh_mau=()) -> str:
         except urllib.error.HTTPError as e:
             txt = e.read().decode(errors="ignore")
             if "API key not valid" in txt or "API_KEY_INVALID" in txt:
-                raise SystemExit("Khóa Gemini không hợp lệ hoặc đã hết hạn. Tạo khóa mới tại aistudio.google.com/apikey rồi dán vào TISA BOT > Cài đặt > Model.")
+                raise SystemExit("Khóa Gemini không hợp lệ hoặc đã hết hạn. Tạo khóa mới tại aistudio.google.com/apikey rồi dán vào TISA Agent > Cài đặt > Model.")
             if e.code == 429:
                 raise SystemExit("Gemini báo hết hạn mức (429). Đợi một lúc hoặc dùng ChatGPT để tạo ảnh.")
             loi.append(f"{model}: HTTP {e.code} {txt[:160]}")

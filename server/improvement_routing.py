@@ -3,7 +3,7 @@
 Spec 9.2 and 16.1: the skill `description` is its own behaviour surface. A routing candidate changes
 only that value; the body, every other frontmatter key, name, enabled state and group stay byte-equal.
 
-The evaluator measures TISA BOT's main-chat skill routing (`skill_finder`, 2026-11-27) over two views: the current
+The evaluator measures TISA Agent's main-chat skill routing (`skill_finder`, 2026-11-27) over two views: the current
 skills, and the same skills with the target's candidate description. For each request the router either preloads
 the body of a skill it is sure of ("load"), offers the few that fit with their description ("suggest", the model
 picks), or gives nothing ("none"); `skill_finder.decision` names which. With a live registry (`Routing`) the

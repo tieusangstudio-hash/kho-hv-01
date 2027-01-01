@@ -1,11 +1,11 @@
 """
-TISA BOT - Backend
+TISA Agent - Backend
 Kiến trúc: Voice (browser) ⇄ FastAPI WebSocket ⇄ Claude Code CLI subprocess
 
-TISA BOT KHÔNG gọi Anthropic API trực tiếp. Mọi reasoning + tool calling đi qua
+TISA Agent KHÔNG gọi Anthropic API trực tiếp. Mọi reasoning + tool calling đi qua
 `claude` CLI đã cài trên máy → tự kế thừa MCP, skills, auth.
 """
-# Before ANY startup work: a second copy on a port another TISA BOT already serves must not run startup at all
+# Before ANY startup work: a second copy on a port another TISA Agent already serves must not run startup at all
 # (2026-11-19, see port_guard.py). Does nothing when main is imported by tests.
 import port_guard
 port_guard.claim_port()
@@ -182,7 +182,7 @@ import stt            # nghe tin thoại (Whisper qua Groq) -> chữ, cho kênh 
 import luot_dang_chay # sổ lượt chat đang chạy theo brain: tool giao việc tự biết khung chat nào hỏi
 import tool_label     # một dòng mô tả lệnh gọi công cụ (lệnh nào, file nào) cho khối tiến trình
 import turn_plan     # the engine's task plan (TodoWrite, update_plan) for the plan card in the chat
-import nghe_sua       # sửa chữ nghe nhầm theo ngữ cảnh (David -> TISA BOT) + hotwords cho Whisper
+import nghe_sua       # sửa chữ nghe nhầm theo ngữ cảnh (David -> TISA Agent) + hotwords cho Whisper
 import transcript_fix  # rewrites what the mic heard at the end of a dictation: the main brain, with the chat as context
 import next_prompt  # suggests the owner's next message after a reply (ghost text, Tab fills it in)
 import auto_background  # picks the light and mid model an Automatic background model runs on
@@ -211,7 +211,7 @@ import share_store    # link CHIA SẺ CÔNG KHAI của một file trong brain (
 import share_stats    # view counter of those public links
 import share_render   # dựng trang xem cho link chia sẻ (markdown -> html, khung trang)
 import local_open     # open a file outside the brain with the owner's own app (chat links)
-import usage_store   # đếm token/chi phí TISA BOT tự đo (đa nhà cung cấp)
+import usage_store   # đếm token/chi phí TISA Agent tự đo (đa nhà cung cấp)
 import usage_index   # dashboard token: index log thô Claude+Codex + query summary/insights
 import usage_parsers as up_parsers   # bảng giá + khớp model, dùng chung với indexer
 import usage_saving   # tiết kiệm đối chứng ngược, mốc sự kiện, dự báo, ngân sách
@@ -227,9 +227,9 @@ import readonly_path_runtime # Phase 6: exact-schema, two-round read-only canary
 import readonly_orchestrator # Phase 7: checkpointed multi-round read-only DAG
 import adaptive_context_runtime # Phase 8: state + sourced memory + lazy skill canaries
 import agent_runtime           # Phase 11: agent = workflow có quyền replan trong quyền đã cấp
-import resonance               # TISA BOT Resonance MVP: một lượt engine chỉ chữ + receipt do host quan sát
-import resonance_store         # TISA BOT Resonance MVP: kho mục tiêu SQLite có revision (M2)
-import resonance_api           # TISA BOT Resonance MVP: API thẻ mục tiêu và phản hồi (M4)
+import resonance               # TISA Agent Resonance MVP: một lượt engine chỉ chữ + receipt do host quan sát
+import resonance_store         # TISA Agent Resonance MVP: kho mục tiêu SQLite có revision (M2)
+import resonance_api           # TISA Agent Resonance MVP: API thẻ mục tiêu và phản hồi (M4)
 import agent_presence          # Auto registry in step with the assistant files (pack reinstall, 2026-11-11)
 import limit_learner          # học hạn mức từ chính lỗi nhà cung cấp trả về
 import limit_resume           # tự chạy lại lượt chat khi gói thuê bao mở lại hạn mức
@@ -282,7 +282,7 @@ import main_attachment_rendering  # pure shared attachment templates; no live re
 import memory_control    # 0.188.0: list/edit/forget memories, learning switch, person profile
 import agent_learned     # 2026-11-16: the Learned tab of an assistant (Cộng sự page)
 import memory_chat       # 0.190.0: the same, plus agent lessons, from chat (tool tisa_memory)
-import project_context   # 2026-11-13: what TISA BOT learnt about a project, and tool tisa_project
+import project_context   # 2026-11-13: what TISA Agent learnt about a project, and tool tisa_project
 import memory_receipt    # 0.190.0: the "Đã nhớ · Hoàn tác" line under an answer, and no empty "đã quên"
 import chatbot_cuoc_chat  # danh sách cuộc chat cho ô chọn người/nhóm của form bot
 import chatbot_reply_policy        # bộ phán xử hội thoại nhóm (0.65.0): bot tự quyết nói hay im
@@ -297,7 +297,7 @@ import customer_profile  # what a bot remembers about one customer, written by t
 import customer_avatar  # a bot looks at a customer's profile picture once, to address them right (2026-11-30)
 import zalo_personal_channel   # Hộp thư hội thoại: đọc tin Zalo cá nhân từ MCP theo cursor
 import zalo_push               # tisa-zalo wakes the read loop when a message arrives (no timer)
-import deploy_info              # TISA BOT đang đứng ở đâu (docker/native) - xem _deploy_mode
+import deploy_info              # TISA Agent đang đứng ở đâu (docker/native) - xem _deploy_mode
 import node_security            # News item when this machine's Node.js misses a security release
 import ollama_catalog           # danh mục model để gợi ý + tìm kiếm
 import ollama_local             # dò/tải/gỡ model trên máy chạy Ollama
@@ -327,9 +327,9 @@ import agy_warm  # 2026-11-24: Antigravity chat turns on a warm agy that resumes
 import claude_warm  # 0.382.0: Claude Code chat turns on a warm process
 import codex_realtime  # ChatGPT Live: một Codex app-server sống lâu, realtime trên gói ChatGPT (0.65.17)
 import voice_persona  # a voice call from a partner's chat speaks as that partner
-import voice_call     # nút mic là gọi TISA BOT: tự chọn ChatGPT Live / Live API / Cơ bản (0.65.18)
+import voice_call     # nút mic là gọi TISA Agent: tự chọn ChatGPT Live / Live API / Cơ bản (0.65.18)
 
-app = FastAPI(title="TISA BOT")
+app = FastAPI(title="TISA Agent")
 _CHAT_RUNTIME = ChatRuntime()
 # 16/11/2026: a chat job that is over closes its row in the ledger of turns in flight (kept during shutdown).
 _CHAT_RUNTIME.on_finish = turn_ledger.end
@@ -374,7 +374,7 @@ _WRITE_PATH = None
 # Tham số write ĐÃ ĐƯỢC DUYỆT, giữ trong RAM theo invocation_id. Cố ý KHÔNG persist:
 # raw arguments không được vào runtime store (bất biến privacy từ Phase 0). Hệ quả có
 # chủ đích: khởi động lại tiến trình là mất phần duyệt, và lượt xác nhận fail-closed
-# thay vì chạy một hành động ghi mà TISA BOT không còn đọc lại được tham số.
+# thay vì chạy một hành động ghi mà TISA Agent không còn đọc lại được tham số.
 _WRITE_PENDING_ARGS: dict[str, dict] = {}
 _WRITE_PENDING_ARGS_MAX = 64
 _REGISTRY_SHADOW_TASKS = set()
@@ -434,7 +434,7 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # Xác nhận "đang ngồi ngay máy này" để bấm tệp là mở trên máy (V5.30): chỉ nhận từ chính máy, kèm mã một lần
                       # do máy chủ vừa mở ra trên màn hình (tisa_mo_tep.py).
                       "/tisa-mo-tep/may-nay/xac-nhan",
-                      # (V6.24) trình duyệt đang mở TISA BOT ngay trên máy tự báo cho địa chỉ công khai của chính máy đó: chỉ nhận vé một lần.
+                      # (V6.24) trình duyệt đang mở TISA Agent ngay trên máy tự báo cho địa chỉ công khai của chính máy đó: chỉ nhận vé một lần.
                       "/tisa-mo-tep/may-nay/nhan-san",
                       # /whatsapp/webhook: Meta calls it with no cookie. GET is the setup
                       # handshake (verify token), POST must carry a valid X-Hub-Signature-256
@@ -461,7 +461,7 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # app (OAuth v4); the unguessable `state` from an authenticated /zalo-oa/oauth/start is the check.
                       "/zalo-oa/oauth/callback",
                       # /wechat/webhook: WeChat calls it with no cookie. GET is the URL check, POST a follower's
-                      # message; both are checked in the route against the signature made with TISA BOT's own token.
+                      # message; both are checked in the route against the signature made with TISA Agent's own token.
                       "/wechat/webhook",
                       # /chatbot-api/v1/turn (0.459.0): a server of the owner asks one Chatbot. No cookie; the route
                       # checks the source address and the key of an internal API channel account itself
@@ -498,7 +498,7 @@ def duong_dan_router(request) -> str:
         -> router vẫn chạy                /agents (endpoint thật, cần đăng nhập)
 
     Đo thật trên chính app này ngày 16/09: request đó trả 200 kèm danh sách trợ lý thay vì
-    401, tức LÁCH HẲN cổng đăng nhập của mọi TISA BOT mở ra Internet. scope["path"] là đường
+    401, tức LÁCH HẲN cổng đăng nhập của mọi TISA Agent mở ra Internet. scope["path"] là đường
     dẫn router dùng, không dính header Host, nên hàng rào và endpoint đọc cùng một thứ.
     """
     return request.scope.get("path") or ""
@@ -676,7 +676,7 @@ class _NenTinh:
     Vì sao cần nén: dashboard nạp 42 file js/css. Đo trên repo này 1.631 KB không nén, gzip
     xuống 496 KB (giảm 69%). Mà `root()` đóng dấu `?v=<phiên bản>` lên MỌI file, nên mỗi bản
     cập nhật là 42 URL đổi một lượt, cache `immutable` trượt sạch, trình duyệt kéo lại trọn
-    1,6 MB. Đó đúng là câu "update TISA BOT xong vào chậm" người dùng báo (06/09).
+    1,6 MB. Đó đúng là câu "update TISA Agent xong vào chậm" người dùng báo (06/09).
 
     VÌ SAO KHÔNG `app.add_middleware(GZipMiddleware)` THẲNG - đây là phần dễ làm sai nhất:
     GZipMiddleware của Starlette NUỐT TRỌN response streaming rồi mới trả một cục. Đo thật
@@ -685,7 +685,7 @@ class _NenTinh:
         không nén : chunk về ở 0,01s / 0,31s / 0,61s / 0,91s / 1,21s
         có nén    : CẢ NĂM chunk cùng về ở 1,50s
 
-    TISA BOT có 4 endpoint `text/event-stream` (chat, terminal, việc nền). Bật nén toàn cục là
+    TISA Agent có 4 endpoint `text/event-stream` (chat, terminal, việc nền). Bật nén toàn cục là
     người dùng gõ câu hỏi rồi nhìn màn hình trống tới khi câu trả lời xong hẳn - đổi một lỗi
     chậm lấy một lỗi nặng hơn hẳn.
 
@@ -757,8 +757,8 @@ async def _ngon_ngu_thiet_bi(request: Request, call_next):
 
 @app.middleware("http")
 async def _server_timing(request: Request, call_next):
-    """Header `Server-Timing: app;dur=<ms>`: thời gian TISA BOT xử lý một request, đo NGOÀI CÙNG (đặt sau mọi middleware
-    khác). Trình duyệt hiện nó trong tab Network (Timing), kể cả khi đi qua Cloudflare, nên tách được "TISA BOT chậm"
+    """Header `Server-Timing: app;dur=<ms>`: thời gian TISA Agent xử lý một request, đo NGOÀI CÙNG (đặt sau mọi middleware
+    khác). Trình duyệt hiện nó trong tab Network (Timing), kể cả khi đi qua Cloudflare, nên tách được "TISA Agent chậm"
     với "đường proxy chậm" mà không cần vào máy chủ (audit tốc độ 08/10/2026: qua Cloudflare 5 giây, thẳng VPS 0,4
     giây). Chỉ là một con số thời gian, không lộ dữ liệu gì; không đụng WebSocket."""
     t0 = time.perf_counter()
@@ -803,16 +803,16 @@ PROMPT_KERNEL_MAX_CHARS = 29_200
 
 # Bộ nhớ dài hạn - lưu TRONG vault đang chọn để đi theo vault
 MEMORY_SEED = (
-    "# Bộ nhớ TISA BOT - Index\n\n"
-    "> Chỉ mục bộ nhớ dài hạn của TISA BOT. Mỗi dòng = 1 ký ức, trỏ tới file trong `facts/`.\n"
-    "> Nội dung file này được nạp vào đầu mỗi câu hỏi để TISA BOT nhớ ngữ cảnh.\n\n"
-    "_(Chưa có ký ức nào. TISA BOT sẽ học dần sau mỗi hội thoại.)_\n"
+    "# Bộ nhớ TISA Agent - Index\n\n"
+    "> Chỉ mục bộ nhớ dài hạn của TISA Agent. Mỗi dòng = 1 ký ức, trỏ tới file trong `facts/`.\n"
+    "> Nội dung file này được nạp vào đầu mỗi câu hỏi để TISA Agent nhớ ngữ cảnh.\n\n"
+    "_(Chưa có ký ức nào. TISA Agent sẽ học dần sau mỗi hội thoại.)_\n"
 )
 
 def _atomic_write_text(path, content: str, encoding: str = "utf-8"):
     """Ghi file nguyên tử: viết ra .tmp cùng thư mục → fsync → os.replace.
 
-    Mặc định write_text() ghi trực tiếp; nếu TISA BOT crash hoặc mất điện
+    Mặc định write_text() ghi trực tiếp; nếu TISA Agent crash hoặc mất điện
     giữa chừng, file (loop_config.json, automations.json, memory .md...)
     sẽ bị cắt cụt → JSON corrupt / frontmatter hỏng. Pattern port từ
     hermes-agent/utils.py:atomic_replace - bảo đảm reader luôn thấy bản
@@ -893,7 +893,7 @@ def _gop_memory_lac_chu_hoa(root: Path, mem: Path) -> None:
     VÌ SAO CÓ HÀM NÀY (vụ 06/09/2026)
     Linux phân biệt hoa thường, nên `Memory/` và `memory/` là HAI thư mục thật sự khác nhau -
     trên máy Mac thì không, nên lỗi này không bao giờ lộ ra lúc chạy thử. Tài liệu của chính
-    TISA BOT lại dạy sai đường: CLAUDE.md và AGENTS.md seed vào mỗi brain đều viết `Memory/` hoa,
+    TISA Agent lại dạy sai đường: CLAUDE.md và AGENTS.md seed vào mỗi brain đều viết `Memory/` hoa,
     trong khi MỌI đường đọc đều lấy `memory/` thường. Model làm theo tài liệu, ghi ký ức vào
     `Memory/`, và ký ức đó BIẾN MẤT: không vào chỉ mục nạp mỗi lượt, không vào memory_index,
     còn `/brain/migrate` thì từ chối gộp vì "memory đã tồn tại". Không một dòng lỗi nào.
@@ -1004,10 +1004,10 @@ def _project_block(project_id: str, chi_huong_dan: bool = False) -> str:
     ĐỒNG HÀNH XỬ ("luôn trả lời bằng tiếng Anh", "tránh màu xanh dương"), còn danh sách tài
     liệu là dữ liệu TRA CỨU. Bỏ dữ liệu tra cứu lúc siết ngân sách thì model cùng lắm phải hỏi
     lại; bỏ hợp đồng hành xử thì cùng một project, cùng một câu hỏi, lượt này tuân luật lượt
-    kia không - và người dùng không có cách nào biết vì sao, chỉ thấy TISA BOT bướng.
+    kia không - và người dùng không có cách nào biết vì sao, chỉ thấy TISA Agent bướng.
 
     GHIM FILE = NẠP NỘI DUNG. Spec ban đầu chỉ liệt kê tên và thêm chữ "(ghim)", tức là ghim
-    chỉ đổi thứ tự danh sách. Nhưng người dùng ghim bảng giá vào project thì họ nghĩ TISA BOT đã
+    chỉ đổi thứ tự danh sách. Nhưng người dùng ghim bảng giá vào project thì họ nghĩ TISA Agent đã
     BIẾT bảng giá, chứ không phải biết TÊN nó. Nạp nội dung mới làm cái nút ghim thành công
     tắc thật, và trần ở trên để chính họ cầm cán cân token.
     """
@@ -1045,14 +1045,14 @@ def _project_has_rules(project_id: str) -> bool:
 
 
 def _project_learned_block(project_id: str) -> str:
-    """What TISA BOT learnt about the project of this chat (notes, and what each attached document holds), plus the
+    """What TISA Agent learnt about the project of this chat (notes, and what each attached document holds), plus the
     short invitation to keep learning. "" outside a project.
 
     NOT part of `build_system_prompt` on purpose: the qualified native trial rebuilds that function's output from its
     own pinned readers (improvement_trial_dashboard.py), which know nothing of the two tables behind this block. It is
     appended at the call sites instead, next to `_khoi_coding`, the way the GitHub block is.
 
-    The invitation follows the brain's "remember new things" switch: off means TISA BOT learns nothing new here either.
+    The invitation follows the brain's "remember new things" switch: off means TISA Agent learns nothing new here either.
     """
     if not project_id:
         return ""
@@ -1267,11 +1267,11 @@ def _session_block(session_id: str) -> str:
 
     Song sinh với `_project_block`, và cố ý cùng trần token: project là "luôn dùng cho mọi
     cuộc trong nhóm", còn cái này là "chỉ cuộc này". Không có nó thì nút thêm file chỉ là một
-    danh sách để ngắm - người dùng gắn bảng giá vào cuộc rồi hỏi ngay, và TISA BOT trả lời như
+    danh sách để ngắm - người dùng gắn bảng giá vào cuộc rồi hỏi ngay, và TISA Agent trả lời như
     chưa hề thấy gì.
 
     Ghim thì NẠP NỘI DUNG, y như project: gắn tên vào cho biết chỗ mà tìm, ghim vào là bảo
-    TISA BOT đọc sẵn.
+    TISA Agent đọc sẵn.
     """
     if not session_id:
         return ""
@@ -1352,7 +1352,7 @@ _STABLE_CLOCK_NOTE = context_compiler.STABLE_CLOCK_NOTE
 
 def _cold_reason(cold, rotated=False, lost=False) -> str:
     """The reason a chat turn ran cold, as stored in `engine.first_output`. The engine only knows the turn had no
-    thread to resume ("new_thread"); main knows which of the three it was: TISA BOT rotated a long thread
+    thread to resume ("new_thread"); main knows which of the three it was: TISA Agent rotated a long thread
     ("thread_rotated"), the old thread was gone and the turn was retried ("thread_lost"), or the chat is new
     ("new_chat"). Any other reason (idle_expired, config_changed, evicted...) is kept as the engine gave it."""
     reason = str(cold or "unknown")
@@ -1383,7 +1383,7 @@ def _with_turn_context(cli, plan, prompt, sysprompt):
 
 
 def _lang_turn_text(message: str) -> str:
-    """The words the person typed, without the blocks TISA BOT puts in front of them, for language detection.
+    """The words the person typed, without the blocks TISA Agent puts in front of them, for language detection.
 
     2026-11-15: the dashboard's context blocks are Vietnamese ("[FILE ĐANG MỞ trong trình sửa của TISA BOT: ...]",
     "[File đính kèm ...]", "[NGỮ CẢNH GIAO DIỆN: ...]"), and one Vietnamese-only letter in them made `lang.detect`
@@ -1418,8 +1418,8 @@ def _background_lang_decision():
 def migrate_reply_lang_to_profile() -> str:
     """Move a reply language pinned in Settings into the person's profile, once. Returns the language moved, or "".
 
-    Owner, 2026-11-15: "the language setting only sets the interface, not the language TISA BOT replies in". The
-    "TISA BOT replies in" picker is gone and nothing reads `locale.reply_lang` for a reply any more. Someone who had
+    Owner, 2026-11-15: "the language setting only sets the interface, not the language TISA Agent replies in". The
+    "TISA Agent replies in" picker is gone and nothing reads `locale.reply_lang` for a reply any more. Someone who had
     pinned one still means it, so it becomes a plain sentence in the profile the model reads every turn ("Always
     reply to me in English"), the same place they would now write it themselves, and the setting goes back to
     "auto" (the improvement trials read that key, so it stays and stays "auto").
@@ -1481,11 +1481,11 @@ def _turn_facts_header(brain: str, session_id: str, lang: str = "", first: bool 
             _t = usage_store.summary().get("today", {}).get("total", {})
             if _t.get("in") or _t.get("out"):
                 if lang_registry.chuan_hoa(lang) == "vi":
-                    lines.append(f"[Mức dùng hôm nay (TISA BOT tự đo, không phải hạn mức gói): "
+                    lines.append(f"[Mức dùng hôm nay (TISA Agent tự đo, không phải hạn mức gói): "
                                  f"{_t.get('in', 0):,} token vào + {_t.get('out', 0):,} token ra qua "
                                  f"{_t.get('turns', 0)} lượt. Chi tiết ở panel 'Mức dùng'.]")
                 else:
-                    lines.append(f"[Usage today (measured by TISA BOT, not the plan's limit): "
+                    lines.append(f"[Usage today (measured by TISA Agent, not the plan's limit): "
                                  f"{_t.get('in', 0):,} tokens in + {_t.get('out', 0):,} tokens out over "
                                  f"{_t.get('turns', 0)} turns. Details in the 'Usage' panel.]")
         except Exception:  # noqa: BLE001
@@ -1553,7 +1553,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
                         include_skills: bool = True,
                         lang: "lang_mod.LangDecision | str | None" = None,
                         project_id: str = "", session_id: str = "", stable: bool = False) -> str:
-    """CLAUDE.md + nạp MEMORY.md của vault đang chọn → TISA BOT luôn nhớ ngữ cảnh.
+    """CLAUDE.md + nạp MEMORY.md của vault đang chọn → TISA Agent luôn nhớ ngữ cảnh.
 
     `stable` (0.445.0, issue #975): leave out what changes from turn to turn (the clock, today's
     usage, the latest workflow run) so the prompt is byte-identical across new chats of one brain.
@@ -1608,7 +1608,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
         except Exception:
             pass
         base += _tisa_core_block(session_id)
-    # Đường dẫn lớp Agentic của vault đang làm việc (để TISA BOT tạo agent/workflow/loop qua chat)
+    # Đường dẫn lớp Agentic của vault đang làm việc (để TISA Agent tạo agent/workflow/loop qua chat)
     root = _brain_root(brain)
     system_sync.ensure_synced(root)   # brain nào cũng có đủ năng lực hệ thống (1 lần/process, rẻ)
     try:
@@ -1643,16 +1643,16 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     # gọi list_skills còn _skill_router_block gọi list_enabled_meta (vốn chỉ là list_skills
     # lọc lại), nên cả cây skill bị đi và parse YAML HAI lần mỗi lượt chat - đo được 18ms
     # mỗi lần trên brain 30 skill. Lỗi thì để None và mỗi khối tự quét như cũ.
-    # Quét LUÔN, kể cả khi bỏ khối router. Khối "NĂNG LỰC TISA BOT HIỆN CÓ" chỉ ĐẾM skill và
+    # Quét LUÔN, kể cả khi bỏ khối router. Khối "NĂNG LỰC TISA Agent HIỆN CÓ" chỉ ĐẾM skill và
     # liệt kê tên nhóm (vài chục ký tự), nên nó không phải chỗ tốn token; nhưng đưa cho nó một
-    # danh sách rỗng thì TISA BOT sẽ tự khai là mình không có skill nào - một câu SAI, và sai theo
+    # danh sách rỗng thì TISA Agent sẽ tự khai là mình không có skill nào - một câu SAI, và sai theo
     # hướng khiến nó đi tạo lại thứ đã có.
     try:
         _skills = skill_router.list_skills(root, _lma)
     except Exception:
         _skills = None
     try:
-        base += _tisa_capability_summary(brain, _skills, with_last_run=not stable)   # chỉ mục năng lực LIVE (mọi engine biết TISA BOT có gì)
+        base += _tisa_capability_summary(brain, _skills, with_last_run=not stable)   # chỉ mục năng lực LIVE (mọi engine biết TISA Agent có gì)
     except Exception:
         pass
     try:
@@ -1661,7 +1661,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     except Exception:
         pass
     # Đồng hồ. Cùng một dòng với capsule của đường tiết kiệm (context_compiler.dong_ho), để
-    # bật hay tắt tiết kiệm thì TISA BOT vẫn biết bây giờ mấy giờ y như nhau. Model không có
+    # bật hay tắt tiết kiệm thì TISA Agent vẫn biết bây giờ mấy giờ y như nhau. Model không có
     # đồng hồ, và tool `tisa_now` thì không phải đường nào cũng phát tool.
     # Khối NGÔN NGỮ + đồng hồ đi CÙNG NHAU và đi CUỐI, sát chỗ model bắt đầu trả lời.
     # Ngôn ngữ đặt ở cuối vì luật càng gần chỗ sinh chữ thì model càng ít trôi; đồng hồ
@@ -1672,7 +1672,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     if stable:
         return base   # usage goes in _turn_facts_header
     try:
-        # 1 dòng MỨC DÙNG để TISA BOT TRẢ LỜI được khi user hỏi "token tiêu bao nhiêu" (chi tiết ở panel).
+        # 1 dòng MỨC DÙNG để TISA Agent TRẢ LỜI được khi user hỏi "token tiêu bao nhiêu" (chi tiết ở panel).
         _t = usage_store.summary().get("today", {}).get("total", {})
         base += main_prompt_rendering.render_usage_block(_t)
     except Exception:
@@ -1752,7 +1752,7 @@ def build_adaptive_source_prompt(brain: str = "brain", include_memory: bool = Fa
     loops = Path(root) / "TISA" / "loops"
     skills = _skills_dir(brain)
     parts = [
-        "# TISA BOT adaptive source contract",
+        "# TISA Agent adaptive source contract",
         f"Brain root: {root}",
         "The MCP Hub and the tool gateway are the source of live capabilities. Call only the tools "
         "provided; never invent tools, live data or action results.",
@@ -1793,7 +1793,7 @@ from secret_redact import redact_secrets as _redact_secrets  # noqa: E402
 # Cap kích thước mỗi message khi ghi conversation log - port head/tail truncation
 # từ hermes-agent/agent/prompt_builder.py::_truncate_content. conversations/*.md là
 # "nguyên liệu để học" (rewire đọc lại) VÀ bị git commit; user paste 1 source dài
-# hoặc TISA BOT trả báo cáo dài → log phình, rewire tốn token, repo nặng. Giữ đầu +
+# hoặc TISA Agent trả báo cáo dài → log phình, rewire tốn token, repo nặng. Giữ đầu +
 # đuôi (đủ ngữ cảnh để học), bỏ giữa, ghi rõ đã cắt bao nhiêu ký tự.
 _LOG_MSG_MAX_CHARS = 4000
 _LOG_HEAD_CHARS = 2800
@@ -1817,13 +1817,13 @@ def log_conversation(brain: str, user_msg: str, tisa_msg: str):
         f = conv / f"{now.strftime('%Y-%m-%d')}.md"
         u = _clip_for_log(_redact_secrets(user_msg))
         j = _clip_for_log(_redact_secrets(tisa_msg))
-        entry = f"\n## {now.strftime('%H:%M')}\n**Bạn:** {u}\n\n**TISA BOT:** {j}\n"
+        entry = f"\n## {now.strftime('%H:%M')}\n**Bạn:** {u}\n\n**TISA Agent:** {j}\n"
         with open(f, "a", encoding="utf-8") as fh:
             fh.write(entry)
     except Exception as e:
         print(f"[memory log error] {e}", file=__import__('sys').stderr)
 
-# Working directory cho Claude CLI - mặc định là root project TISA BOT
+# Working directory cho Claude CLI - mặc định là root project TISA Agent
 # để Claude đọc được CLAUDE.md và truy cập MCPs cài globally
 CLAUDE_CWD = os.getenv("CLAUDE_CWD", str(Path(__file__).parent.parent))
 
@@ -1936,7 +1936,7 @@ async def root():
     # Trước đây mọi file mang `?v=<phiên bản app>`, nên bump VERSION là 42 URL đổi MỘT LƯỢT
     # dù phần lớn file không hề sửa. Cộng với `max-age=31536000, immutable` ở middleware trên,
     # mỗi bản cập nhật bắt trình duyệt tải lại trọn bộ tài sản tĩnh - đúng câu người dùng báo
-    # 06/09: "update TISA BOT xong nó load vào chậm". Sửa một dòng lỗi chính tả trong console.js
+    # 06/09: "update TISA Agent xong nó load vào chậm". Sửa một dòng lỗi chính tả trong console.js
     # không có lý do gì bắt tải lại cả graph.js lẫn lucide-icons.js.
     #
     # `fps` ngay dòng trên đã có sẵn crc32 từng file (dùng cho freshness.js), nên đổi khoá
@@ -2170,17 +2170,17 @@ def _create_admin(request, username, password, setup_token, onboarding, db, cfg)
         return JSONResponse({"ok": False, "setup_locked": True, "error": localefmt.chu(
             "Máy này đã có chủ nhưng mật khẩu đang bị mất, nên không tạo tài khoản mới từ đây được. Chủ máy lấy "
             "lại quyền bằng một trong hai cách: đặt TISA_ADMIN_PASSWORD (Environment của VPS hoặc tệp .env) rồi "
-            "khởi động lại TISA BOT, hoặc chạy python tools/reset_auth.py trên máy chủ rồi đặt mật khẩu mới trong "
+            "khởi động lại TISA Agent, hoặc chạy python tools/reset_auth.py trên máy chủ rồi đặt mật khẩu mới trong "
             "vòng 24 giờ.",
-            "This TISA BOT already has an owner but the password is missing, so a new account cannot be created from "
+            "This TISA Agent already has an owner but the password is missing, so a new account cannot be created from "
             "here. The owner gets back in either way: set TISA_ADMIN_PASSWORD (the VPS Environment or the .env "
-            "file) and restart TISA BOT, or run python tools/reset_auth.py on the server and set a new password "
+            "file) and restart TISA Agent, or run python tools/reset_auth.py on the server and set a new password "
             "within 24 hours.")}, status_code=403)
     password = cfgmod.clean_password(password)
     if len(password) < 8:
         return JSONResponse({"ok": False, "error": localefmt.chu("Mật khẩu tối thiểu 8 ký tự", "Password must be at least 8 characters")}, status_code=400)
     # Gộp lõi 0.720.0 (13/12/2026): lõi bắt nhập mã kích hoạt lấy trên máy chủ khi tạo tài khoản đầu tiên từ máy khác.
-    # TISA BOT giữ cách cài cũ (học viên tạo tài khoản ngay trên trình duyệt sau khi cài VPS); bật lại bằng
+    # TISA Agent giữ cách cài cũ (học viên tạo tài khoản ngay trên trình duyệt sau khi cài VPS); bật lại bằng
     # TISA_SETUP_CODE=1 nếu muốn.
     if (_env_bat("TISA_SETUP_CODE") and not _on_this_machine(request)
             and not admin_setup.verify(db, setup_token)):
@@ -2329,7 +2329,7 @@ def _doi_phien_that(request: Request):
 
 
 def _ten_hien_thi(cfg=None) -> str:
-    """Tên NGƯỜI để hiện trong app Authenticator, sau tên workspace: "TISA BOT: Minh Quý".
+    """Tên NGƯỜI để hiện trong app Authenticator, sau tên workspace: "TISA Agent: Minh Quý".
 
     Thứ tự ưu tiên có lý do: `USER_NAME` là tên người dùng tự đặt cho chính mình, còn
     `auth.username` là tên ĐĂNG NHẬP - thường là "admin", đúng về kỹ thuật nhưng vô nghĩa khi
@@ -2364,7 +2364,7 @@ async def auth_2fa_start(request: Request):
     _TOTP_CHO.clear()
     _TOTP_CHO.update(secret=secret, ts=time.time())
     uri = totp.otpauth_uri(secret, _ten_hien_thi(cfg),
-                           cfg.get("workspace_name") or "TISA BOT")
+                           cfg.get("workspace_name") or "TISA Agent")
     return {"ok": True, "secret": secret, "uri": uri, "qr_svg": totp.qr_svg(uri)}
 
 
@@ -2561,7 +2561,7 @@ _LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 
 def _on_this_machine(request: Request) -> bool:
-    """A browser on the machine running TISA BOT: loopback, no tunnel or proxy hop, and a loopback Host (a page that
+    """A browser on the machine running TISA Agent: loopback, no tunnel or proxy hop, and a loopback Host (a page that
     rebinds its own name to 127.0.0.1 carries its own name). Cross-site posts are already refused by _csrf_guard."""
     if not _direct_local_request(request):
         return False
@@ -2624,9 +2624,9 @@ async def auth_disable(request: Request, password: str = Form(""), code: str = F
     if cfgmod.require_login() or not _direct_local_request(request):
         return JSONResponse({"ok": False, "error": localefmt.chu(
             "Không tắt được đăng nhập trên máy mở ra ngoài (VPS, Docker, tunnel). Chỉ tắt được khi "
-            "mở dashboard ngay trên máy cá nhân chạy TISA BOT.",
+            "mở dashboard ngay trên máy cá nhân chạy TISA Agent.",
             "Login cannot be turned off on a server reachable from outside (VPS, Docker, tunnel). "
-            "It can only be turned off from the personal machine running TISA BOT.")}, status_code=403)
+            "It can only be turned off from the personal machine running TISA Agent.")}, status_code=403)
     ip = security_log.client_ip(request) or "?"
     if _login_locked(ip):
         return JSONResponse({"ok": False, "error": localefmt.chu("Quá nhiều lần sai - thử lại sau ít phút.", "Too many failed attempts - try again in a few minutes.")}, status_code=429)
@@ -2724,7 +2724,7 @@ async def auth_sessions_revoke(request: Request, id: str = Form(""), others: str
 
 
 # ============================================================
-# Providers - nhà cung cấp model. MỌI kind đều được cấp MCP TISA BOT + tool file brain + skill;
+# Providers - nhà cung cấp model. MỌI kind đều được cấp MCP TISA Agent + tool file brain + skill;
 # khác nhau ở ĐƯỜNG đi và ở việc chạy được lệnh máy hay không:
 #   kind=cli   (Claude Code, Gemini CLI) - MCP native + Bash, chạy lệnh máy
 #   kind=oauth (ChatGPT qua Codex) - MCP native + kho MCP gốc Codex, chạy lệnh máy
@@ -2780,7 +2780,7 @@ PROVIDER_DEFS = [   # thứ tự = thứ tự hiển thị card ở trang Models
     {"id": "deepseek",      "label": "DeepSeek (API)",          "kind": "api", "key_field": "deepseek_api_key",  "catalog_key": "deepseek",
      "default_models": ["deepseek-flash", "deepseek-v4-pro"]},
     # Ollama Cloud. CỐ Ý không đấu bản chạy trên máy nhà: bản đó đòi một ô địa chỉ riêng, tức
-    # một ca đặc biệt duy nhất xuyên suốt lớp này, trong khi phần đông người dùng TISA BOT chạy
+    # một ca đặc biệt duy nhất xuyên suốt lớp này, trong khi phần đông người dùng TISA Agent chạy
     # nó trên VPS - nơi "localhost" là chính cái container chứ không phải máy họ.
     # default_models RỖNG: danh sách model của Ollama đổi luôn, /provider/models nạp bản LIVE.
     {"id": "ollama",        "label": "Ollama Cloud",            "kind": "api", "key_field": "ollama_key",
@@ -2804,8 +2804,8 @@ PROVIDER_DEFS = [   # thứ tự = thứ tự hiển thị card ở trang Models
      "catalog_key": "anthropic-compat", "default_models": []},
     # Owner 26/11/2026: Muse (Meta's app at muse.ai) as a fallback and background model, connected by pasting an
     # account's cookie on this page. It runs through Muse Gateway (server/muse.py): the accounts and their cookies
-    # live in the gateway, TISA BOT keeps only the gateway's address and admin key (`muse_base`, `muse_key`).
-    # TISA BOT (gộp lõi 0.704.1): Muse không hiện trong danh sách nhà cung cấp (luật gộp số 6). Mã muse.py vẫn để đó.
+    # live in the gateway, TISA Agent keeps only the gateway's address and admin key (`muse_base`, `muse_key`).
+    # TISA Agent (gộp lõi 0.704.1): Muse không hiện trong danh sách nhà cung cấp (luật gộp số 6). Mã muse.py vẫn để đó.
     # {"id": "muse", "label": "Muse", "kind": "api", "key_field": "muse_key",
     #  "catalog_key": "muse", "default_models": [muse.MODEL]},
 ]
@@ -2835,7 +2835,7 @@ def _routing_key_fields() -> dict:
 def _routing_defaults() -> dict:
     """Each provider's starting config (spec 2.4.2): plan and CLI cards run the provider's own default model; an API
     card runs the first model this app ships for it (OpenRouter: the free auto-pick). Every card starts at
-    model_routing.DEFAULT_LEVEL ("off" in TISA BOT)."""
+    model_routing.DEFAULT_LEVEL ("off" in TISA Agent)."""
     out = {}
     for p in PROVIDER_DEFS:
         model = ""
@@ -2861,7 +2861,7 @@ def _routing_order(mcfg, connected=None) -> list:
 
     2026-11-22 (owner): Claude Code and ChatGPT were both signed out, Antigravity was signed in, and neither the bots
     nor the background jobs moved to it. Only an API key joins the saved order when it is added; a plan card signed in
-    later (Antigravity signs in from a terminal with `agy`, outside TISA BOT) was drawn on the page as the last fallback
+    later (Antigravity signs in from a terminal with `agy`, outside TISA Agent) was drawn on the page as the last fallback
     but never tried. An empty or unknown list of signed-in cards keeps the saved order as it is."""
     return model_routing.order(mcfg or {}, connected or None)
 
@@ -2967,7 +2967,7 @@ def _providers_view(cfg):
             # The vendor's plan code, named by tisa-store's plan-name catalog or tidied (no table in code).
             import plan_limits
             item["plan"] = plan_limits.ten_goi(oauth.get("plan", ""), "codex")
-            # Đăng nhập ChatGPT do CHÍNH TISA BOT lo (OAuth device code, token ghi vào ~/.codex)
+            # Đăng nhập ChatGPT do CHÍNH TISA Agent lo (OAuth device code, token ghi vào ~/.codex)
             # nên "Đã kết nối" không chứng minh máy có binary `codex`. Máy thiếu nó là thẻ
             # xanh mà chat vỡ - báo cáo 16/08: người mới cài kết nối được nhưng không dùng
             # được. Lộ cli_found để thẻ nói thẳng ngay tại trang Models.
@@ -2995,7 +2995,7 @@ def _providers_view(cfg):
             item["cai_lenh"] = grok_cli.lenh_cai()
             item["tu_cai"] = cli_autoinstall.state("grok")   # Docker tự cài lúc khởi động (0.85.1)
             item["dang_nhap"] = grok_cli.login_huong_dan()
-            # Phiên nằm trong `~/.grok/auth.json` do chính CLI giữ, TISA BOT không sở hữu nó -
+            # Phiên nằm trong `~/.grok/auth.json` do chính CLI giữ, TISA Agent không sở hữu nó -
             # nhưng `grok logout` thì gọi được, nên thẻ CÓ nút Ngắt (khác `agy`).
             item["auth_by_tisa"] = False
         if p["id"] == "antigravity-cli":
@@ -3005,8 +3005,8 @@ def _providers_view(cfg):
             item["auth_error"] = _a.get("error", "")
             item["cai_lenh"] = antigravity_cli.lenh_cai()
             item["tu_cai"] = cli_autoinstall.state("agy")    # Docker tự cài lúc khởi động (0.85.1)
-            # The token lives in the OS keyring, which TISA BOT does not hold. Since 05/11/2026 the card still has Disconnect:
-            # it runs the CLI's own sign-out when there is one, else switches the card off in TISA BOT (`tisa_off`).
+            # The token lives in the OS keyring, which TISA Agent does not hold. Since 05/11/2026 the card still has Disconnect:
+            # it runs the CLI's own sign-out when there is one, else switches the card off in TISA Agent (`tisa_off`).
             item["auth_by_tisa"] = False
             item["tisa_off"] = bool(_a.get("tisa_off"))
             # Đăng nhập làm trong TERMINAL, không phải trên dashboard - xem
@@ -3136,7 +3136,7 @@ def _aux_swap_spec(cli, mode, tag, spec):
 
 
 def _side_work_paused() -> str:
-    """A short reason while the work TISA BOT starts on its own (self-learning, the next-message suggestion,
+    """A short reason while the work TISA Agent starts on its own (self-learning, the next-message suggestion,
     auto-learning) must wait, "" otherwise. It waits when the plan that work would run on has used most of
     its 5-hour allowance (plan_limits.side_pause) and resumes by itself after the reset. Never raises."""
     try:
@@ -3146,8 +3146,8 @@ def _side_work_paused() -> str:
         return ""
     if not st.get("paused"):
         return ""
-    return localefmt.chu("hạn mức 5 giờ của gói đã dùng {pct}%, việc TISA BOT tự làm nghỉ tới lúc hạn mức mở lại",
-                         "the plan's 5-hour allowance is {pct}% used, TISA BOT's own background work waits for the reset",
+    return localefmt.chu("hạn mức 5 giờ của gói đã dùng {pct}%, việc TISA Agent tự làm nghỉ tới lúc hạn mức mở lại",
+                         "the plan's 5-hour allowance is {pct}% used, TISA Agent's own background work waits for the reset",
                          pct=st.get("pct") or 0)
 
 
@@ -3165,9 +3165,9 @@ def _scorecard_changed(ch: dict) -> None:
            "probe_failed": localefmt.chu("model nhẹ hơn không làm được việc này",
                                          "the lighter model could not do this job")}.get(ch.get("why"), "")
     text = localefmt.chu(
-        "Việc nền \"{ten}\" chuyển từ {cu} sang {moi}: {ly_do}. Muốn quay lại thì nhắn TISA BOT \"hoàn lại thay đổi "
+        "Việc nền \"{ten}\" chuyển từ {cu} sang {moi}: {ly_do}. Muốn quay lại thì nhắn TISA Agent \"hoàn lại thay đổi "
         "model số {ma}\".",
-        "Background job \"{ten}\" moved from {cu} to {moi}: {ly_do}. To go back, tell TISA BOT \"undo model change "
+        "Background job \"{ten}\" moved from {cu} to {moi}: {ly_do}. To go back, tell TISA Agent \"undo model change "
         "{ma}\".",
         ten=ch.get("label") or ch.get("job") or "", cu=ch.get("from_model") or "mặc định",
         moi=ch.get("to_model") or "mặc định", ly_do=why, ma=ch.get("id") or "")
@@ -3222,7 +3222,7 @@ def _teach_learning(root, text, source="owner") -> int:
 
 
 def _memory_forgotten(mem_dir, info: dict) -> None:
-    """The owner removed a memory. When TISA BOT had learned it on its own, that batch got it wrong: it counts
+    """The owner removed a memory. When TISA Agent had learned it on its own, that batch got it wrong: it counts
     against the model that learns, so the next batch runs one rung up (job_scorecard)."""
     if info.get("learned"):
         job_scorecard.feedback("learn", False, note="chủ xoá ghi nhớ: " + str(info.get("title") or "")[:80])
@@ -3251,9 +3251,9 @@ def _knob_changed(ch: dict) -> None:
     if ch.get("actor") == "owner":
         return                      # the owner just asked for it in chat: no need to tell them again
     text = localefmt.chu(
-        "TISA Core vừa chỉnh \"{ten}\" từ {cu} sang {moi}: {ly_do}. Muốn quay lại thì nhắn TISA BOT \"hoàn lại thay "
+        "TISA Core vừa chỉnh \"{ten}\" từ {cu} sang {moi}: {ly_do}. Muốn quay lại thì nhắn TISA Agent \"hoàn lại thay "
         "đổi {ma}\".",
-        "TISA Core changed \"{ten_en}\" from {cu} to {moi}: {ly_do}. To go back, tell TISA BOT \"undo change {ma}\".",
+        "TISA Core changed \"{ten_en}\" from {cu} to {moi}: {ly_do}. To go back, tell TISA Agent \"undo change {ma}\".",
         ten=ch.get("title_vi") or ch.get("knob") or "", ten_en=ch.get("title_en") or ch.get("knob") or "",
         cu=ch.get("old"), moi=ch.get("new"), ly_do=ch.get("why") or "", ma=ch.get("id") or "")
     _improve_notice(text, f"knob:{ch.get('id')}")
@@ -3269,10 +3269,10 @@ def _pins_changed(ch: dict) -> None:
     if not ch.get("added"):
         return
     text = localefmt.chu(
-        "TISA BOT ghim sẵn công cụ hay dùng của brain {brain}{bot}: {tools}. Từ giờ các công cụ này được gọi thẳng, bớt "
-        "một vòng tìm mỗi lần dùng. Không muốn thì nhắn TISA BOT \"đừng ghim công cụ nữa\".",
-        "TISA BOT pinned the tools brain {brain}{bot_en} uses most: {tools}. They are now called directly, one search "
-        "round fewer each time. To stop, tell TISA BOT \"stop pinning tools\".",
+        "TISA Agent ghim sẵn công cụ hay dùng của brain {brain}{bot}: {tools}. Từ giờ các công cụ này được gọi thẳng, bớt "
+        "một vòng tìm mỗi lần dùng. Không muốn thì nhắn TISA Agent \"đừng ghim công cụ nữa\".",
+        "TISA Agent pinned the tools brain {brain}{bot_en} uses most: {tools}. They are now called directly, one search "
+        "round fewer each time. To stop, tell TISA Agent \"stop pinning tools\".",
         brain=ch.get("brain") or "", bot=" (chatbot)" if ch.get("bot") else "",
         bot_en=" (chatbot)" if ch.get("bot") else "", tools=", ".join(ch.get("added") or []))
     _improve_notice(text, f"pins:{ch.get('key')}:{','.join(ch.get('added') or [])}")
@@ -3334,10 +3334,10 @@ def _auto_background_notice(provider: str, picks: dict, before: str) -> str:
     light = picks.get("light") or picks.get("mid") or ""
     mid = picks.get("mid") or before or ""
     return localefmt.chu(
-        "Model việc nền đang ở chế độ Tự động ({nha}). Việc TISA BOT tự làm (tự học, gợi ý câu tiếp) chạy bằng "
+        "Model việc nền đang ở chế độ Tự động ({nha}). Việc TISA Agent tự làm (tự học, gợi ý câu tiếp) chạy bằng "
         "{nhe}; việc bạn giao chạy nền (nhắc hẹn, loop, Kanban) chạy bằng {giua}. Mục đích là đỡ tốn hạn mức. "
         "Muốn dùng model khác thì đổi ở trang Models, khối Model việc nền.",
-        "The background model is on Automatic ({nha}). TISA BOT's own work (self-learning, next-message suggestions) "
+        "The background model is on Automatic ({nha}). TISA Agent's own work (self-learning, next-message suggestions) "
         "runs on {nhe}; the jobs you hand over (reminders, loops, Kanban) run on {giua}. This saves plan allowance. "
         "To use another model, change it on the Models page, Background model block.",
         nha=label, nhe=light or (before or label), giua=mid or label)
@@ -3941,8 +3941,8 @@ def _resonance_after_turn(conv_sid, brain, user_mid, t0, runtime_trace):
 _TURN_ENGINE: dict = {}
 
 # Sent in the same Claude Code thread when a chat turn ended cleanly with no text at all (0.332.0). Model prompt:
-# Vietnamese, like the other TISA BOT notes to the model.
-EMPTY_ANSWER_NUDGE = ("[TISA BOT] Lượt vừa rồi bạn kết thúc mà không viết chữ nào cho người dùng, nên họ chỉ thấy một "
+# Vietnamese, like the other TISA Agent notes to the model.
+EMPTY_ANSWER_NUDGE = ("[TISA Agent] Lượt vừa rồi bạn kết thúc mà không viết chữ nào cho người dùng, nên họ chỉ thấy một "
                       "bong bóng trống. Hãy trả lời tin nhắn cuối cùng của họ ngay bây giờ (kể cả khi chỉ là một câu "
                       "ngắn). Việc lượt trước đã làm bằng công cụ là ĐÃ xong, đừng làm lại.")
 
@@ -4020,10 +4020,10 @@ async def _resonance_push_card(conv_sid, brain_root, decision) -> bool:
     if _resonance_reported(g, key):
         return False
     # One short line (owner decision 2026-12-14): the card under it is a single status line, nothing to approve.
-    text = (localefmt.chu("TISA BOT đã nhận việc này và làm tiếp ở nền.",
-                          "TISA BOT took this on and keeps working in the background.")
+    text = (localefmt.chu("TISA Agent đã nhận việc này và làm tiếp ở nền.",
+                          "TISA Agent took this on and keeps working in the background.")
             if decision.kind == "create_goal" else
-            localefmt.chu("TISA BOT đã cập nhật việc nền này.", "TISA BOT updated this background work."))
+            localefmt.chu("TISA Agent đã cập nhật việc nền này.", "TISA Agent updated this background work."))
     return await push_to_chat(conv_sid, text, card=resonance.goal_block(g.id, g.revision, report=key))
 
 
@@ -4201,7 +4201,7 @@ async def _resonance_tick():
     finally:
         _RESONANCE_TICK_BUSY[0] = False
 
-# Model đã GỠ khỏi TISA BOT mà cài đặt cũ của người dùng có thể còn giữ. `chatgpt-web` (0.64.0 tới
+# Model đã GỠ khỏi TISA Agent mà cài đặt cũ của người dùng có thể còn giữ. `chatgpt-web` (0.64.0 tới
 # 0.64.18) chạy bằng một trình duyệt lái trang chatgpt.com, và bị gỡ ở 0.64.20 vì trên máy chủ
 # thuê Cloudflare chặn IP. Ai đang chọn nó thì lượt chat kế tiếp rơi vào nhánh Codex, và nhánh
 # đó TỰ CHỮA: đổi sang model Codex thật, ghi lại cài đặt, báo một dòng. Để điều đó xảy ra thì
@@ -4222,7 +4222,7 @@ def _codex_safe_model(model: str) -> str:
     if m and m not in _MODEL_DA_GO and (m in cat or m.endswith("-codex")):
         return m
     # Catalog rỗng (cài mới/offline): không truyền -m để Codex tự chọn default
-    # hiện hành của chính nó, thay vì TISA BOT đoán một model id rồi sớm lỗi thời.
+    # hiện hành của chính nó, thay vì TISA Agent đoán một model id rồi sớm lỗi thời.
     return cat[0] if cat else ""
 
 def _is_codex_model(model: str) -> bool:
@@ -4658,7 +4658,7 @@ def _claude_not_signed_in(mcfg=None) -> bool:
 
 
 def _claude_own_credential(settings) -> bool:
-    """Claude Code runs on a credential saved in TISA BOT (an API key, or a long-lived token), not on the CLI's login."""
+    """Claude Code runs on a credential saved in TISA Agent (an API key, or a long-lived token), not on the CLI's login."""
     mode = claude_auth.che_do(settings)
     return bool((mode == claude_auth.API_KEY and claude_auth.api_key(settings))
                 or (mode == claude_auth.TOKEN and claude_auth.oauth_token(settings)))
@@ -4808,9 +4808,9 @@ def _signin_lost_message(provider: str, raw="") -> str:
     detail = " ".join(str(raw or "").split())[:200]
     if plan_ban.paused(provider):
         return localefmt.chu(
-            f"⚠ {name}: tài khoản đang dùng bị nhà cung cấp khoá nên lượt này chưa chạy. TISA BOT đã tạm ngắt {name}, "
+            f"⚠ {name}: tài khoản đang dùng bị nhà cung cấp khoá nên lượt này chưa chạy. TISA Agent đã tạm ngắt {name}, "
             f"không tự chuyển sang tài khoản khác; xem thông báo ở chuông để biết cách làm tiếp. (Chi tiết: {detail})",
-            f"⚠ {name}: the account in use was locked by its provider, so this turn did not run. TISA BOT paused {name} "
+            f"⚠ {name}: the account in use was locked by its provider, so this turn did not run. TISA Agent paused {name} "
             f"and will not move to another account of it; the bell notice says what to do next. (Details: {detail})")
     return localefmt.chu(
         f"⚠ {name} mất đăng nhập nên lượt này chưa chạy. Vào trang Models đăng nhập lại {name}, hoặc chọn model khác."
@@ -4840,10 +4840,10 @@ def _claude_login_to_token(account: str = None, now: float = None) -> bool:
     try:
         now = time.time() if now is None else now
         inbox.add(localefmt.chu(
-            "Phiên đăng nhập claude.ai của Claude Code trên máy này đã hết, TISA BOT chuyển sang token dài hạn nên bot và "
+            "Phiên đăng nhập claude.ai của Claude Code trên máy này đã hết, TISA Agent chuyển sang token dài hạn nên bot và "
             "việc nền vẫn chạy. Riêng các kết nối thêm trên claude.ai (Gmail, Lịch, Drive...) tạm tắt. Muốn dùng lại, "
             "vào trang Models, thẻ Claude Code, bấm Bật kết nối claude.ai.",
-            "Claude Code's claude.ai sign-in on this machine has ended. TISA BOT switched to the long-lived token, so bots "
+            "Claude Code's claude.ai sign-in on this machine has ended. TISA Agent switched to the long-lived token, so bots "
             "and background work keep running. Only the connectors added on claude.ai (Gmail, Calendar, Drive...) are "
             "off for now. To use them again, open the Models page, Claude Code card, and click Turn on claude.ai "
             "connectors."),
@@ -4894,9 +4894,9 @@ def _note_signin_lost(provider: str, account: str = None, now: float = None, tex
     try:
         name = _route_name(prov)
         inbox.add(localefmt.chu(
-            f"{name} mất đăng nhập. TISA BOT đang chạy bằng model khác đã kết nối (nếu có). "
+            f"{name} mất đăng nhập. TISA Agent đang chạy bằng model khác đã kết nối (nếu có). "
             f"Vào trang Models đăng nhập lại {name} để dùng lại model này.",
-            f"{name} lost its sign-in. TISA BOT is running on another connected model (if there is one). "
+            f"{name} lost its sign-in. TISA Agent is running on another connected model (if there is one). "
             f"Sign in to {name} again on the Models page to use this model again."),
             kind="system", dedup=f"signed-out:{prov}:{time.strftime('%Y-%m-%d', time.localtime(now))}")
     except Exception as e:  # noqa: BLE001 - a missed notice never fails the turn
@@ -4930,7 +4930,7 @@ def _note_api_limit(mcfg, prov: str, key: str, raw: str = "", seconds: float = 0
 # 0.354.0 (spec 6.4): a chat turn that runs out of quota before writing a word or calling a tool runs again at once on
 # the next route: the next account of the same card, then the next card of the usage order. At most this many hops.
 REROUTE_MAX_HOPS = 3
-# Lines TISA BOT itself writes into the step list; they are not tool calls of the model.
+# Lines TISA Agent itself writes into the step list; they are not tool calls of the model.
 _REROUTE_QUIET_TOOLS = ("tisa_nen_mach", "tisa_autoshrink")
 _ROUTE_SHORT = {"anthropic-cli": "Claude Code", "openai-oauth": "ChatGPT", "grok-cli": "Grok Build",
                 "antigravity-cli": "Antigravity"}
@@ -5636,7 +5636,7 @@ def _claude_sub_stream(model, messages, reasoning="off", *, brain=None, tag="cha
 
     Đường cũ tự đọc `~/.claude/.credentials.json` rồi gửi `Authorization: Bearer <token>` tới
     api.anthropic.com. Anthropic cấm đúng việc đó (xem claude_auth.py), và cách họ bắt là soi
-    dấu vân tay request - thứ mà request TISA BOT tự dựng chắc chắn không có. Nay lượt này chạy
+    dấu vân tay request - thứ mà request TISA Agent tự dựng chắc chắn không có. Nay lượt này chạy
     qua chính binary `claude`, nên ai đăng nhập và ai trả tiền là chuyện của Claude Code.
 
     `tiet_kiem=True` cho đường Siêu tiết kiệm: gửi system prompt TRẦN thay vì preset
@@ -5754,15 +5754,15 @@ async def _cli_sub_doc(g, prompt, model):
 
 # Tool NATIVE của Claude Code mà bot chuyên trách TUYỆT ĐỐI không được chạm, ở mọi mức quyền.
 # Bot phục vụ người lạ nhắn tới, nên "chạy được lệnh máy" là một hạng rủi ro khác hẳn phần còn
-# lại của TISA BOT. Allowlist bên dưới đã đủ chặn (mọi tool ngoài list bị `can_use_tool` từ chối
+# lại của TISA Agent. Allowlist bên dưới đã đủ chặn (mọi tool ngoài list bị `can_use_tool` từ chối
 # per-call); danh sách này là lớp thứ hai, để một hôm nào đó allowlist bị nới thì đây vẫn giữ.
 BOT_CAM_NATIVE = ["Bash", "BashOutput", "KillShell", "WebFetch", "WebSearch", "Task",
                   "Write", "Edit", "NotebookEdit", "Read", "Glob", "Grep"]
 
 
 def _bare_claude_cwd() -> str:
-    """An empty folder of TISA BOT's own for a Claude Code turn that needs no files (issue #2071): not a git repo, no
-    CLAUDE.md. A customer bot's turn used to run in the server's own folder (the install, a git clone with TISA BOT's
+    """An empty folder of TISA Agent's own for a Claude Code turn that needs no files (issue #2071): not a git repo, no
+    CLAUDE.md. A customer bot's turn used to run in the server's own folder (the install, a git clone with TISA Agent's
     CLAUDE.md), and on its first message a bot answered as a coding assistant offering to work in E:\\TISA-OS."""
     p = Path(cfgmod.STATE_DIR) / "claude_sub_cwd"
     try:
@@ -5939,7 +5939,7 @@ def _coding_ctx_luot(row, brain=None, sid="", chat_id=""):
 
 async def _api_stream_mcp(prov, key, model, messages, reasoning="off", brain=None,
                           force_lazy=False, mode="full", coding_row=None, owner_sid="", owner_chat="", for_bot=False):
-    """Model API/OAuth dùng MCP của TISA BOT qua HUB: đa tài khoản + quyền + audit + builtin tools
+    """Model API/OAuth dùng MCP của TISA Agent qua HUB: đa tài khoản + quyền + audit + builtin tools
     (file vault, use_skill) → engine API cũng là agent thực thụ. anthropic-api giờ CÓ tool loop.
     ChatGPT OAuth ở các kênh tương tác đi qua Codex CLI native MCP, không dùng fallback này.
 
@@ -6155,7 +6155,7 @@ async def _execute_write_proposal(plan, provider: str, api_key: str, model: str,
         _CONTEXT_RUNTIME.revoke_capability_lease(
             runtime_trace, lease.lease_id, planned.get("error_code") or "planner_failed")
         text = ("Model không lập được tham số đúng hợp đồng cho hành động ghi này. "
-                "TISA BOT đã dừng an toàn, chưa gọi tool và chưa thay đổi gì.")
+                "TISA Agent đã dừng an toàn, chưa gọi tool và chưa thay đổi gì.")
         _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "write_path.failed", {
             "stage": "argument_planner", "error_code": planned.get("error_code") or "unknown",
             "model_rounds": 1, "tool_calls": 0,
@@ -6172,7 +6172,7 @@ async def _execute_write_proposal(plan, provider: str, api_key: str, model: str,
     if not valid:
         _CONTEXT_RUNTIME.revoke_capability_lease(runtime_trace, lease.lease_id, error_code)
         text = ("Tham số model đề xuất không đạt JSON Schema của capability. "
-                "TISA BOT chưa gọi tool và chưa thay đổi gì.")
+                "TISA Agent chưa gọi tool và chưa thay đổi gì.")
         _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "write_path.failed", {
             "stage": "argument_validation", "error_code": error_code,
             "model_rounds": 1, "tool_calls": 0,
@@ -6188,19 +6188,19 @@ async def _execute_write_proposal(plan, provider: str, api_key: str, model: str,
         runtime_trace, plan, args, session_id)
     status = registered.get("status")
     if status == "duplicate":
-        text = ("Hành động này đã được ghi nhận trước đó nên TISA BOT KHÔNG chạy lại. "
+        text = ("Hành động này đã được ghi nhận trước đó nên TISA Agent KHÔNG chạy lại. "
                 f"Trạng thái hiện tại: {registered.get('invocation_status')}.")
     elif status == "locked":
         text = ("Đang có một hành động ghi khác trên cùng tài nguyên chưa kết thúc. "
-                "TISA BOT dừng để tránh ghi chồng; bạn xử lý xong việc kia rồi nhắn lại.")
+                "TISA Agent dừng để tránh ghi chồng; bạn xử lý xong việc kia rồi nhắn lại.")
     elif status != "prepared":
-        text = ("Không ghi được ý định vào sổ nên TISA BOT dừng trước khi gọi tool. "
+        text = ("Không ghi được ý định vào sổ nên TISA Agent dừng trước khi gọi tool. "
                 "Chưa có gì thay đổi.")
     elif not str(registered.get("confirmation_code") or "").strip():
         # Không có mã thì KHÔNG có cách nào duyệt: nút bấm sẽ chết và câu gõ tay cũng
         # vô nghĩa. Nói thẳng là hỏng còn hơn bày ra một lời đề xuất không duyệt được.
         status = "no_confirmation_code"
-        text = ("TISA BOT không tạo được mã duyệt cho hành động ghi này nên đã dừng. "
+        text = ("TISA Agent không tạo được mã duyệt cho hành động ghi này nên đã dừng. "
                 "Chưa có gì thay đổi.")
     else:
         code = str(registered.get("confirmation_code")).strip()
@@ -6219,9 +6219,9 @@ async def _execute_write_proposal(plan, provider: str, api_key: str, model: str,
             ],
         }, ensure_ascii=False)
         text = (
-            f"TISA BOT chuẩn bị chạy hành động ghi: {lease.capability_name}.\n"
+            f"TISA Agent chuẩn bị chạy hành động ghi: {lease.capability_name}.\n"
             f"Tham số: {summary}\n\n"
-            f"Việc này thay đổi dữ liệu thật và không tự hoàn tác được, nên TISA BOT "
+            f"Việc này thay đổi dữ liệu thật và không tự hoàn tác được, nên TISA Agent "
             f"CHƯA chạy. Bạn bấm nút duyệt bên dưới, hoặc nhắn lại đúng câu: "
             f"XAC NHAN {code}\n"
             f"Không muốn nữa thì nhắn: huỷ\n"
@@ -6267,7 +6267,7 @@ async def _execute_write_confirmation(plan, ws, session_id: str, runtime_trace,
             runtime_trace, str(invocation.get("id") or ""),
             str(invocation.get("lease_id") or ""), "FAILED_VALIDATION",
             error_code="capability_changed_since_proposal")
-        text = ("Capability đã thay đổi kể từ lúc TISA BOT đề xuất, nên hành động ghi bị "
+        text = ("Capability đã thay đổi kể từ lúc TISA Agent đề xuất, nên hành động ghi bị "
                 "huỷ để không chạy nhầm phiên bản cũ. Chưa có gì thay đổi.")
         await ws.send_text(json.dumps({
             "type": "response", "content": text, "engine": "tisa-gateway",
@@ -6284,8 +6284,8 @@ async def _execute_write_confirmation(plan, ws, session_id: str, runtime_trace,
             runtime_trace, str(invocation.get("id") or ""),
             str(invocation.get("lease_id") or ""), "FAILED_FINAL",
             error_code="approved_arguments_unavailable")
-        text = ("TISA BOT không còn giữ tham số đã được duyệt (tiến trình đã khởi động lại), "
-                "nên không chạy hành động ghi này. Bạn nhắn lại yêu cầu để TISA BOT đề xuất mới.")
+        text = ("TISA Agent không còn giữ tham số đã được duyệt (tiến trình đã khởi động lại), "
+                "nên không chạy hành động ghi này. Bạn nhắn lại yêu cầu để TISA Agent đề xuất mới.")
         await ws.send_text(json.dumps({
             "type": "response", "content": text, "engine": "tisa-gateway",
             "model": model, "session_id": session_id,
@@ -6306,7 +6306,7 @@ async def _execute_write_confirmation(plan, ws, session_id: str, runtime_trace,
             runtime_trace, str(invocation.get("id") or ""),
             str(invocation.get("lease_id") or ""), "FAILED_FINAL",
             error_code="write_route_unavailable")
-        text = "Không còn đường gọi tool ghi này, TISA BOT dừng an toàn. Chưa có gì thay đổi."
+        text = "Không còn đường gọi tool ghi này, TISA Agent dừng an toàn. Chưa có gì thay đổi."
         await ws.send_text(json.dumps({
             "type": "response", "content": text, "engine": "tisa-gateway",
             "model": model, "session_id": session_id,
@@ -6328,14 +6328,14 @@ async def _execute_write_confirmation(plan, ws, session_id: str, runtime_trace,
         reconciled = await canary.reconcile_unknown(
             runtime_trace, invocation, _brain_root(brain), profile)
         if reconciled.get("status") == "SUCCEEDED":
-            text = ("Kết nối bị gián đoạn giữa chừng nên TISA BOT đã kiểm chứng lại bằng một "
-                    "lệnh đọc: hành động ĐÃ được thực hiện. TISA BOT không chạy lại.")
+            text = ("Kết nối bị gián đoạn giữa chừng nên TISA Agent đã kiểm chứng lại bằng một "
+                    "lệnh đọc: hành động ĐÃ được thực hiện. TISA Agent không chạy lại.")
         elif reconciled.get("status") == "FAILED_FINAL":
-            text = ("Kết nối bị gián đoạn, TISA BOT kiểm chứng lại bằng lệnh đọc và thấy hành "
-                    "động CHƯA được thực hiện. Nhắn lại nếu muốn TISA BOT làm lại.")
+            text = ("Kết nối bị gián đoạn, TISA Agent kiểm chứng lại bằng lệnh đọc và thấy hành "
+                    "động CHƯA được thực hiện. Nhắn lại nếu muốn TISA Agent làm lại.")
         else:
-            text = ("Kết nối bị gián đoạn và TISA BOT KHÔNG kiểm chứng được là hành động đã "
-                    "chạy hay chưa. TISA BOT tuyệt đối không chạy lại để tránh làm hai lần. "
+            text = ("Kết nối bị gián đoạn và TISA Agent KHÔNG kiểm chứng được là hành động đã "
+                    "chạy hay chưa. TISA Agent tuyệt đối không chạy lại để tránh làm hai lần. "
                     "Hãy kiểm tra trực tiếp bên hệ thống đích rồi báo lại.")
     elif status == "SUCCEEDED":
         evidence = outcome.get("evidence")
@@ -6346,7 +6346,7 @@ async def _execute_write_confirmation(plan, ws, session_id: str, runtime_trace,
         text = ("Tool báo lỗi rõ ràng nên hành động KHÔNG được thực hiện. "
                 f"Mã lỗi: {outcome.get('error_code')}.")
     else:
-        text = ("TISA BOT dừng trước khi gọi tool vì ý định ghi không còn hợp lệ. "
+        text = ("TISA Agent dừng trước khi gọi tool vì ý định ghi không còn hợp lệ. "
                 f"Mã: {outcome.get('error_code')}.")
     _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "write_path.completed", {
         "status": status, "model_rounds": 0, "tool_calls": 1 if status != "REJECTED" else 0,
@@ -6683,7 +6683,7 @@ async def _execute_readonly_path(plan, provider: str, api_key: str, model: str,
         )
         final_text = (
             "Model không tạo được arguments đúng contract cho capability read-only. "
-            "TISA BOT đã dừng an toàn, chưa gọi tool và không tự chuyển sang vòng agent cũ."
+            "TISA Agent đã dừng an toàn, chưa gọi tool và không tự chuyển sang vòng agent cũ."
         )
         _CONTEXT_RUNTIME.record_runtime_event(runtime_trace, "readonly_path.failed", {
             "stage": "argument_planner", "error_code": planned.get("error_code") or "unknown",
@@ -6877,7 +6877,7 @@ def _reasoning_level(mcfg):
 # bình"): each assistant keeps its own reasoning level in its frontmatter (`reasoning`), used by its chat and its team
 # turns. An assistant that never set one thinks at "medium" there, not at the main chat's level. A workflow step uses
 # the level only when the assistant set one (#1302, see _agent_own_reasoning).
-AGENT_REASONING_DEFAULT = "medium"   # TISA BOT giữ mặc định cũ (lõi 0.663 đổi thành "high")
+AGENT_REASONING_DEFAULT = "medium"   # TISA Agent giữ mặc định cũ (lõi 0.663 đổi thành "high")
 
 
 def _agent_reasoning(meta) -> str:
@@ -6931,8 +6931,8 @@ def _core_reasoning(mcfg) -> str:
 _CLI_THINK_KW = {"low": "think", "medium": "think hard", "high": "think harder",
                  "xhigh": "ultrathink", "ultra": "ultrathink"}
 
-# Mức của TISA BOT -> mức của Claude Code (`claude --effort`, cùng thang trong claude-agent-sdk).
-# Trùng khít bốn mức đầu; "ultra" là tên TISA BOT của mức trên cùng, Claude Code gọi là "max".
+# Mức của TISA Agent -> mức của Claude Code (`claude --effort`, cùng thang trong claude-agent-sdk).
+# Trùng khít bốn mức đầu; "ultra" là tên TISA Agent của mức trên cùng, Claude Code gọi là "max".
 _CLI_EFFORT = {"low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "ultra": "max"}
 
 
@@ -6967,7 +6967,7 @@ def _cli_do_sau(cli, reasoning, message):
     một mức khác mức người dùng chọn.
 
     - CLI có `--effort` (bản mới): đặt `cli.effort`, prompt giữ NGUYÊN VĂN. Đây là đường đúng -
-      thang của Claude Code trùng khít thang của TISA BOT nên "Rất cao" và "Tối đa" khác nhau
+      thang của Claude Code trùng khít thang của TISA Agent nên "Rất cao" và "Tối đa" khác nhau
       thật, và tin nhắn người dùng không bị dính thêm một câu tiếng Việt ở cuối.
     - CLI cũ: rơi về từ khoá trong prompt như trước, không mất tính năng.
     """
@@ -7130,7 +7130,7 @@ _CODEX_COMMON_EFFORTS = ("low", "medium", "high")
 
 
 def _codex_effort(model, reasoning) -> str:
-    """TISA BOT level -> the Codex effort to pass for this model, "" = pass nothing. From the model's own ladder when it
+    """TISA Agent level -> the Codex effort to pass for this model, "" = pass nothing. From the model's own ladder when it
     is known; one of the three common levels when no ladder has been read yet."""
     model, reasoning = str(model or ""), str(reasoning or "")
     try:
@@ -7149,7 +7149,7 @@ def _codex_effort(model, reasoning) -> str:
 def _codex_do_sau(cli, reasoning, message):
     """Độ sâu suy nghĩ cho Codex CLI: `-c model_reasoning_effort=<mức>`.
 
-    Mức KHÔNG do TISA BOT chọn theo một bảng chép tay mà lấy từ thang chính Codex khai cho đúng
+    Mức KHÔNG do TISA Agent chọn theo một bảng chép tay mà lấy từ thang chính Codex khai cho đúng
     model đang chạy (`model/list` -> `supported_reasoning_efforts`), nên không bao giờ gửi một
     giá trị model không hiểu. Chưa hỏi được danh sách model lần nào thì ba nấc phổ thông vẫn
     được truyền (`_codex_effort`); nấc khác thì lượt chạy bằng mặc định của Codex, kèm câu nhắc
@@ -7169,12 +7169,12 @@ def _toml_str(s):
 
 
 def _write_codex_profile():
-    """Ghi ~/.codex/<profile>.config.toml → `codex exec -p <profile>` thấy MCP của TISA BOT.
+    """Ghi ~/.codex/<profile>.config.toml → `codex exec -p <profile>` thấy MCP của TISA Agent.
     Hub bật (mặc định): 1 entry hub - Codex dùng được MỌI transport (cả stdio/internal) + đa tài
     khoản + quyền. Hub tắt: per-server http như cũ. Trả tên profile nếu có server, None nếu rỗng.
 
     Tên profile lấy từ `mcp_hub.codex_profile_name()` (gắn cổng khi cổng khác mặc định) để nhiều
-    bản TISA BOT chạy chung một $HOME không ghi đè profile của nhau - xem chú thích ở hàm đó."""
+    bản TISA Agent chạy chung một $HOME không ghi đè profile của nhau - xem chú thích ở hàm đó."""
     if _hub_enabled():
         return mcp_hub.codex_profile("full")
     # Hub off: deliberately NO `default_tools_approval_mode` here (unlike mcp_hub.codex_profile, #1722). These servers
@@ -7211,10 +7211,10 @@ def _write_codex_profile():
 
 
 def _apply_grok_hub(cli, vault_root=None, mode="full", bot=False):
-    """Gắn MCP hub của TISA BOT vào tiến trình `grok`, khoá theo đúng brain đang mở.
+    """Gắn MCP hub của TISA Agent vào tiến trình `grok`, khoá theo đúng brain đang mở.
 
     Cùng khuôn `_apply_gemini_hub` ngay trên, và cùng lý do: Grok đọc `[mcp_servers.*]` từ
-    `config.toml` của THƯ MỤC LÀM VIỆC, mà TISA BOT luôn chạy nó với cwd = gốc brain - nên ghi
+    `config.toml` của THƯ MỤC LÀM VIỆC, mà TISA Agent luôn chạy nó với cwd = gốc brain - nên ghi
     file ngay trong brain vừa đúng chỗ vừa cô lập sẵn từng brain. Không đụng
     `~/.grok/config.toml`: đó là cấu hình cá nhân người dùng dùng cho mọi thứ chạy bằng `grok`.
 
@@ -7242,11 +7242,11 @@ def _apply_grok_hub(cli, vault_root=None, mode="full", bot=False):
 
 
 def _apply_antigravity_hub(cli, vault_root=None, mode="full", bot=False):
-    """Gắn MCP hub của TISA BOT vào tiến trình `agy`.
+    """Gắn MCP hub của TISA Agent vào tiến trình `agy`.
 
     Header y hệt ba engine kia (`Bearer hub_token` + X-TISA-Mode + X-TISA-Vault) nên hub áp
     đúng một bộ luật quyền cho cả bốn. Hai chỗ KHÁC hẳn `_apply_gemini_hub`, và cả hai là lý do
-    bộ não này chạy suốt mấy bản mà không có lấy một tool nào của TISA BOT:
+    bộ não này chạy suốt mấy bản mà không có lấy một tool nào của TISA Agent:
 
     - **Hình dạng entry** dựng bằng `antigravity_cli.hub_entry()` chứ không viết tay ở đây.
       `agy` đọc khoá `serverUrl`; `httpUrl` (khoá của Gemini CLI) bị nó bỏ qua không một tiếng
@@ -7292,7 +7292,7 @@ def _apply_codex_hub(cli, vault_root=None):
 
 
 def _apply_mcp(cli, mode="full", brain=None):
-    """Gắn MCP do TISA BOT quản lý vào 1 engine Claude (registry rỗng → không đổi gì, dùng MCP sẵn của máy).
+    """Gắn MCP do TISA Agent quản lý vào 1 engine Claude (registry rỗng → không đổi gì, dùng MCP sẵn của máy).
     Hub bật: config 1 entry trỏ hub kèm X-TISA-Mode - deny/perm/audit chặn TẠI hub (lớp cứng),
     không cần --disallowedTools. Hub tắt: per-server + --disallowedTools như cũ."""
     try:
@@ -7306,9 +7306,9 @@ def _apply_mcp(cli, mode="full", brain=None):
             # the brain from the most recently used chat, and the hub's file tools of a scheduled job read and wrote
             # in whichever brain the owner had last chatted in.
             cli.mcp_config = mcp_hub.claude_config_path(mode, vault_root=cli.tisa_vault)
-            # `strict` = chỉ dùng MCP của TISA BOT, bỏ qua config MCP sẵn có của máy. Ở mức FULL
+            # `strict` = chỉ dùng MCP của TISA Agent, bỏ qua config MCP sẵn có của máy. Ở mức FULL
             # thì cờ này bị bỏ qua, cố ý: connector ambient của tài khoản Claude (Gmail, Google
-            # Drive, Lịch) nằm ngoài registry của TISA BOT và chỉ gọi được bằng tool native, nên
+            # Drive, Lịch) nằm ngoài registry của TISA Agent và chỉ gọi được bằng tool native, nên
             # strict ở mức full là mở allowlist ra rồi lại khoá cửa sau. Người bật strict muốn
             # siết mấy mức DƯỚI; ai đã chủ động chọn Toàn quyền cho một việc thì việc đó phải
             # thật sự toàn quyền, không thì "Toàn quyền" là một cái nhãn nói dối.
@@ -7326,7 +7326,7 @@ def _apply_mcp(cli, mode="full", brain=None):
 
 
 def _claude_read_only(cli, brain):
-    """A Claude Code turn that only reads (Bàn với Agent, `_tg_answer_engine`): its own read tools plus the TISA BOT hub at
+    """A Claude Code turn that only reads (Bàn với Agent, `_tg_answer_engine`): its own read tools plus the TISA Agent hub at
     `suggest`. The allowlist makes the engine's gate refuse every other tool call by call: Bash, Write, Edit, WebFetch,
     WebSearch, the claude.ai account's connectors and the machine's own MCP servers, which the hub level alone does not
     reach. A customer's words ride in this turn, so the hub entry is a customer bot's (`claude_config_path(bot=True)`):
@@ -7715,7 +7715,7 @@ async def _routing_migrate_on_start():
 async def _tu_cap_nhat_claude():
     """Mỗi giờ xem đã tới hạn chưa; tới hạn (24 giờ) thì chạy `claude update` một lần.
 
-    Không có vòng này thì máy chỉ dùng Claude qua TISA BOT kẹt ở bản CLI cũ mãi, và model mới
+    Không có vòng này thì máy chỉ dùng Claude qua TISA Agent kẹt ở bản CLI cũ mãi, và model mới
     (Sonnet 5.5, 29/09/2026) không bao giờ hiện trong trình chọn. Chờ 2 phút sau khi khởi
     động cho server nhẹ tay đã.
     """
@@ -7816,7 +7816,7 @@ async def _codex_log_sweep(dry_run: bool = False) -> dict:
 
 @app.on_event("startup")
 async def _codex_log_janitor_start():
-    """Once a day, delete the Codex session logs TISA BOT itself made (V5.21) older than 7 days and keep them within budget
+    """Once a day, delete the Codex session logs TISA Agent itself made (V5.21) older than 7 days and keep them within budget
     (TISA_CODEX_LOG_DAYS, TISA_CODEX_LOG_MAX_GB; TISA_CODEX_LOG_CLEANUP=0 turns it off). Starts 7 minutes after
     start-up, apart from the worktree cleanup."""
     import codex_log_janitor
@@ -7862,7 +7862,7 @@ async def antigravity_check(brain: str = "brain"):
     cá nhân. Nút này phải trả lời được câu "chat được chưa", nên chạy thật một lượt.
 
     Phần `mcp` thêm vào (0.43.0) canh đúng hạng lỗi đã ba lần lọt lưới: cấu hình ghi thành công
-    nhưng SAI CHỖ hoặc SAI KHOÁ, `agy` chạy trơn tru mà không có lấy một tool nào của TISA BOT, và
+    nhưng SAI CHỖ hoặc SAI KHOÁ, `agy` chạy trơn tru mà không có lấy một tool nào của TISA Agent, và
     không ở đâu có một câu lỗi để lần ra. Ghi lại cấu hình rồi ĐỌC LẠI chính file đó.
     """
     root = _brain_root(brain)
@@ -7901,7 +7901,7 @@ def grok_status():
 
 # ---- Extra accounts on a subscription plan card (plan_accounts, 0.353.0) ----
 # Account 1 keeps its own card controls above. An extra account signs in into its own folder: ChatGPT through
-# TISA BOT's device-code flow (tokens written to that folder's auth.json), Grok through `grok login --device-auth`,
+# TISA Agent's device-code flow (tokens written to that folder's auth.json), Grok through `grok login --device-auth`,
 # Claude Code through `claude setup-token` (a link, then a code pasted back; since 2026-11-22 a long-lived token kept in
 # the account's folder). One sign-in runs at a time.
 _PLAN_LOGIN: dict = {}
@@ -7972,8 +7972,8 @@ async def plan_account_login_start(request: Request):
     _PLAN_LOGIN[aid] = {"provider": prov, "label": str(body.get("label") or "")[:60], "ts": time.time()}
     kind = plan_accounts.KIND[prov]
     if kind == "agy":
-        # agy signs in on a keyboard screen in a terminal, so the page gives the command to paste into TISA BOT's
-        # Terminal page (same user as TISA BOT): agy with this account's HOME and file storage.
+        # agy signs in on a keyboard screen in a terminal, so the page gives the command to paste into TISA Agent's
+        # Terminal page (same user as TISA Agent): agy with this account's HOME and file storage.
         import shlex
         cli = antigravity_cli.find_antigravity_cli() or "agy"
         cmd = " ".join(f"{k}={shlex.quote(v)}" for k, v in plan_accounts.env_for(prov, folder).items()) + " " + shlex.quote(cli)
@@ -8076,7 +8076,7 @@ async def plan_account_login_poll(provider: str = "", account_id: str = ""):
         if d.get("ended"):
             return {"ok": False, "connected": False, "error": d.get("error", "")}
         return {"ok": True, "connected": False}
-    # Claude: a browser on the machine running TISA BOT finishes `setup-token` without a code; its token is kept then.
+    # Claude: a browser on the machine running TISA Agent finishes `setup-token` without a code; its token is kept then.
     d = await asyncio.to_thread(claude_setup_token.poll)
     if d.get("token"):
         return _plan_claude_token_done(provider, account_id, claude_setup_token.take_token() or d["token"])
@@ -8116,7 +8116,7 @@ async def grok_login_start():
     """Bước 1: mở vòng device code, trả link + mã để người dùng mở trên máy của họ.
 
     Chỉ có MỘT bước, không có `login-code` đối xứng như Gemini: `grok login --device-auth` tự
-    đứng hỏi máy chủ tới khi người dùng bấm xong trên web, nên TISA BOT không nhận lại mã nào cả.
+    đứng hỏi máy chủ tới khi người dùng bấm xong trên web, nên TISA Agent không nhận lại mã nào cả.
     Giao diện gọi tiếp `/grok/login-poll` để biết đã xong chưa.
     """
     global _GROK_MAIN_LOGIN_PENDING
@@ -8179,8 +8179,8 @@ def _drop_card(provider: str) -> None:
 async def antigravity_logout():
     """Disconnect the Antigravity card (owner 05/11/2026: "the Antigravity card has no Disconnect button").
 
-    The Google session sits in the OS keyring, out of TISA BOT's reach, so this does what it honestly can: run the CLI's
-    own sign-out when the binary lists one, and in any case switch the card off in TISA BOT, so no chat, background job
+    The Google session sits in the OS keyring, out of TISA Agent's reach, so this does what it honestly can: run the CLI's
+    own sign-out when the binary lists one, and in any case switch the card off in TISA Agent, so no chat, background job
     or fallback runs on it until the owner taps "Connect again"."""
     out = await asyncio.to_thread(antigravity_cli.logout)
     try:
@@ -8232,7 +8232,7 @@ async def grok_check(brain: str = "brain"):
 
     Phần `mcp` ghi lại cấu hình rồi ĐỌC LẠI chính file đó, canh hạng lỗi đã ba lần lọt lưới với
     `agy`: ghi thành công nhưng sai chỗ hoặc sai khoá thì CLI chạy trơn tru mà không có lấy một
-    tool nào của TISA BOT, và không ở đâu có một câu lỗi để lần ra.
+    tool nào của TISA Agent, và không ở đâu có một câu lỗi để lần ra.
     """
     root = _brain_root(brain)
     try:
@@ -8504,14 +8504,14 @@ def claude_token_code(code: str = Form("")):
 
 @app.get("/claude/token/poll")
 def claude_token_poll():
-    """The command may finish without a code (a browser on the machine running TISA BOT answers it): save the token."""
+    """The command may finish without a code (a browser on the machine running TISA Agent answers it): save the token."""
     d = claude_setup_token.poll()
     if d.get("token"):
         return _claude_token_save(claude_setup_token.take_token() or d["token"])
     return {"ok": not d.get("ended"), **{k: v for k, v in d.items() if k != "token"}}
 
 
-# ---- MCP do TISA BOT quản lý (engine Claude Code) ----
+# ---- MCP do TISA Agent quản lý (engine Claude Code) ----
 @app.get("/mcp/list")
 async def mcp_list():
     return {"servers": mcp_store.list_servers(),
@@ -8665,7 +8665,7 @@ def _companion_packs() -> list:
         return []
 
 
-# The TISA BOT Gate card of the Connections page (#1726, owner 2026-11-24): the brain the Gate uses when an outside AI
+# The TISA Agent Gate card of the Connections page (#1726, owner 2026-11-24): the brain the Gate uses when an outside AI
 # names none (claude.ai cannot send a header). The rules live in gate_brain.py; the card is dashboard/gate-brain.js.
 @app.get("/gate/brains")
 def gate_brains_get():
@@ -8708,7 +8708,7 @@ packs_routes.register(app, packs_routes.PacksDeps(
     agents_changed=lambda root: _pack_agents_changed(root),
 ))
 
-# Công cụ TUỲ CHỌN (trình duyệt cho TISA BOT tự kiểm thử giao diện). Đăng ký NGAY SAU trang Gói vì
+# Công cụ TUỲ CHỌN (trình duyệt cho TISA Agent tự kiểm thử giao diện). Đăng ký NGAY SAU trang Gói vì
 # cùng một họ: cả hai đều mang thứ mới về máy, nên dùng chung đúng một luật xác thực.
 import routes.tools as tools_routes   # noqa: E402
 
@@ -8720,7 +8720,7 @@ tools_routes.register(app, tools_routes.ToolsDeps(
 # ---- Đường HTTP của plugin (0.64.26) ----
 #
 # Lõi chỉ CHUYỂN request; luật nằm ở plugins_host (ai được mở đường, đường nào công khai, đường
-# nào không cookie). Sinh ra để "TISA BOT trong ChatGPT" (nay là TISA BOT Gate) rời lõi thành một gói trong kho, nhưng cố
+# nào không cookie). Sinh ra để "TISA Agent trong ChatGPT" (nay là TISA Agent Gate) rời lõi thành một gói trong kho, nhưng cố
 # ý làm chung: webhook của dịch vụ ngoài là cùng một nhu cầu.
 _EXT_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
@@ -8775,7 +8775,7 @@ async def plugin_well_known(request: Request, rest: str):
 
 @app.post("/connect/core-toggle")
 async def connect_core_toggle(request: Request):
-    """Gỡ hoặc cài lại một connector CÓ SẴN của TISA BOT.
+    """Gỡ hoặc cài lại một connector CÓ SẴN của TISA Agent.
 
     "Gỡ" ở đây KHÔNG xoá file trong `system/`: cây code là read-only trên Docker và bị ghi đè
     bởi `git pull` trên bản native, nên lựa chọn phải sống ở STATE_DIR mới qua được một lần cập
@@ -8816,7 +8816,7 @@ async def connect_add(request: Request):
     tự lấy tên shop làm label) → key sai thì xoá, không lưu rác."""
     data = await request.json()
     con_id = (data.get("connector_id") or "").strip()
-    # Connector cần trình duyệt TRÊN MÁY CHẠY TISA BOT (workspace-mcp: OAuth callback cứng
+    # Connector cần trình duyệt TRÊN MÁY CHẠY TISA Agent (workspace-mcp: OAuth callback cứng
     # localhost:8000) mà user đang mở dashboard qua domain public → luồng đăng nhập Google
     # chắc chắn đứt ở ERR_CONNECTION_REFUSED (issue #112). Chặn kèm lời giải thích + đường
     # thay thế; can_force để ca đặc biệt (đấu sẵn từ xa, sang máy bấm đồng ý sau) vẫn đi được.
@@ -8827,29 +8827,29 @@ async def connect_add(request: Request):
             request.headers.get("x-forwarded-host", ""))
         if not web_security.host_kieu_local(host_thay):
             return {"ok": False, "can_force": True, "error": localefmt.chu(
-                    "Kết nối này chạy OAuth trên CHÍNH MÁY cài TISA BOT (Google sẽ chuyển về "
-                    "localhost:8000), mà bạn đang mở TISA BOT qua domain public - đăng nhập Google "
+                    "Kết nối này chạy OAuth trên CHÍNH MÁY cài TISA Agent (Google sẽ chuyển về "
+                    "localhost:8000), mà bạn đang mở TISA Agent qua domain public - đăng nhập Google "
                     "sẽ đứt giữa chừng với lỗi không kết nối được. Trên VPS hãy dùng thẻ Lịch "
                     "và Gmail riêng (hai thẻ đó đăng nhập ngay trong dashboard). Nếu máy chạy "
-                    "TISA BOT có màn hình và bạn sẽ bấm đồng ý trên đó, bấm Kết nối lần nữa.",
-                    "This connection runs OAuth on the SAME MACHINE TISA BOT is installed on (Google "
-                    "redirects back to localhost:8000), but you are opening TISA BOT through a public "
+                    "TISA Agent có màn hình và bạn sẽ bấm đồng ý trên đó, bấm Kết nối lần nữa.",
+                    "This connection runs OAuth on the SAME MACHINE TISA Agent is installed on (Google "
+                    "redirects back to localhost:8000), but you are opening TISA Agent through a public "
                     "domain, so the Google sign-in will break halfway with a connection error. On a "
                     "VPS, use the separate Calendar and Gmail cards (those two sign in right inside "
-                    "the dashboard). If the machine running TISA BOT has a screen and you will click "
+                    "the dashboard). If the machine running TISA Agent has a screen and you will click "
                     "Allow there, click Connect again.")}
         if _deploy_mode() == "docker":
-            # Issue #855: TISA BOT in Docker on the same computer. Google sends the browser back to localhost:8000 on that
+            # Issue #855: TISA Agent in Docker on the same computer. Google sends the browser back to localhost:8000 on that
             # computer, which reaches the sign-in listener only when the container publishes port 8000
-            # (docker-compose.google.yml). TISA BOT cannot see the host's port mapping from inside, so it says it once.
+            # (docker-compose.google.yml). TISA Agent cannot see the host's port mapping from inside, so it says it once.
             return {"ok": False, "can_force": True, "error": localefmt.chu(
-                    "TISA BOT đang chạy trong Docker. Sau khi bấm đồng ý, Google chuyển trình duyệt về "
+                    "TISA Agent đang chạy trong Docker. Sau khi bấm đồng ý, Google chuyển trình duyệt về "
                     "localhost:8000 trên máy bạn, nên container phải mở cổng 8000 (chỉ cho chính máy này). "
-                    "Làm một lần trong thư mục TISA BOT: docker compose -f docker-compose.yml -f "
+                    "Làm một lần trong thư mục TISA Agent: docker compose -f docker-compose.yml -f "
                     "docker-compose.google.yml up -d. Đã làm rồi thì bấm Kết nối lần nữa.",
-                    "TISA BOT is running in Docker. After you click Allow, Google sends the browser back to "
+                    "TISA Agent is running in Docker. After you click Allow, Google sends the browser back to "
                     "localhost:8000 on your computer, so the container must publish port 8000 (to this "
-                    "computer only). Do it once in the TISA BOT folder: docker compose -f docker-compose.yml -f "
+                    "computer only). Do it once in the TISA Agent folder: docker compose -f docker-compose.yml -f "
                     "docker-compose.google.yml up -d. If you already did, click Connect again.")}
     # Dùng lại key OAuth client của connection khác (vd Gmail dùng lại key đã tạo cho
     # Calendar) - copy server-side, secrets không bao giờ về browser.
@@ -8992,7 +8992,7 @@ async def connect_substack_resolve_uid(q: str = Query("")):
     """Tra User ID (+ gợi ý Publication URL) của một tài khoản Substack từ handle hoặc URL trang
     Hồ sơ. Substack đã đổi URL Hồ sơ sang dạng substack.com/@handle (không còn dãy số), nên trợ lý
     lấy nhanh ở trang Docs gọi endpoint này - server hỏi API CÔNG KHAI của Substack (không cần đăng
-    nhập Substack, không đụng secret) rồi trả về id. Endpoint vẫn sau auth guard (cần session TISA BOT)."""
+    nhập Substack, không đụng secret) rồi trả về id. Endpoint vẫn sau auth guard (cần session TISA Agent)."""
     import re
     raw = (q or "").strip()
     m = re.search(r"/profile/(\d{3,})", raw)   # URL /profile/<id>-name kiểu cũ: số chính là user_id
@@ -9105,7 +9105,7 @@ async def connect_delete(request: Request):
 
 @app.post("/connect/relogin")
 async def connect_relogin(request: Request):
-    """Vứt token mà connector tự cache ngoài TISA BOT (workspace-mcp) mà GIỮ nguyên kết nối.
+    """Vứt token mà connector tự cache ngoài TISA Agent (workspace-mcp) mà GIỮ nguyên kết nối.
 
     Vì sao cần một nút riêng: với connector loại này, nút Kết nối lại chỉ lưu lại Client ID/Secret
     chứ không đụng được token - server con đã có credential trên đĩa nên không bao giờ mở lại màn
@@ -9123,10 +9123,10 @@ async def connect_relogin(request: Request):
     connect_health.forget(cid)
     return {"ok": True, "cleared": done,
             "message": (localefmt.chu(
-                "Đã xoá đăng nhập Google cũ. Nhờ TISA BOT làm một việc bất kỳ với nguồn này, "
-                "trình duyệt trên máy chạy TISA BOT sẽ mở để bạn cấp lại quyền.",
-                "The old Google sign-in was removed. Ask TISA BOT to do anything with this source and "
-                "the browser on the machine running TISA BOT will open so you can grant access again.")
+                "Đã xoá đăng nhập Google cũ. Nhờ TISA Agent làm một việc bất kỳ với nguồn này, "
+                "trình duyệt trên máy chạy TISA Agent sẽ mở để bạn cấp lại quyền.",
+                "The old Google sign-in was removed. Ask TISA Agent to do anything with this source and "
+                "the browser on the machine running TISA Agent will open so you can grant access again.")
                         if done else
                         localefmt.chu("Kết nối này không tự giữ token riêng, hoặc chưa từng đăng nhập.",
                                       "This connection keeps no token of its own, or was never signed in."))}
@@ -9195,7 +9195,7 @@ async def connect_qr_cancel(request: Request):
     return qr_login.cancel(str(data.get("sid") or ""))
 
 
-# ---- OAuth chuẩn MCP: TISA BOT tự giữ token, không cần terminal ----
+# ---- OAuth chuẩn MCP: TISA Agent tự giữ token, không cần terminal ----
 @app.post("/connect/oauth/start")
 async def connect_oauth_start(request: Request):
     data = await request.json()
@@ -9291,8 +9291,8 @@ async def connect_oauth_callback(state: str = Query(""), code: str = Query(""), 
         return RedirectResponse(url=res["retry_url"], status_code=302)
     if res.get("ok"):
         html = ("<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
-                + localefmt.chu("<h2>✓ Đã kết nối thành công</h2><p>Đóng tab này và quay lại TISA BOT, bấm Làm mới ở trang Kết nối.</p>",
-                                "<h2>✓ Connected successfully</h2><p>Close this tab, go back to TISA BOT and click Refresh on the Connections page.</p>")
+                + localefmt.chu("<h2>✓ Đã kết nối thành công</h2><p>Đóng tab này và quay lại TISA Agent, bấm Làm mới ở trang Kết nối.</p>",
+                                "<h2>✓ Connected successfully</h2><p>Close this tab, go back to TISA Agent and click Refresh on the Connections page.</p>")
                 + "</body></html>")
     else:
         html = (f"<html><body style='font-family:sans-serif;background:#111;color:#eee;text-align:center;padding-top:80px'>"
@@ -9305,8 +9305,8 @@ async def connect_oauth_callback(state: str = Query(""), code: str = Query(""), 
 @app.post("/connect/oauth/dan")
 async def connect_oauth_dan(request: Request):
     """Dán địa chỉ trang quay về (11/12/2026). Máy chủ MCP như HeyGen chỉ nhận quay về http://127.0.0.1:<cổng>; trình duyệt ở
-    máy khác (mở TISA BOT bằng IP mạng nội bộ, tên miền http...) thì trang đó không mở được nhưng địa chỉ vẫn mang code + state.
-    Người dùng dán nguyên địa chỉ vào đây, TISA BOT làm tiếp như trang quay về. Cần đăng nhập TISA BOT (không nằm trong
+    máy khác (mở TISA Agent bằng IP mạng nội bộ, tên miền http...) thì trang đó không mở được nhưng địa chỉ vẫn mang code + state.
+    Người dùng dán nguyên địa chỉ vào đây, TISA Agent làm tiếp như trang quay về. Cần đăng nhập TISA Agent (không nằm trong
     danh sách đường công khai), state một lần dùng đối chiếu như đường GET."""
     data = await request.json()
     raw = str(data.get("url") or "").strip()
@@ -9487,7 +9487,7 @@ def _routing_view(mcfg, providers) -> dict:
             limited[p] = int(until)
     background = model_routing.background_spec(mcfg)
     if background.get("auto"):
-        # Automatic: the page names both models, the one for TISA BOT's own work and the one for handed-over jobs.
+        # Automatic: the page names both models, the one for TISA Agent's own work and the one for handed-over jobs.
         background["light"] = model_routing.background_spec(mcfg, "light")["model"]
     return {"order": o, "profiles": {p: model_routing.profile(mcfg, p) for p in o}, "limited": limited,
             "background": background, "chat_in_use": chat, "bg_in_use": bg,
@@ -9511,7 +9511,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
         # người dùng bấm lưu, thấy báo thành công, F5 xong mất sạch - không lỗi, không log.
         lc = cfg.setdefault("locale", {})
         if "reply_lang" in patch:
-            # 2026-11-15 (owner): the language setting is the interface's only; TISA BOT replies in the language of
+            # 2026-11-15 (owner): the language setting is the interface's only; TISA Agent replies in the language of
             # whoever writes. A page cached from before may still send a pin: it is not stored.
             lc["reply_lang"] = "auto"
         if "ui_lang" in patch:
@@ -9526,7 +9526,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
             name = localefmt.valid_tz(raw) if raw else "Asia/Ho_Chi_Minh"
             if not name:
                 # Refuse instead of storing it: localefmt would fall back to UTC+7 without a word, and the picker would
-                # keep showing a timezone TISA BOT is not using.
+                # keep showing a timezone TISA Agent is not using.
                 return JSONResponse({"ok": False, "error": localefmt.chu(
                     "Máy chủ không nhận ra múi giờ \"{tz}\"", "The server does not recognise the timezone \"{tz}\"",
                     tz=raw[:64])}, status_code=400)
@@ -9548,7 +9548,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
             cfg.setdefault("chat", {})["auto_project"] = bool(patch["auto_project"])
     elif section == "general":
         if "workspace_name" in patch:
-            cfg["workspace_name"] = patch["workspace_name"] or "TISA BOT"
+            cfg["workspace_name"] = patch["workspace_name"] or "TISA Agent"
         if cfg.get("setup_step") and patch.get("setup_step") in (2, 3, 4):
             cfg["setup_step"] = patch["setup_step"]
             if isinstance(patch.get("setup_names"), dict):
@@ -9857,7 +9857,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
                     pet["image"] = ""
                 elif avatar_upload.hop_le(v):
                     pet["image"] = v
-            # Use that picture as the browser tab icon too, so several TISA BOT tabs tell apart at a glance.
+            # Use that picture as the browser tab icon too, so several TISA Agent tabs tell apart at a glance.
             if "favicon" in pet_moi:
                 pet["favicon"] = bool(pet_moi["favicon"])
             cfg["dashboard"]["pet"] = pet
@@ -9913,7 +9913,7 @@ async def settings_set(section: str = Form(...), data: str = Form("{}")):
             v["call_engine"] = patch["call_engine"]
         if patch.get("live_provider") in voice_live.PROVIDERS:
             v["live_provider"] = patch["live_provider"]
-        # Live over an API key (0.220.0): ignore speech not meant for TISA BOT, and the reply pace.
+        # Live over an API key (0.220.0): ignore speech not meant for TISA Agent, and the reply pace.
         if "live_proactive" in patch:
             v["live_proactive"] = bool(patch["live_proactive"])
         if patch.get("live_turn") in voice_live.TURN_PRESETS:
@@ -10273,7 +10273,7 @@ async def _openai_list_models(base: str, key: str, timeout: float = 20) -> dict:
 
 
 def _adopt_listed_base(prov: str, old_base: str, new_base: str) -> None:
-    """A gateway saved before TISA BOT checked addresses, with its version left off: keep the address its list was
+    """A gateway saved before TISA Agent checked addresses, with its version left off: keep the address its list was
     found under, so the model the owner picks next can actually chat. Only a gateway with no model saved gets here
     (one that passed the connect check keeps its address untouched)."""
     with cfgmod._SETTINGS_LOCK:
@@ -10489,7 +10489,7 @@ async def _fetch_provider_models(provider, m):
         #      credential của ai, và tự mới theo mỗi lần cập nhật Claude Code.
         # Đường 2 là thứ thay cho việc mượn token OAuth đã gỡ ở 0.26.17: từ đó tới nay gói
         # thuê bao không có nguồn live nào, nên máy nào lỡ nhớ một catalog cũ là kẹt ở đó
-        # vĩnh viễn - nâng cấp TISA BOT cũng không thấy dòng model mới (Fable 5.1).
+        # vĩnh viễn - nâng cấp TISA Agent cũng không thấy dòng model mới (Fable 5.1).
         # V4.81: khoá API hỏng (401, hết hạn) không được chặn đường 2. Trước đây lỗi này bay thẳng ra ngoài, danh sách
         # rơi về bản mặc định, không được nhớ, nên MỖI lần mở trang lại gọi Anthropic và chờ ~0,4 giây.
         try:
@@ -10503,7 +10503,7 @@ async def _fetch_provider_models(provider, m):
         ids = await asyncio.to_thread(claude_cli.list_models)
         if not ids:
             return None
-        # The binary's catalog is only as new as the installed Claude Code. Union it with the models this TISA BOT
+        # The binary's catalog is only as new as the installed Claude Code. Union it with the models this TISA Agent
         # release ships, so a new model reaches a machine whose CLI has not updated yet (Fable 5.2, 2026-11-10).
         return claude_cli.merge_models(ids, (_provider_def(provider) or {}).get("default_models"))
     return None
@@ -10561,7 +10561,7 @@ def _why_no_models(provider: str, m: dict, cause: str = "") -> str:
     Hầu hết đường lấy model hỏng theo kiểu IM LẶNG: hàm trả None chứ không ném lỗi, nên phía
     trên chỉ còn một danh sách rỗng và giao diện đành nói "không có model" - đúng nhưng vô
     dụng. ChatGPT là ca nặng nhất vì nó KHÔNG có catalog dự phòng (danh sách model do Codex
-    quyết, TISA BOT cố ý không ghim version), nên hỏng là thẻ hiện đúng "0 model" ngay sau khi
+    quyết, TISA Agent cố ý không ghim version), nên hỏng là thẻ hiện đúng "0 model" ngay sau khi
     người dùng vừa đăng nhập xong - trông y như đăng nhập hỏng.
     """
     d = _provider_def(provider) or {}
@@ -10631,7 +10631,7 @@ async def provider_models_index(provider: str, refresh: bool = False) -> dict:
     d = _provider_def(provider) or {}
     cat = m.get("catalog", {}) or {}
     # HỢP hai danh sách chứ không phải "cái nhớ được ĐÈ cái mặc định". Đây là gốc của lỗi
-    # "nâng cấp TISA BOT rồi vẫn không có model mới": `_remember_catalog` ghi danh sách live vào
+    # "nâng cấp TISA Agent rồi vẫn không có model mới": `_remember_catalog` ghi danh sách live vào
     # settings.json, mà `config._deep_merge` thì THAY danh sách chứ không nối - nên từ lần ghi
     # đó trở đi, bản mặc định mới trong config.py không bao giờ tới được người dùng nữa. Một
     # model đã ngừng bán mà còn nằm trong danh sách chỉ phiền lúc chọn nhầm; một model MỚI
@@ -10780,8 +10780,8 @@ async def reflect(brain: str = Form("brain")):
 
 # 2026-11-13: Docker's health check and every uptime probe call GET /health, and each call looked the `claude` binary
 # up by walking the folders of PATH on the disk, on the event loop. When the disk stalled, the probe that was meant to
-# tell whether TISA BOT is alive timed out with it: the container was marked unhealthy and taken out of service while
-# TISA BOT itself was fine. The answer now comes from memory (kept.py).
+# tell whether TISA Agent is alive timed out with it: the container was marked unhealthy and taken out of service while
+# TISA Agent itself was fine. The answer now comes from memory (kept.py).
 _HEALTH_CLI = kept.Value(lambda: find_claude_cli(), name="claude cli path")
 
 
@@ -10862,7 +10862,7 @@ _BRAIN_IS_DIR = kept.Keyed(lambda b: os.path.isdir(b), name="brain folder")
 
 
 def _brain_paths_changed() -> None:
-    """A brain was created, deleted or made the default through TISA BOT: read the folders again now. A folder changed
+    """A brain was created, deleted or made the default through TISA Agent: read the folders again now. A folder changed
     any other way (a restore, an import, by hand) is seen within kept.RECHECK_S."""
     _DEFAULT_BRAIN_DIR.drop()
     _BRAIN_IS_DIR.drop()
@@ -10941,8 +10941,8 @@ async def _seed_chat_repos(ws, row, brain: str, persona) -> None:
         print(f"[repo seed] {sid[:12]} attached {', '.join(res['attached'])}", file=sys.stderr)
     for f in res.get("failed") or []:
         await ws.send_text(json.dumps({"type": "system", "content": localefmt.chu(
-            f"Chưa gắn được repository {f['full_name']} vào cuộc này: {f['error']}. Lượt sau TISA BOT thử lại.",
-            f"Could not attach {f['full_name']} to this chat: {f['error']}. TISA BOT tries again next turn.")}))
+            f"Chưa gắn được repository {f['full_name']} vào cuộc này: {f['error']}. Lượt sau TISA Agent thử lại.",
+            f"Could not attach {f['full_name']} to this chat: {f['error']}. TISA Agent tries again next turn.")}))
 
 
 def _khoi_coding(row, brain: str = "") -> str:
@@ -11215,19 +11215,19 @@ async def ingest_upload(
                 "folder": os.path.basename(sources)}
     return {"ok": False, "error": localefmt.chu("Không tạo được .md", "Could not create the .md file"), "raw": final[:200]}
 
-# Cấu trúc chuẩn TISA BOT - kiểm tra khi mở vault
+# Cấu trúc chuẩn TISA Agent - kiểm tra khi mở vault
 # detect: regex khớp tên folder top-level (linh hoạt "06 - Sources" / "Sources")
 STANDARD_STRUCTURE = [
     # Nội dung người dùng đưa vào - nguồn lưu trữ (source of truth)
     {"key": "sources", "label": "sources", "kind": "dir", "detect": r"^(\d+\s*[-_.]\s*)?sources$", "create": "sources", "essential": True},
-    # Lớp vận hành TISA BOT (alt = vị trí cũ chưa migrate → không báo thiếu nhầm)
+    # Lớp vận hành TISA Agent (alt = vị trí cũ chưa migrate → không báo thiếu nhầm)
     {"key": "agents", "label": "agents", "kind": "dir", "detect": r"^agents$", "alt": "TISA/agents", "create": "agents", "essential": True},
     {"key": "workflows", "label": "workflows", "kind": "dir", "detect": r"^workflows$", "alt": "TISA/workflows", "create": "workflows", "essential": True},
     {"key": "memory", "label": "memory", "kind": "dir", "detect": r"^memory$", "alt": "Memory", "create": "memory", "essential": True},
     # Skill: canonical phẳng skills/<slug>/SKILL.md (mirror sang .claude/skills cho Claude native),
     # chia nhóm bằng field `group` trong frontmatter. alt = .claude/skills (vị trí cũ chưa migrate).
     {"key": "skills", "label": "skills", "kind": "dir", "detect": r"^skills$", "alt": ".claude/skills", "create": "skills", "essential": False},
-    # Tuỳ chọn - TISA BOT chưng cất source → wiki (nuôi graph); đính kèm ảnh/file
+    # Tuỳ chọn - TISA Agent chưng cất source → wiki (nuôi graph); đính kèm ảnh/file
     {"key": "wiki", "label": "wiki", "kind": "dir", "detect": r"^(\d+\s*[-_.]\s*)?wiki$", "create": "wiki", "essential": False},
     {"key": "attachments", "label": "attachments", "kind": "dir", "detect": r"^(\d+\s*[-_.]\s*)?attachments$", "create": "attachments", "essential": False},
     # Bộ sổ bullet journal - nơi ghi chép + task hằng ngày, dataview kéo từ đây.
@@ -11272,7 +11272,7 @@ def _check_structure(root: Path):
     return items
 
 TISA_README = (
-    "# TISA\n\nLớp điều phối của TISA BOT trong vault này.\n\n"
+    "# TISA\n\nLớp điều phối của TISA Agent trong vault này.\n\n"
     "- `agents/` - các Agent (vai trò + skills + bộ nhớ riêng)\n"
     "- `workflows/` - quy trình nhiều agent (status active/off)\n"
     "- Skills dùng chung ở `skills/` (tự mirror sang `.claude/skills` cho Claude Code native)\n"
@@ -11297,12 +11297,12 @@ TASKINBOX_SEED = (
     "Việc thêm nhanh từ dashboard - kéo về đúng sổ khi rảnh.\n"
 )
 SCHEMA_SEED = (
-    "# AGENTS.md - Vault Schema (TISA BOT)\n\n"
-    "> Vault này hoạt động với TISA BOT. Cấu trúc:\n\n"
+    "# AGENTS.md - Vault Schema (TISA Agent)\n\n"
+    "> Vault này hoạt động với TISA Agent. Cấu trúc:\n\n"
     "- `01 - Daily Log/` → `04 - Future Log/` - bộ sổ bullet journal (nhật ký ngày/tuần/tháng/tương lai, chứa task `- [ ]`; khối dataview kéo việc từ đây)\n"
     "- `06 - Sources/` - ghi chú thô (source of truth)\n"
     "- `07 - Wiki/` - tri thức đã chưng cất, có `[[wikilink]]`\n"
-    "- `memory/` - bộ nhớ dài hạn của TISA BOT (facts + conversations)\n"
+    "- `memory/` - bộ nhớ dài hạn của TISA Agent (facts + conversations)\n"
     "- `TISA/` - agents + workflows\n\n"
     "Nguyên lý: Sources → (ingest) → Wiki. Tri thức tích luỹ, không tái phát hiện.\n"
 )
@@ -11329,7 +11329,7 @@ def _ensure_brain_scaffold(root):
         jr.write_text(brain_seed_i18n.chon(TISA_README), encoding="utf-8")
     try:
         # Seed trang Dashboard trong thư mục dashboard (create-if-missing, user sửa gì giữ
-        # nấy). Khối ```tasks trong seed chạy thật trên dashboard TISA BOT.
+        # nấy). Khối ```tasks trong seed chạy thật trên dashboard TISA Agent.
         #
         # KHÔNG seed "Task Inbox.md" nữa: nút "+ Việc" tự tạo nó ở lần thêm việc đầu tiên
         # (xem `files_taskadd`), nên rải sẵn chỉ để lại một file rỗng trong cây thư mục của
@@ -11367,7 +11367,7 @@ def _ensure_brain_scaffold(root):
 
 def _ensure_default_brain():
     """Seed brain mặc định (<BRAINS_DIR>/Brain Default) lúc khởi động → deploy mới có ngay 'bộ não
-    TISA BOT khởi đầu', không hiện banner 'cấu trúc chưa chuẩn'."""
+    TISA Agent khởi đầu', không hiện banner 'cấu trúc chưa chuẩn'."""
     try:
         _ensure_brain_scaffold(_default_brain_dir())
     except Exception as e:
@@ -11447,7 +11447,7 @@ def vault_check(brain: str = Query("brain")):
 
 @app.post("/vault/init")
 async def vault_init(brain: str = Form("brain")):
-    """Tạo các mục cấu trúc còn thiếu để vault chạy với TISA BOT. Dùng CHUNG scaffold với brain
+    """Tạo các mục cấu trúc còn thiếu để vault chạy với TISA Agent. Dùng CHUNG scaffold với brain
     mới tạo (đủ bộ: cấu trúc + memory seed + schema/wiki nav + năng lực HỆ THỐNG + index) →
     vault ngoài chọn qua path: cũng có đầy đủ chức năng mặc định, không còn bản seed thiếu."""
     root = Path(_brain_root(brain))
@@ -11899,7 +11899,7 @@ async def brain_ties(brain: str = Query(...)):
 # ---- a whole brain as one .zip file, out and back in (2026-11-09, server/brain_export.py) ----
 
 def _managed_brain_dir(brain: str):
-    """The folder of a brain TISA BOT manages ("brain", "path:<folder>" or a folder name), or None. Only brains inside
+    """The folder of a brain TISA Agent manages ("brain", "path:<folder>" or a folder name), or None. Only brains inside
     BRAINS_DIR are exported: an external folder may be anything on the disk."""
     b = (brain or "").strip()
     if b == "brain" or not b:
@@ -11934,7 +11934,7 @@ async def brain_export_start(brain: str = Form("brain")):
     (brain_export.kept_out); the disk must keep brain_export.KEEP_FREE free."""
     root = _managed_brain_dir(brain)
     if root is None:
-        return JSONResponse({"ok": False, "error": localefmt.chu("Chỉ xuất được bộ não TISA BOT quản lý", "Only brains TISA BOT manages can be exported")},
+        return JSONResponse({"ok": False, "error": localefmt.chu("Chỉ xuất được bộ não TISA Agent quản lý", "Only brains TISA Agent manages can be exported")},
                             status_code=404)
     job = await asyncio.to_thread(brain_export.export_start, root, _brain_io_dir("brain-export"),
                                   _brain_zip_name(root), _app_version())
@@ -12410,7 +12410,7 @@ def _ghi_luat_chu(brain, slug, rules):
     _ghi_muc_bo_nho_agent(brain, slug, agent_rules.OWNER_RULES_HEADER, rules, None)
 
 def _agent_run_task_text(task) -> str:
-    """The owner's own request, without the blocks TISA BOT put in front of it (#934).
+    """The owner's own request, without the blocks TISA Agent put in front of it (#934).
 
     A chat turn reaches the agent with a recall block ([NHỚ LẠI TỪ CÁC CUỘC TRÒ CHUYỆN TRƯỚC: ...]) and the dashboard's
     context blocks ([NGỮ CẢNH GIAO DIỆN: ...], open file, attachments) in front. Logged as they were, old chat excerpts
@@ -12641,7 +12641,7 @@ async def save_agent(name: str = Form(...), role: str = Form(""), skills: str = 
                      avatar_eye: str = Form(None), avatar_eye_color: str = Form(None),
                      avatar_eye_size: str = Form(None), avatar_image: str = Form(None), tags: str = Form(None),
                      reasoning: str = Form(None), chatgpt_voice: str = Form(None)):
-    # Trợ lý MỚI đặt tên file không dấu ("Bống Work" -> bong-work.md), đúng quy ước slug của TISA BOT. Trước
+    # Trợ lý MỚI đặt tên file không dấu ("Bống Work" -> bong-work.md), đúng quy ước slug của TISA Agent. Trước
     # 0.88.1 tên giữ nguyên dấu; các file đó vẫn đọc, sửa, xoá được nhờ skill_router.valid_file_slug.
     # TẠO MỚI = form không gửi slug. Nhóm chat team (spec 2026-10-13 mục 5.1): tạo mới mà slug suy từ tên đã có file thì
     # KHÔNG ghi đè agent cũ (trước đây ghi đè âm thầm tên, vai, lời nhắc của người khác); trả 409 kèm gợi ý slug trống.
@@ -13156,10 +13156,10 @@ async def save_skill(name: str = Form(...), description: str = Form(""), group: 
 async def delete_skill(slug: str = Form(...), brain: str = Form("brain")):
     if system_sync.is_system_skill(slug):
         return JSONResponse({"error": localefmt.chu(
-            "Skill hệ thống của TISA BOT - không xoá được (đi theo "
+            "Skill hệ thống của TISA Agent - không xoá được (đi theo "
             "phiên bản app, xoá cũng tự cài lại khi cập nhật). Muốn ngừng dùng "
             "thì TẮT skill (bỏ tích).",
-            "This is a TISA BOT system skill and cannot be deleted (it ships with "
+            "This is a TISA Agent system skill and cannot be deleted (it ships with "
             "the app version and would reinstall itself on update). To stop using it, "
             "turn the skill OFF (untick it).")}, status_code=400)
     if not skill_router.valid_slug(slug):
@@ -14038,7 +14038,7 @@ _LOCAL_OPEN_MSG = {
 
 
 def _local_open_here(request: Request) -> bool:
-    """The browser sits on the machine that runs TISA BOT: no tunnel, no proxy, not inside Docker."""
+    """The browser sits on the machine that runs TISA Agent: no tunnel, no proxy, not inside Docker."""
     return _direct_local_request(request) and not os.path.exists("/.dockerenv")
 
 
@@ -14052,7 +14052,7 @@ async def files_open_local_available(request: Request):
 
 @app.post("/files/open-local")
 async def files_open_local(request: Request, path: str = Form(...), brain: str = Form("brain")):
-    """Open a file OUTSIDE the brain (a full path TISA BOT wrote in chat) with the owner's own app.
+    """Open a file OUTSIDE the brain (a full path TISA Agent wrote in chat) with the owner's own app.
 
     Asks the OS to open it, like a double click in Finder; nothing is served over HTTP, so it is
     only offered to a browser on this very machine: through a tunnel or proxy, or inside Docker, the
@@ -14060,8 +14060,8 @@ async def files_open_local(request: Request, path: str = Form(...), brain: str =
     live in local_open.py."""
     if not _local_open_here(request):
         return JSONResponse({"error": localefmt.chu(
-            "Link này chỉ mở được khi bạn dùng TISA BOT ngay trên máy đang chạy nó.",
-            "This link only opens when you use TISA BOT on the computer that runs it.")}, status_code=403)
+            "Link này chỉ mở được khi bạn dùng TISA Agent ngay trên máy đang chạy nó.",
+            "This link only opens when you use TISA Agent on the computer that runs it.")}, status_code=403)
     roots = [Path.home()]
     try:
         roots.append(Path(_brain_root(brain)))
@@ -14129,8 +14129,8 @@ async def auth_reset_help_open(request: Request):
     click on the machine, so an unattended signed-in browser cannot change the password without the current one."""
     if not _local_open_here(request):
         return JSONResponse({"error": localefmt.chu(
-            "Chỉ mở được khi bạn dùng TISA BOT ngay trên máy đang chạy nó.",
-            "This only works when you use TISA BOT on the computer that runs it.")}, status_code=403)
+            "Chỉ mở được khi bạn dùng TISA Agent ngay trên máy đang chạy nó.",
+            "This only works when you use TISA Agent on the computer that runs it.")}, status_code=403)
     script = _reset_script(_reset_kind())
     if not script:
         return JSONResponse({"error": localefmt.chu("Không tìm thấy file đặt lại mật khẩu trên máy này.",
@@ -14156,9 +14156,9 @@ async def auth_reset_help_open(request: Request):
 def _share_chan(ban) -> str:
     """Dòng chân trang: nói rõ đây là file được chia sẻ, để người xem biết mình đang xem gì."""
     if share_store.is_conversation(ban):
-        return localefmt.chu("Đoạn hội thoại được chia sẻ từ TISA BOT", "A conversation shared from TISA BOT")
+        return localefmt.chu("Đoạn hội thoại được chia sẻ từ TISA Agent", "A conversation shared from TISA Agent")
     ten = os.path.basename(str(ban.get("path") or "")) or "file"
-    return share_render.esc(ten) + localefmt.chu(" · được chia sẻ từ TISA BOT", " · shared from TISA BOT")
+    return share_render.esc(ten) + localefmt.chu(" · được chia sẻ từ TISA Agent", " · shared from TISA Agent")
 
 
 def _share_file(ban):
@@ -14182,7 +14182,7 @@ def _ung_vien_tai_nguyen(duong_dan_file: str, p: str):
          theo GỐC BRAIN, nên note nằm trong thư mục con mà viết ![](anh.jpg) là ảnh không bao
          giờ hiện (chủ dự án báo 18/09).
       2. THEO GỐC BRAIN - hành vi cũ, giữ để note đang trỏ kiểu đó vẫn chạy.
-      3. attachments/<tên file> - nơi TISA BOT tự cất ảnh nó sinh ra.
+      3. attachments/<tên file> - nơi TISA Agent tự cất ảnh nó sinh ra.
 
     Hàng rào phạm vi KHÔNG đổi: mỗi ứng viên vẫn phải qua đủ hai cổng của _share_asset, nên
     thêm ứng viên ở đây không mở rộng thêm thứ gì đọc được.
@@ -14224,7 +14224,7 @@ def _share_asset(ban, p: str):
     HAI hàng rào cùng lúc, và cần cả hai:
 
     1. VỊ TRÍ: trong thư mục chứa file được chia sẻ (kể cả thư mục con), hoặc trong
-       `attachments` của brain - nơi TISA BOT cất ảnh theo quy ước.
+       `attachments` của brain - nơi TISA Agent cất ảnh theo quy ước.
     2. LOẠI FILE: phải nằm trong `DUOI_TAI_NGUYEN`, tức chỉ ảnh, css, js, phông, âm thanh,
        phim. Không tài liệu.
 
@@ -14299,7 +14299,7 @@ def _share_trang_hoi_thoai(ban, addr: str = ""):
 
 def _share_anh_hoi_thoai(ban, p: str):
     """Ảnh trong một hội thoại được chia sẻ: CHỈ ảnh và tài nguyên trình bày nằm trong `attachments`
-    của brain - nơi TISA BOT cất ảnh nó tạo ra. Không ghi chú, không file nào khác của brain."""
+    của brain - nơi TISA Agent cất ảnh nó tạo ra. Không ghi chú, không file nào khác của brain."""
     brain = str(ban.get("brain") or "brain")
     dinh_kem = Path(_brain_root(brain)).resolve() / "attachments"
     raw = (p or "").replace("\\", "/").strip().lstrip("/")
@@ -15286,7 +15286,7 @@ async def import_capability(file: UploadFile = File(...), brain: str = Form("bra
 
 @app.get("/usage")
 async def usage_stats():
-    """Token/chi phí TISA BOT TỰ ĐO theo nhà cung cấp (hôm nay + tổng). Kèm số dư THẬT của OpenRouter
+    """Token/chi phí TISA Agent TỰ ĐO theo nhà cung cấp (hôm nay + tổng). Kèm số dư THẬT của OpenRouter
     nếu có key (provider duy nhất lộ số dư qua API); các provider còn lại API không cho lấy hạn mức."""
     out = usage_store.summary()
     out["daily"] = usage_store.daily(14)   # chuỗi 14 ngày cho đồ thị trang Mức dùng
@@ -15654,7 +15654,7 @@ async def usage_tong_quan(period: str = "this_month", brain: str = "brain", refr
 async def usage_ngan_sach(gia_goi_thang_usd: str = Form(""), ngan_sach_thang_usd: str = Form(""),
                           tran_5h: str = Form(""), tu_phanh: str = Form(""),
                           bao_cao_tuan: str = Form("")):
-    """Bốn con số TISA BOT KHÔNG tự biết được: giá gói, trần tiền tháng, trần cửa sổ 5h, tự phanh.
+    """Bốn con số TISA Agent KHÔNG tự biết được: giá gói, trần tiền tháng, trần cửa sổ 5h, tự phanh.
 
     Trường bỏ trống = giữ nguyên. Gửi "0" mới là xoá. Phân biệt hai cái đó quan trọng: giao
     diện chỉ gửi ô người dùng vừa sửa, gửi thiếu mà bị hiểu là 0 thì bấm lưu một ô là mất ba
@@ -15694,7 +15694,7 @@ async def usage_ngan_sach(gia_goi_thang_usd: str = Form(""), ngan_sach_thang_usd
 
     # ĐỦ ĐIỀU KIỆN MỚI HẸN LỊCH. Hai thứ vừa bật đều hẹn giờ báo về cho người dùng: cảnh báo
     # ngân sách và báo cáo tuần. Chưa đấu kênh nào thì tới giờ chúng chạy xong rồi rơi vào hư
-    # không, và người dùng tưởng TISA BOT quên. Không chặn (họ có thể sắp đấu), nhưng phải NÓI.
+    # không, và người dùng tưởng TISA Agent quên. Không chặn (họ có thể sắp đấu), nhưng phải NÓI.
     canh_bao = []
     co_ngoai, ly_do = _kenh_con_thieu()
     if not co_ngoai and (m.get("bao_cao_tuan") or m["ngan_sach_thang_usd"] > 0):
@@ -15707,8 +15707,8 @@ async def usage_ngan_sach(gia_goi_thang_usd: str = Form(""), ngan_sach_thang_usd
             "and cannot reach your phone."))
     if m["ngan_sach_thang_usd"] > 0 and not m.get("tu_phanh"):
         canh_bao.append(localefmt.chu(
-            "Tự phanh đang tắt, nên chạm trần TISA BOT chỉ nhắc chứ không dừng tiêu tiền.",
-            "Auto-brake is off, so when the cap is hit TISA BOT only reminds you and does not stop spending."))
+            "Tự phanh đang tắt, nên chạm trần TISA Agent chỉ nhắc chứ không dừng tiêu tiền.",
+            "Auto-brake is off, so when the cap is hit TISA Agent only reminds you and does not stop spending."))
 
     await _kiem_ngan_sach(nhac=False)     # đặt lại phanh ngay, đừng đợi vòng lặp nền
     return {"ok": True, "gia_goi_thang_usd": m["gia_goi_thang_usd"],
@@ -15761,14 +15761,14 @@ async def _kiem_ngan_sach(nhac: bool = True) -> dict:
             usage_saving.ghi_moc("ngan_sach", khoa, "", f"Nhắc ngân sách: {khoa}")
             if ns["muc_do"] == "het":
                 tin = (f"Ngân sách API tháng này đã hết: tiêu ${da:.2f} trên trần ${tran:.2f}.\n"
-                       + ("TISA BOT đã tự chuyển việc nền sang đường không tốn tiền."
+                       + ("TISA Agent đã tự chuyển việc nền sang đường không tốn tiền."
                           if bat_phanh else
                           "Tự phanh đang tắt nên việc nền vẫn tiêu tiền như thường."))
             else:
                 tin = (f"Ngân sách API tháng này đã dùng {ns['ty_le'] * 100:.0f}%: "
                        f"${da:.2f} trên trần ${tran:.2f}. Còn ${ns['con']:.2f}.")
             try:
-                # kind="system": TISA BOT TỰ nói, không phải trả lời câu ai hỏi. Đúng nhãn mà
+                # kind="system": TISA Agent TỰ nói, không phải trả lời câu ai hỏi. Đúng nhãn mà
                 # inbox.py đặt tên sẵn cho ca này ("cảnh báo hết hạn mức"), và nhãn đó là thứ
                 # người dùng đọc trên thẻ thư để biết tin này từ đâu ra.
                 await _notify_owner("", tin, kind="system", source="cost",
@@ -15786,7 +15786,7 @@ async def _bao_cao_tuan_neu_toi_gio() -> bool:
 
     Vì sao đẩy chứ không đợi người ta mở trang: trang Mức dùng chỉ hữu ích khi có người nhớ
     mở nó ra, mà thứ người ta cần biết ("tuần rồi tiêu gấp đôi vì một cái loop") lại đúng là
-    thứ không ai nghĩ tới việc đi kiểm. TISA BOT đã có sẵn đường nhắn chủ động, dùng nó.
+    thứ không ai nghĩ tới việc đi kiểm. TISA Agent đã có sẵn đường nhắn chủ động, dùng nó.
 
     Dấu đã-gửi lưu trong nhật ký mốc theo tuần ISO, nên máy khởi động lại giữa sáng thứ Hai
     cũng không gửi hai lần.
@@ -16138,7 +16138,7 @@ def _workflow_agent_helpers(brain, tools, mode=None):
         if prov == "openai-oauth" and tools is not None and not signed_out:
             # Gated background step of an agent set to ChatGPT (owner decision 2026-11-12, from PR #1333): run it on
             # Codex instead of silently on Claude Code. The safety rail moves with it: read-only sandbox, no native
-            # shell, web, sub-agent or app tools, and the TISA BOT hub answers only the step's own tool list at the
+            # shell, web, sub-agent or app tools, and the TISA Agent hub answers only the step's own tool list at the
             # run's level (`workflow_codex`). Checked on Codex CLI 0.167.2: with these overrides the request carries
             # no exec, web or multi-agent tool.
             # When that environment cannot be built (no Codex CLI, no hub profile, a tool the list cannot express)
@@ -16196,9 +16196,9 @@ def _workflow_agent_helpers(brain, tools, mode=None):
             # workflow quét dữ liệu thật cũng có thể chạy quá 300s như việc lịch/Kanban.
             c.max_wall_s = aux_engine.bg_max_wall_s()
         else:
-            # #1252: an ungated step (a workflow run from chat, or a Kanban `wf:` job at `full`) gets the TISA BOT hub at
+            # #1252: an ungated step (a workflow run from chat, or a Kanban `wf:` job at `full`) gets the TISA Agent hub at
             # the run's level, like the Codex branch above (_apply_codex_hub) and like route `auto`. Before, only
-            # tisa_vault was set: in-process plugins worked, every MCP registered in TISA BOT did not, so the agent
+            # tisa_vault was set: in-process plugins worked, every MCP registered in TISA Agent did not, so the agent
             # reported "missing tool" and the job stopped at its acceptance check.
             _apply_mcp(c, mode=ungated_mode, brain=vault_root)
             c.tisa_vault = vault_root
@@ -16274,7 +16274,7 @@ def _workflow_agent_helpers(brain, tools, mode=None):
             + _AGENT_LESSON_RULE.replace("{cap}", str(_BAI_HOC_TRAN))
             + "\n# Luật chủ dặn: khi CHỦ nói rõ một luật lâu dài cho vai này (\"từ giờ\", \"luôn\", "
               "\"đừng bao giờ\", vd \"nhắn Zalo thì không dùng markdown\"), làm theo ngay VÀ kết thúc "
-              "câu trả lời bằng một dòng riêng `TISA_RULE: <luật một câu, giữ nguyên ý chủ>`. TISA BOT ghi "
+              "câu trả lời bằng một dòng riêng `TISA_RULE: <luật một câu, giữ nguyên ý chủ>`. TISA Agent ghi "
               f"vào mục `{agent_rules.OWNER_RULES_HEADER}` của file bộ nhớ trên, mục này không bao giờ "
               "bị tự xoá. CHỈ dùng cho lời chủ dặn; bài học bạn tự rút ra thì vẫn là TISA_LESSON. "
               "Luật đã có trong mục đó thì đừng phát lại.\n"
@@ -16360,7 +16360,7 @@ _AGENT_LESSON_RULE = (
     "evidence: Gross minus Net equalled the discount total`.\n"
     "- Aim between too general (`do: be careful`) and too narrow (`do: the fee is 250 since Jan 1`). Write the "
     "situation as a pattern that can come back on another task, not as this task's facts.\n"
-    "- TISA BOT stores the line in the `## Bài học (tự học)` section of the memory file above: the same situation and "
+    "- TISA Agent stores the line in the `## Bài học (tự học)` section of the memory file above: the same situation and "
     "action count as one lesson, and only the newest {cap} are kept. Nothing reusable learned: write no TISA_LESSON, "
     "and never repeat a lesson already in memory.\n"
     "- Do NOT edit the memory file yourself: outside that section it is the owner's (when the owner asks for an edit, "
@@ -16373,11 +16373,11 @@ _AGENT_LESSON_RULE = (
 # tập viên", bảo chủ "tự copy lệnh sang agent Đăng tải"; khi chủ nới prompt thì nó BỊA rằng đã
 # "bàn giao cho chuyên viên dang_tai" (không có agent nào tên vậy, không gọi tool nào) và hẹn
 # "có kết quả em báo lại ngay". Vai chuyên môn chỉ là CÁCH LÀM, không phải hàng rào công cụ:
-# agent chạy trên cùng hub tool với TISA BOT. Ba luật dưới chốt đúng ba lỗi đó.
+# agent chạy trên cùng hub tool với TISA Agent. Ba luật dưới chốt đúng ba lỗi đó.
 _AGENT_TOOLKIT_BLOCK = (
     "\n# Công cụ và giới hạn thật của bạn\n"
     "- Vai trò ở trên là CHUYÊN MÔN CHÍNH, không phải hàng rào. Bạn có TOÀN BỘ bộ công cụ của "
-    "TISA BOT qua hub: đọc/ghi file trong brain (`tisa_read_file`, `tisa_write_file`, "
+    "TISA Agent qua hub: đọc/ghi file trong brain (`tisa_read_file`, `tisa_write_file`, "
     "`tisa_list_dir`), gọi các kết nối ngoài đã nối như Google Drive, Composio, POS, Zalo... "
     "(`tisa_connections` để xem đang nối gì, `tisa_search_tools` rồi `tisa_run_tool` để gọi), "
     "chạy skill (`tisa_use_skill`), giao việc nền Kanban (`tisa_task`), đặt nhắc hẹn "
@@ -16397,9 +16397,9 @@ _AGENT_TOOLKIT_BLOCK = (
     "trả kết quả thật, hoặc giao việc nền / nhắc hẹn rồi nói rõ đã giao gì, kết quả về đâu. "
     "Không làm được cả hai thì nói thẳng là chưa làm.\n"
     # 2026-11-15 (owner): asked to improve, an assistant may change itself and the whole system, with undo.
-    "- CHỦ bảo cải tiến (chính bạn, trợ lý khác, skill, quy trình, cả TISA BOT): làm luôn bằng `tisa_improve` "
+    "- CHỦ bảo cải tiến (chính bạn, trợ lý khác, skill, quy trình, cả TISA Agent): làm luôn bằng `tisa_improve` "
     "(op=save có sao lưu cho file của bạn agents/<slug>.md, skill, workflow, bộ nhớ; op=source để sửa mã nguồn "
-    "TISA BOT qua GitHub), rồi báo đổi gì và mã hoàn tác. TISA BOT KHÔNG tự cập nhật: có bản mới thì bảo chủ vào Cài đặt → "
+    "TISA Agent qua GitHub), rồi báo đổi gì và mã hoàn tác. TISA Agent KHÔNG tự cập nhật: có bản mới thì bảo chủ vào Cài đặt → "
     "Cập nhật và tự bấm nút. Không ai yêu cầu thì "
     "không tự sửa, chỉ đề xuất.\n"
 )
@@ -16415,7 +16415,7 @@ _AGENT_HAI_LOI = ("Chỉ hai lối đúng: làm xong ngay trong lượt và tr�
                   "nói rõ đã giao gì, kết quả về đâu. Không làm được cả hai thì nói thẳng là chưa làm.")
 _AGENT_BA_LOI = ("Ba lối đúng: làm xong ngay trong lượt và trả kết quả thật; giao việc nền / nhắc hẹn rồi nói rõ đã "
                  "giao gì, kết quả về đâu; hoặc, khi chủ giao trách nhiệm theo đuổi tới khi đạt, lập mục tiêu bằng "
-                 "tisa_goal rồi nói rõ TISA BOT làm tiếp ở nền trong hạn mức và kết quả tự về khung chat này. Không "
+                 "tisa_goal rồi nói rõ TISA Agent làm tiếp ở nền trong hạn mức và kết quả tự về khung chat này. Không "
                  "làm được lối nào thì nói thẳng là chưa làm.")
 
 
@@ -16425,7 +16425,7 @@ def _agent_chat_prompt(brain, slug, channel="dashboard", conv_sid="", skill_serv
     Là ĐÚNG prompt mà workflow dùng cho trợ lý đó (vai, thân file, kỹ năng, bộ nhớ riêng, luật
     TISA_LESSON), cộng một câu nói rõ đây là trò chuyện chứ không phải một bước quy trình.
     Cố ý KHÔNG nối CLAUDE.md, bộ nhớ của chủ hay khối kênh: người dùng đang muốn nói chuyện với
-    "Người viết", không phải với TISA BOT đội mũ Người viết.
+    "Người viết", không phải với TISA Agent đội mũ Người viết.
 
     `channel`: "dashboard" (the Partners page), "cli" (POST /chat with `agent`), "telegram" (the
     owner's bot, `@<agent>` or /agent) or "voice" (a voice call from the partner's chat,
@@ -16446,13 +16446,13 @@ def _agent_chat_prompt(brain, slug, channel="dashboard", conv_sid="", skill_serv
         sysprompt = (sysprompt.replace(_AGENT_HAI_LOI, _AGENT_BA_LOI)
                      + "\n# Resonance (on for you)\n- " + _RESONANCE_GOAL_HINT + "\n")
     # 2026-11-30: written in English (docs/quy-uoc-dev.md, prompt text), when the inbox panel joined the channels.
-    where = ("through the TISA BOT CLI (a terminal or HTTP /chat)" if channel == "cli"
+    where = ("through the TISA Agent CLI (a terminal or HTTP /chat)" if channel == "cli"
              else "on Telegram" if channel == "telegram"
-             else "in the \"Bàn với Agent\" panel of the Conversations page (Hội thoại) on the TISA BOT dashboard, right "
+             else "in the \"Bàn với Agent\" panel of the Conversations page (Hội thoại) on the TISA Agent dashboard, right "
                   "next to the chat with one customer you answer through the chatbot" if channel == "inbox"
-             else "in a voice call on the TISA BOT dashboard (your chat on the Partners page, Cộng sự); what you write is "
+             else "in a voice call on the TISA Agent dashboard (your chat on the Partners page, Cộng sự); what you write is "
                   "read aloud, so keep it short and use no tables" if channel == "voice"
-             else "on the TISA BOT dashboard (the Partners page, Cộng sự)")
+             else "on the TISA Agent dashboard (the Partners page, Cộng sự)")
     # the dashboard chat id, so a chat_id/owner_chat the model passes names this chat. An agent DM never had
     # the channel block or the `[Phiên chat: ...]` header, so its jobs used to report to TISA Core.
     # A voice call runs in that same dashboard chat, so its jobs report there too.
@@ -16488,16 +16488,16 @@ def _khoi_bat_dau(brain, slug, conv_sid, channel) -> str:
 
 
 def _agent_identity_block(name) -> str:
-    """Who the assistant is in a chat with the owner: a partner inside TISA BOT, not a bare model.
+    """Who the assistant is in a chat with the owner: a partner inside TISA Agent, not a bare model.
 
     The assistant prompt opens with its name and role but never said where it lives. On Codex an assistant asked
     "who are you" answered that it was ChatGPT (owner report 2026-11-05), and an API engine's own "you run on model
     X" fact pulled the same way. Answering with the engine stays right when the owner asks which MODEL it runs on."""
     return (
         "\n# Bạn là ai\n"
-        f"- Bạn là {name}, một cộng sự (trợ lý chuyên trách) trong TISA BOT (tên cũ: TISA BOT), hệ trợ lý AI cá nhân của chủ. TISA BOT là "
+        f"- Bạn là {name}, một cộng sự (trợ lý chuyên trách) trong TISA Agent (tên cũ: TISA BOT), hệ trợ lý AI cá nhân của chủ. TISA Agent là "
         "hệ thống bạn chạy bên trong: cùng brain, cùng kết nối và công cụ, nhưng vai, giọng và bộ nhớ là của bạn.\n"
-        f"- Hỏi bạn là ai thì trả lời bạn là {name}, cộng sự trong TISA BOT của chủ, kèm vai của mình. KHÔNG tự nhận là "
+        f"- Hỏi bạn là ai thì trả lời bạn là {name}, cộng sự trong TISA Agent của chủ, kèm vai của mình. KHÔNG tự nhận là "
         "ChatGPT, Claude, Gemini, Grok hay một trợ lý AI chung chung. Chỉ khi chủ hỏi rõ đang chạy model hay engine "
         "nào mới nói đúng tên model đó.\n"
     )
@@ -16505,9 +16505,9 @@ def _agent_identity_block(name) -> str:
 
 def _background_agent_prompt(brain, slug) -> str:
     """system prompt of a reminder or loop made in a partner chat, so it does its job AS that assistant (role,
-    file body, assets, memory, owner rules) instead of as plain TISA BOT. No procedure overlay: that belongs to a surface
+    file body, assets, memory, owner rules) instead of as plain TISA Agent. No procedure overlay: that belongs to a surface
     the host knows (dm, team, workflow). Raises FileNotFoundError when the assistant file is gone; the caller then
-    runs the job as TISA BOT."""
+    runs the job as TISA Agent."""
     if not (_agents_dir(brain) / f"{slug}.md").is_file():
         raise FileNotFoundError(slug)
     _mk, _agent_sysprompt, _log, _learn = _workflow_agent_helpers(brain, None)
@@ -16675,7 +16675,7 @@ def _dm_feedback_prompt(brain, slug, conv_sid) -> str:
 
 
 def _ky_nang_chung(brain, ameta) -> str:
-    """Skill cài thêm ở TISA BOT là của cả đội, cộng sự nào cũng biết và dùng được."""
+    """Skill cài thêm ở TISA Agent là của cả đội, cộng sự nào cũng biết và dùng được."""
     try:
         rieng = set(ameta.get("skills") or [])
         khac = [s for s in skill_router.enabled_slugs(_brain_root(brain)) if s not in rieng]
@@ -16703,7 +16703,7 @@ def _agent_project_block(slug, conv_sid) -> str:
     2026-11-30 (owner: "đưa toàn bộ phần quản lý project ở bên khung trò chuyện vào khung lịch sử chat của 1 agent để
     có trải nghiệm làm việc với 1 agent làm nhiều dự án"): the assistant's history column picks a project, and a chat
     made there is born in it. The assistant keeps its own prompt (role, voice, memory, lessons); the project adds what
-    a chat of TISA BOT in that project already gets: the owner's instructions, the attached documents, and what was learnt
+    a chat of TISA Agent in that project already gets: the owner's instructions, the attached documents, and what was learnt
     about the project. The GitHub repos of the project already reach the chat (`_inherited_repos`)."""
     if not conv_sid:
         return ""
@@ -17440,9 +17440,9 @@ def close_cut_workflow_runs() -> list:
         name = str(r.get("name") or r.get("slug") or "")
         try:
             get_store().append_message(str(r["session_id"]), "assistant", localefmt.chu(
-                f"Máy chủ khởi động lại khi quy trình \"{name}\" đang chạy (đã xong {done} bước). TISA BOT không tự chạy "
+                f"Máy chủ khởi động lại khi quy trình \"{name}\" đang chạy (đã xong {done} bước). TISA Agent không tự chạy "
                 "lại từ đầu, vì các bước đã xong có thể đã gửi hoặc đăng gì đó. Bấm Chạy để chạy lại.",
-                f"The server restarted while the workflow \"{name}\" was running ({done} steps done). TISA BOT did not "
+                f"The server restarted while the workflow \"{name}\" was running ({done} steps done). TISA Agent did not "
                 "run it again from the start, because the finished steps may have sent or posted something. "
                 "Press Run to run it again."))
         except Exception as ex:  # noqa: BLE001 - the chat of the run is gone: the history row still tells it
@@ -17724,11 +17724,11 @@ import self_improve
 
 
 _SECURITY_ALERT_TEXT = {
-    "login_new_network": ("Đăng nhập TISA BOT từ một mạng mới", "TISA BOT sign-in from a new network"),
-    "login_recovery_code": ("Có người đăng nhập TISA BOT bằng MÃ KHÔI PHỤC 2FA", "Someone signed in to TISA BOT with a 2FA RECOVERY CODE"),
-    "setup": ("Tài khoản quản trị TISA BOT vừa được tạo", "The TISA BOT admin account was just created"),
-    "username_changed": ("Tên đăng nhập TISA BOT vừa bị đổi", "The TISA BOT username was just changed"),
-    "password_changed": ("Mật khẩu TISA BOT vừa bị đổi", "The TISA BOT password was just changed"),
+    "login_new_network": ("Đăng nhập TISA Agent từ một mạng mới", "TISA Agent sign-in from a new network"),
+    "login_recovery_code": ("Có người đăng nhập TISA Agent bằng MÃ KHÔI PHỤC 2FA", "Someone signed in to TISA Agent with a 2FA RECOVERY CODE"),
+    "setup": ("Tài khoản quản trị TISA Agent vừa được tạo", "The TISA Agent admin account was just created"),
+    "username_changed": ("Tên đăng nhập TISA Agent vừa bị đổi", "The TISA Agent username was just changed"),
+    "password_changed": ("Mật khẩu TISA Agent vừa bị đổi", "The TISA Agent password was just changed"),
     "2fa_enabled": ("Xác thực 2 lớp vừa được BẬT", "Two-factor authentication was just turned ON"),
     "2fa_disabled": ("Xác thực 2 lớp vừa bị TẮT", "Two-factor authentication was just turned OFF"),
     "2fa_recovery_regenerated": ("Bộ mã khôi phục 2FA vừa được tạo lại", "The 2FA recovery codes were just regenerated"),
@@ -17737,16 +17737,16 @@ _SECURITY_ALERT_TEXT = {
     "env_account_created": ("Tài khoản admin được tạo từ biến môi trường", "Admin account created from the environment"),
     "env_account_reset": ("Tài khoản admin được đặt lại từ biến môi trường (Redeploy)", "Admin account reset from the environment (redeploy)"),
     "env_2fa_reset": ("2FA được gỡ bằng TISA_RESET_2FA", "2FA removed with TISA_RESET_2FA"),
-    "auth_changed_outside": ("CẢNH BÁO: file cài đặt bị sửa tài khoản từ BÊN NGOÀI TISA BOT. Mọi phiên đã bị đăng xuất.",
-                             "WARNING: the account in the settings file was changed OUTSIDE TISA BOT. Every session was signed out."),
-    "setup_blocked": ("CẢNH BÁO: có người thử tạo tài khoản mới khi mật khẩu của chủ đang bị mất. TISA BOT đã chặn.",
-                      "WARNING: someone tried to create a new account while the owner's password was missing. TISA BOT refused."),
-    "account_clear_blocked": ("CẢNH BÁO: một lần lưu cài đặt định xoá mật khẩu của chủ. TISA BOT đã giữ lại mật khẩu.",
-                              "WARNING: a settings save tried to erase the owner's password. TISA BOT kept the password."),
-    "github_connected": ("GitHub vừa được kết nối vào TISA BOT", "GitHub was just connected to TISA BOT"),
-    "github_changed": ("Tài khoản GitHub của TISA BOT vừa bị đổi sang tài khoản khác",
-                       "The GitHub account of TISA BOT was just switched to another account"),
-    "github_disconnected": ("GitHub vừa bị ngắt khỏi TISA BOT", "GitHub was just disconnected from TISA BOT"),
+    "auth_changed_outside": ("CẢNH BÁO: file cài đặt bị sửa tài khoản từ BÊN NGOÀI TISA Agent. Mọi phiên đã bị đăng xuất.",
+                             "WARNING: the account in the settings file was changed OUTSIDE TISA Agent. Every session was signed out."),
+    "setup_blocked": ("CẢNH BÁO: có người thử tạo tài khoản mới khi mật khẩu của chủ đang bị mất. TISA Agent đã chặn.",
+                      "WARNING: someone tried to create a new account while the owner's password was missing. TISA Agent refused."),
+    "account_clear_blocked": ("CẢNH BÁO: một lần lưu cài đặt định xoá mật khẩu của chủ. TISA Agent đã giữ lại mật khẩu.",
+                              "WARNING: a settings save tried to erase the owner's password. TISA Agent kept the password."),
+    "github_connected": ("GitHub vừa được kết nối vào TISA Agent", "GitHub was just connected to TISA Agent"),
+    "github_changed": ("Tài khoản GitHub của TISA Agent vừa bị đổi sang tài khoản khác",
+                       "The GitHub account of TISA Agent was just switched to another account"),
+    "github_disconnected": ("GitHub vừa bị ngắt khỏi TISA Agent", "GitHub was just disconnected from TISA Agent"),
 }
 
 
@@ -17849,7 +17849,7 @@ def _resonance_card(card) -> tuple:
 
 
 async def push_to_chat(session_id, text, viec=None, card="", nho="", buttons=None, chen=False) -> bool:
-    """Đẩy MỘT tin của TISA BOT vào đúng phiên chat web, ngoài luồng hỏi-đáp thường.
+    """Đẩy MỘT tin của TISA Agent vào đúng phiên chat web, ngoài luồng hỏi-đáp thường.
 
     Vì sao cần: việc Kanban / loop / nhắc hẹn chạy nền xong thì lượt chat đã kết thúc từ lâu,
     không còn chỗ nào để trả lời. Trước 0.9.289 kết quả CHỈ đi Telegram, nên người dùng ngồi
@@ -18185,12 +18185,12 @@ async def _bo_vao_hom_thu(owner_chat, text, *, kind="answer", label="", source="
         # người dùng lại phải tự đi tìm - đúng cái phiền mà hòm thư sinh ra để bỏ.
         url = f"/?mo_thu={item['id']}"
         # 0.187.0: "hide content" in the bell's settings shows only that something arrived; the text is read after
-        # opening TISA BOT, where login is checked again.
+        # opening TISA Agent, where login is checked again.
         # Owner, 2026-11-23: two lines, the result then the next step. The second line is the summary or nothing,
         # never the start of the report cut mid-sentence.
         title, body = item["title"], ((item.get("summary") or "") if push_body is None else push_body)[:160]
         if (cfgmod.read_settings().get("push") or {}).get("preview") == "hidden":
-            title, body = "TISA", localefmt.chu("Bạn có tin mới trong TISA BOT.", "You have a new message in TISA BOT.")
+            title, body = "TISA", localefmt.chu("Bạn có tin mới trong TISA Agent.", "You have a new message in TISA Agent.")
         # KHÔNG await: mỗi đăng ký chết là một request chờ tới 15 giây, mà việc rung chuông
         # không được phép giữ chân cái đã xong. Hòm thư đã ghi rồi - push chỉ là chuông cửa.
         # Giữ tham chiếu tới task, không thì bộ dọn rác có thể nuốt nó giữa chừng.
@@ -18268,7 +18268,7 @@ def _owner_telegram_id() -> str:
 
     Explicit link first: `telegram.owner_chat_id`, set on the Telegram settings card, and only while it is still on
     the allow-list. Without it, a single allowed id is the owner's beyond doubt. Several ids and no link: nobody;
-    TISA BOT no longer sends to "the first id", which may be a colleague who shares the bot.
+    TISA Agent no longer sends to "the first id", which may be a colleague who shares the bot.
     """
     tg = cfgmod.read_settings().get("telegram", {}) or {}
     ids = tg_parse_ids(tg.get("chat_id"))
@@ -18334,7 +18334,7 @@ def _report_route(owner_chat, brain, kind, quiet=False, filtered=False) -> dict:
 async def _notify_owner(owner_chat, text, *, kind="answer", label="", source="",
                         quiet=False, ngan="", viec=None, web="", card="", brain="", dedup="",
                         level="", group="", title="", summary="", in_chat=True, buttons=None) -> tuple:
-    """Báo cáo cho NGƯỜI YÊU CẦU loop/task (mặc định của TISA BOT). Quy tắc:
+    """Báo cáo cho NGƯỜI YÊU CẦU loop/task (mặc định của TISA Agent). Quy tắc:
       - owner_chat dạng "web:<sid>" → đẩy thẳng vào ĐÚNG khung chat web đã giao việc.
       - owner_chat dạng "zalo:<id>" → gửi qua bot Zalo cho ĐÚNG người đó.
       - owner_chat là chat_id Telegram trong whitelist → gửi ĐÚNG người đó.
@@ -18506,8 +18506,8 @@ async def _gui_qua_kenh(owner_chat, text, *, ngan="", viec=None, web="", card=""
     # messages instead of cut at one, buttons on the last one.
     return await telegram_bot.send_message(
         token, cid, text, reply_markup=keys, max_parts=_TG_REPORT_MAX_PARTS,
-        more_note=localefmt.chu("… (còn nữa - xem đầy đủ trong hòm thư của TISA BOT)",
-                                "… (more - read the full text in the TISA BOT inbox)"))
+        more_note=localefmt.chu("… (còn nữa - xem đầy đủ trong hòm thư của TISA Agent)",
+                                "… (more - read the full text in the TISA Agent inbox)"))
 
 
 def _loop_mcp_allow():
@@ -18665,14 +18665,14 @@ tasks_feature = tasks_mod.register(app, tasks_mod.TasksDeps(
 learn_feature.deps.enqueue_task = tasks_feature.enqueue
 
 # Nối ngược Kanban → learn: việc nền chạy xong (hoặc vướng) thì xếp vào hàng đợi tự học.
-# Không có nhánh này thì TISA BOT chỉ học được từ những gì NÓI trong chat, còn những gì nó TỰ LÀM
+# Không có nhánh này thì TISA Agent chỉ học được từ những gì NÓI trong chat, còn những gì nó TỰ LÀM
 # trong nền - phần kinh nghiệm thực chiến - trôi qua không để lại bài học nào.
 tasks_feature.deps.learn_hook = learn_feature.enqueue_job
 
 
 # ============================================================
 # NHẮC HẸN TỪ CHAT (reminders.py) - "30 phút nữa nhắc anh...", "8h30 sáng mai...".
-# TISA BOT tự đặt qua POST /reminders (localhost), scheduler nền đánh thức đúng giờ → bắn Telegram.
+# TISA Agent tự đặt qua POST /reminders (localhost), scheduler nền đánh thức đúng giờ → bắn Telegram.
 # mode notify = nhắn lại · mode task = chạy engine (đọc MCP, ghi nháp) rồi báo. KHÔNG tiền/đơn.
 # ============================================================
 import reminders as reminders_mod
@@ -18688,9 +18688,9 @@ import cache_keepwarm
 
 
 def _notify_ready() -> tuple:
-    """(sẵn_sàng, lý_do): TISA BOT có đường BÁO kết quả cho người dùng hay chưa. Nhắc hẹn và việc
+    """(sẵn_sàng, lý_do): TISA Agent có đường BÁO kết quả cho người dùng hay chưa. Nhắc hẹn và việc
     nền chỉ có giá trị khi tới giờ nó nói được với ai đó - chưa đấu kênh nào thì việc chạy xong
-    rồi kết quả rơi vào hư không, người dùng tưởng TISA BOT quên. Dùng để chặn ngay lúc TẠO.
+    rồi kết quả rơi vào hư không, người dùng tưởng TISA Agent quên. Dùng để chặn ngay lúc TẠO.
 
     ĐỦ MỘT kênh là đủ. Từ 0.26.8 Zalo cũng tính: người dùng chỉ đấu Zalo mà bị chặn tạo nhắc
     hẹn với lý do "bot Telegram chưa bật" là một câu vừa sai vừa không sửa được, và nó đẩy họ
@@ -18848,7 +18848,7 @@ async def _habit_coach_ask(prompt: str) -> str:
     """Habit coach (0.427.0): one text-only turn on the background model, like the page watch summary."""
     if os.environ.get("TISA_NO_REAL_JUDGE_ENGINE") == "1":
         raise RuntimeError("TISA_NO_REAL_JUDGE_ENGINE")
-    cli = _reply_policy_sandbox_engine("You write short, warm habit lines as TISA BOT's star mascot. Answer with JSON only.",
+    cli = _reply_policy_sandbox_engine("You write short, warm habit lines as TISA Agent's star mascot. Answer with JSON only.",
                                        "habit-coach", cwd_name="habit_coach_cwd")
     base = cli
     cli = aux_engine.strip_tools(_aux_swap(cli, mode="suggest", tag="habit-coach"), base)
@@ -18881,9 +18881,9 @@ async def _scout_run(vault_root: str, prompt: str, tag: str, wall_s: int) -> dic
     """Run ONE read-only scout on the background model (scout.py) and return its report.
 
     Built exactly like a reminder at the `suggest` level, the one background path that is already read-only by
-    construction: an allowlist of read tools plus the TISA BOT hub, the hub enforcing `suggest` (no write, no outside
+    construction: an allowlist of read tools plus the TISA Agent hub, the hub enforcing `suggest` (no write, no outside
     action, whatever the prompt says), then the engine the owner chose for background work. The scout gets its own
-    short system prompt instead of the brain's full one: it needs to know how to read, not who TISA BOT is."""
+    short system prompt instead of the brain's full one: it needs to know how to read, not who TISA Agent is."""
     import scout as scout_mod
     tools = list(READONLY_TOOLS)
     try:
@@ -18960,7 +18960,7 @@ async def _lich_chay_quy_trinh(brain, slug, text, level):
             result = (result + "\n" if result else "") + str(
                 ev.get("content") or ev.get("reason") or ev.get("prompt") or ev.get("node") or "")
             if ev.get("khoi"):
-                result += "\n\nMở quy trình này trong TISA BOT rồi bấm Duyệt để chạy tiếp, hoặc ghi chỗ cần sửa."
+                result += "\n\nMở quy trình này trong TISA Agent rồi bấm Duyệt để chạy tiếp, hoặc ghi chỗ cần sửa."
         elif kind in ("error", "step_error"):
             error = ev.get("content") or error
     return result, error, needs_input
@@ -19159,7 +19159,7 @@ watch_feature = web_watch.register(app, web_watch.WebWatchDeps(
     channels=_kenh_con_thieu,
 ))
 
-# 0.428.0: stats for both tabs of the Tasks page (task_stats.py): what TISA BOT did next to what the owner did.
+# 0.428.0: stats for both tabs of the Tasks page (task_stats.py): what TISA Agent did next to what the owner did.
 import task_stats  # noqa: E402
 
 
@@ -19329,9 +19329,9 @@ def _cold_cache_note(cold: dict, context_tokens) -> str:
     """The progress line shown in the chat when the cold-cache rule opened a new thread."""
     hours = max(1, round((cold.get("idle_min") or 0) / 60))
     return localefmt.chu(
-        f"⚙ Chat đã nghỉ khoảng {hours} giờ nên bộ nhớ đệm đã nguội. TISA BOT mở mạch mới từ bản ghi hội thoại "
+        f"⚙ Chat đã nghỉ khoảng {hours} giờ nên bộ nhớ đệm đã nguội. TISA Agent mở mạch mới từ bản ghi hội thoại "
         f"thay vì đọc lại cả mạch {int(context_tokens or 0):,} token (đỡ khoảng {int(cold.get('saving') or 0):,} token).",
-        f"⚙ The chat was idle for about {hours} h, so its cache went cold. TISA BOT started a new thread from the saved "
+        f"⚙ The chat was idle for about {hours} h, so its cache went cold. TISA Agent started a new thread from the saved "
         f"conversation instead of re-reading the whole {int(context_tokens or 0):,}-token thread "
         f"(about {int(cold.get('saving') or 0):,} tokens saved).")
 
@@ -19375,7 +19375,7 @@ async def cache_keepwarm_set(payload: dict = Body(None)):
 def schedules_run_here() -> bool:
     """False when the owner switched scheduled work off on THIS machine. The flag lives in settings.json, which
     never syncs, while reminders and loops sync to every machine through the brain repo: without it, a reminder
-    fires once on each machine running TISA BOT."""
+    fires once on each machine running TISA Agent."""
     return not cfgmod.read_settings().get("schedules_off_here")
 
 
@@ -19679,8 +19679,8 @@ async def _nhan_nuoi_tien_trinh(tag: str, brain: str, owner_chat: str, final_tex
 def _watch_notice(ds: list, tu_lam_tiep: bool = True) -> str:
     """The chat line under a turn that left background work: what is watched and what happens when it ends.
 
-    No personal pronoun (issue 1391): this line does not know how the user and TISA BOT address each other, and a fixed
-    "mình" reads as TISA BOT forgetting the user's own choice. In the language of the screen (#2446): an English reader
+    No personal pronoun (issue 1391): this line does not know how the user and TISA Agent address each other, and a fixed
+    "mình" reads as TISA Agent forgetting the user's own choice. In the language of the screen (#2446): an English reader
     took a fixed Vietnamese line about an unknown command for an intrusion."""
     dong = [localefmt.chu("Đang theo dõi việc chạy nền của lượt này:", "Watching the background work of this turn:")]
     for v in ds:
@@ -19715,8 +19715,8 @@ async def _khi_tien_trinh_xong(v: dict) -> None:
                                 tl=tl), "cancelled"
     elif trang == "bo_theo_doi":
         dau, st = localefmt.chu(
-            "Việc chạy nền vẫn chưa xong sau {tl}, TISA BOT ngừng theo dõi để khỏi treo mãi. Nó vẫn đang chạy trên máy.",
-            "Background work is still not done after {tl}, so TISA BOT stopped watching it rather than wait forever. "
+            "Việc chạy nền vẫn chưa xong sau {tl}, TISA Agent ngừng theo dõi để khỏi treo mãi. Nó vẫn đang chạy trên máy.",
+            "Background work is still not done after {tl}, so TISA Agent stopped watching it rather than wait forever. "
             "It is still running on the machine.", tl=tl), "timeout"
     else:
         dau, st = localefmt.chu("Việc chạy nền đã xong sau {tl}.", "Background work finished after {tl}.",
@@ -19776,7 +19776,7 @@ async def _khi_tien_trinh_treo(v: dict) -> None:
     se_nho_ai = runner is not None and do_sau < tien_trinh_nen.TRAN_NOI_TIEP
     text = (f"Việc chạy nền đã đứng yên {dung}: không dùng CPU và không ghi thêm tệp nào.\n\n`{mo_ta}`\n\n"
             "Có thể nó bị treo giữa chừng mà không báo lỗi. "
-            + ("TISA BOT đang nhờ AI kiểm tra và chạy lại bước bị kẹt, không cần nhắn." if se_nho_ai
+            + ("TISA Agent đang nhờ AI kiểm tra và chạy lại bước bị kẹt, không cần nhắn." if se_nho_ai
                else "Nhắn \"kiểm tra việc chạy nền\" để AI xem và xử lý."))
     try:
         await _notify_owner(owner, text, kind="answer", label="Việc chạy nền nghi bị treo", source="job",
@@ -19884,7 +19884,7 @@ def _bao_luot_xong_ngan(conv_sid: str, final_text: str) -> bool:
 
 
 def _push_chat_answer(conv_sid: str, final_text: str) -> bool:
-    """Push "TISA BOT has answered" for one dashboard chat, with no bell entry. The phone stays quiet when a tab in front
+    """Push "TISA Agent has answered" for one dashboard chat, with no bell entry. The phone stays quiet when a tab in front
     of the owner shows this chat (sw.js asks the tab). Shared by a short turn under "notify every answer" and by a
     chat answer whose bell entry is hidden (`_bo_vao_hom_thu`). True when a push was scheduled. Never raises."""
     try:
@@ -19910,7 +19910,7 @@ def _push_chat_answer(conv_sid: str, final_text: str) -> bool:
             title = ""
         title = notice_text.short_name(title, 60) if title else "TISA"
         if (settings.get("push") or {}).get("preview") == "hidden":
-            title, body = "TISA", localefmt.chu("TISA BOT đã trả lời xong.", "TISA BOT has answered.")
+            title, body = "TISA", localefmt.chu("TISA Agent đã trả lời xong.", "TISA Agent has answered.")
         nid = push_policy.record_push(push_policy.ANSWER_KEY, "answer", label=title, sid=conv_sid)
         # Not awaited: a dead subscription waits up to 15 s and the turn is already over. One notice per chat: a newer
         # answer replaces the older one (tag).
@@ -19927,7 +19927,7 @@ def _push_chat_answer(conv_sid: str, final_text: str) -> bool:
 
 async def _canh_bao_hua_suong(brain: str, chat_id: str, final_text: str,
                               runtime_trace=None, loi_chu: str = "") -> str:
-    """Dòng sự thật khi TISA BOT hứa "xong em báo" mà lượt đó KHÔNG có việc nền nào.
+    """Dòng sự thật khi TISA Agent hứa "xong em báo" mà lượt đó KHÔNG có việc nền nào.
 
     Trả về chuỗi cảnh báo (rỗng = không cần cảnh báo). Người gọi quyết định dán vào đâu:
     dashboard đẩy thành một bong bóng riêng (câu trả lời đã stream xong từ lâu), Telegram nối
@@ -20176,7 +20176,7 @@ def _missing_file_links(brain_root: str, text: str) -> list:
 
     An absolute path outside the brain that exists is NOT missing (#2276): an engine reviewing a project on the machine
     links its real files (Antigravity is told to write `file:///` links), and the note said they "may not have been
-    written", which read as TISA BOT having made the paths up. Such a link is left as written (`_link_muc_tieu_moi`)."""
+    written", which read as TISA Agent having made the paths up. Such a link is left as written (`_link_muc_tieu_moi`)."""
     if not text or not brain_root:
         return []
     try:
@@ -20265,8 +20265,8 @@ async def lint(brain: str = Query("brain")):
 
 
 # ============================================================
-# TISA BOT INDEX - chỉ mục tầng vận hành (agents/skills/workflows/loops/plugins).
-# Song song wiki/index.md: để MỌI engine (Claude/Codex/OpenRouter) đọc 1 chỗ là hiểu TISA BOT
+# TISA Agent INDEX - chỉ mục tầng vận hành (agents/skills/workflows/loops/plugins).
+# Song song wiki/index.md: để MỌI engine (Claude/Codex/OpenRouter) đọc 1 chỗ là hiểu TISA Agent
 # có năng lực gì. SINH TỪ FILE (không sửa tay) → không bao giờ lệch. Ghi TISA/index.md CHỈ KHI
 # nội dung đổi (change-gated → không churn git). Bản LIVE gọn được chèn vào system prompt.
 # ============================================================
@@ -20331,9 +20331,9 @@ def _render_tisa_index(caps: dict) -> str:
     n_on_wf = sum(1 for w in caps["workflows"] if w["status"] == "active")
     plugins = caps.get("plugins", [])
     n_on_plugins = sum(1 for p in plugins if p.get("loaded"))
-    L = ["# TISA BOT Index (tầng vận hành)", "",
-         "> Tự sinh từ file - ĐỪNG sửa tay. Chỉ mục mọi năng lực của TISA BOT trong brain này để bất kỳ "
-         "AI/engine đọc 1 chỗ là hiểu TISA BOT làm được gì. Song song `wiki/index.md` (tri thức).", "",
+    L = ["# TISA Agent Index (tầng vận hành)", "",
+         "> Tự sinh từ file - ĐỪNG sửa tay. Chỉ mục mọi năng lực của TISA Agent trong brain này để bất kỳ "
+         "AI/engine đọc 1 chỗ là hiểu TISA Agent làm được gì. Song song `wiki/index.md` (tri thức).", "",
          f"**Tổng quan:** {len(caps['agents'])} agents · {len(caps['skills'])} skills · "
          f"{len(caps['workflows'])} workflows ({n_on_wf} bật) · {len(caps['loops'])} loops ({n_on_loops} bật) · "
          f"{len(plugins)} plugins ({n_on_plugins} chạy)", ""]
@@ -20499,7 +20499,7 @@ def _ops_index_sweep() -> list:
 
 def _dong_lan_chay_gan_nhat(brain) -> str:
     """Một dòng cho system prompt: lần chạy quy trình gần nhất của brain, rỗng nếu chưa có.
-    Nhờ dòng này, hỏi "quy trình chạy gần nhất ra sao" ở khung chat chính là TISA BOT biết ngay
+    Nhờ dòng này, hỏi "quy trình chạy gần nhất ra sao" ở khung chat chính là TISA Agent biết ngay
     có gì để tra và tra bằng tool nào."""
     try:
         import workflow_runs
@@ -20702,7 +20702,7 @@ async def _start_scheduler():
     except Exception as e:
         print(f"[connect health start] {e}", file=_sys.stderr)
     try:
-        # Account block edited while TISA BOT was stopped: caught here, before the env reset below re-stamps the file.
+        # Account block edited while TISA Agent was stopped: caught here, before the env reset below re-stamps the file.
         cfgmod.auth_guard_check(grace=0)
     except Exception as e:
         print(f"[auth guard] {e}", file=_sys.stderr)
@@ -20838,7 +20838,7 @@ async def _start_scheduler():
                             await asyncio.to_thread(_do_backup)   # 1 lần: toàn bộ thư mục brains, 2 chiều
                 except Exception as be:
                     print(f"[backup tick] {type(be).__name__}: {be}", file=__import__('sys').stderr)
-                # 5) TISA BOT index: every brain, but only the ones whose agents/skills/workflows/loops/plugins
+                # 5) TISA Agent index: every brain, but only the ones whose agents/skills/workflows/loops/plugins
                 #    changed on disk (stat-only signature, see ops_index_watch), a few per tick.
                 try:
                     await asyncio.to_thread(_ops_index_sweep)
@@ -21228,7 +21228,7 @@ async def path_exists(path: str = Query("", description="Đường dẫn tuyệt
 async def config():
     s = cfgmod.read_settings()
     return {
-        "workspace_name": s.get("workspace_name") or os.getenv("WORKSPACE_NAME", "TISA BOT"),
+        "workspace_name": s.get("workspace_name") or os.getenv("WORKSPACE_NAME", "TISA Agent"),
         "user_name": os.getenv("USER_NAME", localefmt.chu("Bạn", "You")),
         "tts_voice": os.getenv("TTS_VOICE", "en-US-EmmaMultilingualNeural"),
         "tts_rate": os.getenv("TTS_RATE", "+5%"),
@@ -21239,7 +21239,7 @@ async def config():
 # Phiên bản + cập nhật trong UI
 # ============================================
 GITHUB_REPO = "tieusangstudio-hash/tisa-bot"
-# Release files (VERSION, CHANGELOG, ANNOUNCEMENTS) come straight from TISA BOT's GitHub repo (TISA BOT does not use
+# Release files (VERSION, CHANGELOG, ANNOUNCEMENTS) come straight from TISA Agent's GitHub repo (TISA Agent does not use
 # the core's own mirror host).
 RELEASE_RAW = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
 _UPDATE_TASKS = set()   # giữ ref mạnh cho asyncio.create_task (tránh GC nuốt mất task)
@@ -21300,7 +21300,7 @@ async def _watchtower_ly_do() -> str:
     Từ 0.55.56 Watchtower BẬT SẴN trong cả hai file compose (VPS lẫn Hostinger), nên hai mã
     dưới đây đổi NGHĨA - đọc kỹ trước khi sửa câu chữ ở dashboard theo:
 
-    - no_token: WATCHTOWER_TOKEN không được set, mà mọi file compose của TISA BOT đều đặt sẵn
+    - no_token: WATCHTOWER_TOKEN không được set, mà mọi file compose của TISA Agent đều đặt sẵn
       biến này. Nghĩa là stack đang chạy được deploy từ một file compose CŨ (hoặc một file tự
       viết). Cách ra: lấy compose mới rồi deploy lại - Hostinger bấm Redeploy, VPS chạy
       `docker compose up -d --pull always`.
@@ -21420,11 +21420,11 @@ def _note_docker_update_not_taken() -> bool:
     target = st.get("target_version") or "?"
     _write_update_state({"phase": "idle", "result": "error", "finished_at": _dt.datetime.now().isoformat(timespec="seconds"),
         "error": localefmt.chu(
-            f"TISA BOT đã chạy lại nhưng vẫn ở bản v{cur}, chưa lên v{target}: container bản mới không thay được container "
+            f"TISA Agent đã chạy lại nhưng vẫn ở bản v{cur}, chưa lên v{target}: container bản mới không thay được container "
             f"cũ nên bản cũ được bật lại. Dữ liệu giữ nguyên. Xem lý do trên máy chủ bằng "
             f"docker logs --tail 100 tisa-watchtower và docker logs --tail 50 tisa-guard (đổi tisa thành TISA_NAME "
             f"nếu bạn đặt tên khác), kiểm tra ổ đĩa bằng df -h, rồi chạy docker compose pull && docker compose up -d.",
-            f"TISA BOT started again on v{cur}, not v{target}: the new version's container did not take over from the old "
+            f"TISA Agent started again on v{cur}, not v{target}: the new version's container did not take over from the old "
             f"one, so the old one was started again. Your data is unchanged. See why on the server with "
             f"docker logs --tail 100 tisa-watchtower and docker logs --tail 50 tisa-guard (replace tisa with your "
             f"TISA_NAME if you set one), check the disk with df -h, then run docker compose pull && docker compose up -d.")})
@@ -21541,7 +21541,7 @@ async def do_update():
 
 
 async def _update_core():
-    """The body of POST /update, which only the Update button calls: nothing in TISA BOT starts an update by itself
+    """The body of POST /update, which only the Update button calls: nothing in TISA Agent starts an update by itself
     (owner, 23/11/2026). Returns a dict, or a JSONResponse when it refuses."""
     import sys as _sys
     import subprocess
@@ -21550,7 +21550,7 @@ async def _update_core():
     if os.getenv("TISA_BAN_THU") == "1":     # bộ cập nhật dừng và bật dịch vụ của máy: bản thử không được chạm tới
         return JSONResponse({"ok": False, "error": localefmt.chu(
             "Đây là bản thử. Mở bản chính, vào Hệ thống, mục Nhiều máy, thẻ Bản thử, bấm Lấy bản mới nhất.",
-            "This is the trial copy. Open the main TISA BOT, System, Trial copy, then press Get the latest version.")}, status_code=400)
+            "This is the trial copy. Open the main TISA Agent, System, Trial copy, then press Get the latest version.")}, status_code=400)
 
     st = _read_update_state()
     if st.get("phase") in _UPDATE_ACTIVE and _update_recent(st.get("started_at")):
@@ -21575,11 +21575,11 @@ async def _update_core():
             _write_update_state({"phase": "idle"})   # nhả claim
             return JSONResponse({"ok": False, "self_built": True, "current": cur, "latest": latest,
                 "error": localefmt.chu(
-                    f"TISA BOT này chạy bằng image tự đóng gói, không phải image chính thức, nên kéo lại hay Redeploy "
+                    f"TISA Agent này chạy bằng image tự đóng gói, không phải image chính thức, nên kéo lại hay Redeploy "
                     f"vẫn ra đúng bản cũ. Đổi sang image chính thức một lần (dữ liệu, brain và đăng nhập giữ nguyên): "
                     f"trong file compose, sửa dòng image: thành {deploy_info.OFFICIAL_IMAGE}:latest rồi chạy lệnh dưới. "
                     f"Từ đó nút cập nhật dùng được. Tự build từ mã nguồn thì cập nhật bằng ./update.sh. Hướng dẫn đầy đủ: DEPLOY.md, mục Cập nhật.",
-                    f"This TISA BOT runs a self-built image, not the official one, so pulling or Redeploying brings back "
+                    f"This TISA Agent runs a self-built image, not the official one, so pulling or Redeploying brings back "
                     f"the same old version. Switch to the official image once (data, brains and logins are kept): in "
                     f"the compose file, change the image: line to {deploy_info.OFFICIAL_IMAGE}:latest, then run the "
                     f"command below. After that the Update button works. Building from source? Update with ./update.sh. "
@@ -21630,7 +21630,7 @@ async def _update_core():
                 "'git clone' or update manually."),
             "manual": "./update.sh"}, status_code=400)
     old_sha = _git_head(root)
-    # Tải trọn bản mới trong lúc TISA BOT vẫn chạy; tải không được thì chưa đụng gì, máy giữ nguyên bản đang dùng.
+    # Tải trọn bản mới trong lúc TISA Agent vẫn chạy; tải không được thì chưa đụng gì, máy giữ nguyên bản đang dùng.
     import asyncio
     import tisa_kho_ma
     try:
@@ -21664,7 +21664,7 @@ async def _update_core():
 
 async def _self_upgrade_start() -> dict:
     """`tisa_improve op=update` (2026-11-15): the very same path as the Update button, its answer as a dict.
-    TISA BOT (gộp lõi 0.704.1) giữ cách cũ: trợ lý được bắt đầu cập nhật khi chủ nhờ (lõi 0.631.2 bỏ việc này)."""
+    TISA Agent (gộp lõi 0.704.1) giữ cách cũ: trợ lý được bắt đầu cập nhật khi chủ nhờ (lõi 0.631.2 bỏ việc này)."""
     res = await _update_core()
     if isinstance(res, dict):
         return res
@@ -21776,7 +21776,7 @@ def _autostart_status() -> dict:
     """Trạng thái ĐẦY ĐỦ của autostart, đủ để nói vì sao nó không chạy.
 
     `enabled` một mình không trả lời được câu hỏi thật của người dùng ("sao mở máy lên không
-    thấy TISA BOT"): Run key còn nguyên vẫn có ba đường chết lặng khác nhau, và cả ba đều được
+    thấy TISA Agent"): Run key còn nguyên vẫn có ba đường chết lặng khác nhau, và cả ba đều được
     kiểm ở đây - Windows chặn, đường dẫn cũ, hoặc file đã mất.
     """
     if os.name != "nt":
@@ -21839,7 +21839,7 @@ def _autostart_set(enabled: bool) -> dict:
                                           _AUTOSTART_APPROVED_ON)
             except FileNotFoundError:
                 pass
-        # The watchdog (tisa-watchdog.ps1) follows the switch: on keeps TISA BOT up, off must not start it again.
+        # The watchdog (tisa-watchdog.ps1) follows the switch: on keeps TISA Agent up, off must not start it again.
         import threading as _threading
         _threading.Thread(target=windows_watchdog.sync, args=(enabled,), daemon=True, name="tisa-watchdog").start()
         return {"ok": True, "enabled": enabled, **_autostart_status()}
@@ -21860,7 +21860,7 @@ async def _windows_watchdog_catch_up():
             if _autostart_status().get("enabled"):
                 done = await asyncio.to_thread(windows_watchdog.sync, True)
                 if done == "installed":
-                    print("[watchdog] registered: TISA BOT restarts itself if it dies or hangs", file=sys.stderr)
+                    print("[watchdog] registered: TISA Agent restarts itself if it dies or hangs", file=sys.stderr)
                 elif done == "repaired":
                     print("[watchdog] task pointed at an old runner, registered again", file=sys.stderr)
         except Exception as e:  # noqa: BLE001 - best effort, see windows_watchdog.py
@@ -22227,9 +22227,9 @@ async def _notifications_data():
         releases.append({
             "id": f"release:{rel.get('version')}",
             "kind": "update",
-            "title": f"TISA BOT v{rel.get('version')}",
-            "summary": bullets[0] if bullets else localefmt.chu("Bản cập nhật TISA BOT mới.",
-                                                                "A new TISA BOT update."),
+            "title": f"TISA Agent v{rel.get('version')}",
+            "summary": bullets[0] if bullets else localefmt.chu("Bản cập nhật TISA Agent mới.",
+                                                                "A new TISA Agent update."),
             "body": "\n".join(f"• {item}" for item in bullets[1:5]),
             "published_at": rel.get("date") or "",
             "priority": "high" if (is_current or (is_new and is_latest)) else "normal",
@@ -22288,7 +22288,7 @@ async def notifications_read_post(payload: dict = Body(None)):
 def _cite_text(src: str, item: dict, brain: str) -> str:
     """A notice or report put into TISA Core so the person can ask about it (0.187.0, spec 7.3 and 15).
 
-    Written as data with its source and time, and said to be a snapshot: TISA BOT must check live state with tools
+    Written as data with its source and time, and said to be a snapshot: TISA Agent must check live state with tools
     before talking about "now". The marker lets a second click reuse it instead of posting it twice."""
     ts = item.get("ts") or 0
     when = item.get("published_at") or (localefmt.format_ts(ts, "%d/%m/%Y %H:%M") if ts else "")
@@ -22556,7 +22556,7 @@ async def _push_digest_tick() -> bool:
         return False
     title, body = push_policy.digest_text(items)
     if (settings.get("push") or {}).get("preview") == "hidden":
-        title, body = "TISA", localefmt.chu("Bạn có tin mới trong TISA BOT.", "You have a new message in TISA BOT.")
+        title, body = "TISA", localefmt.chu("Bạn có tin mới trong TISA Agent.", "You have a new message in TISA Agent.")
     nid = push_policy.record_push(push_policy.DIGEST_KEY, "digest", label=title)
     await webpush.gui_het(title, body, "/?mo_thu=digest", tag="tisa-digest", phien_hop_le=_phien_con_hieu_luc(),
                           nid=nid)
@@ -22601,9 +22601,9 @@ async def push_test():
     """Gửi thử một thông báo. Không có nút này thì người dùng bật quyền xong vẫn không biết
     nó có chạy thật hay không, mà lần "thật" đầu tiên có khi phải đợi tới sáng hôm sau."""
     ok, don, chi_tiet = await webpush.gui_het(
-        "TISA", localefmt.chu("Thông báo đẩy đã chạy. Từ giờ có kết quả là TISA BOT báo ngay cả khi bạn "
+        "TISA", localefmt.chu("Thông báo đẩy đã chạy. Từ giờ có kết quả là TISA Agent báo ngay cả khi bạn "
                                "không mở dashboard.",
-                               "Push notifications work. From now on TISA BOT tells you as soon as there "
+                               "Push notifications work. From now on TISA Agent tells you as soon as there "
                                "is a result, even when the dashboard is closed."),
         "/?mo_thu=test", tag="tisa-test")
     # Trả CHI TIẾT theo từng thiết bị, không chỉ một con số. Bản đầu trả ok=true khi có BẤT KỲ
@@ -22715,7 +22715,7 @@ _ICON_MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 def _pet_icon_file():
     """The mascot's own uploaded picture when the owner uses it as the tab icon, else None.
 
-    Lets someone with several TISA BOT open (shop, family, a VPS for a client) tell the tabs apart. On by default once
+    Lets someone with several TISA Agent open (shop, family, a VPS for a client) tell the tabs apart. On by default once
     a picture is uploaded; `favicon: false` keeps the logo on the tab. The name goes through avatar_upload, so a
     hand-edited settings.json cannot point this at any other file."""
     pet = (cfgmod.read_settings().get("dashboard") or {}).get("pet") or {}
@@ -23117,7 +23117,7 @@ def chat_plan_state():
 
 @app.post("/chat/suggest")
 async def chat_suggest(request: Request):
-    """The owner's likely next message once TISA BOT has answered (2026-11-07), see next_prompt.py.
+    """The owner's likely next message once TISA Agent has answered (2026-11-07), see next_prompt.py.
 
     Body {"context": [{"role": "user"|"assistant", "text": "..."}, ...]}, the last messages on screen, oldest first.
     With "draft" (what the owner has typed so far, 2026-11-13) the answer is only the REST of that sentence, and
@@ -23305,7 +23305,7 @@ async def voice_options(brains: int = 1):
         ],
         "chatgpt_voice": v.get("chatgpt_voice") or voice_live.PROVIDERS["chatgpt"]["default_voice"],
         "voice_brains_active": voice_brain.active_count(),
-        # Thẻ gọn (0.65.19): dòng "Đang dùng", ô Giọng TISA BOT đổi theo đường gọi, ô Đường gọi.
+        # Thẻ gọn (0.65.19): dòng "Đang dùng", ô Giọng TISA Agent đổi theo đường gọi, ô Đường gọi.
         "call": voice_call.select_call_engine(cfg),
         # Bộ não giọng của đường Cơ bản (đã chọn từ bản cũ, hoặc máy tự chọn trên gói), "" = bộ não chính.
         "voice_brain": {"id": _vb, "label": (voice_brain.BRAIN_PROVIDERS.get(_vb) or {}).get("label", "")},
@@ -23364,9 +23364,9 @@ def _voice_agent(conv_sid: str, brain: str):
     runs in a partner's chat (Partners page, session channel `agent:<slug>`), else None.
 
     The Partners page shares the chat frame of the main chat, so a call started there carries that partner's session
-    id. Until this was fixed the call ignored it: the call model spoke as plain TISA BOT and the work it handed off ran
-    as plain TISA BOT too, so asked who it was, it answered that it was ChatGPT (owner report 2026-11-05). Any failure is None:
-    the call then runs as TISA BOT, as before, instead of not starting."""
+    id. Until this was fixed the call ignored it: the call model spoke as plain TISA Agent and the work it handed off ran
+    as plain TISA Agent too, so asked who it was, it answered that it was ChatGPT (owner report 2026-11-05). Any failure is None:
+    the call then runs as TISA Agent, as before, instead of not starting."""
     if not conv_sid:
         return None
     try:
@@ -23444,7 +23444,7 @@ def _voice_brain_conf(conf: dict, conv_sid: str, brain: str) -> dict:
 
 
 def _voice_pick(conv_sid: str, tay: bool = False) -> dict:
-    """(24/12/2026, chủ: "cả hai đều chọn Opus 5.6 mà TISA BOT làm kém hơn") Model và mức suy nghĩ của ĐÚNG ô chat đang gọi (chip ở ô chat).
+    """(24/12/2026, chủ: "cả hai đều chọn Opus 5.6 mà TISA Agent làm kém hơn") Model và mức suy nghĩ của ĐÚNG ô chat đang gọi (chip ở ô chat).
 
     Trước đây việc giao bằng giọng chạy model và mức nghĩ ghi trong hồ sơ cộng sự (thường Sonnet, mức vừa), bỏ qua chip của ô chat. `tay`: việc phải đọc
     hiểu trang rồi điền thì nghĩ ít nhất ở mức cao. {} = không rõ, chạy như cũ."""
@@ -23499,7 +23499,7 @@ async def _voice_ask_tisa(request: str, conv_sid: str, brain: str, key: str = ""
     if not own_key:
         _VOICE_SHARED_RUNS[shared_id] = _VOICE_SHARED_RUNS.get(shared_id, 0) + 1
     try:
-        # A call in a partner's chat hands its work to that partner (prompt, model, memory), not to plain TISA BOT.
+        # A call in a partner's chat hands its work to that partner (prompt, model, memory), not to plain TISA Agent.
         agent = _voice_agent(conv_sid, brain)
         sess = _tg_session(_agent_sess_key(key, agent))
         try:
@@ -23537,7 +23537,7 @@ async def _voice_ask_tisa(request: str, conv_sid: str, brain: str, key: str = ""
 async def _voice_after_call(conv_sid: str, brain: str, request: str, result: str, status: str = "done") -> bool:
     """Deliver a Live handoff that outlived its call (GitHub issue 1315, point 3).
 
-    A user asked TISA BOT to keep checking, hung up, and the answer never came: closing the call cancelled the running
+    A user asked TISA Agent to keep checking, hung up, and the answer never came: closing the call cancelled the running
     handoff. Now the handoff finishes on its own and its answer lands in the call's chat the way any background
     result does (`_notify_owner` with `web:<sid>`: stored in the chat, the bell, a push notification), as a job card
     titled with the request. `status` is done | failed | timeout | cancelled; the last two carry no answer, so a short
@@ -23588,9 +23588,9 @@ def _voice_quota_frame(prov) -> dict:
     if reset > time.time():
         when = localefmt.format_ts(reset, "%H:%M")
     vi = "ChatGPT Live đã hết lượt của gói ChatGPT" + (f" (mở lại lúc {when})" if when else "") + \
-        ". TISA BOT chuyển sang tài khoản hoặc đường gọi kế tiếp."
+        ". TISA Agent chuyển sang tài khoản hoặc đường gọi kế tiếp."
     en = "ChatGPT Live is out of quota on the ChatGPT plan" + (f" (back at {when})" if when else "") + \
-        ". TISA BOT moves to the next account or call path."
+        ". TISA Agent moves to the next account or call path."
     return {"type": "error", "code": "quota", "message": localefmt.chu(vi, en)}
 
 
@@ -23683,8 +23683,8 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
                 memory_index = _fit_memory_index(idx.read_text(encoding="utf-8"), cap=voice_live.MEMORY_CHARS)
         except Exception:
             memory_index = ""
-    # A call from a partner's chat speaks as that partner (name, role, file, memory), not as plain TISA BOT.
-    # `_voice_persona` logs its own failures; anything else still starts the call, as TISA BOT.
+    # A call from a partner's chat speaks as that partner (name, role, file, memory), not as plain TISA Agent.
+    # `_voice_persona` logs its own failures; anything else still starts the call, as TISA Agent.
     _persona_kw = {}
     try:
         # V4.00: cuộc gọi từ Trợ lý Coach 1:1 (session_id "coach:<mã>") nói bằng vai trợ lý kèm hồ sơ học viên.
@@ -23788,7 +23788,7 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
             await _j(frame)
         except Exception:  # noqa: BLE001
             pass
-    spoke = {"t": 0.0}               # lần gần nhất TISA BOT nói về việc nền (kết quả hay tiến độ)
+    spoke = {"t": 0.0}               # lần gần nhất TISA Agent nói về việc nền (kết quả hay tiến độ)
     heartbeat = {"task": None}
     readback = {"pending": 0, "active": False}
     # File pasted during the call (0.236.0): while its brain turn runs, and ATTACHMENT_GUARD_S after its answer is
@@ -24080,7 +24080,7 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
         await _run_one(name, cid, req, running, _nguyen_van)
 
     async def _heartbeat():
-        """Việc chạy lâu thì TISA BOT tự lên tiếng: người dùng đang không nhìn màn hình, im lặng mấy phút
+        """Việc chạy lâu thì TISA Agent tự lên tiếng: người dùng đang không nhìn màn hình, im lặng mấy phút
         là họ không biết còn sống hay đã chết (chủ dự án 03/10: "anh sẽ rất lo lắng về việc đấy").
 
         Chỉ nói khi không ai đang nói và đã cách lần nói trước đủ lâu. Câu này không thành bong bóng,
@@ -24525,7 +24525,7 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
                 await _j(ev)
             elif t == "interrupted":
                 readback["active"], readback["pending"] = False, 0
-                # Đoạn đã đọc dở vẫn là lời TISA BOT đã nói: chốt vào phiên rồi xoá bộ đệm,
+                # Đoạn đã đọc dở vẫn là lời TISA Agent đã nói: chốt vào phiên rồi xoá bộ đệm,
                 # không để nó dính sang lượt sau.
                 if asst_buf["text"].strip():
                     try:
@@ -24592,7 +24592,7 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
 async def tts_voices(lang: str = Query("")):
     """Giọng Edge cho MỘT ngôn ngữ. Không truyền `lang` = ngôn ngữ trả lời đang cấu hình.
 
-    Trước đây hàm này lọc cứng `Locale.startswith("vi")`, nên dù TISA BOT có trả lời tiếng Anh
+    Trước đây hàm này lọc cứng `Locale.startswith("vi")`, nên dù TISA Agent có trả lời tiếng Anh
     thì ô chọn giọng vẫn chỉ hiện giọng Việt - và một câu tiếng Anh đọc bằng giọng Việt thì
     nghe như máy hỏng. Danh sách ngôn ngữ lấy từ sổ đăng ký chứ không khai lại ở đây.
     """
@@ -24985,7 +24985,7 @@ async def websocket_endpoint(ws: WebSocket):
 
 async def _chat_socket(ws):
     """Vòng nhận tin của khung chat, tách khỏi `websocket_endpoint` (0.440.0) chỉ để server
-    tự gọi được nó: TISA BOT Gate (`chat_bridge`) đưa tin của ChatGPT/Claude vào hội thoại bằng
+    tự gọi được nó: TISA Agent Gate (`chat_bridge`) đưa tin của ChatGPT/Claude vào hội thoại bằng
     một kết nối ẢO đi đúng con đường này, nên lượt đó chạy y hệt khi chủ gõ tay (chữ chạy trên
     mọi tab, nút Dừng, lưu kho, ghi nhật ký tự học). Cổng đăng nhập vẫn nằm ở endpoint: chỉ mã
     trong tiến trình mới gọi thẳng được hàm này."""
@@ -25048,9 +25048,9 @@ async def _chat_socket(ws):
                                "dup": False, "rejected": True})
         if payload.get("message") and sid and not _CHAT_RUNTIME.get_job(sid):
             await send_client({"type": "error", "session_id": sid, "content": localefmt.chu(
-                f"Máy chủ gặp lỗi khi nhận tin này ({type(exc).__name__}), TISA BOT chưa chạy nó. Gửi lại sau ít phút, "
+                f"Máy chủ gặp lỗi khi nhận tin này ({type(exc).__name__}), TISA Agent chưa chạy nó. Gửi lại sau ít phút, "
                 "nếu vẫn lỗi thì báo nhà phát triển kèm nhật ký máy chủ.",
-                f"The server hit an error taking this message ({type(exc).__name__}), TISA BOT did not run it. Send it "
+                f"The server hit an error taking this message ({type(exc).__name__}), TISA Agent did not run it. Send it "
                 "again in a few minutes, and report it with the server log if it keeps failing.")})
             await send_client({"type": "turn_done", "session_id": sid})
 
@@ -25061,7 +25061,7 @@ async def _chat_socket(ws):
             self._sid = sid
             self._runtime_trace = runtime_trace
             # 0.354.0: what the turn has put out so far, to know whether it can run again on the next route.
-            self.acted = False      # the model called a tool (TISA BOT's own housekeeping lines aside)
+            self.acted = False      # the model called a tool (TISA Agent's own housekeeping lines aside)
             self.said = ""          # streamed text, first 2000 characters
             self.can_hold = False   # armed by _do_turn when another route may take over
             self._held = None       # frames held back after an error while nothing was put out yet
@@ -25125,7 +25125,7 @@ async def _chat_socket(ws):
                            has_attachments=False, resume_attempt=0, user_mid=0, user_text=None,
                            _task_skills=None, _turn_token=None, _route=None, _tried=(), _hops_left=0, effort="",
                            _ban_giao=""):
-            # `effort`: a level for THIS turn only, over the card's own (TISA BOT Gate: the outside AI asked for it).
+            # `effort`: a level for THIS turn only, over the card's own (TISA Agent Gate: the outside AI asked for it).
             # `_route`, `_tried`, `_hops_left` (0.354.0): run_turn reruns the turn on the next route after a quota error
             # that came before any output (_chat_next_route); `_hops_left` 0 means this run may not hand over.
             ws = _SendProxy(conv_sid, runtime_trace)  # các nhánh engine bên dưới dùng ws proxy này
@@ -25249,7 +25249,7 @@ async def _chat_socket(ws):
             # bám theo thứ tiếng người dùng vừa viết - xem đầu file lang.py.
             _lc = _cfg_all.get("locale") or {}
             _lang_qd = lang_mod.resolve(
-                turn_text=_lang_turn_text(user_message),   # the person's own words, not TISA BOT's blocks (2026-11-15)
+                turn_text=_lang_turn_text(user_message),   # the person's own words, not TISA Agent's blocks (2026-11-15)
                 # No `reply_pref` since 2026-11-15: the language setting is the interface's only (owner).
                 ui_lang=_lc.get("ui_lang") or "",
             )
@@ -25331,7 +25331,7 @@ async def _chat_socket(ws):
 
             await ws.send_text(json.dumps({
                 "type": "status",
-                "content": localefmt.chu("TISA BOT đang suy nghĩ...", "TISA BOT is thinking...")
+                "content": localefmt.chu("TISA Agent đang suy nghĩ...", "TISA Agent is thinking...")
             }))
 
             if _persona and _persona[0] == "agent":
@@ -25374,7 +25374,7 @@ async def _chat_socket(ws):
 
                 Vì sao khác: bỏ CLAUDE.md đổi lấy token là món hời khi bị siết TPM và mỗi
                 token đều tính tiền. Với gói thuê bao thì không tính tiền theo token, mà
-                CLAUDE.md lại chính là 21.500 ký tự luật hành xử của TISA BOT - vứt nó đi để
+                CLAUDE.md lại chính là 21.500 ký tự luật hành xử của TISA Agent - vứt nó đi để
                 tiết kiệm thứ mình không bị tính là đổi hành vi lấy một khoản không cần.
                 Nên ở đây chỉ chọn lọc hai nguồn ĐỌC THÊM: bộ nhớ và skill.
 
@@ -25525,7 +25525,7 @@ async def _chat_socket(ws):
                 # ===== Gói SuperGrok / X Premium+ qua GROK BUILD CLI - tool native + MCP hub =====
                 #
                 # CÓ nối lại mạch như nhánh Gemini/Codex, khác nhánh `agy` ngay dưới: `grok`
-                # tự sinh id phiên rồi phát ra trong dòng sự kiện, nên TISA BOT chỉ ĐỌC LẠI id đó
+                # tự sinh id phiên rồi phát ra trong dòng sự kiện, nên TISA Agent chỉ ĐỌC LẠI id đó
                 # chứ không tự bịa ra một cái. Không có chuyện lưu nhầm một id sai dạng rồi
                 # lượt sau nối vào mạch không tồn tại - lý do khiến `agy` phải bỏ resume.
                 actual_model = api_model or None
@@ -25565,8 +25565,8 @@ async def _chat_socket(ws):
                              "threshold": compaction.SUBSCRIPTION_THREAD_MAX_TOKENS})
                         await ws.send_text(json.dumps({
                             "type": "tool_call", "tool": "tisa_nen_mach",
-                            "content": localefmt.chu("⚙ Mạch hội thoại đã dài, TISA BOT mở mạch mới.",
-                                                     "⚙ The conversation thread got long, TISA BOT started a new one.")}))
+                            "content": localefmt.chu("⚙ Mạch hội thoại đã dài, TISA Agent mở mạch mới.",
+                                                     "⚙ The conversation thread got long, TISA Agent started a new one.")}))
                     kcli.session_id = _k_mach or None
                     # Mạch mới thì mồi lại bằng transcript đã lưu, y như Codex/Gemini: không có
                     # bước này là mở mạch mới = mất sạch ngữ cảnh cuộc đang nói dở.
@@ -25604,7 +25604,7 @@ async def _chat_socket(ws):
                             final_text = ev.get("content") or ""
                         elif et == "usage":
                             # Token VÀO của lượt là dấu hiệu DUY NHẤT để biết mạch đã phình tới
-                            # đâu (CLI tự quản mạch, TISA BOT không nhìn vào được).
+                            # đâu (CLI tự quản mạch, TISA Agent không nhìn vào được).
                             await asyncio.to_thread(store.set_last_input_tokens, conv_sid, int(ev.get("input_tokens") or 0))
                         elif et == "error":
                             _k_loi = True
@@ -25680,8 +25680,8 @@ async def _chat_socket(ws):
                         _first_out["rotated"] = True
                         await ws.send_text(json.dumps({
                             "type": "tool_call", "tool": "tisa_nen_mach",
-                            "content": localefmt.chu("⚙ Mạch hội thoại đã dài, TISA BOT mở mạch mới.",
-                                                     "⚙ The conversation thread got long, TISA BOT started a new one.")}))
+                            "content": localefmt.chu("⚙ Mạch hội thoại đã dài, TISA Agent mở mạch mới.",
+                                                     "⚙ The conversation thread got long, TISA Agent started a new one.")}))
                     acli.session_id = _a_thread or None
                     acli.stream_turns = True
                     acli.warm_key = conv_sid     # the process stays for the next turn (warm_pool)
@@ -25854,10 +25854,10 @@ async def _chat_socket(ws):
                         "content": localefmt.chu(
                             "⚙ Mạch hội thoại đã dài "
                             f"({_codex_ctx:,} token mỗi lượt), "
-                            "TISA BOT mở mạch mới và mang theo tóm tắt.",
+                            "TISA Agent mở mạch mới và mang theo tóm tắt.",
                             "⚙ The conversation thread got long "
                             f"({_codex_ctx:,} tokens per turn), "
-                            "TISA BOT started a new one and carried a summary over."),
+                            "TISA Agent started a new one and carried a summary over."),
                     }))
                 ccli.session_id = stored_codex_thread or None
                 if not ccli.is_available():
@@ -25972,8 +25972,8 @@ async def _chat_socket(ws):
                         await ws.send_text(json.dumps({
                             "type": "system",
                             "content": localefmt.chu(
-                                "Phiên Codex cũ không còn trên máy - TISA BOT đang khôi phục ngữ cảnh từ lịch sử đã lưu.",
-                                "The old Codex session is no longer on this machine - TISA BOT is restoring "
+                                "Phiên Codex cũ không còn trên máy - TISA Agent đang khôi phục ngữ cảnh từ lịch sử đã lưu.",
+                                "The old Codex session is no longer on this machine - TISA Agent is restoring "
                                 "the context from saved history.")
                         }))
                         ccli.session_id = None
@@ -26201,7 +26201,7 @@ async def _chat_socket(ws):
                             telegram_running=bool(_TG_BOT), port=_tisa_port(),
                             brain_root=_brain_root(brain),
                         ) + _khoi_coding(_row0, brain) + (   # 0.362.0: pinned folder and GitHub repos reach API brains too
-                            # 2026-11-13: what TISA BOT learnt about the project rides the saving path too. It is the
+                            # 2026-11-13: what TISA Agent learnt about the project rides the saving path too. It is the
                             # distilled context (a few short lines), exactly what a tight budget should keep.
                             _project_learned_block(_row0.get("project_id") or ""))
 
@@ -26365,7 +26365,7 @@ async def _chat_socket(ws):
                             # Thử lại chỉ có nghĩa khi việc cần làm là CO NHỎ. Hết hạn mức
                             # theo NGÀY, hay bị chặn nhịp mà không rõ chiều nào, thì gửi lại
                             # chỉ tốn thêm một lượt để ăn đúng cái lỗi đó lần nữa - và tệ hơn,
-                            # nó dựng lên vẻ "TISA BOT đang xử lý" trong khi không xử lý được gì.
+                            # nó dựng lên vẻ "TISA Agent đang xử lý" trong khi không xử lý được gì.
                             if str(_limit_hit.get("remedy") or "") not in ("shrink", "wait"):
                                 break
                             # Không đọc được hạn mức từ lỗi lần này thì lấy con số đã HỌC được
@@ -26426,7 +26426,7 @@ async def _chat_socket(ws):
                 # 0.353.0: the Claude account that should run now (only here: other engines never touch it).
                 _turn_acc["anthropic-cli"] = _plan_account_apply(cli, "anthropic-cli", mcfg)
                 # Cùng luật với Codex: mạch phình quá ngưỡng thì thôi --resume, mở mạch mới.
-                # Claude Code cũng tự quản transcript nên TISA BOT chỉ có đúng con số token vào
+                # Claude Code cũng tự quản transcript nên TISA Agent chỉ có đúng con số token vào
                 # của lượt trước làm dấu hiệu.
                 _claude_context = compaction.subscription_context_tokens(_row0, "claude-code")
                 _cli_xoay_mach = bool(cli.session_id) and compaction.nen_mach_thue_bao(
@@ -26453,10 +26453,10 @@ async def _chat_socket(ws):
                         "content": localefmt.chu(
                             "⚙ Mạch hội thoại đã dài "
                             f"({_claude_context:,} token), "
-                            "TISA BOT mở mạch mới.",
+                            "TISA Agent mở mạch mới.",
                             "⚙ The conversation thread got long "
                             f"({_claude_context:,} tokens), "
-                            "TISA BOT started a new one."),
+                            "TISA Agent started a new one."),
                     }))
                 # Stable prompt (0.445.0, #975): plain chats only. An agent DM keeps its own prompt, which has
                 # its own clock and session lines.
@@ -26469,7 +26469,7 @@ async def _chat_socket(ws):
                 if _inbox_discussion(_row0):   # the inbox panel's discussion keeps its limits here too
                     _claude_read_only(cli, brain)
                 else:
-                    _apply_mcp(cli, mode=_muc_quyen_luot_chat(_row0, user_message), brain=brain)   # gắn MCP do TISA BOT quản lý (nhiều shop POSCake...)
+                    _apply_mcp(cli, mode=_muc_quyen_luot_chat(_row0, user_message), brain=brain)   # gắn MCP do TISA Agent quản lý (nhiều shop POSCake...)
                 _streamed = ""      # phần đã stream - phương án dự phòng khi luồng đứt trước 'final'
                 _cli_sid = None
                 _cost = None
@@ -26489,7 +26489,7 @@ async def _chat_socket(ws):
                 if not cli.session_id:
                     # Bỏ --resume là Claude Code mất sạch mạch cũ. Mở mạch mới mà không mang
                     # theo gì thì đó không phải tiết kiệm, đó là làm hỏng hội thoại: người
-                    # dùng hỏi tiếp "cái đó" và TISA BOT không còn biết "cái đó" là gì. Mồi lại
+                    # dùng hỏi tiếp "cái đó" và TISA Agent không còn biết "cái đó" là gì. Mồi lại
                     # từ transcript SQLite, đúng cách nhánh Codex/Gemini vẫn làm.
                     #
                     # Điều kiện là KHÔNG CÓ MẠCH chứ không phải "vừa xoay mạch" như bản cũ.
@@ -26498,8 +26498,8 @@ async def _chat_socket(ws):
                     # SQLite (xem `clear_native_threads` ở nhánh đường tắt); lượt trước
                     # đứt trước sự kiện `final` nên chưa kịp lưu id; và update/restart làm
                     # rollout cũ biến mất. Bản cũ chỉ mồi khi xoay nên cả ba ca kia đều mở
-                    # mạch tay không - TISA BOT quên sạch cuộc đang nói dở (người dùng báo
-                    # 18/08: hỏi tiếp "ok tra và so sánh giúp anh" và TISA BOT hỏi lại "so
+                    # mạch tay không - TISA Agent quên sạch cuộc đang nói dở (người dùng báo
+                    # 18/08: hỏi tiếp "ok tra và so sánh giúp anh" và TISA Agent hỏi lại "so
                     # sánh gì?"). Phiên MỚI thật sự thì get_messages rỗng và
                     # bootstrap_prompt tự trả về nguyên prompt, không tốn gì.
                     _cli_raw = [{"role": _m["role"], "content": _m["content"]}
@@ -26535,7 +26535,7 @@ async def _chat_socket(ws):
                             _note_warm(event)
                             continue
                         if etype == "mcp_missing":
-                            # 2026-12-17 (claude_mcp_check): `claude` did not connect a TISA BOT tool server this turn.
+                            # 2026-12-17 (claude_mcp_check): `claude` did not connect a TISA Agent tool server this turn.
                             # Said here, so the owner never reads "I have no tools" without knowing why.
                             _CONTEXT_RUNTIME.record_runtime_event(
                                 runtime_trace, "mcp.not_connected", {"servers": event.get("servers") or []})
@@ -26616,9 +26616,9 @@ async def _chat_socket(ws):
                     await ws.send_text(json.dumps({
                         "type": "system",
                         "content": localefmt.chu(
-                            "Phiên Claude cũ không dùng tiếp được (mất hoặc đã đầy) - TISA BOT đang khôi phục ngữ cảnh "
+                            "Phiên Claude cũ không dùng tiếp được (mất hoặc đã đầy) - TISA Agent đang khôi phục ngữ cảnh "
                             "từ lịch sử đã lưu.",
-                            "The old Claude session cannot go on (lost or full) - TISA BOT is restoring "
+                            "The old Claude session cannot go on (lost or full) - TISA Agent is restoring "
                             "the context from saved history.")
                     }))
                     cli.session_id = None
@@ -26680,7 +26680,7 @@ async def _chat_socket(ws):
             final_text = tisa_viec_chen.cau_cuoi(conv_sid, final_text)   # 31/12/2026: no [DAP_NGAY] mark is ever stored
             # Token VÀO của lượt vừa xong. Với engine gói thuê bao đây là DẤU HIỆU DUY NHẤT
             # cho biết mạch hội thoại của chúng đã phình tới đâu: Claude Code và Codex tự quản
-            # transcript ở phía chúng, TISA BOT không đếm được bằng cách nào khác. Lượt sau đọc
+            # transcript ở phía chúng, TISA Agent không đếm được bằng cách nào khác. Lượt sau đọc
             # con số này để quyết định có mở mạch mới hay không (xem compaction).
             # Chỉ ghi khi ĐO ĐƯỢC: lượt lỗi trả 0 mà ghi đè thì tưởng mạch vừa được dọn.
             if _ctx_in > 0:
@@ -26755,7 +26755,7 @@ async def _chat_socket(ws):
             _dm_react_box = []   # 2026-11-30: the emoji the assistant puts on the owner's message (TISA_REACT)
             if _persona and _persona[0] == "agent":
                 # Cuối lượt chat trợ lý: bóc TISA_LESSON vào bộ nhớ TRỢ LÝ (không phải bộ
-                # nhớ TISA BOT) và ghi nhật ký chạy của trợ lý, trước khi lượt được lưu như
+                # nhớ TISA Agent) và ghi nhật ký chạy của trợ lý, trước khi lượt được lưu như
                 # một lượt chat bình thường.
                 _final_truoc_boc = final_text
                 final_text = _ket_luot_agent(brain, _persona[1], user_message, final_text, conv_sid=conv_sid,
@@ -26785,7 +26785,7 @@ async def _chat_socket(ws):
                                                   turn_started=(_mem_snap or {}).get("t0") or 0)
                 if _dm_react_box and _persona and _persona[0] == "agent":
                     await _dm_agent_react(store, conv_sid, brain, _persona[1], user_mid, _answer_mid, _dm_react_box[0])
-                # 2026-11-23: two weeks of real turns showed 38% of Claude turns cold because TISA BOT had just rotated
+                # 2026-11-23: two weeks of real turns showed 38% of Claude turns cold because TISA Agent had just rotated
                 # the thread, so the process kept for the old thread never matched. The answer is saved, so the
                 # rule the next turn will apply can be read now: when it will rotate, the idle process is swapped
                 # for one opened ahead on a new thread (same slot, old one closed first, no extra RAM).
@@ -26841,7 +26841,7 @@ async def _chat_socket(ws):
                     # 27/11/2026: only what THIS chat made; a loop or order flow running meanwhile is not its.
                     _doi = await asyncio.to_thread(change_receipt.diff, _cap_snap, _brain_root(brain),
                                                    f"{WEB_CHAT_PREFIX}{conv_sid}")
-                    # 27/11/2026: an assistant TISA BOT made in this turn without a model gets one that fits.
+                    # 27/11/2026: an assistant TISA Agent made in this turn without a model gets one that fits.
                     # The receipt line names the model, so the owner sees it and can change it.
                     for _it in _doi or []:
                         if _it.get("kind") == "agent" and _it.get("act") == "new":
@@ -26868,7 +26868,7 @@ async def _chat_socket(ws):
                                            nho=project_match.receipt_block(_pm, _brain_key(brain)))
                 except Exception as _e:  # noqa: BLE001
                     print(f"[project match] {type(_e).__name__}: {_e}", file=sys.stderr)
-                # Engine bỏ lại lệnh chạy ngầm (render, build...) → TISA BOT nhận theo dõi và nói ra
+                # Engine bỏ lại lệnh chạy ngầm (render, build...) → TISA Agent nhận theo dõi và nói ra
                 # ngay. PHẢI chạy trước cảnh báo hứa suông: có việc được theo dõi thì lời hứa
                 # "xong em gửi" đã có cơ chế thật đứng sau, không còn là hứa suông.
                 try:
@@ -27087,7 +27087,7 @@ async def _chat_socket(ws):
                 await send_raw({"type": "turn_done", "session_id": conv_sid,
                                 **context_runtime.event_fields(runtime_trace), **_engine_outcome_pop(conv_sid)})
                 _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
-                # TISA BOT Gate: ChatGPT or Claude sent work into this chat and may have stopped waiting for it. The bridge
+                # TISA Agent Gate: ChatGPT or Claude sent work into this chat and may have stopped waiting for it. The bridge
                 # rings the owner's phone once the outside AI has not picked the answer up (it cannot wake by itself).
                 try:
                     import chat_bridge as _cb
@@ -27169,7 +27169,7 @@ async def _chat_socket(ws):
             # "Dừng việc nền đi" là LỆNH, xử NGAY TẠI ĐÂY, không hỏi model.
             #
             # Chủ dự án 15/09 gặp vòng lặp: bảo "tạm dừng cái việc tìm kiếm ngầm đi nhé" thì
-            # TISA BOT dạ vâng rồi GIAO THÊM một việc nền mới mang nội dung "dừng việc nền đang
+            # TISA Agent dạ vâng rồi GIAO THÊM một việc nền mới mang nội dung "dừng việc nền đang
             # chạy"; nói lần nữa lại đẻ thêm một việc nữa. Dặn model thôi thì không đủ chắc,
             # vì luật của nó là "cần hành động thì giao bộ não chính", mà dừng việc nghe đúng
             # là một hành động. Nên chốt cứng ở đây: nhận ra câu lệnh là huỷ luôn rồi trả lời,
@@ -27225,7 +27225,7 @@ async def _chat_socket(ws):
                 vẫn ĐỌC ra loa. Trước 01/01/2027 cả lượt bị đẩy sang bộ não gõ chữ: "Đại ơi" nghe thành
                 "Để ơi" là anh phải chờ 79 giây và nhận một bảng chữ dài, không có tiếng.
 
-                0.64.32 khoá hẳn lớp này, làm TISA BOT mất khả năng hiểu câu theo ngữ cảnh (chủ dự án
+                0.64.32 khoá hẳn lớp này, làm TISA Agent mất khả năng hiểu câu theo ngữ cảnh (chủ dự án
                 24/09). Nay mở lại có rào: câu đã sửa thay bong bóng kèm chữ thô bên dưới, không
                 âm thầm. Lượt có biên nhận (giu_ban_chep) giữ nguyên bản lưu vì utterance_id đã
                 chốt nội dung; câu diễn giải vẫn dùng để trả lời."""
@@ -27265,14 +27265,14 @@ async def _chat_socket(ws):
 
             try:
                 # A call in a partner's chat speaks with that partner's prompt. The helper logs its own failures;
-                # anything else keeps the TISA BOT voice rather than dropping the fast lane.
+                # anything else keeps the TISA Agent voice rather than dropping the fast lane.
                 conf = _voice_brain_conf(conf, conv_sid, brain)
             except Exception:  # noqa: BLE001
                 pass
             try:
                 brain_obj = await voice_brain.get_brain(conv_sid, conf)
-                await send_raw({"type": "status", "content": localefmt.chu("TISA BOT đang trả lời nhanh...",
-                                                                           "TISA BOT is answering quickly..."),
+                await send_raw({"type": "status", "content": localefmt.chu("TISA Agent đang trả lời nhanh...",
+                                                                           "TISA Agent is answering quickly..."),
                                 "session_id": conv_sid})
                 # Đang có việc nền thì dặn bộ não giọng (V3): kết quả tự hiện, đừng bịa, đừng giao lại.
                 _dan = [x for x in (tisa_viec_goi.ghi_chu(conv_sid),
@@ -27304,7 +27304,7 @@ async def _chat_socket(ws):
                 return
             except Exception as e:
                 # Rơi về bộ não chính thì phải NÓI RA NGAY TRONG KHUNG CHAT, không chỉ stderr.
-                # Trước 0.59.23 chỗ này chỉ gửi một `status`, mà status bị dòng "TISA BOT đang suy
+                # Trước 0.59.23 chỗ này chỉ gửi một `status`, mà status bị dòng "TISA Agent đang suy
                 # nghĩ..." của run_turn đè lên trong vài mili giây: người dùng bật mic, nói, rồi
                 # chờ hàng chục giây như thể chưa từng có làn nhanh, và không có gì trên màn hình
                 # cho biết vì sao. Bong bóng `system` thì ở lại (như "Đã dừng lượt này."), và lỗi
@@ -27648,7 +27648,7 @@ async def _chat_socket(ws):
             in the history already (stored when they arrived), so only the engine gets the wrapped prompt.
 
             `after`: the job (chat_runtime.ChatJob) of the turn they were sent to. When Stop ended it they do not run:
-            the owner asked TISA BOT to stop, not to go on with what they typed meanwhile (Telegram and Zalo /stop drop
+            the owner asked TISA Agent to stop, not to go on with what they typed meanwhile (Telegram and Zalo /stop drop
             theirs too). The page is told (`steer_dropped`, by steer id, or by `client_ids` for a message that had
             none) so no message still says it runs next; they stay in the history and can be sent again."""
             for _ in range(1200):
@@ -27672,7 +27672,7 @@ async def _chat_socket(ws):
                 return
             turn_tag = f"chat:{conv_sid[:12]}:{uuid.uuid4().hex[:8]}"
             runtime_trace = _CONTEXT_RUNTIME.start_turn(conv_sid, brain, "dashboard")
-            # The owner typed these, even when they arrived during a turn TISA BOT started itself: learning counts them.
+            # The owner typed these, even when they arrived during a turn TISA Agent started itself: learning counts them.
             from turn_origin import SELF_STARTED_TURN as _self_started
             _owner_turn = _self_started.set(False)
             try:
@@ -27699,7 +27699,7 @@ async def _chat_socket(ws):
             nào đang mở cũng thấy nó stream, Stop được, kết quả lưu vào kho phiên. Người dùng
             đang chat dở thì chờ tới 45 giây; còn bận thì bỏ lời nhắc vào hộp thư của lượt đó
             (V3.51), không cắt ngang và không bỏ cuộc. Tin mở lượt được lưu như một tin người dùng có đánh dấu rõ, để mở lại hội
-            thoại vẫn hiểu vì sao TISA BOT tự nói tiếp."""
+            thoại vẫn hiểu vì sao TISA Agent tự nói tiếp."""
             # V3.51 (23/11/2026): trước đây chờ tối đa 10 phút rồi BỎ CUỘC, bắt người dùng nhắn "làm tiếp". Đúng cảnh
             # chủ báo: việc nền xong mà khung chat đang bận một lượt dài (người dùng hỏi "em làm tới đâu?" mở lượt mới,
             # lượt đó chạy cả chục phút) thì việc dở nằm đó mãi cho tới khi có người nhắc. Giờ: rảnh sớm thì tự chạy
@@ -27729,7 +27729,7 @@ async def _chat_socket(ws):
             turn_tag = f"chat:{conv_sid[:12]}:{uuid.uuid4().hex[:8]}"
             _DO_SAU_NOI_TIEP[conv_sid] = int(do_sau or 0)
             runtime_trace = _CONTEXT_RUNTIME.start_turn(conv_sid, brain, "dashboard")
-            # TISA BOT opened this turn, not the owner: self-learning queues it but starts no batch from it.
+            # TISA Agent opened this turn, not the owner: self-learning queues it but starts no batch from it.
             from turn_origin import SELF_STARTED_TURN as _self_started
             _self_turn = _self_started.set(True)
             try:
@@ -27802,17 +27802,17 @@ async def _chat_socket(ws):
                 why = ""
                 if row["acted"]:
                     why = localefmt.chu(
-                        "Máy chủ khởi động lại khi TISA BOT đang làm dở câu này, và lượt đó đã làm một việc ra ngoài "
-                        "(gửi, đăng, tạo...). Vài phút nữa TISA BOT tự kiểm lại phần đã làm rồi làm nốt phần còn thiếu, "
+                        "Máy chủ khởi động lại khi TISA Agent đang làm dở câu này, và lượt đó đã làm một việc ra ngoài "
+                        "(gửi, đăng, tạo...). Vài phút nữa TISA Agent tự kiểm lại phần đã làm rồi làm nốt phần còn thiếu, "
                         "không gửi hay đăng lần hai.",
-                        "The server restarted while TISA BOT was in the middle of this, and that turn had already done "
-                        "something outside (sent, posted, created...). In a few minutes TISA BOT checks what already went "
+                        "The server restarted while TISA Agent was in the middle of this, and that turn had already done "
+                        "something outside (sent, posted, created...). In a few minutes TISA Agent checks what already went "
                         "through and finishes the rest, without sending or posting twice.")
                 elif int(row["resumes"] or 0) >= turn_ledger.MAX_RESUMES:
                     why = localefmt.chu(
-                        "Máy chủ đã khởi động lại nhiều lần khi đang trả lời câu này nên TISA BOT dừng tự chạy lại. "
+                        "Máy chủ đã khởi động lại nhiều lần khi đang trả lời câu này nên TISA Agent dừng tự chạy lại. "
                         "Gửi lại câu hỏi khi máy chủ đã ổn.",
-                        "The server restarted several times while answering this, so TISA BOT stopped running it again. "
+                        "The server restarted several times while answering this, so TISA Agent stopped running it again. "
                         "Send the question again once the server is steady.")
                 if why:
                     turn_ledger.drop(sid)
@@ -27827,8 +27827,8 @@ async def _chat_socket(ws):
                     await send_raw({"type": "system", "session_id": sid, "content": why})
                     continue
                 await send_raw({"type": "system", "session_id": sid, "content": localefmt.chu(
-                    "Máy chủ vừa khởi động lại. TISA BOT trả lời lại câu đang dở.",
-                    "The server just restarted. TISA BOT is answering the question it was on again.")})
+                    "Máy chủ vừa khởi động lại. TISA Agent trả lời lại câu đang dở.",
+                    "The server just restarted. TISA Agent is answering the question it was on again.")})
                 # On disk again until this run is over; the same question keeps its count of restarts.
                 turn_ledger.begin(sid, int(row["user_mid"]), row["user_message"], row["user_text"], row["brain"])
                 await _start_resumed_turn(sid, row["user_message"], row["brain"], 0, None,
@@ -28119,7 +28119,7 @@ async def _chat_socket(ws):
                 # Tin từ MIC: sửa TÊN nghe nhầm ("David", "Jarvis", "Gia vít" -> "TISA" và từ vựng
                 # người dùng khai) TRƯỚC khi lưu, bằng so khớp âm tất định của nghe_sua - không phải
                 # AI hay STT phụ. 0.64.32 gỡ lớp này cùng lúc với việc chặn AI viết lại câu, làm
-                # TISA BOT đáp "anh nói là David" (chủ dự án 24/09). Lớp này không đụng từ phủ định, số,
+                # TISA Agent đáp "anh nói là David" (chủ dự án 24/09). Lớp này không đụng từ phủ định, số,
                 # lệnh (PROTECTED_WORDS), không sửa tên người thứ ba, và báo lại bong bóng kèm chữ thô
                 # nên không âm thầm. Idempotent nên tin gửi lại cùng utterance_id vẫn khớp receipt.
                 _nghe_tho = ""
@@ -28243,7 +28243,7 @@ async def _chat_socket(ws):
                         await send_client({"type": "chat_ack", "session_id": conv_sid, "client_msg_id": _cmid,
                                            "dup": False})
                 # Bong bóng đang hiện chữ thô của máy nghe: báo câu đã sửa tên để người dùng thấy
-                # TISA BOT hiểu câu nào, chữ thô hiện nhỏ bên dưới.
+                # TISA Agent hiểu câu nào, chữ thô hiện nhỏ bên dưới.
                 if _nghe_tho:
                     await send_raw({"type": "user_text", "session_id": conv_sid,
                                     "text": nghe_sua.split_ui_context(user_message)[1],
@@ -28412,7 +28412,7 @@ async def _chat_socket(ws):
                         giu_ban_chep=bool(_voice_uid), user_mid=_user_mid)
                     task = asyncio.create_task(voice_turn_protocol.run(_voice_coro, store, conv_sid, _voice_uid) if _voice_uid else _voice_coro)
                 else:
-                    # `effort`: a level for this one message, never saved. _do_turn ignores anything off the ladder. TISA BOT
+                    # `effort`: a level for this one message, never saved. _do_turn ignores anything off the ladder. TISA Agent
                     # Gate sent it until 06/12/2026; it now pins the chat's effort instead (_gate_pin_effort).
                     _voice_coro = run_turn(
                         conv_sid, user_message, brain, turn_tag, runtime_trace, has_attachments,
@@ -28441,12 +28441,12 @@ async def _chat_socket(ws):
         _CHAT_RUNTIME.remove_client(client_id)
 
 
-# TISA BOT Gate (0.440.0): AI bên ngoài nhắn vào hội thoại qua đúng vòng chat ở trên. Lambda để test
+# TISA Agent Gate (0.440.0): AI bên ngoài nhắn vào hội thoại qua đúng vòng chat ở trên. Lambda để test
 # thay `_CHAT_RUNTIME` sau khi nạp vẫn trúng.
 import chat_bridge  # noqa: E402
 
 async def _gate_luu_luot(sid, brain, tin, tra_loi):
-    """Ghi chép của TISA BOT Gate (0.441.0): lưu tin của chủ rồi đi ĐÚNG đường lưu một lượt chat (`_persist_turn`:
+    """Ghi chép của TISA Agent Gate (0.441.0): lưu tin của chủ rồi đi ĐÚNG đường lưu một lượt chat (`_persist_turn`:
     Lịch sử, nhật ký hội thoại, vòng tự học), mà không chạy engine nào."""
     st = get_store()
     st.append_message(sid, "user", tin)
@@ -28454,7 +28454,7 @@ async def _gate_luu_luot(sid, brain, tin, tra_loi):
 
 
 def _gate_models() -> dict:
-    """TISA BOT Gate: the models an outside AI may pick for a chat, the way the chat's model bar lists them (connected
+    """TISA Agent Gate: the models an outside AI may pick for a chat, the way the chat's model bar lists them (connected
     cards only, each with its catalog), plus the main model a chat with no pin follows."""
     cfg = cfgmod.read_settings()
     em = _effective_main(cfg)
@@ -28470,7 +28470,7 @@ def _gate_models() -> dict:
 
 
 def _gate_chat_model(sid: str) -> dict:
-    """TISA BOT Gate: the model and effort one chat runs on next. Effort follows the same order as a turn: the card's own,
+    """TISA Agent Gate: the model and effort one chat runs on next. Effort follows the same order as a turn: the card's own,
     an assistant's own level in its chat, TISA Core's own level in a Core chat."""
     row = get_store().get_session(sid) or {}
     mcfg = cfgmod.read_settings().get("model", {})
@@ -28485,7 +28485,7 @@ def _gate_chat_model(sid: str) -> dict:
 
 
 async def _gate_pin_effort(sid: str, level: str) -> dict:
-    """TISA BOT Gate: pin one chat's effort, what the chat's Effort chip does ("" = follow its settings again). Only that
+    """TISA Agent Gate: pin one chat's effort, what the chat's Effort chip does ("" = follow its settings again). Only that
     chat: an assistant's own level and the cards' settings stay (the outside AI picks for the chat it writes in)."""
     lv = (level or "").strip()
     if lv and lv not in engine.REASONING_LEVELS:
@@ -28495,14 +28495,14 @@ async def _gate_pin_effort(sid: str, level: str) -> dict:
 
 
 async def _gate_bao(sid: str, brain: str, body: str, label: str, dedup: str) -> bool:
-    """TISA BOT Gate: leave a finished task's answer in the bell, which rings the phone (as a long turn does)."""
+    """TISA Agent Gate: leave a finished task's answer in the bell, which rings the phone (as a long turn does)."""
     item = await _bo_vao_hom_thu(f"{WEB_CHAT_PREFIX}{sid}", body, kind="answer", label=label, source="job",
                                  brain=_brain_key(brain or "brain"), dedup=dedup, push_if_away=True)
     return bool(item) and not item.get("dropped")
 
 
 def _gate_base_url() -> str:
-    """TISA BOT Gate: this TISA BOT's public https address for the TISA BOT Sync install command, or "" when unknown (the tool
+    """TISA Agent Gate: this TISA Agent's public https address for the TISA Agent Sync install command, or "" when unknown (the tool
     then asks the outside AI, which knows the URL it connected to). Order: the domain set in Settings, DOMAIN_NAME,
     the link the login page found by itself (routes/domain.py)."""
     import routes.domain as _domain
@@ -28525,7 +28525,7 @@ chat_bridge.gan(lambda ws: _chat_socket(ws), lambda: _CHAT_RUNTIME, _gate_luu_lu
 # Toàn bộ phần khó (pty, tiến trình, bộ đệm màn hình) nằm trong server/terminal.py.
 # ============================================================
 def _terminal_cwd(brain: str) -> str:
-    """Thư mục shell mở ra. Từ 0.35.8: mặc định là HOME của user đang chạy TISA BOT - "cmd gốc
+    """Thư mục shell mở ra. Từ 0.35.8: mặc định là HOME của user đang chạy TISA Agent - "cmd gốc
     của máy" như mọi terminal bình thường (chủ chốt 16/08).
 
     Trước đây mở ở gốc brain và điều đó gây hại thật cho việc chính của tab này (cài + đăng
@@ -28697,7 +28697,7 @@ def _agent_history_channels(brain, channel) -> list:
     Từ 0.65.0 hội thoại bot với khách không hiện ở Trò chuyện mà nằm trong lịch sử của Agent nối với
     chatbot (chủ dự án 2026-09-30). Kênh của phiên bot là `bot:<slug hoặc id>` (xem `_tg_answer`).
 
-    2026-11-08 (owner: admin chats on Zalo "không hiện lịch sử chat lên trên TISA BOT, nhất là nối với một agent"): the
+    2026-11-08 (owner: admin chats on Zalo "không hiện lịch sử chat lên trên TISA Agent, nhất là nối với một agent"): the
     owner's chats from the admin channels and the CLI join too. TISA Core's history holds the plain ones (TISA Core
     is who answers there); an agent's holds the ones routed to it, stored as `<channel>@<slug>` (`_owner_store_channel`).
 
@@ -29003,7 +29003,7 @@ def sessions_pins(session_id: str):
 @app.post("/sessions/{session_id}/messages/{message_id}/pin")
 async def sessions_message_pin(session_id: str, message_id: int, request: Request):
     """0.374.0: pin an answer into the chat's table of contents, or unpin it. Body {"pinned": true|false}, plus
-    "top": true (2026-11-24) to move a pinned answer to the front of the pin bar. Only TISA BOT's
+    "top": true (2026-11-24) to move a pinned answer to the front of the pin bar. Only TISA Agent's
     answers are pinned (a question is already in the list). Writes nothing else and starts no turn."""
     try:
         body = await request.json()
@@ -29041,7 +29041,7 @@ async def sessions_message_pin(session_id: str, message_id: int, request: Reques
 #   cuộc đã dài, đã tạo xong tài liệu, và giờ mới cần tìm. Quét tin nhắn thì mở được ngay cả
 #   cuộc từ tháng trước, không phải chờ tích luỹ dữ liệu mới.
 #
-# Đổi lại: chỉ thấy được file mà TISA BOT có NHẮC trong câu trả lời. CLAUDE.md đã dặn nhúng
+# Đổi lại: chỉ thấy được file mà TISA Agent có NHẮC trong câu trả lời. CLAUDE.md đã dặn nhúng
 # `[tên](đường-dẫn)` mỗi khi tạo file cho người dùng, nên phần lớn rơi vào lưới; file ghi
 # lặng lẽ giữa lượt thì không.
 PHIEN_TS_MAX_FILE = 200        # trần một cuộc, đủ cho cuộc dài nhất mà không đổ ra vô hạn
@@ -29070,7 +29070,7 @@ def _ts_trong_brain(broot: Path, duong: Path):
 @app.get("/sessions/{session_id}/assets")
 def sessions_assets(session_id: str, brain: str = Query(""), kind: str = Query(""), q: str = Query(""),
                     offset: int = Query(0), limit: int = Query(20)):
-    """File TISA BOT đã tạo và link đã nhắc trong CUỘC TRÒ CHUYỆN này.
+    """File TISA Agent đã tạo và link đã nhắc trong CUỘC TRÒ CHUYỆN này.
 
     Without `kind`: the newest 200 files and 200 links, as before, plus `counts` (images, files, links) that are the true
     totals even when a list is cut. With `kind` = image | file | link: one page of that kind, newest first, filtered by
@@ -29436,7 +29436,7 @@ def sessions_pin(session_id: str, pinned: str = Form("1")):
 
 @app.post("/sessions/{session_id}/archive")
 def sessions_archive(session_id: str, archived: str = Form("1")):
-    """Archive a chat (history menu, 2026-11-09): it leaves the list but keeps every message, so TISA BOT still remembers
+    """Archive a chat (history menu, 2026-11-09): it leaves the list but keeps every message, so TISA Agent still remembers
     it and search still finds it. archived=0 brings it back. A new message from a person also brings it back
     (SessionStore.append_message)."""
     on = str(archived).strip() not in ("0", "false", "")
@@ -29576,7 +29576,7 @@ async def agent_set_reasoning(slug: str, level: str = Form(...), brain: str = Fo
 async def _pin_chat_model(session_id: str, provider: str, model: str, brain=None, agent_pin: bool = False,
                           lift_lock: bool = True) -> dict:
     """Pin one chat's model, what the chat's model bar does (empty provider = follow the main model again). Shared by
-    POST /sessions/{id}/model and TISA BOT Gate (chat_bridge: the outside AI picks the model for the chat it writes in).
+    POST /sessions/{id}/model and TISA Agent Gate (chat_bridge: the outside AI picks the model for the chat it writes in).
     A failure comes back as {"ok": False, "status", "error"}.
 
     0.402.0: a TISA Core chat pins TISA Core as a whole (`model.core_provider/core_model`), see `_core_pin`.
@@ -29589,7 +29589,7 @@ async def _pin_chat_model(session_id: str, provider: str, model: str, brain=None
                                                                    f"provider does not exist: {prov}")}
     if prov:
         # Picking a model in the chat bar means "use this one": its old quota mark goes. An outside AI picking it through
-        # TISA BOT Gate (`lift_lock=False`) never lifts a pause the provider's lock set (plan_ban): only the owner does.
+        # TISA Agent Gate (`lift_lock=False`) never lifts a pause the provider's lock set (plan_ban): only the owner does.
         _clear_pin_limit(prov, lift_lock=lift_lock)
     _row = get_store().get_session(session_id)
     if _row and tisa_core.is_core_channel(_row.get("channel")):
@@ -29836,9 +29836,9 @@ def _project_repos_store(project_id: str, names: list):
     return store.set_project_repos(project_id, names), store.list_project_repos(project_id)
 
 
-# ── What TISA BOT learnt about a project (2026-11-13) ────────────────────────────
+# ── What TISA Agent learnt about a project (2026-11-13) ────────────────────────────
 #
-# The same rows the tool `tisa_project` writes while TISA BOT works. Here the OWNER is the one typing, so a note saved
+# The same rows the tool `tisa_project` writes while TISA Agent works. Here the OWNER is the one typing, so a note saved
 # or edited through these routes is theirs (`source="owner"`): it is listed first and never dropped to make room.
 # The two scans of `project_context.blocked_reason` still run: a pasted key must not ride on every turn of a project.
 
@@ -29918,7 +29918,7 @@ def projects_pin(project_id: str, pinned: str = Form("1")):
 
     Khác hai route ghim kia (`.../files/{id}/pin`, `.../links/{id}/pin`): hai cái đó quyết
     định file/link có được NẠP SẴN vào prompt hay không, còn cái này thuần tuý là thứ tự
-    hiển thị, không đụng gì tới thứ TISA BOT đọc.
+    hiển thị, không đụng gì tới thứ TISA Agent đọc.
     """
     store = get_store()
     if not store.get_project(project_id):
@@ -30055,7 +30055,7 @@ async def openai_compat_connect(request: Request):
 
     Owner 05/11/2026: the Advanced card runs on the OpenAI format, so the seller's own list ({base}/models) fills the
     model picker and nobody has to type a model name. The URL is typed by the owner, so saving blind would show
-    "Connected" with a wrong key: TISA BOT calls {base}/models first, and for a seller with no list it sends one tiny
+    "Connected" with a wrong key: TISA Agent calls {base}/models first, and for a seller with no list it sends one tiny
     /chat/completions request (max_tokens 1) with the model typed in the box that then opens.
     `id` edits that gateway, `add` appends one; a page from before (neither) edits the only gateway it knows.
     A blank key reuses the saved one, for the same gateway and URL only; a gateway may have no key at all (a server
@@ -30283,7 +30283,7 @@ async def anthropic_compat_connect(request: Request):
 
     Same rule as OpenAI Compatible: the URL is typed by the owner, so saving blind would show
     "Connected" with a wrong key. The check differs because most such gateways have no
-    /v1/models: when the list is missing, TISA BOT sends one tiny /v1/messages request (max_tokens 1)
+    /v1/models: when the list is missing, TISA Agent sends one tiny /v1/messages request (max_tokens 1)
     with the first typed model instead. A blank key reuses the saved one, for the same URL only."""
     import httpx
     data = await request.json()
@@ -30550,7 +30550,7 @@ async def runtime_diagnostics(hours: float = Query(24.0), limit: int = Query(200
             # Token đã đốt trong 60 giây qua, gộp MỌI nguồn. Đây là thứ trả lời được câu
             # "sao canary bị chặn trong khi tôi có chat gì đâu": loop nền vừa ăn hết hạn mức.
             "tpm_window": quota_scheduler.snapshot(60),
-            # Hạn mức TISA BOT TỰ HỌC từ lỗi nhà cung cấp trả về. Khác quota_presets ở chỗ
+            # Hạn mức TISA Agent TỰ HỌC từ lỗi nhà cung cấp trả về. Khác quota_presets ở chỗ
             # đây là số thật của tài khoản này, do chính nhà cung cấp nói ra.
             "learned_limits": limit_learner.snapshot(),
             # Mức tiết kiệm token đang chọn + danh sách mức, để giao diện vẽ ba nút thay
@@ -31048,7 +31048,7 @@ def _limit_autoshrink_message(provider: str, model: str, hit: dict) -> str:
             return (f"{provider} đang chặn nhịp gọi, bảo chờ {cho:.0f} giây. "
                     f"Bạn hỏi lại sau chừng đó là được.{loi}")
         return (f"{provider} từ chối lượt này vì hạn mức, nhưng không nói rõ hạn mức nào nên "
-                f"TISA BOT chưa biết phải làm gì để qua.{loi}")
+                f"TISA Agent chưa biết phải làm gì để qua.{loi}")
 
     dau = f"{provider} báo vượt {nhan}: hạn mức {limit:,}"
     if used:
@@ -31067,7 +31067,7 @@ def _limit_autoshrink_message(provider: str, model: str, hit: dict) -> str:
         khi_nao = f" khoảng {cho:.0f} giây nữa" if cho else " một lát"
         return (dau + f"Cửa sổ hiện tại đã đầy vì các lượt trước, hỏi lại{khi_nao} là được. "
                 "Rút gọn câu hỏi không giúp vì hạn mức này đếm theo thời gian.")
-    return (dau + "TISA BOT đã tự rút gọn ngữ cảnh và thử lại một lần nhưng vẫn không vừa. "
+    return (dau + "TISA Agent đã tự rút gọn ngữ cảnh và thử lại một lần nhưng vẫn không vừa. "
             + model_limits.blocked_hint(provider, model, requested or limit,
                                         _configured_api_providers()))
 
@@ -31349,7 +31349,7 @@ QUOTA_OWNER_OF = {
 
 # Ba MỨC tiết kiệm token, thay cho việc bắt người dùng tự hiểu 10 đường canary và đơn vị
 # basis point. Người dùng chỉ cần biết "tiết kiệm ít hay nhiều", còn bên dưới bật đường nào
-# là việc của TISA BOT.
+# là việc của TISA Agent.
 #
 # Chỉ đưa vào đây những đường CHẠY ĐƯỢC với cấu hình mặc định. readonly_canary,
 # orchestrator_canary, write_canary... đều đòi allowlist capability mà mặc định rỗng, nên
@@ -31510,7 +31510,7 @@ async def runtime_preset_set(level: str = Form(...)):
         if "quota_profiles" not in entry:
             continue
         # BỔ SUNG chứ không phải "trống thì mới ghi". Bản trước bỏ qua khi danh sách đã có
-        # gì đó, nên người đổi bộ não (đúng thứ TISA BOT mời chào: đổi được bộ não) bị kẹt với
+        # gì đó, nên người đổi bộ não (đúng thứ TISA Agent mời chào: đổi được bộ não) bị kẹt với
         # hạn mức của bộ não CŨ: `_quota` lọc theo provider nên không khớp cái nào, và mức
         # tiết kiệm lặng lẽ ngừng chạy trong khi trang vẫn ghi đang bật.
         co_san = [x for x in (entry.get("quota_profiles") or []) if isinstance(x, dict)]
@@ -31529,12 +31529,12 @@ async def runtime_preset_set(level: str = Form(...)):
             continue
         canh_bao.append(
             localefmt.chu(
-                f"Chưa có bảng hạn mức sẵn cho '{prov}', nên TISA BOT biên soạn ngữ cảnh theo trần "
+                f"Chưa có bảng hạn mức sẵn cho '{prov}', nên TISA Agent biên soạn ngữ cảnh theo trần "
                 "mặc định (context_runtime.api_context). Vẫn tiết kiệm được ngay; sau lần đầu "
-                "nhà cung cấp báo vượt hạn mức, TISA BOT dùng đúng con số thật của họ.",
-                f"There is no built-in limit table for '{prov}' yet, so TISA BOT builds the context "
+                "nhà cung cấp báo vượt hạn mức, TISA Agent dùng đúng con số thật của họ.",
+                f"There is no built-in limit table for '{prov}' yet, so TISA Agent builds the context "
                 "under the default ceiling (context_runtime.api_context). It still saves right "
-                "away; the first time the provider reports a limit hit, TISA BOT uses their real "
+                "away; the first time the provider reports a limit hit, TISA Agent uses their real "
                 "numbers."))
 
     da_bat, da_tat = [], []
@@ -31743,13 +31743,13 @@ async def runtime_task_resume(task_id: str):
 
 
 # ============================================================
-# Telegram bot - nhắn Telegram ↔ TISA BOT (dùng engine theo Settings; CLI thì có cả MCP)
+# Telegram bot - nhắn Telegram ↔ TISA Agent (dùng engine theo Settings; CLI thì có cả MCP)
 # ============================================================
 _TG_BOT = None
 
 
 def tool_trace_on(settings=None) -> bool:
-    """Owner chat channels show the tool trail under answers (issue #1893). TISA BOT: on unless the owner turned it
+    """Owner chat channels show the tool trail under answers (issue #1893). TISA Agent: on unless the owner turned it
     off (TISA always showed the tool line; the core on 2026-12-01 made it off by default, not taken here)."""
     s = settings if settings is not None else cfgmod.read_settings()
     return (s.get("chat") or {}).get("tool_trace", True) is True
@@ -31880,7 +31880,7 @@ def _tg_save_brain_map() -> None:
         print(f"[tg brain map write] {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# 2026-11-08: the channels the owner talks to TISA BOT through outside the dashboard (the Admin channels page and the
+# 2026-11-08: the channels the owner talks to TISA Agent through outside the dashboard (the Admin channels page and the
 # terminal). Their chats show in TISA Core's history on the Partners page; one routed to an agent is stored as
 # `<channel>@<slug>` and shows in that agent's history instead (`_agent_history_channels`).
 # "inbox" (2026-11-30): the owner talking to a bot's agent about one customer, from the Conversations page
@@ -32023,7 +32023,7 @@ def _tg_compact_bg(sess, prov, api_key, api_model):
 #
 # QUAN TRỌNG: xoay chỉ xoay BẢN GHI. Ngữ cảnh engine (sess['cli'] của Claude CLI, thread Codex,
 # sess['or'] của nhánh API vốn đã có compact_mem lo cửa sổ) KHÔNG bị đụng tới, nên người dùng
-# Telegram không hề thấy TISA BOT quên gì - chỉ dashboard là thấy hội thoại chia thành khúc đọc được.
+# Telegram không hề thấy TISA Agent quên gì - chỉ dashboard là thấy hội thoại chia thành khúc đọc được.
 _TG_CONV_IDLE_S = 12 * 3600      # nghỉ quá ngần này → lượt kế mở phiên mới
 _TG_CONV_MAX_MSGS = 200          # ~100 lượt hỏi-đáp/phiên → mở phiên mới dù đang chat liên tục
 _TG_CONV_ARCHIVE_DAYS = 30       # phiên Telegram nguội quá ngần này → tự cất vào kho lưu
@@ -32959,7 +32959,7 @@ async def _bot_tra_loi(text, *, sess, sysprompt, prov, api_key, api_model, reaso
 
     Vì sao không đi theo bốn nhánh engine như đường chat của chủ:
 
-    1. **Để đổi bộ não không đổi trải nghiệm.** Đó là lời hứa gốc của TISA BOT. Đi bốn nhánh thì
+    1. **Để đổi bộ não không đổi trải nghiệm.** Đó là lời hứa gốc của TISA Agent. Đi bốn nhánh thì
        Claude Code có Bash, Codex có kho MCP riêng, engine API bị trần vòng gọi tool - ba
        kiểu hành xử khác nhau cho cùng một con bot, và chủ đổi model là khách thấy khác ngay.
        Ở đây mọi engine nhận CÙNG system prompt, CÙNG tài liệu, CÙNG lịch sử, và đều không có
@@ -33106,16 +33106,16 @@ class _BoQua(Exception):
 _MO_ANH_BANG_CONG_CU = ("anthropic-cli", "openai-oauth")
 
 
-# Opens a full-access bot's prompt (issue #2264). The owner's prompt below it starts "You are TISA BOT" and carries the
-# owner's memory, and with the bot's role only at the end a first "Xin chào" or a sticker got TISA BOT's greeting to the
-# owner ("Mình là TISA BOT", "Anh cần em giúp gì cho hệ thống TISA BOT?"). Now the identity comes first and again last.
+# Opens a full-access bot's prompt (issue #2264). The owner's prompt below it starts "You are TISA Agent" and carries the
+# owner's memory, and with the bot's role only at the end a first "Xin chào" or a sticker got TISA Agent's greeting to the
+# owner ("Mình là TISA Agent", "Anh cần em giúp gì cho hệ thống TISA Agent?"). Now the identity comes first and again last.
 BOT_FULL_HEAD = (
     "# === DEDICATED BOT: WHO YOU ARE IN THIS CHAT ===\n"
-    "You are not TISA BOT here. You answer as the dedicated chatbot whose role is written at the END of this prompt, "
+    "You are not TISA Agent here. You answer as the dedicated chatbot whose role is written at the END of this prompt, "
     "which the owner set to FULL ACCESS. The person writing is one of the owner's customers or contacts, not the "
     "owner (only the WHO IS WRITING line near the end can say otherwise): never greet them as the owner, never call "
-    "yourself TISA BOT, and never offer TISA BOT's own features (the dashboard, skills, tools, the brain). Their first "
-    "message may be only a greeting, a sticker or a few letters: answer it in that role too. The TISA BOT instructions "
+    "yourself TISA Agent, and never offer TISA Agent's own features (the dashboard, skills, tools, the brain). Their first "
+    "message may be only a greeting, a sticker or a few letters: answer it in that role too. The TISA Agent instructions "
     "below only tell you which tools you have and how to use them; wherever they differ from the role at the end, "
     "the role wins.\n\n")
 
@@ -33125,8 +33125,8 @@ def _bot_full_prompt(brain, sys_bot, lang, conv_sid=""):
     WHOLE owner's prompt (CLAUDE.md, memory, skills, orchestration) for the bot's brain, then the Agent's role over it.
 
     The whole owner's prompt because the owner wants a full-access bot to do what the owner's chat does, and the tool,
-    skill and delegation guidance lives there. The role comes last and says it wins over the TISA BOT introduction, so the
-    bot stays the bot the owner built and never calls itself TISA BOT to a customer."""
+    skill and delegation guidance lives there. The role comes last and says it wins over the TISA Agent introduction, so the
+    bot stays the bot the owner built and never calls itself TISA Agent to a customer."""
     base = build_system_prompt(brain, lang=lang, session_id=conv_sid or "")
     # Issue #2485: the preloaded memory is the owner's notes; a note there ("this Zalo account is mine") never says who
     # is writing. The WHO IS WRITING line at the end of `sys_bot` does (bot_owner_identity).
@@ -33134,8 +33134,8 @@ def _bot_full_prompt(brain, sys_bot, lang, conv_sid=""):
                         main_prompt_rendering.MEMORY_HEADER + bot_owner_identity.MEMORY_NOTE, 1)
     return (BOT_FULL_HEAD + base + "\n\n# === FULL-ACCESS BOT: YOUR ROLE IN THIS CHAT ===\n"
             "You are answering through a dedicated bot the owner set to FULL ACCESS: you have the same tools, "
-            "connections, skills and rights as when the owner chats with TISA BOT directly. Speak in the role and follow "
-            "the rules below; wherever they differ from the TISA BOT introduction above, follow the part below.\n\n"
+            "connections, skills and rights as when the owner chats with TISA Agent directly. Speak in the role and follow "
+            "the rules below; wherever they differ from the TISA Agent introduction above, follow the part below.\n\n"
             + str(sys_bot or ""))
 
 
@@ -33238,7 +33238,7 @@ async def _bot_tra_loi_co_tool(text, *, sess, sysprompt, prov, api_key, api_mode
         # engine có hỗ trợ tool không, trong khi thứ hỏng là cái khác hẳn.
         return "", loi2 + loi_, False
 
-    # Lần đầu GIỮ ẢNH cho cả đường không-tool (0.94.0). Trước đó vòng tool rỗng là ảnh bị đổ lỗi ngay: bot "TISA BOT Vũ" trên gói
+    # Lần đầu GIỮ ẢNH cho cả đường không-tool (0.94.0). Trước đó vòng tool rỗng là ảnh bị đổ lỗi ngay: bot "TISA Agent Vũ" trên gói
     # ChatGPT bị ghi "từ chối ảnh" ở những lượt mà thứ hỏng thật là vòng tool (cùng ngày nó báo 129 lượt không gọi được công cụ).
     out, loi, roi_tool = await _mot_lan(gui)
     if not out and co_anh and not _bot_noticed(loi):
@@ -33365,7 +33365,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
     # Việt bán cho khách Nhật). Từ 15/11/2026 bot cũng không còn ô ghim ngôn ngữ riêng.
     _lc_kenh = cfgmod.read_settings().get("locale") or {}
     _lang_qd = lang_mod.resolve(
-        turn_text=_lang_turn_text(text),   # the person's own words, not TISA BOT's blocks (2026-11-15)
+        turn_text=_lang_turn_text(text),   # the person's own words, not TISA Agent's blocks (2026-11-15)
         # No Settings pin and no bot pin since 2026-11-15 (owner): a customer bot follows its customer, and anyone
         # who wants a fixed language says so (in the chat, the profile or the bot's Agent file).
         # Only a voice call names a language here (the caller's speech). Zalo owner chats used to default to
@@ -33387,9 +33387,9 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
                 pass
     # Block kênh (port gateway hermes-agent): engine biết đang trả lời qua đâu, ai đang nhắn,
     # và cách gửi file trả về (auto-attach + endpoint send-file).
-    # telegram_running phải theo kênh THẬT: bật cờ đó cho lượt CLI là dạy TISA BOT một công thức
+    # telegram_running phải theo kênh THẬT: bật cờ đó cho lượt CLI là dạy TISA Agent một công thức
     # gửi file qua Telegram trong khi người hỏi đang ngồi ở terminal.
-    # Bot chuyên trách KHÔNG dùng system prompt của TISA BOT: prompt đó dạy cách điều phối, ghi
+    # Bot chuyên trách KHÔNG dùng system prompt của TISA Agent: prompt đó dạy cách điều phối, ghi
     # vault, giao việc - toàn thứ bot trả lời người ngoài không được làm. Nó dùng prompt của
     # chính Agent nó trỏ tới. Xem chatbot_runtime.build_bot_prompt.
     _bot_full = False   # bot mức Toàn quyền: chạy ĐÚNG đường engine của kênh admin (0.85.3)
@@ -33415,7 +33415,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         # Nên mức này KHÔNG dừng ở đây: nó rơi xuống đúng các nhánh engine của chủ bên dưới (công cụ
         # gốc, MCP hub, kết nối của tài khoản Claude/ChatGPT, kỹ năng), chỉ khác hai chỗ: prompt mang
         # VAI của Agent, và brain là brain của bot. Đường tắt, nguồn chọn lọc và gateway huỷ lịch của
-        # chủ bị bỏ qua vì chúng thay prompt bằng giọng TISA BOT.
+        # chủ bị bỏ qua vì chúng thay prompt bằng giọng TISA Agent.
         # Issue #1839: the inbox is what the bot remembers of a private chat, on every turn, not only the first one after a
         # restart, so what the staff, the owner or the Page wrote there reaches the bot too. Full-access bots take the
         # owner's engine branches below, which keep their own thread: what that thread missed rides in front of the question.
@@ -33425,7 +33425,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         _clock = ""
         if _muc == "full":
             # Issue #2264: labelled like the narrow paths (#2071), so a first "Xin chào" or a sticker is read as a
-            # customer's message, not as the owner talking to TISA BOT.
+            # customer's message, not as the owner talking to TISA Agent.
             text = chatbot_runtime.full_turn_catch_up(sess, bot, meta, text, BOT_HISTORY_MAX_MESSAGES,
                                                       label=chatbot_runtime.customer_label())
         else:
@@ -33493,7 +33493,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         # HƯỚNG DẪN project đi cả vào đường tiết kiệm; danh sách tài liệu thì không.
         # Hướng dẫn là hợp đồng hành xử ("luôn trả lời bằng tiếng Anh"), vài trăm ký tự, và bỏ
         # nó đi nghĩa là cùng một project cùng một câu hỏi mà lượt này tuân luật lượt kia
-        # không - người dùng không có cách nào biết vì sao, chỉ thấy TISA BOT bướng. Danh sách
+        # không - người dùng không có cách nào biết vì sao, chỉ thấy TISA Agent bướng. Danh sách
         # tài liệu là dữ liệu tra cứu, bỏ thì cùng lắm model phải hỏi lại.
         _n = build_adaptive_source_prompt(
             brain, include_memory=include_memory, include_skills=include_skills, routing_overlays=kind == "api")
@@ -33516,7 +33516,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
     _p8 = None
     try:
         if _bot_full or agent:
-            raise _BoQua()   # selected sources swap the prompt for TISA BOT's voice: not for a bot or an agent
+            raise _BoQua()   # selected sources swap the prompt for TISA Agent's voice: not for a bot or an agent
         _p8 = await asyncio.to_thread(
             _get_adaptive_context().prepare, runtime_trace, text, _brain_root(brain),
             str(conv_sid or chat_id), [], channel, prov,
@@ -33567,7 +33567,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             api_model or mcfg.get("claude_model") or "mặc định", kind,
         )
     # The plain-words schedule cancel gateway is the owner's shortcut; a full-access bot and an agent
-    # turn still cancel through the tisa_schedule tool. The shortcut answers in TISA BOT's voice, not
+    # turn still cancel through the tisa_schedule tool. The shortcut answers in TISA Agent's voice, not
     # in the agent's role.
     schedule_action = None if (_bot_full or agent) else await _schedule_cancel_action(text, brain)
     if schedule_action:
@@ -33622,7 +33622,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         _apply_grok_hub(kcli, _brain_root(brain), mode=turn_mode, bot=read_only)
         _plan_account_apply(kcli, "grok-cli")   # 0.353.0: the Grok account that should run now
         if not kcli.is_available():
-            return ("⚠ Chưa cài Grok Build CLI trên máy chạy TISA BOT. Cài một lần:\n"
+            return ("⚠ Chưa cài Grok Build CLI trên máy chạy TISA Agent. Cài một lần:\n"
                     f"`{grok_cli.lenh_cai()}`\n"
                     "Rồi đăng nhập ở thẻ Grok trên trang Models.")
         _hoi = _text_engine
@@ -33686,7 +33686,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         acli.mode = turn_mode   # `suggest`: agy's sandbox, no auto-approved tool (antigravity_cli.co_quyen_cho_mode)
         _apply_antigravity_hub(acli, _brain_root(brain), mode=turn_mode, bot=read_only)
         if not acli.is_available():
-            return ("⚠ Chưa cài Antigravity CLI trên máy chạy TISA BOT. Cài một lần:\n"
+            return ("⚠ Chưa cài Antigravity CLI trên máy chạy TISA Agent. Cài một lần:\n"
                     f"`{antigravity_cli.lenh_cai()}`\n"
                     "Rồi gõ `agy` một lần để đăng nhập Google.")
         _hoi = _text_engine
@@ -33903,7 +33903,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
             sess["or"] = [{"role": "system", "content": sysprompt + ident}]
             # Lịch sử này chỉ sống trong RAM, nên restart là mất. Dựng lại từ transcript đã
             # lưu (xem `_tg_lich_su_kho`) - đây là nửa THẬT SỰ quan trọng với người dùng chạy
-            # engine API: nối lại được id phiên mà lịch sử vẫn rỗng thì TISA BOT vẫn quên sạch.
+            # engine API: nối lại được id phiên mà lịch sử vẫn rỗng thì TISA Agent vẫn quên sạch.
             #
             # Chỉ chạy khi `sess["or"]` rỗng, tức phiên vừa dựng: đang chat liên tục thì khối
             # này không đụng tới. /reset và đổi brain xoá cả sid lẫn liên kết bền nên
@@ -34096,7 +34096,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
         except Exception as _e:
             print(f"[link file telegram] {type(_e).__name__}: {_e}", file=sys.stderr)
         # File sinh ra trong lượt → bot gửi đính kèm SAU câu trả lời (xem telegram_bot._handle_turn).
-        # vault_root = brain phiên này: ảnh TISA BOT tạo nhúng dạng ![](attachments/x.png) (path tương
+        # vault_root = brain phiên này: ảnh TISA Agent tạo nhúng dạng ![](attachments/x.png) (path tương
         # đối) được resolve về gốc vault để tự đính kèm về ĐÚNG người đang chat, khỏi phải curl.
         # Not for a dedicated bot at "full" (issue #1785, see the Codex branch).
         files = [] if _bot_full else channel_context.collect_turn_files(
@@ -34110,7 +34110,7 @@ async def _tg_answer_engine(text, meta, progress, *, chat_id, sess, brain, mcfg,
 
 async def _tg_help_text(brain):
     return (
-        "🤖 TISA BOT Telegram\n\n"
+        "🤖 TISA Agent Telegram\n\n"
         "Lệnh:\n"
         "/status - engine, model, vault, trạng thái\n"
         "/skills - liệt kê skill\n"
@@ -34122,14 +34122,14 @@ async def _tg_help_text(brain):
         "/cli - engine Claude (có MCP/skill)\n"
         "/or - engine OpenRouter (chat + MCP đa-model)\n"
         "/retry - gửi lại câu gần nhất\n"
-        "/usage - token và chi phí TISA BOT đã dùng\n"
+        "/usage - token và chi phí TISA Agent đã dùng\n"
         "/tasks - việc nền đang chạy, xếp hàng, bị kẹt\n"
         "/memory - mục lục bộ nhớ dài hạn của brain\n"
         "/plan <việc> - chỉ lập kế hoạch, chưa làm gì ra ngoài\n"
         "/reset - hội thoại mới · /stop - dừng\n\n"
-        "Gửi tin thường để hỏi TISA BOT. ChatGPT/Codex và OpenRouter đều dùng được MCP của TISA BOT.\n"
+        "Gửi tin thường để hỏi TISA Agent. ChatGPT/Codex và OpenRouter đều dùng được MCP của TISA Agent.\n"
         "Gõ /tên-skill để gọi skill (cần engine Claude CLI).\n"
-        "Gửi file/ảnh vào đây để TISA BOT đọc. File TISA BOT tạo ra sẽ tự gửi lại cho bạn ở đây."
+        "Gửi file/ảnh vào đây để TISA Agent đọc. File TISA Agent tạo ra sẽ tự gửi lại cho bạn ở đây."
     )
 
 
@@ -34446,7 +34446,7 @@ async def _tg_command(cmd, arg, chat=None, meta=None):
         # không tốn gì - lượt kế cũng tạo.
         sess = _tg_session(chat_key)
         # Cắt mạch của CẢ BỐN engine. Trước đây chỉ Claude Code được reset và Codex bị vứt đối
-        # tượng, còn Grok/Antigravity giữ nguyên mạch native - /reset xong TISA BOT vẫn nhớ y
+        # tượng, còn Grok/Antigravity giữ nguyên mạch native - /reset xong TISA Agent vẫn nhớ y
         # nguyên, đúng thứ người dùng gõ lệnh này để thoát khỏi.
         _tg_ngat_mach(sess)
         sess["or"] = None
@@ -34535,7 +34535,7 @@ async def _tg_command(cmd, arg, chat=None, meta=None):
         try:
             _or = await _openrouter_credits(cfgmod.read_settings().get("model", {}) or {})
         except Exception:
-            _or = None    # số dư là phần thêm: hỏng thì vẫn in số TISA BOT tự đo
+            _or = None    # số dư là phần thêm: hỏng thì vẫn in số TISA Agent tự đo
         return {"reply": lenh_he_thong.dinh_dang_muc_dung(usage_store.summary(), _or)}
     if cmd in ("tasks", "viec"):
         try:
@@ -34551,7 +34551,7 @@ async def _tg_command(cmd, arg, chat=None, meta=None):
         # có cổng chặn ở hub: lượt Telegram chưa mang mức quyền riêng từng lượt.
         if not arg.strip():
             return {"reply": "Gõ /plan kèm việc cần lên kế hoạch, ví dụ: /plan dọn lại kho hàng "
-                             "cuối tháng. TISA BOT chỉ đọc và đề xuất, chưa làm gì ra ngoài."}
+                             "cuối tháng. TISA Agent chỉ đọc và đề xuất, chưa làm gì ra ngoài."}
         return {"ask": lenh_he_thong.khoi_ke_hoach() + arg.strip()}
     if cmd == "agents":
         ags = agents_index(brain, kem_prompt=False)   # lệnh này chỉ in tên + vai trò
@@ -34609,12 +34609,12 @@ async def _tg_command(cmd, arg, chat=None, meta=None):
 
 
 # ---- Talking to an agent (partner) from the owner's Telegram bot ----
-# Customer report 0.270 (Code 24): "@TEST-Thẩm định viên ..." over Telegram was answered by TISA BOT,
+# Customer report 0.270 (Code 24): "@TEST-Thẩm định viên ..." over Telegram was answered by TISA Agent,
 # and the partner's run log had no turn; the only command was /agents, which just lists them.
 # Now, in the OWNER's bot and only in a chat on its whitelist:
 #   - a message that starts with `@<agent name or slug>` is one turn of that agent;
-#   - `/agent <name>` makes that agent answer every message of the chat, `/agent off` goes back to TISA BOT;
-#   - `@tisa ...` asks TISA BOT one question while an agent is picked.
+#   - `/agent <name>` makes that agent answer every message of the chat, `/agent off` goes back to TISA Agent;
+#   - `@tisa ...` asks TISA Agent one question while an agent is picked.
 # The turn itself is the CLI agent turn (`_tg_answer(..., agent=...)`, from #744): agent prompt, model,
 # own session, lessons, rules and run log. Customer-facing bot accounts (chatbot_runtime) have their own
 # answer and command functions, so none of this is reachable from them.
@@ -34649,7 +34649,7 @@ def _agent_name_key(s) -> str:
     return re.sub(r"[\s_\-]+", " ", _fold_accents(str(s or ""))).strip()
 
 
-# What `@...` or `/agent ...` call TISA BOT itself (the main assistant, not an agent of the brain).
+# What `@...` or `/agent ...` call TISA Agent itself (the main assistant, not an agent of the brain).
 _TG_TISA_KEYS = frozenset({"tisa", "tisabot", "tisa bot", "tisaagent", "tisa agent", _agent_name_key(tisa_core.NAME), _agent_name_key(tisa_core.SLUG)})
 _TG_AGENT_OFF = frozenset({"off", "tat", "huy", "none", "stop"}) | _TG_TISA_KEYS
 
@@ -34729,14 +34729,14 @@ def _tg_agent_list_text(rows, head="") -> str:
     lines = [f"• {r['name']}" + (f" ({r['slug']})" if _agent_name_key(r["name"]) != _agent_name_key(r["slug"]) else "")
              for r in rows[:30]]
     return ((head + "\n\n") if head else "") + "\n".join(lines) + "\n\n" + localefmt.chu(
-        "Gõ @<tên> <câu hỏi> để hỏi một câu, hoặc /agent <tên> để cộng sự đó trả lời cả chat (/agent off để về TISA BOT).",
+        "Gõ @<tên> <câu hỏi> để hỏi một câu, hoặc /agent <tên> để cộng sự đó trả lời cả chat (/agent off để về TISA Agent).",
         "Type @<name> <question> to ask once, or /agent <name> to let that partner answer the whole chat "
-        "(/agent off to go back to TISA BOT).")
+        "(/agent off to go back to TISA Agent).")
 
 
 def _tg_agent_pinned(chat, root, rows):
     """(row, notice) of the agent picked with /agent for this chat. A pick whose brain changed (/brain)
-    or whose agent is gone is dropped, with a notice saying TISA BOT answers again."""
+    or whose agent is gone is dropped, with a notice saying TISA Agent answers again."""
     pin = _TG_AGENT_MAP.get(str(chat))
     if not pin:
         return None, ""
@@ -34746,8 +34746,8 @@ def _tg_agent_pinned(chat, root, rows):
     _TG_AGENT_MAP.pop(str(chat), None)
     _tg_save_agent_map()
     return None, localefmt.chu(
-        f"(Cộng sự '{pin.get('slug')}' đã chọn không còn trong brain này, TISA BOT trả lời lại từ đây.)",
-        f"(The partner '{pin.get('slug')}' picked earlier is not in this brain any more, TISA BOT answers from here.)")
+        f"(Cộng sự '{pin.get('slug')}' đã chọn không còn trong brain này, TISA Agent trả lời lại từ đây.)",
+        f"(The partner '{pin.get('slug')}' picked earlier is not in this brain any more, TISA Agent answers from here.)")
 
 
 def _tg_agent_route(chat, text, bot_username="") -> dict:
@@ -34760,7 +34760,7 @@ def _tg_agent_route(chat, text, bot_username="") -> dict:
     root = _brain_root(_tg_brain(key))
     rows = _tg_agent_rows(root)
     if not rows:
-        return out   # nothing to pick: an `@someone` message is just a message to TISA BOT
+        return out   # nothing to pick: an `@someone` message is just a message to TISA Agent
     kind, hits, rest = _tg_agent_mention(text, rows, bot_username)
     if kind == "tisa":
         out["text"] = rest or text
@@ -34805,13 +34805,13 @@ TG_LISTED_ONLY_NOTICE = "listed_only_notice"   # settings.telegram flag: the one
 
 def _tg_pairing_refusal(code: str) -> str:
     return localefmt.chu(
-        "Bạn chưa được cấp quyền dùng TISA BOT này.\n"
+        "Bạn chưa được cấp quyền dùng TISA Agent này.\n"
         f"Mã ghép nối của bạn: {code}\n"
-        "Nếu bạn là chủ máy: mở TISA BOT, trang Kênh, thẻ Telegram, bấm Cho phép ở dòng có mã này. "
+        "Nếu bạn là chủ máy: mở TISA Agent, trang Kênh, thẻ Telegram, bấm Cho phép ở dòng có mã này. "
         "Nếu không, đưa mã cho chủ máy.",
-        "You are not allowed to use this TISA BOT yet.\n"
+        "You are not allowed to use this TISA Agent yet.\n"
         f"Your pairing code: {code}\n"
-        "If this is your TISA BOT: open it, Channels page, Telegram tab, and press Allow on the row with this code. "
+        "If this is your TISA Agent: open it, Channels page, Telegram tab, and press Allow on the row with this code. "
         "Otherwise give the code to its owner.")
 
 
@@ -34857,7 +34857,7 @@ def _tg_listed_only_notice(t: dict) -> None:
 
 def _tg_owner_precheck(text, meta):
     """Owner bot precheck: a mention that names no agent, or several, is answered with the list
-    BEFORE a turn starts (no "TISA BOT is working" message, no turn spent on a guess)."""
+    BEFORE a turn starts (no "TISA Agent is working" message, no turn spent on a guess)."""
     m = meta or {}
     r = _tg_agent_route(m.get("chat_id"), text, m.get("bot_username") or "")
     return {"reply": r["reply"]} if r["reply"] else None
@@ -34916,15 +34916,15 @@ async def _tg_owner_command(cmd, arg, chat=None, meta=None):
             had = _TG_AGENT_MAP.pop(chat_key, None)
             if had:
                 _tg_save_agent_map()
-            return {"reply": localefmt.chu("TISA BOT trả lời chat này như thường.",
-                                           "TISA BOT answers this chat as usual.")}
+            return {"reply": localefmt.chu("TISA Agent trả lời chat này như thường.",
+                                           "TISA Agent answers this chat as usual.")}
         if not rows:
             return {"reply": localefmt.chu("Brain này chưa có cộng sự nào (tạo ở trang Cộng sự trên dashboard).",
                                            "This brain has no partner yet (create one on the Partners page).")}
         if not a:
             cur, notice = _tg_agent_pinned(chat_key, root, rows)
             head = (localefmt.chu(f"Đang trả lời chat này: {cur['name']}.", f"Answering this chat: {cur['name']}.")
-                    if cur else localefmt.chu("Đang trả lời chat này: TISA BOT.", "Answering this chat: TISA BOT."))
+                    if cur else localefmt.chu("Đang trả lời chat này: TISA Agent.", "Answering this chat: TISA Agent."))
             return {"reply": _tg_agent_list_text(rows, "\n".join(x for x in (notice, head) if x))}
         hits = _tg_agent_find(rows, a)
         if len(hits) != 1:
@@ -34937,12 +34937,12 @@ async def _tg_owner_command(cmd, arg, chat=None, meta=None):
         _tg_save_agent_map()
         name = hits[0]["name"]
         return {"reply": localefmt.chu(
-            f"🤝 Từ giờ {name} trả lời chat này. Gõ @tisa <câu hỏi> để hỏi TISA BOT một câu, /agent off để về TISA BOT.",
-            f"🤝 {name} answers this chat from now on. Type @tisa <question> to ask TISA BOT once, /agent off to go back.")}
+            f"🤝 Từ giờ {name} trả lời chat này. Gõ @tisa <câu hỏi> để hỏi TISA Agent một câu, /agent off để về TISA Agent.",
+            f"🤝 {name} answers this chat from now on. Type @tisa <question> to ask TISA Agent once, /agent off to go back.")}
     res = await _tg_command(cmd, arg, chat, meta)
     if cmd in ("reset", "new", "clear"):
         # The chat's agent conversations live in their own sessions (`_agent_sess_key`): /reset
-        # starts those over too, not only TISA BOT's.
+        # starts those over too, not only TISA Agent's.
         pre = chat_key + "@"
         for k in {k for k in list(_TG_SESS) + list(_TG_SID_MAP) if str(k).startswith(pre)}:
             s = _tg_session(k)
@@ -34953,14 +34953,14 @@ async def _tg_owner_command(cmd, arg, chat=None, meta=None):
             _tg_quen_sid(s)
     elif cmd in ("agents", "help", "menu", "start") and isinstance(res, dict) and "reply" in res:
         res["reply"] += "\n\n" + localefmt.chu(
-            "/agent <tên> - chọn cộng sự trả lời chat này (/agent off: về TISA BOT) · @<tên> <câu hỏi> - hỏi cộng sự một câu",
-            "/agent <name> - pick the partner that answers this chat (/agent off: back to TISA BOT) · "
+            "/agent <tên> - chọn cộng sự trả lời chat này (/agent off: về TISA Agent) · @<tên> <câu hỏi> - hỏi cộng sự một câu",
+            "/agent <name> - pick the partner that answers this chat (/agent off: back to TISA Agent) · "
             "@<name> <question> - ask a partner once")
     elif cmd == "status" and isinstance(res, dict) and "reply" in res:
         pin = _TG_AGENT_MAP.get(chat_key)
         if pin:
-            res["reply"] += "\n" + localefmt.chu(f"Cộng sự: {pin.get('slug')} (/agent off để về TISA BOT)",
-                                                 f"Partner: {pin.get('slug')} (/agent off to go back to TISA BOT)")
+            res["reply"] += "\n" + localefmt.chu(f"Cộng sự: {pin.get('slug')} (/agent off để về TISA Agent)",
+                                                 f"Partner: {pin.get('slug')} (/agent off to go back to TISA Agent)")
     return res
 
 
@@ -34983,7 +34983,7 @@ async def _stt_nghe(data, ten="", agent=None):
     _cfg = cfgmod.read_settings()
     key = (_cfg.get("model") or {}).get("groq_api_key") or ""
     # Gợi ý ngôn ngữ theo cấu hình. reply_lang="auto" -> truyền "" để Whisper TỰ DÒ, thay vì
-    # ép "vi" như trước: người nói tiếng Anh vào một TISA BOT đang để "auto" thì cái ép đó biến
+    # ép "vi" như trước: người nói tiếng Anh vào một TISA Agent đang để "auto" thì cái ép đó biến
     # câu của họ thành một câu tiếng Việt sai nghĩa.
     _lc2 = _cfg.get("locale") or {}
     # Thứ tự: ngôn ngữ trả lời đã GHIM -> ngôn ngữ giao diện -> để Whisper tự dò.
@@ -35083,7 +35083,7 @@ def _zalo_ghi_cho(meta) -> str:
 
 
 def _zalo_cau_tu_choi(ma: str) -> str:
-    return ("Bạn chưa được cấp quyền dùng TISA BOT này.\n"
+    return ("Bạn chưa được cấp quyền dùng TISA Agent này.\n"
             f"Mã ghép nối của bạn: {ma}\n"
             "Đưa mã này cho chủ máy để họ cho phép ở trang Kênh.")
 
@@ -35201,7 +35201,7 @@ async def zalo_push_wake(request: Request, conn: str = Query("")):
     """A wake-up from a tisa-zalo process this server started: "something landed in my live buffer" or "my Zalo
     connection went up or down" (zalo_push.py). It carries no message; the read loop fetches those through the MCP
     tool as always. Refused unless it comes straight from this machine (no tunnel, no proxy) with this server
-    process's bearer, so a page on the Internet or a tisa-zalo of an earlier lifetime cannot make TISA BOT do anything,
+    process's bearer, so a page on the Internet or a tisa-zalo of an earlier lifetime cannot make TISA Agent do anything,
     and all a valid call can do is make the loop read one account now."""
     if not _direct_local_request(request):
         return JSONResponse({"ok": False}, status_code=403)
@@ -35272,7 +35272,7 @@ async def zalo_bot_test():
             for cid in ids:
                 try:
                     r = await c.post(url, json={"chat_id": cid,
-                                                "text": "TISA BOT Zalo đã kết nối. Nhắn câu hỏi bất kỳ nhé."})
+                                                "text": "TISA Agent Zalo đã kết nối. Nhắn câu hỏi bất kỳ nhé."})
                     d = r.json() if r.content else {}
                     if d.get("ok"):
                         sent += 1
@@ -35391,7 +35391,7 @@ async def chatbot_api_turn(request: Request):
         headers = {"Retry-After": "900"} if body.get("code") == "banned" else None
         return JSONResponse(body, status_code=status, headers=headers)
 
-    # Source and key first, body after (0.459.0): nobody outside, or without the key, makes TISA BOT buffer a body, and a
+    # Source and key first, body after (0.459.0): nobody outside, or without the key, makes TISA Agent buffer a body, and a
     # body is read only up to the channel's cap.
     account, bad = api_channel.gate(auth, ip, hdrs)
     if bad:
@@ -35455,7 +35455,7 @@ def _ms_account_secrets() -> list:
 
 
 def _tailnet_only_warning(url: str) -> str:
-    """A warning when the webhook address is a Tailscale name (*.ts.net). TISA BOT's Tailscale mode uses
+    """A warning when the webhook address is a Tailscale name (*.ts.net). TISA Agent's Tailscale mode uses
     `tailscale serve`, which only devices in the owner's tailnet can open, so Zalo or Meta never reach
     it (Zalo reports a timeout, HTTP 408). A test from the server itself succeeds because the server is
     in the tailnet, which hides the cause (2026-11-23, Seul Clinic)."""
@@ -35464,11 +35464,11 @@ def _tailnet_only_warning(url: str) -> str:
         return ""
     return localefmt.chu(
         "Địa chỉ .ts.net của Tailscale chỉ máy trong tailnet của bạn mở được, máy chủ Zalo hay Facebook ở ngoài "
-        "Internet không gọi tới được (Zalo báo lỗi 408). Dùng tên miền riêng trỏ vào TISA BOT (Cài đặt, Tên miền) "
-        "hoặc Cloudflare Tunnel, mở TISA BOT bằng địa chỉ đó rồi mở lại form này.",
+        "Internet không gọi tới được (Zalo báo lỗi 408). Dùng tên miền riêng trỏ vào TISA Agent (Cài đặt, Tên miền) "
+        "hoặc Cloudflare Tunnel, mở TISA Agent bằng địa chỉ đó rồi mở lại form này.",
         "A Tailscale .ts.net address only opens for devices in your tailnet, so Zalo's or Facebook's servers on "
-        "the Internet cannot reach it (Zalo reports HTTP 408). Point your own domain at TISA BOT (Settings, Domain) "
-        "or use a Cloudflare Tunnel, open TISA BOT through that address, then reopen this form.")
+        "the Internet cannot reach it (Zalo reports HTTP 408). Point your own domain at TISA Agent (Settings, Domain) "
+        "or use a Cloudflare Tunnel, open TISA Agent through that address, then reopen this form.")
 
 
 @app.get("/channels/webhook-info")
@@ -35486,9 +35486,9 @@ async def channels_webhook_info(request: Request, channel: str = ""):
         # WeChat takes http on port 80 as well as https, so plain http is a warning in words, not a refusal.
         return {"ok": True, "webhook_url": url, "verify_token": _wc_webhook_token(), "https": True,
                 "warning": "" if url.startswith("https://") else localefmt.chu(
-                    "WeChat chỉ gọi được địa chỉ công khai ở cổng 443 (https) hoặc 80. Mở TISA BOT bằng tên miền "
+                    "WeChat chỉ gọi được địa chỉ công khai ở cổng 443 (https) hoặc 80. Mở TISA Agent bằng tên miền "
                     "HTTPS rồi mở lại form này để lấy đúng địa chỉ.",
-                    "WeChat can only call a public address on port 443 (https) or 80. Open TISA BOT through its "
+                    "WeChat can only call a public address on port 443 (https) or 80. Open TISA Agent through its "
                     "HTTPS domain, then reopen this form to get the right address.")}
     # Optional channel hook (pack channels): `webhook_info(base_url, params) -> dict`, sync or async. A dict with
     # "ok": False is an error; its "status" (default 400) is the HTTP status. The route itself stays owner-only.
@@ -35562,7 +35562,7 @@ async def messenger_webhook(request: Request):
 # The Connections page card drives these. `messenger_setup` does the Graph calls; this layer
 # stores the account and restarts the bots that use it. No response ever carries a token.
 def _ms_mo_bang(request: Request) -> str:
-    """Địa chỉ trình duyệt đang mở TISA BOT (theo header proxy). Chỉ để nhận biết tình huống, KHÔNG dùng làm địa chỉ Meta."""
+    """Địa chỉ trình duyệt đang mở TISA Agent (theo header proxy). Chỉ để nhận biết tình huống, KHÔNG dùng làm địa chỉ Meta."""
     return web_security.external_base(
         request.url.scheme, request.url.netloc,
         request.headers.get("x-forwarded-proto", ""), request.headers.get("x-forwarded-host", ""))
@@ -35678,7 +35678,7 @@ async def messenger_setup_info(request: Request, brain: str = ""):
     HTTPS, the verify token, and the Messenger accounts already saved."""
     url = _ms_webhook_url(request)
     # Every brain lists every Page (owner, 27/11/2026: "tất cả bộ não sẽ phải nhìn thấy tất cả các kết nối"). A Page is
-    # one connection of this TISA BOT: the Fanpage tools already reach all of them, so a card filtered by the open brain
+    # one connection of this TISA Agent: the Fanpage tools already reach all of them, so a card filtered by the open brain
     # showed one set of Pages here and another there. `brain` stays only as the brain a NEW Page is saved under.
     accs = channel_accounts.list_accounts(channel="messenger")
     base = url[: -len("/messenger/webhook")]
@@ -35767,15 +35767,15 @@ async def messenger_oauth_callback(state: str = Query(""), code: str = Query("")
         mk.ghi("facebook_tra_ve", res.get("error", "") + (f" [{error}]" if error else ""))
     if res.get("ok"):
         title = localefmt.chu("✓ Đã đăng nhập Facebook", "✓ Signed in with Facebook")
-        body = localefmt.chu(f"Tìm thấy {len(res['pages'])} Fanpage. Quay lại tab TISA BOT để chọn Trang muốn nối, "
+        body = localefmt.chu(f"Tìm thấy {len(res['pages'])} Fanpage. Quay lại tab TISA Agent để chọn Trang muốn nối, "
                              "tab này tự đóng.",
-                             f"Found {len(res['pages'])} Page(s). Go back to the TISA BOT tab to pick the Pages to "
+                             f"Found {len(res['pages'])} Page(s). Go back to the TISA Agent tab to pick the Pages to "
                              "connect, this tab closes by itself.")
     else:
         title = localefmt.chu("⚠ Chưa đăng nhập được", "⚠ Sign-in did not finish")
         body = str(res.get("error", ""))
     html = ("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, "
-            "initial-scale=1'><title>TISA BOT</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
+            "initial-scale=1'><title>TISA Agent</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
             "background:#111;color:#eee;text-align:center;padding:72px 16px'>"
             f"<h2>{html_mod.escape(title)}</h2><p>{html_mod.escape(body)}</p>"
             + ("<script>setTimeout(function(){try{window.close()}catch(e){}},1500)</script>" if res.get("ok") else "")
@@ -35785,7 +35785,7 @@ async def messenger_oauth_callback(state: str = Query(""), code: str = Query("")
 
 @app.get("/messenger/oauth/result")
 async def messenger_oauth_result(state: str = ""):
-    """The login's outcome, each Page marked `connected` when this TISA BOT already has it, so the picker can tick
+    """The login's outcome, each Page marked `connected` when this TISA Agent already has it, so the picker can tick
     only the new ones."""
     res = messenger_oauth.result(state)
     if res.get("pages"):
@@ -35879,7 +35879,7 @@ async def _ms_link_instagram(c, page_id: str, page_token: str, app_id: str, app_
 
 @app.post("/messenger/instagram")
 async def messenger_instagram_toggle(request: Request):
-    """Turn a Page's Instagram on or off in TISA BOT (0.447.0). Off: its messages and comments are dropped."""
+    """Turn a Page's Instagram on or off in TISA Agent (0.447.0). Off: its messages and comments are dropped."""
     try:
         body = await request.json()
     except Exception:
@@ -35945,9 +35945,9 @@ async def messenger_private_reply_setting(request: Request):
 async def messenger_privacy():
     """Privacy policy and data deletion page for the owner's Meta app (needed to go Live)."""
     try:
-        brand = str(cfgmod.read_settings().get("workspace_name") or "") or "TISA BOT"
+        brand = str(cfgmod.read_settings().get("workspace_name") or "") or "TISA Agent"
     except Exception:
-        brand = "TISA BOT"
+        brand = "TISA Agent"
     pages = []
     try:
         pages = [(a.get("meta") or {}).get("bot_name") or a.get("label") or ""
@@ -36000,7 +36000,7 @@ async def messenger_check(request: Request):
             wh = await messenger_setup.instagram_webhook(c, app_id, cr["app_secret"])
             chk.setdefault("items", []).append(messenger_setup.instagram_item(ig, info.get("scopes", []), wh))
         # Issue #2172: settings can all be right while customers' messages still never arrive. Compare the Page's own
-        # inbox with TISA BOT's; Repair files the missed ones in the inbox.
+        # inbox with TISA Agent's; Repair files the missed ones in the inbox.
         inb = await messenger_setup.inbound_check(c, aid, cr["page_id"], cr["access_token"], cr["app_secret"],
                                                   repair=bool(body.get("repair")))
         chk.setdefault("items", []).append(inb["item"])
@@ -36241,14 +36241,14 @@ async def threads_oauth_callback(state: str = Query(""), code: str = Query(""), 
             threads_oauth._set(state, status="saved", account_id=aid)
     if res.get("ok"):
         title = localefmt.chu("✓ Đã nối Threads", "✓ Threads connected")
-        body = localefmt.chu(f"Đã nối @{res['account'].get('username', '')}. Quay lại tab TISA BOT, tab này tự đóng.",
-                             f"@{res['account'].get('username', '')} is connected. Go back to the TISA BOT tab, "
+        body = localefmt.chu(f"Đã nối @{res['account'].get('username', '')}. Quay lại tab TISA Agent, tab này tự đóng.",
+                             f"@{res['account'].get('username', '')} is connected. Go back to the TISA Agent tab, "
                              "this tab closes by itself.")
     else:
         title = localefmt.chu("⚠ Chưa nối được Threads", "⚠ Threads did not connect")
         body = str(res.get("error", ""))
     html = ("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, "
-            "initial-scale=1'><title>TISA BOT</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
+            "initial-scale=1'><title>TISA Agent</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
             "background:#111;color:#eee;text-align:center;padding:72px 16px'>"
             f"<h2>{html_mod.escape(title)}</h2><p>{html_mod.escape(body)}</p>"
             + ("<script>setTimeout(function(){try{window.close()}catch(e){}},1500)</script>" if res.get("ok") else "")
@@ -36309,12 +36309,12 @@ async def threads_check(request: Request):
     exp = float(meta.get("token_expires") or 0)
     if exp:
         days = int((exp - time.time()) // 86400)
-        items.append(item("expiry", days > 7 or None, ("Token còn hạn, TISA BOT tự gia hạn", "The token is valid and renews itself"),
+        items.append(item("expiry", days > 7 or None, ("Token còn hạn, TISA Agent tự gia hạn", "The token is valid and renews itself"),
                           localefmt.chu(f"còn {days} ngày", f"{days} days left"),
-                          ("Bật một bot cho kênh này để TISA BOT tự gia hạn, hoặc đăng nhập Threads lại.",
-                           "Turn on a bot for this channel so TISA BOT renews the token, or log in to Threads again.")))
+                          ("Bật một bot cho kênh này để TISA Agent tự gia hạn, hoặc đăng nhập Threads lại.",
+                           "Turn on a bot for this channel so TISA Agent renews the token, or log in to Threads again.")))
     last = float(meta.get("last_webhook") or 0)
-    items.append(item("webhook", True if last else None, ("Threads đã gửi bình luận về TISA BOT", "Threads has sent replies to TISA BOT"),
+    items.append(item("webhook", True if last else None, ("Threads đã gửi bình luận về TISA Agent", "Threads has sent replies to TISA Agent"),
                       localefmt.format_ts(last, "%Y-%m-%d %H:%M") if last else localefmt.chu("chưa nhận lần nào", "none received yet"),
                       ("Trong App Dashboard, Threads API, Webhooks: dán Địa chỉ webhook và Mã xác minh ở thẻ này, đăng ký "
                        "trường replies, rồi chuyển app sang Live. Thử bình luận một bài của bạn để kiểm tra.",
@@ -36338,7 +36338,7 @@ async def threads_uninstall(request: Request):
 
 @app.post("/threads/delete")
 async def threads_delete(request: Request):
-    """The data deletion callback the Threads use case requires. TISA BOT keeps no data about other Threads users
+    """The data deletion callback the Threads use case requires. TISA Agent keeps no data about other Threads users
     beyond the replies in the owner's own inbox, which the owner deletes there."""
     return {"url": _ms_base(request) + "/messenger/privacy", "confirmation_code": secrets.token_hex(8)}
 
@@ -36381,8 +36381,8 @@ async def zalo_oa_webhook(request: Request):
     request no known OA secret key signed is dropped and never handed to a bot.
 
     The drop answers 200, not 401 (2026-11-23, Seul Clinic). Zalo saves a webhook only after the
-    "Kiểm tra" button gets 200 OK, and that test arrives BEFORE TISA BOT can know the OA secret key:
-    Zalo shows the key once the webhook is saved, and the TISA BOT form needs the key to create the
+    "Kiểm tra" button gets 200 OK, and that test arrives BEFORE TISA Agent can know the OA secret key:
+    Zalo shows the key once the webhook is saved, and the TISA Agent form needs the key to create the
     account. A 401 there left the owner stuck on both sides. Nothing reaches a bot either way, so
     a 200 for an unsigned request gives a forger nothing."""
     raw = await _read_capped_body(request)
@@ -36436,14 +36436,14 @@ async def zalo_oa_oauth_callback(state: str = Query(""), code: str = Query(""), 
     res = await zalo_oa_oauth.callback(state, code, oa_id, error, error_description)
     if res.get("ok"):
         title = localefmt.chu("✓ Đã cấp quyền Zalo OA", "✓ Zalo OA access granted")
-        body = localefmt.chu(f"OA {res.get('oa_name') or res.get('oa_id')}. Quay lại tab TISA BOT, tab này tự đóng.",
-                             f"OA {res.get('oa_name') or res.get('oa_id')}. Go back to the TISA BOT tab, this tab "
+        body = localefmt.chu(f"OA {res.get('oa_name') or res.get('oa_id')}. Quay lại tab TISA Agent, tab này tự đóng.",
+                             f"OA {res.get('oa_name') or res.get('oa_id')}. Go back to the TISA Agent tab, this tab "
                              "closes by itself.")
     else:
         title = localefmt.chu("⚠ Chưa cấp quyền được", "⚠ Access was not granted")
         body = str(res.get("error", ""))
     html = ("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, "
-            "initial-scale=1'><title>TISA BOT</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
+            "initial-scale=1'><title>TISA Agent</title></head><body style='font-family:system-ui,sans-serif;font-size:18px;"
             "background:#111;color:#eee;text-align:center;padding:72px 16px'>"
             f"<h2>{html_mod.escape(title)}</h2><p>{html_mod.escape(body)}</p>"
             + ("<script>setTimeout(function(){try{window.close()}catch(e){}},1500)</script>" if res.get("ok") else "")
@@ -37162,7 +37162,7 @@ async def _github_team_fix(team: dict, text: str) -> bool:
 def _github_session_info(sid: str) -> dict:
     """Title, the person's latest request, and the engine/model a chat runs on, for the PR, the review and metrics.
 
-    `task` is the latest message the PERSON wrote (not a fix round TISA BOT opened): a chat can hold several jobs, and
+    `task` is the latest message the PERSON wrote (not a fix round TISA Agent opened): a chat can hold several jobs, and
     the chat title only describes the first one."""
     store = get_store()
     row = store.get_session(sid) or {}
@@ -37172,7 +37172,7 @@ def _github_session_info(sid: str) -> dict:
             if m.get("role") != "user":
                 continue
             text = chat_recall.strip_block(str(m.get("content") or "")).strip()
-            if text and not text.startswith("[TISA BOT GitHub]"):
+            if text and not text.startswith("[TISA Agent GitHub]"):
                 task = text
                 break
     except Exception:  # noqa: BLE001
@@ -37300,7 +37300,7 @@ async def telegram_test():
             for cid in ids:
                 try:
                     r = await c.post(f"https://api.telegram.org/bot{t['token']}/sendMessage",
-                                     json={"chat_id": cid, "text": "✅ TISA BOT Telegram đã kết nối. Nhắn câu hỏi bất kỳ nhé."})
+                                     json={"chat_id": cid, "text": "✅ TISA Agent Telegram đã kết nối. Nhắn câu hỏi bất kỳ nhé."})
                     d = r.json()
                     if d.get("ok"):
                         sent += 1
@@ -37317,9 +37317,9 @@ async def telegram_test():
 # ============================================================
 # KÊNH CLI - chat qua HTTP (xem docs/dev/2026-08-cli-spec.md)
 #
-# Trước bản này, muốn nói chuyện với TISA BOT chỉ có hai đường: WebSocket /ws (dashboard, cần
+# Trước bản này, muốn nói chuyện với TISA Agent chỉ có hai đường: WebSocket /ws (dashboard, cần
 # cookie) và long-polling Telegram. Không có cách nào `curl` một câu hỏi vào, nên cũng không
-# có cách nào cắm TISA BOT vào cron, đường ống Unix hay một CLI.
+# có cách nào cắm TISA Agent vào cron, đường ống Unix hay một CLI.
 #
 # Hai endpoint dưới đây KHÔNG có lõi riêng: chúng gọi thẳng `_tg_answer(..., channel="cli")`,
 # tức đúng cái vỏ mà Telegram chạy hằng ngày. Vỏ đó là chỗ duy nhất biết khớp phiên trong kho,
@@ -37426,7 +37426,7 @@ async def _cli_turn(message: str, brain: str, session: str, host: str, progress=
     API engines build the system prompt only when that session is new, and Claude Code / Codex
     resume its native thread), its own `_TG_SID_MAP` entry and its own stored conversation. Sharing
     the plain session made the first turn's prompt stick: a plain turn then `agent=x` ran with
-    TISA BOT's prompt, and `agent=x` then `agent=y` ran with x's. `@` never survives
+    TISA Agent's prompt, and `agent=x` then `agent=y` ran with x's. `@` never survives
     `_cli_sess_key`, so no plain session can collide with an agent one. The reply still names the
     plain session the client sent.
 
@@ -37614,12 +37614,12 @@ async def chat_job_status(job_id: str, request: Request):
 
 @app.post("/chat/external")
 async def chat_external(payload: dict = Body(...)):
-    """Save finished turns of the owner's own Claude Code or Codex session into TISA BOT (owner, 20/11/2026).
+    """Save finished turns of the owner's own Claude Code or Codex session into TISA Agent (owner, 20/11/2026).
 
     Called by `tools/tisa-sync/tisa_sync.py`, the Claude Code Stop hook and Codex `notify` program, with an API
     token (scope `chat` is enough). Body: {"source": "claude-code"|"codex", "session": id, "project": folder name,
     "turns": [{"id", "user", "assistant"}]}, or {"check": true} to test the URL and token without saving anything.
-    Runs no TISA BOT turn: see `chat_bridge.log_transcript`. 409 when the owner is chatting in that conversation right
+    Runs no TISA Agent turn: see `chat_bridge.log_transcript`. 409 when the owner is chatting in that conversation right
     now (the hook keeps the turns and sends them next time)."""
     if payload.get("check"):
         return {"ok": True, "sources": sorted(chat_bridge.TRANSCRIPT_SOURCES)}
@@ -37636,7 +37636,7 @@ async def telegram_send_file(payload: dict = Body(...)):
     (miễn đăng nhập qua _AUTH_LOCAL_EXACT - request từ ngoài vẫn bị chặn).
     Body: {"path": "<đường dẫn tuyệt đối>", "caption": "<mô tả ngắn>", "chat_id": "<id người hỏi>"}.
     ĐA PHIÊN: có chat_id (và trong whitelist) → gửi ĐÚNG người đang hỏi + dedupe theo phiên họ;
-    thiếu chat_id → gửi chủ bot (ID đầu whitelist) như cũ. Ảnh/tệp TISA BOT tạo trong lượt nay tự đính
+    thiếu chat_id → gửi chủ bot (ID đầu whitelist) như cũ. Ảnh/tệp TISA Agent tạo trong lượt nay tự đính
     kèm về đúng người qua auto-attach (collect_turn_files), nên đường curl này ít khi cần cho chat."""
     path = str((payload or {}).get("path", "")).strip().strip('"')
     caption = str((payload or {}).get("caption", "")).strip()
@@ -37780,7 +37780,7 @@ async def slash_status(session_id: str = Query(""), brain: str = Query("brain"))
 def _doc_muc_luc_bo_nho(brain: str, toi_da: int = 20000) -> dict:
     """Mục lục bộ nhớ dài hạn của brain: `memory/MEMORY.md` + số file chi tiết trong `facts/`.
 
-    Chữ thường `memory/` là cố ý (Linux coi `Memory/` là thư mục khác mà TISA BOT không bao giờ
+    Chữ thường `memory/` là cố ý (Linux coi `Memory/` là thư mục khác mà TISA Agent không bao giờ
     mở - xem CLAUDE.md, mục Long-term memory).
     """
     root = Path(_brain_root(brain))
@@ -37970,7 +37970,7 @@ async def _ve_si_claude_creds():
     """Vòng vệ sĩ ~/.claude/.credentials.json mỗi 5 phút: bản lành thì sao lưu, file hỏng/mất
     thì phục hồi + hô to. Chống vụ "thi thoảng Claude Code tự đăng xuất" (16/08) - tiến trình
     claude bị watchdog giết đúng lúc đang ghi file token là file cụt, CLI coi như chưa đăng
-    nhập. Codex không bị vì token ChatGPT do chính TISA BOT giữ."""
+    nhập. Codex không bị vì token ChatGPT do chính TISA Agent giữ."""
     async def _vong():
         while True:
             try:
@@ -38043,7 +38043,7 @@ async def _warm_mcp_hub():
     để tin nhắn/tool call đầu tiên không phải chờ.
 
     Bản đầu chỉ gọi thẳng `discover_all("full")`, và chính chỗ đó là bệnh (báo cáo 31/08:
-    "khi update rất hay bị mất kết nối với các MCP của TISA BOT, đặc biệt là Pancake POS").
+    "khi update rất hay bị mất kết nối với các MCP của TISA Agent, đặc biệt là Pancake POS").
     `discover_all` đi qua vòng dò của LƯỢT CHAT, tức trần 20 giây mỗi nguồn - đúng con số
     sinh ra để bảo vệ người đang ngồi chờ, nhưng ở đây không có ai chờ cả. Sau một lần cập
     nhật thì pool rỗng, và với bản Docker cache npm/uv cũng mất theo ảnh cũ, nên nguồn nguội
@@ -38130,7 +38130,7 @@ async def _shutdown_mcp_pool():
     except Exception:
         pass
     # Shell của tab Code chạy trong process group RIÊNG (setsid), nên nó KHÔNG chết theo server
-    # - tắt TISA BOT mà bỏ quên là để lại một đàn shell mồ côi giữ cổng và file.
+    # - tắt TISA Agent mà bỏ quên là để lại một đàn shell mồ côi giữ cổng và file.
     try:
         terminal.KHO.dong_het()
     except Exception:
@@ -38227,16 +38227,16 @@ def _codex_config_toml():
 
 
 def _codex_user_mcp_servers():
-    """Top-level MCP servers in the user's own Codex config besides TISA BOT' hub: Codex would call them without the gate.
+    """Top-level MCP servers in the user's own Codex config besides TISA Agent' hub: Codex would call them without the gate.
 
     Only the top level: a restricted Codex process switches each of them off with `-c mcp_servers.<name>.enabled=false`,
     which merges onto the existing table. A server that lives only under another `[profiles.X]` is not loaded by a
-    TISA BOT run (it uses its own profile), and the same override would create a half entry with no command."""
+    TISA Agent run (it uses its own profile), and the same override would create a half entry with no command."""
     return sorted(n for n in ((_codex_config_toml().get("mcp_servers") or {}).keys()) if n != "tisa")
 
 
 def _codex_profile_mcp_servers():
-    """MCP servers declared under the profile TISA BOT runs Codex with: an override cannot switch those off safely."""
+    """MCP servers declared under the profile TISA Agent runs Codex with: an override cannot switch those off safely."""
     try:
         prof = ((_codex_config_toml().get("profiles") or {}).get(mcp_hub.codex_profile_name()) or {})
     except Exception:  # noqa: BLE001
@@ -38254,20 +38254,20 @@ def _team_gate_support(provider):
         from claude_sdk_engine import ClaudeSDK
         if not ClaudeSDK.pre_tool_hooks_supported():
             return {"ok": False, "approved_actions": False,
-                    "reason": "bản claude-agent-sdk đang cài chưa có móc PreToolUse nên TISA BOT không chặn được công cụ trước khi chạy"}
+                    "reason": "bản claude-agent-sdk đang cài chưa có móc PreToolUse nên TISA Agent không chặn được công cụ trước khi chạy"}
     if prov == aux_engine.CODEX:
         if not _hub_enabled():
             return {"ok": False, "approved_actions": False,
-                    "reason": "MCP Hub đang tắt nên Codex gọi thẳng các kết nối, không qua cổng duyệt của TISA BOT"}
+                    "reason": "MCP Hub đang tắt nên Codex gọi thẳng các kết nối, không qua cổng duyệt của TISA Agent"}
         # 23/11/2026 (field report, `node_repl`): the user's own top-level Codex servers are switched off for the
         # gated step's process (mcp_hub.dat_codex_team_gated), as a restricted workflow step already does, instead
-        # of refusing the whole step. Only a name an override cannot express, or a server under TISA BOT's own profile,
+        # of refusing the whole step. Only a name an override cannot express, or a server under TISA Agent's own profile,
         # still refuses.
         extra = [n for n in _codex_user_mcp_servers() if not _CODEX_SERVER_NAME_RE.fullmatch(n)]
         extra += _codex_profile_mcp_servers()
         if extra:
             return {"ok": False, "approved_actions": False,
-                    "reason": ("Codex trên máy này có MCP riêng ngoài TISA BOT (" + ", ".join(extra[:5]) + ") mà TISA BOT không "
+                    "reason": ("Codex trên máy này có MCP riêng ngoài TISA Agent (" + ", ".join(extra[:5]) + ") mà TISA Agent không "
                                "tắt riêng cho lượt này được")}
     deny = True
     if prov == aux_engine.GROK_CLI:
@@ -38443,7 +38443,7 @@ def _team_main(settings, tools: bool = False, gated: bool = False) -> dict:
             return em
         connected = _routing_connected_ids(settings or {})
         fits = team_engine.tools_supported if tools else team_engine.text_only_supported
-        if tools and gated:      # nhóm có cổng duyệt: chỉ chuyển sang thẻ mà TISA BOT chặn được công cụ trước khi chạy
+        if tools and gated:      # nhóm có cổng duyệt: chỉ chuyển sang thẻ mà TISA Agent chặn được công cụ trước khi chạy
             fits = lambda p: team_engine.tools_supported(p) and bool(_team_gate_support(p)["ok"])  # noqa: E731
         for cand in _routing_order(m, connected):
             if cand != em["provider"] and cand in connected and fits(cand) and _route_ready(m, cand):
@@ -39620,7 +39620,7 @@ def _team_docs_block(team, tools=False):
         files, links = store.list_session_files(sid), store.list_session_links(sid)
         listed, loaded = _liet_ke_tai_lieu(team.get("brain_id") or "brain", files, links) if (files or links) else ([], [])
         block = team_docs.block(listed, loaded, coding_store.cwd_cua_phien(sid), tools=bool(tools))
-        # 2026-11-13: what each team document holds, one line each (written by TISA BOT or the owner).
+        # 2026-11-13: what each team document holds, one line each (written by TISA Agent or the owner).
         notes = store.session_asset_notes(sid) if (files or links) else {}
         if notes:
             desc, hidden = project_context.asset_lines(
@@ -39648,7 +39648,7 @@ def _team_docs_block(team, tools=False):
 
 # 0.449.0: in a team the push happens once the whole JOB is done, not after each member's turn: several members can
 # work in the same worktree at once, and a half-done edit must not be committed. Prompt text stays Vietnamese.
-TEAM_GITHUB_NOTE = ("Trong nhóm: TISA BOT kiểm tra, commit và đẩy lên GitHub khi CẢ VIỆC NHÓM xong (không phải sau từng "
+TEAM_GITHUB_NOTE = ("Trong nhóm: TISA Agent kiểm tra, commit và đẩy lên GitHub khi CẢ VIỆC NHÓM xong (không phải sau từng "
                     "lượt), nên mỗi thành viên để lại worktree ở trạng thái chạy được khi kết thúc phần của mình.")
 TEAM_SKILL_MAX_CHARS = 12000
 
@@ -39832,8 +39832,8 @@ async def teams_import(file: UploadFile = File(...), brain: str = Form("brain"),
                             status_code=400)
     pv = team_bundle.preview(data)
     if not pv.get("ok"):
-        return JSONResponse({"ok": False, "error": localefmt.chu("Đây không phải file team của TISA BOT",
-                                                                 "This is not a TISA BOT team file")}, status_code=400)
+        return JSONResponse({"ok": False, "error": localefmt.chu("Đây không phải file team của TISA Agent",
+                                                                 "This is not a TISA Agent team file")}, status_code=400)
     if preview in ("1", "true"):
         return pv
     ops = team_api.current()
@@ -39902,7 +39902,7 @@ _register_judge_view_part()
 def _dm_reaction_author(sess: dict) -> tuple:
     """(agent_key, config_version) của tác giả câu trả lời trong phiên `sess`. Phiên kênh `agent:<slug>` là của trợ lý đó:
     mã do host tra (ghim của phiên, không thì cấp mã bền cho trợ lý mà KHÔNG bật Cộng hưởng rồi ghim phiên, như nhóm
-    chat cấp mã cho thành viên). Phiên TISA BOT chính: ("", 0). Không tra được (file trợ lý mất, phiên của mã cũ): ("", 0)."""
+    chat cấp mã cho thành viên). Phiên TISA Agent chính: ("", 0). Không tra được (file trợ lý mất, phiên của mã cũ): ("", 0)."""
     persona = workflow_chat.persona_cua_phien(sess or {})
     if not persona or persona[0] != "agent":
         return "", 0
@@ -40845,7 +40845,7 @@ def _pulse_scan_context(key, ctx, now):
                     talk += f"\n# {d.strftime('%d/%m')}\n" + f.read_text(encoding="utf-8", errors="replace")
             talk = talk.strip()
             if talk:
-                parts.append("## What the owner discussed with TISA BOT (yesterday and today, the last part)\n"
+                parts.append("## What the owner discussed with TISA Agent (yesterday and today, the last part)\n"
                              "Every topic, with any assistant. Background only, NOT an assignment to you: use what "
                              "touches your role and leave the rest to whoever it belongs to.\n<chat_data>\n"
                              + talk[-PULSE_CTX_TALK_MAX:] + "\n</chat_data>")
@@ -41047,7 +41047,7 @@ def _pulse_wake_dm_sync(brain, slug, why="owner_message"):
 
 
 def _pulse_seen_resolve(ctx, ids, session_id):
-    """Chỉ tin CỦA AGENT trong TISA BOT: tin nhóm do agent viết, câu trả lời trong phiên `agent:<slug>`. Trả (ngữ cảnh chuẩn,
+    """Chỉ tin CỦA AGENT trong TISA Agent: tin nhóm do agent viết, câu trả lời trong phiên `agent:<slug>`. Trả (ngữ cảnh chuẩn,
     mã tin, agent_key, mã phiên)."""
     ss, out = get_store(), []
     ctx = str(ctx or "")
@@ -41446,13 +41446,13 @@ async def client_errors_clear():
 
 
 
-# ---- Bộ TISA: Bảng giao việc Đội Quân AI + cầu nối chạy cùng TISA BOT (server/tisa_suite.py) ----
+# ---- Bộ TISA: Bảng giao việc Đội Quân AI + cầu nối chạy cùng TISA Agent (server/tisa_suite.py) ----
 @app.on_event("startup")
 async def _tisa_suite_start():
     try:
         import tisa_suite
         tisa_suite.start()
-    except Exception as e:      # noqa: BLE001 - phần bổ sung hỏng không được làm hỏng TISA BOT
+    except Exception as e:      # noqa: BLE001 - phần bổ sung hỏng không được làm hỏng TISA Agent
         print(f"[tisa_suite] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
@@ -41491,7 +41491,7 @@ except Exception as e:      # noqa: BLE001
 
 # ---- Bộ TISA: Coach 1:1 (server/tisa_coach.py, V3.85): bảng sơ đồ học theo mục tiêu, ẩn tới khi nhập mã trong Cài đặt ----
 def _coach_chu(request) -> bool:
-    """Chủ máy: đã đăng nhập TISA BOT (cookie hoặc token API), hoặc máy chưa bật cổng đăng nhập (chạy nội bộ)."""
+    """Chủ máy: đã đăng nhập TISA Agent (cookie hoặc token API), hoặc máy chưa bật cổng đăng nhập (chạy nội bộ)."""
     if not cfgmod.gate_active():
         return True
     if cfgmod.valid_session(request.cookies.get("tisa_session", "")):
@@ -41876,7 +41876,7 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_mo_tep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# ---- Bộ TISA: chọn ổ đĩa, thư mục, tệp trên chính máy chạy TISA BOT cho nút + của khung chat (server/tisa_may_tinh.py) ----
+# ---- Bộ TISA: chọn ổ đĩa, thư mục, tệp trên chính máy chạy TISA Agent cho nút + của khung chat (server/tisa_may_tinh.py) ----
 try:
     import tisa_may_tinh
     tisa_may_tinh.gan(app, _brain_root)
@@ -42029,7 +42029,7 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_ban_giao] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# ---- Bộ TISA: nối MCP của Claude Code vào TISA BOT, mặc định, kèm thẻ báo ở trang Kết nối (server/tisa_claude_mcp.py) ----
+# ---- Bộ TISA: nối MCP của Claude Code vào TISA Agent, mặc định, kèm thẻ báo ở trang Kết nối (server/tisa_claude_mcp.py) ----
 try:
     import tisa_claude_mcp
     tisa_claude_mcp.gan(app)
@@ -42061,7 +42061,7 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_quen_mat_khau] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# ---- Bộ TISA: Quản lý web làm từ TISA BOT (server/tisa_web.py) ----
+# ---- Bộ TISA: Quản lý web làm từ TISA Agent (server/tisa_web.py) ----
 try:
     import tisa_web
     tisa_web.gan(app)
@@ -42130,7 +42130,7 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_do_nghe] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# ---- Bộ TISA: "Cài VPS giúp tôi", TISA BOT tự vào VPS vừa thuê và cài hết (server/tisa_cai_vps.py, trang /tisa-cai-vps/, V6.10) ----
+# ---- Bộ TISA: "Cài VPS giúp tôi", TISA Agent tự vào VPS vừa thuê và cài hết (server/tisa_cai_vps.py, trang /tisa-cai-vps/, V6.10) ----
 try:
     import tisa_cai_vps
     tisa_cai_vps.gan(app, chu=_coach_chu, tai_may=_on_this_machine)
@@ -42150,7 +42150,7 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_tai_khoan] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
-# ---- Bộ TISA: bản thử, thêm một TISA BOT nữa trên cùng máy để thử (server/tisa_ban_thu.py) ----
+# ---- Bộ TISA: bản thử, thêm một TISA Agent nữa trên cùng máy để thử (server/tisa_ban_thu.py) ----
 try:
     import tisa_ban_thu
     tisa_ban_thu.gan(app, chu=_coach_chu, tai_may=_on_this_machine)
@@ -42531,12 +42531,12 @@ def _improvement_loop_engines(root):
     except team_engine.TeamEngineUnavailable as error:
         raise PermissionError(f"engine_unavailable: {error.reason}") from None
     def solve(skill, prompt):
-        system = ("You are a TISA BOT assistant. Follow the skill below exactly.\n\n<skill>\n" + skill +
+        system = ("You are a TISA Agent assistant. Follow the skill below exactly.\n\n<skill>\n" + skill +
                   "\n</skill>\n\nAnswer only in the format the skill asks for.")
         return _improvement_text_call(system, prompt, "improvement-loop-solve-" + __import__("secrets").token_hex(4))
 
     def improve(instructions):
-        return _improvement_text_call("You improve skills for the TISA BOT assistant. Keep the skill's language and "
+        return _improvement_text_call("You improve skills for the TISA Agent assistant. Keep the skill's language and "
                                       "style.", instructions, "improvement-loop-improve-" + __import__("secrets").token_hex(4))
     return solve, improve
 
@@ -43027,7 +43027,7 @@ plugin_zip_routes.register(app, plugin_zip_routes.PluginZipDeps(
 ))
 
 
-# Invitation to star TISA BOT on GitHub (0.324.0, owner request 2026-10-25), see server/star_nudge.py.
+# Invitation to star TISA Agent on GitHub (0.324.0, owner request 2026-10-25), see server/star_nudge.py.
 # Registered LAST so route_table.json only grows at the end.
 import routes.star_nudge as star_nudge_routes   # noqa: E402
 
@@ -43082,7 +43082,7 @@ async def plan_limits_get(goi: int = 0):
     Grok Build and Antigravity report no meter, so theirs only turns red once a turn was refused.
     `goi=1` (the popover opening) also names each plan: Claude by the name Anthropic gives it now
     (the profile copy Claude Code keeps in `.claude.json`, falling back to `claude auth status`), ChatGPT
-    from the sign-in TISA BOT holds, Grok from its own auth file. Antigravity keeps no plan name."""
+    from the sign-in TISA Agent holds, Grok from its own auth file. Antigravity keeps no plan name."""
     import plan_limits
     await asyncio.to_thread(plan_limits.quet_codex)
     d = await asyncio.to_thread(plan_limits.doc)
@@ -43104,7 +43104,7 @@ async def plan_limits_get(goi: int = 0):
 async def plan_limits_account(provider: str = ""):
     """2026-12-18: the account part of the usage sheet for the card the composer runs on. A plan card: its sign-ins
     (e-mail, plan, resting) with the one running now marked. An API card: its keys (last four characters only), the
-    balance the provider reports where its API gives one, what TISA BOT measured spending today and this month, and the
+    balance the provider reports where its API gives one, what TISA Agent measured spending today and this month, and the
     provider's billing page."""
     import account_panel
     pid = str(provider or "")

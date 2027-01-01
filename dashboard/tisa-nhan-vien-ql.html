@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/tisa-giao-dien.css">
 <script src="/static/tisa-icons.js"></script>
 <style>
-/* Trang chủ quản lý tài khoản nhân viên (/tisa-nv/), mở trong khung TISA BOT (Hệ thống > Tài khoản, thẻ Tài khoản nhân viên). */
+/* Trang chủ quản lý tài khoản nhân viên (/tisa-nv/), mở trong khung TISA Agent (Hệ thống > Tài khoản, thẻ Tài khoản nhân viên). */
 :root { --nhan: var(--tisa-nhan, #ff6b35); --chinh: var(--tisa-chinh, #172f72); --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; }
 * { box-sizing: border-box; }
@@ -230,7 +230,7 @@ input:focus { border-color: var(--nhan); }
 <body>
 <div class="wrap">
   <div class="dau">
-    <div><h1>Tài khoản nhân viên</h1><p class="sub">Hai kiểu tài khoản: <b>Hỏi đáp</b> chỉ hỏi bộ não ở trang riêng; <b>Nâng cao</b> vào thẳng TISA BOT dùng như admin các mục anh bật. Tài khoản, mật khẩu, khoá API, cập nhật và xoá bộ não luôn chỉ admin làm được.</p></div>
+    <div><h1>Tài khoản nhân viên</h1><p class="sub">Hai kiểu tài khoản: <b>Hỏi đáp</b> chỉ hỏi bộ não ở trang riêng; <b>Nâng cao</b> vào thẳng TISA Agent dùng như admin các mục anh bật. Tài khoản, mật khẩu, khoá API, cập nhật và xoá bộ não luôn chỉ admin làm được.</p></div>
     <button class="nut" id="them">+ Thêm nhân viên</button>
   </div>
   <div class="link"><span>Nhân viên đăng nhập tại</span><code id="duongDan"></code><button class="nut phu" id="chepLink">Chép đường dẫn</button><button class="nut" id="lamLinkCd" hidden>Tạo link cố định theo tên miền</button><p class="ghi" id="ghiLink" hidden></p></div>
@@ -259,7 +259,7 @@ input:focus { border-color: var(--nhan); }
       <div class="khu-t">Kiểu tài khoản</div>
       <div class="mau kieu" id="fKieu">
         <button type="button" data-kieu="hoi_dap"><b>💬 Hỏi đáp</b><span>Chỉ hỏi đáp với bộ não ở trang riêng của nhân viên. AI chỉ đọc bộ não để trả lời, không làm gì trên máy.</span></button>
-        <button type="button" data-kieu="nang_cao"><b>⚡ Nâng cao</b><span>Vào thẳng TISA BOT, dùng y như admin các mục anh bật bên dưới: khung chat chính, chuyển công ty, giao việc từng cộng sự, trình duyệt AI.</span></button>
+        <button type="button" data-kieu="nang_cao"><b>⚡ Nâng cao</b><span>Vào thẳng TISA Agent, dùng y như admin các mục anh bật bên dưới: khung chat chính, chuyển công ty, giao việc từng cộng sự, trình duyệt AI.</span></button>
       </div>
     </section>
     <section class="khu" id="khuHd">
@@ -282,10 +282,10 @@ input:focus { border-color: var(--nhan); }
         <div class="bn-hang" style="margin-top:12px"><span>Lưu vào bộ não</span><div class="muc4" id="fLuu"><button type="button" data-v="khong">Không cho</button><button type="button" data-v="duyet">Cần admin duyệt</button><button type="button" data-v="co">Được lưu</button></div></div>
         <p class="bn-goi-y" id="fLuuGoiY"></p>
       </div>
-      <p class="bn-goi-y">Nhân viên đăng nhập là vào trang Hỏi đáp riêng, không thấy giao diện TISA BOT. Lịch sử hỏi lưu lại, xem ở nút Xem câu hỏi của từng người.</p>
+      <p class="bn-goi-y">Nhân viên đăng nhập là vào trang Hỏi đáp riêng, không thấy giao diện TISA Agent. Lịch sử hỏi lưu lại, xem ở nút Xem câu hỏi của từng người.</p>
     </section>
     <section class="khu khu-pq" id="khuNc">
-      <div class="khu-t">Mục được dùng trên cột menu <span class="goi-y pq-ghi">đúng thứ tự cột menu bên trái của TISA BOT</span><span class="khu-nut"><button type="button" class="lk" id="ncBatHet">Bật tất cả</button><button type="button" class="lk" id="ncTatHet">Tắt tất cả</button></span></div>
+      <div class="khu-t">Mục được dùng trên cột menu <span class="goi-y pq-ghi">đúng thứ tự cột menu bên trái của TISA Agent</span><span class="khu-nut"><button type="button" class="lk" id="ncBatHet">Bật tất cả</button><button type="button" class="lk" id="ncTatHet">Tắt tất cả</button></span></div>
       <p class="bn-goi-y canh">Nâng cao là dùng như admin: AI ở khung chat chính chạy được lệnh trên máy, đọc và sửa tệp, mở trình duyệt bằng các tài khoản đã đăng nhập, giao việc cho cộng sự. Chỉ cấp cho người anh tin. Nhân viên vẫn không vào được tài khoản, mật khẩu, khoá API, cập nhật, xoá bộ não và trang này.</p>
       <div class="pq">
         <div class="pq-bang" id="fMenu"></div>
@@ -315,10 +315,10 @@ input:focus { border-color: var(--nhan); }
 
 <dialog id="hopCf"><div class="hop">
   <h2>Link cố định theo tên miền của anh</h2>
-  <p class="sub" style="margin:0">TISA BOT tự tạo đường hầm Cloudflare và tên miền con (vd <b>nhanvien.tenmien.com</b>) trỏ về máy này. Link không đổi khi khởi động lại, gửi nhân viên một lần là xong. Tên miền phải đang quản lý trên Cloudflare.</p>
+  <p class="sub" style="margin:0">TISA Agent tự tạo đường hầm Cloudflare và tên miền con (vd <b>nhanvien.tenmien.com</b>) trỏ về máy này. Link không đổi khi khởi động lại, gửi nhân viên một lần là xong. Tên miền phải đang quản lý trên Cloudflare.</p>
   <div class="cf-buoc" id="cfKhuDn">
     <b>Bước 1. Đăng nhập Cloudflare</b> <span class="sub">(không cần tạo khoá API)</span>
-    <p style="margin:6px 0 10px" id="cfDnChu">Bấm nút dưới, trang Cloudflare mở ra: đăng nhập, <b>chọn tên miền</b> của anh rồi bấm <b>Authorize</b>. Xong quay lại đây, TISA BOT tự nhận.</p>
+    <p style="margin:6px 0 10px" id="cfDnChu">Bấm nút dưới, trang Cloudflare mở ra: đăng nhập, <b>chọn tên miền</b> của anh rồi bấm <b>Authorize</b>. Xong quay lại đây, TISA Agent tự nhận.</p>
     <button class="nut" type="button" id="cfDn">Đăng nhập Cloudflare</button>
     <a class="nut phu" id="cfDnLink" href="#" target="_blank" rel="noopener" hidden style="text-decoration:none;margin-left:6px">Mở lại trang đăng nhập ↗</a>
   </div>
@@ -358,7 +358,7 @@ input:focus { border-color: var(--nhan); }
   var $ = function (id) { return document.getElementById(id); };
   var DATA = { ds: [], chuyen_gia: [], chatbot: [] }, dangSua = null;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  // Theo tông của TISA BOT: sáng là data-theme="light", tối là không có thuộc tính (theme.js). Đổi tông lúc đang mở cũng theo ngay.
+  // Theo tông của TISA Agent: sáng là data-theme="light", tối là không có thuộc tính (theme.js). Đổi tông lúc đang mở cũng theo ngay.
   (function () {
     var cha = null;
     try { if (window.parent !== window) cha = window.parent.document.documentElement; } catch (e) {}
@@ -407,7 +407,7 @@ input:focus { border-color: var(--nhan); }
           : "Link cố định theo tên miền. Đường hầm đang nối, nếu nhân viên chưa vào được thì đợi 1-2 phút.", s.state !== "running");
       } else if (s && s.url && s.state === "running") {
         hienLink(s.url, s.mode === "quick"
-          ? "Đây là link tạm của Cloudflare, ĐỔI mỗi khi TISA BOT khởi động lại. Bấm «Tạo link cố định theo tên miền» để có link đẹp theo tên miền của anh, không bao giờ đổi."
+          ? "Đây là link tạm của Cloudflare, ĐỔI mỗi khi TISA Agent khởi động lại. Bấm «Tạo link cố định theo tên miền» để có link đẹp theo tên miền của anh, không bao giờ đổi."
           : "Đây là link truy cập từ xa, nhân viên mở được ở bất cứ đâu.", s.mode === "quick");
       } else if (s && s.enabled) {
         hienLink(location.origin, "Truy cập từ xa đang khởi động, chưa có link. Đợi chút rồi tải lại trang này.", true);
@@ -461,7 +461,7 @@ input:focus { border-color: var(--nhan); }
         if (cua) cua.location = j.url; else window.open(j.url, "_blank");
         $("cfDnLink").href = j.url; $("cfDnLink").hidden = false;
         nut.textContent = "Đang chờ anh bấm Authorize…";
-        bao("Trên trang Cloudflare: chọn tên miền → bấm Authorize. TISA BOT tự nhận, không cần bấm gì ở đây.", true);
+        bao("Trên trang Cloudflare: chọn tên miền → bấm Authorize. TISA Agent tự nhận, không cần bấm gì ở đây.", true);
         clearInterval(hen);
         hen = setInterval(async function () {
           try { var t = await goiCf("/remote-access/cf/trang-thai"); if (t.co_cert) { bao(""); daCoCert(t); } } catch (e) {}
@@ -487,7 +487,7 @@ input:focus { border-color: var(--nhan); }
           ? await goiCf("/remote-access/cf/cai-dat", { api_token: $("cfKhoa").value, zone_id: $("cfZone").value, nhan: $("cfNhan").value, ghi_de: $("cfGhiDe").checked })
           : await goiCf("/remote-access/cf/cai-dat-cert", { nhan: $("cfNhan").value, ten_mien: tenMien(), ghi_de: $("cfGhiDe").checked });
         $("cfKhoa").value = "";
-        hienLink(j.url, "Đã tạo link cố định. Đường hầm đang nối, 1-2 phút nữa nhân viên mở được. Khởi động lại TISA BOT link vẫn giữ nguyên.");
+        hienLink(j.url, "Đã tạo link cố định. Đường hầm đang nối, 1-2 phút nữa nhân viên mở được. Khởi động lại TISA Agent link vẫn giữ nguyên.");
         $("lamLinkCd").textContent = "Đổi tên miền";
         bao("Xong! Link nhân viên: " + j.url + "/nv/", true);
         if (cach === "cert") { try { await TISALink.goi("/tao", {}); hop.close(); linkRieng(); } catch (e) {} }      // có tên miền rồi thì làm luôn địa chỉ riêng cho nhân viên
@@ -549,7 +549,7 @@ input:focus { border-color: var(--nhan); }
           '<td>' + (n.mo_hinh ? esc(tenMoHinh(n.mo_hinh)) : '<span class="sub">Theo cộng sự</span>') + '</td>' +
           '<td>' + n.da_dung + (n.gioi_han ? " / " + n.gioi_han : "") + ' câu' + (n.gioi_han ? '<div class="thanh"><i style="width:' + pct + '%"></i></div>' : "") + '</td>') +
           '<td class="hang" style="justify-content:flex-end">' + (n.kieu === "nang_cao"
-            ? '<button class="nut phu" data-tn="' + esc(n.id) + '" title="Xem các cuộc trò chuyện người này đã nhắn trong TISA BOT">💬 Tin nhắn</button>'
+            ? '<button class="nut phu" data-tn="' + esc(n.id) + '" title="Xem các cuộc trò chuyện người này đã nhắn trong TISA Agent">💬 Tin nhắn</button>'
             : '<button class="nut phu" data-ls="' + esc(n.id) + '">Xem câu hỏi</button>') + '<button class="nut phu" data-sua="' + esc(n.id) + '">Sửa</button></td></tr>';
       }).join("") + '</tbody></table>';
   }
@@ -591,7 +591,7 @@ input:focus { border-color: var(--nhan); }
     "dq-quang-cao": ["#6366f1", "#8b5cf6"], "dq-hoi-nhom": ["#d946ef", "#ec4899"], "dq-coach": ["#14b8a6", "#22c55e"] };
   var MAU_NHOM = { "Đội Quân AI": ["#ff6b35", "#ff3d7f"], "Bộ não": ["#8b5cf6", "#d946ef"], "Năng lực": ["#f59e0b", "#facc15"], "Việc": ["#10b981", "#34d399"],
     "Kết nối": ["#0ea5e9", "#6366f1"], "Hệ thống": ["#64748b", "#94a3b8"] };
-  var MO_TA = { chat: "Khung chat chính của TISA BOT (AI làm việc thật trên máy)", workspace: "Chọn từng cộng sự để hỏi và giao việc",
+  var MO_TA = { chat: "Khung chat chính của TISA Agent (AI làm việc thật trên máy)", workspace: "Chọn từng cộng sự để hỏi và giao việc",
     "dq-du-an": "Giao dự án cho cả đội, xem tiến độ", "dq-coach": "Mặc định tắt với nhân viên", browser: "AI điều khiển trình duyệt bằng các tài khoản đã đăng nhập",
     terminal: "Chạy lệnh trực tiếp trên máy", files: "Đọc, sửa, tải lên tài liệu trong bộ não" };
   function icon(ten) {
@@ -629,7 +629,7 @@ input:focus { border-color: var(--nhan); }
       });
     });
     var ten = $("fTen").value.trim() || $("fUser").value.trim() || "Nhân viên";
-    $("xemRail").innerHTML = '<div class="xr-dau"><img src="/brand-logo" alt=""><b>TISA BOT</b></div><div class="xr-nv">' + esc(ten) + '</div>' +
+    $("xemRail").innerHTML = '<div class="xr-dau"><img src="/brand-logo" alt=""><b>TISA Agent</b></div><div class="xr-nv">' + esc(ten) + '</div>' +
       (h || '<div class="xr-trong">Chưa bật mục nào.</div>');
     $("demXem").textContent = so + "/" + tong + " mục";
   }
@@ -766,7 +766,7 @@ input:focus { border-color: var(--nhan); }
       $("tnDs").innerHTML = ds.length ? ds.map(function (c) {
         return '<button type="button" data-cuoc="' + esc(c.id) + '"><span class="t">' + esc(c.tieu_de || "Cuộc trò chuyện") + '</span>' +
           '<span class="k">' + esc(tenKenh(c.kenh)) + ' · ' + c.so_tin + ' tin · ' + esc(gio(c.luc)) + '</span></button>';
-      }).join("") : '<div class="trong">Người này chưa nhắn gì trong TISA BOT.</div>';
+      }).join("") : '<div class="trong">Người này chưa nhắn gì trong TISA Agent.</div>';
       var dau = $("tnDs").querySelector("button"); if (dau) dau.click();
     } catch (e) { $("tnDs").innerHTML = '<div class="trong">' + esc(e.message) + '</div>'; }
   }
@@ -781,7 +781,7 @@ input:focus { border-color: var(--nhan); }
       var tin = (j.messages || []).filter(function (m) { return (m.role === "user" || m.role === "assistant") && String(m.content || "").trim(); });
       $("tnTin").innerHTML = tin.length ? tin.map(function (m) {
         var u = m.role === "user";
-        return '<div class="bong' + (u ? " u" : "") + '"><div class="k">' + (u ? "Nhân viên" : "TISA BOT") + (m.ts ? " · " + esc(gio(m.ts)) : "") + '</div>' + esc(m.content) + '</div>';
+        return '<div class="bong' + (u ? " u" : "") + '"><div class="k">' + (u ? "Nhân viên" : "TISA Agent") + (m.ts ? " · " + esc(gio(m.ts)) : "") + '</div>' + esc(m.content) + '</div>';
       }).join("") : '<div class="trong">Cuộc này chưa có tin nhắn.</div>';
       $("tnTin").scrollTop = $("tnTin").scrollHeight;
     } catch (er) { $("tnTin").innerHTML = '<div class="trong">' + esc(er.message) + '</div>'; }

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bộ edit video tự động trên VPS (V6.44): ba bộ dựng đi kèm TISA BOT cần thư viện đồ hoạ Remotion (npm) và trình duyệt dựng hình riêng.
+"""Bộ edit video tự động trên VPS (V6.44): ba bộ dựng đi kèm TISA Agent cần thư viện đồ hoạ Remotion (npm) và trình duyệt dựng hình riêng.
 
 Trước đây VPS tự có ffmpeg, bộ nghe, bộ tìm mặt (tisa_do_nghe) nhưng lần đầu dựng video AI vẫn phải hỏi người dùng rồi chạy `npm install`. Nay tisa_do_nghe
 gọi tệp này cài ngầm luôn:

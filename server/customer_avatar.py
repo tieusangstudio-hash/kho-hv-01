@@ -1,6 +1,6 @@
 """customer_avatar.py - a bot looks at a customer's profile picture once, to address them right (2026-11-30).
 
-Owner, 30/11/2026, in a TISA BOT chat: "đồng ý cho em sửa mã nguồn JV để đọc được ảnh đại diện của khách". A Vietnamese
+Owner, 30/11/2026, in a TISA Agent chat: "đồng ý cho em sửa mã nguồn JV để đọc được ảnh đại diện của khách". A Vietnamese
 bot must pick anh, chị, em, cô or chú, and a Zalo or Facebook display name rarely tells gender or age, so bots called
 women "anh". Until now the only fix was a staff member typing "Chị" into the customer's note.
 
@@ -93,7 +93,7 @@ def wire(look: Optional[LookFn] = None, profile: Optional[ProfileFn] = None,
 
 
 def enabled() -> bool:
-    """TISA BOT: off unless the operator sets TISA_AVATAR_HINT=1 (each new picture is one small image call)."""
+    """TISA Agent: off unless the operator sets TISA_AVATAR_HINT=1 (each new picture is one small image call)."""
     return os.environ.get("TISA_AVATAR_HINT", "0").strip().lower() not in ("0", "false", "off", "no")
 
 

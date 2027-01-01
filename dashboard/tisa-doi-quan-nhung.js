@@ -1,7 +1,7 @@
 /* tisa-doi-quan-nhung.js - chạy TRONG trang Đội Quân AI khi mở qua /doiquanagent (tisa_giao_dien.py chèn vào).
    1. Mã bảng gọi máy chủ bằng đường dẫn tuyệt đối: thêm tiền tố cho những chỗ máy chủ chưa kịp đổi trong mã.
-   2. Nằm trong khung TISA BOT: theo tông sáng/tối của TISA BOT, bỏ nút đăng xuất và nút đổi tông riêng của bảng.
-   3. "Chat nội bộ" mở khung chat Cộng Sự của TISA BOT: hai bên vốn là một cuộc trò chuyện, giờ dùng chung một giao diện. */
+   2. Nằm trong khung TISA Agent: theo tông sáng/tối của TISA Agent, bỏ nút đăng xuất và nút đổi tông riêng của bảng.
+   3. "Chat nội bộ" mở khung chat Cộng Sự của TISA Agent: hai bên vốn là một cuộc trò chuyện, giờ dùng chung một giao diện. */
 (function () {
   "use strict";
   var BASE = window.__DQ_BASE || "/doiquanagent";
@@ -26,7 +26,7 @@
     return _open.apply(this, arguments);
   };
 
-  // Logo của bảng theo logo TISA BOT (ô Ảnh đại diện trong Cài đặt). Logo riêng đặt trong bảng vẫn đè lên trên.
+  // Logo của bảng theo logo TISA Agent (ô Ảnh đại diện trong Cài đặt). Logo riêng đặt trong bảng vẫn đè lên trên.
   var stLogo = document.createElement("style");
   stLogo.textContent = ".ns-logo[data-kit-logo]{display:grid!important;background:#fff url(/brand-logo) center/cover no-repeat!important}" +
     ".ns-logo[data-kit-logo]+.ns-mark{display:none!important}";
@@ -38,7 +38,7 @@
 
   function theoTong() {
     if (!cha) return;
-    // TISA BOT: tông sáng là data-theme="light", tông tối là KHÔNG có thuộc tính (theme.js).
+    // TISA Agent: tông sáng là data-theme="light", tông tối là KHÔNG có thuộc tính (theme.js).
     var t = cha.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
     if (document.documentElement.getAttribute("data-theme") !== t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -46,8 +46,8 @@
     }
   }
   if (cha) {
-    // Nằm trong TISA BOT: menu TISA BOT là menu duy nhất. Ẩn menu, thanh trên điện thoại của bảng, và những phần
-    // TISA BOT đã có (logo, màu, bộ máy AI, tài khoản, thư mục bộ não).
+    // Nằm trong TISA Agent: menu TISA Agent là menu duy nhất. Ẩn menu, thanh trên điện thoại của bảng, và những phần
+    // TISA Agent đã có (logo, màu, bộ máy AI, tài khoản, thư mục bộ não).
     document.documentElement.classList.add("tisa-nhung");
     var an = document.createElement("style");
     an.textContent =
@@ -57,7 +57,7 @@
       "html.tisa-nhung [data-sub-link='cai-dat/bo-may'],html.tisa-nhung [data-sub-link='cai-dat/tai-khoan']{display:none!important}" +
       "html.tisa-nhung #set-engine,html.tisa-nhung #set-brain,html.tisa-nhung #set-login,html.tisa-nhung #set-data{display:none!important}" +
       "html.tisa-nhung .f:has(.logo-row),html.tisa-nhung .f:has(.color-row){display:none!important}" +
-      // Khung "Bắt đầu với Đội Quân AI": hồ sơ, đội ngũ và bộ máy AI đã có từ TISA BOT (chủ bỏ 09/11/2026).
+      // Khung "Bắt đầu với Đội Quân AI": hồ sơ, đội ngũ và bộ máy AI đã có từ TISA Agent (chủ bỏ 09/11/2026).
       "html.tisa-nhung #kit-start{display:none!important}" +
       "section.view[data-view=tien-do] .subtabs,section.view[data-view=tien-do][data-dq=can-anh] [data-sub=bang],section.view[data-view=tien-do][data-dq=can-anh] [data-sub=lich]{display:none!important}" +
       "section.view[data-view=ket-qua]:not([data-dq-kq=bc]) .dq-kq-bc{display:none!important}section.view[data-view=ket-qua][data-dq-kq=bc] .dq-kq-bc{display:grid!important}" +
@@ -103,7 +103,7 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* ---------- Gộp trang khi nằm trong TISA BOT ---------- */
+  /* ---------- Gộp trang khi nằm trong TISA Agent ---------- */
   // "Nộp dữ liệu" vào Tiến độ > Cần anh xử lý; "Hướng dẫn" xuống cuối Cài đặt. Chỉ chuyển phần tử, mã bảng vẫn tìm
   // được theo id (#need-list, #inputs-list) nên không phải sửa mã bảng.
   // Đội ngũ gồm 3 trang: Văn phòng (3D/2D), Sơ đồ & hồ sơ, Cài đặt đội. Thanh 3 nút ở đầu mỗi trang để đi qua lại, thay cho 3 mục rời trên menu.
@@ -214,7 +214,7 @@
       cd.appendChild(d);
     }
   }
-  // Trang đã bỏ khỏi bảng thì chuyển sang chỗ mới; trang còn lại thì báo TISA BOT để tô đúng mục trên menu.
+  // Trang đã bỏ khỏi bảng thì chuyển sang chỗ mới; trang còn lại thì báo TISA Agent để tô đúng mục trên menu.
   function theoTrang() {
     if (!cha) return;
     var h = (location.hash || "").replace("#", ""), v = h.split("/")[0];
@@ -234,7 +234,7 @@
     document.addEventListener("DOMContentLoaded", function () { gop(); theoTienDo(); theoKetQua(); setTimeout(function () { theoTienDo(); theoKetQua(); }, 400); theoTrang(); });
   }
 
-  // Mã nhân sự trên bảng -> tên cộng sự bên TISA BOT, cùng quy tắc với tisa_team_sync.board_roster.
+  // Mã nhân sự trên bảng -> tên cộng sự bên TISA Agent, cùng quy tắc với tisa_team_sync.board_roster.
   function khongDau(s) {
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -362,7 +362,7 @@
   })();
 
   /* 5. MỞ FILE, HIỆN TRONG FINDER NGAY (V2.91). Trước đây bấm nút là gửi một tin lên máy chủ đám mây, chờ máy anh tới hỏi lại rồi mới mở
-        (chậm cả chục giây). Khi trang đang chạy ngay trên máy TISA BOT thì gọi thẳng máy chủ TISA BOT, mở tức thì. Không gọi được thì quay về
+        (chậm cả chục giây). Khi trang đang chạy ngay trên máy TISA Agent thì gọi thẳng máy chủ TISA Agent, mở tức thì. Không gọi được thì quay về
         đường cũ (qua đám mây) như trước. */
   (function () {
     var may = null, stl = document.createElement("style");

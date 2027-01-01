@@ -1,4 +1,4 @@
-/* TISA BOT Coach 1:1 | Khung Hỏi AI theo từng ô của sơ đồ (V3.85).
+/* TISA Agent Coach 1:1 | Khung Hỏi AI theo từng ô của sơ đồ (V3.85).
    Bấm một ô trên sơ đồ rồi mở Hỏi AI: AI đọc cả sơ đồ và nhánh từ mục tiêu gốc xuống ô đó nên trả lời đúng ngữ cảnh.
    Nút nhanh: Bẻ nhỏ mục tiêu (gợi ý ô con, tích chọn rồi thêm thẳng vào sơ đồ), Soát số, Gợi ý hệ thống.
    Câu trả lời lưu được vào ghi chú của ô (ghi chú có sẵn của bộ vẽ). Lịch sử hỏi lưu ở khóa mmai_<mã sơ đồ>, đồng bộ lên máy trung tâm. */

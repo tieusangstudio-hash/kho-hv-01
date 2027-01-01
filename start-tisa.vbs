@@ -1,5 +1,5 @@
 ' ============================================
-'  TISA BOT - chạy NGẦM (ẩn cửa sổ cmd)
+'  TISA Agent - chạy NGẦM (ẩn cửa sổ cmd)
 '  Double-click file này (hoặc start-tisa.bat) để bật server ở chế độ nền.
 '  Log ghi vào server\tisa.log. Dừng bằng stop-tisa.bat.
 ' ============================================
@@ -39,7 +39,7 @@ sh.Run "cmd /c cd /d """ & root & """ && .venv\Scripts\python.exe server\main.py
 
 ' 0.306.0: /open = cho server len roi MO dashboard (luc dang nhap may, luc cai xong). Chu repo 24/10/2026:
 ' "cai tisa tren win hoac mac thi cai khoi dong cung trinh duyet". Khong co /open (nut Cap nhat, start-tisa.bat)
-' thi van chay ngam nhu cu, khong bat cua so nao. Mo dang cua so app giong TISA BOT.bat; chu trong file nay chi
+' thi van chay ngam nhu cu, khong bat cua so nao. Mo dang cua so app giong TISA Agent.bat; chu trong file nay chi
 ' dung ASCII vi wscript doc file theo ANSI codepage.
 If WScript.Arguments.Count > 0 Then
   If LCase(WScript.Arguments(0)) = "/open" Then MoDashboard
@@ -86,7 +86,7 @@ End Sub
 
 ' V5.08: which browser to open. "web" = the default browser (machine just installed: the student is signed in to
 ' tisaagent.com there and connects with one click). "chrome" / "edge" = the browser this machine was connected from,
-' where the TISA BOT login lives. "" = no answer or an older machine: same order as always. ASCII only.
+' where the TISA Agent login lives. "" = no answer or an older machine: same order as always. ASCII only.
 Function CachMo(goc)
   Dim http, t, m
   CachMo = ""

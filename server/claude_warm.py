@@ -229,7 +229,7 @@ def _base_parts(cli, opts) -> dict:
                              _stat(os.path.join(cwd, ".claude", "settings.local.json"))],
         "user_settings": _stat(os.path.join(conf_dir, "settings.json")),
         # NOT the credentials file: Claude Code rewrites it on every run, so its stat changes every turn and no warm
-        # process would ever be reused (0.387.0). A sign-in or sign-out through TISA BOT drops the Claude slots instead
+        # process would ever be reused (0.387.0). A sign-in or sign-out through TISA Agent drops the Claude slots instead
         # (warm_pool.drop_kind in main's /claude/login* and /claude/logout).
         "strict_mcp": bool(getattr(opts, "strict_mcp_config", False)),
         # #2252: CLI flags are read at start-up only, so turning Claude in Chrome on (`--chrome`) needs a new process.
@@ -399,10 +399,10 @@ def resume_lost_event() -> dict:
     import localefmt
     return {"type": "error", "resume_failed": True,
             "content": localefmt.chu(
-                "Phiên Claude cũ không còn trên máy (mạch hội thoại phía Claude Code đã mất). TISA BOT mở mạch mới và "
+                "Phiên Claude cũ không còn trên máy (mạch hội thoại phía Claude Code đã mất). TISA Agent mở mạch mới và "
                 "mồi lại từ lịch sử đã lưu.",
                 "The old Claude session is no longer on this machine (Claude Code lost the conversation thread). "
-                "TISA BOT opens a new thread and primes it from the saved history.")}
+                "TISA Agent opens a new thread and primes it from the saved history.")}
 
 
 async def cold_query(cli, prompt) -> AsyncIterator[dict]:
@@ -577,7 +577,7 @@ async def _query(cli, prompt, key: str, allow_warm: bool, fresh: bool = False,
     cli._stderr_tail.clear()
     loop = asyncio.get_running_loop()
     # Off the loop: _options loads plugins and writes the prompt file, the fingerprint stats a few files.
-    # TISA BOT: a process mo_san opened ahead (`fresh`) was opened on this very engine's prompt, so it stays usable.
+    # TISA Agent: a process mo_san opened ahead (`fresh`) was opened on this very engine's prompt, so it stays usable.
     own_prompt = not fresh and not cli.session_id and not isinstance(prompt, str)
     opts, fp, parts = await asyncio.to_thread(_options_and_fingerprint, cli, own_prompt)
     why = {} if allow_warm else {"cold": "warm_start_failed"}
@@ -608,7 +608,7 @@ async def _query(cli, prompt, key: str, allow_warm: bool, fresh: bool = False,
     ran_tool = False
     got_any = False
     auth_race = False
-    mcp_broken = False         # 2026-12-17: `init` showed a TISA BOT MCP server not connected (claude_mcp_check)
+    mcp_broken = False         # 2026-12-17: `init` showed a TISA Agent MCP server not connected (claude_mcp_check)
     clean = False              # the turn reached its ResultMessage: the client is in a known state
     cut = False                # the turn was cancelled mid-way (Stop, "do this one now")
     linger = False             # the turn ended while Claude Code's background tasks still run: keep them alive

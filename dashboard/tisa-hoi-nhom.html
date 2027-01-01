@@ -6,7 +6,7 @@
 <title>Hội nhóm Facebook</title>
 <script>window.__TQ = fetch("/tisa-hoi-nhom/api/tong-quan", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });</script>
 <style>
-/* Menu Hội nhóm (/tisa-hoi-nhom/), mở trong khung TISA BOT. server/tisa_hoi_nhom.py làm phần việc trên trình duyệt TISA. */
+/* Menu Hội nhóm (/tisa-hoi-nhom/), mở trong khung TISA Agent. server/tisa_hoi_nhom.py làm phần việc trên trình duyệt TISA. */
 :root { --nhan: #ff6b35; --tim: #7c3aed; --chinh: #172f72; --nen: #f5f8ff; --the: #fff; --chu: #172033; --mo: #5b6478; --vien: #e3e8f3; --nen2: #eef2fb;
   --xanh: #0f9f6e; --do: #d92d20; --vang: #b7791f; --fb: #2563eb; }
 :root.toi { --nen: #0b1026; --the: #131a3a; --chu: #eef1ff; --mo: #a9b1d6; --vien: #2e3878; --nen2: #1b2450; --xanh: #34d399; --do: #f87171; --vang: #fbbf24; --fb: #60a5fa; }
@@ -382,7 +382,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
       "<li><b>Theo dõi</b>: tiến độ hiện ngay dưới nút anh đã bấm và ở thanh dưới đáy màn hình; kết quả từng nhóm, ảnh chụp và lỗi vẫn ghi trong thẻ Nhật ký.</li>" +
       "<li><b>Đăng nhập</b>: bấm <b>Mở để đăng nhập</b>, TISA vẫn mở cửa sổ thường để anh đăng nhập Facebook. Khi bắt đầu việc, TISA tự đóng cửa sổ đó rồi chạy ngầm, đăng nhập giữ nguyên.</li>" +
       "<li><b>Tắt chạy ngầm</b>: trình duyệt hiện cửa sổ như cũ, anh nhìn được từng thao tác. Nên tắt khi mới tập dùng, hoặc khi cần xem tận mắt vì sao một nhóm bị lỗi.</li></ul>" +
-      '<div class="bao nho">Lưu ý: chỉ dùng được với <b>trình duyệt riêng của TISA</b> (Chrome thật của anh luôn hiện cửa sổ). Máy phải bật và không ngủ, tắt TISA BOT là việc dừng. Facebook đòi xác minh (mã, hình kiểm tra) thì việc dừng lại và báo, anh bấm Mở để đăng nhập để xử lý rồi chạy lại. Cài đặt này gắn với trình duyệt, nên chỗ khác trong TISA BOT dùng trình duyệt này cũng chạy ngầm.</div>' +
+      '<div class="bao nho">Lưu ý: chỉ dùng được với <b>trình duyệt riêng của TISA</b> (Chrome thật của anh luôn hiện cửa sổ). Máy phải bật và không ngủ, tắt TISA Agent là việc dừng. Facebook đòi xác minh (mã, hình kiểm tra) thì việc dừng lại và báo, anh bấm Mở để đăng nhập để xử lý rồi chạy lại. Cài đặt này gắn với trình duyệt, nên chỗ khác trong TISA Agent dùng trình duyệt này cũng chạy ngầm.</div>' +
       (x && x.ngoai ? '<div class="hang" style="margin-top:10px"><span class="nho">Tài khoản đang chọn là <b>Chrome thật</b> nên chưa chạy ngầm được.</span><button class="nut nho chinh" data-tk-tao-ngam>＋ Tạo trình duyệt chạy ngầm</button></div>' +
         '<div class="mo nho" style="margin-top:4px">Bấm nút này: TISA tạo một trình duyệt riêng đã bật chạy ngầm và mở cửa sổ để anh đăng nhập Facebook một lần. Đăng nhập xong, chọn nó ở ô "Tài khoản Facebook đang dùng".</div>' : "") +
       "</div>";
@@ -404,11 +404,11 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
         j = j || {};
         if (!r.ok || j.ok === false) {
           j.ok = false;
-          if (!j.error) j.error = r.status === 404 ? "Tính năng này cần khởi động lại TISA BOT mới chạy (máy chủ chưa nạp bản mới)." : (typeof j.detail === "string" ? j.detail : "Máy chủ trả lỗi " + r.status + ", anh thử lại.");
+          if (!j.error) j.error = r.status === 404 ? "Tính năng này cần khởi động lại TISA Agent mới chạy (máy chủ chưa nạp bản mới)." : (typeof j.detail === "string" ? j.detail : "Máy chủ trả lỗi " + r.status + ", anh thử lại.");
         }
         return j;
       });
-    }, function () { return { ok: false, mat_ket_noi: true, error: "Không gọi được máy chủ TISA BOT. Anh xem TISA BOT còn chạy không rồi thử lại." }; });
+    }, function () { return { ok: false, mat_ket_noi: true, error: "Không gọi được máy chủ TISA Agent. Anh xem TISA Agent còn chạy không rồi thử lại." }; });
   }
   function toast(m, loi) {
     if (loi && window.TISATay) window.TISATay.loi(m || "Trang báo có lỗi.");      // em Hân đang bấm bằng chuột cam: nói lại đúng câu trang vừa báo
@@ -1101,7 +1101,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
         var fd = new FormData(); fd.append("id", b.id); fd.append("tep", f, f.name || "anh.png");
         var x = new XMLHttpRequest(); x.open("POST", "/tisa-hoi-nhom/api/bai/anh"); x.withCredentials = true;
         x.upload.onprogress = function (ev) { if (ev.lengthComputable) hien(f, i, ev.loaded / ev.total); };
-        x.onload = function () { var r = {}; try { r = JSON.parse(x.responseText); } catch (e2) { r = { ok: false, error: x.status === 413 ? "tệp quá lớn cho đường link này, anh mở TISA BOT trên chính máy chủ rồi tải." : "Máy chủ trả lỗi " + x.status + ", anh thử lại." }; } if (!r.ok) { soLoi++; toast(f.name + ": " + (r.error || "không tải được"), true); } daXong += f.size; ok(); };
+        x.onload = function () { var r = {}; try { r = JSON.parse(x.responseText); } catch (e2) { r = { ok: false, error: x.status === 413 ? "tệp quá lớn cho đường link này, anh mở TISA Agent trên chính máy chủ rồi tải." : "Máy chủ trả lỗi " + x.status + ", anh thử lại." }; } if (!r.ok) { soLoi++; toast(f.name + ": " + (r.error || "không tải được"), true); } daXong += f.size; ok(); };
         x.onerror = function () { soLoi++; toast(f.name + ": mất kết nối khi tải lên.", true); daXong += f.size; ok(); };
         hien(f, i, 0); x.send(fd);
       });
@@ -1188,7 +1188,7 @@ html.toi .ngam-sw.on { color: #c4b5fd; }
         '<div class="lc-dau"><div class="hang"><span class="lc-den' + (x.bat ? " on" : "") + '"></span><b class="lc-ten">' + esc(x.ten) + "</b>" +
           (x.bat ? '<span class="nhan xanh">Đang bật</span>' : y.het ? '<span class="nhan vang">Hết hạn, đã tắt</span>' : '<span class="nhan">Đang tắt</span>') +
           '<span class="nhan lam">📁 ' + esc(x.danh_muc || ((x.nhom_chon || []).length ? "Nhóm chọn tay" : x.loc ? "Lọc: " + x.loc : "Mọi nhóm đã tham gia")) + "</span>" +
-          '<span class="nhan">👤 ' + esc(tenTk(x.tk) || tenTk(st.tkMac)) + "</span>" + (x.ai_rieng ? '<span class="nhan">✨ AI viết bản riêng</span>' : "") + (x.may_ten ? '<span class="nhan" title="Muốn đổi máy: mở TISA BOT ở máy kia, bấm Tắt lịch rồi Bật lịch">💻 Chạy ở ' + esc(x.may_ten) + "</span>" : "") + "</div>" +
+          '<span class="nhan">👤 ' + esc(tenTk(x.tk) || tenTk(st.tkMac)) + "</span>" + (x.ai_rieng ? '<span class="nhan">✨ AI viết bản riêng</span>' : "") + (x.may_ten ? '<span class="nhan" title="Muốn đổi máy: mở TISA Agent ở máy kia, bấm Tắt lịch rồi Bật lịch">💻 Chạy ở ' + esc(x.may_ten) + "</span>" : "") + "</div>" +
           '<div class="hang"><button class="nut ' + (x.bat ? "" : "cam") + '" data-lich-bat="' + x.id + '">' + (x.bat ? "Tắt lịch" : "Bật lịch") + '</button><button class="nut" data-lich-sua="' + x.id + '">Sửa</button><button class="nut do" data-lich-xoa="' + x.id + '">Xoá</button></div></div>' +
         (x.ghi_chu ? '<div class="nho" style="color:var(--vang);margin:6px 0 0">' + esc(x.ghi_chu) + "</div>" : "") +
         '<div class="lc-luoi">' +

@@ -2,8 +2,8 @@
 
 *[Tiếng Việt](../12-zalo.md) · **English***
 
-> **TISA BOT touches Zalo in THREE places, do not mix them up.** This page covers the first:
-> signing in with **your own Zalo account** so TISA BOT can act on your behalf. The other two
+> **TISA Agent touches Zalo in THREE places, do not mix them up.** This page covers the first:
+> signing in with **your own Zalo account** so TISA Agent can act on your behalf. The other two
 > use the official API, which is safe, but they only see what people send directly to the bot.
 >
 > | | Zalo Agent MCP (this page) | [Zalo Bot channel](26-zalo-bot-channel.md) | [Chatbot](25-chatbots.md) |
@@ -13,12 +13,12 @@
 > | Risk of account lockout | Yes | No | No |
 > | Can read old conversations | Yes | Only messages sent to the bot | Only messages sent to the bot |
 > | Can message someone who never contacted the bot | Yes | No | No |
-> | Used for | TISA BOT working on your behalf | **You** messaging TISA BOT | **Customers** messaging TISA BOT |
+> | Used for | TISA Agent working on your behalf | **You** messaging TISA Agent | **Customers** messaging TISA Agent |
 >
 > Running all three at once is fine, they do not collide.
 
-TISA BOT connects a personal Zalo account through the MCP of
-[`tisa-zalo`](https://github.com/tieusangstudio-hash/tisa-zalo), TISA BOT's own Zalo CLI. There is a single
+TISA Agent connects a personal Zalo account through the MCP of
+[`tisa-zalo`](https://github.com/tieusangstudio-hash/tisa-zalo), TISA Agent's own Zalo CLI. There is a single
 MCP process: sign in by QR, read or search conversations and send messages through its tools.
 
 > `tisa-zalo` uses the unofficial Zalo API via `zca-js`. Zalo does not support this way
@@ -27,13 +27,13 @@ MCP process: sign in by QR, read or search conversations and send messages throu
 
 ## What you need
 
-- Node.js 20 or newer on the machine or VPS running TISA BOT, able to download from GitHub (first run).
+- Node.js 20 or newer on the machine or VPS running TISA Agent, able to download from GitHub (first run).
 - A phone already signed in to the Zalo account you want to connect.
-- TISA BOT started and you able to sign in to the dashboard.
+- TISA Agent started and you able to sign in to the dashboard.
 
-TISA BOT pins `tisa-zalo` to a release tag (currently `v1.2.0`) and installs it straight from that
+TISA Agent pins `tisa-zalo` to a release tag (currently `v1.2.0`) and installs it straight from that
 tag's tarball on GitHub, with no npm account or Git needed. Only the `zca-js` library underneath
-follows its official npm releases. Since 0.83.0 TISA BOT runs this build instead of the third-party
+follows its official npm releases. Since 0.83.0 TISA Agent runs this build instead of the third-party
 `zalo-agent-cli` 1.6.2; connections signed in earlier switch over without a new QR scan.
 
 ## Connecting by QR
@@ -51,9 +51,9 @@ The **Guide on GitHub** button in the Zalo card always opens this documentation 
 
 ## Importing old messages into the Inbox (since 0.174.0)
 
-Right after you sign Zalo in to TISA BOT, the Inbox only holds messages from the moment **Record conversations** was switched on. To bring in older ones, press **Import old messages** on the Zalo account card on the Chatbot page, Bots tab, under Channels without a bot. If Zalo already has a bot, press the Zalo chip on that bot's card.
+Right after you sign Zalo in to TISA Agent, the Inbox only holds messages from the moment **Record conversations** was switched on. To bring in older ones, press **Import old messages** on the Zalo account card on the Chatbot page, Bots tab, under Channels without a bot. If Zalo already has a bot, press the Zalo chip on that bot's card.
 
-- TISA BOT takes the messages tisa-zalo pulls in on every connect: about the last **2 weeks**, since Zalo does not allow going further back. At most 5,000 messages per run.
+- TISA Agent takes the messages tisa-zalo pulls in on every connect: about the last **2 weeks**, since Zalo does not allow going further back. At most 5,000 messages per run.
 - A chat with **no message yet** gets everything. A chat that **already has messages** gets only those **older than its first message**, placed above it in time order (before this release such chats were skipped).
 - The bot **does not answer** these messages, they are **not counted as unread**, and groups still keep only their latest 1,000 messages as usual.
 - Right after scanning the QR code, wait a few minutes for Zalo to finish loading old messages before pressing it. Pressing again never duplicates anything.
@@ -84,47 +84,47 @@ available through any API.
 
 The three read tools only read what tisa-zalo captured itself: messages that arrive while it is
 connected, plus Zalo's replay each time it connects. There is no way to ask Zalo for a DM's history
-later. So a message that arrives during an outage (a TISA BOT restart or update, a dropped network,
+later. So a message that arrives during an outage (a TISA Agent restart or update, a dropped network,
 another Zalo Web session holding the connection) is only seen if the replay brings it back.
 
 - History is now **kept on disk** (30 days) in the account's session folder, so a restart no longer
   wipes it.
 - Every read result carries `sync`. `sync.complete: false` means the connection was down during
   part of that period and the replay did not cover it (`sync.gaps` says when): a message may be
-  missing, which is **not** the same as the contact not replying. TISA BOT then keeps the waiting step
+  missing, which is **not** the same as the contact not replying. TISA Agent then keeps the waiting step
   (approval, publishing) on hold and tells the owner.
 - Messages from an outage that the replay brings back go to the live feed, flagged
   `recovered: true`, so the Inbox has them too.
 
 ## Approving join requests
 
-Since TISA BOT 0.84.7 (tisa-zalo 1.2.0), for groups that require approval:
+Since TISA Agent 0.84.7 (tisa-zalo 1.2.0), for groups that require approval:
 
-- **TISA BOT tells you when someone asks to join**, through the inbox bell and your Telegram: one message per group,
+- **TISA Agent tells you when someone asks to join**, through the inbox bell and your Telegram: one message per group,
   with the applicants' names and the group name.
-- **You decide, TISA BOT acts.** Ask "who is waiting to join Zoom | TISA BOT?" and TISA BOT lists them; say "approve
-  everyone" or "approve Lan, reject Minh" and TISA BOT does it and reports the outcome for each person.
+- **You decide, TISA Agent acts.** Ask "who is waiting to join Zoom | TISA Agent?" and TISA Agent lists them; say "approve
+  everyone" or "approve Lan, reject Minh" and TISA Agent does it and reports the outcome for each person.
 - **A dedicated bot never approves on its own.** Join requests do not reach bots.
 - The Zalo account you scanned must be the group's **owner or a deputy**, or Zalo refuses. Approving is a dangerous
   action (it changes who is in the group), so the Zalo connection must be at Full access.
 
 ## New members joining a group
 
-Since TISA BOT 0.84.2 (tisa-zalo 1.1.0), TISA BOT knows who just joined a group and **when**,
+Since TISA Agent 0.84.2 (tisa-zalo 1.1.0), TISA Agent knows who just joined a group and **when**,
 including people your own account added:
 
-- **You can ask.** "Who joined Zoom | TISA BOT this week?" makes the brain call
+- **You can ask.** "Who joined Zoom | TISA Agent this week?" makes the brain call
   `zalo_get_group_joins` and answer with names and join times. The log lives in
   `~/.zalo-agent-cli/group-joins.jsonl` inside the connection's session folder, keeps the latest
   5000 joins, and survives restarts.
 - **A dedicated bot receives the event.** In a group the bot is allowed in, each newcomer is an
   event sent to the bot's Agent, whatever the "reply when" setting says. The Agent follows its own
   instructions (for example a welcome and a question), and what it sends tags the newcomer.
-  TISA BOT has **no greeting of its own**: if the Agent's instructions say nothing about newcomers,
+  TISA Agent has **no greeting of its own**: if the Agent's instructions say nothing about newcomers,
   the bot stays silent. When many people join at once and the bot has hit its rate limit, it also
   stays silent instead of saying "you are typing too fast".
 - **Limits.** Zalo only reports this while connected, and the member list carries no join date.
-  People who joined before this feature, or while the machine running TISA BOT was off, are not in
+  People who joined before this feature, or while the machine running TISA Agent was off, are not in
   the log.
 
 ## The Zalo extras pack (TISA Store)
@@ -134,11 +134,11 @@ notes, reminders and polls) fill exactly what the standard MCP lacks. Since 0.73
 the **`tisa.zalo`** pack on TISA Store instead of shipping inside the app, so people who do not
 use Zalo do not carry them:
 
-- **Right after you scan the Zalo QR, TISA BOT offers the pack** through the store's own consent
+- **Right after you scan the Zalo QR, TISA Agent offers the pack** through the store's own consent
   screen: it lists every code file, with the "run now" switch on because you just connected
   Zalo yourself. Press Install and every tool is there.
 - **On a machine that connected Zalo earlier**, the Connections page shows a reminder with an
-  **Install companion pack** button. TISA BOT never installs a code pack without asking.
+  **Install companion pack** button. TISA Agent never installs a code pack without asking.
 - The Zalo connection, the Inbox and the Zalo chatbot stay in the app and keep working without
   the pack. Without it you only miss the extra tools.
 
@@ -154,7 +154,7 @@ brain. So the `tisa.zalo` pack has the `zalo_read_images` tool:
 
 Just ask in chat, for example "look at the receipt Lan just posted in the Sales group".
 
-- **Images come straight from Zalo**, not from the MCP's 2-hour buffer: TISA BOT asks Zalo for the
+- **Images come straight from Zalo**, not from the MCP's 2-hour buffer: TISA Agent asks Zalo for the
   group's recent messages (30 by default, at most 100) and takes up to the 8 newest images. For a
   private chat, only images still in the MCP buffer can be fetched.
 - **Images are saved to `attachments/zalo/<group id>/`** in the brain, so they show right in chat.
@@ -169,7 +169,7 @@ Zalo pack.
 
 ## Sending images and files
 
-`zalo_send_message` above **only sends text**. To send an image (say one TISA BOT just generated)
+`zalo_send_message` above **only sends text**. To send an image (say one TISA Agent just generated)
 or a file (a PDF report, a spreadsheet), use the `zalo_send_image` tool from the `tisa.zalo`
 pack. It uses exactly the Zalo account you scanned the QR with.
 
@@ -183,20 +183,20 @@ to Nam over Zalo".
 Three things worth knowing:
 
 - **Only files inside the brain in use can be sent.** This is a deliberate safety rail: without
-  it, one cleverly worded chat message could make TISA BOT send any file on the server outside, and
+  it, one cleverly worded chat message could make TISA Agent send any file on the server outside, and
   a Zalo message cannot be recalled.
 - **One send carries one kind**, either all images or all files, up to 10 files. Mixing them
-  makes Zalo display the wrong type, so TISA BOT reports back instead of guessing.
-- **With several Zalo accounts attached, TISA BOT asks** which one to send from. Sending from the
+  makes Zalo display the wrong type, so TISA Agent reports back instead of guessing.
+- **With several Zalo accounts attached, TISA Agent asks** which one to send from. Sending from the
   wrong account means sending under someone else's identity, so this is not a place to guess.
 
-Node.js 20+ is required on the machine running TISA BOT, same as for the Zalo connection itself.
+Node.js 20+ is required on the machine running TISA Agent, same as for the Zalo connection itself.
 
 ### Why files take a different path from images (since 0.139.0)
 
 An image uploaded to Zalo gets its link right away. A file (Excel, PDF, Word, zip, video, even a
 `.bmp` image) does not: Zalo reports "uploaded" only over the account's **live connection**.
-Before 0.139.0 TISA BOT sent files with a one-shot command that never opens that connection, so the
+Before 0.139.0 TISA Agent sent files with a one-shot command that never opens that connection, so the
 command waited until it was cut at 120 seconds and the file never arrived. Opening an extra
 connection does not work either: Zalo keeps one Web connection per account and would evict the
 one serving the inbox.
@@ -204,15 +204,15 @@ one serving the inbox.
 Since 0.139.0 files go through the `zalo_send_file` tool of the MCP process that holds the
 connection:
 
-- TISA BOT copies the file into the Zalo session outbox (`.zalo-agent-cli/outbox/` in the session
+- TISA Agent copies the file into the Zalo session outbox (`.zalo-agent-cli/outbox/` in the session
   folder), calls the tool, then deletes the copy. The tool accepts only files in that outbox, so
   a model calling it directly cannot send any other file on the server.
 - **If Zalo does not confirm within 60 seconds, you get a clear error and NOTHING is sent**, even
   if the confirmation arrives later. Retrying is safe. A dropped live connection is reported at
   once, without waiting.
 - Images (jpg, png, webp, gif) keep the old path.
-- If the Zalo connection still runs an older `tisa-zalo` without this tool, TISA BOT says to update
-  TISA BOT and switch the Zalo connection off and on again (no new QR scan).
+- If the Zalo connection still runs an older `tisa-zalo` without this tool, TISA Agent says to update
+  TISA Agent and switch the Zalo connection off and on again (no new QR scan).
 
 The command-line `tisa-zalo msg send-file` fails at once when no live connection is open.
 `--listen` makes it open one for that send, but only use it on a machine NOT running the Zalo
@@ -231,17 +231,17 @@ MCP, since the new connection evicts it.
 | `zalo_create_reminder` | A reminder shown inside Zalo, with a time and repeat (daily, weekly, monthly) | Dangerous (Full power level) |
 | `zalo_create_poll` | A poll for the group: multiple answers, anonymous, closing time | Dangerous (Full power level) |
 
-Just say it in chat, for example "message the Sales group and tag @minhquy: meeting at 9am" or "create a poll in the TISA BOT class group: what for lunch".
+Just say it in chat, for example "message the Sales group and tag @minhquy: meeting at 9am" or "create a poll in the TISA Agent class group: what for lunch".
 
 Four things worth knowing:
 
-- **You only need to say a name to tag.** "@minhquy" or "Minh Quý" both work, ignoring case and accents. TISA BOT looks up the real Zalo
-  id among the people who already spoke in that group first, then in Zalo's member list. **If a name is ambiguous or not found, TISA BOT
+- **You only need to say a name to tag.** "@minhquy" or "Minh Quý" both work, ignoring case and accents. TISA Agent looks up the real Zalo
+  id among the people who already spoke in that group first, then in Zalo's member list. **If a name is ambiguous or not found, TISA Agent
   asks back with the candidates** instead of guessing, because a wrong tag cannot be undone. `@All` only when you ask for it explicitly.
-- **This reminder is not TISA BOT's own reminder** (`tisa_schedule`): it shows up inside Zalo, so the whole group sees it. Times use TISA BOT's timezone.
-- **If the group locks note or poll creation for members**, Zalo refuses and TISA BOT reports that reason as is. If a command times out,
-  TISA BOT says it is **not sure whether it was created** and asks you to check the group before trying again, so you do not get two polls.
-- **With several Zalo accounts attached, TISA BOT asks** which one to use, same as for sending images.
+- **This reminder is not TISA Agent's own reminder** (`tisa_schedule`): it shows up inside Zalo, so the whole group sees it. Times use TISA Agent's timezone.
+- **If the group locks note or poll creation for members**, Zalo refuses and TISA Agent reports that reason as is. If a command times out,
+  TISA Agent says it is **not sure whether it was created** and asks you to check the group before trying again, so you do not get two polls.
+- **With several Zalo accounts attached, TISA Agent asks** which one to use, same as for sending images.
 
 ## Bold, coloured text and "typing..." (since 0.413.0)
 
@@ -262,8 +262,8 @@ You can speak naturally:
 - "Send the Sales group: meeting at 9am tomorrow."
 
 When sending, state the name or `threadId` clearly, the content, and whether it is a person or a
-group. If the search returns several chats with the same name, TISA BOT must ask back rather than
-guess. If exactly one result matches, TISA BOT sends right away with `zalo_send_message`; no
+group. If the search returns several chats with the same name, TISA Agent must ask back rather than
+guess. If exactly one result matches, TISA Agent sends right away with `zalo_send_message`; no
 listener has to be enabled, the recipient does not have to message first, and nothing depends on
 a watch list.
 
@@ -285,8 +285,8 @@ The new flow dropped the `listen --webhook` sidecar, the `/hook/zalo` endpoint, 
 continuously" panel, the per-chat rules file and the two plugins `tisa_zalo_rule` and
 `tisa_zalo_send`. No listener process turns the MCP connector off and back on any more.
 
-Because of that, TISA BOT does not forward Zalo messages to Telegram in the background. When you
-want to check messages, ask TISA BOT; MCP can use `zalo_get_messages` for buffered messages or
+Because of that, TISA Agent does not forward Zalo messages to Telegram in the background. When you
+want to check messages, ask TISA Agent; MCP can use `zalo_get_messages` for buffered messages or
 `zalo_get_history` for history.
 
 ## Troubleshooting
@@ -307,4 +307,4 @@ want to check messages, ask TISA BOT; MCP can use `zalo_get_messages` for buffer
 
 - [The `tisa-zalo` repository](https://github.com/tieusangstudio-hash/tisa-zalo)
 - [zca-js](https://github.com/RFS-ADRENO/zca-js), the library that talks to Zalo underneath
-- [Connections and MCP permissions in TISA BOT](09-connections-and-business-data.md)
+- [Connections and MCP permissions in TISA Agent](09-connections-and-business-data.md)

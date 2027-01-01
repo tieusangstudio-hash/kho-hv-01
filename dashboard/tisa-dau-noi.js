@@ -1,5 +1,5 @@
 /* tisa-dau-noi.js - Cộng sự "Đạt Đấu Nối" làm mọi việc nối công cụ (V3.25, chủ yêu cầu 19/11/2026).
-   - moPhien(): mở cuộc chat kênh agent:tisa-dau-noi (TISA BOT nạp lời nhắc, kỹ năng, mô hình, mức nỗ lực của cộng sự này), không rời trang Kết nối.
+   - moPhien(): mở cuộc chat kênh agent:tisa-dau-noi (TISA Agent nạp lời nhắc, kỹ năng, mô hình, mức nỗ lực của cộng sự này), không rời trang Kết nối.
    - moCaiDat(): hộp chọn mô hình + mức nỗ lực cho trợ lý đấu nối (ghi vào hồ sơ cộng sự qua /tisa-dau-noi/cai-dat).
    Không dùng ký tự em dash. */
 (function () {
@@ -12,7 +12,7 @@
     { ten: "Mạnh nhất", mo_ta: "Claude Opus 5.6, nỗ lực rất cao", p: "anthropic-cli", m: "claude-opus-5-6", r: "xhigh" },
     { ten: "Cân bằng (khuyên dùng)", mo_ta: "Claude Opus 5.6, nỗ lực cao", p: "anthropic-cli", m: "claude-opus-5-6", r: "high" },
     { ten: "Nhanh", mo_ta: "Claude Sonnet 5.6, nỗ lực vừa", p: "anthropic-cli", m: "claude-sonnet-5-6", r: "medium" },
-    { ten: "Theo mặc định TISA BOT", mo_ta: "Dùng mô hình đang chọn ở khung chat", p: "", m: "", r: "high" }
+    { ten: "Theo mặc định TISA Agent", mo_ta: "Dùng mô hình đang chọn ở khung chat", p: "", m: "", r: "high" }
   ];
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -48,7 +48,7 @@
     hop.style.cssText = "position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;background:rgba(10,18,48,.55);padding:16px";
     hop.innerHTML = "<div role='dialog' aria-label='Cài đặt trợ lý đấu nối' style='width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--mm-base,#fff);color:var(--mm-ink,#172033);border-radius:18px;padding:20px;box-shadow:0 30px 80px -20px rgba(8,16,48,.6);font:14px/1.5 inherit'>" +
       "<div style='display:flex;align-items:center;gap:10px'><b style='flex:1;font-size:17px'>Trợ lý đấu nối · Đạt Đấu Nối</b><button type='button' data-tdn='dong' aria-label='Đóng' style='border:0;background:rgba(23,47,114,.08);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px'>✕</button></div>" +
-      "<p style='margin:6px 0 12px;color:var(--mm-muted,#5b6478)'>Cộng sự chuyên nối MCP và API cho TISA BOT: nghiên cứu trước, làm liên tục, tự gỡ lỗi. Chọn mô hình mạnh và mức nỗ lực cao thì nối chính xác hơn, chậm hơn một chút.</p>" +
+      "<p style='margin:6px 0 12px;color:var(--mm-muted,#5b6478)'>Cộng sự chuyên nối MCP và API cho TISA Agent: nghiên cứu trước, làm liên tục, tự gỡ lỗi. Chọn mô hình mạnh và mức nỗ lực cao thì nối chính xác hơn, chậm hơn một chút.</p>" +
       "<div id='tdnNoi'>Đang tải...</div></div>";
     D.body.appendChild(hop);
     hop.addEventListener("click", function (e) { if (e.target === hop) dong(); });
@@ -60,7 +60,7 @@
   function ve(t, ds) {
     var o = D.getElementById("tdnNoi"); if (!o) return;
     TT.ds = ds; TT.cd = t.cai_dat || {}; TT.td = { loai: (t.trinh_duyet || {}).loai || "", ho_so: (t.trinh_duyet || {}).ho_so || "" }; TT.doiTd = false;
-    if (!t.co_ho_so) { o.innerHTML = "<div style='color:#b45309'>Chưa có hồ sơ cộng sự Đạt Đấu Nối trong bộ não. Khởi động lại TISA BOT rồi mở lại hộp này.</div>"; return; }
+    if (!t.co_ho_so) { o.innerHTML = "<div style='color:#b45309'>Chưa có hồ sơ cộng sự Đạt Đấu Nối trong bộ não. Khởi động lại TISA Agent rồi mở lại hộp này.</div>"; return; }
     var cd = TT.cd, md = t.mac_dinh || {};
     var p = cd.model_provider || "", m = cd.model || "", r = cd.reasoning || md.reasoning || "high";
     var nut = function (css) { return "padding:8px 14px;border-radius:10px;font:600 13px inherit;cursor:pointer;" + css; };
@@ -93,7 +93,7 @@
         hs.map(function (x) { return "<option value='" + esc(x.thu_muc) + "'" + (x.thu_muc === td.ho_so ? " selected" : "") + ">" + esc((x.ten || x.thu_muc) + (x.email ? " (" + x.email + ")" : " (chưa đăng nhập tài khoản)")) + "</option>"; }).join("") + "</select>";
       if (!hs.length) h += "<div style='margin-top:6px;font-size:12px;color:#b45309'>Không đọc được danh sách hồ sơ Chrome (máy chưa cài Google Chrome, hoặc Chrome chưa mở lần nào).</div>";
     }
-    if (!td.loai) h += "<div style='margin-top:6px;font-size:12px;color:var(--mm-muted,#5b6478)'>Chưa chọn: lần đầu bấm \"Nhờ TISA BOT kết nối giúp\", em sẽ hỏi anh một lần rồi nhớ.</div>";
+    if (!td.loai) h += "<div style='margin-top:6px;font-size:12px;color:var(--mm-muted,#5b6478)'>Chưa chọn: lần đầu bấm \"Nhờ TISA Agent kết nối giúp\", em sẽ hỏi anh một lần rồi nhớ.</div>";
     o.innerHTML = h;
     var sel = D.getElementById("tdnH");
     if (sel) sel.addEventListener("change", function () { TT.td.ho_so = this.value; TT.doiTd = true; });
@@ -102,7 +102,7 @@
     var s = D.getElementById("tdnP"); if (!s) return;
     var ds = TT.ds.slice();
     if (p && !ds.some(function (x) { return x.id === p; })) ds.push({ id: p, label: p + " (chưa kết nối)" });
-    s.innerHTML = "<option value=''>Theo mặc định của TISA BOT</option>" + ds.map(function (x) { return "<option value='" + esc(x.id) + "'" + (x.id === p ? " selected" : "") + ">" + esc(x.label || x.id) + "</option>"; }).join("");
+    s.innerHTML = "<option value=''>Theo mặc định của TISA Agent</option>" + ds.map(function (x) { return "<option value='" + esc(x.id) + "'" + (x.id === p ? " selected" : "") + ">" + esc(x.label || x.id) + "</option>"; }).join("");
     veMo(p, m);
   }
   function veMo(p, m) {
@@ -150,7 +150,7 @@
         b.disabled = false;
         if (d && d.ok) { tt("Đã lưu. Áp dụng từ lần nhờ kế tiếp.", false); try { W.dispatchEvent(new CustomEvent("tisa-dau-noi-doi")); } catch (x) {} }
         else tt((d && d.loi) || "Chưa lưu được.", true);
-      }).catch(function () { b.disabled = false; tt("Chưa lưu được: mất kết nối với TISA BOT.", true); });
+      }).catch(function () { b.disabled = false; tt("Chưa lưu được: mất kết nối với TISA Agent.", true); });
     }
   }
 

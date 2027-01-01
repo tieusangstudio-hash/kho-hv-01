@@ -1,8 +1,8 @@
 /* oauth-paste.js - finish a sign-in whose provider only returns to this machine's own address (#2289), on demand.
  *
- * A sign-in server that refuses TISA BOT's public address (the Webcake Landing web sign-in) still takes the loopback one,
+ * A sign-in server that refuses TISA Agent's public address (the Webcake Landing web sign-in) still takes the loopback one,
  * so /connect/oauth/start answers `paste: true` and the provider sends the browser to http://127.0.0.1/... Off the
- * machine running TISA BOT that page does not load, and its address is the only way back: the owner pastes it here and
+ * machine running TISA Agent that page does not load, and its address is the only way back: the owner pastes it here and
  * POST /connect/oauth/paste finishes the sign-in. console.js `openOauthPaste` loads this file (lazy group
  * "oauthpaste") only then, so the start-up code does not carry a dialog almost nobody opens.
  *
@@ -48,7 +48,7 @@
       var res = await post("/connect/oauth/paste", { url: url });
       go.disabled = false;
       if (res && res.retry_url) {
-        // The provider turned a permission down and TISA BOT asks again without it: a new sign-in, pasted the same way.
+        // The provider turned a permission down and TISA Agent asks again without it: a new sign-in, pasted the same way.
         window.open(res.retry_url, "_blank");
         box.value = "";
         err.textContent = tw("cs.cn_paste_again");

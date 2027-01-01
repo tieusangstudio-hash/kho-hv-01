@@ -1,17 +1,17 @@
-"""Plugin bundled: tool `tisa_add_mcp` - đấu thêm MCP server vào kho Kết nối của TISA BOT.
+"""Plugin bundled: tool `tisa_add_mcp` - đấu thêm MCP server vào kho Kết nối của TISA Agent.
 
 Vì sao tool này tồn tại
 =======================
-Người dùng bảo "thêm MCP này cho anh" thì trước bản này TISA BOT không có đường nào ĐÚNG để làm.
+Người dùng bảo "thêm MCP này cho anh" thì trước bản này TISA Agent không có đường nào ĐÚNG để làm.
 Kho kết nối chỉ ghi được qua endpoint `/connect/add`, mà endpoint đó nằm sau lớp đăng nhập nên
-chỉ trang web gọi được. Còn lại TISA BOT chỉ có hai lối, cả hai đều hỏng theo cách riêng:
+chỉ trang web gọi được. Còn lại TISA Agent chỉ có hai lối, cả hai đều hỏng theo cách riêng:
 
 1. Chạy `claude mcp add ...` bằng Bash. Server đó rơi vào config RIÊNG của Claude Code, nên
    (a) chỉ mỗi engine Claude thấy, sáu bộ não còn lại đứng ngoài, (b) trên trang Kết nối nó
    không nằm ở khu "Đã kết nối" mà lọt xuống khu gập "Kết nối sẵn của Claude Code và Codex",
    khu này mặc định ĐÓNG và chỉ tải khi bấm mở. Người dùng nhìn trang Kết nối thấy y như cũ và
-   kết luận TISA BOT nói dối. Đó chính là bug được báo.
-2. Nói suông "anh vào trang Kết nối tự thêm nhé". Đúng nhưng vô dụng, vì việc này TISA BOT làm được.
+   kết luận TISA Agent nói dối. Đó chính là bug được báo.
+2. Nói suông "anh vào trang Kết nối tự thêm nhé". Đúng nhưng vô dụng, vì việc này TISA Agent làm được.
 
 Tool này đi thẳng vào `mcp_store` - CÙNG một kho mà trang Kết nối đọc (`/connect/catalog`), nên
 thêm xong là thấy ngay ở khu "Đã kết nối", dùng chung cho MỌI bộ não qua hub, có phân quyền và
@@ -22,11 +22,11 @@ An toàn (BẮT BUỘC, không tham số nào mở được)
 - `op=add` cần mức Toàn quyền (full), `op=find` chỉ cần safe; chatbot trả lời khách không thấy tool này
   (OWNER_ONLY_TOOLS trong mcp_hub.py). Vá bảo mật 2026-11-05: trước đó op=add chỉ cần safe, nên một
   chatbot mức "auto" do người lạ điều khiển, hay một việc nền mức auto, cắm được máy chủ MCP lạ vào kho
-  CHUNG của mọi brain và bắt máy chủ TISA BOT gọi tới địa chỉ bất kỳ, kể cả mạng nội bộ.
-- Mức quyền mặc định là `readonly`. Luật `CLAUDE.md`: "TISA BOT KHÔNG tự nâng quyền - user tự nâng ở
+  CHUNG của mọi brain và bắt máy chủ TISA Agent gọi tới địa chỉ bất kỳ, kể cả mạng nội bộ.
+- Mức quyền mặc định là `readonly`. Luật `CLAUDE.md`: "TISA Agent KHÔNG tự nâng quyền - user tự nâng ở
   trang Kết nối". Model chỉ được truyền `perm` cao hơn khi người dùng nói rõ họ muốn vậy, và câu
   trả lời phải nói ra mình đã đặt mức nào.
-- Transport `stdio` = CHẠY MỘT LỆNH trên máy chủ TISA BOT. Thêm xong để TẮT, không thử kết nối, vì
+- Transport `stdio` = CHẠY MỘT LỆNH trên máy chủ TISA Agent. Thêm xong để TẮT, không thử kết nối, vì
   chỉ riêng việc dial thử đã là chạy lệnh đó. Người dùng tự đọc lệnh rồi bật ở trang Kết nối.
   Không có tham số nào bật thẳng được: engine API vốn không có Bash, cho nó đẻ một stdio tự chạy
   là mở cửa hậu đúng bằng Bash.
@@ -130,7 +130,7 @@ def _mo_ta_card(c: dict) -> str:
     o = [f"- {c.get('name')} (card '{c.get('group') or c.get('name')}' trong Kho kết nối"
          + (f", nhóm {c.get('category')}" if c.get("category") else "") + ")"]
     if c.get("auth_type") == "oauth":
-        o.append("  Cần ĐĂNG NHẬP (OAuth) nên phải bấm ở trang Kết nối, TISA BOT không đăng nhập hộ được.")
+        o.append("  Cần ĐĂNG NHẬP (OAuth) nên phải bấm ở trang Kết nối, TISA Agent không đăng nhập hộ được.")
     else:
         ten_o = ", ".join(f.get("label") or f.get("key") for f in (c.get("fields") or []))
         o.append("  Cần điền: " + (ten_o or "không rõ, xem tại trang Kết nối") + ".")
@@ -200,7 +200,7 @@ async def _sign_in_link(cid, name, url, perm, error, ctx, has_key=False) -> str:
     except Exception:
         return ""
     if not base:
-        return (f"Đã thêm '{name}' vào trang Kết nối, ĐỂ TẮT: máy chủ đòi đăng nhập (401). TISA BOT chưa biết địa chỉ "
+        return (f"Đã thêm '{name}' vào trang Kết nối, ĐỂ TẮT: máy chủ đòi đăng nhập (401). TISA Agent chưa biết địa chỉ "
                 "public của mình nên không tạo được link ở đây. Nói người dùng mở trang Kết nối, bấm nút Đăng nhập "
                 "trên thẻ của nó. " + _xem_o_dau(cid))
     res = await oauth_mcp.begin_custom_sign_in(
@@ -214,10 +214,10 @@ async def _sign_in_link(cid, name, url, perm, error, ctx, has_key=False) -> str:
         return (f"Added '{name}' to the Connections page, OFF until signed in: this server uses OAuth but only returns "
                 "to the machine's own address (127.0.0.1), so a link here would end on a page that does not load. Tell "
                 "the user to open the Connections page and press Sign in on its card; after signing in, they paste "
-                "the address of the page that did not load into the box TISA BOT opens. " + _xem_o_dau(cid))
+                "the address of the page that did not load into the box TISA Agent opens. " + _xem_o_dau(cid))
     return (f"Đã thêm '{name}' vào trang Kết nối, đang TẮT chờ đăng nhập: máy chủ này dùng OAuth. Đưa NGUYÊN link "
             f"này cho người dùng bấm để đăng nhập (dùng một lần, hết hạn sau 10 phút):\n{res['url']}\n"
-            f"Đăng nhập xong kết nối TỰ BẬT ở mức quyền {perm} và TISA BOT tự báo lại vào chat này, không cần làm gì "
+            f"Đăng nhập xong kết nối TỰ BẬT ở mức quyền {perm} và TISA Agent tự báo lại vào chat này, không cần làm gì "
             "thêm. Link hết hạn thì bấm nút Đăng nhập trên thẻ ở trang Kết nối. " + _xem_o_dau(cid))
 
 
@@ -244,7 +244,7 @@ async def _them(args, ctx) -> str:
             return ("Chưa đấu gì cả. Dịch vụ này ĐÃ CÓ SẴN trong Kho kết nối, đấu bằng card của nó "
                     "chứ không tự khai:\n" + "\n".join(_mo_ta_card(c) for c in kho[:_FIND_MAX])
                     + "\nNói người dùng mở trang Kết nối, tìm card đó rồi bấm Kết nối. "
-                    "TISA BOT không tự đăng nhập hộ được.")
+                    "TISA Agent không tự đăng nhập hộ được.")
         return ("ERROR: thiếu url (MCP chạy qua mạng) hoặc command (MCP chạy bằng lệnh trên máy). "
                 "Hỏi người dùng địa chỉ MCP, hoặc gọi op=find để tra xem Kho kết nối có sẵn dịch vụ này chưa.")
 
@@ -287,8 +287,8 @@ async def _them(args, ctx) -> str:
         mcp_hub.invalidate_cache()
         lenh = " ".join([command] + tham_so)
         return (f"Đã thêm '{ten}' vào trang Kết nối nhưng ĐỂ TẮT, vì nguồn này chạy bằng lệnh trên "
-                f"máy chủ TISA BOT: `{lenh}`. Người dùng tự đọc lệnh, thấy ổn thì bật ở trang Kết nối "
-                f"(TISA BOT không tự bật loại này). Mức quyền đang đặt: {perm}. " + _xem_o_dau(cid))
+                f"máy chủ TISA Agent: `{lenh}`. Người dùng tự đọc lệnh, thấy ổn thì bật ở trang Kết nối "
+                f"(TISA Agent không tự bật loại này). Mức quyền đang đặt: {perm}. " + _xem_o_dau(cid))
 
     val = await mcp_hub.validate_connection(cid)
     if not val.get("ok"):
@@ -335,7 +335,7 @@ async def _chay(args, ctx) -> str:
 def register(ctx):
     ctx.register_tool(
         "tisa_add_mcp",
-        "Đấu thêm một MCP server vào kho Kết nối của TISA BOT, để nó HIỆN ra trang Kết nối và MỌI bộ "
+        "Đấu thêm một MCP server vào kho Kết nối của TISA Agent, để nó HIỆN ra trang Kết nối và MỌI bộ "
         "não dùng chung. Dùng tool này mỗi khi người dùng bảo thêm/đấu/nối một MCP hay một nguồn "
         "dữ liệu; TUYỆT ĐỐI không dùng `claude mcp add` hay `codex mcp add` (rơi vào config riêng "
         "của một CLI, người dùng không thấy trên trang Kết nối). "

@@ -7,7 +7,7 @@ group: Chăm kênh
 
 Đọc `tisa-cham-kenh` trước (mở đầu, luật an toàn, sổ tay kênh). Tệp này chỉ có phần riêng của TikTok.
 
-TikTok là nền tảng **nhạy nhất với thao tác máy**. Giữ nhịp chậm, ca ngắn, tài khoản mới thì giữ một nửa trần. Không dùng thư viện đọc live không chính thức (TikTokLive, TikTok-Live-Connector): đó là cổng không chính thức và giấy phép AGPL không hợp với TISA BOT. Mọi việc làm trên trang TikTok trong trình duyệt đã đăng nhập.
+TikTok là nền tảng **nhạy nhất với thao tác máy**. Giữ nhịp chậm, ca ngắn, tài khoản mới thì giữ một nửa trần. Không dùng thư viện đọc live không chính thức (TikTokLive, TikTok-Live-Connector): đó là cổng không chính thức và giấy phép AGPL không hợp với TISA Agent. Mọi việc làm trên trang TikTok trong trình duyệt đã đăng nhập.
 
 ## Trình duyệt
 Mỗi tài khoản một trình duyệt TISA tên `TikTok - <tên>`. Đăng nhập tại `https://www.tiktok.com/login` (người dùng tự làm: mã QR từ app, hoặc email/số điện thoại, mã xác minh, kéo ghép hình). Xong kiểm ảnh đại diện góc phải đúng tài khoản rồi `op=chay_ngam bat=true`.

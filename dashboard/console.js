@@ -1,5 +1,5 @@
 // ============================================
-// TISA BOT - Console layer (sidebar + router)
+// TISA Agent - Console layer (sidebar + router)
 // Bọc ngoài cockpit: rail điều hướng + trang quản lý. KHÔNG sửa app.js.
 // Đồ thị tự pause khi rời cockpit (qua window.__tisaGraph). Alpine cho UI.
 // Thêm trang mới = thêm 1 mục vào RAIL_ITEMS + 1 case trong renderPage().
@@ -26,7 +26,7 @@
   // Giá trị là TÊN icon Lucide. Tra tên tại https://lucide.dev/icons/, thêm vào
   // dashboard/icons.manifest.json rồi chạy python tools/gen_icons.py.
   const VIEW_ICON = {
-    // 2026-11-05 (owner): the graph page is named "Neural network" (Mạng nơ-ron), with TISA BOT's own 2-3-2 network icon
+    // 2026-11-05 (owner): the graph page is named "Neural network" (Mạng nơ-ron), with TISA Agent's own 2-3-2 network icon
     // (RIENG in icons.js, the owner picked it over Lucide's brain-circuit and network).
     home: "neural-net",
     chat: "message-circle",
@@ -47,7 +47,7 @@
     // 0.422.0: the Tasks page (tasks.js) replaces Kanban and Scheduled under Work.
     tasks: "list-checks",
     terminal: "terminal",
-    // The Browser page (browser-panel.js): a real Chromium on the TISA BOT machine, shown here.
+    // The Browser page (browser-panel.js): a real Chromium on the TISA Agent machine, shown here.
     browser: "globe",
     // </> chứ không phải "một file mã": trang này là chỗ SAI VIỆC cho engine trên một thư
     // mục, không phải chỗ mở một file. Ký hiệu </> ai nhìn cũng hiểu ngay là lập trình.
@@ -161,7 +161,7 @@
   // Rỗng từ 0.55.37. Trước đó TISA Store bị ẩn với lý do "nó không phải một chức năng ngang
   // hàng với Trợ lý hay Kỹ năng, đường vào đúng là cái tab trên chính trang bạn đang đứng".
   // Lập luận đó đúng khi kho chỉ có vài gói và ai cũng tới nó từ một trang năng lực. Nó sai
-  // ngay khi kho thành chỗ chứa PHẦN LỚN kết nối của TISA BOT (0.55.36 dọn 16 khuôn ra kho):
+  // ngay khi kho thành chỗ chứa PHẦN LỚN kết nối của TISA Agent (0.55.36 dọn 16 khuôn ra kho):
   // một người mới cài, chưa đấu gì, không có trang nào để mà bấm tab - họ cần thấy lối vào
   // ngay trên thanh bên. Chủ dự án yêu cầu đưa ra, và đặt cạnh Kết nối.
   //
@@ -484,7 +484,7 @@
       // Về nơi có hiển thị model thì làm mới, phòng khi model bị đổi bằng đường khác
       // (trang Models, Cài đặt nhanh, hoặc chỉnh tay settings).
       if (id === "home" || id === "chat") refreshModelUi();
-      // Nút điều khiển cockpit (cài đặt, giọng nói, làm mới) chỉ hiện ở trang TISA BOT, không hiện navbar trang quản lý
+      // Nút điều khiển cockpit (cài đặt, giọng nói, làm mới) chỉ hiện ở trang TISA Agent, không hiện navbar trang quản lý
       document.body.classList.toggle("in-console", id !== "home");
       // Rời trang Cài đặt → cất #quickSet về holder TRƯỚC khi cviewBody bị ghi đè (giữ node + handler).
       if (id !== "settings") parkQuickSet(true);
@@ -1007,7 +1007,7 @@
   }
 
   // ============================================
-  // Trang Mức dùng (token & chi phí TISA BOT tự đo, có đồ thị 14 ngày)
+  // Trang Mức dùng (token & chi phí TISA Agent tự đo, có đồ thị 14 ngày)
   // ============================================
   let _uzCss = false;
   function _injectUsageCss() {
@@ -1297,7 +1297,7 @@
     const myGen = _renderGen;
     el.innerHTML = `<div class="cl-wrap">
       <section class="upd-card" aria-label="${window.t("cs.upd_aria")}">
-        <div class="upd-title"><span class="upd-name">TISA BOT</span><span class="gcard-tag" id="updVerTag">…</span></div>
+        <div class="upd-title"><span class="upd-name">TISA Agent</span><span class="gcard-tag" id="updVerTag">…</span></div>
         <div class="gcard-meta" id="updVerMeta">${window.t("cs.upd_checking")}</div>
         <div class="upd-changes" id="updVerChangelog"></div>
         <div class="js-actions">
@@ -1311,7 +1311,7 @@
       </section>
       <div id="clTimeline"><div class="cl-note">${window.t("cs.cl_loading")}</div></div>
     </div>`;
-    // Thẻ "Ủng hộ TISA BOT" (star-nudge.js): ai muốn tặng sao lúc nào cũng tìm được ở đây.
+    // Thẻ "Ủng hộ TISA Agent" (star-nudge.js): ai muốn tặng sao lúc nào cũng tìm được ở đây.
     const _snGo = el.querySelector(".sn-ho .sn-go");
     if (_snGo) _snGo.onclick = () => window.TISAStar.open();
     // Nút "Kiểm tra lại" PHẢI làm mới cả danh sách bên dưới, không chỉ khung trên.
@@ -2575,7 +2575,7 @@
       if (window.TISAPacks && window.TISAPacks.moKho) window.TISAPacks.moKho("tool", "plugins", VIEW_META.plugins ? VIEW_META.plugins.label : "plugins");
       else { const s = window.Alpine && Alpine.store("nav"); if (s && s.go) s.go("packs"); }
     });
-    // "Ask TISA BOT in chat": opens the chat with a started sentence, never sends it, and never overwrites a draft.
+    // "Ask TISA Agent in chat": opens the chat with a started sentence, never sends it, and never overwrites a draft.
     function askInChat() {
       const s = window.Alpine && Alpine.store("nav");
       if (s && s.go) s.go("chat");
@@ -2694,7 +2694,7 @@
       el.innerHTML = placeholder("webhooks", window.t("cs.mod_not_ready", { ten: "webhooks.js" }));
       return;
     }
-    // 2026-11-09 (owner): one page for every door another app uses to call TISA BOT: Webhook | Token API.
+    // 2026-11-09 (owner): one page for every door another app uses to call TISA Agent: Webhook | Token API.
     let whTab = "hooks";
     try { if (localStorage.getItem(WH_TAB_KEY) === "tokens") whTab = "tokens"; } catch (e) {}
     el.innerHTML = `
@@ -2884,7 +2884,7 @@
       loadAll();
     };
 
-    // Learning from chat (0.341.0): what TISA BOT changed on its own; undo, or apply in "Đề xuất" mode.
+    // Learning from chat (0.341.0): what TISA Agent changed on its own; undo, or apply in "Đề xuất" mode.
     async function loadChat() {
       const box = el.querySelector("#lnChat");
       let d = {}; try { d = await (await fetch(`/auto-learning?brain=${encodeURIComponent(fbrain())}`)).json(); } catch (e) { }
@@ -3071,7 +3071,7 @@
     const m = s.model || {};
     // Đọc từ model.main + model.providers (nguồn thật của trang Models), KHÔNG từ m.engine -
     // trường cũ đó chỉ biết "cli" với "openrouter" nên máy đang chạy Gemini/OpenAI vẫn bị
-    // ghi là "Claude CLI". Mọi provider đều có MCP TISA BOT, khác nhau ở chỗ chạy được lệnh máy.
+    // ghi là "Claude CLI". Mọi provider đều có MCP TISA Agent, khác nhau ở chỗ chạy được lệnh máy.
     const _mainP = (m.providers || []).find(p => p.id === (m.main || {}).provider) || {};
     const eng = (_mainP.label || (m.main || {}).provider || "-")
       + (_mainP.kind === "api" ? " " + window.t("cs.ov_eng_api") : _mainP.kind ? " " + window.t("cs.ov_eng_cli") : "");
@@ -3083,7 +3083,7 @@
       <div class="cview-section">
         <h3>${esc(window.t("cs.ov_version"))}</h3>
         <div class="gcard" style="max-width:640px">
-          <div class="gcard-top"><span class="gcard-name">TISA BOT</span><span class="gcard-tag" id="ovVerTag">…</span></div>
+          <div class="gcard-top"><span class="gcard-name">TISA Agent</span><span class="gcard-tag" id="ovVerTag">…</span></div>
           <div class="gcard-meta" id="ovVerMeta">${esc(window.t("cs.ov_checking"))}</div>
           <div id="ovVerChangelog" style="display:none;margin:8px 0;padding:8px 10px;border-left:3px solid var(--accent,var(--accent));background:rgba(120,140,160,.08);border-radius:6px;font-size:13px;line-height:1.6"></div>
           <div class="js-actions">
@@ -3100,7 +3100,7 @@
         <div class="cgrid">
           <div class="gcard"><div class="gcard-top"><span class="gcard-name">Engine</span></div><div class="gcard-meta">${esc(eng)}</div></div>
           <div class="gcard"><div class="gcard-top"><span class="gcard-name">Model</span></div><div class="gcard-meta">${esc(curModel)}</div></div>
-          <div class="gcard"><div class="gcard-top"><span class="gcard-name">Workspace</span></div><div class="gcard-meta">${esc(s.workspace_name || "TISA BOT")}</div></div>
+          <div class="gcard"><div class="gcard-top"><span class="gcard-name">Workspace</span></div><div class="gcard-meta">${esc(s.workspace_name || "TISA Agent")}</div></div>
           <div class="gcard"><div class="gcard-top"><span class="gcard-name">Telegram</span></div><div class="gcard-meta">${tg.enabled ? "● " + esc(window.t("settings.tag_on")) : "○ " + esc(window.t("settings.tag_off"))}${tg.chat_id ? " · " + esc(tg.chat_id) : ""}</div></div>
         </div>
       </div>
@@ -3393,8 +3393,8 @@
   }
 
   // ===== Tab Local Model (Ollama chạy trên máy) =====
-  // HAI trạng thái chứ không ba như bản demo. Demo có "đang cài Ollama" vì nó giả định TISA BOT
-  // tự chạy được lệnh cài trên máy người dùng - chỉ đúng khi TISA BOT chạy native. Bản Docker/VPS
+  // HAI trạng thái chứ không ba như bản demo. Demo có "đang cài Ollama" vì nó giả định TISA Agent
+  // tự chạy được lệnh cài trên máy người dùng - chỉ đúng khi TISA Agent chạy native. Bản Docker/VPS
   // không có quyền, cũng không có đường, chạy lệnh trên máy vật lý của người ta. Nên ở đây
   // chỉ còn: CHƯA NỐI (hiện lệnh cài để người dùng tự chạy trong terminal máy thật) và ĐÃ NỐI.
   const OL_LENH = {
@@ -3409,7 +3409,7 @@
     return st.host_platform === "mac" ? lenh + "   # " + t("ol.mac_hint") : lenh;
   }
   // Bản Docker cần NHIỀU HƠN một lệnh cài. Bản 0.55.0 chỉ nói "cài trên máy thật rồi điền địa
-  // chỉ", và chủ repo dán ngay lệnh đó vào terminal của TISA BOT (02/09) - dễ hiểu, vì nút copy
+  // chỉ", và chủ repo dán ngay lệnh đó vào terminal của TISA Agent (02/09) - dễ hiểu, vì nút copy
   // nằm ngay cạnh mà app thì có sẵn một cái terminal. Nhưng kể cả cài đúng chỗ vẫn còn hai bức
   // tường nữa: Ollama mặc định chỉ nghe 127.0.0.1 nên container không với tới, và không ai
   // đoán được phải điền địa chỉ cầu nối Docker. Thiếu một trong hai là "không nối được" mà
@@ -3426,7 +3426,7 @@
       "sudo systemctl daemon-reload && sudo systemctl restart ollama";
   }
   // (Hằng OL_DIA_CHI_DOCKER = "http://172.17.0.1:11434" ĐÃ BỎ.) 172.17.0.1 là cổng của mạng
-  // bridge MẶC ĐỊNH, chỉ đúng với `docker run` trần. TISA BOT cài bằng compose thì nằm trên mạng
+  // bridge MẶC ĐỊNH, chỉ đúng với `docker run` trần. TISA Agent cài bằng compose thì nằm trên mạng
   // riêng của project (172.18.x trở đi), nên con số đó SAI với gần như mọi bản cài - điền
   // đúng theo hướng dẫn vẫn không nối được. Nay server dò cổng thật và trả về `goi_y_endpoint`.
 
@@ -3444,7 +3444,7 @@
 
   function olVeChuaNoi(el, st) {
     const lenh = olLenhCai(st);
-    // Docker/VPS: máy chạy TISA BOT KHÔNG phải máy người dùng, nên câu hướng dẫn phải khác hẳn -
+    // Docker/VPS: máy chạy TISA Agent KHÔNG phải máy người dùng, nên câu hướng dẫn phải khác hẳn -
     // bảo họ chạy lệnh "trên máy này" là bảo họ cài Ollama vào trong container.
     const xa = st.deploy_mode === "docker";
     const lenhNghe = olLenhNghe(st);
@@ -3495,7 +3495,7 @@
               esc(t("common.copy")) + "</button></div>"
           : "") +
         (st.error ? '<div class="ol-err">' + ic("triangle-alert") + "<span>" + esc(st.error) + "</span>" + (xa ? infoBtn() : "") + "</div>" : "") +
-        // Đã lưu địa chỉ mà vẫn không nối được thì từ trong container TISA BOT không phân biệt
+        // Đã lưu địa chỉ mà vẫn không nối được thì từ trong container TISA Agent không phân biệt
         // nổi "chưa cài" với "đã chạy nhưng chỉ nghe 127.0.0.1". Máy chủ thì phân biệt được
         // bằng đúng một lệnh - đưa lệnh đó và cách đọc kết quả, thay vì để người dùng đoán.
         (st.error && xa ? infoBody('<div class="ol-note">' + ic("terminal") + "<span>" + esc(t("ol.dk_chan_doan")) + "</span></div>") : "") +
@@ -3790,7 +3790,7 @@
     el.innerHTML = `<div class="pg-loading pg-page">${esc(t("common.loading"))}</div>`;
     const s = await freshSettings();
     const m = s.model || {};
-    // TISA BOT không bày nhà cung cấp Muse (Meta) trong danh sách (luật gộp bản gốc 0.704, mục 6).
+    // TISA Agent không bày nhà cung cấp Muse (Meta) trong danh sách (luật gộp bản gốc 0.704, mục 6).
     const providers = (m.providers || []).filter(p => p.id !== "muse");
     // Đã kết nối xếp LÊN ĐẦU, chưa kết nối dồn xuống dưới; trong mỗi nhóm giữ nguyên thứ tự
     // gốc của PROVIDER_DEFS (sort có tiebreak theo chỉ số nên ổn định, không phụ thuộc engine).
@@ -4146,7 +4146,7 @@
       if (p.id === "grok-cli") {
         // Bộ não thứ 11. Đây là thẻ CLI DUY NHẤT có nút "Đăng nhập" thật sự bấm được trên VPS:
         // `grok login --device-auth` in ra một link và một mã rồi tự đứng hỏi máy chủ, nên
-        // TISA BOT chỉ cần bóc link + mã đưa lên đây, không phải giả lập terminal như bản `agy`
+        // TISA Agent chỉ cần bóc link + mã đưa lên đây, không phải giả lập terminal như bản `agy`
         // 0.30-0.32.1 từng thử (và tắc trên Windows vì không có pseudo-terminal).
         const dn = p.dang_nhap || {};
         const st = on
@@ -4177,7 +4177,7 @@
         // Windows không có pseudo-terminal nên luôn tắc. Người dùng `agy` vốn là dân code, gõ
         // một lệnh nhanh hơn hẳn. Nên thẻ này chỉ đưa đúng lệnh cần gõ.
         // Owner 05/11/2026: the card has Disconnect too. The keyring stays out of reach, so the server runs the
-        // CLI's own sign-out when it has one and otherwise switches the card off in TISA BOT; "Connect again" undoes it.
+        // CLI's own sign-out when it has one and otherwise switches the card off in TISA Agent; "Connect again" undoes it.
         const dn = p.dang_nhap || {};
         const off = !!p.tisa_off;
         const st = on
@@ -4208,7 +4208,7 @@
       }
       if (p.kind === "cli") {   // Claude Code - trạng thái + login/logout nạp động qua /claude/status
         // Ô chọn nguồn xác thực. Cả hai lựa chọn giữ NGUYÊN năng lực (Bash, WebFetch, MCP, nối
-        // phiên cũ); khác nhau ở chỗ ai trả tiền và ai chịu rủi ro. TISA BOT cố ý không tắt cứng
+        // phiên cũ); khác nhau ở chỗ ai trả tiền và ai chịu rủi ro. TISA Agent cố ý không tắt cứng
         // đường subscription - chủ máy tự cân, nhưng phải cân khi đã BIẾT, nên có cảnh báo.
         // Owner 22/11/2026: one way in. Connecting gets a long-lived (1-year) token with a link and a code, the same
         // steps the old sign-in took, and it is never signed out midway; an Anthropic API key has its own card
@@ -4277,7 +4277,7 @@
         // clones, LiteLLM, vLLM...). The key may be blank for a server that needs none; the model list comes from the
         // seller, and the model box opens only for a seller that lists none.
         return `${cardOpen(p, ord)}
-          ${provHead(p, on, "MCP TISA BOT", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", true, ord)}
+          ${provHead(p, on, "MCP TISA Agent", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", true, ord)}
           ${infoBody(esc(t("models.oc_note")))}
           <div class="prov-action" style="flex-wrap:wrap">
             <input class="js-input" id="ocLabel" spellcheck="false" style="flex:1 1 100%" placeholder="${esc(t("models.adv_label_ph"))}">
@@ -4295,7 +4295,7 @@
         // the card also takes the model names the seller gave (comma separated).
         const typed = (m.anthropic_compat_models || []).join(", ");
         return `${cardOpen(p, ord)}
-          ${provHead(p, on, "MCP TISA BOT", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", true, ord)}
+          ${provHead(p, on, "MCP TISA Agent", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", true, ord)}
           ${infoBody(esc(t("models.ac_note")))}
           <div class="prov-action" style="flex-wrap:wrap">
             <input class="js-input" id="acLabel" spellcheck="false" style="flex:1 1 100%" placeholder="${esc(t("models.adv_label_ph"))}">
@@ -4310,7 +4310,7 @@
         </div>`;
       }
       return `${cardOpen(p, ord)}
-        ${provHead(p, on, p.kind === "cli" ? "MCP/skill" : "MCP TISA BOT", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", false, ord)}
+        ${provHead(p, on, p.kind === "cli" ? "MCP/skill" : "MCP TISA Agent", (on ? t("models.st_connected") : t("models.st_not_connected")) + " · " + p.models.length + " model", false, ord)}
         ${ord && multiKey.indexOf(p.id) >= 0 ? acctList(p) : p.needs_key
           ? `<div class="prov-action">${!on && multiKey.indexOf(p.id) >= 0 ? acctNameField(p.id) : ""}<input class="js-input" id="pk-${p.id}" ${SECRET_ATTRS} placeholder="${on ? esc(t("models.key_change_ph", { duoi: masked })) : esc(t("models.key_ph"))}"><button class="gcard-btn" data-pk="${p.id}">${on ? esc(t("models.key_change")) : esc(t("models.connect"))}</button>${on && !ord ? `<button class="gcard-btn ghost" data-disc="${p.id}">${esc(t("models.disconnect"))}</button>` : ""}</div>`
           : `<div class="prov-note">${esc(t("models.no_key_note"))}</div>`}
@@ -4320,7 +4320,7 @@
 
     const swapRow = (i) => `<div class="ord-swap-row"><button type="button" class="ord-swap" data-swap="${i}" aria-label="${esc(t("models.ord_swap_aria", { a: connList[i - 1].label, b: connList[i].label }))}">${ORD_SWAP} ${esc(t("models.ord_swap"))}</button></div>`;
     const bgName = bgCfg.model || defName(bgCfg.provider);
-    // Automatic (10/11/2026): TISA BOT picks two models of MAIN's provider, one for its own work, one for handed-over jobs.
+    // Automatic (10/11/2026): TISA Agent picks two models of MAIN's provider, one for its own work, one for handed-over jobs.
     const bgAuto = !!bgCfg.auto;
     const bgAutoSub = bgAuto ? t("models.bg_auto_sub", { nha: bgP.label || bgCfg.provider,
       nhe: bgCfg.light || defName(bgCfg.provider), giua: bgName }) : "";
@@ -4483,7 +4483,7 @@
                                    { method: "POST" })).json(); }
       catch (e) { r = { ok: false, error: t("common.net_err") }; }
       agk.disabled = false; agk.textContent = cu2;
-      // Nói RIÊNG chuyện tool của TISA BOT. "Chat được" và "gọi được tool của TISA BOT" là hai
+      // Nói RIÊNG chuyện tool của TISA Agent. "Chat được" và "gọi được tool của TISA Agent" là hai
       // chuyện khác nhau, và suốt các bản 0.30-0.42 cái thứ hai luôn hỏng trong khi cái thứ
       // nhất vẫn xanh - nên thẻ này chỉ báo "Dùng được" là báo thiếu đúng chỗ đau.
       const mcpTxt = (r && r.mcp)
@@ -4557,7 +4557,7 @@
       if (!r || !r.ok) { if (msg) msg.innerHTML = Icons.warn((r && r.error) || t("models.cant_open")); return; }
       if (r.xong) { renderModelsCloudTab(el); return; }
       // Link + mã hiện ra để người dùng mở trên MÁY CỦA HỌ - đây là cả lý do tồn tại của
-      // đường device code: máy chạy TISA BOT (VPS) không cần có trình duyệt.
+      // đường device code: máy chạy TISA Agent (VPS) không cần có trình duyệt.
       if (box) {
         box.style.display = "";
         box.innerHTML = `<div>${esc(t("models.grok_open"))}<br><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>`
@@ -4624,7 +4624,7 @@
                                    { method: "POST" })).json(); }
       catch (e) { r = { ok: false, error: t("common.net_err") }; }
       gkc.disabled = false; gkc.textContent = cu3;
-      // Nói RIÊNG chuyện tool của TISA BOT: "chat được" và "gọi được tool của TISA BOT" là hai
+      // Nói RIÊNG chuyện tool của TISA Agent: "chat được" và "gọi được tool của TISA Agent" là hai
       // chuyện khác nhau, và cái thứ hai mới là chỗ đã ba lần hỏng câm với `agy`.
       const mcpTxt2 = (r && r.mcp)
         ? (r.mcp.co_tisa ? " · " + esc(t("models.mcp_ok"))
@@ -4637,7 +4637,7 @@
         setTimeout(() => renderModelsCloudTab(el), 700);
       } else if (msg) {
         msg.innerHTML = Icons.warn((r && r.error) || t("models.not_works")) + mcpTxt2;
-        // Chưa dùng được thì hiện luôn chỗ TISA BOT đã nhìn: binary nào, thư mục nào, trong đó
+        // Chưa dùng được thì hiện luôn chỗ TISA Agent đã nhìn: binary nào, thư mục nào, trong đó
         // có file gì. Chỉ TÊN file và TÊN khoá - giá trị trong auth.json là token thật.
         const cd = r && r.chan_doan, box2 = el.querySelector("#grokBox");
         if (cd && box2) {
@@ -4672,7 +4672,7 @@
   //
   // Vì sao cần: con số trên thẻ đọc từ `model.catalog` trong settings, mà catalog chỉ được ghi
   // SAU một lần lấy live thành công. ChatGPT không có catalog mặc định (danh sách model do
-  // Codex quyết, TISA BOT cố ý không ghim version), nên trên máy mới đăng nhập xong là thẻ hiện
+  // Codex quyết, TISA Agent cố ý không ghim version), nên trên máy mới đăng nhập xong là thẻ hiện
   // "● Đã kết nối · 0 model" và nằm im như vậy cho tới khi ai đó mở hộp chọn model - trông y
   // hệt đăng nhập hỏng. Máy cũ không thấy lỗi này chỉ vì catalog đã có sẵn từ lần trước.
   const _daHoiModel = new Set();   // hỏi HỤT thì thôi, không quay vòng vô tận
@@ -4747,7 +4747,7 @@
     const no = (ACCT_ITEMS[pid] || []).indexOf(cur) + 1;
     return [cur.label || t("models.pacct_n", { n: no }), cur.email, cur.plan].filter(Boolean).map(x => " · " + x).join("");
   };
-  // A subscription CLI with nothing set picks its own model by plan, which TISA BOT cannot read: say so instead of "default".
+  // A subscription CLI with nothing set picks its own model by plan, which TISA Agent cannot read: say so instead of "default".
   const PLAN_CLI = ["anthropic-cli", "openai-oauth", "grok-cli", "antigravity-cli"];
   const defName = (pid) => MODEL_DEFAULTS[pid] ? t("models.mp_default_is", { m: MODEL_DEFAULTS[pid] })
     : PLAN_CLI.indexOf(pid) >= 0 ? t("models.mp_default_cli") : t("models.mp_default");
@@ -5118,7 +5118,7 @@
           if (d && d.ok) { done(); return; }
           msg.innerHTML = WARN_ICON + " " + esc((d && d.error) || t("app.err_cap"));
         };
-        // Claude (2026-11-22, `claude setup-token`): a browser on the machine running TISA BOT finishes it without a
+        // Claude (2026-11-22, `claude setup-token`): a browser on the machine running TISA Agent finishes it without a
         // code, so the sheet also asks, like ChatGPT and Grok below.
         if (pid !== "anthropic-cli") return;
       }
@@ -5162,7 +5162,7 @@
       if (reId) planLogin(pid, box);
     };
     // An extra Google account for Antigravity (Linux only, plan_accounts). agy signs in on a keyboard screen, so the
-    // sheet copies this account's sign-in command for TISA BOT's Terminal page, then waits for its token file.
+    // sheet copies this account's sign-in command for TISA Agent's Terminal page, then waits for its token file.
     const agySheet = (btn, reId, reLabel) => {
       const pid = "antigravity-cli";
       closePop();
@@ -5405,7 +5405,7 @@
         const html = await window.TISAModelList.render(o);
         if (!openPop || openPop.el !== pop) return;
         const typing = document.activeElement && document.activeElement.id === "ordBgSearch";
-        // First row: back to Automatic. Picking any model below is a choice by hand, which TISA BOT then never replaces.
+        // First row: back to Automatic. Picking any model below is a choice by hand, which TISA Agent then never replaces.
         const autoRow = `<div class="mb-item ${c.bgCfg.auto ? "cur" : ""}" data-bgauto="1" role="option"><span class="tick">`
           + `${c.bgCfg.auto ? ic("check", { cls: "ic-ok" }) : ""}</span><span>${esc(t("models.bg_auto_pick"))}</span></div>`;
         sh.body.innerHTML = autoRow + html;
@@ -5490,7 +5490,7 @@
 
   // One Disconnect for every card (owner 05/11/2026: "check that every model card can be disconnected"). Each
   // provider keeps its own way out: a plan logs out, an API card forgets its keys, a home Ollama forgets its address,
-  // Antigravity runs its own sign-out when it has one and is switched off in TISA BOT either way. The card then leaves
+  // Antigravity runs its own sign-out when it has one and is switched off in TISA Agent either way. The card then leaves
   // the usage order and the next card becomes MAIN.
   const DISC_URL = { "anthropic-cli": "/claude/logout", "openai-oauth": "/oauth/openai/disconnect",
                      "grok-cli": "/grok/logout", "antigravity-cli": "/antigravity/logout" };
@@ -5662,7 +5662,7 @@
     };
   }
 
-  // ---- Long-lived Claude token (2026-11-22): `claude setup-token` run by TISA BOT, or a token pasted ----
+  // ---- Long-lived Claude token (2026-11-22): `claude setup-token` run by TISA Agent, or a token pasted ----
   // `mode`: "gate" (not connected), "saved" (a token saved), "switch" (signed in, no token). `d`: /claude/status.
   // `inOrd`: the card sits in the usage order, whose own row already has Disconnect.
   function claudeTokenBox(d, mode, inOrd) {
@@ -6156,7 +6156,7 @@
     m.onclick = pkm ? (e) => { if (e.target === m) closeConnModal(); } : null;
     return m;
   }
-  // 11/12/2026: máy chủ MCP như HeyGen chỉ trả kết quả đăng nhập về http://127.0.0.1:<cổng> của máy chạy TISA BOT. Mở TISA BOT
+  // 11/12/2026: máy chủ MCP như HeyGen chỉ trả kết quả đăng nhập về http://127.0.0.1:<cổng> của máy chạy TISA Agent. Mở TISA Agent
   // từ máy khác (IP mạng nội bộ, tên miền http...) thì tab đó không mở được, nhưng địa chỉ của nó mang code: hộp này nhận
   // địa chỉ dán vào và làm tiếp (/connect/oauth/dan). Lớp riêng, không thay hộp Kết nối đang mở.
   function oauthDanLink(r, onDone) {
@@ -6250,12 +6250,12 @@
       chip.querySelectorAll(".cgiu").forEach(x => x.remove());
       if (!rec) { dot.classList.add("hunk"); chip.title = window.t("cs.cn_h_unchecked"); return; }
       let when = rec.checked_at ? " · " + window.t("cs.cn_h_checked") + " " + _lucNao(rec.checked_at) : "";
-      if (rec.expiry_note) when += " · " + rec.expiry_note;   // a sign-in TISA BOT cannot renew (#1926, oauth_expiry.py)
+      if (rec.expiry_note) when += " · " + rec.expiry_note;   // a sign-in TISA Agent cannot renew (#1926, oauth_expiry.py)
       if (rec.ok) {
         dot.classList.add("hok");
         chip.title = window.t("cs.cn_h_ok", { so: rec.tools || 0 }) + when;
       } else if (rec.tu_noi === "dang") {
-        // (V6.13) Vừa bị văng, TISA BOT đang tự nối lại (tisa_tu_noi.py): vàng, chưa cần ai bấm. Đỏ chỉ khi thật sự cần người.
+        // (V6.13) Vừa bị văng, TISA Agent đang tự nối lại (tisa_tu_noi.py): vàng, chưa cần ai bấm. Đỏ chỉ khi thật sự cần người.
         dot.classList.add("hunk");
         chip.insertAdjacentHTML("beforeend", ' <span class="perm-chip cgiu" style="color:var(--text3)">' + esc(window.t("cs.cn_h_auto")) + "</span>");
         chip.title = window.t("cs.cn_h_auto_note") + (rec.message ? " (" + rec.message + ")" : "") + when;
@@ -6613,7 +6613,7 @@
         force: !!m._forceAdd });
       if (!r.ok) {
         err.textContent = r.error || window.t("app.err_cap");
-        // can_force = server chặn có lý do (vd connector cần trình duyệt trên máy chạy TISA BOT
+        // can_force = server chặn có lý do (vd connector cần trình duyệt trên máy chạy TISA Agent
         // mà đang mở qua domain public - issue #112). Bấm lần nữa là xác nhận vẫn muốn đấu.
         if (r.can_force) { m._forceAdd = true; go.textContent = window.t("cs.cn_force_add"); }
         else { go.textContent = window.t("models.connect"); }
@@ -7023,7 +7023,7 @@
       } else if (act === "default") {
         await postJson("/connect/default", { id: c.id }); closeConnModal(); renderConnect(el);
       } else if (act === "rename") {
-        // Hộp nhập của TISA BOT, không dùng prompt(): khung nhúng và app không mở được prompt(), bấm Đổi tên là không có gì xảy ra.
+        // Hộp nhập của TISA Agent, không dùng prompt(): khung nhúng và app không mở được prompt(), bấm Đổi tên là không có gì xảy ra.
         const v = await window.TISANhap(window.t("cs.fm_new_name"), c.label || ""); if (v === null) return;
         const r = await postJson("/connect/update", { id: c.id, label: v.trim() });
         if (!r.ok) { note.textContent = r.error || window.t("cs.cn_error_low"); return; }
@@ -7036,7 +7036,7 @@
         await postJson("/connect/update", { id: c.id, deny_tools: v.split(",").map(x => x.trim()).filter(Boolean) });
         closeConnModal(); renderConnect(el);
       } else if (act === "relogin") {
-        // Nguồn tự giữ token ngoài TISA BOT (workspace-mcp): nút Kết nối lại chỉ lưu key chứ không
+        // Nguồn tự giữ token ngoài TISA Agent (workspace-mcp): nút Kết nối lại chỉ lưu key chứ không
         // đụng được token, nên token cấp thiếu quyền là thiếu mãi. Đây là đường duy nhất bắt nó
         // hỏi lại quyền.
         if (!(await window.TISAHoi(window.t("cs.cn_relogin_confirm", { ten: c.label || "" })))) return;
@@ -7267,7 +7267,7 @@
     const st = await freshSettings();
     const main = (st.model && st.model.main) || {};
     const provs = (st.model && st.model.providers) || [];
-    // MỌI provider TISA BOT hỗ trợ đều gọi được kho Kết nối: hai CLI (Claude Code, Codex) đi
+    // MỌI provider TISA Agent hỗ trợ đều gọi được kho Kết nối: hai CLI (Claude Code, Codex) đi
     // native, bốn provider API đi qua vòng gọi tool + hub trong _api_stream_mcp. Gemini từng
     // thiếu trong danh sách này nên khách chạy Gemini bị banner vàng "chưa hỗ trợ gọi công cụ"
     // dù bên dưới đã chạy MCP ngon - nhánh vàng giờ chỉ còn để chặn provider lạ.
@@ -7287,7 +7287,7 @@
     const removed = d.removed || [];
     const orphans = d.orphans || [];
     // Kết nối mất khuôn thì `mcp_store.resolved` từ chối dựng dial spec, tức nó IM. Phải nói ra
-    // thay vì để người dùng ngồi đoán vì sao một nguồn đang có mà TISA BOT bảo không có.
+    // thay vì để người dùng ngồi đoán vì sao một nguồn đang có mà TISA Agent bảo không có.
     //
     // Hai nguyên nhân, hai lối thoát khác hẳn nhau - trộn làm một là đẩy người dùng đi sai
     // đường ở đúng lúc họ đang hoảng:
@@ -7318,7 +7318,7 @@
         + '</div>'
       : "";
     // A connected service whose extra tools moved to a store pack the machine does not have yet
-    // (0.73.0: Zalo -> tisa.zalo). TISA BOT never installs a pack silently, so it has to be said here.
+    // (0.73.0: Zalo -> tisa.zalo). TISA Agent never installs a pack silently, so it has to be said here.
     const banDiKem = (d.companions || []).filter(c => c.state !== "installed").map(c =>
       '<div class="conn-guide" style="border-left:3px solid var(--warn,#e0a33e);padding-left:10px;margin-bottom:12px">'
       + WARN_ICON + ' ' + esc(window.t(c.state === "disabled" ? "cs.cn_companion_disabled" : "cs.cn_companion_missing",
@@ -7351,14 +7351,14 @@
       + (conns.length > 3 ? '<input class="js-input conn-search" id="connQ" type="search" placeholder="' + esc(window.t("cs.cn_conn_search_ph")) + '">' : "")
       + '<div class="gcard-meta" style="max-width:740px">'
       + '<label style="cursor:pointer"><input type="checkbox" id="mcpStrict" ' + (d.strict ? "checked" : "") + '> ' + esc(window.t("cs.cn_strict")) + '</label></div>'
-      // GitHub is built into TISA BOT (0.362.0, github-connect.js): its card is always first, connected or not.
+      // GitHub is built into TISA Agent (0.362.0, github-connect.js): its card is always first, connected or not.
       + '<div class="prov-list" id="mcpGithub" style="margin-top:12px"></div>'
       + '<div class="prov-list" id="connList" style="margin-top:12px">' + (connectedHtml || '<div class="mp-empty">' + esc(window.t("cs.cn_empty_a")) + ' <b>' + esc(window.t("cs.cn_tab_sanco")) + '</b> ' + esc(window.t("cs.cn_empty_b")) + '</div>') + '</div>'
       // Connected Facebook Pages (messenger-connect.js), one card in this same list, drawn only once a Page is
       // connected. 0.332.0: it used to be a section of its own further down, with the form open in the page.
       + '<div class="prov-list" id="mcpMessenger"></div>'
-      // The TISA BOT Gate card (gate-brain.js, #1726): the brain the Gate uses when ChatGPT or Claude names none. Drawn
-      // only while the TISA BOT Gate package is installed.
+      // The TISA Agent Gate card (gate-brain.js, #1726): the brain the Gate uses when ChatGPT or Claude names none. Drawn
+      // only while the TISA Agent Gate package is installed.
       + '<div class="prov-list" id="mcpGate"></div>'
       + '<div class="mp-empty" id="connNone" hidden>' + esc(window.t("cs.cn_conn_search_none")) + '</div></div>'
       // (V6.16) Khung "Muốn nối thêm dịch vụ?" ở đây đã bỏ: hai nút của nó trùng đúng hai thẻ Kết nối sẵn có, TISA Store ở đầu trang.
@@ -7508,7 +7508,7 @@
         msg.style.display = okM ? "" : "none";
         if (okM && q && msg.textContent.trim()) hits++;
       }
-      // The TISA BOT Gate card follows the same rule.
+      // The TISA Agent Gate card follows the same rule.
       const gate = document.getElementById("mcpGate");
       if (gate) {
         const okG = !q || gate.textContent.toLowerCase().includes(q);
@@ -7589,7 +7589,7 @@
       + '<button type="button" class="mcpf-xoa" data-xoa title="' + esc(window.t("cs.mf_remove_row")) + '">' + ic("x") + '</button>'
       + '<div class="mcpf-nhac" hidden></div></div>';
     };
-    // Add mode (plan 03/12/2026): one paste box, a Connect button, the rest folded under one "Advanced". TISA BOT probes
+    // Add mode (plan 03/12/2026): one paste box, a Connect button, the rest folded under one "Advanced". TISA Agent probes
     // the URL first (/mcp/probe, the same probe tisa_add_mcp uses) and asks only for what that server needs: nothing,
     // a browser sign-in, or one API key. Edit mode keeps every field open, the owner came to change one of them.
     const proto = '<label class="mcpf-nhan" for="mfGiao">' + esc(window.t("cs.mf_proto")) + '</label>'
@@ -7925,7 +7925,7 @@
   }
 
   // ---- Trang Kênh Admin (0.85.0): mỗi kênh một tab ----
-  // Admin channels: the OWNER talks to TISA BOT from a chat app, with dashboard rights. Bots answering CUSTOMERS live on
+  // Admin channels: the OWNER talks to TISA Agent from a chat app, with dashboard rights. Bots answering CUSTOMERS live on
   // the Chatbot page (the two were confused once). Every tab, one shape, fixing what tripped people before:
   //   - an On/Off SWITCH at the top acting at once (the old tick needed Save, next to a "Save & enable" button);
   //   - the status (coloured label + the next thing to do) right under the channel name;
@@ -8329,7 +8329,7 @@
         <h3>Workspace</h3>
         <div class="gcard" style="max-width:560px">
           <label class="js-lbl">${esc(window.t("cs.ac_ws_name"))}</label>
-          <input class="js-input" id="acWs" value="${esc(s.workspace_name || "TISA BOT")}">
+          <input class="js-input" id="acWs" value="${esc(s.workspace_name || "TISA Agent")}">
           <button class="gcard-btn" id="acWsSave">${esc(window.t("common.save"))}</button>
           <div class="gcard-meta" id="acWsStatus"></div>
         </div>
@@ -8408,7 +8408,7 @@
       wsStatus.textContent = window.t("settings.saving");
       const r = await saveSetting("general", { workspace_name: document.getElementById("acWs").value.trim() });
       wsStatus.innerHTML = r.ok ? OK_ICON + " " + esc(window.t("cs.ac_saved")) : WARN_ICON + " " + esc(window.t("cs.ac_err_dot"));
-      const wn = document.getElementById("workspaceName"); if (wn) wn.textContent = document.getElementById("acWs").value.trim() || "TISA BOT";
+      const wn = document.getElementById("workspaceName"); if (wn) wn.textContent = document.getElementById("acWs").value.trim() || "TISA Agent";
     };
     const acStatus = document.getElementById("acStatus");
     // HAI đường, đừng gộp: /auth/setup là đường CÔNG KHAI cho lần đầu tạo admin và nó TỪ CHỐI
@@ -8739,12 +8739,12 @@
 
   // ---- Token API (CLI, scripts) ----
   // 2026-11-09 (owner): moved from the Account page to the Integrations page ("Tích hợp"), tab Token API. A token is a door for
-  // another program (the `tisa` CLI, a script, cron) to call TISA BOT, like a webhook, not part of the owner's own sign-in.
+  // another program (the `tisa` CLI, a script, cron) to call TISA Agent, like a webhook, not part of the owner's own sign-in.
   function renderTokenPanel(box) {
     if (!box) return;
     box.innerHTML = `
       <div class="cview-section">
-        <div class="gcard-meta tk-intro">${infoPair(`${esc(window.t("cs.ac_tk_intro_a"))} <b>TISA BOT CLI</b> ${esc(window.t("cs.ac_tk_intro_b"))}`)}</div>
+        <div class="gcard-meta tk-intro">${infoPair(`${esc(window.t("cs.ac_tk_intro_a"))} <b>TISA Agent CLI</b> ${esc(window.t("cs.ac_tk_intro_b"))}`)}</div>
         <div class="gcard" style="max-width:560px">
           <label class="js-lbl">${esc(window.t("cs.ac_tk_name"))}</label>
           <input class="js-input" id="tkName" placeholder="${esc(window.t("cs.ac_tk_name_ph"))}">
@@ -8898,9 +8898,9 @@
   // ---- Trang Cài đặt: nhúng #quickSet + bộ chọn nhà cung cấp giọng đọc ----
   // Dòng trạng thái 2FA trong khối "Tài khoản đăng nhập" cũ (#quickSet, index.html).
   //
-  // Vì sao cần: TISA BOT có HAI bề mặt cài đặt tài khoản - trang Tài khoản (đủ thứ, gồm cả 2FA)
+  // Vì sao cần: TISA Agent có HAI bề mặt cài đặt tài khoản - trang Tài khoản (đủ thứ, gồm cả 2FA)
   // và khối cũ này nhúng trong trang Cài đặt (chỉ đổi mật khẩu). Ai mở Cài đặt trước sẽ thấy
-  // một khối tài khoản không nhắc gì tới 2FA và kết luận TISA BOT không có, rồi thôi.
+  // một khối tài khoản không nhắc gì tới 2FA và kết luận TISA Agent không có, rồi thôi.
   //
   // Đây CHỈ là trạng thái + lối đi. Nút bấm mang data-settings-go="account" nên nó dùng chung
   // đúng đường chuyển trang với mấy nút còn lại, không tự gọi navigateTo.
@@ -8935,7 +8935,7 @@
   }
 
   // ---- Thẻ GIỌNG NÓI (0.65.19, docs/dev/2026-10-voice-call-spec.md mục 5) ----
-  // Ba ô: dòng "Đang dùng", Giọng TISA BOT (danh sách đổi theo đường gọi), Tập trung. Nâng cao: Đường
+  // Ba ô: dòng "Đang dùng", Giọng TISA Agent (danh sách đổi theo đường gọi), Tập trung. Nâng cao: Đường
   // gọi, Tốc độ đọc, ElevenLabs. MỌI Ô TỰ LƯU khi đổi, không còn nút Lưu. Khung là node tĩnh trong
   // index.html (#voiceCard); hàm này chỉ đổ lựa chọn và nối tay bắt, nên gọi lại bao nhiêu lần
   // cũng được (mỗi lần mở tab Giọng nói, mỗi lần đổi đường gọi).
@@ -8974,7 +8974,7 @@
     const engineName = call.engine === "chatgpt" ? "ChatGPT Live"
       : call.engine === "api" ? t("call.engine_api", { provider: LIVE_API_NAMES[call.live_provider] || "API" })
       : call.brain === "claude" ? "Claude" : t("call.engine_basic");
-    const goiClaude = call.brain === "claude";   // đường "Claude, giọng Việt": Claude trả lời, giọng đọc ở ô Giọng TISA BOT
+    const goiClaude = call.brain === "claude";   // đường "Claude, giọng Việt": Claude trả lời, giọng đọc ở ô Giọng TISA Agent
     // 0.298.0: the engine line moved into "what you will hear" (capNhatNghe below); the why stays as a dim line.
     const parts = [];
     if (goiClaude) parts.push(t("settings.vc_now_claude"));
@@ -8995,7 +8995,7 @@
       return r;
     };
 
-    // Giọng TISA BOT: mỗi đường gọi một bộ giọng.
+    // Giọng TISA Agent: mỗi đường gọi một bộ giọng.
     const sel = $("vcVoice"), tryBtn = $("vcTry");
     const edgeSel = $("voiceSel");
     const basic = call.engine === "basic";
@@ -9627,7 +9627,7 @@
     //
     // Kích cỡ và cỡ mắt là THANH TRƯỢT: lúc kéo (tam = true) con pet đổi ngay nhưng chưa ghi
     // máy chủ, thả tay mới ghi. Màu thân và màu mắt có thêm ô TỰ CHỌN kèm ô gõ mã màu.
-    // image: the "Own picture" block (upload, back to the TISA BOT face, use as tab icon) sits first on this page only.
+    // image: the "Own picture" block (upload, back to the TISA Agent face, use as tab icon) sits first on this page only.
     const OPTS_ED = { size: true, vanh: true, image: true };
     const ve = () => {
       const cur = P.get();
@@ -9811,12 +9811,12 @@
     const engine = mainProvider?.label || ({ "openrouter": "OpenRouter", "openai": "OpenAI API", "openai-oauth": "ChatGPT OAuth", "anthropic-cli": "Claude CLI" }[mainProviderId] || mainProviderId);
     const currentModel = model.main?.model || (mainProviderId === "openrouter" ? model.openrouter_model : model.claude_model) || t("common.default");
     const opt = (val, label, cur) => `<option value="${esc(val)}"${val === cur ? " selected" : ""}>${esc(label)}</option>`;
-    // Language here is the INTERFACE's only (owner, 2026-11-15): TISA BOT replies in the language of whoever writes,
-    // like Claude or ChatGPT, so the "TISA BOT replies in" picker is gone. A fixed reply language is said in the chat or
+    // Language here is the INTERFACE's only (owner, 2026-11-15): TISA Agent replies in the language of whoever writes,
+    // like Claude or ChatGPT, so the "TISA Agent replies in" picker is gone. A fixed reply language is said in the chat or
     // written in the profile.
     const lc = s.locale || {};
     const uiLang = (window.TISAI18n && TISAI18n.lang()) || "vi";
-    // Timezone (0.443.0): what "today", "yesterday", reminders and report periods mean for TISA BOT. Lives with the language
+    // Timezone (0.443.0): what "today", "yesterday", reminders and report periods mean for TISA Agent. Lives with the language
     // pickers because both are "where and how I live", but it is saved separately (locale.tz), never inferred from language.
     const tzName = lc.tz || (s.locale_fmt && s.locale_fmt.tz) || "Asia/Ho_Chi_Minh";
     // MỘT thẻ cho cả hai ô ngôn ngữ (0.58.8). Trước là hai thẻ riêng nằm cạnh nhau trong lưới,
@@ -9850,7 +9850,7 @@
           <div class="settings-status-grid">
             <div><span>Engine</span><b>${esc(engine)}</b></div>
             <div><span>Model</span><b>${esc(currentModel)}</b></div>
-            <div><span>Workspace</span><b>${esc(s.workspace_name || "TISA BOT")}</b></div>
+            <div><span>Workspace</span><b>${esc(s.workspace_name || "TISA Agent")}</b></div>
             <div><span>Telegram</span><b>${esc(telegram.enabled ? t("settings.on") : t("settings.off"))}</b></div>
           </div>
         </div>
@@ -9940,7 +9940,7 @@
       const selUi = document.getElementById("vpUiLang");
       if (selUi) selUi.onchange = async () => {
         // Đổi NGAY trên máy này trước, rồi mới lưu lên server. Ngôn ngữ giao diện là lựa chọn
-        // THEO THIẾT BỊ (người dùng mở TISA BOT từ nhiều máy), nên trải nghiệm phải tức thì và
+        // THEO THIẾT BỊ (người dùng mở TISA Agent từ nhiều máy), nên trải nghiệm phải tức thì và
         // không được phụ thuộc vào việc gọi mạng có thành công hay không.
         try { await TISAI18n.setLang(selUi.value); } catch (e) { /* noop */ }
         await saveSetting("locale", { ui_lang: uiLangForServer(selUi.value, s) });
@@ -10031,7 +10031,7 @@
   // Trang TRÒ CHUYỆN - khung chat toàn khung (mượn node chat của cockpit + sidebar lịch sử)
   // Không nhân đôi bộ máy chat: relocate chính #chatArea/#attachBar/#modelBar/#hudVoice
   // (giữ nguyên mọi handler + WebSocket + streaming đã gắn trong app.js) rồi TRẢ về HUD khi
-  // rời trang. Cùng một cuộc trò chuyện hiển thị ở cả màn TISA BOT lẫn tab này.
+  // rời trang. Cùng một cuộc trò chuyện hiển thị ở cả màn TISA Agent lẫn tab này.
   // ============================================
   // attachBar lives INSIDE #hudVoice since 0.153.0, so it is no longer borrowed on its own.
   const CHAT_NODE_IDS = ["callBar", "tinhHinhBar", "chatArea", "bgStrip", "goalBar", "modelBar", "hudVoice"];
@@ -10101,7 +10101,7 @@
     @media (prefers-reduced-motion:reduce){ .cp-conv{ animation:none; } }
     .chatpage-slot{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px; }
     /* Mở file từ tab Thư mục (desktop): trình sửa bên TRÁI, khung chat co thành CỘT PHẢI
-       y như màn TISA BOT - hội thoại ở trên, ô nhập dưới đáy cột (chủ chỉnh 27/08: bản xếp
+       y như màn TISA Agent - hội thoại ở trên, ô nhập dưới đáy cột (chủ chỉnh 27/08: bản xếp
        chồng dọc trước đó để chat nằm TRÊN trình sửa theo thứ tự DOM, nhìn ngược). Grid
        đặt chỗ theo ô nên thứ tự DOM không còn quyết định vị trí. Màn hẹp giữ lối cũ:
        trình sửa chiếm chỗ (luật display:none nằm trong khối @media 860px bên dưới),
@@ -10120,8 +10120,8 @@
     .cedit-thu-btn svg, .cedit-expand svg{ transform:scaleX(-1); }
     @media (min-width:861px){
       /* Bản 0.47.5 nhét CẢ cụm nhập (file chip + thanh model + ô nhập) vào cột phải 340px
-         nên chật cứng - chủ chỉnh lại: y như màn TISA BOT, các thanh đó phải TRẢI DÀI TOÀN BỀ
-         RỘNG dưới cùng (ở màn TISA BOT chúng nằm NGOÀI .hud-body, vắt ngang đáy), chỉ có
+         nên chật cứng - chủ chỉnh lại: y như màn TISA Agent, các thanh đó phải TRẢI DÀI TOÀN BỀ
+         RỘNG dưới cùng (ở màn TISA Agent chúng nằm NGOÀI .hud-body, vắt ngang đáy), chỉ có
          HỘI THOẠI đứng cột phải. Slot tan vào lưới bằng display:contents để từng con của
          nó tự nhận ô grid riêng. */
       .chatpage-main.edit-on{ display:grid; column-gap:14px;
@@ -10163,14 +10163,14 @@
       flex:1 1 auto; min-height:0; min-width:0; border-radius:12px; }
     .chatpage-slot > *{ width:100%; max-width:900px; margin-left:auto; margin-right:auto; }
     .chatpage-slot .transcript{ flex:1 1 auto; min-height:0; max-height:none; background:transparent; }
-    /* Khung nhập giữ NGUYÊN bộ mặt của thanh nhập ở màn TISA BOT (--bg2 + bo 18px). Trước đây
+    /* Khung nhập giữ NGUYÊN bộ mặt của thanh nhập ở màn TISA Agent (--bg2 + bo 18px). Trước đây
        gõ cứng rgba(24,24,34,.6) nên tông sáng lòi ra một dải xám đen giữa nền giấy. */
     .chatpage-slot .hud-voice{ background:var(--bg2); border:1px solid var(--border); border-radius:24px; }
     .chatpage-slot .attach-bar{ flex:none; }
-    /* Màn hẹp: cả hàng tiêu đề phải nằm gọn MỘT dòng. Trước đây tiêu đề "Trò chuyện với TISA BOT"
+    /* Màn hẹp: cả hàng tiêu đề phải nằm gọn MỘT dòng. Trước đây tiêu đề "Trò chuyện với TISA Agent"
        xuống bốn dòng và chữ "Thu nhỏ" xuống hai dòng, đẩy khung chat tụt hẳn xuống - chủ repo
        chụp lại đúng cảnh đó. Nay hàng này nhẹ hẳn: tiêu đề tĩnh, nhãn engine và nút "Thu nhỏ" về
-       màn TISA BOT đều đã bỏ (nút này bỏ 28/11/2026: bộ não không còn là trang chính, và nó chiếm chỗ
+       màn TISA Agent đều đã bỏ (nút này bỏ 28/11/2026: bộ não không còn là trang chính, và nó chiếm chỗ
        khiến nút mục lục dính vào chip project), chỉ còn nút mở ngăn hội thoại, tên cuộc chat và
        chip project ở mép phải (tự cắt, xem style.css). */
     @media (max-width:860px){
@@ -10246,14 +10246,14 @@
   }
   // ===== Cho tab "Thư mục" của khung chat MƯỢN chính panel Vault =====
   // Không dựng lại cây thứ hai. Bản đầu của tính năng này viết hẳn một module cây riêng, và
-  // chủ repo chỉ ra ngay: "sao không bê nguyên cái cây y hệt bên TISA BOT sang mà phải dựng lại".
+  // chủ repo chỉ ra ngay: "sao không bê nguyên cái cây y hệt bên TISA Agent sang mà phải dựng lại".
   // Đúng - cây Vault đã có sẵn tìm theo tên/nội dung, tạo file, tạo thư mục, làm mới, tô sáng
   // file đang mở. Dựng bản thứ hai là chép lại từng đó thứ rồi để hai bản trôi lệch nhau.
   // Mượn node y như cách trang này vẫn mượn #chatArea: cùng một cây, chỉ đổi chỗ đứng.
   // ===== Trình sửa file đứng TRÊN khung chat khi mở file từ tab Thư mục =====
   // Ở màn chính, trình sửa là lớp nổi đè lên visual não - chỗ đó rỗng nên đè là hợp lý. Ở
   // trang Trò chuyện, desktop XẾP CHỒNG: trình sửa trên, khung chat rút gọn ở dưới - chủ
-  // repo đổi ý 27/08 (trước đó muốn ẩn hẳn): vừa sửa file vừa nhắn TISA BOT về file đó.
+  // repo đổi ý 27/08 (trước đó muốn ẩn hẳn): vừa sửa file vừa nhắn TISA Agent về file đó.
   // Màn hẹp vẫn ẩn hẳn khung chat vì không đủ chỗ. Xem khối CSS .chatpage-main.edit-on.
   // Vẫn MƯỢN chính #noteEditor chứ không dựng trình sửa thứ hai - cùng lý do với cây Vault.
   // `into` = khung sẽ mượn trình sửa. Bỏ trống = khung của trang Trò chuyện (#chatPageEdit).
@@ -10425,13 +10425,13 @@
     // chứ không để module tự đặt store.active: navigateTo còn dọn trang cũ, cất #quickSet và
     // vẽ lại đồ thị - bỏ qua mấy bước đó là để lại rác của trang trước trên trang sau.
     // `go` đi qua store Alpine chứ không gọi thẳng `navigateTo`: store còn BUNG NHÓM chứa trang
-    // vừa mở. Gọi thẳng thì mở trang bằng lời xong thanh bên vẫn gập, người dùng tưởng TISA BOT
+    // vừa mở. Gọi thẳng thì mở trang bằng lời xong thanh bên vẫn gập, người dùng tưởng TISA Agent
     // không hiểu "mở dropdown". Không có store (trang chưa dựng xong) thì lui về navigateTo.
     function _navStore() {
       try { return window.Alpine && window.Alpine.store("nav"); } catch (e) { return null; }
     }
     window.TISANav = {
-      // For the mascot menu (pet-menu.js): the rail icon of a page, and whether this TISA BOT has that page at all.
+      // For the mascot menu (pet-menu.js): the rail icon of a page, and whether this TISA Agent has that page at all.
       iconName(id) { return VIEW_ICON[id] || ""; },
       has(id) { return Object.prototype.hasOwnProperty.call(VIEW_META, id); },
       go(id) { const s = _navStore(); if (s && typeof s.go === "function") s.go(id); else navigateTo(id); },
@@ -10497,11 +10497,11 @@
             // Phone only (CSS hides it on a computer): opens the Conversations/Files drawer.
             '<button class="cp-ico-btn cp-side-toggle" type="button" data-i18n-title="cs.cp_side_open" data-i18n-aria="cs.cp_side_open" ' +
               'title="' + esc(window.t("cs.cp_side_open")) + '" aria-label="' + esc(window.t("cs.cp_side_open")) + '">' + ic("panel-left") + '</button>' +
-            // The "Thu nhỏ" button back to the TISA BOT screen is gone (owner 2026-11-28): the rail and the
+            // The "Thu nhỏ" button back to the TISA Agent screen is gone (owner 2026-11-28): the rail and the
             // phone menu already reach every page, and its room lets the TOC button breathe.
             // 0.251.0: the open conversation's name (sessions-ui.js renderTitle draws it).
             '<span class="cp-conv-host"></span>' +
-            // Tiêu đề tĩnh "Trò chuyện với TISA BOT" ĐÃ BỎ (chủ repo yêu cầu 01/09). Nó nói
+            // Tiêu đề tĩnh "Trò chuyện với TISA Agent" ĐÃ BỎ (chủ repo yêu cầu 01/09). Nó nói
             // đúng một điều mà rail đang tô sáng và khung trống đã ghi bằng chữ in nghiêng
             // ngay bên dưới, nên nó chỉ ăn chỗ. Chip project lùi về mép phải, chiếm chỗ đó.
             '<span class="proj-chip-host"></span>' +
@@ -10609,7 +10609,7 @@
   // ============================================================
   const VT_IMG_EXTS = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico"];
   const VT_FRAME_EXTS = [".pdf"];   // trình duyệt tự hiện được -> xem tại chỗ, không mời tải về
-  // 2026-12-14: viewed inside TISA BOT (doc-view.js), no longer a download card.
+  // 2026-12-14: viewed inside TISA Agent (doc-view.js), no longer a download card.
   const VT_DOC_EXTS = [".xlsx", ".xlsm", ".docx"];
   const VT_TEXT_EXTS = [".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".js", ".ts", ".py",
     ".html", ".css", ".toml", ".ini", ".log", ".sh", ".bat", ".xml", ".svg", ".env"];
@@ -11255,7 +11255,7 @@
   // Đổi tên file đang mở: lưu nội dung hiện tại trước (giữ chữ đã gõ), đổi tên, rồi mở lại ở tên mới.
   async function _neRenameCur(rel, it, newName) {
     const oldname = (it && it.name) || rel.split("/").pop();
-    // The name turns into a box right on the title bar (2026-11-30, editor-bar.js); the TISA BOT name box only without that bar.
+    // The name turns into a box right on the title bar (2026-11-30, editor-bar.js); the TISA Agent name box only without that bar.
     const EB = window.TISAEditorBar;
     if (newName === undefined && EB && _neTitleCtl && EB.renameInline(_neTitleCtl, oldname, (v) => _neRenameCur(rel, it, v))) return;
     const nn = newName === undefined ? await window.TISANhap(window.t("cs.fm_new_name"), oldname) : newName;
@@ -11282,7 +11282,7 @@
     await _neDropAssist(true);   // a pending autosave must not recreate the file after it is deleted
     const fd = new FormData(); fd.append("brain", fbrain()); fd.append("path", rel);
     try { await fetch("/files/delete", { method: "POST", body: fd }); } catch (e) {}
-    // Ghim trỏ tới file vừa xoá thì bỏ, đừng để TISA BOT đi mở một đường dẫn không còn tồn tại.
+    // Ghim trỏ tới file vừa xoá thì bỏ, đừng để TISA Agent đi mở một đường dẫn không còn tồn tại.
     try {
       const p = window.TISAPin && window.TISAPin.get();
       if (p && p.rel === rel) window.TISAPin.clear();
@@ -11370,7 +11370,7 @@
       const name = (it && it.name) || rel.split("/").pop();
       const shown = (el) => !!(el && el.getClientRects && el.getClientRects().length);
       // Built at press time: the word count, the mode switch and the hidden header buttons are read as they are now.
-      // Copy path copies `rel`, the path inside the brain that TISAOpenNoteAt, wikilinks and TISA BOT's file tools take.
+      // Copy path copies `rel`, the path inside the brain that TISAOpenNoteAt, wikilinks and TISA Agent's file tools take.
       const items = () => {
         const count = _neTitleCtl && _neTitleCtl.countEl;
         const fwd = document.querySelector("#neNav button:last-child");
@@ -11657,7 +11657,7 @@
   // Nội dung có khác lúc vừa mở không. So với BẢN ĐÃ VÒNG QUA markdown lúc mở, không phải
   // chữ thô đọc từ đĩa: bản render WYSIWYG đổi lại thành markdown luôn lệch đôi chỗ so với
   // file gốc (turndown chuẩn hoá dấu, xuống dòng). So với file gốc thì mỗi lần chỉ ĐỌC rồi
-  // rời đi cũng bị tính là có sửa, và TISA BOT sẽ âm thầm ghi đè định dạng của file đó.
+  // rời đi cũng bị tính là có sửa, và TISA Agent sẽ âm thầm ghi đè định dạng của file đó.
   function _neCoSuaChua() {
     if (!_neSaveFn || !_neLayNoiDung || _neGocText == null) return false;
     try { return _neLayNoiDung() !== _neGocText; } catch (e) { return false; }
@@ -12043,7 +12043,7 @@
   // của server rồi nối thêm hướng dẫn, ra một chuỗi dài hơn cả thanh trạng thái nên bị cắt
   // cụt, và nó còn chỉ sai chỗ ("mở terminal gõ /login") vì giờ kết nối ở trang Models.
   // Người dùng cũng không cần biết "bộ não claude" là gì: với họ chỉ có một sự thật là chưa
-  // dùng được TISA BOT, và một việc phải làm là vào Models.
+  // dùng được TISA Agent, và một việc phải làm là vào Models.
   // The dead engines of the last health answer, kept so the banner can be redrawn without asking the server again.
   let _engineDead = [];
   async function refreshEngineBanner() {
@@ -12110,7 +12110,7 @@
     const st = document.getElementById("studio");
     if (st) new MutationObserver(recomputeGraph).observe(st, { attributes: true, attributeFilter: ["class"] });
     // Màn hình co/giãn qua ngưỡng mobile → tính lại (chỉ tắt/bật graph, KHÔNG tự nhảy trang:
-    // đang đứng ở màn TISA BOT mà tự bị đẩy sang Trò chuyện là mất chỗ đang xem)
+    // đang đứng ở màn TISA Agent mà tự bị đẩy sang Trò chuyện là mất chỗ đang xem)
     window.matchMedia("(max-width: 860px)").addEventListener("change", recomputeGraph);
     // Đổi brain (Select Brain) → nạp lại trang quản lý đang xem theo brain mới (không cần F5)
     const gs = document.getElementById("graphSource");
@@ -12119,7 +12119,7 @@
       if (active !== "home") renderPage(active);
       // Cây vault ở cột trái sống ngoài hệ cview → tự làm mới theo brain mới
       _vtCache.clear(); _vtIndex = null; _vtActivePath = null; renderVaultTree();
-      // Ghim của brain cũ trỏ ra ngoài brain mới → bỏ, kẻo TISA BOT sửa nhầm file brain khác.
+      // Ghim của brain cũ trỏ ra ngoài brain mới → bỏ, kẻo TISA Agent sửa nhầm file brain khác.
       try { if (window.TISAPin) window.TISAPin.clear(); } catch (e) {}
       // Vệt đường đi cũng thuộc brain cũ: mọi bước trong đó trỏ vào file của brain kia.
       _neLichSu = []; _neViTri = -1; _neVeNutLui();
@@ -12129,7 +12129,7 @@
     renderVaultTree();
     initRailTooltip();   // tooltip nhanh cho rail thu gọn
     // Trang đầu của thiết bị là Trò chuyện; các lần sau quay lại đúng khung đang dùng.
-    // Khôi phục ngay, trước các lời gọi mạng ở freshSettings, để tránh nháy màn TISA BOT.
+    // Khôi phục ngay, trước các lời gọi mạng ở freshSettings, để tránh nháy màn TISA Agent.
     khoiPhucTrang();
     // 2026-11-09: the start-up screen waits from here for the first page's own "Loading..." lines to go (boot-splash.js).
     try { if (window.TISABoot) window.TISABoot.pageStarted(); } catch (e) {}

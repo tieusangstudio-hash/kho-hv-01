@@ -1,8 +1,8 @@
-"""Công cụ TUỲ CHỌN: thứ TISA BOT dùng được nhưng không nhét sẵn vào bản cài.
+"""Công cụ TUỲ CHỌN: thứ TISA Agent dùng được nhưng không nhét sẵn vào bản cài.
 
 Vì sao có tầng này
 ------------------
-Trình duyệt để TISA BOT tự kiểm thử giao diện nặng cả trăm MB, mà phần lớn người dùng TISA BOT không
+Trình duyệt để TISA Agent tự kiểm thử giao diện nặng cả trăm MB, mà phần lớn người dùng TISA Agent không
 lập trình và không bao giờ cần tới. Nhét sẵn vào ảnh Docker là bắt tất cả mọi người trả tiền
 băng thông và ổ đĩa cho một tính năng của thiểu số, mỗi lần cập nhật một lần. Bỏ hẳn thì người
 cần lại không có đường nào lấy.
@@ -12,7 +12,7 @@ SÁCH CÓ TÊN các công cụ tuỳ chọn, bỏ qua lúc đầu được, cài
 
 Ranh giới không lách được
 -------------------------
-Trong Docker, TISA BOT chạy bằng user `tisa` (uid 10001), mã nguồn để chỉ đọc. Nên phần nào cần
+Trong Docker, TISA Agent chạy bằng user `tisa` (uid 10001), mã nguồn để chỉ đọc. Nên phần nào cần
 `apt-get` thì PHẢI nằm sẵn trong ảnh (Dockerfile lo, xem lớp WITH_BROWSER_DEPS); ở đây chỉ làm
 được phần tải về thư mục ghi được. Chia đúng như vậy thì ảnh chỉ nặng thêm phần thư viện, còn
 bản thân trình duyệt chỉ tải khi có người bấm.
@@ -26,9 +26,9 @@ Default download on first start (0.375.0)
 The owner decided on 2026-10-28 that a browser is part of the basic experience (mbasic is gone,
 so reading pages and the Facebook plugins need a real one), so the button is no longer the only
 way in: `auto_install_browser()` runs once per server start and downloads the same
-Chromium (the full build since V6.28) in the background when the machine has nothing TISA BOT can drive. It still stays out of the
+Chromium (the full build since V6.28) in the background when the machine has nothing TISA Agent can drive. It still stays out of the
 Docker image: in STATE_DIR it survives updates. The download no longer has to match the Playwright
-version the MCP runs: since 16/11/2026 TISA BOT hands the MCP the exact file (`executable_env()`),
+version the MCP runs: since 16/11/2026 TISA Agent hands the MCP the exact file (`executable_env()`),
 because the two drifted apart and broke every Playwright call. It skips when a system Chrome/Edge exists, when the user pressed Remove
 (marker file), when TISA_SKIP_BROWSER is set, and when the image was built without the system
 libraries (TISA_BROWSER_DEPS=0), since the download could not run there anyway.
@@ -77,9 +77,9 @@ def _mo_ta_trinh_duyet() -> dict:
     return {
         "id": "browser",
         "ten": localefmt.chu("Trình duyệt (Chromium)", "Browser (Chromium)"),
-        "mo_ta": localefmt.chu("Cho TISA BOT tự mở trang, chụp màn hình và kiểm thử giao diện sau khi sửa code. "
+        "mo_ta": localefmt.chu("Cho TISA Agent tự mở trang, chụp màn hình và kiểm thử giao diện sau khi sửa code. "
                                "Cần cho kết nối Playwright.",
-                               "Lets TISA BOT open pages, take screenshots and test the interface after editing code. "
+                               "Lets TISA Agent open pages, take screenshots and test the interface after editing code. "
                                "Needed for the Playwright connection."),
         "dung_luong_uoc": localefmt.chu("khoảng 180 MB", "about 180 MB"),
     }
@@ -139,7 +139,7 @@ def _chrome_he_thong() -> str:
 # Đây là gốc của lỗi chủ repo báo 22/09: `_da_tai()` cũ trả về thư mục ĐẦU TIÊN mà `iterdir()`
 # đưa ra (thứ tự trên đĩa, không đoán trước được), rồi chỗ dò file chạy chỉ tìm mỗi tên
 # `chrome`. Rơi vào thư mục headless_shell là không thấy gì, nên trang Công cụ báo "Sẵn sàng"
-# còn chỗ dùng thật báo "Chưa có trình duyệt nào TISA BOT lái được" - cùng một máy, hai câu trả
+# còn chỗ dùng thật báo "Chưa có trình duyệt nào TISA Agent lái được" - cùng một máy, hai câu trả
 # lời ngược nhau.
 # Đường dẫn QUEN, thử trước vì nó nhanh (vài lần `is_file`). Bản đầy đủ trước, bản headless
 # rút gọn sau, ba hệ điều hành trong cùng một danh sách - một thư mục build chỉ chứa đúng một
@@ -221,27 +221,27 @@ def _binary_trong(thu_muc: Path) -> str:
 
 
 def chan_doan_trinh_duyet() -> str:
-    """Một câu nói TISA BOT đã tìm Ở ĐÂU và thấy GÌ. Rỗng khi không có gì đáng nói.
+    """Một câu nói TISA Agent đã tìm Ở ĐÂU và thấy GÌ. Rỗng khi không có gì đáng nói.
 
-    Vì sao đáng có: "Chưa có trình duyệt nào TISA BOT lái được" là câu cụt - người đọc đã bấm tải
+    Vì sao đáng có: "Chưa có trình duyệt nào TISA Agent lái được" là câu cụt - người đọc đã bấm tải
     và thấy báo xong rồi, nên câu đó chỉ nói họ sai mà không nói sai ở đâu. Chủ repo mắc kẹt ở
     đúng câu này qua hai phiên bản (22/09), và mỗi vòng hỏi lại tốn một lần cập nhật. Câu chẩn
     đoán biến một ảnh chụp màn hình thành đủ dữ kiện để sửa.
     """
     try:
         if not BROWSERS_DIR.exists():
-            return localefmt.chu(f"TISA BOT đã tìm trong {BROWSERS_DIR} nhưng thư mục đó chưa có.",
-                                 f"TISA BOT looked in {BROWSERS_DIR} but that folder does not exist.")
+            return localefmt.chu(f"TISA Agent đã tìm trong {BROWSERS_DIR} nhưng thư mục đó chưa có.",
+                                 f"TISA Agent looked in {BROWSERS_DIR} but that folder does not exist.")
         ten = sorted(d.name for d in BROWSERS_DIR.iterdir() if d.is_dir())
         if not ten:
-            return localefmt.chu(f"TISA BOT đã tìm trong {BROWSERS_DIR} nhưng thư mục đó rỗng.",
-                                 f"TISA BOT looked in {BROWSERS_DIR} but that folder is empty.")
-        return localefmt.chu(f"TISA BOT đã tìm trong {BROWSERS_DIR}, thấy {', '.join(ten[:6])} "
+            return localefmt.chu(f"TISA Agent đã tìm trong {BROWSERS_DIR} nhưng thư mục đó rỗng.",
+                                 f"TISA Agent looked in {BROWSERS_DIR} but that folder is empty.")
+        return localefmt.chu(f"TISA Agent đã tìm trong {BROWSERS_DIR}, thấy {', '.join(ten[:6])} "
                              f"nhưng không có file chạy nào bên trong.",
-                             f"TISA BOT looked in {BROWSERS_DIR}, found {', '.join(ten[:6])} "
+                             f"TISA Agent looked in {BROWSERS_DIR}, found {', '.join(ten[:6])} "
                              f"but no executable inside.")
     except OSError as e:
-        return localefmt.chu(f"TISA BOT không đọc được {BROWSERS_DIR}: {e}", f"TISA BOT could not read {BROWSERS_DIR}: {e}")
+        return localefmt.chu(f"TISA Agent không đọc được {BROWSERS_DIR}: {e}", f"TISA Agent could not read {BROWSERS_DIR}: {e}")
 
 
 def _so_ban(ten: str) -> int:
@@ -282,7 +282,7 @@ def duong_dan_chrome() -> str:
 
 
 def _da_tai() -> str:
-    """Thư mục bản Chromium TISA BOT đã tải, rỗng nếu chưa có.
+    """Thư mục bản Chromium TISA Agent đã tải, rỗng nếu chưa có.
 
     CỐ Ý không đòi thư mục phải có file chạy: hàm này còn trả lời câu "có gì để gỡ không" và
     "tính dung lượng ở đâu". Một lần tải hỏng dở dang vẫn phải gỡ được bằng nút, không thì
@@ -341,8 +341,8 @@ def _trang_thai_browser(d: dict, viec: dict) -> dict:
         tt, ly_do = "dang_cai", localefmt.chu("Đang tải trình duyệt về, việc này mất vài phút.",
                                                "Downloading the browser, this takes a few minutes.")
     elif tu_tai:
-        tt, ly_do = "san_sang", localefmt.chu("TISA BOT đã tải sẵn một bản Chromium riêng.",
-                                               "TISA BOT has downloaded its own copy of Chromium.")
+        tt, ly_do = "san_sang", localefmt.chu("TISA Agent đã tải sẵn một bản Chromium riêng.",
+                                               "TISA Agent has downloaded its own copy of Chromium.")
     elif chay_duoc:
         tt, ly_do = "san_sang", localefmt.chu(f"Dùng trình duyệt có sẵn trên máy: {chay_duoc}",
                                                f"Using the browser already on this machine: {chay_duoc}")
@@ -353,11 +353,11 @@ def _trang_thai_browser(d: dict, viec: dict) -> dict:
                                                "broke midway. Press Remove, then download again. ")
                                  + chan_doan_trinh_duyet())
     else:
-        tt, ly_do = "chua_cai", localefmt.chu("Máy này chưa có trình duyệt nào TISA BOT lái được.",
-                                               "This machine has no browser TISA BOT can drive yet.")
+        tt, ly_do = "chua_cai", localefmt.chu("Máy này chưa có trình duyệt nào TISA Agent lái được.",
+                                               "This machine has no browser TISA Agent can drive yet.")
     d.update({
         "trang_thai": tt, "ly_do": ly_do,
-        "go_duoc": bool(tai_ve),           # chỉ gỡ được thứ CHÍNH TISA BOT tải về
+        "go_duoc": bool(tai_ve),           # chỉ gỡ được thứ CHÍNH TISA Agent tải về
         "duong_dan": chay_duoc or tai_ve,
         "dung_luong": doc_mb(_dung_luong(BROWSERS_DIR)) if tai_ve else "",
     })
@@ -510,7 +510,7 @@ def bat_dau_cai(cong_cu: str = "browser") -> dict:
 
 
 def go(cong_cu: str = "browser") -> dict:
-    """Xoá bản TISA BOT tự tải. KHÔNG bao giờ đụng tới trình duyệt có sẵn của máy."""
+    """Xoá bản TISA Agent tự tải. KHÔNG bao giờ đụng tới trình duyệt có sẵn của máy."""
     if cong_cu not in CONG_CU:
         return {"ok": False, "error": localefmt.chu(f"không có công cụ tên {cong_cu!r}", f"no tool named {cong_cu!r}")}
     if cong_cu == "local_ear":
@@ -521,8 +521,8 @@ def go(cong_cu: str = "browser") -> dict:
         return local_stt.remove()
     goc = BROWSERS_DIR
     if not _da_tai():
-        return {"ok": False, "error": localefmt.chu("Không có bản nào do TISA BOT cài để gỡ.",
-                                                    "There is no copy installed by TISA BOT to remove.")}
+        return {"ok": False, "error": localefmt.chu("Không có bản nào do TISA Agent cài để gỡ.",
+                                                    "There is no copy installed by TISA Agent to remove.")}
     try:
         shutil.rmtree(goc, ignore_errors=True)
         _viec.pop(cong_cu, None)
@@ -614,7 +614,7 @@ def env_playwright() -> dict:
 
 ENV_EXECUTABLE = "PLAYWRIGHT_MCP_EXECUTABLE_PATH"
 # Ways a user points the Playwright MCP at a browser of their own choosing. Any one of them present
-# means TISA BOT keeps its hands off: a CDP endpoint, the browser extension or a config file all make
+# means TISA Agent keeps its hands off: a CDP endpoint, the browser extension or a config file all make
 # an executable path meaningless or wrong.
 _OWN_BROWSER_ENV = (ENV_EXECUTABLE, "PLAYWRIGHT_MCP_CDP_ENDPOINT", "PLAYWRIGHT_MCP_ENDPOINT",
                     "PLAYWRIGHT_MCP_EXTENSION", "PLAYWRIGHT_MCP_CONFIG")
@@ -625,10 +625,10 @@ _SHELL_NAMES = ("headless_shell", "headless_shell.exe", "chrome-headless-shell",
 
 
 def downloaded_executable() -> str:
-    """Runnable file of the browser TISA BOT downloaded into BROWSERS_DIR, empty when there is none.
+    """Runnable file of the browser TISA Agent downloaded into BROWSERS_DIR, empty when there is none.
 
     Unlike `duong_dan_chrome()` this never falls back to a system Chrome: it answers "what did
-    TISA BOT itself put on this machine", which is the only file TISA BOT may hand to the MCP unasked.
+    TISA Agent itself put on this machine", which is the only file TISA Agent may hand to the MCP unasked.
     """
     for d in _cac_ban_da_tai():
         if (path := _binary_trong(d)):
@@ -645,22 +645,22 @@ def _flag_in(args, flags) -> bool:
 
 
 def executable_env(env: dict, args=()) -> dict:
-    """`{PLAYWRIGHT_MCP_EXECUTABLE_PATH: <file>}` when the Playwright MCP should run TISA BOT's download.
+    """`{PLAYWRIGHT_MCP_EXECUTABLE_PATH: <file>}` when the Playwright MCP should run TISA Agent's download.
 
     Why this exists (16/11/2026, a team chat where every Playwright call failed): the connector runs
-    `@playwright/mcp@latest` and TISA BOT's download button runs `playwright@latest install
+    `@playwright/mcp@latest` and TISA Agent's download button runs `playwright@latest install
     --only-shell chromium`. Two packages on their own release schedule: that day the MCP (0.0.85,
     playwright-core 1.66.0-alpha) wanted the full build `chromium-1254`, the button fetched
     `chromium_headless_shell-1255` with Playwright 1.65.1, and that install garbage-collected
     1254. The MCP looks only for its own revision and never falls back to a headless shell, so
     it died with "Browser chrome-for-testing is not installed". Matching the two versions is a race
-    TISA BOT cannot win for good; naming the file is not. With this variable the same MCP navigated
+    TISA Agent cannot win for good; naming the file is not. With this variable the same MCP navigated
     and took screenshots on the 1255 headless shell.
 
     `env` is the connection's env as already resolved (the user's values first), `args` its
     command arguments. Returns `{}` whenever the user chose a browser themselves (another
     browser, their own path, a CDP endpoint, the extension, a config file, a flag in the args),
-    when TISA BOT downloaded nothing, and when the only download is a headless shell but the user
+    when TISA Agent downloaded nothing, and when the only download is a headless shell but the user
     asked to see the window, which a headless shell cannot show.
     """
     if any(str(env.get(k) or "").strip() for k in _OWN_BROWSER_ENV):
@@ -675,7 +675,7 @@ def executable_env(env: dict, args=()) -> dict:
     headed = str(env.get("PLAYWRIGHT_MCP_HEADLESS") or "").strip().lower() in ("false", "0", "no", "off")
     if headed and Path(path).name in _SHELL_NAMES:
         return {}
-    # (V6.28) TISA BOT nay tải bản Chromium đầy đủ. Bản rút gọn trước đây không bao giờ hiện cửa sổ, nên ai chưa chọn gì thì vẫn chạy ẩn như cũ.
+    # (V6.28) TISA Agent nay tải bản Chromium đầy đủ. Bản rút gọn trước đây không bao giờ hiện cửa sổ, nên ai chưa chọn gì thì vẫn chạy ẩn như cũ.
     if not str(env.get("PLAYWRIGHT_MCP_HEADLESS") or "").strip() and Path(path).name not in _SHELL_NAMES and not _flag_in(args, ("--headless", "--headed")):
         return {ENV_EXECUTABLE: path, "PLAYWRIGHT_MCP_HEADLESS": "true"}
     return {ENV_EXECUTABLE: path}

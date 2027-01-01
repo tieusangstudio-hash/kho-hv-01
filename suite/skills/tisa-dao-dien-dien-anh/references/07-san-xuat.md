@@ -42,7 +42,7 @@ Dùng bộ `tisa-tao-video-ai/scripts`:
 | Ghép chữ, giọng, nhạc, tiếng động | `ghep_cuoi.py` |
 | Kiểm bản giao | `kiem_ban_giao.py ban-cuoi.mp4 --fps 24` |
 
-Đọc phần đầu mỗi tệp để biết tham số. Kho tiếng động có sẵn ở `tisa-tao-video-ai/thu-vien-sfx`. Máy có Trình dựng của TISA BOT thì đưa thành dự án để chủ tự chỉnh.
+Đọc phần đầu mỗi tệp để biết tham số. Kho tiếng động có sẵn ở `tisa-tao-video-ai/thu-vien-sfx`. Máy có Trình dựng của TISA Agent thì đưa thành dự án để chủ tự chỉnh.
 
 **Nguyên tắc dựng**
 - Bỏ nửa giây đầu và cuối mỗi clip nếu người trong đó đứng đờ.

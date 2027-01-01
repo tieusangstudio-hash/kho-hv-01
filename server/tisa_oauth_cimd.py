@@ -3,18 +3,18 @@
 Sự cố: nối HeyGen MCP (https://mcp.heygen.com/mcp/v1/) bị chặn ở trang đăng nhập với "Invalid redirect_uri: not
 registered for this client", màn đồng ý hiện tên "HeyGen MCP Default". Nguyên nhân: đăng ký tự động (DCR) của HeyGen trả về
 một client DÙNG CHUNG (client_id an1xhCM552m7m1AuY7hLlwzM) và chép lại redirect_uri của mình trong câu trả lời, nhưng không
-thật sự đăng ký địa chỉ đó. TISA BOT tin câu trả lời và lưu client đó cho kết nối.
+thật sự đăng ký địa chỉ đó. TISA Agent tin câu trả lời và lưu client đó cho kết nối.
 
 Thứ tự chọn client theo chuẩn MCP (bản 2025-11):
   (a) máy chủ đăng nhập khai `client_id_metadata_document_supported`: dùng Client ID Metadata Document. client_id chính là
-      địa chỉ công khai https://<tên-miền>/oauth/client-metadata.json, tài liệu ở đó khai tên "TISA BOT" và đúng địa chỉ
+      địa chỉ công khai https://<tên-miền>/oauth/client-metadata.json, tài liệu ở đó khai tên "TISA Agent" và đúng địa chỉ
       quay về. Không cần đăng ký, máy chủ đăng nhập tự đọc tài liệu.
   (b) không có (a): Dynamic Client Registration (đoạn sẵn có trong oauth_mcp.py), kết quả lưu theo từng máy chủ đăng nhập.
   (c) chỉ khi (a) và (b) đều không được: client_id chủ tự nhập trong kết nối.
 Client lưu theo (máy chủ đăng nhập, địa chỉ quay về) trong STATE_DIR/.oauth_clients.json. Máy chủ báo client hỏng
 (invalid_client, redirect_uri chưa đăng ký) thì bỏ client đã lưu và đăng ký lại.
 
-(a) chỉ dùng được khi TISA BOT có tên miền https công khai: máy chủ đăng nhập phải tự tải được tài liệu metadata.
+(a) chỉ dùng được khi TISA Agent có tên miền https công khai: máy chủ đăng nhập phải tự tải được tài liệu metadata.
 Mở bằng localhost / 127.0.0.1 thì đi (b).
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ from pathlib import Path
 
 DUONG_TAI_LIEU = "/oauth/client-metadata.json"
 DUONG_QUAY_VE = "/connect/oauth/callback"
-TEN_UNG_DUNG = "TISA BOT"
+TEN_UNG_DUNG = "TISA Agent"
 
 
 def _tep_cache() -> Path:
@@ -85,7 +85,7 @@ def client_id_cimd(redirect_uri: str) -> str:
 
 
 def tai_lieu(goc: str) -> dict:
-    """Client ID Metadata Document của TISA BOT ở địa chỉ gốc `goc` (vd https://tisabot.hocvientisa.com)."""
+    """Client ID Metadata Document của TISA Agent ở địa chỉ gốc `goc` (vd https://tisabot.hocvientisa.com)."""
     goc = goc.rstrip("/")
     return {
         "client_id": goc + DUONG_TAI_LIEU,
@@ -154,7 +154,7 @@ def la_loi_client(error: str, mo_ta: str = "") -> bool:
 
 
 def gan(app) -> None:
-    """Phục vụ tài liệu metadata CÔNG KHAI: máy chủ đăng nhập (HeyGen...) tải nó không có phiên đăng nhập TISA BOT."""
+    """Phục vụ tài liệu metadata CÔNG KHAI: máy chủ đăng nhập (HeyGen...) tải nó không có phiên đăng nhập TISA Agent."""
     from starlette.responses import JSONResponse
 
     @app.middleware("http")

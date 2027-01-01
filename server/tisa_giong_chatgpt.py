@@ -1,4 +1,4 @@
-"""Giọng ChatGPT đọc thành tiếng cho một trang của TISA BOT (23/12/2026, chủ: "sử dụng giọng nói của ChatGPT để trả lời").
+"""Giọng ChatGPT đọc thành tiếng cho một trang của TISA Agent (23/12/2026, chủ: "sử dụng giọng nói của ChatGPT để trả lời").
 
 Dùng gói ChatGPT người dùng đã nối (cùng đường với "Nói là làm": Codex app-server, realtime v3, WebRTC). Ở đây ChatGPT chỉ làm MIỆNG:
 trình duyệt gửi một luồng im lặng thay cho micro nên không có tiếng nào của người dùng đi ra ngoài, và ChatGPT không tự nói gì ngoài câu được đưa.

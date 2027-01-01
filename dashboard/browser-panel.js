@@ -1,7 +1,7 @@
 // ============================================================
-// TISA BOT - Trang Trình duyệt (spec docs/dev/2026-12-trinh-duyet-tren-tisa-spec.txt, mockup docs/design/browser-page.html)
+// TISA Agent - Trang Trình duyệt (spec docs/dev/2026-12-trinh-duyet-tren-tisa-spec.txt, mockup docs/design/browser-page.html)
 //
-// A real Chromium runs on the machine that runs TISA BOT (server/browser_panel.py). This page shows its picture and sends
+// A real Chromium runs on the machine that runs TISA Agent (server/browser_panel.py). This page shows its picture and sends
 // the owner's clicks and typing back, so the owner can sign in to a site from any device and save that sign-in to
 // the Cookies vault for the AI. One WebSocket carries everything live: JPEG frames (binary) and small JSON messages.
 //
@@ -101,7 +101,7 @@
     return m ? m[1] : "";
   }
 
-  /** The start page (an address box in the middle) covers a blank tab TISA BOT opened (the nav's `own`: New tab, the
+  /** The start page (an address box in the middle) covers a blank tab TISA Agent opened (the nav's `own`: New tab, the
    *  first tab), until an address typed for that tab is on its way (`going`): from then on the page picture shows,
    *  with its load bar. A blank window a page opened is never covered: the page may have written into it (a receipt,
    *  a print preview). */
@@ -119,7 +119,7 @@
     return saw || switched ? "back" : "wait";
   }
 
-  /** Whether a nav is a New tab arriving: a tab TISA BOT opened that did not exist when New tab was first pressed. */
+  /** Whether a nav is a New tab arriving: a tab TISA Agent opened that did not exist when New tab was first pressed. */
   function isNewTab(waiting, known, m) {
     return waiting > 0 && !!m.own && !known[m.tab];
   }

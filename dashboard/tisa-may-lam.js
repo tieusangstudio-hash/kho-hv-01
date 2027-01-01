@@ -29,7 +29,7 @@
     var o = body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" }
       : { credentials: "same-origin", cache: "no-store" };
     return fetch(u, o).then(function (r) { return r.json().catch(function () { return { ok: false, loi: "Máy chủ trả lỗi " + r.status }; }); })
-      .catch(function () { return { ok: false, loi: "Mất kết nối tới TISA BOT" }; });
+      .catch(function () { return { ok: false, loi: "Mất kết nối tới TISA Agent" }; });
   }
   function luc(t) {
     var s = Math.max(0, Date.now() / 1000 - (t || 0));
@@ -362,7 +362,7 @@
     }
     if (String(r.id).indexOf("tam") !== 0 && String(r.id).indexOf("loi") !== 0) {
       h += "<div class='tml-chan'>Cuộc trò chuyện này lưu trên máy " + ten + (r.ten_cong_su ? " (cộng sự " + esc(r.ten_cong_su) + ")" : "") + ". " +
-        (r.may_id ? "<a target='_blank' rel='noopener' href='/tisa-nhieu-may/mo/" + encodeURIComponent(r.may_id) + "'>Mở máy " + ten + " để xem chi tiết</a>" : "Mở TISA BOT trên máy đó để xem chi tiết.") + "</div>";
+        (r.may_id ? "<a target='_blank' rel='noopener' href='/tisa-nhieu-may/mo/" + encodeURIComponent(r.may_id) + "'>Mở máy " + ten + " để xem chi tiết</a>" : "Mở TISA Agent trên máy đó để xem chi tiết.") + "</div>";
     }
     return h;
   }
@@ -409,7 +409,7 @@
       });
     });
   }
-  // Khung chat còn trống mà anh gửi việc, rồi gõ tiếp như thường thì TISA BOT tạo mã phiên mới: nhớ phiên tạm đi kèm phiên đó.
+  // Khung chat còn trống mà anh gửi việc, rồi gõ tiếp như thường thì TISA Agent tạo mã phiên mới: nhớ phiên tạm đi kèm phiên đó.
   var _phienTruoc = null;
   function theoDoiPhien() {
     var p = phienApp();

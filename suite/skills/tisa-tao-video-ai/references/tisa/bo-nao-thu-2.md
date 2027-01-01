@@ -13,7 +13,7 @@ Học viên đã trả lời ở lần trước (ghi trong `~/.autovideo/ho-so.m
 ## Tìm Bộ Não
 | Nơi chạy | Cách tìm |
 |---|---|
-| TISA BOT | Thư mục brain đang chạy chính là Bộ Não (có `00-DOC-TRUOC.md`, `01-ho-so/`). Có thư mục `cong-ty/` nhiều công ty: hỏi làm video cho công ty nào, đọc thêm `cong-ty/<tên>/` |
+| TISA Agent | Thư mục brain đang chạy chính là Bộ Não (có `00-DOC-TRUOC.md`, `01-ho-so/`). Có thư mục `cong-ty/` nhiều công ty: hỏi làm video cho công ty nào, đọc thêm `cong-ty/<tên>/` |
 | Claude Code, Codex, Claude Desktop | Tìm thư mục tên bắt đầu `Bộ Não Thứ 2` có `00-DOC-TRUOC.md`: thư mục đang làm việc và các thư mục cha, các thư mục đã kết nối, rồi `~/Documents`, `~/Desktop`, ổ `D:` (Windows). Thấy nhiều: hỏi chọn. Không thấy: xin đường dẫn |
 | ChatGPT, Claude web | Không đọc thẳng được máy: nhờ học viên tải lên 5 tệp trong `01-ho-so/` (hoặc dán nội dung) |
 Không có Bộ Não: nói 1 câu "anh/chị chưa có Bộ Não Thứ 2, lúc rảnh chạy `/ts-cai-dat-bo-nao` rồi `/ts-tao-ho-so-doanh-nghiep` để em hiểu doanh nghiệp lâu dài", rồi hỏi nhanh 3 ý (bán gì, cho ai, đăng ở đâu) và đi tiếp.

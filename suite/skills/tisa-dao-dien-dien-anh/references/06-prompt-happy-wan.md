@@ -49,7 +49,7 @@ ten, khung, do_net, mo_hinh, vung ("Southern" | "Northern" | "Central"), phong_c
 nhan_vat: { "TIN": { "ta": "tả mặt, tóc, tuổi", "ao": "quần áo từ cổ tới giày", "anh": "tin-mat.jpg", "giong_id": "mã giọng HeyGen", "toc_do": 1.05 } }
 do_vat:   { "RICE COOKER": { "ta": "...", "anh": "noi.jpg" } }
 chen: [ { "sau": "c2", "giay": 2.2, "tep": "anh-lop-that.jpg" } ]   (ảnh, clip thật, thẻ kết chèn lúc dựng, không tốn credit)
-cach_doc: { "TISA BOT": "Ti Sa Bót" }   (chỉ dùng cho bản gửi HeyGen, phụ đề vẫn viết đúng tên)
+cach_doc: { "TISA Agent": "Ti Sa Bót" }   (chỉ dùng cho bản gửi HeyGen, phụ đề vẫn viết đúng tên)
 clip: [ { "ma": "c1", "giay": 15, "nhan_vat": ["TIN","BA_TU"], "do_vat": [], 
           "khung_hinh": { "anh": "k1.jpg", "ta": "..." },
           "hook_thay": true,   (chỉ ghi ở clip hook B, C: tính tiền quay nhưng không tính vào độ dài phim)

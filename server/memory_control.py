@@ -1,4 +1,4 @@
-"""What TISA BOT remembers, and the person's control over it (0.188.0, TISA Core spec sections 10, 12 and 13).
+"""What TISA Agent remembers, and the person's control over it (0.188.0, TISA Core spec sections 10, 12 and 13).
 
 The brain's memory stays where it always was: `memory/MEMORY.md` (the index loaded before every turn) and one file
 per memory in `memory/facts/`. This module adds the controls the spec asks for, nothing parallel:
@@ -274,7 +274,7 @@ def edit_memory(mem_dir: Path, slug: str, body: str, type_: Optional[str] = None
     return {"slug": slug, "updated": meta["updated"]}
 
 
-# Set by main.py: called with (memory dir, {slug, title, learned}) after a memory was forgotten. A memory TISA BOT
+# Set by main.py: called with (memory dir, {slug, title, learned}) after a memory was forgotten. A memory TISA Agent
 # had learned on its own and the owner then removed is the clearest sign there is that the learner got it wrong.
 on_forget = None
 

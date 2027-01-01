@@ -43,7 +43,7 @@ def _lenh(nen: str, tu: str, den: str, ten_tk: str) -> str:
     kq = {"facebook": "kết quả = mua hàng, nếu không có thì khách để lại thông tin, nếu không có thì lượt bắt đầu trò chuyện qua tin nhắn",
           "tiktok": "kết quả = chuyển đổi chính của chiến dịch", "google": "kết quả = chuyển đổi; chi phí đổi từ micro về đơn vị tiền tệ thật"}.get(nen, "kết quả = mục tiêu chính của chiến dịch")
     tk = ("Tài khoản quảng cáo: %s. " % ten_tk) if ten_tk else "Nếu có nhiều tài khoản thì lấy tài khoản đang chạy nhiều nhất. "
-    return ("NHIỆM VỤ LẤY SỐ LIỆU (CHỈ ĐỌC) cho trang Quảng Cáo của TISA BOT.\n"
+    return ("NHIỆM VỤ LẤY SỐ LIỆU (CHỈ ĐỌC) cho trang Quảng Cáo của TISA Agent.\n"
             "Dùng công cụ MCP %s đã nối để đọc số liệu quảng cáo từ ngày %s đến ngày %s (cả hai ngày đều tính). %s\n"
             "Cần: (1) tổng theo TỪNG NGÀY trong kỳ; (2) từng NHÓM QUẢNG CÁO (kèm tên chiến dịch) cộng dồn cả kỳ.\n"
             "Quy tắc:\n"

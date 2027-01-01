@@ -68,7 +68,7 @@ def find_antigravity_cli() -> Optional[str]:
     """Tìm binary `agy`. Cửa thoát TISA_AGY_BIN cho máy cài chỗ lạ.
 
     Trình cài chính chủ thả vào `~/.local/bin/agy`, mà thư mục đó KHÔNG chắc nằm trong PATH của
-    tiến trình TISA BOT - dịch vụ systemd và app trên macOS đều được cấp một PATH rất ngắn. Nên
+    tiến trình TISA Agent - dịch vụ systemd và app trên macOS đều được cấp một PATH rất ngắn. Nên
     phải soi tay chỗ đó thay vì tin mỗi `which`.
     """
     envp = (os.environ.get("TISA_AGY_BIN") or "").strip()
@@ -105,7 +105,7 @@ def find_antigravity_cli() -> Optional[str]:
 # ---------------------------------------------------------------------------
 _HELP_CACHE: dict = {"path": None, "text": "", "ts": 0.0}
 _HELP_TTL = 300.0     # 5 phút: đủ để một phiên chat không đẻ tiến trình mỗi lượt, mà nâng cấp
-                      # bản CLI xong cũng không phải khởi động lại TISA BOT mới nhận cờ mới.
+                      # bản CLI xong cũng không phải khởi động lại TISA Agent mới nhận cờ mới.
 _HELP_TTL_LOI = 120.0  # kết quả RỖNG cũng phải nhớ: binary hỏng mà cứ chạy lại `--help` 20s
                        # mỗi lượt gọi là tự biến một CLI hỏng thành cả app đơ (khách báo
                        # 2026-08-30: mọi trang cùng đứng hình khi `agy` treo).
@@ -153,7 +153,7 @@ def co_co(*ten_co: str) -> bool:
 # cờ `--effort` có thật mà chỉ nhận `low|high` thì gửi "medium" là CLI thoát ngay, hỏng trọn
 # lượt chat. Nên phải thấy TÊN CỜ trong help, và thấy CẢ GIÁ TRỊ định gửi, mới truyền.
 #
-# Hệ quả thành thật: bản CLI nào không liệt kê giá trị trong help thì TISA BOT không truyền gì
+# Hệ quả thành thật: bản CLI nào không liệt kê giá trị trong help thì TISA Agent không truyền gì
 # cả, và độ sâu suy nghĩ rơi về câu nhắc trong prompt. Đó là chủ ý - thà mất một tuỳ chọn còn
 # hơn đoán một giá trị rồi làm hỏng lượt chat của người dùng. Khi CLI khai rõ ra thì phần này
 # tự chạy, khỏi sửa code.
@@ -256,10 +256,10 @@ _MA_TAM_THOI = ("code 429", "code 500", "code 502", "code 503", "code 504",
 
 
 def _la_het_gio_luot(loi: str) -> bool:
-    """`agy` stopped the turn itself because it ran past `--print-timeout` (the cap TISA BOT sets).
+    """`agy` stopped the turn itself because it ran past `--print-timeout` (the cap TISA Agent sets).
 
     Owner's screenshot 2026-10-18: a 70-step turn ended with "[agy] print timeout after 15m0s
-    with turn in progress; returning partial output". The word "timeout" made TISA BOT call it a
+    with turn in progress; returning partial output". The word "timeout" made TISA Agent call it a
     temporary Google outage and claim two retries. It is neither: the turn was simply too long,
     and running it again would redo every step (messages sent, files written).
     """
@@ -268,7 +268,7 @@ def _la_het_gio_luot(loi: str) -> bool:
         "timeout" in l and "turn in progress" in l)
 
 
-# What TISA BOT hands `agy --print-timeout` when there is no cap. Left unset, agy cuts itself off at minute 5, so
+# What TISA Agent hands `agy --print-timeout` when there is no cap. Left unset, agy cuts itself off at minute 5, so
 # "no cap" still has to pass a number: 30 days is far past any real turn. Go duration syntax, like "900s".
 NO_CAP_PRINT_TIMEOUT = "720h"
 # The suggest mode does not auto-approve tools, and nobody has measured whether headless agy then stops to ask (which
@@ -320,10 +320,10 @@ def _cau_bao_tam_thoi(loi: str, so_lan: int = len(_NHIP_THU_LAI)) -> str:
     `so_lan` is the number of retries that really ran: a turn that already used a tool is never
     retried, and the old text claimed "retried 2 times" for it anyway (owner's screenshot 2026-10-18).
     """
-    vi_thu = ("TISA BOT đã tự thử lại " + str(so_lan) + " lần, vẫn chưa được.\n\n" if so_lan
-              else "Lượt này đã làm được một phần nên TISA BOT không tự chạy lại, tránh làm một việc hai lần.\n\n")
-    en_thu = ("TISA BOT retried " + str(so_lan) + " times without success.\n\n" if so_lan
-              else "This turn had already done part of the work, so TISA BOT did not run it again (that would repeat it).\n\n")
+    vi_thu = ("TISA Agent đã tự thử lại " + str(so_lan) + " lần, vẫn chưa được.\n\n" if so_lan
+              else "Lượt này đã làm được một phần nên TISA Agent không tự chạy lại, tránh làm một việc hai lần.\n\n")
+    en_thu = ("TISA Agent retried " + str(so_lan) + " times without success.\n\n" if so_lan
+              else "This turn had already done part of the work, so TISA Agent did not run it again (that would repeat it).\n\n")
     return localefmt.chu(
         "Google (Antigravity) đang trục trặc tạm thời nên lượt này không gửi đi được. " + vi_thu +
         "Chờ một lát rồi nhắn lại, hoặc đổi sang bộ não khác ở trang Models. Đây là lỗi "
@@ -344,14 +344,14 @@ def _cau_bao_het_gio(loi: str, giay: float) -> str:
         vi_luot, en_luot = "Lượt này chạy quá lâu", "This turn ran too long"
     return localefmt.chu(
         vi_luot + " nên Antigravity CLI tự dừng. Đây là trần thời gian "
-        "TISA BOT đặt cho một lượt, không phải lỗi của Google hay cấu hình của bạn. Các bước đã chạy xong "
+        "TISA Agent đặt cho một lượt, không phải lỗi của Google hay cấu hình của bạn. Các bước đã chạy xong "
         "vẫn giữ kết quả.\n\n"
         "Nhắn \"làm tiếp\" để làm nốt phần còn lại, hoặc giao việc dài như vậy thành việc nền ở trang "
         "Việc. Trần này đến từ biến môi trường TISA_AGY_TIMEOUT (tính bằng giây): xoá biến đó hoặc đặt "
         "bằng 0 để bỏ trần.\n\n"
         "_Nguyên văn:_ " + (loi or "")[:400],
         en_luot + ", so Antigravity CLI stopped it. That is the time "
-        "cap TISA BOT sets for one turn, not a Google error or your configuration. Steps that finished keep "
+        "cap TISA Agent sets for one turn, not a Google error or your configuration. Steps that finished keep "
         "their results.\n\n"
         "Send \"continue\" to finish the rest, or give a job this long to the background queue on the "
         "Work page. The cap comes from the environment variable TISA_AGY_TIMEOUT (in seconds): remove it "
@@ -394,7 +394,7 @@ def phien_moi() -> str:
 # ---------------------------------------------------------------------------
 # Prompt DÀI: trần dòng lệnh của hệ điều hành, và đường vòng khi argv không đủ chỗ
 # ---------------------------------------------------------------------------
-# ĐO ngày 2026-08-13, và con số này đảo ngược cả cách hiểu vấn đề: system prompt của TISA BOT trên
+# ĐO ngày 2026-08-13, và con số này đảo ngược cả cách hiểu vấn đề: system prompt của TISA Agent trên
 # một brain TRỐNG (chưa ký ức, chưa lịch sử) đã là 36.045 ký tự - riêng CLAUDE.md 27.172, cộng
 # lớp agentic, chỉ mục năng lực, router skill và khối kênh. Windows chặn TỔNG dòng lệnh của tiến
 # trình con ở 32767 (CreateProcess), nên trên Windows đường argv KHÔNG BAO GIỜ đủ chỗ, kể cả khi
@@ -530,7 +530,7 @@ def _la_loi_thieu_prompt(loi: str) -> bool:
 def duong_prompt_dai(cli: Optional[str] = None) -> str:
     """Prompt không nhét vừa argv thì đi đường nào: "stdin:<công thức>" hay "file".
 
-    Ưu tiên stdin vì nó là đường TRUNG THỰC: prompt tới model nguyên vẹn, đúng thứ TISA BOT gửi.
+    Ưu tiên stdin vì nó là đường TRUNG THỰC: prompt tới model nguyên vẹn, đúng thứ TISA Agent gửi.
     Đường file phải nhờ chính model chịu mở file ra đọc, tức có xác suất trượt. Nhưng "ưu tiên"
     không có nghĩa là "mặc định tin": bản 0.33.1 mặc định stdin theo tài liệu và chủ repo lĩnh
     trọn "Error: empty prompt" ngay lượt đầu. Nên ở đây HỎI BINARY (xem `_do_stdin`), và chỉ khi
@@ -602,7 +602,7 @@ def _don_ngu_canh_cu(thu_muc: Path):
 def _viet_file_ngu_canh(cwd: str, noi_dung: str) -> tuple[str, str]:
     """Ghi cả gói (system prompt + hội thoại + câu hỏi) ra file, trả (đường tuyệt đối, đường nhắc).
 
-    Ghi vào STATE_DIR của TISA BOT chứ KHÔNG vào brain, và đây là chỗ đã suýt sai một cách đắt giá.
+    Ghi vào STATE_DIR của TISA Agent chứ KHÔNG vào brain, và đây là chỗ đã suýt sai một cách đắt giá.
     Đặt trong brain thì tiện hơn (agent luôn đọc được file trong cwd của nó), nhưng file này là
     bản sao của system prompt + MEMORY.md + toàn bộ lịch sử hội thoại, mà đường sao lưu git của
     brain (`git_brain._backup_skip`) chỉ chặn theo danh sách cố định rồi cho qua mọi file .md.
@@ -637,9 +637,9 @@ def _viet_file_ngu_canh(cwd: str, noi_dung: str) -> tuple[str, str]:
 
 
 def cau_hoi_moi_nhat(prompt: str) -> str:
-    """Bóc ĐÚNG tin nhắn mới nhất của người dùng ra khỏi gói prompt TISA BOT gửi cho `agy`.
+    """Bóc ĐÚNG tin nhắn mới nhất của người dùng ra khỏi gói prompt TISA Agent gửi cho `agy`.
 
-    Vì `agy` không nối lại mạch, mỗi lượt TISA BOT gửi cả lịch sử hội thoại đã gói bằng
+    Vì `agy` không nối lại mạch, mỗi lượt TISA Agent gửi cả lịch sử hội thoại đã gói bằng
     `compaction.bootstrap_prompt`: lịch sử cũ ở trên, rồi một dòng đánh dấu, rồi câu hỏi hiện
     tại ở CUỐI. Chỗ nào cần "câu hỏi thật" (lời nhắc trên dòng lệnh khi đi đường file) phải lấy
     phần SAU dấu đó. Bản trước lấy 1500 ký tự ĐẦU của cả gói, tức là tiêu đề khối lịch sử cộng
@@ -679,7 +679,7 @@ def _clip_request(request: str) -> str:
             + request[-_DUOI_NHAC_CAU_HOI:].lstrip())
 
 
-# The first message of a new agy thread carries TISA BOT's whole context: no system prompt flag exists, so the
+# The first message of a new agy thread carries TISA Agent's whole context: no system prompt flag exists, so the
 # instructions go in front and the user's message comes LAST. agy cuts the END of a message that is too long and
 # leaves "<truncated N bytes>" in its place (owner report 2026-11-27: an assistant with a 52.8 KB memory file, asked
 # "can you make images?", saw its memory cut at line 234 and answered "your request was cut off, please resend
@@ -717,7 +717,7 @@ def _loi_nhac_file(duong_dan: str, cau_hoi: str) -> str:
 
     Câu hỏi thật vẫn được nhắc lại ở đây (cắt ngắn) chứ không chỉ nằm trong file. Đó là lưới an
     toàn: bản CLI nào bướng không chịu đọc file thì ít ra vẫn trả lời đúng câu người dùng hỏi,
-    chỉ thiếu luật riêng của TISA BOT, chứ không trả lời trống trơn. Phải là câu hỏi MỚI NHẤT
+    chỉ thiếu luật riêng của TISA Agent, chứ không trả lời trống trơn. Phải là câu hỏi MỚI NHẤT
     (xem `cau_hoi_moi_nhat`), không phải đoạn đầu của gói lịch sử.
     """
     hoi = cau_hoi_moi_nhat(cau_hoi)
@@ -743,13 +743,13 @@ def _loi_nhac_file(duong_dan: str, cau_hoi: str) -> str:
 
 
 _CANH_BAO_CHUA_DOC = (
-    "\n\n_(Lưu ý của TISA BOT: bản `agy` trên máy này không mở file ngữ cảnh, nên lượt vừa rồi trả "
-    "lời mà chưa có system prompt và bộ nhớ của TISA BOT. Muốn chuẩn thì nâng cấp `agy` lên bản mới "
+    "\n\n_(Lưu ý của TISA Agent: bản `agy` trên máy này không mở file ngữ cảnh, nên lượt vừa rồi trả "
+    "lời mà chưa có system prompt và bộ nhớ của TISA Agent. Muốn chuẩn thì nâng cấp `agy` lên bản mới "
     "(nhận prompt qua stdin), hoặc đổi bộ não khác ở trang Models.)_"
 )
 _CANH_BAO_CHUA_DOC_EN = (
-    "\n\n_(Note from TISA BOT: the `agy` version on this machine does not open the context file, so the last "
-    "answer was given without TISA BOT's system prompt and memory. To fix this, upgrade `agy` to a newer version "
+    "\n\n_(Note from TISA Agent: the `agy` version on this machine does not open the context file, so the last "
+    "answer was given without TISA Agent's system prompt and memory. To fix this, upgrade `agy` to a newer version "
     "(that takes the prompt over stdin), or switch to another brain on the Models page.)_"
 )
 # Bơm stdin theo mẩu bao nhiêu byte. 4096 là kích thước một trang ống dẫn: đủ nhỏ để bên đọc
@@ -766,13 +766,13 @@ def _ghi_stdin(proc, s: str) -> None:
     `buffer.toString("utf8")` trên TỪNG MẨU ống dẫn thay vì dùng bộ giải mã tăng dần: mẩu nào
     kết thúc giữa một ký tự thì mấy byte lẻ thành U+FFFD hết.
 
-    ĐÃ ĐO trên máy này: lớp đọc của TISA BOT KHÔNG dính lỗi đó (test `_gia` cắt byte giữa ký tự,
+    ĐÃ ĐO trên máy này: lớp đọc của TISA Agent KHÔNG dính lỗi đó (test `_gia` cắt byte giữa ký tự,
     chữ vẫn ghép lại nguyên vẹn - `io.TextIOWrapper` dùng bộ giải mã tăng dần đúng chuẩn). Và
     các chữ hỏng chủ repo gửi ("gồm", "hạn", "từng", "đồng bộ") đều là từ trong system prompt
-    của TISA BOT, tức chúng hỏng trên đường VÀO chứ không phải đường ra. Nên bên cắt nhầm là bộ
+    của TISA Agent, tức chúng hỏng trên đường VÀO chứ không phải đường ra. Nên bên cắt nhầm là bộ
     đọc stdin của `agy`.
 
-    TISA BOT không sửa được `agy`, nhưng chỉnh được chỗ mình ĐẶT ranh giới: ghi từng mẩu kết thúc
+    TISA Agent không sửa được `agy`, nhưng chỉnh được chỗ mình ĐẶT ranh giới: ghi từng mẩu kết thúc
     đúng biên ký tự rồi flush. Bên kia đọc bao nhiêu mẩu cũng được, ranh giới nào cũng rơi vào
     giữa hai ký tự trọn vẹn. Ghi thẳng dạng BYTE còn tránh luôn chuyện `\\n` bị dịch thành
     `\\r\\n` trên Windows (chế độ text làm vậy) - prompt tới nơi đúng nguyên văn.
@@ -796,25 +796,25 @@ def _ghi_stdin(proc, s: str) -> None:
 
 
 _CANH_BAO_HONG_DAU = (
-    "\n\n_(Lưu ý của TISA BOT: bản `agy` trên máy này làm hỏng dấu tiếng Việt khi nhận prompt dài "
+    "\n\n_(Lưu ý của TISA Agent: bản `agy` trên máy này làm hỏng dấu tiếng Việt khi nhận prompt dài "
     "(chữ biến thành `�`), và đổi đường gửi cũng không cứu được. Lỗi nằm trong chính CLI, "
-    "TISA BOT không vá được - nâng cấp `agy` lên bản mới, hoặc đổi bộ não khác ở trang Models.)_"
+    "TISA Agent không vá được - nâng cấp `agy` lên bản mới, hoặc đổi bộ não khác ở trang Models.)_"
 )
 _CANH_BAO_HONG_DAU_EN = (
-    "\n\n_(Note from TISA BOT: the `agy` version on this machine breaks Vietnamese diacritics in long prompts "
+    "\n\n_(Note from TISA Agent: the `agy` version on this machine breaks Vietnamese diacritics in long prompts "
     "(letters turn into `�`), and switching the delivery route did not help. The bug is in the CLI itself, "
-    "TISA BOT cannot patch it - upgrade `agy`, or switch to another brain on the Models page.)_"
+    "TISA Agent cannot patch it - upgrade `agy`, or switch to another brain on the Models page.)_"
 )
 _CANH_BAO_DOC_HONG = (
-    "\n\n_(Lưu ý của TISA BOT: `agy` có thử mở file ngữ cảnh nhưng KHÔNG đọc được (thường là do mức "
+    "\n\n_(Lưu ý của TISA Agent: `agy` có thử mở file ngữ cảnh nhưng KHÔNG đọc được (thường là do mức "
     "quyền hoặc sandbox chặn), nên lượt vừa rồi trả lời mà chưa có system prompt và bộ nhớ của "
-    "TISA BOT. `agy` từ bản 1.1.1 nhận prompt qua stdin và TISA BOT tự đo lại đường đó mỗi ngày; muốn "
+    "TISA Agent. `agy` từ bản 1.1.1 nhận prompt qua stdin và TISA Agent tự đo lại đường đó mỗi ngày; muốn "
     "ép ngay thì đặt biến môi trường TISA_AGY_PROMPT_DAI=stdin.)_"
 )
 _CANH_BAO_DOC_HONG_EN = (
-    "\n\n_(Note from TISA BOT: `agy` tried to open the context file but could NOT read it (usually blocked by "
-    "the permission level or sandbox), so the last answer was given without TISA BOT's system prompt and "
-    "memory. `agy` 1.1.1 and later takes the prompt over stdin, and TISA BOT re-measures that route daily; "
+    "\n\n_(Note from TISA Agent: `agy` tried to open the context file but could NOT read it (usually blocked by "
+    "the permission level or sandbox), so the last answer was given without TISA Agent's system prompt and "
+    "memory. `agy` 1.1.1 and later takes the prompt over stdin, and TISA Agent re-measures that route daily; "
     "to force it now, set the environment variable TISA_AGY_PROMPT_DAI=stdin.)_"
 )
 
@@ -832,7 +832,7 @@ def _su_kien_doc_file(ev: dict, ten_ngan: str) -> str:
     "tool_info": {"name": "read_file", "parameters": {"Path": ...}, "output": "1 lines, 34 bytes"}}}`.
     Không có chữ `tool_result` nào, nên MỌI sự kiện nhắc tên file bị tính là "đã thử mà hỏng" và
     mọi lượt đi đường file bị dán câu "KHÔNG đọc được" - trong khi model đọc trọn file. Người
-    dùng thấy cảnh báo, tin rằng TISA BOT quên luật, mà thật ra không quên gì.
+    dùng thấy cảnh báo, tin rằng TISA Agent quên luật, mà thật ra không quên gì.
     """
     if not ten_ngan or ten_ngan not in str(ev):
         return ""
@@ -862,7 +862,7 @@ def _su_kien_doc_file(ev: dict, ten_ngan: str) -> str:
 # Mức quyền
 # ---------------------------------------------------------------------------
 def co_quyen_cho_mode(mode: Optional[str]) -> list[str]:
-    """Ba mức quyền của TISA BOT -> cờ của `agy`. Giá trị lạ về nấc CHẶT NHẤT (fail-closed).
+    """Ba mức quyền của TISA Agent -> cờ của `agy`. Giá trị lạ về nấc CHẶT NHẤT (fail-closed).
 
     Chỉ có `--dangerously-skip-permissions` (tự duyệt mọi tool) và `--sandbox` (siết terminal)
     là thấy trong tài liệu. KHÔNG có nấc "chỉ đọc" tương đương `--approval-mode plan` của Gemini
@@ -1013,16 +1013,16 @@ _AUTH_TTL = 60.0
 
 # ---- Disconnect from the Models page ----
 #
-# `agy` keeps its Google session in the OS keyring, which TISA BOT cannot touch. Until 05/11/2026 the card had no Disconnect
-# button at all for that reason, so an owner whose Google plan ran out had no way to tell TISA BOT "stop using this one"
+# `agy` keeps its Google session in the OS keyring, which TISA Agent cannot touch. Until 05/11/2026 the card had no Disconnect
+# button at all for that reason, so an owner whose Google plan ran out had no way to tell TISA Agent "stop using this one"
 # (owner's report, 05/11/2026). Disconnect now does what it honestly can: it runs the CLI's own sign-out when the
-# binary on this machine lists one in `--help`, and otherwise switches the card off IN TISA BOT (`model.antigravity_off`).
+# binary on this machine lists one in `--help`, and otherwise switches the card off IN TISA Agent (`model.antigravity_off`).
 # The keyring session stays; "Connect again" on the card switches it back on.
 _OFF_KEY = "antigravity_off"
 
 
 def tisa_off() -> bool:
-    """The owner switched this card off in TISA BOT. Read from settings (cached by mtime, so cheap on every call)."""
+    """The owner switched this card off in TISA Agent. Read from settings (cached by mtime, so cheap on every call)."""
     try:
         import config as cfgmod
         return bool((cfgmod.read_settings().get("model") or {}).get(_OFF_KEY))
@@ -1032,8 +1032,8 @@ def tisa_off() -> bool:
 
 def _off_status() -> dict:
     return {"connected": False, "method": "", "email": "", "tisa_off": True,
-            "error": localefmt.chu("Đã ngắt khỏi TISA BOT. Bấm Kết nối lại để dùng tiếp.",
-                                   "Disconnected from TISA BOT. Tap Connect again to use it.")}
+            "error": localefmt.chu("Đã ngắt khỏi TISA Agent. Bấm Kết nối lại để dùng tiếp.",
+                                   "Disconnected from TISA Agent. Tap Connect again to use it.")}
 
 
 def logout_argv() -> Optional[list]:
@@ -1097,14 +1097,14 @@ def auth_status(bo_qua_cache: bool = False) -> dict:
         d = {"connected": True, "method": _METHOD_KEYRING, "email": "", "error": ""}
     else:
         # Nói rõ chuyện ĐÚNG USER (16/08): nhiều người đã đăng nhập agy thành công qua SSH
-        # nhưng bằng user khác (vd root), còn TISA BOT chạy bằng user riêng nên không thấy gì -
-        # "đã cài rồi mà TISA BOT không nhận". Trang Code của dashboard mở shell bằng chính user
-        # của TISA BOT nên đăng nhập ở đó là chắc ăn nhất.
+        # nhưng bằng user khác (vd root), còn TISA Agent chạy bằng user riêng nên không thấy gì -
+        # "đã cài rồi mà TISA Agent không nhận". Trang Code của dashboard mở shell bằng chính user
+        # của TISA Agent nên đăng nhập ở đó là chắc ăn nhất.
         d = {"connected": False, "method": "", "email": "",
-             "error": "Đã cài Antigravity CLI nhưng phiên của TISA BOT chưa đăng nhập. Mở trang "
-                      "Code (Terminal) NGAY TRONG TISA BOT, gõ `agy` rồi làm theo hướng dẫn - "
-                      "phải đăng nhập bằng ĐÚNG user đang chạy TISA BOT; SSH bằng user khác "
-                      "(vd root) đăng nhập xong TISA BOT vẫn không thấy."}
+             "error": "Đã cài Antigravity CLI nhưng phiên của TISA Agent chưa đăng nhập. Mở trang "
+                      "Code (Terminal) NGAY TRONG TISA Agent, gõ `agy` rồi làm theo hướng dẫn - "
+                      "phải đăng nhập bằng ĐÚNG user đang chạy TISA Agent; SSH bằng user khác "
+                      "(vd root) đăng nhập xong TISA Agent vẫn không thấy."}
     _AUTH_CACHE.update(ts=now, val=dict(d))
     return _hien_auth(d)
 
@@ -1114,14 +1114,14 @@ def auth_status(bo_qua_cache: bool = False) -> dict:
 _METHOD_KEYRING = "google (keyring của máy)"
 _AUTH_EN = {
     _METHOD_KEYRING: "google (machine keyring)",
-    "Đã cài Antigravity CLI nhưng phiên của TISA BOT chưa đăng nhập. Mở trang "
-    "Code (Terminal) NGAY TRONG TISA BOT, gõ `agy` rồi làm theo hướng dẫn - "
-    "phải đăng nhập bằng ĐÚNG user đang chạy TISA BOT; SSH bằng user khác "
-    "(vd root) đăng nhập xong TISA BOT vẫn không thấy.":
-        "Antigravity CLI is installed but TISA BOT's session is not signed in. Open the "
-        "Terminal page RIGHT IN TISA BOT, type `agy` and follow the steps - "
-        "you must sign in as the SAME user that runs TISA BOT; signing in over SSH as another user "
-        "(e.g. root) still leaves TISA BOT unable to see it.",
+    "Đã cài Antigravity CLI nhưng phiên của TISA Agent chưa đăng nhập. Mở trang "
+    "Code (Terminal) NGAY TRONG TISA Agent, gõ `agy` rồi làm theo hướng dẫn - "
+    "phải đăng nhập bằng ĐÚNG user đang chạy TISA Agent; SSH bằng user khác "
+    "(vd root) đăng nhập xong TISA Agent vẫn không thấy.":
+        "Antigravity CLI is installed but TISA Agent's session is not signed in. Open the "
+        "Terminal page RIGHT IN TISA Agent, type `agy` and follow the steps - "
+        "you must sign in as the SAME user that runs TISA Agent; signing in over SSH as another user "
+        "(e.g. root) still leaves TISA Agent unable to see it.",
 }
 
 
@@ -1188,13 +1188,13 @@ def auth_status_nen() -> dict:
 def login_huong_dan() -> dict:
     """Hướng dẫn đăng nhập. KHÔNG có nút bấm trên dashboard, và đó là quyết định có lý do.
 
-    `agy` giữ token trong keyring hệ điều hành chứ không phải file, nên TISA BOT không bắc cầu
-    token hộ được như TISA BOT từng làm với Gemini CLI (đường đó đã gỡ). Dựng một nút
+    `agy` giữ token trong keyring hệ điều hành chứ không phải file, nên TISA Agent không bắc cầu
+    token hộ được như TISA Agent từng làm với Gemini CLI (đường đó đã gỡ). Dựng một nút
     "Đăng nhập" rồi bên dưới không làm gì được thì tệ hơn là nói thẳng phải gõ một lệnh.
 
     Điểm sáng cho người chạy VPS: `agy` tự nhận biết phiên từ xa và IN RA một đường link để mở
     trên máy có trình duyệt, nên không cần màn hình ở phía máy chủ. Nhận biết đó dựa vào biến
-    `SSH_CONNECTION`; terminal của TISA BOT là pty ngay trên máy chủ nên trước 0.55.46 không có
+    `SSH_CONNECTION`; terminal của TISA Agent là pty ngay trên máy chủ nên trước 0.55.46 không có
     biến này và `agy` rơi vào luồng "trình duyệt cùng máy" - in link xong nằm chờ một cổng
     loopback mà trình duyệt ở máy khác không với tới, không hỏi mã, không báo lỗi (sự cố
     05/09). Nay `terminal._env` đặt biến đó khi máy chủ không có màn hình, nên luồng dán mã
@@ -1204,17 +1204,17 @@ def login_huong_dan() -> dict:
         "cai": lenh_cai(),
         "dang_nhap": "agy",
         "ghi_chu": localefmt.chu(
-            "Dùng trang Terminal (nhóm Năng lực) NGAY TRONG TISA BOT - nó mở shell bằng đúng user "
-            "đang chạy TISA BOT, đăng nhập ở đó là TISA BOT nhận liền. (SSH bằng user khác, "
-            "vd root, đăng nhập xong TISA BOT vẫn không thấy - đây là lý do hay gặp nhất "
+            "Dùng trang Terminal (nhóm Năng lực) NGAY TRONG TISA Agent - nó mở shell bằng đúng user "
+            "đang chạy TISA Agent, đăng nhập ở đó là TISA Agent nhận liền. (SSH bằng user khác, "
+            "vd root, đăng nhập xong TISA Agent vẫn không thấy - đây là lý do hay gặp nhất "
             "của cảnh 'cài rồi mà không nhận'.) Gõ `agy`: nó in ra một đường link. Mở "
             "link đó trên máy của bạn, đăng nhập Google xong trình duyệt nhảy sang một "
             "địa chỉ localhost báo không mở được - đó là bước ĐÚNG, copy nguyên địa "
             "chỉ trên thanh URL rồi dán ngược vào terminal và Enter. Chỉ phải làm một "
             "lần.",
-            "Use the Terminal page RIGHT IN TISA BOT - it opens a shell as the same user "
-            "running TISA BOT, so signing in there is picked up right away. (Signing in over SSH as another user, "
-            "e.g. root, still leaves TISA BOT unable to see it - the most common reason "
+            "Use the Terminal page RIGHT IN TISA Agent - it opens a shell as the same user "
+            "running TISA Agent, so signing in there is picked up right away. (Signing in over SSH as another user, "
+            "e.g. root, still leaves TISA Agent unable to see it - the most common reason "
             "for 'installed but not recognized'.) Type `agy`: it prints a link. Open "
             "that link on your own machine; after the Google sign-in the browser jumps to a "
             "localhost address that fails to load - that is the CORRECT step, copy the whole "
@@ -1223,15 +1223,15 @@ def login_huong_dan() -> dict:
         "cuu_ho": localefmt.chu(
             "Nếu terminal không hiện chỗ dán (bản `agy` cũ): mở thêm một phiên terminal "
             "rồi chạy curl \"<địa chỉ localhost vừa copy>\" - cổng đó đang mở ngay "
-            "trên máy chạy TISA BOT nên mã về đúng chỗ.",
+            "trên máy chạy TISA Agent nên mã về đúng chỗ.",
             "If the terminal shows no place to paste (older `agy`): open another terminal session "
             "and run curl \"<the localhost address you copied>\" - that port is open right "
-            "on the machine running TISA BOT, so the code lands in the right place."),
+            "on the machine running TISA Agent, so the code lands in the right place."),
     }
 
 
 # ---------------------------------------------------------------------------
-# MCP: đấu hub của TISA BOT vào CLI
+# MCP: đấu hub của TISA Agent vào CLI
 # ---------------------------------------------------------------------------
 # ĐO NGÀY 2026-08-22, bằng nguồn cấp 1 chứ không phải suy từ tài liệu bên thứ ba: tài liệu MCP
 # chính chủ của Antigravity, tài liệu di trú Gemini CLI → Antigravity của Google, và hai issue
@@ -1241,10 +1241,10 @@ def login_huong_dan() -> dict:
 #
 # Kết quả lật ngược cả hai bản trước. Bản 0.30.0 đoán
 # `.antigravity/mcp.json` + `.antigravity/settings.json`; bản 0.33.x thêm `.agents/mcp_config.json`
-# rồi ghi vào CHANGELOG là "Antigravity giờ dùng được tool của TISA BOT". Cả ba lần đều KHÔNG chạy,
+# rồi ghi vào CHANGELOG là "Antigravity giờ dùng được tool của TISA Agent". Cả ba lần đều KHÔNG chạy,
 # vì có tới hai chỗ sai chồng lên nhau và cả hai đều hỏng lặng lẽ:
 #
-# 1. SAI TÊN KHOÁ. TISA BOT ghi `{"httpUrl": ...}` - đó là schema của **Gemini CLI**, chép nguyên từ
+# 1. SAI TÊN KHOÁ. TISA Agent ghi `{"httpUrl": ...}` - đó là schema của **Gemini CLI**, chép nguyên từ
 #    `_apply_gemini_hub`. `agy` đọc khoá `serverUrl` (tài liệu chính chủ, và issue #71 của
 #    google-antigravity/antigravity-cli dán đúng cấu hình chạy được). Tài liệu di trú Gemini →
 #    Antigravity nói thẳng: `url` được ĐỔI TÊN thành `serverUrl`. Entry không có khoá nào `agy`
@@ -1259,11 +1259,11 @@ def login_huong_dan() -> dict:
 #    workspace để bản nào vá xong issue đó thì tự có luôn cách ly theo brain.
 #
 # Đánh đổi của việc phải ghi vào HOME, nói thẳng ra chứ không giấu: file đó là của NGƯỜI DÙNG và
-# dùng chung với Antigravity IDE, nên (a) IDE cũng sẽ nhìn thấy tool của TISA BOT, (b) hai brain
+# dùng chung với Antigravity IDE, nên (a) IDE cũng sẽ nhìn thấy tool của TISA Agent, (b) hai brain
 # chạy `agy` cùng lúc thì brain sau ghi đè header `X-TISA-Vault` của brain trước. Bên Codex chỗ
 # này chữa bằng override argv (`mcp_hub.codex_vault_override`); ở đây chưa đo được `agy` có cờ
 # tương đương nên `_build_args` hỏi `co_co("--mcp-config")` rồi mới truyền - có thì hết race,
-# không có thì vẫn chạy như cũ. Ai không muốn TISA BOT đụng HOME thì đặt TISA_AGY_MCP_HOME=0.
+# không có thì vẫn chạy như cũ. Ai không muốn TISA Agent đụng HOME thì đặt TISA_AGY_MCP_HOME=0.
 
 # Hai đường ĐOÁN của các bản trước. Không còn ghi vào nữa, nhưng phải DỌN: chúng chứa hub token
 # và nằm trong brain, mà brain thì có đường sao lưu git đẩy lên remote của người dùng.
@@ -1279,11 +1279,11 @@ def hub_entry(url: str, headers: Optional[dict] = None) -> dict:
     qua, còn thiếu khoá thì server câm luôn, nên chọn phía thừa.
 
     KHÔNG có `httpUrl`/`trust`/`timeout`: cả ba là của Gemini CLI, và chính `httpUrl` là thứ đã
-    làm bộ não này chạy suốt mấy bản mà không có lấy một tool nào của TISA BOT.
+    làm bộ não này chạy suốt mấy bản mà không có lấy một tool nào của TISA Agent.
 
     Cửa thoát `TISA_AGY_MCP_KEY=serverUrl|url` cho ai gặp một bản `agy` khó tính từ chối entry
     có khoá lạ. Đây là chỗ KHÔNG đo được trên máy dựng bản này (mạng bị chặn không tải nổi
-    binary), nên phải có một cái lẫy thay vì bắt người dùng chờ bản sau - file cấu hình bị TISA BOT
+    binary), nên phải có một cái lẫy thay vì bắt người dùng chờ bản sau - file cấu hình bị TISA Agent
     ghi đè mỗi lượt chat, sửa tay không giữ được.
     """
     khoa = (os.environ.get("TISA_AGY_MCP_KEY") or "").strip()
@@ -1312,7 +1312,7 @@ def _duong_mcp_home() -> list[Path]:
 
 
 def duong_mcp(vault_root=None) -> list[Path]:
-    """Mọi file cấu hình MCP TISA BOT ghi cho `agy`, HOME trước rồi tới workspace."""
+    """Mọi file cấu hình MCP TISA Agent ghi cho `agy`, HOME trước rồi tới workspace."""
     ds = _duong_mcp_home()
     if vault_root:
         try:
@@ -1349,7 +1349,7 @@ def _write_one_mcp(p: Path, hub: Optional[dict], delete_when_empty: bool) -> boo
         cu["mcpServers"] = servers
     else:
         cu.pop("mcpServers", None)
-    # Chỉ xoá file khi ĐÓ LÀ FILE CỦA TISA BOT (hai đường đoán cũ) và không còn gì trong đó. File
+    # Chỉ xoá file khi ĐÓ LÀ FILE CỦA TISA Agent (hai đường đoán cũ) và không còn gì trong đó. File
     # HOME là của người dùng, không bao giờ xoá - cùng lắm để lại `{}`, vẫn là JSON hợp lệ.
     if delete_when_empty and not cu:
         try:
@@ -1368,7 +1368,7 @@ def _write_one_mcp(p: Path, hub: Optional[dict], delete_when_empty: bool) -> boo
 
 
 def ghi_mcp_settings(vault_root, hub: Optional[dict]) -> Optional[str]:
-    """Đấu hub của TISA BOT vào `agy`: ghi entry `tisa` vào cấu hình HOME + workspace.
+    """Đấu hub của TISA Agent vào `agy`: ghi entry `tisa` vào cấu hình HOME + workspace.
 
     `hub=None` (hub tắt) → GỠ entry `tisa` khỏi mọi chỗ, giữ nguyên MCP người dùng tự thêm.
     Trả về đường dẫn file ĐẦU TIÊN ghi được (file HOME - chỗ `agy` thật sự nạp), None nếu không
@@ -1525,8 +1525,8 @@ class AntigravityCLI:
         return self.cli_path is not None
 
     def engine_env(self):
-        """The environment agy starts with: the server's own without TISA BOT's secrets (child_env, after
-        Harness2#37), so an `env` agy's shell prints never shows the admin password or a TISA BOT token."""
+        """The environment agy starts with: the server's own without TISA Agent's secrets (child_env, after
+        Harness2#37), so an `env` agy's shell prints never shows the admin password or a TISA Agent token."""
         base = child_env.for_engine()
         try:   # what agy's shell leaves running is adopted after the turn (tien_trinh_nen.ENV_MARK)
             import tien_trinh_nen
@@ -1595,7 +1595,7 @@ class AntigravityCLI:
                 args += ["--add-dir", str(d)]
         args += list(them or [])
         # Trần thời gian của CHÍNH `agy` trong print mode, mặc định 5 phút. Không đặt thì việc
-        # nền dài bị chính CLI cắt ở phút thứ 5 trong khi TISA BOT còn ngồi đợi tới 15 - và cắt kiểu
+        # nền dài bị chính CLI cắt ở phút thứ 5 trong khi TISA Agent còn ngồi đợi tới 15 - và cắt kiểu
         # đó trả về câu trả lời dở dang chứ không báo lỗi, nên rất khó đoán ra.
         if co_co("--print-timeout"):
             cap = self.turn_cap()
@@ -1634,10 +1634,10 @@ class AntigravityCLI:
             yield {"type": "error",
                    "content": localefmt.chu(
                        f"Không tìm thấy Antigravity CLI (`agy`). Cài một lần trên máy "
-                       f"chạy TISA BOT:\n\n`{lenh_cai()}`\n\nRồi gõ `agy` một lần để đăng "
+                       f"chạy TISA Agent:\n\n`{lenh_cai()}`\n\nRồi gõ `agy` một lần để đăng "
                        f"nhập Google.",
                        f"Antigravity CLI (`agy`) not found. Install it once on the machine "
-                       f"running TISA BOT:\n\n`{lenh_cai()}`\n\nThen type `agy` once to sign "
+                       f"running TISA Agent:\n\n`{lenh_cai()}`\n\nThen type `agy` once to sign "
                        f"in to Google.")}
             return
         self.resumable = False
@@ -1678,7 +1678,7 @@ class AntigravityCLI:
         # Lượt đi stdin là lượt CÓ THỂ HỎNG rồi thử lại, nên giữ lỗi của nó lại thay vì bắn ngay
         # ra màn hình. Chủ repo đã thấy đúng cảnh ngược lại: hai bong bóng đỏ "Error: empty
         # prompt" và "thoát với mã 1" hiện lên, rồi mới tới câu trả lời - người dùng không có
-        # cách nào biết cái đỏ đó TISA BOT đã tự xử xong.
+        # cách nào biết cái đỏ đó TISA Agent đã tự xử xong.
         # `giu_loi=True` cho MỌI đường, kể cả đường file. Trước 0.55.x chỗ này truyền
         # `giu_loi=(duong != "file")`, và nó đẻ ra lỗi kép: đường file vừa bắn lỗi ra ngay tại
         # chỗ, vừa gom vào `cac_loi` để nhánh `else` cuối hàm bắn ra LẦN NỮA - người dùng nhận
@@ -1686,7 +1686,7 @@ class AntigravityCLI:
         # một chỗ phát lỗi, mà lượt thử lại bên dưới cũng không bị lộ câu lỗi của lượt hỏng.
         async for ev in self._mot_luot(full, prompt, duong, ket, giu_loi=True):
             yield ev
-        # Model đã khoá mức nghĩ mà TISA BOT còn kèm `--effort`: `agy` chết ngay lúc đọc cờ (xem
+        # Model đã khoá mức nghĩ mà TISA Agent còn kèm `--effort`: `agy` chết ngay lúc đọc cờ (xem
         # `model_khoa_effort`). Bỏ cờ rồi chạy lại NGAY trong lượt này - người dùng vẫn nhận
         # câu trả lời, chỉ mất phần độ sâu mà chính tên model đã ấn định sẵn.
         if self.effort and any(_la_loi_xung_effort(x) for x in ket.get("cac_loi") or []):
@@ -1744,7 +1744,7 @@ class AntigravityCLI:
         # Hình dạng thứ BA của "prompt không tới nơi", tinh vi hơn hai cái trên vì nó vẫn trả lời
         # trôi chảy: prompt tới nơi nhưng HỎNG DẤU. Chủ repo báo 2026-08-13 kèm ảnh - chữ trong
         # câu trả lời thành "gm", "hn", mỗi ký tự tiếng Việt 3 byte hoá 3 dấu U+FFFD.
-        # Đó là bên đọc cắt mẩu ống dẫn giữa một ký tự rồi giải mã từng mẩu rời. TISA BOT không sửa
+        # Đó là bên đọc cắt mẩu ống dẫn giữa một ký tự rồi giải mã từng mẩu rời. TISA Agent không sửa
         # được `agy`, nhưng phát hiện được: U+FFFD gần như không bao giờ xuất hiện trong câu trả
         # lời lành lặn.
         _hong_dau = "�" in (ket.get("text") or "")
@@ -1769,7 +1769,7 @@ class AntigravityCLI:
         else:
             for _l in ket.get("cac_loi") or []:      # không thử lại thì phải đưa lỗi ra
                 # Gãy tạm thời mà thử lại hết nhịp vẫn không xong: người dùng cần biết ĐÂY LÀ
-                # LỖI PHÍA GOOGLE và TISA BOT đã tự thử lại rồi, chứ không phải một câu tiếng Anh
+                # LỖI PHÍA GOOGLE và TISA Agent đã tự thử lại rồi, chứ không phải một câu tiếng Anh
                 # sáu dòng nghe như mình cấu hình sai (chủ repo gửi đúng ảnh đó, 2026-09-08).
                 if _la_het_gio_luot(_l):
                     _noi = _cau_bao_het_gio(_l, self.turn_cap())
@@ -1781,7 +1781,7 @@ class AntigravityCLI:
         text = ket.get("text") or ""
         if text:
             # Không nuốt chuyện này: trả lời mà thiếu system prompt thì vẫn trôi chảy, người dùng
-            # không tài nào nhận ra TISA BOT vừa quên hết luật và bộ nhớ của mình. Đó đúng là kiểu
+            # không tài nào nhận ra TISA Agent vừa quên hết luật và bộ nhớ của mình. Đó đúng là kiểu
             # sai âm thầm mà file này viết ra để tránh. Nhưng chỉ nói khi BIẾT CHẮC - dán một câu
             # cảnh báo vào mọi lượt vì không đo được cũng là một kiểu nói sai.
             if ket.get("biet_doc_hay_khong", True) and not ket.get("doc_duoc", True):
@@ -1790,7 +1790,7 @@ class AntigravityCLI:
                       file=sys.stderr)
                 text += (localefmt.chu(_CANH_BAO_DOC_HONG, _CANH_BAO_DOC_HONG_EN) if ket.get("da_thu_doc")
                          else localefmt.chu(_CANH_BAO_CHUA_DOC, _CANH_BAO_CHUA_DOC_EN))
-            # Đổi đường rồi mà chữ vẫn hỏng dấu: hết cách trong tầm TISA BOT. Nói thẳng, đừng để
+            # Đổi đường rồi mà chữ vẫn hỏng dấu: hết cách trong tầm TISA Agent. Nói thẳng, đừng để
             # người dùng ngồi đoán xem mình gõ sai hay máy hỏng.
             elif "�" in text:
                 print("[antigravity] câu trả lời vẫn còn ký tự hỏng sau khi đổi đường",
@@ -1834,12 +1834,12 @@ class AntigravityCLI:
                 yield {"type": "error",
                        "content": localefmt.chu(
                            f"Không ghi được file ngữ cảnh cho Antigravity CLI "
-                           f"({type(e).__name__}: {e}). Prompt của TISA BOT dài hơn trần "
+                           f"({type(e).__name__}: {e}). Prompt của TISA Agent dài hơn trần "
                            f"dòng lệnh của hệ điều hành nên phải đi qua file. Kiểm tra "
                            f"quyền ghi của thư mục state, hoặc đổi bộ não khác ở trang "
                            f"Models.",
                            f"Could not write the context file for Antigravity CLI "
-                           f"({type(e).__name__}: {e}). TISA BOT's prompt is longer than the operating "
+                           f"({type(e).__name__}: {e}). TISA Agent's prompt is longer than the operating "
                            f"system's command-line limit, so it must go through a file. Check "
                            f"write permission on the state folder, or switch to another brain on the "
                            f"Models page.")}
@@ -1851,7 +1851,7 @@ class AntigravityCLI:
                 them_args = ["--add-dir", str(Path(tep_ngu_canh).parent)]
         # Không nối mạch cũ khi đi đường file: lịch sử phía CLI còn nguyên câu "đọc file X" của
         # lượt trước, mà file đó đã bị xoá cuối lượt trước - model đi mở lại là tốn một vòng tool
-        # để nhận lỗi. Nối mạch cũng chẳng tiết kiệm được gì vì TISA BOT gửi lại đủ ngữ cảnh mỗi lượt.
+        # để nhận lỗi. Nối mạch cũng chẳng tiết kiệm được gì vì TISA Agent gửi lại đủ ngữ cảnh mỗi lượt.
         qua_stdin = duong.startswith("stdin")
         args = self._build_args(None if qua_stdin else prompt_argv,
                                 noi_mach=(duong != "file"), them=them_args,
@@ -2096,7 +2096,7 @@ class AntigravityCLI:
                    biet_doc_hay_khong=(duong != "file") or (co_stream and co_json))
 
     def _doi_su_kien(self, ev: dict, cac_manh: list, chan: Optional[dict] = None) -> list:
-        """Một dòng NDJSON của `agy` -> 0..n sự kiện theo hợp đồng của TISA BOT.
+        """Một dòng NDJSON của `agy` -> 0..n sự kiện theo hợp đồng của TISA Agent.
 
         CHƯA ĐO được tên trường thật, nên nhận rộng: gom mọi hình dạng "có chữ để hiện" mà một
         stream sự kiện hay dùng. Dòng lạ hoàn toàn thì giữ nguyên làm chữ ở cuối hàm - mất công
@@ -2113,10 +2113,10 @@ class AntigravityCLI:
                 return [{"type": "error",
                          "content": localefmt.chu(
                              "Antigravity CLI chưa đăng nhập. Mở terminal trên máy chạy "
-                             "TISA BOT, gõ `agy` rồi làm theo hướng dẫn (qua SSH thì nó in "
+                             "TISA Agent, gõ `agy` rồi làm theo hướng dẫn (qua SSH thì nó in "
                              "ra một link để mở trên máy bạn).",
                              "Antigravity CLI is not signed in. Open a terminal on the machine running "
-                             "TISA BOT, type `agy` and follow the steps (over SSH it prints "
+                             "TISA Agent, type `agy` and follow the steps (over SSH it prints "
                              "a link to open on your own machine).")}]
             if not loi:
                 loi = localefmt.chu(f"Antigravity CLI thoát với mã {ev.get('_exit')}.",
@@ -2160,7 +2160,7 @@ class AntigravityCLI:
         #    "step_index":2,"tool_info":{"name":...,"parameters":{...}}}
         # Nhánh `tool_use/tool_call/tool` bên dưới chỉ khớp khi loại nằm ở tầng ngoài, hình
         # dạng CLI thật không dùng - nên trước bản này mọi lần agy gọi công cụ đều rơi vào hư
-        # không: khung chat không vẽ được tiến trình nào, và `co_tool` không bật lên nên TISA BOT
+        # không: khung chat không vẽ được tiến trình nào, và `co_tool` không bật lên nên TISA Agent
         # tưởng lượt đó chưa đụng gì bên ngoài và cho phép chạy lại.
         if str(ev.get("step_type") or "").lower() == "tool":
             # `state` đi ACTIVE rồi DONE cho CÙNG một `step_index`, nên phải đếm theo index
@@ -2207,9 +2207,9 @@ class AntigravityCLI:
             if _la_loi_chua_dang_nhap(tin):
                 return [{"type": "error",
                          "content": localefmt.chu("Antigravity CLI chưa đăng nhập. Gõ `agy` một lần trên máy "
-                                                  "chạy TISA BOT.",
+                                                  "chạy TISA Agent.",
                                                   "Antigravity CLI is not signed in. Type `agy` once on the machine "
-                                                  "running TISA BOT.")}]
+                                                  "running TISA Agent.")}]
             if str(ev.get("severity") or "error") == "warning":
                 return []
             return [{"type": "error", "content": tin[:1500]}]
@@ -2288,7 +2288,7 @@ def unwrap_mcp_call(name: str, params: dict) -> tuple[str, dict]:
          "Arguments": {"name": "tisa_workflow", "args": {"op": "runs"}},
          "toolAction": "Calling tisa_workflow", "toolSummary": "List workflow runs"}
 
-    and TISA BOT's hub wraps once more behind `tisa_run_tool` (the lazy tool tier). Shown as is, the
+    and TISA Agent's hub wraps once more behind `tisa_run_tool` (the lazy tool tier). Shown as is, the
     chat read "call_mcp_tool" for every hub call and nothing else. The model's own `toolSummary`
     rides along so the step label stays readable. Anything else comes back untouched.
     """
@@ -2387,9 +2387,9 @@ def kiem_tra_nhanh(timeout: float = 60.0) -> dict:
         if _la_loi_chua_dang_nhap(_ra) or "select login method" in _ra.lower():
             return {"ok": False,
                     "error": localefmt.chu("Chưa đăng nhập - CLI đang đứng ở màn chọn cách đăng nhập. Mở "
-                                           "terminal trên máy chạy TISA BOT, gõ `agy` rồi làm theo hướng dẫn.",
+                                           "terminal trên máy chạy TISA Agent, gõ `agy` rồi làm theo hướng dẫn.",
                                            "Not signed in - the CLI is waiting at the sign-in method menu. Open a "
-                                           "terminal on the machine running TISA BOT, type `agy` and follow the steps.")}
+                                           "terminal on the machine running TISA Agent, type `agy` and follow the steps.")}
         return {"ok": False, "error": localefmt.chu("Antigravity CLI không trả lời kịp.",
                                                     "Antigravity CLI did not answer in time.")}
     except Exception as e:
@@ -2398,8 +2398,8 @@ def kiem_tra_nhanh(timeout: float = 60.0) -> dict:
     if r.returncode != 0:
         loi = (r.stderr or out or "").strip()
         if _la_loi_chua_dang_nhap(loi):
-            return {"ok": False, "error": localefmt.chu("Chưa đăng nhập. Gõ `agy` một lần trên máy chạy TISA BOT.",
-                                                        "Not signed in. Type `agy` once on the machine running TISA BOT.")}
+            return {"ok": False, "error": localefmt.chu("Chưa đăng nhập. Gõ `agy` một lần trên máy chạy TISA Agent.",
+                                                        "Not signed in. Type `agy` once on the machine running TISA Agent.")}
         return {"ok": False, "error": loi[:400] or localefmt.chu(f"Thoát mã {r.returncode}",
                                                                  f"Exit code {r.returncode}")}
     if not out:

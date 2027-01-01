@@ -5,9 +5,9 @@ OpenRouter...), so the sheet does not repeat the card: it names the ACCOUNT that
 the card's other accounts (a plan card's sign-ins, an API card's keys) to switch to in one tap.
 
 For an API key it also shows money: the balance the provider reports where its API gives one with an ordinary key
-(OpenRouter, DeepSeek), and what TISA BOT itself measured spending on that card today and this month (usage_store, an
+(OpenRouter, DeepSeek), and what TISA Agent itself measured spending on that card today and this month (usage_store, an
 estimate from the price table for providers that send no bill). Providers with no balance API get a link to their
-own billing page instead of a number TISA BOT would have to make up.
+own billing page instead of a number TISA Agent would have to make up.
 
 Pure parts (reordering, key tails, spending sums, reading the providers' replies) are tested without a network.
 """
@@ -32,7 +32,7 @@ BALANCE_URL = {
     "deepseek": "https://platform.deepseek.com/usage",
     "ollama": "https://ollama.com/settings",
 }
-# Cards whose balance TISA BOT reads from the provider (see `balance`).
+# Cards whose balance TISA Agent reads from the provider (see `balance`).
 HAS_BALANCE = ("openrouter", "deepseek")
 
 BALANCE_TTL = 60.0          # one read a minute per key at most: the sheet asks each time it opens
@@ -58,7 +58,7 @@ def move_first(items: list, account_id: str) -> list:
 
 
 def spend(days: dict, provider: str, today: str) -> dict:
-    """{"today", "month"} in USD that TISA BOT measured on one card. `days` is usage_store's {"YYYY-MM-DD": {"provider|model":
+    """{"today", "month"} in USD that TISA Agent measured on one card. `days` is usage_store's {"YYYY-MM-DD": {"provider|model":
     {"cost"...}}}; a cost it could not price counts as 0."""
     pre = str(provider or "") + "|"
     month = str(today or "")[:7]

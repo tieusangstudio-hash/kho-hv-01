@@ -33,7 +33,7 @@ def cfg():
 def board(method, path, body=None):
     c = cfg()
     if not c.get("BOARD_TOKEN"):
-        raise RuntimeError("Chưa có mã bảng. Mở TISA BOT một lần để bộ cài hoàn tất.")
+        raise RuntimeError("Chưa có mã bảng. Mở TISA Agent một lần để bộ cài hoàn tất.")
     url = (c.get("BOARD_URL") or "http://127.0.0.1:7788").rstrip("/") + path
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -42,7 +42,7 @@ def board(method, path, body=None):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.URLError as e:
-        raise RuntimeError("Không gọi được bảng giao việc. TISA BOT có đang mở không? (%s)" % e)
+        raise RuntimeError("Không gọi được bảng giao việc. TISA Agent có đang mở không? (%s)" % e)
 
 
 def _slug(text, limit=34):

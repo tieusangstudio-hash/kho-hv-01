@@ -11,7 +11,7 @@
 > 1️⃣ ✅ Có, đọc giúp em (em chỉ đọc, không sửa gì)
 > 2️⃣ Không, anh/chị tự kể nhanh
 
-**Cách gửi bộ demo (bắt buộc đúng y):** ghi đường dẫn THƯ MỤC trong dấu code, tính từ gốc Bộ Não: `skills/tisa-thiet-ke-thuong-hieu/demo/`. Khung chat TISA BOT thấy đường dẫn thư mục thì hiện thẻ đủ 13 ảnh + tệp PDF, có nút "Tải tất cả". Không ghi tên từng ảnh lẻ (`trang-01.jpg`): ghi tên lẻ thì chỉ hiện 1 ảnh. Không ghi thêm đường dẫn nào khác trong cùng tin (thẻ gộp lẫn tệp khác). Học viên gõ "xem demo" sau đó: gửi lại đúng dòng đường dẫn thư mục ấy, rồi hỏi lại câu đọc Bộ Não.
+**Cách gửi bộ demo (bắt buộc đúng y):** ghi đường dẫn THƯ MỤC trong dấu code, tính từ gốc Bộ Não: `skills/tisa-thiet-ke-thuong-hieu/demo/`. Khung chat TISA Agent thấy đường dẫn thư mục thì hiện thẻ đủ 13 ảnh + tệp PDF, có nút "Tải tất cả". Không ghi tên từng ảnh lẻ (`trang-01.jpg`): ghi tên lẻ thì chỉ hiện 1 ảnh. Không ghi thêm đường dẫn nào khác trong cùng tin (thẻ gộp lẫn tệp khác). Học viên gõ "xem demo" sau đó: gửi lại đúng dòng đường dẫn thư mục ấy, rồi hỏi lại câu đọc Bộ Não.
 
 ## Chọn công ty
 Bộ não có thư mục `cong-ty/`: liệt kê các công ty (đọc `cong-ty/<tên>/cong-ty.json` lấy tên, ngành) + 1 dòng "Học Viện TISA (hồ sơ chính)" nếu `01-ho-so/` có dữ liệu. Hỏi:

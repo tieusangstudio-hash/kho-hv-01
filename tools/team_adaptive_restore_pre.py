@@ -4,7 +4,7 @@
     python tools/team_adaptive_restore_pre.py --to 0.154.0 --yes
     python tools/team_adaptive_restore_pre.py --to 0.154.0 --state-dir /duong/dan/state --yes
 
-CHẠY KHI TISA BOT ĐÃ TẮT. `--to X` đưa mọi kho mà mốc X và các mốc SAU X đụng tới về trạng thái ngay trước khi mã X chạy lần
+CHẠY KHI TISA Agent ĐÃ TẮT. `--to X` đưa mọi kho mà mốc X và các mốc SAU X đụng tới về trạng thái ngay trước khi mã X chạy lần
 đầu. Danh sách kho theo mốc nằm ở bảng `MILESTONES`; thêm mốc mới là thêm dòng, không sửa luồng. Mỗi dòng là một trong
 ba cách:
 - `snapshot`: kho về `<tên>.pre-<mốc>` mà mã mốc đó tạo một lần lúc nâng. Kho đã được nâng (có dấu của mốc) mà thiếu
@@ -279,9 +279,9 @@ def _rename_back(src: Path, aside: Path) -> str:
 
 
 def _hint(ex: Exception) -> str:
-    """File bị tiến trình khác giữ (thường là TISA BOT chưa tắt hẳn): nói thẳng cách sửa."""
+    """File bị tiến trình khác giữ (thường là TISA Agent chưa tắt hẳn): nói thẳng cách sửa."""
     if isinstance(ex, PermissionError) or getattr(ex, "winerror", None) == 32 or "locked" in str(ex).lower():
-        return " (file đang bị tiến trình khác giữ: TISA BOT còn chạy? Tắt hẳn TISA BOT rồi chạy lại)"
+        return " (file đang bị tiến trình khác giữ: TISA Agent còn chạy? Tắt hẳn TISA Agent rồi chạy lại)"
     return ""
 
 
@@ -383,12 +383,12 @@ def describe(p: dict, to: str) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Khôi phục các kho team-adaptive về trước một mốc (chạy khi TISA BOT đã tắt).")
+    ap = argparse.ArgumentParser(description="Khôi phục các kho team-adaptive về trước một mốc (chạy khi TISA Agent đã tắt).")
     ap.add_argument("--to", required=True, choices=sorted(MILESTONES, key=_ver),
                     help="mốc cần về trước (vd 0.154.0)")
     ap.add_argument("--state-dir", default=os.environ.get("TISA_STATE_DIR", ""),
-                    help="thư mục state của TISA BOT (mặc định TISA_STATE_DIR)")
-    ap.add_argument("--yes", action="store_true", help="xác nhận TISA BOT đã tắt và chấp nhận mất thay đổi sau lúc nâng")
+                    help="thư mục state của TISA Agent (mặc định TISA_STATE_DIR)")
+    ap.add_argument("--yes", action="store_true", help="xác nhận TISA Agent đã tắt và chấp nhận mất thay đổi sau lúc nâng")
     a = ap.parse_args(argv)
     if not a.state_dir:
         print("Thiếu --state-dir (hay biến TISA_STATE_DIR).", file=sys.stderr)
@@ -399,7 +399,7 @@ def main(argv=None) -> int:
         return 1
     if not a.yes:
         print(describe(p, a.to))
-        print("Chưa ghi gì. Tắt TISA BOT trước, rồi chạy lại với --yes.", file=sys.stderr)
+        print("Chưa ghi gì. Tắt TISA Agent trước, rồi chạy lại với --yes.", file=sys.stderr)
         return 2
     res = restore(a.state_dir, a.to)
     if not res["ok"]:

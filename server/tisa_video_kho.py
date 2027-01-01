@@ -310,7 +310,7 @@ def xoa_thiet_lap(goc: Path, tid: str) -> None:
 
 # ------------------------------------------------------------------ lấy từ Google Drive đã nối (thư mục riêng cũng được)
 def tai_drive_da_noi(fid: str, dich: Path, bao: Optional[Callable[[str], None]] = None) -> Optional[int]:
-    """Lấy một thư mục (kể cả thư mục con) hoặc một tệp bằng kết nối Google Drive chung của TISA BOT (trang Google Drive).
+    """Lấy một thư mục (kể cả thư mục con) hoặc một tệp bằng kết nối Google Drive chung của TISA Agent (trang Google Drive).
     None = chưa nối, hoặc tài khoản đang nối không mở được mục này: nơi gọi thử đường link công khai."""
     try:
         import tisa_drive as D
@@ -403,7 +403,7 @@ def tai_thu_muc_drive(fid: str, dich: Path, bao: Optional[Callable[[str], None]]
 
 # ------------------------------------------------------------------ Nguồn tư liệu B-roll nối từ ngoài kho
 # Chủ máy chọn một thư mục trên máy (kể cả thư mục Google Drive đã đồng bộ) hoặc dán link thư mục Drive công khai.
-# Thư mục trên máy: TISA BOT chỉ ĐỌC tại chỗ, không chép, không xoá tệp gốc. Link Drive: tải về _kho/nguon/<id>/tep/.
+# Thư mục trên máy: TISA Agent chỉ ĐỌC tại chỗ, không chép, không xoá tệp gốc. Link Drive: tải về _kho/nguon/<id>/tep/.
 # Chỉ mục: _kho/nguon.json [{id, loai, ten, duong|link, the[], so, quet_luc, dang, loi, bo[]}] và _kho/nguon/<id>.json (các mục).
 # Mục có id "n…", tep "ng/<id nguồn>/<đường tương đối>", anh_nho nằm ở _kho/broll/nho-n….jpg.
 NGUON_TOI_DA = 3000
@@ -646,12 +646,12 @@ def _an_muc_nguon(goc: Path, mid: str) -> None:
 
 
 def chon_thu_muc_may() -> str:
-    """Mở hộp chọn thư mục của hệ điều hành trên máy chạy TISA BOT. Trả "" nếu bấm Huỷ."""
+    """Mở hộp chọn thư mục của hệ điều hành trên máy chạy TISA Agent. Trả "" nếu bấm Huỷ."""
     import subprocess
     import sys
     if sys.platform == "darwin":
         r = subprocess.run(["osascript", "-e", 'tell application "System Events" to activate', "-e",
-                            'POSIX path of (choose folder with prompt "Chọn thư mục B-roll cho TISA BOT")'],
+                            'POSIX path of (choose folder with prompt "Chọn thư mục B-roll cho TISA Agent")'],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         if r.returncode != 0:
             if "-128" in (r.stderr or ""):
@@ -660,7 +660,7 @@ def chon_thu_muc_may() -> str:
         return r.stdout.strip()
     if os.name == "nt":
         ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;Add-Type -AssemblyName System.Windows.Forms;$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
-              "$d.Description='Chọn thư mục B-roll cho TISA BOT';if($d.ShowDialog() -eq 'OK'){[Console]::Out.Write($d.SelectedPath)}")
+              "$d.Description='Chọn thư mục B-roll cho TISA Agent';if($d.ShowDialog() -eq 'OK'){[Console]::Out.Write($d.SelectedPath)}")
         r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return (r.stdout or "").strip()

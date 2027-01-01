@@ -51,7 +51,7 @@ Tra cứu ngày 19/11/2026. **[CH]** chính thức; **[BL]** bên thứ ba; **[U
   - **Basic**: 15.000 thao tác/ngày; cần **xác minh thương hiệu** (brand verification).
   - **Standard**: không giới hạn thao tác; cần kiểm toán thủ công ~10 ngày làm việc.
 - Dự án Test gọi tài khoản thật trên v25+ => lỗi `CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`; bản cũ `ACTION_NOT_PERMITTED`.
-- **Chính sách 31/8/2026:** mỗi tích hợp phải dùng **Cloud project riêng** [BL: ppc.land]. Với TISA BOT (chạy trên máy từng học viên): thiết kế mô hình quyền (ai là chủ project/OAuth client) rõ ràng; cần xác minh với đội phát triển trước khi phát hành. Cấp độ tối thiểu hợp lý: **Explorer** cho tài khoản nhỏ.
+- **Chính sách 31/8/2026:** mỗi tích hợp phải dùng **Cloud project riêng** [BL: ppc.land]. Với TISA Agent (chạy trên máy từng học viên): thiết kế mô hình quyền (ai là chủ project/OAuth client) rõ ràng; cần xác minh với đội phát triển trước khi phát hành. Cấp độ tối thiểu hợp lý: **Explorer** cho tài khoản nhỏ.
 - **Xác thực:** OAuth 2.0 (người dùng đồng ý, scope `adwords`) hoặc service account; header `login-customer-id` khi dùng tài khoản quản lý (MCC). **Bot không nhập/in/lưu bí mật trong prompt**; để người dùng đăng nhập qua trình duyệt, token lưu trong kho khóa hệ điều hành.
 - Phiên bản mới nhất (tra 19/11/2026): **v26.2 (11/11/2026)**, v26 (14/10/2026), v25.2 (23/9/2026) [CH: [release notes](https://developers.google.com/google-ads/api/docs/release-notes)].
 

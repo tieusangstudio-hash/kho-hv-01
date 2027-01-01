@@ -1,6 +1,6 @@
 /* Link tệp kết quả trong chat (bộ TISA).
    Mỗi link tệp hiện thành thẻ gọn: nhãn loại tệp có màu + tên tệp.
-   Trên máy đang chạy TISA BOT: bấm thẻ video, âm thanh, Word, Excel, slide là mở bằng ứng dụng (tisa-xem-tep.js); cạnh thẻ có nút "Mở thư mục",
+   Trên máy đang chạy TISA Agent: bấm thẻ video, âm thanh, Word, Excel, slide là mở bằng ứng dụng (tisa-xem-tep.js); cạnh thẻ có nút "Mở thư mục",
    ảnh và PDF thêm nút "Mở bằng ứng dụng".
    Máy khác vào qua tên miền: ảnh, video, PDF bấm là xem; slide, Word, Excel tải về như bình thường. */
 (function () {

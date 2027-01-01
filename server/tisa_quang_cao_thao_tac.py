@@ -352,7 +352,7 @@ def dang_ky_hub(add, vault_root=None) -> None:
     async def _ket_noi(args):
         return await asyncio.to_thread(ket_noi_chu)
 
-    add("tisa_qc_ket_noi", "Xem nền tảng quảng cáo nào đã nối vào TISA BOT (Facebook/Instagram, TikTok, Google Ads gồm cả YouTube): tài khoản API, "
+    add("tisa_qc_ket_noi", "Xem nền tảng quảng cáo nào đã nối vào TISA Agent (Facebook/Instagram, TikTok, Google Ads gồm cả YouTube): tài khoản API, "
         "kết nối MCP, đọc được hay ghi được, và đường làm nên dùng cho từng nền tảng (API, MCP hay Trình duyệt TISA). Chỉ đọc, gọi đầu mỗi phiên quảng cáo.",
         {}, [], _ket_noi, effect="read")
 

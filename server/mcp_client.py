@@ -1,5 +1,5 @@
 """
-MCP client của TISA BOT - để MỌI bộ não (API/OAuth lẫn hub) dùng được MCP.
+MCP client của TISA Agent - để MỌI bộ não (API/OAuth lẫn hub) dùng được MCP.
 v2: SESSION POOL sống lâu giữa các tin nhắn (hết cảnh mỗi tool call mở session mới),
 thêm transport stdio (MCP local như tisa-zalo, webcake-landing-mcp) và
 "internal" (cầu nối Python nội bộ như botcake_mcp).
@@ -39,7 +39,7 @@ def _owner_tz_env(own_env) -> dict:
 
     A POS or chat MCP that works out "today" by itself reads the process clock, and on a VPS that is UTC, so "orders
     today" asked at 6am in Vietnam returned yesterday's. Handing it the owner's timezone makes the server's own idea
-    of a day match TISA BOT's. A connector that sets its own `TZ` keeps it. Not on Windows: its C runtime reads `TZ` in
+    of a day match TISA Agent's. A connector that sets its own `TZ` keeps it. Not on Windows: its C runtime reads `TZ` in
     the POSIX "EST5EDT" form and would misread an IANA name, which is worse than the machine's local time.
     """
     if os.name == "nt" or "TZ" in (own_env or {}):
@@ -188,7 +188,7 @@ class McpHttpSession:
         Đây là chỗ đã gây ra vụ 03/09/2026 (Pancake POS "Làng Chài Xưa"): máy chủ MCP có
         quyền XOÁ PHIÊN bất cứ lúc nào - hết hạn, họ deploy lại, hoặc bộ cân tải đưa ta
         sang máy khác - và chuẩn quy định lúc đó máy chủ trả 404 còn CLIENT PHẢI TỰ BẮT TAY
-        LẠI. TISA BOT trước đây không hề đọc mã HTTP, nên 404 kèm thân JSON-RPC được `r.json()`
+        LẠI. TISA Agent trước đây không hề đọc mã HTTP, nên 404 kèm thân JSON-RPC được `r.json()`
         nuốt gọn thành một phản hồi bình thường, `tools/list` trả `[]` mà KHÔNG ném lỗi.
 
         Hậu quả dây chuyền, không có lấy một dòng lỗi ở đâu:
@@ -384,7 +384,7 @@ class McpStdioSession:
         return self._init_task is not None and not self._init_task.done()
 
     def _argv(self):
-        # Tìm cả trong Scripts/bin của venv TISA BOT: uvx/uv cài theo requirements nằm ở đó
+        # Tìm cả trong Scripts/bin của venv TISA Agent: uvx/uv cài theo requirements nằm ở đó
         # (PATH hệ thống thường không có) → connector PyPI (uvx ...) chạy được out-of-the-box.
         venv_bin = str(Path(sys.executable).parent)
         search = venv_bin + os.pathsep + os.environ.get("PATH", "")
@@ -556,7 +556,7 @@ class McpStdioSession:
                 return obj
             if obj.get("method") == "notifications/tools/list_changed":
                 self.tools_changed = True   # the pool's cached tool list is stale (SessionPool.cached_tools)
-            # notification/request từ server → bỏ qua (TISA BOT không hỗ trợ sampling)
+            # notification/request từ server → bỏ qua (TISA Agent không hỗ trợ sampling)
 
     async def ensure_init(self):
         """Run the MCP handshake once per process, in a task of its own.
@@ -593,7 +593,7 @@ class McpStdioSession:
                     import localefmt
                     mins = int(left // 60) + 1
                     note = localefmt.chu(
-                        f"Kết nối này vừa khởi động hỏng; TISA BOT tự thử lại sau {mins} phút. Bấm kiểm tra, lưu lại kết "
+                        f"Kết nối này vừa khởi động hỏng; TISA Agent tự thử lại sau {mins} phút. Bấm kiểm tra, lưu lại kết "
                         "nối hoặc đăng nhập lại để thử ngay.",
                         f"This connection failed to start; next automatic try in {mins} min. Press test, save the "
                         "connection or sign in again to try now.")
@@ -1104,7 +1104,7 @@ class SessionPool:
         # (V6.13) Nguồn đang rớt mà có việc cần: nối lại tại chỗ rồi chạy tiếp, người dùng không phải bấm gì.
         if down and down[1] == h and time.time() - down[0] < _DOWN_TTL and not await tisa_tu_noi.cuu(key):
             return (f"ERROR: nguồn {spec.get('label') or key} vừa không khởi động được "
-                    f"({down[2]}). TISA BOT tạm ngừng gọi nguồn này {_DOWN_TTL} giây, đừng gọi lại liên tục."
+                    f"({down[2]}). TISA Agent tạm ngừng gọi nguồn này {_DOWN_TTL} giây, đừng gọi lại liên tục."
                     + (tisa_tu_noi.cau_cho_ai(key) or " Báo người dùng bấm Kiểm tra ở trang Kết nối."))
         started = [False]
 
@@ -1141,7 +1141,7 @@ class SessionPool:
             # Đứt giữa chừng: nối lại cho lần sau, nhưng KHÔNG tự gửi lại việc này, máy chủ có thể đã làm rồi.
             tisa_tu_noi.bao_van(key, f"{type(loi).__name__}: {loi}")
             dut = (" Đường nối đứt lúc đang làm nên chưa chắc việc này đã xong hay chưa: xem lại kết quả ở nguồn trước, đừng gọi lại ngay kẻo làm hai lần. "
-                   "TISA BOT đang tự nối lại, anh không phải bấm gì.")
+                   "TISA Agent đang tự nối lại, anh không phải bấm gì.")
         return f"ERROR: gọi tool lỗi: {type(loi).__name__}: {loi}" + dut
 
 
@@ -1452,7 +1452,7 @@ async def discover_resolved(conns, bo_qua=None):
                 #     cây tiến trình, tức là giết luôn cái đơn đang lên dở - đúng lỗi "lên đơn
                 #     thứ 2 là rớt kết nối" khách của chủ repo báo 01/09/2026. Giữ phiên, và trả
                 #     lại danh sách tool lần dò trước để nguồn KHÔNG biến mất khỏi hộp công cụ
-                #     chỉ vì nó đang bận (biến mất là TISA BOT nói "chưa đấu POS", cũng sai nốt).
+                #     chỉ vì nó đang bận (biến mất là TISA Agent nói "chưa đấu POS", cũng sai nốt).
                 # (b) Server thật sự treo giữa một request: huỷ từ ngoài để lại nửa câu trả lời
                 #     trong ống, lần sau đọc là lệch pha vĩnh viễn - vứt phiên, đừng tái dùng.
                 if pool.dang_goi_tool(spec):

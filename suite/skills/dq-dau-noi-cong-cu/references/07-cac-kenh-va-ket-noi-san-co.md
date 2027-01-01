@@ -1,14 +1,14 @@
 # 07 - Các kênh và kết nối app đã hỗ trợ
 
-Nguồn: `[app]/docs/09, 11, 12, 14, 15, 17, 25, 26, 29, 30, 31, 31-tung-buoc, 33, 34, 35, 36`, `[app]/dashboard/tisa-ket-noi-huong-dan.json`, `[app]/system/mcp-catalog.json`. `[app]` = `thư mục cài TISA BOT`.
+Nguồn: `[app]/docs/09, 11, 12, 14, 15, 17, 25, 26, 29, 30, 31, 31-tung-buoc, 33, 34, 35, 36`, `[app]/dashboard/tisa-ket-noi-huong-dan.json`, `[app]/system/mcp-catalog.json`. `[app]` = `thư mục cài TISA Agent`.
 Mức: DỄ (bấm Cho phép / dán một khóa, 2 đến 15 phút), VỪA (tự tạo ứng dụng OAuth, 15 đến 40 phút), KHÓ (có xét duyệt, tên miền, chờ ngày). Thang gốc ở `suite/skills/dq-dau-noi-cong-cu/SKILL.md`.
 
 ## 0. Phân biệt ba loại "nối" (đừng lẫn)
 
 | Loại | Là gì | Ví dụ | Thẻ ở đâu |
 |---|---|---|---|
-| A. Kết nối công cụ (MCP/API) | TISA BOT dùng một dịch vụ ngoài để làm việc | Meta Ads, Google, Composio, Cloudflare, Zalo cá nhân | Trang **Kết nối** (nhóm Kết nối) |
-| B. Kênh Admin | CHỦ nhắn cho TISA BOT qua app chat | Telegram, Zalo Bot, Slack, WhatsApp, Discord, Lark | Trang **Kênh Admin** (`channels`), mỗi kênh một tab |
+| A. Kết nối công cụ (MCP/API) | TISA Agent dùng một dịch vụ ngoài để làm việc | Meta Ads, Google, Composio, Cloudflare, Zalo cá nhân | Trang **Kết nối** (nhóm Kết nối) |
+| B. Kênh Admin | CHỦ nhắn cho TISA Agent qua app chat | Telegram, Zalo Bot, Slack, WhatsApp, Discord, Lark | Trang **Kênh Admin** (`channels`), mỗi kênh một tab |
 | C. Kênh bot khách | KHÁCH nhắn, bot chuyên trách trả lời, vào Hộp thư | Messenger/Fanpage, Zalo OA, Zalo Bot, Telegram, WeChat, Slack, WhatsApp, Lark | Trang **Chatbot**, tab Bot, **Thêm kênh** (Messenger còn nối ở thẻ Facebook Messenger ở trang Kết nối) |
 
 Mọi kênh C dùng một Agent + một brain: tạo brain riêng cho việc trả lời người ngoài (chỉ bỏ tài liệu được phép lộ). Mỗi bot một token riêng, KHÔNG dùng chung token với kênh Admin (409 hoặc hai bên cùng chết). Kênh của bot không đổi được sau khi tạo (`docs/25-chatbot.md`). Mặc định quyền bot khách là Chỉ đọc.
@@ -70,7 +70,7 @@ Từ 0.438.0 kho gỡ thẻ này; nối Fanpage ở thẻ Messenger là đủ (`
 
 | Kênh | Thẻ | Cần | Mức | Lỗi hay gặp |
 |---|---|---|---|---|
-| **Slack** (`docs/29`) | Kênh Admin, tab Slack; bot khách ở Chatbot, Tài khoản (`xoxb-... xapp-...` cách nhau dấu cách) | Tạo app bằng manifest YAML (Socket Mode, 10 scope), token `xapp-` (scope `connections:write`) + `xoxb-` | VỪA | `invalid_auth` = bot token sai/thu hồi; app token bị từ chối = thiếu `connections:write` hoặc chưa bật Socket Mode; im trong kênh = chưa `/invite @TISA BOT`. Lệnh bot dùng `!` thay `/` |
+| **Slack** (`docs/29`) | Kênh Admin, tab Slack; bot khách ở Chatbot, Tài khoản (`xoxb-... xapp-...` cách nhau dấu cách) | Tạo app bằng manifest YAML (Socket Mode, 10 scope), token `xapp-` (scope `connections:write`) + `xoxb-` | VỪA | `invalid_auth` = bot token sai/thu hồi; app token bị từ chối = thiếu `connections:write` hoặc chưa bật Socket Mode; im trong kênh = chưa `/invite @TISA Agent`. Lệnh bot dùng `!` thay `/` |
 | **Slack MCP** (nguồn A, khác trên) | Kết nối (từ TISA Store) | Tạo app trong workspace, Redirect URL `http://localhost:7777/connect/oauth/callback` (VPS: https miền), User Token Scopes, Client ID/Secret | VỪA | Workspace bắt duyệt app cần admin; mặc định Chỉ đọc |
 | **WhatsApp** (`docs/29`) | Kênh Admin, tab WhatsApp; bot khách: `<phone number id> <access token> <app secret>` | WhatsApp Business Cloud API (Meta), HTTPS miền, token System User (không dùng token 24 giờ), Callback URL + Verify token dán ở WhatsApp, Configuration, Webhook, đăng ký trường `messages` | KHÓ | lỗi 190 = token hết hạn; 131047 = ngoài cửa sổ 24 giờ (kết quả nền xong sau 24 giờ không gửi được, nằm ở chuông dashboard); Meta không verify = không HTTPS, miền chưa được phép (`TISA_ALLOWED_HOSTS`), sai verify token |
 | **Discord** (`docs/30`) | Kênh Admin, tab Discord | Bot token (Developer Portal, Reset Token) + mời bot với quyền View Channels, Send Messages, Read Message History, Attach Files. Không cần Message Content Intent | DỄ | "Discord từ chối bot token" = reset lại token; gửi tin thử báo không mở được tin riêng = chưa chung server; im trong kênh = thiếu quyền ở kênh. Chưa có bot khách |
@@ -126,7 +126,7 @@ Từ 0.438.0 kho gỡ thẻ này; nối Fanpage ở thẻ Messenger là đủ (`
 | **CRM của tôi** | `crm_url` + API key CRM | DỄ | Địa chỉ ở trang Quản lý web, thẻ Web CRM |
 | **Pancake POS, Shopify, TTS Dropship, Webcake, Higgsfield, X, Apify, HeyGen, Bunny** | Theo thẻ trong Store | DỄ đến VỪA | Pancake dán API key (Cấu hình cửa hàng, Ứng dụng & API); Shopify chỉ cần địa chỉ cửa hàng (UCP, chỉ tra cứu); TTS Dropship dán `@publicToken` (sống ~3 ngày) + `@refreshToken` từ Local Storage; Webcake JWT (Node 18+); Higgsfield đăng nhập một chạm (tiêu credit); Apify token Personal API; HeyGen/Bunny khóa lưu bằng `luu_keychain` |
 
-**Apify dùng chung (từ V3.93):** chủ máy kết nối Apify MỘT lần ở trang Kết nối (thẻ Apify, hoặc "Theo dõi Facebook (Apify)"). TISA BOT tự lấy token đó, đặt sẵn biến môi trường `APIFY_TOKEN` cho mọi công cụ AI (apify CLI, kỹ năng apify-ultimate-scraper, nghiên cứu đối thủ) và cho Coach 1:1. Vì vậy KHÔNG hỏi người dùng dán token Apify lần nữa: cần Apify thì dùng luôn `APIFY_TOKEN`; nếu biến này trống thì chỉ nhắc họ kết nối Apify ở trang Kết nối. Không in token ra.
+**Apify dùng chung (từ V3.93):** chủ máy kết nối Apify MỘT lần ở trang Kết nối (thẻ Apify, hoặc "Theo dõi Facebook (Apify)"). TISA Agent tự lấy token đó, đặt sẵn biến môi trường `APIFY_TOKEN` cho mọi công cụ AI (apify CLI, kỹ năng apify-ultimate-scraper, nghiên cứu đối thủ) và cho Coach 1:1. Vì vậy KHÔNG hỏi người dùng dán token Apify lần nữa: cần Apify thì dùng luôn `APIFY_TOKEN`; nếu biến này trống thì chỉ nhắc họ kết nối Apify ở trang Kết nối. Không in token ra.
 
 ## 11. Lỗi chung của trang Kết nối (`docs/09`, `docs/17`, `connect_health.py`)
 - Phân loại tự động: `auth` (Hết phiên đăng nhập, có nút Kết nối lại), `install` (gói npx cài dở, chờ ~2 phút rồi Kiểm tra), `spawn` (không khởi động được trình kết nối: thiếu Node/uv/Git), `net`, `unknown`. Vòng kiểm sức khỏe mỗi 600 giây bằng `tools/list` (không gọi tool thật).

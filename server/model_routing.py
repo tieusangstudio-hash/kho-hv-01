@@ -35,7 +35,7 @@ OFF_PROFILE = {"model": "", "reasoning": "off"}
 # suy luận mặc định để high ... người dùng khi đấu vào thường bị để off nên kết quả trả ra khá tệ"). Before this every
 # new card started at "off", which most people never changed. "off" stays a valid choice; it is only no longer the
 # default. A model without reasoning levels still runs as "off" (nearest_effort).
-DEFAULT_LEVEL = "off"   # TISA BOT (gộp lõi 0.704.1): giữ mặc định cũ "off"; lõi 0.663 đổi thành "high"
+DEFAULT_LEVEL = "off"   # TISA Agent (gộp lõi 0.704.1): giữ mặc định cũ "off"; lõi 0.663 đổi thành "high"
 # raise_default_reasoning() runs once per settings file; this records that it did.
 REASONING_DEFAULT_VERSION = 1
 
@@ -331,10 +331,10 @@ def account_for_key(m: dict, provider: str, key: str, key_field: str = ""):
 
 # ---------------------------------------------------------------- background chain
 
-# Automatic background model (owner, 10/11/2026). `auxiliary.auto` true = TISA BOT picks: the background
+# Automatic background model (owner, 10/11/2026). `auxiliary.auto` true = TISA Agent picks: the background
 # provider follows MAIN, and the model is one of two picks stored per provider in `auto_background`
 # (auto_background.py chooses them from the provider's own model list):
-#   light - work TISA BOT starts on its own (self-learning, next-message suggestion, judges, triage);
+#   light - work TISA Agent starts on its own (self-learning, next-message suggestion, judges, triage);
 #   mid   - work the owner handed over (reminders, loops, Kanban, workflows).
 # A provider with no pick yet runs MAIN's own model, which is what background work did before.
 TIERS = ("light", "mid")
@@ -524,7 +524,7 @@ def migrate(m: dict, *, connected_ids, defaults: dict, key_fields: dict, telegra
         aux.update({"provider": o[0], "model": d["model"], "reasoning": d["reasoning"]})
     elif aux.get("reasoning") not in LEVELS:
         aux["reasoning"] = DEFAULT_LEVEL
-    # The shared Telegram pin becomes a pin of every Telegram chat TISA BOT knows, then goes away.
+    # The shared Telegram pin becomes a pin of every Telegram chat TISA Agent knows, then goes away.
     tg = m.get("telegram") or {}
     if tg.get("provider"):
         for k in _uniq(telegram_chat_keys):
@@ -537,12 +537,12 @@ def migrate(m: dict, *, connected_ids, defaults: dict, key_fields: dict, telegra
 
 def raise_default_reasoning(m: dict) -> bool:
     """One-time raise of every "off" or missing level the old default left behind to DEFAULT_LEVEL (owner, 29/11/2026:
-    "Nâng off lên High"). Covers the main chat, each card's profile and starting config, the background model and TISA BOT
+    "Nâng off lên High"). Covers the main chat, each card's profile and starting config, the background model and TISA Agent
     Core. Explicit other levels ("low", "medium"...) are kept. A chat's own chip, an assistant chat's pin and an
     assistant's own level are choices made in that place and are left alone. Runs once: after it, "off" chosen again
     on the Models page stays "off". Returns True when it changed something (the version mark counts)."""
     m = m if isinstance(m, dict) else {}
-    # TISA BOT (gộp lõi 0.704.1): không tự nâng mức suy nghĩ của học viên; cài đặt giữ nguyên như trước.
+    # TISA Agent (gộp lõi 0.704.1): không tự nâng mức suy nghĩ của học viên; cài đặt giữ nguyên như trước.
     return False
     if int(m.get("reasoning_default_version") or 0) >= REASONING_DEFAULT_VERSION:
         return False

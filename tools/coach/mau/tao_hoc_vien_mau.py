@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tạo bộ 3 học viên mẫu cho Coach 1:1 (ít sản phẩm, nhiều sản phẩm, dịch vụ) kèm báo cáo chẩn đoán do AI thật lập.
 
-Cần một TISA BOT đang chạy, đã kích hoạt Coach 1:1 và cho phép gọi /tisa-coach/api/hoi (máy chưa đặt mật khẩu chạy nội bộ):
+Cần một TISA Agent đang chạy, đã kích hoạt Coach 1:1 và cho phép gọi /tisa-coach/api/hoi (máy chưa đặt mật khẩu chạy nội bộ):
     python tools/coach/mau/tao_hoc_vien_mau.py http://127.0.0.1:7777
 Kết quả ghi vào tools/coach/src/hoc-vien-mau.json; chạy build_coach.py để chép sang dashboard/tisa-coach/.
 Thời điểm dạng "@-72h" được máy chủ đổi thành giờ thật lúc thầy bấm "Thêm học viên mẫu".

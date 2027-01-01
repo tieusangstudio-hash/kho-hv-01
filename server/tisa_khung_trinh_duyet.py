@@ -1,7 +1,7 @@
 """Khung trình duyệt cạnh ô chat (V3.43, chủ yêu cầu 22/11/2026).
 
 Anh mở một khung bên phải ô chat, thấy TRỰC TIẾP trình duyệt mà AI đang dùng (cùng hồ sơ, cùng tab) và tự bấm, gõ, đăng nhập
-ngay trong khung, ở bất kỳ máy nào đang mở TISA BOT (kể cả qua tên miền). Giao việc ở ô chat bên trái, AI làm trong đúng tab đó.
+ngay trong khung, ở bất kỳ máy nào đang mở TISA Agent (kể cả qua tên miền). Giao việc ở ô chat bên trái, AI làm trong đúng tab đó.
 
 Cách chạy: một WebSocket /trinh-duyet/khung/ws. Máy chủ nối DevTools vào tab, bật Page.startScreencast và gửi từng khung hình
 (JPEG, base64) lên trình duyệt của anh; cú bấm, cuộn, phím, chữ anh gõ đi ngược lại thành Input.dispatchMouseEvent / insertText.
@@ -997,7 +997,7 @@ def gan(app) -> None:
 
     @app.post("/trinh-duyet/khung/mo-khoa")
     async def khung_mo_khoa():
-        """(V3.44, chủ yêu cầu 22/11) Anh ngồi máy khác bấm "Mở khóa máy" trong khung: TISA BOT gõ mật khẩu lấy từ Keychain vào màn hình khóa của máy chủ.
+        """(V3.44, chủ yêu cầu 22/11) Anh ngồi máy khác bấm "Mở khóa máy" trong khung: TISA Agent gõ mật khẩu lấy từ Keychain vào màn hình khóa của máy chủ.
         Chính anh bấm trên dashboard đã đăng nhập = anh duyệt; vẫn đi qua mọi chốt của tisa_mo_khoa (kiểm mật khẩu trước khi gõ, tối đa 3 lần, nhật ký)."""
         from fastapi.responses import JSONResponse
         import tisa_desktop as TD
@@ -1236,7 +1236,7 @@ def gan(app) -> None:
 
     @app.get("/trinh-duyet/khung/tai-ve")
     async def khung_tai_ve(ten: str = ""):
-        """Lấy tệp trình duyệt ngầm vừa tải về (nằm trên máy chạy TISA BOT) xuống máy anh đang ngồi."""
+        """Lấy tệp trình duyệt ngầm vừa tải về (nằm trên máy chạy TISA Agent) xuống máy anh đang ngồi."""
         from fastapi.responses import FileResponse, JSONResponse
         f = B.THU_MUC_TAI / re.sub(r"^.*[\\/]", "", str(ten or ""))
         if not ten or f.name.startswith(".") or not f.is_file():

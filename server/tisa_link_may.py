@@ -209,7 +209,7 @@ def _so_nhan_vien() -> int:
 
 
 def _tin_may_nay() -> dict:
-    """Điều các máy khác cần biết để tạo link cho máy này. `ham`: đường hầm nhận mọi tên miền trỏ vào (kiểu TISA BOT tự tạo)."""
+    """Điều các máy khác cần biết để tạo link cho máy này. `ham`: đường hầm nhận mọi tên miền trỏ vào (kiểu TISA Agent tự tạo)."""
     import remote_tunnel as rt
     import tisa_cf_ten_mien as tm
     sec = rt.section()
@@ -292,7 +292,7 @@ def _lam_mien(mien: str, bao) -> list:
         elif cu:
             continue                                                  # đã có địa chỉ cố định do nơi khác quản: dùng luôn, không đổi
         elif not e.get("ve"):
-            con.append(f"{m.get('ten')} cần cập nhật TISA BOT, cập nhật xong link tự có.")
+            con.append(f"{m.get('ten')} cần cập nhật TISA Agent, cập nhật xong link tự có.")
             continue
         else:
             tid, _ = tm.tao_ham(binary, "tisabot-" + dau_may(m["id"])[:12])
@@ -415,7 +415,7 @@ def dung_cua(token: str, mien: dict = None, bao=None, api: str = "") -> None:
             break
         except (urllib.error.URLError, OSError, ValueError):
             if lan == 29:
-                raise LoiLink("Link đã tạo nhưng Cloudflare chưa mở. Đợi vài phút, TISA BOT tự gắn tiếp.")
+                raise LoiLink("Link đã tạo nhưng Cloudflare chưa mở. Đợi vài phút, TISA Agent tự gắn tiếp.")
             time.sleep(3)
     bao(92, "Đang gắn link vào từng máy...")
     _tt["nghi_toi"] = 0.0
@@ -522,7 +522,7 @@ def chon_may_nhan_vien(may_id: str) -> None:
         import tisa_cf_ten_mien as tm
         ham = (s["may"].get(may_id) or {}).get("ham")
         if not ham:
-            raise LoiLink(f"{m.get('ten')} chưa nhận được link nhân viên này. Cập nhật TISA BOT ở máy đó rồi chọn lại.")
+            raise LoiLink(f"{m.get('ten')} chưa nhận được link nhân viên này. Cập nhật TISA Agent ở máy đó rồi chọn lại.")
         if not tm.doc_cert():
             raise LoiLink("Mở trang này ở máy đã đăng nhập Cloudflare rồi chọn lại.")
         tm.tro_ten(_cloudflared(), ham, s["nv"]["host"], ghi_de=True)

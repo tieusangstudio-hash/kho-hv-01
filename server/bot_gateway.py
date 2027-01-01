@@ -1,7 +1,7 @@
 """Phần dùng chung của MỌI cổng bot nhắn tin (Telegram, Zalo, và kênh nào tới sau).
 
 Vì sao có file này thay vì chép sang mỗi kênh một bản: hàng đợi lượt, luật `/stop`, cổng
-precheck và dòng vết công cụ đều là **luật hành vi của TISA BOT**, không phải chi tiết của một
+precheck và dòng vết công cụ đều là **luật hành vi của TISA Agent**, không phải chi tiết của một
 nhà cung cấp. Chép sang bản thứ hai là bảo đảm hai bản trôi lệch, và chỗ lệch sẽ là chỗ ít
 được nhìn nhất: bot chuyên trách nói chuyện với người lạ.
 
@@ -108,7 +108,7 @@ def dong_vet(tools, giay) -> str:
     """Dòng tổng kết một lượt, thứ sẽ NẰM LẠI trong chat vĩnh viễn.
 
     Vì nó ở lại nên nó phải nói được một điều thật, chứ không phải một dòng rác. Lượt có gọi
-    công cụ thì liệt kê tên: đó đúng là bằng chứng TISA BOT chạm vào dữ liệu thật (POS, quảng
+    công cụ thì liệt kê tên: đó đúng là bằng chứng TISA Agent chạm vào dữ liệu thật (POS, quảng
     cáo, file) chứ không trả lời chay. Lượt không gọi gì thì nói thẳng là trả lời trực tiếp -
     cũng là thông tin, và là thông tin người dùng cần để biết có nên tin con số vừa đọc không.
     """
@@ -167,7 +167,7 @@ RECEIVED_TIMES_MAX = 40   # arrival times a merged turn keeps (gathered and queu
 
 
 def received_times(meta) -> list:
-    """When each message of one turn reached TISA BOT: `received_times` of a merged turn, else its one `received_at`."""
+    """When each message of one turn reached TISA Agent: `received_times` of a merged turn, else its one `received_at`."""
     if not isinstance(meta, dict):
         return []
     raw = meta.get("received_times")
@@ -228,7 +228,7 @@ ARRIVING_TICK_S = 0.25  # how often a due gathering looks again while a message 
 
 
 def arrival_key(meta) -> float:
-    """Sort key of one gathered message: when it reached TISA BOT (`received_at`). A photo still downloading joins the turn
+    """Sort key of one gathered message: when it reached TISA Agent (`received_at`). A photo still downloading joins the turn
     after the words typed behind it, but is read before them, in the order the customer sent them. A channel that does
     not say when keeps the order of dispatch (equal keys, stable sort)."""
     try:
@@ -238,7 +238,7 @@ def arrival_key(meta) -> float:
 
 
 def sent_earlier(meta, than) -> bool:
-    """`meta` is of a message that reached TISA BOT before the one of `than` (both say when), though dispatched after it."""
+    """`meta` is of a message that reached TISA Agent before the one of `than` (both say when), though dispatched after it."""
     a, b = (meta or {}).get("received_at"), (than or {}).get("received_at")
     try:
         return a is not None and b is not None and float(a) < float(b)
@@ -351,7 +351,7 @@ class HangLuot:
                     await self._send(client, chat, res["reply"], res.get("reply_markup"))
                     return
                 if res and "ask" in res:
-                    text = res["ask"]   # chuyển thành câu hỏi cho TISA BOT
+                    text = res["ask"]   # chuyển thành câu hỏi cho TISA Agent
                 # res None → coi như tin thường (gửi nguyên text)
         # Chốt chặn trước khi tốn một lượt. Đặt SAU khối lệnh có chủ ý: /id là đường chính
         # thức để lấy id nhóm, chặn nó thì chủ không còn cách nào khai nhóm cho bot.
@@ -425,7 +425,7 @@ class HangLuot:
             return
         o["texts"].append(str(text or ""))
 
-    # ---- Send more while TISA BOT is working (0.213.0, the chat-channel side of 0.206.0) ----
+    # ---- Send more while TISA Agent is working (0.213.0, the chat-channel side of 0.206.0) ----
     def _steer_sid(self, chat):
         """The steer_inbox key of one chat on THIS bot: two bots (or two channels) can share a chat id."""
         return f"kenh:{id(self)}:{chat}"
@@ -443,10 +443,10 @@ class HangLuot:
             self._xep_hang(chat, text, meta)   # the turn has not opened its inbox yet, or too many are waiting
             live = False
         await self._send(client, chat, localefmt.chu(
-            "↪ Đã nhận, TISA BOT đọc tin này ngay ở bước kế tiếp của việc đang làm.",
-            "↪ Got it, TISA BOT reads this at the next step of the current work.") if live else localefmt.chu(
-            "📥 Đã nhận, TISA BOT làm tin này ngay sau câu đang trả lời.",
-            "📥 Got it, TISA BOT handles this right after the current answer."))
+            "↪ Đã nhận, TISA Agent đọc tin này ngay ở bước kế tiếp của việc đang làm.",
+            "↪ Got it, TISA Agent reads this at the next step of the current work.") if live else localefmt.chu(
+            "📥 Đã nhận, TISA Agent làm tin này ngay sau câu đang trả lời.",
+            "📥 Got it, TISA Agent handles this right after the current answer."))
 
     def _carry_if_waiting(self, chat, meta, previous, text, reply=""):
         """Defer a private reply only if the next turn can take all of its question.

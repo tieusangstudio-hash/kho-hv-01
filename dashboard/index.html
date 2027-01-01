@@ -54,7 +54,7 @@
     // Another tab of this browser changed the size: follow it, so two tabs never disagree.
     window.addEventListener("storage", function (e) { if (e.key === KEY) reapply(); });
   })();</script>
-  <title>TISA BOT</title>
+  <title>TISA Agent</title>
   <!-- Private dashboard: keep it out of search results and AI even if the link leaks. The server also sends
        X-Robots-Tag on every answer and /robots.txt (server/bot_shield.py); this tag covers a saved copy. -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
@@ -75,7 +75,7 @@
        Screen: an icon added before this change keeps the blur until it is removed and added again. The CSS still
        pads with env(safe-area-inset-*), which is 0 at the top now and still covers the notch in landscape. -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="TISA BOT">
+  <meta name="apple-mobile-web-app-title" content="TISA Agent">
   <meta name="theme-color" content="#ffffff">
   <!-- Home-screen icon on Android (06/12/2026): manifest.json also lists icon-maskable-*.png (tools/gen_home_icon.py),
        the star whole inside the safe zone on a solid background. Android masks the app icon, a circle on most phones,
@@ -131,7 +131,7 @@
       </button>
       <!-- NHÓM TRÁI: thương hiệu + chọn brain + số liệu (bám trái) -->
       <div class="hud-top-left">
-        <div class="brand"><span class="brand-icon"><img src="/brand-logo" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:middle;object-fit:cover"></span> <span class="brand-text">TISA BOT</span></div>
+        <div class="brand"><span class="brand-icon"><img src="/brand-logo" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:middle;object-fit:cover"></span> <span class="brand-text">TISA Agent</span></div>
         <!-- Select Brain: dời từ góc graph lên navbar -->
         <div class="orb-graph-ctl navbar-brain">
           <i data-ic="brain" class="brain-select-ico" data-ic-title="Bộ não đang chọn" data-i18n-title="top.brain_current"></i>
@@ -162,12 +162,12 @@
           <span class="notification-trigger-label" data-i18n="noti.label">Thông báo</span>
           <span class="notification-badge" id="notificationBadge" hidden>0</span>
         </button>
-        <!-- Cài TISA BOT như app riêng (PWA). Ẩn mặc định: app.js chỉ hiện khi trình duyệt
+        <!-- Cài TISA Agent như app riêng (PWA). Ẩn mặc định: app.js chỉ hiện khi trình duyệt
              bắn beforeinstallprompt (Chrome/Edge desktop + Android) và chưa chạy standalone.
              Safari/iOS không có event này - bên đó vẫn là Share → Thêm vào MH chính. -->
         <button class="install-app-btn" id="installAppBtn" type="button" hidden
-                title="Cài TISA BOT thành app riêng - mở từ Desktop/Dock, không lẫn giữa các tab" data-i18n-title="top.install_title"
-                aria-label="Cài TISA BOT thành app riêng" data-i18n-aria="top.install">
+                title="Cài TISA Agent thành app riêng - mở từ Desktop/Dock, không lẫn giữa các tab" data-i18n-title="top.install_title"
+                aria-label="Cài TISA Agent thành app riêng" data-i18n-aria="top.install">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"/>
             <path d="M8 21h8M12 17v4"/>
@@ -217,7 +217,7 @@
           </button>
           <!-- Nút loa ở đây đã BỎ (0.48.3): cùng một công tắc mà có tới ba chỗ bấm (header,
                thanh nhập chat, công tắc trong Cài đặt nhanh). Giữ lại đúng nút trên THANH NHẬP
-               (#ttsToggleBar) - nó nằm ngay cạnh chỗ người ta gõ, thấy được ở cả màn TISA BOT lẫn
+               (#ttsToggleBar) - nó nằm ngay cạnh chỗ người ta gõ, thấy được ở cả màn TISA Agent lẫn
                trang Trò chuyện, và có ở màn hẹp. Chỗ trống này để dành cho hòm thư. -->
           <button class="hud-icon-btn" id="resetBtn" title="Reset hội thoại" data-i18n-title="top.reset">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -237,7 +237,7 @@
       <div class="noti-head">
         <div>
           <div class="noti-title" data-i18n="noti.label">Thông báo</div>
-          <div class="noti-sub" id="notificationSummary" data-i18n="noti.summary">Cập nhật mới và tin từ TISA BOT</div>
+          <div class="noti-sub" id="notificationSummary" data-i18n="noti.summary">Cập nhật mới và tin từ TISA Agent</div>
         </div>
         <div class="noti-head-actions">
           <button class="noti-text-btn" id="notificationReadAll" type="button" data-i18n="noti.read_all">Đọc tất cả</button>
@@ -266,7 +266,7 @@
       <div class="noti-push" id="notificationPush" hidden>
         <div class="noti-push-main">
           <span class="noti-push-title" data-i18n="noti.push">Thông báo đẩy</span>
-          <span class="noti-push-note" id="notificationPushNote" data-i18n="noti.push_note">Báo cả khi bạn không mở TISA BOT</span>
+          <span class="noti-push-note" id="notificationPushNote" data-i18n="noti.push_note">Báo cả khi bạn không mở TISA Agent</span>
         </div>
         <button class="noti-text-btn" id="notificationPushTest" type="button" hidden data-i18n="noti.push_test">Gửi thử</button>
         <button class="noti-text-btn primary" id="notificationPushToggle" type="button" data-i18n="noti.push_on">Bật</button>
@@ -418,11 +418,11 @@
           </span>
         </div>
         <!-- MỨC DÙNG token đã DỜI xuống góc dưới-phải khung giữa (giải phóng chỗ cho khung chat). -->
-        <!-- Thanh gọi (call-bar.js, 0.65.18): hiện khi bấm mic gọi TISA BOT. Nằm trong CHAT_NODE_IDS
+        <!-- Thanh gọi (call-bar.js, 0.65.18): hiện khi bấm mic gọi TISA Agent. Nằm trong CHAT_NODE_IDS
              (console.js) nên sang trang Trò chuyện là đi theo khung chat. -->
         <div class="call-bar" id="callBar" hidden></div>
         <div class="tinh-hinh" id="tinhHinhBar" hidden></div>
-        <div class="transcript" id="chatArea" data-i18n-empty="chat.empty_hint" data-empty-hint="Nói hoặc gõ để bắt đầu hội thoại với TISA BOT."></div>
+        <div class="transcript" id="chatArea" data-i18n-empty="chat.empty_hint" data-empty-hint="Nói hoặc gõ để bắt đầu hội thoại với TISA Agent."></div>
         <!-- Thanh #toolBar cũ ĐÃ BỎ: trạng thái "đang suy nghĩ / gọi tool" giờ hiện bằng
              chip hoạt động NGAY TRONG #chatArea (app.js showActivity) → tự đi theo cả khi
              phóng to chat workspace (chat-zoom chỉ dời #chatArea, trước đây toolBar bị bỏ lại). -->
@@ -453,7 +453,7 @@
             <div id="replyLangHost" data-settings-section="general"></div>
 
             <!-- GIỌNG NÓI (0.65.19, docs/dev/2026-10-voice-call-spec.md mục 5): MỘT thẻ, ba ô, mọi ô
-                 tự lưu khi đổi, không còn nút Lưu. Bấm mic là gọi TISA BOT, nên những gì máy tự lo được
+                 tự lưu khi đổi, không còn nút Lưu. Bấm mic là gọi TISA Agent, nên những gì máy tự lo được
                  (bộ não giọng, tai nghe lại, ngôn ngữ nghe, im bao lâu thì gửi, ngắt lời bằng giọng,
                  nhịp hội thoại, đọc trả lời bằng giọng; từ 0.65.22 cả "Tập trung": im 30 giây thì ngắt
                  Live, nói là nối lại) không còn ô nhập. Giá trị đã lưu từ bản cũ
@@ -469,7 +469,7 @@
               <div id="giongKieu"></div>
               <div class="qs-field vc-field">
                 <div class="vc-lblcol">
-                  <label class="qs-lbl" for="vcVoice" id="vcVoiceLbl" data-i18n="settings.vc_voice">Giọng TISA BOT</label>
+                  <label class="qs-lbl" for="vcVoice" id="vcVoiceLbl" data-i18n="settings.vc_voice">Giọng TISA Agent</label>
                   <div class="vc-sub" id="vcVoiceSub"></div>
                 </div>
                 <div class="v2-voice-row">
@@ -527,7 +527,7 @@
                   <label class="qs-lbl" for="vcMicSel"><span data-i18n="settings.vc_dev_mic">Mic</span> <button type="button" class="info-i" aria-expanded="false" aria-label="Xem giải thích" title="Xem giải thích" data-i18n-aria="info.more" data-i18n-title="info.more"><i data-ic="info"></i></button></label>
                   <div class="vc-sub" id="vcDevHint" data-i18n="settings.vc_dev_need_perm" hidden>Bấm Thử mic để hiện tên các mic</div>
                 </div>
-                <div class="info-body" hidden data-i18n="settings.vc_dev_info">Cuộc gọi dùng mic và loa chọn ở đây, chỉ trên trình duyệt này. Rút thiết bị đã chọn ra thì TISA BOT dùng cái mặc định của máy. iPhone và Safari tự chọn loa nên không có danh sách loa. Đường gọi Cơ bản nghe bằng trình duyệt thì luôn dùng mic mặc định.</div>
+                <div class="info-body" hidden data-i18n="settings.vc_dev_info">Cuộc gọi dùng mic và loa chọn ở đây, chỉ trên trình duyệt này. Rút thiết bị đã chọn ra thì TISA Agent dùng cái mặc định của máy. iPhone và Safari tự chọn loa nên không có danh sách loa. Đường gọi Cơ bản nghe bằng trình duyệt thì luôn dùng mic mặc định.</div>
                 <div class="v2-voice-row">
                   <select class="js-input" id="vcMicSel"></select>
                   <button class="gcard-btn ghost" type="button" id="vcMicTest" data-i18n="settings.vc_mic_btn">Thử mic</button>
@@ -645,7 +645,7 @@
 
             <div class="qs-block" data-settings-section="general">
               <div class="popover-label" data-i18n="qs.domain">TÊN MIỀN & SSL</div>
-              <div class="opt-sub dom-intro" data-i18n="qs.domain_intro">Nhập tên miền để TISA BOT kiểm tra DNS và hướng dẫn bật HTTPS theo đúng môi trường đang chạy.</div>
+              <div class="opt-sub dom-intro" data-i18n="qs.domain_intro">Nhập tên miền để TISA Agent kiểm tra DNS và hướng dẫn bật HTTPS theo đúng môi trường đang chạy.</div>
               <div class="dom-field">
                 <input id="setDomain" placeholder="Ví dụ: tisabot.tencuaban.com" data-i18n-ph="qs.domain_ph" autocomplete="off" spellcheck="false">
                 <button class="gcard-btn" id="saveDomain" data-i18n="qs.domain_save">Lưu &amp; kiểm tra</button>
@@ -673,8 +673,8 @@
                  /remote-access/status; the server downloads and supervises cloudflared (remote_tunnel.py). -->
             <div class="qs-block" data-settings-section="general" id="remoteAccessBlock">
               <div class="popover-label"><span data-i18n="ra.title">TRUY CẬP TỪ XA</span> <button type="button" class="info-i" aria-expanded="false" aria-label="Xem giải thích" title="Xem giải thích" data-i18n-aria="info.more" data-i18n-title="info.more"><i data-ic="info"></i></button></div>
-              <div class="info-body" hidden data-i18n="ra.intro_long">TISA BOT tự tải và chạy cloudflared (công cụ chính thức, miễn phí của Cloudflare) ngay trên máy này.</div>
-              <div class="opt-sub" data-i18n="ra.sub">Mở TISA BOT từ điện thoại hay máy khác qua link HTTPS, không cần VPS.</div>
+              <div class="info-body" hidden data-i18n="ra.intro_long">TISA Agent tự tải và chạy cloudflared (công cụ chính thức, miễn phí của Cloudflare) ngay trên máy này.</div>
+              <div class="opt-sub" data-i18n="ra.sub">Mở TISA Agent từ điện thoại hay máy khác qua link HTTPS, không cần VPS.</div>
               <div id="raBox" class="ra"></div>
             </div>
 
@@ -755,7 +755,7 @@
             <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
           </svg>
         </button>
-        <button type="button" class="mic-big" id="voiceBtn" title="Đàm thoại: nói chuyện trực tiếp với TISA BOT" data-i18n-title="bar.mic" aria-label="Đàm thoại: nói chuyện trực tiếp với TISA BOT" data-i18n-aria="bar.mic">
+        <button type="button" class="mic-big" id="voiceBtn" title="Đàm thoại: nói chuyện trực tiếp với TISA Agent" data-i18n-title="bar.mic" aria-label="Đàm thoại: nói chuyện trực tiếp với TISA Agent" data-i18n-aria="bar.mic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>
           </svg>
@@ -882,7 +882,7 @@
         <button class="rail-collapse-btn" @click="$store.nav.toggleCollapsed()" :title="($store.nav.i18nTick, $store.nav.collapsed ? t('rail.expand') : t('rail.collapse'))" x-html="$store.nav.collapseIcon"></button>
       </div>
       <div class="tisa-ban" id="tisaBan" hidden>
-        <div class="tb-dong"><i class="tb-cham"></i><span class="tb-nhan">Phiên bản:</span><span class="tb-so"><span class="tb-ten">TiSaBot - </span><span class="tb-v"></span></span></div>
+        <div class="tb-dong"><i class="tb-cham"></i><span class="tb-nhan">Phiên bản:</span><span class="tb-so"><span class="tb-ten">TISA Agent - </span><span class="tb-v"></span></span></div>
         <button type="button" class="tb-cap" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="tb-cap-chu">Cập nhật</span></button>
       </div>
       <div class="tisa-chan-an"><div class="rf-ver" id="railVersion"></div></div>
@@ -919,7 +919,7 @@
   <!-- Vault structure banner -->
   <div class="vault-banner" id="vaultBanner">
     <i class="vb-icon" data-ic="triangle-alert"></i>
-    <span class="vb-text" id="vbText" data-i18n="vbanner.text">Cấu trúc vault chưa chuẩn cho TISA BOT.</span>
+    <span class="vb-text" id="vbText" data-i18n="vbanner.text">Cấu trúc vault chưa chuẩn cho TISA Agent.</span>
     <button class="vb-init" id="vbInit" data-i18n="vbanner.init">Khởi tạo cấu trúc</button>
     <button class="vb-close" id="vbClose"><i data-ic="x"></i></button>
   </div>
@@ -949,7 +949,7 @@
   <!-- Bộ cài đặt lần đầu (hiện khi chưa setup_done) -->
   <div class="modal-overlay" id="setupWizard">
     <div class="settings-modal" style="max-width:460px">
-      <div class="fm-head"><img src="/brand-logo" alt="" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover"><span data-i18n="wz.welcome">Chào mừng tới TISA BOT</span></div>
+      <div class="fm-head"><img src="/brand-logo" alt="" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover"><span data-i18n="wz.welcome">Chào mừng tới TISA Agent</span></div>
       <div class="settings-body">
         <style>
         .wz-prov{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -968,11 +968,11 @@
         <div class="set-note"><span data-i18n="wz.intro">Vài bước nhanh để bắt đầu. Mọi thứ đổi lại được sau trong</span> <i data-ic="settings"></i> <span data-i18n="page.settings.label">Cài đặt</span>.</div>
         <div class="set-sec">
           <h4 data-i18n="wz.s1">1. Workspace</h4>
-          <label data-i18n="wz.ws_name">Tên hiển thị</label><input id="wzWsName" placeholder="TISA BOT">
+          <label data-i18n="wz.ws_name">Tên hiển thị</label><input id="wzWsName" placeholder="TISA Agent">
         </div>
         <div class="set-sec">
           <h4><span data-i18n="wz.s2">2. Tài khoản admin</span> <span class="dim" data-i18n="wz.s2_rec">(khuyến nghị)</span></h4>
-          <div class="set-note" data-i18n="wz.pass_note">Mật khẩu này chỉ dùng cho TISA BOT trên máy này, không phải mật khẩu ở tisaagent.com. Bỏ trống nếu chỉ mình bạn dùng máy. Đưa lên VPS thì phải đặt.</div>
+          <div class="set-note" data-i18n="wz.pass_note">Mật khẩu này chỉ dùng cho TISA Agent trên máy này, không phải mật khẩu ở tisaagent.com. Bỏ trống nếu chỉ mình bạn dùng máy. Đưa lên VPS thì phải đặt.</div>
           <form class="cred-form" onsubmit="return false">
           <label for="wzUser" data-i18n="common.account">Tài khoản</label><input id="wzUser" placeholder="Ví dụ: admin" data-i18n-ph="wz.user_ph" autocomplete="username">
           <!-- 2026-11-11 (owner): the password is typed twice and each box has an eye to read it back, so a typo on a
@@ -1003,12 +1003,12 @@
             <label class="wz-card" data-prov="openai-oauth">
               <input type="radio" name="wzprov" value="openai-oauth">
               <div><b><i data-ic="message-circle"></i> <span data-i18n="wz.prov_gpt_name">ChatGPT (gói subscription)</span></b>
-                <div class="wz-pdesc" data-i18n="wz.prov_gpt">Đăng nhập ChatGPT Plus/Pro (qua Codex) → vẫn dùng được MCP của TISA BOT. Hợp nếu bạn đã có gói ChatGPT.</div></div>
+                <div class="wz-pdesc" data-i18n="wz.prov_gpt">Đăng nhập ChatGPT Plus/Pro (qua Codex) → vẫn dùng được MCP của TISA Agent. Hợp nếu bạn đã có gói ChatGPT.</div></div>
             </label>
             <label class="wz-card" data-prov="openrouter">
               <input type="radio" name="wzprov" value="openrouter">
               <div><b><i data-ic="globe"></i> OpenRouter</b>
-                <div class="wz-pdesc" data-i18n="wz.prov_or">Nhiều model giá rẻ một chỗ, vẫn đủ MCP TISA BOT + skill + đọc/ghi file brain. Chỉ cần API key - không cần đăng nhập.</div></div>
+                <div class="wz-pdesc" data-i18n="wz.prov_or">Nhiều model giá rẻ một chỗ, vẫn đủ MCP TISA Agent + skill + đọc/ghi file brain. Chỉ cần API key - không cần đăng nhập.</div></div>
             </label>
           </div>
           <div id="wzOrKey" style="display:none">
@@ -1019,11 +1019,11 @@
         </div>
         <div class="set-sec">
           <h4 data-i18n="wz.s4">4. Múi giờ</h4>
-          <div class="set-note" data-i18n="wz.tz_note">TISA BOT dùng múi giờ này cho hôm nay, hôm qua, ngày mai, nhắc hẹn và kỳ báo cáo.</div>
+          <div class="set-note" data-i18n="wz.tz_note">TISA Agent dùng múi giờ này cho hôm nay, hôm qua, ngày mai, nhắc hẹn và kỳ báo cáo.</div>
           <select id="wzTz" aria-label="Múi giờ" data-i18n-aria="wz.s4"></select>
           <div class="set-note" id="wzTzNow"></div>
         </div>
-        <div class="set-actions"><button class="s-btn" id="wzFinish" data-i18n="wz.start">Bắt đầu dùng TISA BOT →</button></div>
+        <div class="set-actions"><button class="s-btn" id="wzFinish" data-i18n="wz.start">Bắt đầu dùng TISA Agent →</button></div>
         <div class="auth-err" id="wzErr"></div>
       </div>
     </div>
@@ -1036,9 +1036,9 @@
       <aside class="tdn-hero" aria-label="Giới thiệu">
         <div class="tdn-bg" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
         <div class="tdn-hero-in">
-          <div class="tdn-brand"><img src="/brand-logo" alt=""><span>TISA BOT</span><em>AI AGENT</em></div>
+          <div class="tdn-brand"><img src="/brand-logo" alt=""><span>TISA Agent</span><em>AI AGENT</em></div>
           <h1 class="tdn-slogan">Tự động hoá doanh nghiệp của bạn với <span>AI Agent</span></h1>
-          <p class="tdn-sub">Nền tảng vận hành thông minh, được tạo nên từ TISA BOT.</p>
+          <p class="tdn-sub">Nền tảng vận hành thông minh, được tạo nên từ TISA Agent.</p>
           <ul class="tdn-list">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><div><b>Đội AI làm việc 24/7</b><span>Viết nội dung, chăm sóc khách, chạy quảng cáo, lên báo cáo.</span></div></li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0M7 12a5 5 0 0 1 10 0M12 12v8M9 20h6"/></svg><div><b>Mọi kênh bán hàng một chỗ</b><span>Facebook, Zalo, TikTok, Google trong một bảng điều khiển.</span></div></li>
@@ -1056,7 +1056,7 @@
         <div class="tdn-card">
           <div class="tdn-logo"><img src="/brand-logo" alt=""></div>
           <div class="tdn-eyebrow">Chào mừng trở lại</div>
-          <h2 id="authTitle" data-i18n="auth.title">Đăng nhập TISA BOT</h2>
+          <h2 id="authTitle" data-i18n="auth.title">Đăng nhập TISA Agent</h2>
           <p class="tdn-hello">Đăng nhập để vào bảng điều khiển của bạn.</p>
           <!-- V5.07: máy mới cài và máy đã nối tisaagent.com. Học viên hay gõ email, mật khẩu của web vào ô mật khẩu của máy nên luôn sai. -->
           <div class="tdn-tk" id="authTisa" hidden>
@@ -1065,7 +1065,7 @@
             <div class="tdn-help"><button type="button" class="tdn-link" id="authTisaMk">Dùng mật khẩu riêng của máy này</button></div>
           </div>
           <div class="auth-body tdn-form">
-            <p class="tdn-may" id="authDiaChi" hidden data-i18n="auth.dia_chi_rieng">Gõ mật khẩu riêng của máy đang chạy TISA BOT, là mật khẩu anh/chị đặt lúc bật địa chỉ này. Không phải mật khẩu ở tisaagent.com.</p>
+            <p class="tdn-may" id="authDiaChi" hidden data-i18n="auth.dia_chi_rieng">Gõ mật khẩu riêng của máy đang chạy TISA Agent, là mật khẩu anh/chị đặt lúc bật địa chỉ này. Không phải mật khẩu ở tisaagent.com.</p>
             <p class="tdn-may" id="authMayNay" hidden>Đây là mật khẩu riêng của máy này, không phải mật khẩu ở tisaagent.com.<span id="authMayGoc" hidden> Máy mới cài: tài khoản <b>admin</b>, mật khẩu <b>123456</b>.</span></p>
             <!-- Ô đăng nhập nằm trong form riêng (bản gốc 0.704, 2026-12-06) để trình quản lý mật khẩu không gợi ý mật khẩu
                  vào ô tìm kiếm khác trên trang. display: contents nên bố cục TISA giữ nguyên. -->
@@ -1098,7 +1098,7 @@
               <label class="auth-remember"><input type="checkbox" id="authRemember" checked>
                 <span data-i18n="auth.remember">Ghi nhớ đăng nhập trên máy này</span></label>
               <button type="button" class="info-i" aria-expanded="false" data-i18n-aria="info.more" data-i18n-title="info.more"><i data-ic="info"></i></button>
-              <div class="info-body" hidden data-i18n="auth.remember_info">Bỏ tích khi đăng nhập trên máy của người khác: đóng trình duyệt là phiên kết thúc. Để yên 4 giờ không dùng, hoặc quá 24 giờ, TISA BOT cũng tự đăng xuất. Nếu trình duyệt hỏi lưu mật khẩu, chọn Không bao giờ.</div>
+              <div class="info-body" hidden data-i18n="auth.remember_info">Bỏ tích khi đăng nhập trên máy của người khác: đóng trình duyệt là phiên kết thúc. Để yên 4 giờ không dùng, hoặc quá 24 giờ, TISA Agent cũng tự đăng xuất. Nếu trình duyệt hỏi lưu mật khẩu, chọn Không bao giờ.</div>
             </div>
             <div class="auth-err" id="authErr" role="alert" aria-live="polite"></div>
             <button type="button" class="tdn-btn" id="authSubmit"><span data-i18n="auth.submit">Đăng nhập</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -1107,10 +1107,10 @@
               <div class="tdn-reset-t">Lấy lại mật khẩu</div>
               <span data-i18n="auth.reset1">Mở file</span> <code>server/settings.json</code><span data-i18n="auth.reset2">, xóa khối</span> <code>"auth"</code> <span data-i18n="auth.reset3">(hoặc đặt rỗng), rồi chạy</span>
               <code>stop-tisa.bat</code> → <code>start-tisa.vbs</code>. <span data-i18n="auth.reset4">Mở lại sẽ về bộ cài đặt để tạo tài khoản mới.</span>
-              <div class="auth-reset-srv" data-i18n="auth.reset_server">Chạy trên máy chủ (Docker, Hostinger): đổi TISA_ADMIN_PASSWORD trong Environment rồi Redeploy. TISA BOT đặt lại mật khẩu theo giá trị mới, 2FA giữ nguyên.</div>
+              <div class="auth-reset-srv" data-i18n="auth.reset_server">Chạy trên máy chủ (Docker, Hostinger): đổi TISA_ADMIN_PASSWORD trong Environment rồi Redeploy. TISA Agent đặt lại mật khẩu theo giá trị mới, 2FA giữ nguyên.</div>
             </div>
           </div>
-          <div class="tdn-foot"><span class="tdn-dot"></span>Kết nối an toàn · Nền tảng AI Agent từ TISA BOT</div>
+          <div class="tdn-foot"><span class="tdn-dot"></span>Kết nối an toàn · Nền tảng AI Agent từ TISA Agent</div>
         </div>
       </main>
     </div>
@@ -1119,7 +1119,7 @@
   <!-- Cài đặt -->
   <div class="modal-overlay" id="settingsOverlay">
     <div class="settings-modal">
-      <div class="fm-head"><span><i data-ic="settings"></i> <span data-i18n="setm.title">Cài đặt TISA BOT</span></span><button class="fm-close" id="settingsClose"><i data-ic="x"></i></button></div>
+      <div class="fm-head"><span><i data-ic="settings"></i> <span data-i18n="setm.title">Cài đặt TISA Agent</span></span><button class="fm-close" id="settingsClose"><i data-ic="x"></i></button></div>
       <div class="settings-body">
         <div class="set-sec">
           <h4 data-i18n="setm.general">Chung</h4>
@@ -1131,8 +1131,8 @@
           <div class="info-body" hidden data-i18n="setm.or_note">Danh sách model tải động từ OpenRouter. Không thấy model cần? Chọn "Nhập tên khác" rồi gõ chính xác id. OpenRouter sẽ kích hoạt ở bản kế (P2).</div>
           <label data-i18n="setm.engine">Engine xử lý chat</label>
           <select id="setEngine">
-            <option value="cli" data-i18n="setm.engine_cli">Claude Code CLI - MCP TISA BOT + skill + loop + lệnh máy</option>
-            <option value="openrouter" data-i18n="setm.engine_or">OpenRouter - MCP TISA BOT + skill + loop (không lệnh máy)</option>
+            <option value="cli" data-i18n="setm.engine_cli">Claude Code CLI - MCP TISA Agent + skill + loop + lệnh máy</option>
+            <option value="openrouter" data-i18n="setm.engine_or">OpenRouter - MCP TISA Agent + skill + loop (không lệnh máy)</option>
           </select>
           <label data-i18n="setm.claude_model">Model Claude (khi dùng CLI)</label>
           <!-- Danh sách nạp động từ /provider/models (app.js: loadClaudeModels). Mấy option
@@ -1149,7 +1149,7 @@
         </div>
         <div class="set-sec">
           <h4>Telegram <button type="button" class="info-i" aria-expanded="false" aria-label="Xem giải thích" title="Xem giải thích" data-i18n-aria="info.more" data-i18n-title="info.more"><i data-ic="info"></i></button></h4>
-          <div class="info-body" hidden data-i18n="setm.tg_note">Nhắn Telegram ↔ TISA BOT. Dùng đúng engine đang chọn (CLI thì có cả MCP để hỏi doanh thu/ads qua điện thoại). Có thể dùng lại token bot Morning Briefing.</div>
+          <div class="info-body" hidden data-i18n="setm.tg_note">Nhắn Telegram ↔ TISA Agent. Dùng đúng engine đang chọn (CLI thì có cả MCP để hỏi doanh thu/ads qua điện thoại). Có thể dùng lại token bot Morning Briefing.</div>
           <label class="loop-row" style="padding:0"><span data-i18n="setm.tg_on">Bật bot Telegram</span>
             <label class="toggle"><input type="checkbox" id="setTgEnabled"><span></span></label></label>
           <label>Bot token <span class="dim" id="setTgHint"></span></label>
@@ -1164,7 +1164,7 @@
         </div>
         <div class="set-sec">
           <h4><span data-i18n="setm.auth">Tài khoản đăng nhập</span> <button type="button" class="info-i" aria-expanded="false" aria-label="Xem giải thích" title="Xem giải thích" data-i18n-aria="info.more" data-i18n-title="info.more"><i data-ic="info"></i></button></h4>
-          <div class="info-body" hidden data-i18n="setm.auth_note">Đặt mật khẩu để chặn người lạ khi đưa TISA BOT lên VPS. Lưu ý: trên VPS nên chạy sau HTTPS (reverse proxy).</div>
+          <div class="info-body" hidden data-i18n="setm.auth_note">Đặt mật khẩu để chặn người lạ khi đưa TISA Agent lên VPS. Lưu ý: trên VPS nên chạy sau HTTPS (reverse proxy).</div>
           <div class="set-note" id="setAuthState"></div>
           <form class="cred-form" onsubmit="return false">
           <label data-i18n="common.account">Tài khoản</label><input id="setAuthUser" placeholder="Ví dụ: admin" data-i18n-ph="wz.user_ph" autocomplete="username">
@@ -1433,7 +1433,7 @@
   <script src="/static/remote-access.js?v=3"></script>
   <script src="/static/chat-zoom.js?v=6"></script>
   <script src="/static/brains-ui.js?v=11-g1"></script>
-  <!-- Brain picker drawn by TISA BOT over #graphSource (0.431.0): after brains-ui.js and app.js. -->
+  <!-- Brain picker drawn by TISA Agent over #graphSource (0.431.0): after brains-ui.js and app.js. -->
   <script src="/static/brain-picker.js?v=3"></script>
   <!-- One Reorder box (drag or arrows) for projects, pinned chats and tags (0.454.0). Before sessions-ui.js. -->
   <script src="/static/reorder-dialog.js?v=2"></script>

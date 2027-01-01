@@ -1,5 +1,5 @@
 """Máy đọc giọng Việt (VieNeu-TTS v3 Turbo, giấy phép Apache-2.0). Chạy bởi `server/tisa_giong_viet.py` như một tiến trình riêng,
-không bao giờ nạp vào máy chủ: mô hình chiếm chừng 1,5 GB bộ nhớ và thư viện của nó không được đụng thư viện của TISA BOT.
+không bao giờ nạp vào máy chủ: mô hình chiếm chừng 1,5 GB bộ nhớ và thư viện của nó không được đụng thư viện của TISA Agent.
 
 Ba việc:
   --install   tải thư viện (pip, chỉ bản dựng sẵn) và mô hình (kiểm mã SHA-256, đứt mạng thì tải tiếp chỗ dở)
@@ -326,7 +326,7 @@ def phuc_vu(goc, luong=0, nhe=False):
                 n = ra.write(goi)
                 goi = goi[n:]
     if nhe and sys.platform == "linux":
-        try:                                                  # máy chủ hết bộ nhớ thì tắt máy đọc trước, đừng tắt TISA BOT hay Claude
+        try:                                                  # máy chủ hết bộ nhớ thì tắt máy đọc trước, đừng tắt TISA Agent hay Claude
             with open("/proc/self/oom_score_adj", "w", encoding="ascii") as f:
                 f.write("800")
         except OSError:

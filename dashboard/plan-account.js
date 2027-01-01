@@ -4,7 +4,7 @@
  *    key's last four characters. Picking a model already picked the card, so the card is not repeated. With several
  *    accounts on the card the pill opens a drop-down, and one tap switches (plan-limit.js useAcc).
  *  - an API card's panel: the balance where the provider gives one, the key's own spending limit (OpenRouter), what
- *    TISA BOT measured spending, and the provider's billing page.
+ *    TISA Agent measured spending, and the provider's billing page.
  * It also handles the taps in the panel (plan-limit.js passes them on): open the drop-down, switch, add an account.
  * `s` is the panel's state from plan-limit.js (ctx). Names, e-mails and labels always go in as text.
  * Pure parts (row names, row states, which rows can be picked) are tested with node.
@@ -35,7 +35,7 @@
   if (typeof document === "undefined") return;
 
   // An API card's panel (2026-12-18): the balance where the provider gives one, the key's own spending limit
-  // (OpenRouter), what TISA BOT measured spending, and a link to the provider's billing page.
+  // (OpenRouter), what TISA Agent measured spending, and a link to the provider's billing page.
   function paintApi(pop, s) {
     var a = s.acct || {}, b = a.balance || {}, km = s.keyMeter(b), sp = a.spend || {}, n = s.nguong;
     var lv = km ? s.level(km.pct, n && n.canh_bao, n && n.sat) : "ok";

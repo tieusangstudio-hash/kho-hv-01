@@ -1,6 +1,6 @@
 """Facebook Messenger gateway over the official Messenger Platform (Meta), 0.134.0.
 
-Same shape as `whatsapp_bot` because the platform works the same way: TISA BOT cannot pull
+Same shape as `whatsapp_bot` because the platform works the same way: TISA Agent cannot pull
 messages, Meta POSTs every inbound message to a webhook. Two halves:
 
   - `MessengerBot`: the transport, same contract as `TelegramBot` (start/stop/status/send_text/
@@ -27,7 +27,7 @@ Rules of the platform that shape the code:
 
 Page comments (0.434.0), handled the way Pancake shows them: every top-level comment under a Page
 post is its own conversation in the inbox, every reply under it joins that conversation, and
-whatever TISA BOT sends there goes out as a reply under that top-level comment. The conversation id
+whatever TISA Agent sends there goes out as a reply under that top-level comment. The conversation id
 is `cmt:<top-level comment id>`, so a reply needs no stored state and still works after a
 restart. They arrive as `feed` changes on the same webhook. Each account picks a mode in its
 meta (`comments`): "off", "inbox" (shown in the inbox, the owner answers; the default) or
@@ -124,10 +124,10 @@ DELIVERY_CHECK_EVERY_S = 600      # the inbox is asked at most this often
 DELIVERY_MAX_CONFIRM = 20         # people checked against the inbox in one go, newest first
 DELIVERY_MAX_IDS = 2000
 # Issue #2172: when another app or the Page inbox holds a chat (handover protocol, Conversation Routing), Meta sends the
-# customer's messages only as `standby` events. TISA BOT files them in the inbox and the bot stays out: it does not own
+# customer's messages only as `standby` events. TISA Agent files them in the inbox and the bot stays out: it does not own
 # the chat. Optional like `feed`.
 STANDBY_FIELD = "standby"
-# A webhook delivered this long after the customer wrote (Meta retrying after TISA BOT was down) is filed, not answered:
+# A webhook delivered this long after the customer wrote (Meta retrying after TISA Agent was down) is filed, not answered:
 # staff may have handled it meanwhile, and a reply hours late reads as a bot gone wrong.
 LATE_REPLY_S = 3600
 LATE_MAX_S = 7 * 86400        # an older `timestamp` is no real delivery time (a broken clock or value): judged fresh
@@ -182,10 +182,10 @@ class MetaClock:
         vi_n, en_n = (f"{mins} phút", f"{mins} minutes") if mins < 120 else (f"{round(mins / 60)} tiếng",
                                                                              f"{round(mins / 60)} hours")
         return localefmt.chu(
-            f"Đồng hồ máy chủ đang {'nhanh' if off > 0 else 'chậm'} hơn giờ của Meta khoảng {vi_n}. TISA BOT đã tự bù "
+            f"Đồng hồ máy chủ đang {'nhanh' if off > 0 else 'chậm'} hơn giờ của Meta khoảng {vi_n}. TISA Agent đã tự bù "
             "để bot vẫn trả lời khách, nhưng giờ trong Hộp thư và lịch nhắc có thể lệch: hãy bật tự đồng bộ giờ "
             "(NTP) trên máy chủ.",
-            f"The server clock is about {en_n} {'ahead of' if off > 0 else 'behind'} Meta's. TISA BOT makes up for it "
+            f"The server clock is about {en_n} {'ahead of' if off > 0 else 'behind'} Meta's. TISA Agent makes up for it "
             "so the bot still answers customers, but times in the inbox and reminders may be off: turn on automatic "
             "time sync (NTP) on the server.")
 
@@ -198,7 +198,7 @@ class DeliveryWatch:
 
     Without Advanced Access for `pages_messaging`, Meta sends the webhook only the Page's own messages (echoes) and
     messages from people with a role on the app or the Page. Ordinary customers write, the Page's automatic replies
-    and staff answer them, and TISA BOT never hears the customers: the card stays green and the owner's own test
+    and staff answer them, and TISA Agent never hears the customers: the card stays green and the owner's own test
     messages are answered, so nobody noticed for a day.
 
     The pattern, over the last 24 hours: the Page wrote to at least `DELIVERY_MIN_SILENT` people whose messages never
@@ -448,7 +448,7 @@ def raw_chat_id(chat) -> str:
 def ig_comment_event(value: dict, ig_id: str):
     """One Instagram `comments` change -> the new comment it carries, or None (0.447.0).
 
-    The account's own comments (every reply TISA BOT sends) are skipped. A reply under a comment joins the
+    The account's own comments (every reply TISA Agent sends) are skipped. A reply under a comment joins the
     top-level comment's thread (`parent_id`)."""
     v = value or {}
     cid = str(v.get("id") or "")
@@ -485,7 +485,7 @@ def comment_event(value: dict, page_id: str):
     """One `feed` change -> the new comment it carries, or None.
 
     Only new comments count (`item` comment, `verb` add); edits, removals, reactions and posts are
-    skipped, and so are the Page's own comments, which include every reply TISA BOT sends. A reply
+    skipped, and so are the Page's own comments, which include every reply TISA Agent sends. A reply
     under a reply still belongs to the top-level comment: `parent_id` is the post (on a photo post the
     photo, same object id, `is_top_level_comment`) for a top-level comment and the parent comment id
     otherwise."""
@@ -860,10 +860,10 @@ class MessengerBot(HangLuot):
             self.delivery.warn()
             n = len(silent)
             self.delivery_warning = localefmt.chu(
-                f"Trong 24 giờ qua Page đã nhắn cho {n} người mà TISA BOT chưa nhận được tin nào của họ. Có thể Meta chỉ "
+                f"Trong 24 giờ qua Page đã nhắn cho {n} người mà TISA Agent chưa nhận được tin nào của họ. Có thể Meta chỉ "
                 "chuyển tin của người có vai trò trong app hoặc Page: xin quyền nâng cao (Advanced Access) cho "
                 "pages_messaging, xem hướng dẫn Messenger phần 5.3.",
-                f"In the last 24 hours the Page wrote to {n} people whose messages never reached TISA BOT. Meta may be "
+                f"In the last 24 hours the Page wrote to {n} people whose messages never reached TISA Agent. Meta may be "
                 "delivering only messages from people with a role on the app or Page: request Advanced Access for "
                 "pages_messaging, see part 5.3 of the Messenger guide.")
             self._show_notes()
@@ -1399,12 +1399,12 @@ class MessengerBot(HangLuot):
         """A customer's message came as `standby`: show on the bot card that another app holds some chats."""
         self.standby_at = time.time() if now is None else now
         self.standby_warning = localefmt.chu(
-            "Có khách nhắn mà một app khác hoặc Hộp thư Trang đang giữ quyền trả lời. TISA BOT vẫn ghi tin vào Hộp thư "
+            "Có khách nhắn mà một app khác hoặc Hộp thư Trang đang giữ quyền trả lời. TISA Agent vẫn ghi tin vào Hộp thư "
             "nhưng bot không trả lời những chat đó. Muốn bot trả lời: trong Meta Business Suite, Cài đặt, Tin nhắn "
-            "nâng cao, chọn app của TISA BOT là app nhận tin.",
-            "A customer wrote in a chat another app or the Page inbox controls. TISA BOT files the messages in the inbox "
+            "nâng cao, chọn app của TISA Agent là app nhận tin.",
+            "A customer wrote in a chat another app or the Page inbox controls. TISA Agent files the messages in the inbox "
             "but the bot does not answer those chats. For the bot to answer: in Meta Business Suite, Settings, "
-            "Advanced messaging, make the TISA BOT app the one that receives messages.")
+            "Advanced messaging, make the TISA Agent app the one that receives messages.")
         self._show_notes()
 
     async def _on_event(self, ev, instagram: bool = False, standby: bool = False, filed_only: bool = False):
@@ -1428,7 +1428,7 @@ class MessengerBot(HangLuot):
             await self._receive(ev, msg, mid, sender, chat, instagram, standby, filed_only)
 
     async def _is_late(self, client, ev, received_at: float) -> bool:
-        """The webhook came LATE_REPLY_S after the customer wrote: Meta retrying after TISA BOT was down. Only a dedicated
+        """The webhook came LATE_REPLY_S after the customer wrote: Meta retrying after TISA Agent was down. Only a dedicated
         bot's customers: the owner's own channel still answers its owner late. The event's `timestamp` is on Meta's
         clock, so the arrival time is moved onto it with `META_CLOCK` (a server clock an hour fast made every message
         late). A late verdict on no recent reading takes one first: the clock may have been set since."""
@@ -1469,7 +1469,7 @@ class MessengerBot(HangLuot):
             "user_avatar": self._avatars.get(sender, ""),
             "message_id": mid, "bot_username": self.bot_username,
             "mentioned": False, "reply_to_bot": bool(msg.get("reply_to")),
-            # When the message reached TISA BOT, before any download: `chatbot_runtime.staff_yielding` tells the Page's
+            # When the message reached TISA Agent, before any download: `chatbot_runtime.staff_yielding` tells the Page's
             # automatic reply to this message from a staff member's answer by it.
             "received_at": received_at,
         }
@@ -1477,7 +1477,7 @@ class MessengerBot(HangLuot):
             meta["instagram"] = True
         if self.chat_ids and chat not in self.chat_ids and not (standby or late or filed_only):
             await self._send(client, chat, localefmt.chu(
-                "Bạn không có quyền dùng bot TISA BOT này.", "You are not allowed to use this TISA BOT bot."))
+                "Bạn không có quyền dùng bot TISA Agent này.", "You are not allowed to use this TISA Agent bot."))
             return
         found = {}
         text = await self._event_text(client, ev, chat, found)
@@ -1930,9 +1930,9 @@ class MessengerBot(HangLuot):
         # Subscribing needs pages_manage_metadata, which many Page tokens lack. A Page subscribed by
         # hand in the Meta app still delivers, so a failed subscribe is a warning, not a dead bot.
         self._subscribe_note = "" if sub.get("ok") else localefmt.chu(
-            "TISA BOT chưa tự gắn được Page vào webhook (" + sub.get("error", "") + "). Nếu Page đã được gắn tay "
+            "TISA Agent chưa tự gắn được Page vào webhook (" + sub.get("error", "") + "). Nếu Page đã được gắn tay "
             "trong app Meta (Messenger, Webhooks, Add Subscriptions) thì bot vẫn nghe; chưa thì gắn tay ở đó.",
-            "TISA BOT could not subscribe the Page to the webhook (" + sub.get("error", "") + "). If the Page was "
+            "TISA Agent could not subscribe the Page to the webhook (" + sub.get("error", "") + "). If the Page was "
             "subscribed by hand in the Meta app (Messenger, Webhooks, Add Subscriptions) the bot still hears; "
             "otherwise subscribe it there.")
         self._show_notes()
@@ -2106,7 +2106,7 @@ async def subscribe_page(client, page_id, token) -> dict:
 
 async def unsubscribe_page(client, page_id, token) -> dict:
     """Stop the Page calling this app's webhook (0.446.0, Disconnect). Best effort: a token that no longer
-    works cannot unsubscribe, and the Page is removed from TISA BOT either way."""
+    works cannot unsubscribe, and the Page is removed from TISA Agent either way."""
     try:
         r = await client.delete(f"{GRAPH}/{page_id}/subscribed_apps", params={"access_token": token})
         d = r.json() or {}

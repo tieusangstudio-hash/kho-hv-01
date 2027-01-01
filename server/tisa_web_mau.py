@@ -1,15 +1,15 @@
 """Web mẫu có sẵn trong Quản lý web: Web CRM và Lead Page + Sale Page (gói tisa.web-crm-lead của Học Viện TISA).
 
-Chủ yêu cầu 09/11/2026: hai web này có sẵn trong TISA BOT, nhân bản được thêm 3, 4, 5 trang, và nối sẵn với TISA BOT để
+Chủ yêu cầu 09/11/2026: hai web này có sẵn trong TISA Agent, nhân bản được thêm 3, 4, 5 trang, và nối sẵn với TISA Agent để
 chatbot ghi khách vào CRM, hoặc lấy số điện thoại trong CRM rồi kết bạn Zalo, nhắn chăm sóc.
 
-- Gói `tisa.web-crm-lead` (suite/goi/tisa-web-crm-lead.zip) được cài MỘT LẦN qua trình cài gói của TISA BOT lúc khởi động
+- Gói `tisa.web-crm-lead` (suite/goi/tisa-web-crm-lead.zip) được cài MỘT LẦN qua trình cài gói của TISA Agent lúc khởi động
   (kiểm tra zip, ghi sổ, cài skill vào bộ não). Gói mang công cụ chatbot và Zalo: crm_push_lead, crm_zalo_sync, crm_connect...
   Người dùng gỡ gói thì không cài lại.
 - Một "bộ web" = thư mục có crm/ (Node.js) và lead/ (trang tĩnh). Bộ đầu tiên ở ~/Documents/TISA-CRM, cổng 3000 và 4173.
   Chạy bằng scripts/demo-local.mjs của chính bộ mã (chỉ nghe 127.0.0.1).
-- Trang Lead/Sale còn được TISA BOT phát ở /tisa-web/trang/<slug>/ (công khai, đi được qua Truy cập từ xa). Form trên đó gửi
-  về /tisa-web/crm-form/<bộ> (công khai, chỉ nhận ghi, giới hạn tần suất), TISA BOT chuyển vào CRM trên máy. CRM không lộ ra ngoài.
+- Trang Lead/Sale còn được TISA Agent phát ở /tisa-web/trang/<slug>/ (công khai, đi được qua Truy cập từ xa). Form trên đó gửi
+  về /tisa-web/crm-form/<bộ> (công khai, chỉ nhận ghi, giới hạn tần suất), TISA Agent chuyển vào CRM trên máy. CRM không lộ ra ngoài.
 - Nhân bản trang: chép thư mục lead/ thành lead-2, lead-3..., cùng đổ khách vào CRM của bộ. Nhân bản bộ: chép cả bộ sang thư mục
   mới, cổng mới, dữ liệu trống (không chép node_modules, .local).
 Không bao giờ xoá thư mục của người dùng: "gỡ" chỉ bỏ khỏi danh sách.
@@ -199,7 +199,7 @@ def _ver(v):
 
 
 def cai_goi(bat_buoc=False):
-    """Cài gói kèm theo qua trình cài của TISA BOT. Trả dict kết quả. Chỉ tự cài một lần, hoặc nâng bản khi gói đang cài cũ hơn."""
+    """Cài gói kèm theo qua trình cài của TISA Agent. Trả dict kết quả. Chỉ tự cài một lần, hoặc nâng bản khi gói đang cài cũ hơn."""
     if not GOI_ZIP.is_file():
         return {"ok": False, "error": "Thiếu tệp gói web mẫu trong bộ cài"}
     co = _goi_da_cai()
@@ -246,7 +246,7 @@ def _site_url(bo):
 
 
 def _da_noi_bot(bo, dang_chay=True):
-    """CRM của bộ này có đang là CRM mà TISA BOT nối, và khoá còn dùng được không (server/tisa_web_noi_crm.py)."""
+    """CRM của bộ này có đang là CRM mà TISA Agent nối, và khoá còn dùng được không (server/tisa_web_noi_crm.py)."""
     return NC.trang_thai(bo, _site_url(bo), dang_chay)
 
 
@@ -456,7 +456,7 @@ def nang_cap_khung(bo, thu=False):
         (g / "crm" / ".tisa-khung").write_text(BAN_KHUNG, encoding="utf-8")
         if kq["moi"]:
             (g / "crm" / "CAP-NHAT-KHUNG.md").write_text(
-                "# Cập nhật khung web %s (%s)\n\nNhững tệp dưới đây anh chị (hoặc AI) đã sửa trước đó nên TISA BOT GIỮ NGUYÊN.\n"
+                "# Cập nhật khung web %s (%s)\n\nNhững tệp dưới đây anh chị (hoặc AI) đã sửa trước đó nên TISA Agent GIỮ NGUYÊN.\n"
                 "Bản mới nằm cạnh, đuôi `.moi`. Nhờ cộng sự Quản Trị WEB: \"ghép bản .moi vào các tệp đã sửa, giữ phần giao diện của tôi\".\n\n%s\n"
                 % (BAN_KHUNG, luc, "\n".join("- `%s`" % x for x in kq["moi"])), encoding="utf-8")
     return kq
@@ -500,7 +500,7 @@ def _bo_qua_khi_chep(thu_muc, ten):
     return [x for x in ten if x in ("node_modules", ".local", ".wrangler", "dist", ".git") or x.endswith(".sqlite")]
 
 
-# ---------------------------------------------------------------- phát trang Lead qua TISA BOT
+# ---------------------------------------------------------------- phát trang Lead qua TISA Agent
 
 _ATTR_GOC = re.compile(r'((?:href|src|action)=")/(?!/)')
 
@@ -608,11 +608,11 @@ def _kenh(acc):
 def _cham_diem(khach_noi):
     m = _NONG.search(khach_noi)
     if m:
-        return 4, "Khách nhắc \"%s\" trong hội thoại (TISA BOT tự chấm)." % m.group(0)
+        return 4, "Khách nhắc \"%s\" trong hội thoại (TISA Agent tự chấm)." % m.group(0)
     m = _AM.search(khach_noi)
     if m:
-        return 3, "Khách hỏi về \"%s\" và để lại liên hệ (TISA BOT tự chấm)." % m.group(0)
-    return 2, "Khách để lại liên hệ, chưa hỏi giá hay lịch (TISA BOT tự chấm)."
+        return 3, "Khách hỏi về \"%s\" và để lại liên hệ (TISA Agent tự chấm)." % m.group(0)
+    return 2, "Khách để lại liên hệ, chưa hỏi giá hay lịch (TISA Agent tự chấm)."
 
 
 def _ts(t):
@@ -692,7 +692,7 @@ async def _day_mot(cli, url, key, k, hang_zalo):
     r = await cli.post(url + "/api/chatbot-leads", json=body,
                        headers={"authorization": "Bearer " + key, "user-agent": "TISA-BOT/1.0"})
     if r.status_code >= 300:
-        raise ValueError("Khoá nối CRM đã hết hạn. TISA BOT đang tự nối lại." if r.status_code in (401, 403) else "CRM trả HTTP %s" % r.status_code)
+        raise ValueError("Khoá nối CRM đã hết hạn. TISA Agent đang tự nối lại." if r.status_code in (401, 403) else "CRM trả HTTP %s" % r.status_code)
     # Khách Fanpage có số: vào hàng chờ kết bạn Zalo (bảng khách đăng ký tư vấn của CRM). Khách Zalo đã là liên hệ Zalo rồi.
     if hang_zalo and k["kenh"] == "facebook" and k["phone"]:
         try:
@@ -736,7 +736,7 @@ async def dong_bo_mot_luot(tu_luc=None):
     with _KHOA:
         d = _db_doc()
     if not url or not key:
-        return {"ok": False, "error": "Chưa nối CRM với TISA BOT (bấm Nối TISA BOT ở Web CRM)."}
+        return {"ok": False, "error": "Chưa nối CRM với TISA Agent (bấm Nối TISA Agent ở Web CRM)."}
     if not d.get("day_khach") and tu_luc is None:
         return {"ok": True, "tat": True}
     bo = _bo_theo_url(url)
@@ -805,7 +805,7 @@ async def zalo_mot_luot():
 
 
 # ---------------------------------------------------------------- chat trên web: cộng sự chủ chọn trả lời khách
-# Kéo về, không mở cổng: TISA BOT hỏi CRM "có khách nào nhắn không" mỗi vài giây bằng khoá chatbot đã có, đưa tin cho
+# Kéo về, không mở cổng: TISA Agent hỏi CRM "có khách nào nhắn không" mỗi vài giây bằng khoá chatbot đã có, đưa tin cho
 # cộng sự qua kênh API nội bộ (gọi ngay trong máy chủ, mức quyền read_docs: chỉ đọc tài liệu, không công cụ ghi), rồi gửi
 # câu trả lời về CRM. Khoá kênh API nằm trong tệp 0600, không đi đâu khác.
 TEP_KHOA_CHAT = KHO / "chat-web.key"
@@ -949,7 +949,7 @@ _CF_CHI_DOC = re.compile(r"docs?\b|documentation|radar|graphql|observability|aut
 
 
 def _cloudflare_noi():
-    """Quét kết nối Cloudflare đã nối vào TISA BOT (MCP hoặc API). Không gọi mạng, không đọc khoá."""
+    """Quét kết nối Cloudflare đã nối vào TISA Agent (MCP hoặc API). Không gọi mạng, không đọc khoá."""
     kq = {"mcp": [], "san_sang": False, "co": False, "wrangler": False, "token_moi_truong": bool(os.getenv("CLOUDFLARE_API_TOKEN"))}
     try:
         import connect_health
@@ -1068,7 +1068,7 @@ def gan(app):
                     await asyncio.sleep(1)
 
     async def _tu_noi_crm_mot_luot():
-        """Web CRM mặc định tự chạy và tự nối với TISA BOT (Hỏi nhanh, Đội Quân AI, chatbot ghi khách).
+        """Web CRM mặc định tự chạy và tự nối với TISA Agent (Hỏi nhanh, Đội Quân AI, chatbot ghi khách).
         Chỉ làm khi gói web mẫu đã cài, Node đủ bản, và chủ chưa bấm Tắt. Mỗi bước thử tối đa 3 lần mỗi lần mở máy."""
         await _chay_lai_sau_va()
         if _db_doc().get("crm_tu_noi") is False or not _goi_da_cai():
@@ -1138,7 +1138,7 @@ def gan(app):
             return {"ok": True, "bat": False}
         url, key = _cau_hinh_crm()
         if not url or not key:
-            return JSONResponse({"ok": False, "error": "Chưa nối TISA BOT với CRM. Bấm Nối TISA BOT với CRM này trước."}, status_code=400)
+            return JSONResponse({"ok": False, "error": "Chưa nối TISA Agent với CRM. Bấm Nối TISA Agent với CRM này trước."}, status_code=400)
         slug = str(b.get("agent_slug") or "").strip()
         if not slug:
             return JSONResponse({"ok": False, "error": "Chọn một cộng sự để trả lời khách."}, status_code=400)
@@ -1201,7 +1201,7 @@ def gan(app):
         nao = Path(os.getenv("BRAINS_DIR") or (ROOT / "brains")) / "Brain Default"
 
         def doc_va_gop():
-            """Chạy ở luồng phụ, quét bộ não TRƯỚC khi giữ khoá: ổ đĩa chậm thì chỉ trang này chờ, cả TISA BOT không đứng theo."""
+            """Chạy ở luồng phụ, quét bộ não TRƯỚC khi giữ khoá: ổ đĩa chậm thì chỉ trang này chờ, cả TISA Agent không đứng theo."""
             try:
                 ds = TT.quet_nho(nao)
             except Exception:  # noqa: BLE001
@@ -1331,7 +1331,7 @@ def gan(app):
 
     @app.post("/tisa-web/api/mau/noi")
     async def _api_noi(request: Request):
-        """Nối CRM của bộ này với TISA BOT: tạo khoá trợ lý và khoá chatbot (lưu kín ở ~/.config/tisa-crm, không in ra),
+        """Nối CRM của bộ này với TISA Agent: tạo khoá trợ lý và khoá chatbot (lưu kín ở ~/.config/tisa-crm, không in ra),
         thêm kết nối tisa-crm cho Hỏi nhanh và Đội Quân AI, và cho plugin Data chatbot biết địa chỉ CRM."""
         b = await _than(request)
         bo = _tim(_mac_dinh(_doc())["bo"], b.get("bo"))
@@ -1352,7 +1352,7 @@ def gan(app):
         env["BOOTSTRAP_TOKEN"] = token
 
         def lay_khoa():
-            """Khoá còn dùng được thì giữ, để các bản TISA BOT trên cùng máy không làm chết khoá của nhau; không còn mới tạo khoá mới."""
+            """Khoá còn dùng được thì giữ, để các bản TISA Agent trên cùng máy không làm chết khoá của nhau; không còn mới tạo khoá mới."""
             with NC.khoa_noi():
                 for loai, co in (("tro_ly", "--agent-key"), ("chatbot", "--chatbot-key")):
                     k = NC.khoa_con_song(bo, loai)

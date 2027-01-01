@@ -16,11 +16,11 @@ try:
 except Exception:  # noqa: BLE001
     Request = None
 
-LUAT = ("\n\n(Đây là câu hỏi TƯ VẤN từ trang Quảng Cáo của TISA BOT. Trả lời bằng lời, ngắn gọn, từng bước, tiếng Việt dễ hiểu, dựa trên số liệu anh gửi kèm. "
+LUAT = ("\n\n(Đây là câu hỏi TƯ VẤN từ trang Quảng Cáo của TISA Agent. Trả lời bằng lời, ngắn gọn, từng bước, tiếng Việt dễ hiểu, dựa trên số liệu anh gửi kèm. "
         "Anh chỉ hỏi thì chưa bật, tắt, đổi ngân sách hay sửa gì, chỉ đề xuất. Anh RA LỆNH bật, tắt, đổi ngân sách thì làm ngay bằng công cụ tisa_qc_bat_tat, không bắt anh vào trang hay nhập mã.)")
 
 # V4.54: nút "Bắt đầu cùng Đại Quảng Cáo" mở phiên ĐỒNG HÀNH: cộng sự hỏi đáp từng chặng theo skill tisa-dai-quang-cao-dong-hanh.
-LUAT_DONG_HANH = ("\n\n(Phiên ĐỒNG HÀNH từ nút Bắt đầu ở trang Quảng Cáo của TISA BOT. Làm theo skill `tisa-dai-quang-cao-dong-hanh`: đọc `SKILL.md` "
+LUAT_DONG_HANH = ("\n\n(Phiên ĐỒNG HÀNH từ nút Bắt đầu ở trang Quảng Cáo của TISA Agent. Làm theo skill `tisa-dai-quang-cao-dong-hanh`: đọc `SKILL.md` "
                   "rồi `references/00-bat-dau.md`, gọi `tisa_qc_ket_noi` trước, mỗi tin một chặng, câu hỏi có lựa chọn đánh số và ✅ đề xuất. "
                   "Chiến dịch chỉ tạo ở trạng thái TẠM DỪNG; bật, đăng hay tiêu tiền chỉ khi anh/chị gõ rõ đồng ý cho đúng chiến dịch đó. "
                   "Anh/chị RA LỆNH bật, tắt, đổi ngân sách thì làm ngay bằng tisa_qc_bat_tat.)")

@@ -641,8 +641,8 @@ def review_message(res: dict) -> str:
                           "One issue needs a code change (written to TISA/gop-y-bo-phan-xu.md): {f}",
                           f=untrusted_text(res["feedback"], 240)))
     if res.get("applied"):
-        parts.append(_chu('Không vừa ý thì nhắn TISA BOT: "hoàn lại lần tự soát {r} của {b}".',
-                          'If you do not like it, tell TISA BOT: "undo review {r} of {b}".', r=res["review_id"], b=name))
+        parts.append(_chu('Không vừa ý thì nhắn TISA Agent: "hoàn lại lần tự soát {r} của {b}".',
+                          'If you do not like it, tell TISA Agent: "undo review {r} of {b}".', r=res["review_id"], b=name))
     return "\n".join(parts)
 
 

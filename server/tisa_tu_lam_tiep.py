@@ -198,7 +198,7 @@ def hen(khoa: str, loai: str, luc: float, now: Optional[float] = None) -> Option
 def loi_dan(ly_do: str = "", lan: int = 1) -> str:
     vi = " ".join(str(ly_do or "").split())[:300]
     s = ("Lần chạy trước bị dừng giữa chừng" + (f" ({vi})" if vi else "")
-         + ". Đây là lượt TISA BOT tự chạy lại, KHÔNG phải yêu cầu mới. Xem kết quả và tệp đã có, giữ phần đã xong, làm nốt phần còn lại "
+         + ". Đây là lượt TISA Agent tự chạy lại, KHÔNG phải yêu cầu mới. Xem kết quả và tệp đã có, giữ phần đã xong, làm nốt phần còn lại "
            "tới kết quả cuối. Thao tác đã gửi, đăng, tạo đơn hoặc tốn phí ở lần trước: kiểm tra tận nơi xem đã tới chưa rồi mới làm; "
            "không xác minh được thì hỏi chủ một câu, KHÔNG làm lần hai.")
     return s + (" Cách cũ đã vấp nhiều lần: đổi sang cách khác trong phạm vi được giao." if lan >= 2 else "")

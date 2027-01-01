@@ -1,4 +1,4 @@
-// Chọn model trong khung chat với nhân sự: cùng danh sách, cùng ghim theo phiên với TISA BOT.
+// Chọn model trong khung chat với nhân sự: cùng danh sách, cùng ghim theo phiên với TISA Agent.
 (function () {
   var data = null, CHINH = "auto";
   var EFF = [["off", "Off"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["xhigh", "XHigh"], ["ultra", "Ultra"]];
@@ -49,7 +49,7 @@
         if (q && !ds.length) return;
         h += '<button type="button" class="tm-row tm-prov" data-p="' + p.id + '"><span>' + p.label + (p.configured ? '<span class="tm-ok">✓</span>' : '<span class="tm-off">chưa kết nối</span>') + "</span><span>" + (q || mo1 === p.id ? "⌄" : "›") + "</span></button>";
         if (q || mo1 === p.id) {
-          if (!p.configured) h += '<div class="tm-note">Vào TISA BOT, trang Models để kết nối ' + p.label + ".</div>";
+          if (!p.configured) h += '<div class="tm-note">Vào TISA Agent, trang Models để kết nối ' + p.label + ".</div>";
           else ds.forEach(function (m) { var v = p.id + "|" + m; h += '<button type="button" class="tm-row' + (sel.value === v ? " on" : "") + '" data-v="' + v + '">' + ten(m) + "</button>"; });
         }
       });

@@ -1,4 +1,4 @@
-"""Forget the TISA BOT login password on this machine, so the owner can set a new one from scratch.
+"""Forget the TISA Agent login password on this machine, so the owner can set a new one from scratch.
 
 For an owner who forgot the current password: the dashboard asks for the current one before it changes anything, so
 the way back starts on the machine itself. reset-auth.bat (Windows) and reset-auth.command (macOS) run this file; the
@@ -6,20 +6,20 @@ Account page reveals the right one in Explorer / Finder.
 
 What it clears:
   - the whole `auth` block of settings.json: username, password and 2FA. The old password is simply gone; the owner
-    opens TISA BOT and sets a new one on the Account page (or in the account form TISA BOT shows when login is required);
-  - TISA_ADMIN_PASSWORD / TISA_ADMIN_USER in the install's .env. install.sh writes them on macOS and Linux, and TISA BOT
+    opens TISA Agent and sets a new one on the Account page (or in the account form TISA Agent shows when login is required);
+  - TISA_ADMIN_PASSWORD / TISA_ADMIN_USER in the install's .env. install.sh writes them on macOS and Linux, and TISA Agent
     re-applies them at boot when the account has no marker of them, so leaving them would bring the old password back
     on the next start.
 
-What it keeps: `setup_done` and everything else (models, channels, keys), so TISA BOT does NOT reopen the first-run
+What it keeps: `setup_done` and everything else (models, channels, keys), so TISA Agent does NOT reopen the first-run
 wizard, which would also ask for the AI brain again.
 
-What it adds: `.setup_reopen` next to settings.json. Once an owner account has existed, TISA BOT refuses a new account
+What it adds: `.setup_reopen` next to settings.json. Once an owner account has existed, TISA Agent refuses a new account
 from any device but the machine itself (owner incident 2026-11-22: a lost password let a stranger create one through
 Cloudflare). Running this tool is the owner's proof, so for 24 hours the account form opens from any device again,
 and the first account created closes it.
 
-It writes the file directly and leaves .auth_stamp.json alone on purpose: a running TISA BOT sees the account block
+It writes the file directly and leaves .auth_stamp.json alone on purpose: a running TISA Agent sees the account block
 change outside the app and ends every signed-in session (config.auth_guard_check). Nothing needs a restart.
 
     python tools/reset_auth.py                  # settings.json in server/, or $TISA_STATE_DIR
@@ -84,19 +84,19 @@ def say(vi: str, en: str) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Forget the TISA BOT login password on this machine.")
+    ap = argparse.ArgumentParser(description="Forget the TISA Agent login password on this machine.")
     ap.add_argument("--state-dir", default="", help="folder that holds settings.json")
     ap.add_argument("--env-file", default=str(ROOT / ".env"), help="the install's .env")
     args = ap.parse_args(argv)
     path = settings_path(args.state_dir)
     print("")
     print("  ==========================================")
-    print("  TISA BOT - xoá mật khẩu / reset password")
+    print("  TISA Agent - xoá mật khẩu / reset password")
     print("  ==========================================")
     print("")
     if not path.is_file():
-        say(f"Không thấy {path}. TISA BOT đã chạy lần nào trên máy này chưa?",
-            f"{path} not found. Has TISA BOT run on this computer yet?")
+        say(f"Không thấy {path}. TISA Agent đã chạy lần nào trên máy này chưa?",
+            f"{path} not found. Has TISA Agent run on this computer yet?")
         return 1
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -122,8 +122,8 @@ def main(argv=None) -> int:
                 f"Could not remove the old password from {env} ({e}). Delete the TISA_ADMIN_PASSWORD line by hand.")
     say("Xong, mật khẩu cũ đã bị xoá. Mọi thiết bị đang đăng nhập bị đăng xuất.",
         "Done, the old password is gone. Every signed-in device is signed out.")
-    say("Mở lại TISA BOT rồi đặt mật khẩu mới trong vòng 24 giờ.",
-        "Open TISA BOT again and set a new password within 24 hours.")
+    say("Mở lại TISA Agent rồi đặt mật khẩu mới trong vòng 24 giờ.",
+        "Open TISA Agent again and set a new password within 24 hours.")
     say("Nếu thiết lập từ xa, chạy python server/admin_setup.py trên máy chủ để lấy mã dùng một lần.",
         "For remote setup, run python server/admin_setup.py on the server for a one-time code.")
     return 0

@@ -89,7 +89,7 @@ pip install edge-tts numpy
 python scripts/gen_music.py            # tạo public/bgm.mp3 (hoặc chép track của người dùng vào đúng tên đó)
 ```
 
-**VPS chạy TISA BOT (Linux):** thư viện đã được tự cài sẵn trong `remotion-kit/kit/node_modules`, khỏi `npm install`, khỏi `pip`. Chép phần còn lại rồi nối thư viện sang:
+**VPS chạy TISA Agent (Linux):** thư viện đã được tự cài sẵn trong `remotion-kit/kit/node_modules`, khỏi `npm install`, khỏi `pip`. Chép phần còn lại rồi nối thư viện sang:
 
 ```bash
 KIT="<thư mục gói>/remotion-kit/kit"; mkdir -p "<dự án>/video" && tar -C "$KIT" --exclude=./node_modules -cf - . | tar -C "<dự án>/video" -xf -

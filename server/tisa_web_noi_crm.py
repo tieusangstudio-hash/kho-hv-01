@@ -1,6 +1,6 @@
-"""Giữ mối nối giữa TISA BOT và Web CRM luôn đúng (30/12/2026).
+"""Giữ mối nối giữa TISA Agent và Web CRM luôn đúng (30/12/2026).
 
-Vì sao có tệp này: ngày 09/12 ba bản TISA BOT trên một máy cùng tự nối CRM một lúc. Mỗi lần nối là một lần tạo khoá mới và khoá
+Vì sao có tệp này: ngày 09/12 ba bản TISA Agent trên một máy cùng tự nối CRM một lúc. Mỗi lần nối là một lần tạo khoá mới và khoá
 cũ bị tắt, nên hai bản giữ khoá chết; tệp cấu hình lại ghi địa chỉ của bản khác. Trang Quản lý web vẫn báo "Đã nối" vì chỉ so
 địa chỉ, không thử khoá, còn khách để lại số thì kẹt lại không vào CRM.
 
@@ -111,7 +111,7 @@ def quen():
 
 
 def _ds_ket_noi():
-    """[(id, địa chỉ, khoá, đang bật)] của các kết nối tisa-crm trong TISA BOT."""
+    """[(id, địa chỉ, khoá, đang bật)] của các kết nối tisa-crm trong TISA Agent."""
     try:
         import mcp_store
         ra = []
@@ -167,7 +167,7 @@ def khoa_con_song(bo, loai) -> str:
 
 @contextmanager
 def khoa_noi(cho=45):
-    """Một lúc chỉ một bản TISA BOT trên máy được nối CRM. Tệp khoá quá 2 phút là của bản đã tắt giữa chừng."""
+    """Một lúc chỉ một bản TISA Agent trên máy được nối CRM. Tệp khoá quá 2 phút là của bản đã tắt giữa chừng."""
     d = thu_muc()
     d.mkdir(parents=True, exist_ok=True, mode=0o700)
     f, het = d / ".dang-noi", time.time() + cho
@@ -183,7 +183,7 @@ def khoa_noi(cho=45):
             except OSError:
                 continue
             if time.time() > het:
-                raise TimeoutError("Một bản TISA BOT khác trên máy đang nối CRM, thử lại sau ít phút.")
+                raise TimeoutError("Một bản TISA Agent khác trên máy đang nối CRM, thử lại sau ít phút.")
             time.sleep(0.5)
     try:
         yield
@@ -195,8 +195,8 @@ def khoa_noi(cho=45):
 
 
 def gan_ket_noi(bo, khoa):
-    """Đặt khoá đúng vào kết nối CRM của TISA BOT: sửa kết nối đang có (giữ tên công cụ cũ), chưa có mới thêm. Trả id.
-    TISA BOT chỉ làm việc với một CRM trên máy, nên kết nối trên máy còn sót từ những lần nối trước thì bỏ. CRM trên mạng không đụng."""
+    """Đặt khoá đúng vào kết nối CRM của TISA Agent: sửa kết nối đang có (giữ tên công cụ cũ), chưa có mới thêm. Trả id.
+    TISA Agent chỉ làm việc với một CRM trên máy, nên kết nối trên máy còn sót từ những lần nối trước thì bỏ. CRM trên mạng không đụng."""
     import mcp_store
     url = crm_url(bo)
     co = sorted((x for x in _ds_ket_noi() if _tren_may(x[1]) or not x[1]), key=lambda x: x[1] != url)

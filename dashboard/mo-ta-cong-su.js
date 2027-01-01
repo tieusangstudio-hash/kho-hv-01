@@ -229,7 +229,7 @@ window.TISAMoTa = {
    "Tìm khách trong nhóm, soạn trả lời bình luận, báo kết quả"
   ],
   "giao": "Đăng bài khuyến mãi lên 20 nhóm mẹ bỉm lúc 8 giờ tối.",
-  "can": "Đăng nhập Facebook một lần trong trình duyệt của TISA BOT."
+  "can": "Đăng nhập Facebook một lần trong trình duyệt của TISA Agent."
  },
  "cham-soc-youtube": {
   "viec": "Dựng và chăm kênh YouTube",
@@ -342,7 +342,7 @@ window.TISAMoTa = {
   "can": "Link web, Fanpage hoặc tài liệu sẵn có."
  },
  "tisa-dau-noi": {
-  "viec": "Nối ứng dụng vào TISA BOT",
+  "viec": "Nối ứng dụng vào TISA Agent",
   "lam": [
    "Nối quảng cáo Facebook, Fanpage, Zalo, TikTok, Google",
    "Nối Cloudflare, Telegram, nhận tiền QR",

@@ -66,7 +66,7 @@ Nút "nhắn Zalo" trên web: gắn sự kiện `Contact` khi bấm; đo đượ
 - Một bài blog Việt: CPC 600 đến 1.500 đ, CPM 3.500 đến 8.000 đ, đồng thời một chỗ khác trong bài ghi CPC 0,15 đến 0,25 USD: tự mâu thuẫn, không dùng [TC].
 - Không có số công bố đáng tin cho chi phí/tin nhắn hoặc CPL BĐS tại Việt Nam.
 
-### 2.3 Khoảng bắt đầu đề xuất cho TISA BOT [UL, quy đổi ~25.000 đ/USD]
+### 2.3 Khoảng bắt đầu đề xuất cho TISA Agent [UL, quy đổi ~25.000 đ/USD]
 | Chỉ số | Khoảng bình thường để bắt đầu | Báo động |
 |---|---|---|
 | CPM | 30.000 đến 80.000 đ | > 120.000 đ kéo dài (đối tượng quá hẹp/mỏi) |
@@ -133,7 +133,7 @@ Cách scale:
 - Khi ngân sách tăng lên, thêm ý tưởng mới để tránh bão hòa/mỏi.
 - Nhân bản chiến dịch thắng sang khu vực mới (đã có sổ khách khu đó) thay vì phình nhóm cũ.
 - Dừng scale khi CPA vượt 130% mục tiêu hoặc tần suất > 3,5; đo trên **doanh thu/khách chốt thật**, không chỉ số Meta [TC].
-- Mọi tăng/giảm ngân sách cần chủ duyệt (quy tắc TISA BOT).
+- Mọi tăng/giảm ngân sách cần chủ duyệt (quy tắc TISA Agent).
 
 ---
 

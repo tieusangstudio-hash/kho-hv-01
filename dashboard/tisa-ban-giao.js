@@ -83,7 +83,7 @@
   }
   function veHop() {
     var p = S.phieu || {}, h = "";
-    h += "<h3>" + (S.cha ? "Phiếu bàn giao tiếp theo" : "Bàn giao việc") + '</h3><div class="bgx-sub">Từ <b>' + esc(S.tu && S.tu.name || "TISA BOT") + "</b>. Tích chọn việc muốn giao đi, người nhận chỉ đọc phiếu này, không đọc cả ô chat.</div>";
+    h += "<h3>" + (S.cha ? "Phiếu bàn giao tiếp theo" : "Bàn giao việc") + '</h3><div class="bgx-sub">Từ <b>' + esc(S.tu && S.tu.name || "TISA Agent") + "</b>. Tích chọn việc muốn giao đi, người nhận chỉ đọc phiếu này, không đọc cả ô chat.</div>";
     if (S.ai_loi) h += '<div class="bgx-warn">Bộ não chưa soạn được phiếu nên em lập phiếu thô từ câu trả lời. Anh sửa lại các dòng rồi giao nhé.</div>';
     if (S.ai_gia) h += '<div class="bgx-warn">' + esc(S.ai_gia) + "</div>";
     h += '<label class="bgx-l">Giao cho</label><select id="bgDen">' + optCs(S.ds, S.den, S.tu && S.tu.slug) + "</select>";
@@ -158,7 +158,7 @@
   function moTuTin(sid, mid) {
     if (dangSoan) return;
     dangSoan = true;
-    S = { sid: sid, mid: mid, tu: { name: "TISA BOT" }, ds: [], phieu: { viec: [] }, chuoi: [], tuChay: false, den: "", goiY: [], cha: "" };
+    S = { sid: sid, mid: mid, tu: { name: "TISA Agent" }, ds: [], phieu: { viec: [] }, chuoi: [], tuChay: false, den: "", goiY: [], cha: "" };
     mo('<div class="bgx-wait"><b>Đang soạn phiếu bàn giao...</b><br>Bộ não đang đọc cuộc chat và gom việc cho người nhận, thường mất khoảng một phút.<div class="bgx-foot" style="justify-content:center"><button type="button" class="bgx-btn" data-bgx="dong">Hủy</button></div></div>');
     guiJson("/tisa-ban-giao/soan", { sid: sid, mid: mid, brain: brain() }).then(function (r) {
       dangSoan = false;
@@ -171,7 +171,7 @@
     }).catch(function () { dangSoan = false; dong_hop(); toast("Mất kết nối khi soạn phiếu, anh thử lại.", true); });
   }
   function moTuNhap(d) {
-    S = { sid: "", cha: d.id, tu: { name: d.tu_ten || "TISA BOT" }, ds: [], phieu: d.ban_nhap.phieu, den: d.ban_nhap.den, chuoi: (d.ban_nhap.chuoi || []).map(function (c) { return c.slug || c; }),
+    S = { sid: "", cha: d.id, tu: { name: d.tu_ten || "TISA Agent" }, ds: [], phieu: d.ban_nhap.phieu, den: d.ban_nhap.den, chuoi: (d.ban_nhap.chuoi || []).map(function (c) { return c.slug || c; }),
       tuChay: !!d.tu_chay, goiY: [d.ban_nhap.den], ai_loi: false, ai_gia: d.ban_nhap.ai_loi || "" };
     lay("/tisa-ban-giao/cong-su?brain=" + encodeURIComponent(brain())).then(function (r) {
       S.ds = (r && r.ds) || [];

@@ -42,7 +42,7 @@ Theo `references/09-dung-hau-ky.md` + `remotion-kit/README-REMOTION.md` + `scrip
 ## Bước 7.5b Ảnh bìa (MẶC ĐỊNH, mọi video đều có, thiết kế riêng từng video)
 Ảnh bìa gắn vào **khung hình đầu tiên** để TikTok/Reels/Facebook lấy làm ảnh đại diện. **Không dùng mẫu cố định**: đọc thể loại, cảm xúc, nhân vật, sản phẩm rồi tự thiết kế **3 phương án khác hẳn nhau** (khác góc chữ, bố cục, font, màu), tự xem lại ảnh, gửi tờ chọn, học viên chọn 1 rồi gắn. Làm đúng `references/tisa/anh-bia.md` (quy trình 5 bước, gợi ý theo 12 thể loại, luật vùng an toàn, cách viết tệp thiết kế). Không tốn credit, trừ khi tạo nền riêng bằng AI (báo trước).
 Học viên nói "không cần bìa" thì bỏ, ghi vào `~/.autovideo/luat-rieng.md` nếu họ muốn áp cho mọi video.
-- Trong TISA BOT: đưa kết quả thành **một dự án trong Trình dựng** (mỗi lớp riêng) để học viên tự sửa (`references/tisa/nen-tang.md`).
+- Trong TISA Agent: đưa kết quả thành **một dự án trong Trình dựng** (mỗi lớp riêng) để học viên tự sửa (`references/tisa/nen-tang.md`).
 
 ## Bước 7.6 Giao (Cổng 4)
 > Video xong rồi ạ: ⟨đường dẫn⟩ (dọc 1080×1920, ⟨n⟩ giây), kèm ảnh bìa anh/chị chọn đã gắn sẵn ở khung đầu. Anh/chị xem và nhận xét theo giây, ví dụ "giây 12–15 giọng hơi nhanh".

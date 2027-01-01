@@ -5,7 +5,7 @@ Quy trình: Ý tưởng -> AI viết kịch bản + nhân vật/sản phẩm/b�
 -> ghép thành một dự án của Trình dựng video (chuyển cảnh, phụ đề, nhạc) để sửa tiếp và xuất.
 
 KHÔNG dùng extension FlowKit (có đoạn vượt reCAPTCHA của Google): chế độ Flow là học viên tự mở Flow bằng tài khoản của mình,
-TISA BOT chỉ soạn sẵn prompt + ảnh tham chiếu và nhận clip về. Mọi lượt tạo SnapGen tốn credit thật: chỉ chạy khi người dùng bấm.
+TISA Agent chỉ soạn sẵn prompt + ảnh tham chiếu và nhận clip về. Mọi lượt tạo SnapGen tốn credit thật: chỉ chạy khi người dùng bấm.
 """
 from __future__ import annotations
 
@@ -355,7 +355,7 @@ def ap_kich_ban(d: dict, j: dict) -> dict:
 
 # ---------------------------------------------------------------- giọng đọc
 def vieneu_py() -> str:
-    for p in [os.getenv("TISA_VIENEU_PY") or "", str(Path.home() / "Desktop" / "TISA BOT 02" / "voice-clone-test" / "venv-vieneu" / "bin" / "python"),
+    for p in [os.getenv("TISA_VIENEU_PY") or "", str(Path.home() / "Desktop" / "TISA Agent 02" / "voice-clone-test" / "venv-vieneu" / "bin" / "python"),
               str(T.STATE_DIR / "tool" / "venv-vieneu" / "bin" / "python")]:
         if p and Path(p).is_file():
             return p
@@ -910,7 +910,7 @@ def chay_viec(sx_id: str, viec: str, ids: List[str], tu_dong: bool = False) -> N
             else:
                 khoa = tvb.lay_khoa(T.STATE_DIR) if (can_sg or viec == "tat_ca") else ""
             if can_sg and not khoa:
-                raise RuntimeError("Chưa có khoá SnapGen. Vào TISA BOT > Kết nối > snapgen dán API key (hoặc chọn chế độ AI làm trên Google Flow).")
+                raise RuntimeError("Chưa có khoá SnapGen. Vào TISA Agent > Kết nối > snapgen dán API key (hoặc chọn chế độ AI làm trên Google Flow).")
             lam_anh = viec != "tat_ca" or bool(khoa)       # Flow không có SnapGen: bỏ qua ảnh, Flow dựng thẳng từ chữ
             if viec in ("tham_chieu", "hinh", "tat_ca") and lam_anh:
                 _tao_tham_chieu(sx_id, khoa)
@@ -1417,7 +1417,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
     async def _st_huong_dan(request: Request):
         """Bảng hướng dẫn cho cộng sự quản lý phần dựng video."""
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         try:
             html = (T.TRANG / "huong-dan.html").read_text(encoding="utf-8")
         except OSError:
@@ -1427,7 +1427,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
     @app.get("/tisa-video/studio")
     async def _st_trang(request: Request):
         if not chu(request):
-            return HTMLResponse("Cần đăng nhập TISA BOT.", status_code=401)
+            return HTMLResponse("Cần đăng nhập TISA Agent.", status_code=401)
         try:
             html = (T.TRANG / "studio.html").read_text(encoding="utf-8")
         except OSError:
@@ -1453,7 +1453,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
     @app.post("/tisa-video/api/gflow")
     async def _gf_lam(request: Request):
         """lam = cai (cài gflow-cli + Chromium ẩn, chạy nền) | dang_nhap (mở Chrome để học viên tự đăng nhập Google Flow) | kiem (hỏi Flow: tài khoản, tín dụng)
-        | dong_y_tai_video (mở Terminal sẵn lệnh accept-upload-terms; chủ tài khoản tự gõ tên hồ sơ để đồng ý, TISA BOT không đồng ý thay)."""
+        | dong_y_tai_video (mở Terminal sẵn lệnh accept-upload-terms; chủ tài khoản tự gõ tên hồ sơ để đồng ý, TISA Agent không đồng ý thay)."""
         if not chu(request):
             return cam()
         try:
@@ -1612,7 +1612,7 @@ def gan(app, *, chu: Callable[[Any], bool], ask=None, tra, loi, cam, doc_json) -
         if not chu(request):
             return cam()
         if ask is None:
-            return loi("Chưa có AI để viết kịch bản (TISA BOT chưa nối mô hình AI).")
+            return loi("Chưa có AI để viết kịch bản (TISA Agent chưa nối mô hình AI).")
         try:
             b = await doc_json(request)
             d = chuan(b, doc(sx_id)) if b.get("y_tuong") else doc(sx_id)

@@ -2,7 +2,7 @@
 
   giu(ly_do, toi_da_phut, uy_quyen_mo_khoa="")   bật giữ thức (macOS: caffeinate -dims -w <pid máy chủ>; Windows: SetThreadExecutionState). Trả mã phiên.
   tha(ma)                                        bỏ một phiên; hết phiên cuối thì tắt caffeinate.
-  giu_viec(job) / tha_viec(job)                  móc tự động quanh MỖI việc nền của TISA BOT (tasks.py): việc chạy thì thức, xong thì thôi.
+  giu_viec(job) / tha_viec(job)                  móc tự động quanh MỖI việc nền của TISA Agent (tasks.py): việc chạy thì thức, xong thì thôi.
 
 Mở khóa tự động giữa chừng: chỉ phiên có `uy_quyen_mo_khoa` (nhãn kênh đã xác thực cấp quyền, ví dụ "dashboard") mới được. Quyền này chỉ được cấp khi
 anh yêu cầu từ kênh của anh và đã duyệt (tisa_desktop, op=giu_may_thuc tu_mo_khoa=true); hết phiên là hết quyền; vẫn giới hạn 3 lần thất bại của mo_khoa.

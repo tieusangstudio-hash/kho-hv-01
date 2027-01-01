@@ -1,6 +1,6 @@
-# TISA BOT - macOS launchers
+# TISA Agent - macOS launchers
 
-Portable helpers to run TISA BOT natively on macOS (no Docker), so you can
+Portable helpers to run TISA Agent natively on macOS (no Docker), so you can
 start it like a normal app.
 
 ## Prereqs (once)
@@ -14,10 +14,10 @@ start it like a normal app.
 
 ## Run
 
-- **`TISA BOT.app`** (repo root) - double-click in Finder to start the server and
+- **`TISA Agent.app`** (repo root) - double-click in Finder to start the server and
   open `http://127.0.0.1:7777`. Keep the `.app` inside the repo folder (it finds
   the repo relative to its own location).
-- **`Start TISA BOT.command`** / **`Stop TISA BOT.command`** - double-clickable
+- **`Start TISA Agent.command`** / **`Stop TISA Agent.command`** - double-clickable
   Finder alternatives.
 - **`bin/tisa-start.sh`** / **`bin/tisa-stop.sh`** - the underlying scripts.
 - **`bin/tisa-autostart.sh [install|uninstall]`** - run the server at login via a

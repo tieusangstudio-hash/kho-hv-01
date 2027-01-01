@@ -1,6 +1,6 @@
 """The newest published version of an npm package, for the "a new version is out" line on the Models page (2026-12-08).
 
-Claude Code and Codex both decide the model list TISA BOT shows: a CLI that is a few weeks old does not know the newest
+Claude Code and Codex both decide the model list TISA Agent shows: a CLI that is a few weeks old does not know the newest
 models, and its card then says "0 model" or misses the newest one. The cards used to update blind (a daily run, or a
 button press with no idea whether anything newer existed). Asking the npm registry for the `latest` tag lets the card
 say "version X is out" and lets the Models page update right away when it opens, instead of waiting a day.

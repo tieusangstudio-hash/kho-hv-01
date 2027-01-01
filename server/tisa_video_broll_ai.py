@@ -4,7 +4,7 @@ Luồng: trang gửi các câu thoại (mốc giây) -> bộ não chính đề x
 -> chủ máy duyệt, sửa prompt, chọn Ảnh (rẻ) hay Video (tốn credit hơn) -> SnapGen tạo (chạy nền, chờ kết quả)
 -> tải về Kho tư liệu (_kho/broll) kèm thẻ -> trang chèn vào làn B-roll đúng mốc câu thoại.
 
-Khoá SnapGen: biến môi trường SNAPGEN_API_KEY, hoặc khoá đã dán ở TISA BOT > Kết nối > snapgen (mcp_servers.json).
+Khoá SnapGen: biến môi trường SNAPGEN_API_KEY, hoặc khoá đã dán ở TISA Agent > Kết nối > snapgen (mcp_servers.json).
 Không in, không ghi khoá ra đâu khác.
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ def kiem_api_dinh_ky() -> Optional[dict]:
     except Exception:  # noqa: BLE001
         return None
     if k and k.get("trang_thai") == "hong":
-        raise RuntimeError("SnapGen đã đổi luật gọi API: " + " ".join(k.get("hong") or []) + " Cần cập nhật TISA BOT trước khi tạo.")
+        raise RuntimeError("SnapGen đã đổi luật gọi API: " + " ".join(k.get("hong") or []) + " Cần cập nhật TISA Agent trước khi tạo.")
     return k
 # Phong cách B-roll: tên hiển thị, phần đuôi prompt, style ảnh của SnapGen
 PHONG_CACH = {
@@ -159,12 +159,12 @@ def _loi_api(r) -> str:
     if isinstance(d, dict):
         m = str(d.get("message") or d.get("error_message") or d.get("detail") or d.get("error") or "")
     if r.status_code in (401, 403):
-        return "Khoá SnapGen không hợp lệ hoặc hết hạn. Vào TISA BOT > Kết nối > snapgen để dán lại API key."
+        return "Khoá SnapGen không hợp lệ hoặc hết hạn. Vào TISA Agent > Kết nối > snapgen để dán lại API key."
     if r.status_code == 402 or "credit" in m.lower():
         return "Tài khoản SnapGen không đủ credit. Nạp thêm ở snapgen.ai rồi thử lại."
     if "MODEL_NOT_SUPPORTED" in (r.text or ""):
         return ("SnapGen không còn cho dùng model này (MODEL_NOT_SUPPORTED_BY_GOOGLE, không trừ credit). "
-                "Cập nhật TISA BOT để lấy model mới; AI có thể kiểm lại bằng kiem_snapgen.py.")
+                "Cập nhật TISA Agent để lấy model mới; AI có thể kiểm lại bằng kiem_snapgen.py.")
     return "SnapGen báo lỗi %s: %s" % (r.status_code, (m or json.dumps(d, ensure_ascii=False))[:240])
 
 

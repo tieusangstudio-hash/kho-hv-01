@@ -25,7 +25,7 @@
       if (!st || typeof st !== "object") return;
       if (st.khoi === "duyet") return ra.push(K("duyet", { nhac: String(st.task || ""), goc: st }));
       if (st.khoi === "gui") return ra.push(K("gui", { noi: st.noi || "", goc: st }));
-      if (st.khoi) return ra.push(K("la", { goc: st }));       // khối của bản TISA BOT mới hơn: giữ nguyên, không đụng
+      if (st.khoi) return ra.push(K("la", { goc: st }));       // khối của bản TISA Agent mới hơn: giữ nguyên, không đụng
       var c = buoc().tachBuoc(st.task, i);
       ra.push(K("ns", { agent: st.agent || "", viec: c.viec, vao: c.vao, luat: c.luat, ra: c.ra, goc: st, tach: c }));
       if (st.verify_agent) ra.push(K("kiem", { agent: st.verify_agent, lan: st.max_retries }));
@@ -145,7 +145,7 @@
     var tra = await Promise.all([lay("/agents?" + q + "&prompt=0"), lay("/workflows/doi-ngu?" + q), w ? lay("/workflows/lich?" + q + "&slug=" + encodeURIComponent(w.slug)) : {}]);
     if (dong) return;
     // Mã mới đã nằm trên máy mà máy chủ chưa khởi động lại: không mở, vì máy chủ cũ chưa hiểu khối Đợi anh duyệt.
-    if (tra[1] && !tra[1].doi) { dangMo(); return window.alert("TISA BOT vừa có bản mới. Anh khởi động lại TISA BOT một lần rồi mở lại phần này giúp em."); }
+    if (tra[1] && !tra[1].doi) { dangMo(); return window.alert("TISA Agent vừa có bản mới. Anh khởi động lại TISA Agent một lần rồi mở lại phần này giúp em."); }
     var nguoi = {}, kenh = (tra[1] && tra[1].kenh) || {}, ds0 = (tra[0] && tra[0].agents) || [];
     ds0.forEach(function (a) { nguoi[a.slug] = a; });
     var doi = (tra[1] && tra[1].doi) || ds0.map(function (a) { return { slug: a.slug, name: a.name, role: a.role || "", quy_trinh: 0, chat: 0 }; });
@@ -225,7 +225,7 @@
       if (k.loai === "kiem") h = o("Ai kiểm lại", chonNguoi(k.agent)) + o("Chưa đạt thì làm lại tối đa", luaChon("lan", { 0: "Không làm lại, chỉ chấm", 1: "1 lần", 2: "2 lần", 3: "3 lần" }, String(k.lan == null ? 1 : k.lan)));
       if (k.loai === "gui") h = o("Gửi về đâu", luaChon("noi", Object.assign(NOI[k.noi] ? {} : { "": "Chọn nơi nhận" }, NOI), k.noi));
       if (k.loai === "duyet") h = o("Nhắc anh xem kỹ điều gì", '<input data-f="nhac" value="' + esc(k.nhac) + '" placeholder="Ví dụ: Xem lại giá và số điện thoại" maxlength="300">', "không bắt buộc");
-      if (k.loai === "la") h = "<p>Khối này do bản TISA BOT mới hơn tạo. Cập nhật máy này để sửa.</p>";
+      if (k.loai === "la") h = "<p>Khối này do bản TISA Agent mới hơn tạo. Cập nhật máy này để sửa.</p>";
       return '<div class="qt-sua" data-sua="' + k.id + '">' + h + '<div class="qt-hang"><button type="button" class="qt-nut chinh" data-xong>Xong</button>' +
         '<button type="button" class="qt-nut" data-len' + (i ? "" : " disabled") + '>Lên</button><button type="button" class="qt-nut" data-xuong' + (i < S.ds.length - 1 ? "" : " disabled") + '>Xuống</button><button type="button" class="qt-nut xoa" data-xoa>Xóa khối</button></div></div>';
     }

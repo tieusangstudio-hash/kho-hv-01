@@ -1,4 +1,4 @@
-"""tisa_drive_vps.py - Google Drive khi TISA BOT chạy trên VPS (V6.25, 31/12/2026).
+"""tisa_drive_vps.py - Google Drive khi TISA Agent chạy trên VPS (V6.25, 31/12/2026).
 
 Chủ: "nếu là VPS thì làm sao đấu nối Google Drive để đưa data bộ não lên? Học viên dùng máy 1 và VPS thì cho máy 1 đưa data lên Drive, còn VPS không cần, đúng không".
 
@@ -51,10 +51,10 @@ def chi_dan() -> str:
     m = x.get("chep") or next((m for m in x["may"] if m.get("bat")), None) or next(iter(x["may"]), {})
     ten = m.get("ro") or m.get("ten") or ""
     if not ten:
-        return ("DRIVE_KHONG_O_VPS: VPS không có ứng dụng Google Drive và chưa máy tính nào vào cùng tài khoản. Nói với chủ: muốn cất dữ liệu thì mở mục Google Drive trong TISA BOT, bấm Cất dữ liệu vào Google Drive, điện thoại làm được. Muốn mỗi đêm tự lên thì cài TISA BOT trên máy tính, đăng nhập cùng tài khoản, nối Google Drive ở đó. "
+        return ("DRIVE_KHONG_O_VPS: VPS không có ứng dụng Google Drive và chưa máy tính nào vào cùng tài khoản. Nói với chủ: muốn cất dữ liệu thì mở mục Google Drive trong TISA Agent, bấm Cất dữ liệu vào Google Drive, điện thoại làm được. Muốn mỗi đêm tự lên thì cài TISA Agent trên máy tính, đăng nhập cùng tài khoản, nối Google Drive ở đó. "
                 "ĐỪNG tự đi lấy khoá Google trừ khi chủ yêu cầu rõ là muốn VPS có Google Drive riêng.")
     if x.get("so_sai"):                                      # bản Nhiều máy chưa có công cụ giao việc sang máy khác từ ô chat
-        return (f"DRIVE_KHONG_O_VPS: Google Drive nối ở máy tính ({ten}), VPS không cần nối. Nói ngắn với chủ: mở TISA BOT trên {ten} rồi nhờ đúng câu này ở ô chat của máy đó, "
+        return (f"DRIVE_KHONG_O_VPS: Google Drive nối ở máy tính ({ten}), VPS không cần nối. Nói ngắn với chủ: mở TISA Agent trên {ten} rồi nhờ đúng câu này ở ô chat của máy đó, "
                 "hai máy chung bộ não nên tệp ở đây máy đó cũng có. ĐỪNG tự đi lấy khoá Google.")
     return (f"DRIVE_KHONG_O_VPS: Google Drive nối ở máy tính ({ten}), VPS không cần nối. Việc cần Drive (đưa tệp lên, lấy tệp về, lấy link) thì gọi tisa_may_tinh op=giao, may=\"{ten}\", ghi rõ tên tệp và đường dẫn tính từ "
             "thư mục bộ não: hai máy chung bộ não nên tệp ở đây máy đó cũng có. Máy đó đang tắt thì việc xếp hàng, mở máy là tự làm. Tệp vừa tạo thì đợi khoảng một phút hãy giao. ĐỪNG tự đi lấy khoá Google.")

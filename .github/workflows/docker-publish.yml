@@ -1,7 +1,7 @@
 name: Build & Publish Docker image (GHCR)
 
 # Dựng image Docker và đẩy lên ghcr.io/tieusangstudio-hash/tisa-bot mỗi lần có code mới trên main.
-# VPS / Hostinger chạy TISA BOT bằng image này: nút "⬆ Cập nhật ngay" trong app nhờ Watchtower kéo
+# VPS / Hostinger chạy TISA Agent bằng image này: nút "⬆ Cập nhật ngay" trong app nhờ Watchtower kéo
 # image :latest về rồi khởi động lại. Không có workflow này thì :latest đứng yên ở bản cũ và học viên
 # VPS phải nhờ Claude tự dựng tay (V4.48 khôi phục, đã gỡ từ 0.465.5).
 #

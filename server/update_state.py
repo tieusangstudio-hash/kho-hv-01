@@ -62,7 +62,7 @@ def record_boot_version(current: str) -> dict:
 
 def docker_update_did_not_take(state: dict, current: str) -> bool:
     """A Docker container booting on the SAME version an update started from, while that update is still marked as
-    restarting toward a newer one. TISA BOT itself never rolls a Docker install back; this boot means the new container
+    restarting toward a newer one. TISA Agent itself never rolls a Docker install back; this boot means the new container
     never took over: Watchtower could not create or start it and gave the old container its name back, or tisa-guard
     started the old container again after a stop or removal that broke halfway (2026-12-17, issue #2514). Until now
     the page kept waiting 10 minutes and then offered steps to roll back an install that was already back."""

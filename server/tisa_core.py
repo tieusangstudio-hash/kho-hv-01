@@ -4,7 +4,7 @@ One definition for the whole platform, `system/agents/tisa-core.md`, shipped wit
 from there. It is never copied into a brain, so a release updates every brain at once, and nothing a
 person keeps in a brain (memory, lessons, chats) is touched by that update.
 
-TISA Core is not a persona agent. A chat with it is a normal TISA BOT turn (CLAUDE.md, the brain's
+TISA Core is not a persona agent. A chat with it is a normal TISA Agent turn (CLAUDE.md, the brain's
 MEMORY.md, every tool) plus one short block with its role (`prompt_block`). Its sessions live on the
 channel `agent:tisa-core` so the Partners page, the inbox and the chat history treat them like an
 assistant's chats, while `workflow_chat.persona_cua_phien` reports no persona for that channel.
@@ -170,7 +170,7 @@ def current_default(brain_key: str) -> str:
 # Owner, 05/11/2026: "keep TISA Core exactly like the other agents; it is only the system one you cannot remove, it
 # starts with the system prompt I wrote, and Auto is on and cannot be turned off. Picture, name, skills and documents
 # change like any agent." So each brain gets a real `agents/tisa-core.md`, seeded from the platform definition and
-# edited with the same agent editor. Its turns stay full TISA BOT turns (CLAUDE.md, memory, every tool); only the role
+# edited with the same agent editor. Its turns stay full TISA Agent turns (CLAUDE.md, memory, every tool); only the role
 # block below them comes from this file.
 #
 # While the body is still the seeded one (`seed_sha` matches), an app update of the definition reaches it. Once the

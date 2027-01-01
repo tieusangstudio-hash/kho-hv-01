@@ -5,8 +5,8 @@ Vì sao cần:
     (chuột riêng, CGEventPostToPid) không tới được hộp này: bot bấm Enter, Esc... hộp đứng im (sự cố 22/11, phiên Linh Content).
     Cách chạy được (đã thử trên máy thật): đọc hộp bằng Trợ năng, đặt chữ vào ô bằng Trợ năng, đưa ứng dụng lên trước rồi nhấn phím thật,
     bấm nút Mở bằng AXPress.
-  - Hộp "Cho phép gỡ lỗi từ xa?" của Chrome 144+ hiện mỗi khi TISA BOT nối vào Chrome của anh (sau mỗi lần TISA BOT khởi động lại).
-    Anh ngồi máy khác thì không ai bấm được. Ở Toàn quyền TISA BOT tự bấm "Cho phép" NHƯNG CHỈ khi chính TISA BOT đang chờ nối
+  - Hộp "Cho phép gỡ lỗi từ xa?" của Chrome 144+ hiện mỗi khi TISA Agent nối vào Chrome của anh (sau mỗi lần TISA Agent khởi động lại).
+    Anh ngồi máy khác thì không ai bấm được. Ở Toàn quyền TISA Agent tự bấm "Cho phép" NHƯNG CHỈ khi chính TISA Agent đang chờ nối
     (tisa_browser_ngoai.KetNoi.dang_noi); ngoài lúc đó không đụng hộp này (có thể là ứng dụng khác xin quyền). Không Toàn quyền: khung
     Trình duyệt trên mọi máy hiện nút "Cho phép" để anh bấm hộ từ xa.
 

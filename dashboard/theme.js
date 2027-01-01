@@ -1,5 +1,5 @@
 // ============================================
-// TISA BOT - Bộ đổi tông: TỐI ↔ SÁNG, chọn tay hoặc tự động theo giờ
+// TISA Agent - Bộ đổi tông: TỐI ↔ SÁNG, chọn tay hoặc tự động theo giờ
 // ============================================
 // Chế độ lưu ở localStorage "tisa.theme" với 3 giá trị: "dark" | "light" | "auto".
 // Máy chưa từng chọn (không có khoá) dùng tông SÁNG từ 2026-11-05, chủ repo chốt: "giao diện sáng là màn
@@ -204,7 +204,7 @@
     });
     window.addEventListener("focus", tick);
 
-    // Mở TISA BOT ở nhiều tab: đổi tông hay khung giờ ở tab này thì tab kia đổi theo.
+    // Mở TISA Agent ở nhiều tab: đổi tông hay khung giờ ở tab này thì tab kia đổi theo.
     window.addEventListener("storage", function (e) {
       if (e.key === KEY || e.key === KEY_SCHED) paint(wantLight(), true);
     });

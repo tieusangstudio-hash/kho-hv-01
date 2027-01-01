@@ -1,5 +1,5 @@
 # ============================================================
-# TISA BOT - them mot may Windows vao Nhieu may bang MOT lenh (V5.11)
+# TISA Agent - them mot may Windows vao Nhieu may bang MOT lenh (V5.11)
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm <kho>/packaging/windows/them-may.ps1))) '<loi moi>'"
 #
@@ -7,9 +7,9 @@
 #   https://dia-chi-tram#MA_GHEP.KHOA_CUA_LAN_GHEP
 # Lam lan luot, khong hoi gi them:
 #   1. dung ma ghep NGAY (cai dat co the lau hon 15 phut), cat ket qua vao %USERPROFILE%\.tisa\them-may;
-#   2. cai TISA BOT bang TISA-BOT-Setup.exe che do im lang, co roi thi cap nhat len ban moi nhat;
-#   3. dat tep cho-ghep.json cho TISA BOT tu tai va nhan cai dat, khoa API, ket noi; bo nao ve tiep o che do nen;
-#   4. mo TISA BOT, vao thang.
+#   2. cai TISA Agent bang TISA-BOT-Setup.exe che do im lang, co roi thi cap nhat len ban moi nhat;
+#   3. dat tep cho-ghep.json cho TISA Agent tu tai va nhan cai dat, khoa API, ket noi; bo nao ve tiep o che do nen;
+#   4. mo TISA Agent, vao thang.
 # Dut giua chung thi chay lai DUNG lenh cu la lam tiep.
 # ASCII only: Windows PowerShell 5.1 co the doc tep nay theo bang ma ANSI. Chu co dau gui cho may chinh nam trong base64.
 # ============================================================
@@ -36,7 +36,7 @@ function KhongDau($t) {
 }
 function Khoe { try { return (Invoke-WebRequest -Uri "$May/health" -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200 } catch { return $false } }
 
-# Doc tien do cua TISA BOT tren may nay. Invoke-RestMethod cua PowerShell 5.1 doc chu co dau sai bang ma, WebClient thi dung UTF-8.
+# Doc tien do cua TISA Agent tren may nay. Invoke-RestMethod cua PowerShell 5.1 doc chu co dau sai bang ma, WebClient thi dung UTF-8.
 function XemTienDo {
   $w = New-Object Net.WebClient
   $w.Encoding = [Text.Encoding]::UTF8
@@ -94,7 +94,7 @@ function CaiMoi {
     Nhip ((Chu "xJBhbmcgY8OgaSBUSVNBIEJPVA==") + " " + [Math]::Min(95, 5 + $n * 2) + "%")
     if ($n % 4 -eq 0) { Write-Host "        Van dang cai, da $([int]($n / 4)) phut..." }
   }
-  if ($p.ExitCode -ne 0) { Dung "Cai TISA BOT chua xong (ma $($p.ExitCode)). Chay lai dung lenh nay de lam tiep, phan da cai se duoc bo qua." }
+  if ($p.ExitCode -ne 0) { Dung "Cai TISA Agent chua xong (ma $($p.ExitCode)). Chay lai dung lenh nay de lam tiep, phan da cai se duoc bo qua." }
   $vbs = Join-Path $Dir "start-tisa.vbs"
   if (Test-Path $vbs) { Start-Process wscript.exe -ArgumentList "//nologo `"$vbs`"" -WorkingDirectory $Dir }
 }
@@ -128,7 +128,7 @@ function LamTuDau {
   $khoaMoi = $x.Groups[3].Value
 
   Write-Host ""
-  Write-Host "  Them may nay vao TISA BOT" -ForegroundColor Cyan
+  Write-Host "  Them may nay vao TISA Agent" -ForegroundColor Cyan
   Write-Host "  Khong can lam gi them, cu de cua so nay mo."
   Write-Host ""
 
@@ -136,7 +136,7 @@ function LamTuDau {
   if ($env:TISA_STATE_DIR -and (Test-Path $env:TISA_STATE_DIR)) { $tt = $env:TISA_STATE_DIR }
   $ch = Join-Path $tt "nhieu-may\cau-hinh.json"
   if ((Test-Path $ch) -and ((Get-Content $ch -Raw) -match '"bat":\s*true')) {
-    Dung "May nay da o trong Nhieu may roi. Muon chuyen nhom thi mo TISA BOT, He thong, Nhieu may, bam Tach may nay ra."
+    Dung "May nay da o trong Nhieu may roi. Muon chuyen nhom thi mo TISA Agent, He thong, Nhieu may, bam Tach may nay ra."
   }
   $so = Join-Path $env:USERPROFILE ".tisa\them-may"
   New-Item -ItemType Directory -Force -Path $so | Out-Null
@@ -157,21 +157,21 @@ function LamTuDau {
   }
   Xong "Da noi"
 
-  # ---- 2. cai hoac cap nhat TISA BOT
+  # ---- 2. cai hoac cap nhat TISA Agent
   if ((Test-Path (Join-Path $Dir ".git")) -and (Test-Path (Join-Path $Dir ".venv\Scripts\python.exe"))) {
-    Buoc 2 "Cap nhat TISA BOT tren may nay"
+    Buoc 2 "Cap nhat TISA Agent tren may nay"
     CapNhat
   } else {
-    Buoc 2 "Cai TISA BOT (khoang 5 den 15 phut)"
+    Buoc 2 "Cai TISA Agent (khoang 5 den 15 phut)"
     CaiMoi
   }
-  if (-not (MayChuChay)) { Dung "TISA BOT chua chay len duoc. Chay lai dung lenh nay de lam tiep." }
-  Xong "TISA BOT dang chay"
+  if (-not (MayChuChay)) { Dung "TISA Agent chua chay len duoc. Chay lai dung lenh nay de lam tiep." }
+  Xong "TISA Agent dang chay"
 
   # ---- 3. nhan cai dat
   Buoc 3 "Nhan cai dat, khoa API, ket noi tu may chinh"
   if (-not (Test-Path (Join-Path $Dir "server\tisa_them_may.py"))) {
-    Dung "Ban TISA BOT tren may nay chua ho tro lenh them may. Mo TISA BOT, bam Cap nhat roi chay lai dung lenh nay."
+    Dung "Ban TISA Agent tren may nay chua ho tro lenh them may. Mo TISA Agent, bam Cap nhat roi chay lai dung lenh nay."
   }
   $nm = Join-Path $tt "nhieu-may"
   New-Item -ItemType Directory -Force -Path $nm | Out-Null
@@ -183,8 +183,8 @@ function LamTuDau {
     try { $t = XemTienDo } catch { }
     if (-not $t) {
       $im++
-      if ($im -eq 1) { Write-Host "        Dang khoi dong lai TISA BOT..." }
-      if ($im -gt 200) { Dung "TISA BOT chua len lai. Chay lai dung lenh nay de lam tiep." }
+      if ($im -eq 1) { Write-Host "        Dang khoi dong lai TISA Agent..." }
+      if ($im -gt 200) { Dung "TISA Agent chua len lai. Chay lai dung lenh nay de lam tiep." }
     } elseif ($t.gd -eq "xong") { break }
     elseif ($t.gd -eq "loi") { Dung ((KhongDau $t.loi) + " Chay lai dung lenh nay de lam tiep.") }
     elseif ($t.gd -eq "khong_co") { $im++ ; if ($im -gt 40) { Dung "Chua nhan duoc cai dat. Chay lai dung lenh nay de lam tiep." } }
@@ -201,7 +201,7 @@ function LamTuDau {
   # ---- 4. mo
   Start-Process "$May/tisa-nhieu-may/nhan/vao?the=$($Ghep.the)"
   Write-Host ""
-  Write-Host "  XONG. TISA BOT vua mo trong trinh duyet." -ForegroundColor Green
+  Write-Host "  XONG. TISA Agent vua mo trong trinh duyet." -ForegroundColor Green
   Write-Host "  Bo nao dang ve tiep o che do nen: cong su, ky nang, tri nho ve truoc, ket qua cu ve sau."
   Write-Host "  Chi con mot viec lam tay: dang nhap Claude, ChatGPT mot lan tren may nay."
   Write-Host "  Dong cua so nay duoc roi."

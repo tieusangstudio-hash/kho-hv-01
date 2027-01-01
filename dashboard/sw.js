@@ -1,6 +1,6 @@
-/* Service worker của TISA BOT - CHỈ để nhận thông báo đẩy.
+/* Service worker của TISA Agent - CHỈ để nhận thông báo đẩy.
 
-   Cố ý KHÔNG cache gì cả. TISA BOT là app tự host, người dùng cập nhật bằng cách kéo bản mới
+   Cố ý KHÔNG cache gì cả. TISA Agent là app tự host, người dùng cập nhật bằng cách kéo bản mới
    rồi tải lại trang; một service worker có cache sẽ phục vụ bản cũ và biến mỗi lần nâng cấp
    thành một cuộc đi tìm "sao sửa rồi mà không thấy đổi". Đổi lại, file này chỉ làm đúng hai
    việc: hiện thông báo, và đưa người dùng về đúng chỗ khi họ bấm vào.
@@ -11,7 +11,7 @@
    0.418.0, MỘT NGOẠI LỆ HẸP: đường lùi khi KHÔNG với tới máy chủ. Khách báo 30/10/2026: bấm cập nhật, trang mở lại
    giữa lúc máy chủ (hay đường hầm Cloudflare trước nó) còn khởi động và vỡ hẳn. Mở trang "/" và tải từ điển chữ
    (/static/i18n/*.json) vẫn LUÔN hỏi máy chủ trước và dùng bản mới. Chỉ khi máy chủ không trả lời được (mất mạng, 502,
-   503, 504, 520-530) mới đưa ra bản tốt gần nhất đã thấy, để người dùng thấy TISA BOT kèm dải "Đang kết nối lại" thay cho
+   503, 504, 520-530) mới đưa ra bản tốt gần nhất đã thấy, để người dùng thấy TISA Agent kèm dải "Đang kết nối lại" thay cho
    trang lỗi. Bản đó có thể cũ hơn máy chủ: freshness.js hỏi phiên bản ngay khi máy chủ lên lại và tải lại trang khi
    lệch. Mọi yêu cầu khác service worker không đụng tới, nên lý do "không cache" ở trên vẫn nguyên.
 
@@ -22,7 +22,7 @@ const tam = (s) => s === 502 || s === 503 || s === 504 || (s >= 520 && s <= 530)
 
 /* Màn chờ: không tải thêm tệp nào vì lúc này máy chủ không trả lời. Hỏi /health, đủ hai lần liền đều được mới tải lại. */
 const MAN_CHO = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TISA BOT</title><style>
+<title>TISA Agent</title><style>
 :root{color-scheme:light dark}*{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f7fc;color:#14224d;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{width:100%;max-width:420px;text-align:center}
@@ -38,11 +38,11 @@ button:focus-visible{outline:3px solid #14224d;outline-offset:3px}
 (function () {
   var nn = ""; try { nn = localStorage.getItem("tisa.ui_lang") || ""; } catch (e) {}
   var vi = (nn || navigator.language || "vi").toLowerCase().indexOf("vi") === 0;
-  var C = vi ? { t: "TISA BOT đang khởi động lại", m: "Trang tự mở lại khi xong, thường trong khoảng một phút. Anh/chị không cần bấm gì.",
-      tl: "Chưa vào được TISA BOT", lau: "Lâu hơn bình thường. Nếu TISA BOT cài trên VPS, xem VPS còn bật không. Nếu cài trên máy tính, mở lại TISA BOT trên máy đó.",
+  var C = vi ? { t: "TISA Agent đang khởi động lại", m: "Trang tự mở lại khi xong, thường trong khoảng một phút. Anh/chị không cần bấm gì.",
+      tl: "Chưa vào được TISA Agent", lau: "Lâu hơn bình thường. Nếu TISA Agent cài trên VPS, xem VPS còn bật không. Nếu cài trên máy tính, mở lại TISA Agent trên máy đó.",
       tm: "Chưa có mạng", mang: "Thiết bị này đang mất mạng. Có mạng lại thì trang tự mở.", b: "Thử lại" }
-    : { t: "TISA BOT is restarting", m: "This page opens again by itself, usually within a minute. You do not need to do anything.",
-      tl: "TISA BOT is not answering", lau: "This is taking longer than usual. If TISA BOT runs on a VPS, check that the VPS is on. If it runs on a computer, open TISA BOT there again.",
+    : { t: "TISA Agent is restarting", m: "This page opens again by itself, usually within a minute. You do not need to do anything.",
+      tl: "TISA Agent is not answering", lau: "This is taking longer than usual. If TISA Agent runs on a VPS, check that the VPS is on. If it runs on a computer, open TISA Agent there again.",
       tm: "No internet connection", mang: "This device is offline. The page opens again once you are back online.", b: "Try again" };
   var $ = function (i) { return document.getElementById(i); }, dau = Date.now(), dat = 0, cu = "";
   if (!vi) document.documentElement.lang = "en";
@@ -135,7 +135,7 @@ self.addEventListener("push", (event) => {
   };
   event.waitUntil((async () => {
     // quiet_if_visible: the server sends it for something the owner may be watching already (a long chat turn that
-    // just ended). A device where TISA BOT is open and in front of them needs no notification: the answer is on screen.
+    // just ended). A device where TISA Agent is open and in front of them needs no notification: the answer is on screen.
     if (d.quiet_if_visible) {
       const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const front = list.filter((c) => c.visibilityState === "visible" && c.focused);
@@ -151,7 +151,7 @@ self.addEventListener("push", (event) => {
   })());
 });
 
-// What the owner did with a push (owner, 2026-11-23): a tap or a swipe teaches TISA BOT which kinds are worth a buzz
+// What the owner did with a push (owner, 2026-11-23): a tap or a swipe teaches TISA Agent which kinds are worth a buzz
 // (server/push_policy.py). Fire and forget: a lost report only means one data point less.
 function engage(notification, ev) {
   const nid = notification && notification.data && notification.data.nid;
@@ -170,8 +170,8 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil((async () => {
     await engage(event.notification, "open");
     const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    // Đã mở TISA BOT ở đâu đó thì FOCUS đúng tab đó rồi nhắn cho nó mở mẩu thư, chứ đừng mở
-    // thêm một tab thứ hai - người dùng sẽ có hai bản TISA BOT chạy song song, mỗi bản một
+    // Đã mở TISA Agent ở đâu đó thì FOCUS đúng tab đó rồi nhắn cho nó mở mẩu thư, chứ đừng mở
+    // thêm một tab thứ hai - người dùng sẽ có hai bản TISA Agent chạy song song, mỗi bản một
     // hội thoại, và không hiểu vì sao.
     for (const c of list) {
       if (c.url && new URL(c.url).origin === self.location.origin) {

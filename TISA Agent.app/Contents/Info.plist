@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>TISA BOT</string>
+    <string>TISA Agent</string>
     <key>CFBundleDisplayName</key>
-    <string>TISA BOT</string>
+    <string>TISA Agent</string>
     <key>CFBundleIdentifier</key>
     <string>vn.hocvientisa.tisa-bot</string>
     <key>CFBundleVersion</key>

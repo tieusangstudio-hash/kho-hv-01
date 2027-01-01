@@ -1,9 +1,9 @@
-"""Keep Codex CLI on this machine up to date, so the ChatGPT plan's newest models show in TISA BOT (2026-12-08).
+"""Keep Codex CLI on this machine up to date, so the ChatGPT plan's newest models show in TISA Agent (2026-12-08).
 
 The ChatGPT plan's model list comes from Codex itself (`codex_models.list_models` asks `codex app-server`), so a Codex
 that is a few weeks old either misses the newest models or returns no list at all. The card then says "0 model" and
 "Codex is probably too old, run npm i -g @openai/codex@latest", a command most owners have no terminal for. Codex does
-not update itself when TISA BOT runs it in the background, exactly like Claude Code (`claude_update`).
+not update itself when TISA Agent runs it in the background, exactly like Claude Code (`claude_update`).
 
 So Codex gets what Claude Code has: an update button on its card, a switch to update by itself, and a check against the
 npm registry each time the Models page opens, which updates right away when a newer version is out.
@@ -11,7 +11,7 @@ npm registry each time the Models page opens, which updates right away when a ne
 How it updates, by where Codex came from:
 - Homebrew: `brew upgrade codex`.
 - Anything else: `npm install -g @openai/codex@latest`. When the global npm folder is not writable (Linux and macOS with
-  Node installed by root, and the Docker image, where Codex sits in root's npm folder and TISA BOT runs as `tisa`), the
+  Node installed by root, and the Docker image, where Codex sits in root's npm folder and TISA Agent runs as `tisa`), the
   same install goes to `~/.local` instead. `claude_cli.find_codex_cli` already looks at `~/.local/bin/codex` and runs
   the newest Codex it finds, so the new copy takes over without touching the old one. In Docker `~/.local` lives on the
   data volume (docker/entrypoint.sh), so the update survives an image update too.
@@ -114,7 +114,7 @@ def mark_checked(now: float | None = None) -> None:
 
 
 def installed_version(cli: str | None = None) -> str:
-    """The version of the Codex TISA BOT runs, "" when there is none or it cannot be read."""
+    """The version of the Codex TISA Agent runs, "" when there is none or it cannot be read."""
     cli = cli or claude_cli.find_codex_cli()
     if not cli:
         return ""
@@ -135,7 +135,7 @@ def _is_brew(cli: str) -> bool:
 
 
 def manual_command(cli: str | None = None) -> str:
-    """The one command an owner can type when TISA BOT cannot update Codex itself."""
+    """The one command an owner can type when TISA Agent cannot update Codex itself."""
     cli = cli or claude_cli.find_codex_cli()
     if cli and _is_brew(cli):
         return "brew upgrade codex"
@@ -144,8 +144,8 @@ def manual_command(cli: str | None = None) -> str:
 
 def _npm_command() -> list | None:
     """How to start npm. Windows runs npm-cli.js through node rather than npm.cmd (no cmd.exe in between)."""
-    # claude_cli.tim_binary also looks in Node's usual folders: on Windows a TISA BOT started before Node was installed
-    # (the setup wizard installs Node, then starts TISA BOT) keeps a PATH without it.
+    # claude_cli.tim_binary also looks in Node's usual folders: on Windows a TISA Agent started before Node was installed
+    # (the setup wizard installs Node, then starts TISA Agent) keeps a PATH without it.
     npm = claude_cli.tim_binary("npm")
     if not npm:
         return None
@@ -208,8 +208,8 @@ def _install_cmds(cli: str | None) -> tuple:
     npm = _npm_command()
     if not npm:
         return [], localefmt.chu(
-            "Máy chưa có npm (Node.js) nên TISA BOT không tự cập nhật Codex được.",
-            "This machine has no npm (Node.js), so TISA BOT cannot update Codex by itself.")
+            "Máy chưa có npm (Node.js) nên TISA Agent không tự cập nhật Codex được.",
+            "This machine has no npm (Node.js), so TISA Agent cannot update Codex by itself.")
     pkg = f"{PACKAGE}@latest"
     local = npm + ["install", "-g", "--prefix", str(user_prefix()), pkg]
     if deploy_info.deploy_mode() == "docker":
@@ -245,17 +245,17 @@ def update(reason: str = "manual", target: str = "") -> dict:
         res["manual"] = manual_command(cli)
         if _busy(out):
             res["error"] = localefmt.chu(
-                "Codex đang chạy (một lượt chat hoặc cuộc gọi) nên chưa thay được. TISA BOT sẽ thử lại sau, hoặc bấm "
+                "Codex đang chạy (một lượt chat hoặc cuộc gọi) nên chưa thay được. TISA Agent sẽ thử lại sau, hoặc bấm "
                 "Cập nhật khi Codex rảnh.",
-                "Codex is running right now (a chat turn or a call), so it cannot be replaced yet. TISA BOT tries again "
+                "Codex is running right now (a chat turn or a call), so it cannot be replaced yet. TISA Agent tries again "
                 "later, or press Update once Codex is idle.")
             res["for_latest"] = ""   # in use is not a lasting failure: the page-open check may try this version again
     elif target and not res["changed"] and claude_update.older_than(after, target):
-        # The install worked but the Codex TISA BOT runs is still the old one: another copy comes first on this machine.
+        # The install worked but the Codex TISA Agent runs is still the old one: another copy comes first on this machine.
         res["ok"] = False
         res["error"] = localefmt.chu(
-            f"Đã cài Codex mới nhưng TISA BOT vẫn thấy bản {after} ở {cli_after}.",
-            f"The new Codex was installed, but TISA BOT still finds version {after} at {cli_after}.")
+            f"Đã cài Codex mới nhưng TISA Agent vẫn thấy bản {after} ở {cli_after}.",
+            f"The new Codex was installed, but TISA Agent still finds version {after} at {cli_after}.")
         res["manual"] = manual_command(cli)
     _write_state(res)
     return res

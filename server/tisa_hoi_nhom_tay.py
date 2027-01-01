@@ -9,7 +9,7 @@ trừ khi việc đã xong (kiem() báo đạt)."""
 import time
 import uuid
 
-T = {"viec": None, "trang": {}, "khung": 0.0}      # khung: lần cuối một khung TISA BOT đang hiện hỏi "có cần mở menu Hội nhóm không"
+T = {"viec": None, "trang": {}, "khung": 0.0}      # khung: lần cuối một khung TISA Agent đang hiện hỏi "có cần mở menu Hội nhóm không"
 SONG = 12.0            # trang không hỏi quá chừng này giây coi như đã đóng (trang ẩn được tính rộng hơn vì trình duyệt hãm đồng hồ)
 SONG_AN = 75.0
 
@@ -54,7 +54,7 @@ def giao(ten: str, buoc: list, uu_tien: str = "", chat: str = "", dau: bool = Tr
 
 def cho(tid: str = "") -> str:
     """Mã lượt bấm đang chờ một trang nhận ("" = không có). Trang ra lệnh được nhận trước 4 giây, trang ẩn nhường trang đang hiện 3 giây.
-    Trang Hội nhóm được giữ sẵn phía sau (tisa-doi-quan.js) mà TISA BOT đang mở trước mặt: chờ khung đưa trang ra cho người dùng nhìn rồi mới bấm."""
+    Trang Hội nhóm được giữ sẵn phía sau (tisa-doi-quan.js) mà TISA Agent đang mở trước mặt: chờ khung đưa trang ra cho người dùng nhìn rồi mới bấm."""
     v = T["viec"]
     if not v or v["xong"] or v["huy"] or v["nhan"]:
         return ""
@@ -68,7 +68,7 @@ def cho(tid: str = "") -> str:
 
 
 def can_mo(chat: str = "") -> str:
-    """Khung TISA BOT hỏi: có cần tự mở menu Hội nhóm cho Hân làm không (đang có việc chờ mà chưa trang Hội nhóm nào hiện trước mặt).
+    """Khung TISA Agent hỏi: có cần tự mở menu Hội nhóm cho Hân làm không (đang có việc chờ mà chưa trang Hội nhóm nào hiện trước mặt).
     Máy đang mở đúng ô chat vừa ra lệnh được gọi trước; 6 giây sau vẫn chưa ai mở thì tới máy khác. Mỗi lần chỉ gọi một máy, khỏi kéo menu của mọi người."""
     v, gio = T["viec"], time.time()
     T["khung"] = gio

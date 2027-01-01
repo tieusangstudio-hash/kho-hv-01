@@ -4,7 +4,7 @@
   python3 nghe.py tep <video-hoac-ghi-am> <ra.txt>        chép lời một tệp (mp4, mov, mp3, m4a, wav...)
   python3 nghe.py youtube <link> <thu-muc-ra>             lấy tiêu đề, mô tả, phụ đề; không có phụ đề thì tải tiếng rồi nghe
 
-Nghe bằng Whisper của Groq (khóa Groq đã có trong TISA BOT), không in, không chép khóa ra đâu.
+Nghe bằng Whisper của Groq (khóa Groq đã có trong TISA Agent), không in, không chép khóa ra đâu.
 Tệp dài tự cắt khúc 10 phút. Kết quả là văn bản thô: đội đọc rồi mới chắt lọc.
 """
 import asyncio, json, os, subprocess, sys, tempfile
@@ -17,7 +17,7 @@ for p in (str(Path(__file__).resolve().parents[2] / 'server'),):
         SERVER = d
         break
 
-# cần httpx của TISA BOT: chạy lại bằng python của TISA BOT nếu python đang dùng thiếu
+# cần httpx của TISA Agent: chạy lại bằng python của TISA Agent nếu python đang dùng thiếu
 try:
     import httpx  # noqa: F401
 except ImportError:
@@ -25,7 +25,7 @@ except ImportError:
     if py and py.exists() and os.environ.get('NGHE_REEXEC') != '1':
         os.environ['NGHE_REEXEC'] = '1'
         os.execv(str(py), [str(py), __file__] + sys.argv[1:])
-    sys.exit('LỖI: thiếu thư viện httpx, không thấy python của TISA BOT')
+    sys.exit('LỖI: thiếu thư viện httpx, không thấy python của TISA Agent')
 
 sys.path.insert(0, str(SERVER))
 import stt  # noqa: E402
@@ -61,7 +61,7 @@ def do_dai(f):
 def nghe_tep(f, ra):
     key = groq_key()
     if not key:
-        sys.exit('LỖI: TISA BOT chưa có khóa Groq (Cài đặt > Models > Groq), chưa nghe được')
+        sys.exit('LỖI: TISA Agent chưa có khóa Groq (Cài đặt > Models > Groq), chưa nghe được')
     f = Path(f).expanduser()
     tong = do_dai(f)
     out = []

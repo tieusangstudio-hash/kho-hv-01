@@ -6,7 +6,7 @@ ngay-xuat:
 
 # Bộ câu hỏi Bộ Não Thứ 2
 
-**Cách làm:** viết câu trả lời ngay dưới mỗi câu. Lần đầu chỉ cần làm các câu có dấu ⭐ (khoảng 20 phút), các câu còn lại bổ sung sau. Chưa biết thì để trống, AI sẽ ghi là còn thiếu. Làm xong lưu tệp và đính kèm vào TISA BOT.
+**Cách làm:** viết câu trả lời ngay dưới mỗi câu. Lần đầu chỉ cần làm các câu có dấu ⭐ (khoảng 20 phút), các câu còn lại bổ sung sau. Chưa biết thì để trống, AI sẽ ghi là còn thiếu. Làm xong lưu tệp và đính kèm vào TISA Agent.
 
 **Không ghi vào đây:** mật khẩu, mã OTP, token, API key, số thẻ, số căn cước, thông tin cá nhân của khách hàng.
 

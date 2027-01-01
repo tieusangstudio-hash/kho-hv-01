@@ -18,8 +18,8 @@ _Z_TAO = ("createadaccountad", "createadaccountboost", "createadaccountmessaging
           "createstandalonead", "boostpost", "createctwaad", "createmessagingad", "createcallad", "createadcampaign", "launchcampaignads",
           "createassetgroup", "creategoogleassetgroup", "duplicateadcampaign", "duplicateadset", "duplicatead")
 _TAO = re.compile(r"(?:^|_)(?:campaign|adgroup|ad|ads|spc|aco)_create(?:_|$)|(?:^|_)create_(?:\w+_)?(?:campaign|adgroup|ad)s?(?:_|$)", re.I)
-GHI_CHU = "\n\n[TISA BOT: vừa tạo ở trạng thái TẮT, chưa tiêu tiền. Đưa chủ xem chiến dịch, đối tượng, ngân sách, nội dung; chủ bảo bật thì mới bật.]"
-CANH = "\n\n[TISA BOT: TikTok thường BẬT ngay thứ vừa tạo. Kiểm tra trạng thái, đang bật thì TẮT ngay rồi đưa chủ xem trước khi chạy.]"
+GHI_CHU = "\n\n[TISA Agent: vừa tạo ở trạng thái TẮT, chưa tiêu tiền. Đưa chủ xem chiến dịch, đối tượng, ngân sách, nội dung; chủ bảo bật thì mới bật.]"
+CANH = "\n\n[TISA Agent: TikTok thường BẬT ngay thứ vừa tạo. Kiểm tra trạng thái, đang bật thì TẮT ngay rồi đưa chủ xem trước khi chạy.]"
 
 
 def _mo(s, goc):

@@ -2,14 +2,14 @@
 
 Vì sao có module này
 --------------------
-Trước 0.26.17, TISA BOT TỰ ĐỌC access token OAuth mà Claude Code lưu trong
+Trước 0.26.17, TISA Agent TỰ ĐỌC access token OAuth mà Claude Code lưu trong
 `~/.claude/.credentials.json` rồi gửi thẳng `Authorization: Bearer <token>` tới
 `api.anthropic.com/v1/messages`. Anthropic cấm đúng việc đó: token của gói Free/Pro/Max chỉ
 được dùng trong Claude Code và Claude.ai, và họ chặn hẳn các harness bên thứ ba từ 04/04/2026.
 Cách phát hiện của họ dựa vào dấu vân tay request (thiếu telemetry/heartbeat mà CLI chính chủ
-mới phát) - mà request TISA BOT tự dựng thì không có gì trong số đó. Đường ấy đã được gỡ.
+mới phát) - mà request TISA Agent tự dựng thì không có gì trong số đó. Đường ấy đã được gỡ.
 
-Nay TISA BOT KHÔNG bao giờ đọc token của ai. Nó chạy binary `claude` (qua claude-agent-sdk) và
+Nay TISA Agent KHÔNG bao giờ đọc token của ai. Nó chạy binary `claude` (qua claude-agent-sdk) và
 để chính sản phẩm của Anthropic lo phần đăng nhập. Còn lại đúng hai lựa chọn, người dùng tự
 chọn ở trang Models, và CẢ HAI giữ nguyên vẹn năng lực (Bash, WebFetch, MCP, nối phiên cũ):
 
@@ -23,9 +23,9 @@ chọn ở trang Models, và CẢ HAI giữ nguyên vẹn năng lực (Bash, Web
   `claude setup-token`, handed to `claude` as CLAUDE_CODE_OAUTH_TOKEN. Owner's report that day: the
   plan's sign-in "reached its time limit and cannot be renewed" and every bot and job stopped. A
   setup-token is Anthropic's own answer for unattended runs (Claude Code names it in that very error).
-  TISA BOT still never reads the CLI's login: the owner gives this token to TISA BOT on purpose.
+  TISA Agent still never reads the CLI's login: the owner gives this token to TISA Agent on purpose.
 
-TISA BOT cố ý KHÔNG tắt cứng đường subscription: chủ máy được quyền tự cân rủi ro. Việc của
+TISA Agent cố ý KHÔNG tắt cứng đường subscription: chủ máy được quyền tự cân rủi ro. Việc của
 module này là bảo đảm họ cân nó khi đã BIẾT, chứ không phải vì không ai nói.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ API_KEY = "api_key"
 TOKEN = "token"
 MODES = (SUBSCRIPTION, TOKEN, API_KEY)
 
-# A token from `claude setup-token` lives one year (the CLI says so when it makes one). TISA BOT cannot read the date out of
+# A token from `claude setup-token` lives one year (the CLI says so when it makes one). TISA Agent cannot read the date out of
 # the token, so it counts from the day the token was saved.
 TOKEN_DAYS = 365
 TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
@@ -50,14 +50,14 @@ _TOKEN_PREFIX = "sk-ant-oat01-"
 
 # Nguyên văn dán ở trang Models và trả kèm khi đặt việc nền chạy bằng gói subscription.
 # Đừng rút gọn: người đọc cần đủ ba thứ - phạm vi gói, cái gì có thể làm mình giống bot, và lối ra.
-# 0.352.0: calm tone, the risk stated at its real size. 2026-12-06: a TISA BOT user reported a locked account after
-# leaving TISA BOT running on a VPS on the plan, so the text no longer says no case is known; same calm tone.
+# 0.352.0: calm tone, the risk stated at its real size. 2026-12-06: a TISA Agent user reported a locked account after
+# leaving TISA Agent running on a VPS on the plan, so the text no longer says no case is known; same calm tone.
 CANH_BAO_SUBSCRIPTION = (
     "Gói Claude Pro/Ultra được Anthropic tính cho việc dùng cá nhân thông thường của Claude Code. "
     "Chạy nền liên tục (loop, nhắc hẹn, việc Kanban, chatbot), chạy trên VPS, hoặc nhiều người "
     "dùng chung một tài khoản nằm ngoài phạm vi đó nên có nguy cơ bị khoá tài khoản, và đã có "
-    "người dùng TISA BOT bị khoá khi để TISA BOT chạy nền trên VPS bằng gói. Nếu bạn gặp, hãy gửi kháng nghị "
-    "trên claude.ai và báo cho nhà phát triển qua mục Issues trên GitHub của TISA BOT. Muốn chạy nền yên tâm hơn thì đổi sang API key ở trang Models, hoặc "
+    "người dùng TISA Agent bị khoá khi để TISA Agent chạy nền trên VPS bằng gói. Nếu bạn gặp, hãy gửi kháng nghị "
+    "trên claude.ai và báo cho nhà phát triển qua mục Issues trên GitHub của TISA Agent. Muốn chạy nền yên tâm hơn thì đổi sang API key ở trang Models, hoặc "
     "trỏ 'model việc nền' sang một provider khác."
 )
 
@@ -65,16 +65,16 @@ CANH_BAO_SUBSCRIPTION_EN = (
     "Anthropic counts a Claude Pro/Ultra plan for ordinary personal use of Claude Code. "
     "Continuous background runs (loops, reminders, Kanban work, chatbots), running on a VPS, "
     "or several people sharing one account fall outside that, so there is a risk of the account "
-    "being locked, and a TISA BOT user has been locked after leaving background work running on a VPS "
-    "on the plan. If it happens to you, appeal on claude.ai and please tell the developer through Issues on TISA BOT's GitHub. For more peace of mind, switch to an API key "
+    "being locked, and a TISA Agent user has been locked after leaving background work running on a VPS "
+    "on the plan. If it happens to you, appeal on claude.ai and please tell the developer through Issues on TISA Agent's GitHub. For more peace of mind, switch to an API key "
     "on the Models page, or point the 'background model' at another provider."
 )
 
 # Câu ngắn cho chỗ chật (badge, tooltip, dòng trạng thái).
-CANH_BAO_NGAN = ("Chạy nền bằng gói subscription có nguy cơ bị khoá tài khoản, và đã có người dùng TISA BOT "
+CANH_BAO_NGAN = ("Chạy nền bằng gói subscription có nguy cơ bị khoá tài khoản, và đã có người dùng TISA Agent "
                  "bị khoá. Dùng API key cho việc nền là yên tâm nhất.")
 CANH_BAO_NGAN_EN = ("Running background work on a subscription plan carries a risk of the account being "
-                    "locked, and a TISA BOT user has been locked. An API key is the safest choice.")
+                    "locked, and a TISA Agent user has been locked. An API key is the safest choice.")
 
 
 def che_do(settings: dict = None) -> str:
@@ -134,7 +134,7 @@ def token_days_left(expires_at: float, now: float) -> int:
 
 
 # ---- claude.ai connectors next to the long-lived token (2026-11-26) ----
-# Owner's report that day: after the switch to the token, TISA BOT on Claude Code no longer saw the connectors added on
+# Owner's report that day: after the switch to the token, TISA Agent on Claude Code no longer saw the connectors added on
 # claude.ai (Google Calendar, Gmail, Drive...). Claude Code itself decides that: a token handed in as
 # CLAUDE_CODE_OAUTH_TOKEN counts as scope `user:inference` only, and the CLI loads claude.ai connectors only for a
 # login that holds `user:mcp_servers` (a full `claude auth login`). No setting gives a setup-token that scope.
@@ -236,7 +236,7 @@ BACKUP_REMIND_AFTER_S = 15 * 60
 
 def login_then_token(platform: str = None) -> bool:
     """Whether Connect Claude runs the full sign-in first and the token second. False on a Mac (the login lives in
-    the Keychain, TISA BOT cannot see its scopes, so the token is the one way in, as before) and where `setup-token`
+    the Keychain, TISA Agent cannot see its scopes, so the token is the one way in, as before) and where `setup-token`
     cannot run from the card (no pseudo-terminal: Windows, where the token is pasted)."""
     import sys
     if (sys.platform if platform is None else platform) == "darwin":

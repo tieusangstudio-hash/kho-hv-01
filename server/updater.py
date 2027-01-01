@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Updater tách rời của TISA BOT cho bản GIT checkout (Windows + systemd + launchd + nohup).
+"""Updater tách rời của TISA Agent cho bản GIT checkout (Windows + systemd + launchd + nohup).
 Server spawn DETACHED:
 
     python updater.py --old-sha <sha> --old-version <v> --target <v> --port <p> --server-pid <pid>
@@ -33,7 +33,7 @@ import winproc  # noqa: E402
 # Updater được server spawn DETACHED, tức nó chạy KHÔNG CÓ console. Trên Windows, một tiến trình
 # không console mà gọi chương trình console (git, pip, systemctl...) thì hệ điều hành tự cấp cho
 # đứa con một cửa sổ mới - người dùng thấy màn hình nháy đen liên tục suốt lượt cập nhật. Nên
-# mọi lời gọi dưới đây đều truyền cờ này. Hai chỗ CỐ Ý không truyền là lúc khởi động lại TISA BOT,
+# mọi lời gọi dưới đây đều truyền cờ này. Hai chỗ CỐ Ý không truyền là lúc khởi động lại TISA Agent,
 # vì tiến trình đó phải sống lâu hơn updater.
 _CAM = winproc.no_window()
 
@@ -79,7 +79,7 @@ def _danh_tinh_git():
     global _DANH_TINH
     if _DANH_TINH is None:
         _DANH_TINH = []
-        for k, v in (("user.name", "TISA BOT"), ("user.email", "tisa-bot@localhost")):
+        for k, v in (("user.name", "TISA Agent"), ("user.email", "tisa-bot@localhost")):
             try:
                 r = subprocess.run(["git", "config", k], cwd=str(ROOT), capture_output=True, text=True,
                                    creationflags=_CAM)
@@ -92,7 +92,7 @@ def _danh_tinh_git():
 
 
 # git chạy ngầm, không ai ngồi trả lời: cấm hỏi mật khẩu ở cửa sổ lệnh, cấm Git Credential Manager bật cửa sổ đăng nhập (Windows), và mạng đứng
-# quá một phút thì bỏ. Thiếu mấy dòng này mà kho không mở cho máy thì lượt cập nhật treo mãi trong khi TISA BOT đang tắt.
+# quá một phút thì bỏ. Thiếu mấy dòng này mà kho không mở cho máy thì lượt cập nhật treo mãi trong khi TISA Agent đang tắt.
 GIT_IM = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_ASKPASS": "",
           "GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
 
@@ -141,7 +141,7 @@ def systemd_service_name(env_name=None, cgroup=None):
 
 
 def _tim_nhan_launchd():
-    """Nhãn job launchd chạy TISA BOT của đúng thư mục này; TISA_LAUNCHD_LABEL nếu có, không thấy thì com.tisa.os."""
+    """Nhãn job launchd chạy TISA Agent của đúng thư mục này; TISA_LAUNCHD_LABEL nếu có, không thấy thì com.tisa.os."""
     if os.getenv("TISA_LAUNCHD_LABEL"):
         return os.environ["TISA_LAUNCHD_LABEL"]
     if sys.platform == "darwin":
@@ -170,7 +170,7 @@ def _launchd_target():
 
 
 def has_launchd_job():
-    """Mac chạy TISA BOT dưới launchd (job KeepAlive) thì restart PHẢI qua launchd.
+    """Mac chạy TISA Agent dưới launchd (job KeepAlive) thì restart PHẢI qua launchd.
 
     Bài học 14/08/2026: updater kill PID server -> launchd KeepAlive respawn ngay tức thì,
     trong khi updater cũng Popen một bản uvicorn của riêng nó -> hai tiến trình giành cổng
@@ -334,11 +334,11 @@ def start_server(mode, port=""):
         for p in pids:
             _kill_pid(p)
         # Last resort: if launchd does not bring a server up (the plist is left over from an old install, or the
-        # agent was switched off), TISA BOT must not stay down until someone opens it by hand. A copy outside launchd
+        # agent was switched off), TISA Agent must not stay down until someone opens it by hand. A copy outside launchd
         # is still better than none, and port_guard hands the port back to launchd once its own copy starts.
         if not _wait_for_listener(port or "7777", LAUNCHD_RESPAWN_WAIT_S):
-            log(_chu("launchd không bật lại TISA BOT: khởi động trực tiếp để TISA BOT không nằm chết.",
-                     "launchd did not bring TISA BOT back: starting it directly so it does not stay down."))
+            log(_chu("launchd không bật lại TISA Agent: khởi động trực tiếp để TISA Agent không nằm chết.",
+                     "launchd did not bring TISA Agent back: starting it directly so it does not stay down."))
             _start_nohup(port)
     else:  # nohup: chạy lại uvicorn nền y như install.sh (fallback không systemd)
         _start_nohup(port)
@@ -372,7 +372,7 @@ def _start_nohup(port=""):
 
 def _go_khoa_git(cho_s=20):
     """Tệp .git/index.lock sót lại (git bị tắt ngang, máy sập, Claude chạy git dở) làm mọi lệnh git sau
-    đó báo "index.lock: File exists" và nút Cập nhật hỏng mãi. Lúc này TISA BOT đã dừng nên không còn ai
+    đó báo "index.lock: File exists" và nút Cập nhật hỏng mãi. Lúc này TISA Agent đã dừng nên không còn ai
     dùng git của thư mục này: chờ một chút cho lệnh git đang chạy (nếu có) xong, rồi gỡ khoá."""
     gd = run(["git", "rev-parse", "--git-dir"])
     if gd.returncode != 0:
@@ -526,7 +526,7 @@ def drop_update_stash(stash_oid, restored):
 def release_source():
     """The same official release that /version checks in main.py.
 
-    Mã lấy từ tisaagent.com, tải sẵn thành một gói git trên đĩa (tisa_kho_ma.py, ghi ở kho-ma/nguon.json) trong lúc TISA BOT còn chạy. Máy cũ
+    Mã lấy từ tisaagent.com, tải sẵn thành một gói git trên đĩa (tisa_kho_ma.py, ghi ở kho-ma/nguon.json) trong lúc TISA Agent còn chạy. Máy cũ
     đang được chuyển sang hệ thống mới (chuyen_he.py) cũng để sẵn gói ở đó."""
     try:
         d = json.loads((us.STATE_DIR / "kho-ma" / "nguon.json").read_text(encoding="utf-8"))
@@ -765,7 +765,7 @@ def pip_install():
     """Cài thư viện. Mã lỗi TRẢ VỀ CHO NƠI GỌI KIỂM - trước đây không ai kiểm.
 
     pip hỏng (mất mạng giữa chừng, một gói bị gỡ khỏi PyPI, xung đột phiên bản giữa hai bản
-    TISA BOT) là một trong hai đường dẫn thẳng tới cảnh "cập nhật xong máy chết hẳn": server mới
+    TISA Agent) là một trong hai đường dẫn thẳng tới cảnh "cập nhật xong máy chết hẳn": server mới
     thiếu thư viện nên không lên, rồi đường lùi cũng chạy pip và cũng hỏng y hệt. Nuốt mã lỗi
     thì cả hai lần đều im lặng, và người dùng chỉ nhận được một câu chung chung."""
     # --prefer-binary: a package that drops its wheel for this machine (cryptography has none for 32-bit or ARM64
@@ -1026,7 +1026,7 @@ def _run_worker(command, env=None):
 
 
 def _launch_systemd_worker(a):
-    """Move the updater out of TISA BOT's cgroup before stopping the systemd service."""
+    """Move the updater out of TISA Agent's cgroup before stopping the systemd service."""
     service_name = systemd_service_name()
     command = _systemd_worker_command(a, service_name)
     log(f"Tách updater khỏi {service_name}.service bằng systemd-run…")
@@ -1035,7 +1035,7 @@ def _launch_systemd_worker(a):
         return True
     log(f"  systemd-run: {error[:400]}")
     # A service running as a normal user (User= in the unit) may neither create system units nor stop its own
-    # service. Its own user manager can host the worker, which then restarts TISA BOT by signal. Only Restart=always
+    # service. Its own user manager can host the worker, which then restarts TISA Agent by signal. Only Restart=always
     # brings the unit back after a SIGTERM: on-failure and friends count SIGTERM as a clean exit and leave it down.
     hint = ""
     if hasattr(os, "geteuid") and os.geteuid() != 0:
@@ -1052,8 +1052,8 @@ def _launch_systemd_worker(a):
             f"&& sudo systemctl restart {service_name}. Để nút Cập nhật chạy được: sudo loginctl enable-linger {user}.",
             f" Update by hand: cd {ROOT} && git pull --ff-only && .venv/bin/python -m pip install -r requirements.txt "
             f"&& sudo systemctl restart {service_name}. To make the Update button work: sudo loginctl enable-linger {user}.")
-    reason = _chu("Không chạy được updater độc lập; TISA BOT vẫn được giữ nguyên. ",
-                  "Could not start an independent updater; TISA BOT has been left running. ")
+    reason = _chu("Không chạy được updater độc lập; TISA Agent vẫn được giữ nguyên. ",
+                  "Could not start an independent updater; TISA Agent has been left running. ")
     if error:
         reason += error[:400]
     reason += hint
@@ -1120,8 +1120,8 @@ def _cap_nhat(a, mode):
     trong = _o_trong()
     if trong < O_TRONG_TOI_THIEU:            # đầy ổ giữa lúc đổi mã thì quay về cũng khó: dừng trước khi đụng gì
         us.write_state({"phase": "error", "result": "error", "finished_at": _now(), "error": _chu(
-            f"Ổ đĩa chỉ còn trống {trong // 1048576} MB nên chưa cập nhật. Dọn bớt cho trống ít nhất 1 GB rồi bấm cập nhật lại. TISA BOT vẫn chạy bản cũ.",
-            f"Only {trong // 1048576} MB of disk space is left, so nothing was updated. Free at least 1 GB, then update again. TISA BOT keeps running the old version.")})
+            f"Ổ đĩa chỉ còn trống {trong // 1048576} MB nên chưa cập nhật. Dọn bớt cho trống ít nhất 1 GB rồi bấm cập nhật lại. TISA Agent vẫn chạy bản cũ.",
+            f"Only {trong // 1048576} MB of disk space is left, so nothing was updated. Free at least 1 GB, then update again. TISA Agent keeps running the old version.")})
         return 1
 
     log(f"Chế độ restart: {mode}")
@@ -1177,8 +1177,8 @@ def _cap_nhat(a, mode):
         # Merge đã hủy hoặc fetch thất bại; xác nhận server cũ thật sự lên lại.
         start_server(mode, a.port)
         them = "" if poll_health(a.port, 60) else _chu(
-            " Server cũ CŨNG chưa lên lại - mở TISA BOT bằng tay để chạy tiếp.",
-            " The old server has NOT come back up either - start TISA BOT by hand to continue.")
+            " Server cũ CŨNG chưa lên lại - mở TISA Agent bằng tay để chạy tiếp.",
+            " The old server has NOT come back up either - start TISA Agent by hand to continue.")
         ly_do = chan_doan_pull_hong(git_error, merge_aborted=tree_safe)
         log("Chẩn đoán: " + (ly_do or "(không nhận ra nguyên nhân quen thuộc)"))
         tho = (git_error or _chu("Không hợp nhất được bản phát hành", "Could not merge the release")).strip()
@@ -1349,8 +1349,8 @@ def _quay_ve(a, mode, cause="", vi_sao=None):
         duoi = f" ({cause})" if cause else ""
         us.write_state({"phase": "done", "result": "rolled_back", "finished_at": _now(),
                         "error": _chu(f"{vi}{duoi}, đã tự quay về bản cũ. Dữ liệu giữ nguyên.",
-                                      f"{en}{duoi}, so TISA BOT went back to the old one. Your data is kept.")})
-        log("Đã quay về bản cũ, TISA BOT chạy lại.")
+                                      f"{en}{duoi}, so TISA Agent went back to the old one. Your data is kept.")})
+        log("Đã quay về bản cũ, TISA Agent chạy lại.")
         return 0
 
     if (DANG.get("pip") or 0) != 0:
@@ -1376,7 +1376,7 @@ def _quay_ve(a, mode, cause="", vi_sao=None):
 
 
 def _hoan_tat(a, mode):
-    """Lượt trước bị ngắt giữa chừng (tắt máy, mất điện): tisa_tu_lui.py gọi lúc TISA BOT bật lại. Bản mới đã cài xong và chạy yên thì nhận,
+    """Lượt trước bị ngắt giữa chừng (tắt máy, mất điện): tisa_tu_lui.py gọi lúc TISA Agent bật lại. Bản mới đã cài xong và chạy yên thì nhận,
     còn lại đều quay về bản cũ."""
     st = us.read_state() or {}
     oid = str(st.get("stash_oid") or "")
@@ -1433,7 +1433,7 @@ def _thoi_nhip():
 
 
 def _an_toan(a, mode, viec):
-    """Chạy một lượt; gặp lỗi lạ ở bất kỳ bước nào cũng đưa máy về bản cũ, không để TISA BOT nằm tắt."""
+    """Chạy một lượt; gặp lỗi lạ ở bất kỳ bước nào cũng đưa máy về bản cũ, không để TISA Agent nằm tắt."""
     _dap_nhip()
     try:
         try:
@@ -1442,7 +1442,7 @@ def _an_toan(a, mode, viec):
             log("Lỗi lạ khi cập nhật:\n" + traceback.format_exc())
             DANG["la"] = True
             return _quay_ve(a, mode, f"{type(e).__name__}: {e}"[:200], vi_sao=("Cập nhật gặp lỗi", "The update hit an error"))
-    except Exception as e:  # noqa: BLE001 - quay về cũng gặp lỗi lạ: ít nhất bật TISA BOT lên
+    except Exception as e:  # noqa: BLE001 - quay về cũng gặp lỗi lạ: ít nhất bật TISA Agent lên
         log("Lỗi lạ khi quay về bản cũ:\n" + traceback.format_exc())
         try:
             start_server(mode, a.port)
@@ -1465,7 +1465,7 @@ def main():
     ap.add_argument("--server-pid", type=int, default=0,
                     help="PID server đang chạy (để chế độ nohup kill đúng tiến trình)")
     ap.add_argument("--systemd-worker", action="store_true",
-                    help="Updater đã được tách khỏi cgroup của TISA BOT")
+                    help="Updater đã được tách khỏi cgroup của TISA Agent")
     ap.add_argument("--restart-by-signal", action="store_true",
                     help="Worker under the user's systemd: restart the service by signal, not systemctl")
     ap.add_argument("--dry-run", action="store_true")

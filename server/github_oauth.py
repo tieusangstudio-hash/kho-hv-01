@@ -1,17 +1,17 @@
-"""Sign in to GitHub with one button: the OAuth device flow of the "TISA BOT" GitHub App (0.430.0).
+"""Sign in to GitHub with one button: the OAuth device flow of the "TISA Agent" GitHub App (0.430.0).
 
-Why the device flow and not the redirect flow Claude uses: every TISA BOT runs at its own address (localhost, a VPS IP,
+Why the device flow and not the redirect flow Claude uses: every TISA Agent runs at its own address (localhost, a VPS IP,
 a tunnel), so there is no single callback URL to register, and the repo is public, so it cannot carry a client
-secret. The device flow needs neither: TISA BOT asks GitHub for a short code, the person types it at
-github.com/login/device and presses Authorize, and TISA BOT polls until GitHub hands over the token. It works the same on
+secret. The device flow needs neither: TISA Agent asks GitHub for a short code, the person types it at
+github.com/login/device and presses Authorize, and TISA Agent polls until GitHub hands over the token. It works the same on
 a VPS with no browser.
 
-Why a GitHub App and not an OAuth App: the person picks which repos TISA BOT can see by installing the app on them
+Why a GitHub App and not an OAuth App: the person picks which repos TISA Agent can see by installing the app on them
 (github.com/apps/tisa-os/installations/new), and the token only carries the app's fine-grained permissions.
 Since 2026-11-23 the app asks for read and write on nearly every repository permission (Actions, Checks, Commit
 statuses, Contents, Pull requests, Workflows, Issues, Secrets, Webhooks, Deployments, Pages, Packages and the rest;
 Projects is admin; Codespaces metadata, Repository license policy and Metadata are read, GitHub's ceiling for them).
-Administration and Single file stay off, so TISA BOT cannot delete a repo or change its settings, and the app asks for
+Administration and Single file stay off, so TISA Agent cannot delete a repo or change its settings, and the app asks for
 nothing at account, organization or enterprise level. A person who installed the app earlier keeps the old set
 (Contents, Pull requests, Workflows read/write; Checks, Commit statuses, Actions read) until they accept the
 permission request GitHub sends them, so a write call such as `rerun_job` can still answer 403 for them.
@@ -34,7 +34,7 @@ import httpx
 
 import localefmt
 
-# Public identifiers of the "TISA BOT" GitHub App (owner, 2026-11-01). A client id is not a secret: the device flow is
+# Public identifiers of the "TISA Agent" GitHub App (owner, 2026-11-01). A client id is not a secret: the device flow is
 # built for apps that cannot keep one. Forks that register their own app override both through the environment.
 CLIENT_ID = "Iv23limeL0BsyXptmTz2"
 APP_SLUG = "tisa-os"
@@ -65,7 +65,7 @@ def _web() -> str:
 
 
 def install_url() -> str:
-    """Where the person picks the repos TISA BOT may see (install the app, or change an existing install)."""
+    """Where the person picks the repos TISA Agent may see (install the app, or change an existing install)."""
     return f"https://github.com/apps/{app_slug()}/installations/new"
 
 
@@ -94,10 +94,10 @@ def _error_text(code: str, desc: str = "") -> str:
                             "You pressed Cancel on GitHub. Press Sign in again to connect."),
         "expired_token": _c("Mã đã hết hạn. Bấm Đăng nhập lần nữa để lấy mã mới.",
                             "The code expired. Press Sign in again for a new one."),
-        "device_flow_disabled": _c("GitHub App của TISA BOT chưa bật Device Flow.",
-                                   "The TISA BOT GitHub App does not have Device Flow enabled."),
-        "incorrect_client_credentials": _c("GitHub không nhận Client ID của TISA BOT.",
-                                           "GitHub does not recognise the TISA BOT client id."),
+        "device_flow_disabled": _c("GitHub App của TISA Agent chưa bật Device Flow.",
+                                   "The TISA Agent GitHub App does not have Device Flow enabled."),
+        "incorrect_client_credentials": _c("GitHub không nhận Client ID của TISA Agent.",
+                                           "GitHub does not recognise the TISA Agent client id."),
     }
     return known.get(code) or _c(f"GitHub từ chối đăng nhập: {desc or code}", f"GitHub refused the sign-in: {desc or code}")
 
@@ -123,7 +123,7 @@ def poll() -> Dict[str, Any]:
     """One poll. Returns {status: pending} | {status: done, token: {...}} | {status: error, error}.
 
     The dashboard may poll faster than GitHub allows; a call before `next_at` answers pending without reaching GitHub,
-    so TISA BOT never earns a `slow_down`. The token dict stays inside the server (the route stores it and drops it)."""
+    so TISA Agent never earns a `slow_down`. The token dict stays inside the server (the route stores it and drops it)."""
     with _lock:
         p = dict(_pending)
     if not p:

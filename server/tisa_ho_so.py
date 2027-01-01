@@ -238,7 +238,7 @@ def ung_vien() -> list:
         import tisa_quang_cao_bo_nao as B
         v = B.vault_mac_dinh()
         if v:
-            them(v, "Bộ não đang mở trong TISA BOT")
+            them(v, "Bộ não đang mở trong TISA Agent")
     except Exception:  # noqa: BLE001
         pass
     return ra
@@ -338,7 +338,7 @@ async def tu_dong(duong_dan: str = "") -> dict:
     try:
         text, da = await asyncio.to_thread(thu_thap, v)
     except PermissionError:
-        return {"ok": False, "loi": "TISA BOT chưa được phép đọc thư mục này (hệ điều hành chặn). Cấp quyền truy cập thư mục cho TISA BOT, hoặc chép bộ não vào nơi khác rồi thử lại."}
+        return {"ok": False, "loi": "TISA Agent chưa được phép đọc thư mục này (hệ điều hành chặn). Cấp quyền truy cập thư mục cho TISA Agent, hoặc chép bộ não vào nơi khác rồi thử lại."}
     if not text.strip():
         return {"ok": False, "loi": "Thư mục này chưa có tệp .md nào đọc được (cần CLAUDE.md, index.md hoặc thư mục wiki)."}
     ask = None
@@ -364,7 +364,7 @@ async def tu_dong(duong_dan: str = "") -> dict:
             ghi = "AI chưa trả lời được (%s) nên em chỉ điền được phần nhặt từ chữ." % str(e)[:100]
     if not truong:
         truong = _tu_chu(v, da, text)
-        ghi = ghi or "Chưa nối được bộ não AI (đăng nhập Claude hoặc ChatGPT trong TISA BOT) nên chỉ điền được phần nhặt từ chữ."
+        ghi = ghi or "Chưa nối được bộ não AI (đăng nhập Claude hoặc ChatGPT trong TISA Agent) nên chỉ điền được phần nhặt từ chữ."
     truong["bo_nao"] = str(v)
     return {"ok": True, "truong": truong, "da_doc": da, "nguon": nguon, "ghi_chu": ghi}
 

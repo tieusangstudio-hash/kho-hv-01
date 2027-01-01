@@ -1,6 +1,6 @@
 # 20 - TikTok Ads: chiến lược, mục tiêu, cấu trúc, ngân sách, luật tối ưu
 
-Tra cứu ngày 19/11/2026. Dành cho chuyên viên quảng cáo của TISA BOT (chủ doanh nghiệp nhỏ VN: BĐS nhà phố, đào tạo, dịch vụ, bán hàng). Quy ước: **[CH]** = nguồn chính thức của TikTok; **[BL]** = blog/bên thứ ba; **[UL]** = ước lượng/kinh nghiệm thực chiến, không phải ngưỡng bắt buộc. Chỗ nào ghi "cần xác minh trên màn hình thật" thì giao diện/tên gọi có thể đã đổi.
+Tra cứu ngày 19/11/2026. Dành cho chuyên viên quảng cáo của TISA Agent (chủ doanh nghiệp nhỏ VN: BĐS nhà phố, đào tạo, dịch vụ, bán hàng). Quy ước: **[CH]** = nguồn chính thức của TikTok; **[BL]** = blog/bên thứ ba; **[UL]** = ước lượng/kinh nghiệm thực chiến, không phải ngưỡng bắt buộc. Chỗ nào ghi "cần xác minh trên màn hình thật" thì giao diện/tên gọi có thể đã đổi.
 
 ## 1. Nguyên tắc nền (đọc trước khi lên chiến dịch)
 

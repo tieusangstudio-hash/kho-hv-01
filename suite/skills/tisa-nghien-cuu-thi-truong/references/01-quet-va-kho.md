@@ -32,7 +32,7 @@ Muốn xem trên Google: `op=trang_tinh`, rồi `tisa_drive_do op=tai_len` với
 ## Khi gặp lỗi
 | Công cụ báo | Làm gì |
 |---|---|
-| Không thấy công cụ `tisa_nghien_cuu` | Tìm bằng `tisa_search_tools` với "nghiên cứu thị trường". Vẫn không có: TISA BOT chưa khởi động lại sau khi cập nhật, nhờ người dùng khởi động lại. Không đi đường khác |
+| Không thấy công cụ `tisa_nghien_cuu` | Tìm bằng `tisa_search_tools` với "nghiên cứu thị trường". Vẫn không có: TISA Agent chưa khởi động lại sau khi cập nhật, nhờ người dùng khởi động lại. Không đi đường khác |
 | CHUA_KET_NOI | Làm tiếp phần miễn phí. Mời người dùng nối Apify ở trang Kết nối, hoặc nhờ Đạt Đấu Nối (`tisa-dau-noi`). Không xin khóa trong ô chat |
 | Hết điểm tháng này | Nói rõ. Phần đã quét vẫn nằm trong kho. Có điểm lại thì `op=tiep_tuc` |
 | Kết nối không nhận trần chi phí | Không quét. Nhờ Đạt kiểm lại kết nối Apify |

@@ -1,4 +1,4 @@
-// Trang bộ não của TISA BOT: tên khu vực có tiếng Việt, kéo note tới đâu giữ nguyên chỗ đó.
+// Trang bộ não của TISA Agent: tên khu vực có tiếng Việt, kéo note tới đâu giữ nguyên chỗ đó.
 var KHOA_VI_TRI = "tisa.graph.ghim";
 // Tên tiếng Việt của các thư mục thường gặp trong bộ não.
 var TEN_VIET = {
