@@ -152,6 +152,7 @@ server/team.sqlite3*
 server/tg_brain.json
 server/telegram_reply_buttons.json*
 server/update_state.json
+server/update_nhip
 server/logs/
 server/brain-trash/
 server/tmp/

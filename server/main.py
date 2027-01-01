@@ -9,6 +9,12 @@ TISA BOT KHÔNG gọi Anthropic API trực tiếp. Mọi reasoning + tool callin
 # (2026-11-19, see port_guard.py). Does nothing when main is imported by tests.
 import port_guard
 port_guard.claim_port()
+# Lượt cập nhật trước bị ngắt giữa chừng (tắt máy, mất điện): thu xếp TRƯỚC khi nạp thư viện ngoài, vì có thể chúng cài chưa xong.
+try:
+    import tisa_tu_lui
+    tisa_tu_lui.luc_khoi_dong(port_guard.server_launch(port_guard.sys.argv))
+except Exception as _e_tl:      # noqa: BLE001
+    print(f"[tisa_tu_lui] {type(_e_tl).__name__}: {_e_tl}")
 # V4.53: bản sao lưu anh vừa chọn khôi phục được đặt vào chỗ thật TRƯỚC khi mở cơ sở dữ liệu (server/tisa_sao_luu.py).
 try:
     import tisa_sao_luu as _tisa_sao_luu_som
