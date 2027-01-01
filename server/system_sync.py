@@ -400,6 +400,8 @@ def _tep_skill(d: Path):
                     stack.append(Path(e.path))
                 elif e.is_file(follow_symlinks=False):
                     rels.append(Path(e.path).relative_to(d).as_posix())
+                elif e.name in _NOI_VE_GOC and e.is_symlink() and e.is_dir():       # thư viện đặt ngoài bộ não, trong skill chỉ có liên kết (tisa_bo_edit)
+                    nang.append(Path(e.path).relative_to(d).as_posix())
             except OSError:
                 continue
     return sorted(rels), sorted(nang)

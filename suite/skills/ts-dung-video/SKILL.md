@@ -82,7 +82,11 @@ Báo trước rồi chạy:
 ```bash
 python scripts/doctor.py
 ```
-Thiếu thành phần → trình danh sách cần cài và **xin xác nhận trước khi cài**:
+**Trên VPS chạy TISA BOT (Linux):** TISA BOT tự cài ngầm đủ mọi thành phần, không chạy `pip` hay `npm`, không hỏi người dùng về việc cài.
+`doctor.py` còn báo thiếu thì nó in sẵn **một lệnh làm nốt**: chạy đúng lệnh đó (2 đến 5 phút) rồi kiểm tra lại. VPS nhỏ (2 nhân, 4 GB) dựng
+chậm hơn máy tính nhiều: video 1 phút có thể mất 15 đến 30 phút, nên chạy `--render` ở nền, báo trước thời gian và dựng lần lượt từng video.
+
+**Máy cá nhân:** thiếu thành phần → trình danh sách cần cài và **xin xác nhận trước khi cài**:
 ```bash
 pip install -r requirements.txt
 npm install

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Source-preserving timeline renderer, local or cloud. Plans use seconds."""
-import argparse,json,math,shutil,tempfile
+import argparse,json,math,shutil,sys,tempfile
 from pathlib import Path
 from PIL import Image
 from engine import ROOT,TEMPLATES,ffmpeg,run,probe,frame,encode_frames
@@ -89,8 +89,9 @@ def edit(planfile,out,preview=False):
     out.with_suffix('.qa.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
 
 def transcribe(source,out,model='small'):
-    from faster_whisper import WhisperModel
-    segments,info=WhisperModel(model,device='cpu',compute_type='int8').transcribe(str(source),language='vi',vad_filter=True,word_timestamps=True)
+    sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'scripts'))
+    import bo_nghe
+    segments,info=bo_nghe.nghe(bo_nghe.mo(model,device='cpu',compute_type='int8'),str(source),language='vi',vad_filter=True,word_timestamps=True)
     result={'language':info.language,'duration':info.duration,'segments':[],'words':[]}
     for s in segments:
         result['segments'].append({'start':s.start,'end':s.end,'text':s.text})

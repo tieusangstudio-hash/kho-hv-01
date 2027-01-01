@@ -42,9 +42,12 @@ def chuan_bi_am(media, thu_muc, cham=False):
 def chep_tu(media, ngon_ngu="vi", mo_hinh="large-v3-turbo", thiet_bi="auto", vad=True, goi_y=None, cham=False, beam=5, im_lang=False):
     """Chép lời có mốc từng từ. Trả (danh_sach_tu, danh_sach_cau). Dùng được từ script khác: from moc_tu import chep_tu."""
     try:
-        from faster_whisper import WhisperModel
+        import bo_nghe
+        if not bo_nghe.san_sang():
+            raise ImportError
     except Exception:
         C.yeu_cau("faster-whisper", None, "chép lời có mốc từ")
+    mo_hinh = bo_nghe.vua_suc(mo_hinh)
     chia = 2.0 if cham else 1.0
     ngon = None if ngon_ngu in ("auto", "", None) else ngon_ngu
     thu = []
@@ -61,13 +64,13 @@ def chep_tu(media, ngon_ngu="vi", mo_hinh="large-v3-turbo", thiet_bi="auto", vad
             try:
                 if not im_lang:
                     C.in_("Đang nạp mô hình whisper '%s' (%s)... lần đầu có thể phải tải về." % (mo_hinh, dev))
-                m = WhisperModel(mo_hinh, device=dev, compute_type=kieu)
+                m = bo_nghe.mo(mo_hinh, device=dev, compute_type=kieu)
                 tham_so = dict(language=ngon, word_timestamps=True, beam_size=beam, vad_filter=(vad and not cham))
                 if cham:
                     tham_so.update(condition_on_previous_text=False, temperature=0)
                 if goi_y:
                     tham_so["initial_prompt"] = goi_y
-                segs, info = m.transcribe(wav, **tham_so)
+                segs, info = bo_nghe.nghe(m, wav, **tham_so)
                 tu, cau = [], []
                 for s in segs:
                     cau.append({"s": round(s.start / chia, 3), "e": round(s.end / chia, 3), "text": s.text.strip()})

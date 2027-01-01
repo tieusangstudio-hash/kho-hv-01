@@ -25,6 +25,8 @@ class TachNen:
         self.muot = muot
         if cach in ("tu-dong", "modnet"):
             try:
+                import bo_nghe
+                bo_nghe.san_sang("onnxruntime")
                 import onnxruntime as ort
                 if os.path.exists(MO_HINH):
                     so = ort.SessionOptions(); so.intra_op_num_threads = max(1, (os.cpu_count() or 2))

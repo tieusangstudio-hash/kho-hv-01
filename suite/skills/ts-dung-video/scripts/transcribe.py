@@ -16,13 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def transcribe_local(path: Path, language="vi", model_size="small", device="auto", compute_type="auto"):
+    import bo_nghe
     try:
-        from faster_whisper import WhisperModel
+        model = bo_nghe.mo(model_size, device=device, compute_type=compute_type)
     except ImportError as ex:
         raise RuntimeError("Missing local STT dependency. Install with: pip install faster-whisper") from ex
 
-    model = WhisperModel(model_size, device=device, compute_type=compute_type)
-    segments, info = model.transcribe(
+    segments, info = bo_nghe.nghe(
+        model,
         str(path),
         language=language or None,
         vad_filter=True,

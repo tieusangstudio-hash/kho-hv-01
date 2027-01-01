@@ -6,7 +6,8 @@ dán một lệnh vào cửa sổ dòng lệnh. Nay TISA BOT lấy đúng các g
 thống nên không cần mật khẩu: apt tải và tự kiểm chữ ký, dpkg-deb bung ra, rồi trình duyệt được chỉ sang đó qua LD_LIBRARY_PATH.
 
 Thứ tự cài, cái nhẹ và cần ngay đi trước, cái nặng sau cùng, chạy ngầm trong lúc người dùng đã vào làm việc được:
-  thư viện và phông chữ -> trình duyệt ngầm -> bộ dựng và xuất video -> tìm khuôn mặt -> bộ nghe lời nói làm phụ đề (khoảng 1 GB) -> giọng đọc Việt.
+  thư viện và phông chữ -> trình duyệt ngầm -> bộ dựng và xuất video -> tìm khuôn mặt -> bộ nghe lời nói làm phụ đề (khoảng 1 GB) -> bộ edit video tự động
+  (V6.44, đồ hoạ động Remotion, khoảng 1 GB, xem tisa_bo_edit.py) -> giọng đọc Việt.
 VPS yếu hoặc ổ sắp đầy thì bỏ qua món nặng và ghi rõ lý do. Chỉ chạy trên máy chủ Linux không màn hình; máy Mac, Windows không đổi gì.
 
 Chạy tay trên VPS khi cần soi lỗi, bằng tài khoản của dịch vụ: python tisa_do_nghe.py
@@ -46,6 +47,7 @@ MON = [  # id, tên, dùng để
     ("dung_phim", "Bộ dựng và xuất video", "Cắt ghép, xuất video, tải video từ link"),
     ("mat", "Tìm khuôn mặt trong video", "Chữ và hình không che mặt"),
     ("nghe", "Nghe lời nói làm phụ đề", "Tự làm phụ đề ngay trên VPS"),
+    ("edit", "Bộ edit video tự động", "Cắt khoảng lặng, phụ đề bám lời, đồ hoạ động"),
     ("giong", "Giọng đọc tiếng Việt", "Lồng tiếng video, cộng sự nói chuyện"),
 ]
 NGHE_RAM, NGHE_O, NHE_O = 3.3, 5.0, 1.5      # GB: máy "4 GB" thật ra báo khoảng 3,8
@@ -104,7 +106,8 @@ def _thu_muc_lib() -> List[str]:
     ra = []
     for g in (KHO / "usr" / "lib", KHO / "lib"):
         ra += [str(p) for p in sorted(g.glob("*-linux-gnu*")) if p.is_dir()]
-    return ra
+    # ffmpeg của hệ điều hành cần thêm mấy thư viện nằm ở thư mục con (bình thường lệnh cài của hệ thống mới nối ra ngoài)
+    return ra + [str(Path(p) / c) for p in ra for c in ("pulseaudio", "blas", "lapack") if (Path(p) / c).is_dir()]
 
 
 def dung_kho() -> None:
@@ -126,6 +129,9 @@ def dung_kho() -> None:
             os.environ.setdefault("FONTCONFIG_FILE", str(PHONG))
         except OSError:
             pass
+    b = str(KHO / "usr" / "bin")       # ffmpeg, ffprobe lấy riêng khi hệ thống không có; đứng cuối nên không thay lệnh nào của máy
+    if os.path.isfile(os.path.join(b, "ffprobe")) and b not in os.environ.get("PATH", "").split(":"):
+        os.environ["PATH"] = os.environ.get("PATH", "") + ":" + b
 
 
 def _nhe() -> List[str]:
@@ -271,6 +277,9 @@ def _co(mon: str) -> bool:
         if mon == "trinh_duyet":
             import tisa_browser as B
             return not B.thieu_trinh_duyet()
+        if mon == "edit":
+            import tisa_bo_edit as be
+            return be.du()
         import tisa_video as tv
         if mon == "dung_phim":
             return bool(tv.tim_ffmpeg(lam_moi=not tv._ff_cache.get("p"))) and tv._co_goi("yt_dlp") and tv._co_goi("PIL")       # noqa: SLF001
@@ -295,6 +304,12 @@ def _bo_qua(mon: str, ep: bool = False) -> str:
             return "VPS có %.0f GB bộ nhớ, bộ nghe cần từ 4 GB. Phụ đề vẫn làm được bằng khoá nghe online." % max(1, round(_ram()))
         if _o_trong() < NGHE_O:
             return "Ổ đĩa còn %.0f GB, bộ nghe cần trống ít nhất %.0f GB." % (_o_trong(), NGHE_O)
+    if mon == "edit":
+        import tisa_bo_edit as be
+        if 0 < _ram() < be.RAM:
+            return "VPS có %.0f GB bộ nhớ, bộ edit có đồ hoạ cần từ 4 GB. Cắt ghép và phụ đề thường vẫn làm được." % max(1, round(_ram()))
+        if _o_trong() < be.O_TRONG:
+            return "Ổ đĩa còn %.0f GB, bộ edit cần trống ít nhất %.0f GB." % (_o_trong(), be.O_TRONG + .5)
     if mon == "giong":
         import tisa_giong_viet as gv
         if os.getenv("TISA_SKIP_GIONG_VIET") or (gv.DA_GO.exists() and not ep):
@@ -332,6 +347,9 @@ def _cai(mon: str) -> str:
         return _doi_cong_cu("browser", 1800)
     if mon == "nghe":
         return _doi_cong_cu("local_ear", 3600)
+    if mon == "edit":
+        import tisa_bo_edit as be
+        return be.cai(_nhe())
     if mon == "giong":
         import tisa_giong_viet as gv
         gv.bat_dau()                   # đang tải sẵn (bộ giọng tự tải lúc khởi động) thì chỉ đợi
@@ -355,6 +373,9 @@ def _lam(ds: List[str], ep: bool = False, bao: Optional[Callable[[str], None]] =
     for mon in ds:
         if _co(mon):
             _xong(mon)
+            if mon == "edit":          # bản cập nhật vừa chép thêm bản sao kỹ năng: nối thư viện sang
+                import tisa_bo_edit
+                tisa_bo_edit.noi_ban_sao()
             continue
         ly_do = _bo_qua(mon, ep)
         if ly_do:

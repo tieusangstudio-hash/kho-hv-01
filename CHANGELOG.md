@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.44] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.44: VPS tự cài ngầm đủ bộ edit video.** Cài xong VPS là TISA BOT tự lấy thêm phần đồ hoạ động và trình duyệt dựng hình cho cả ba bộ dựng đi kèm: dựng video ngắn (`/ts-dung-video`), Đạo Diễn Edit Video và Sản Xuất Video. Nhắn cộng sự là dựng được luôn: cắt khoảng lặng, phụ đề bám lời, đồ hoạ động, xuất MP4. Không phải gõ "cài đi", không phải dán lệnh nào. VPS đang chạy thì bấm Cập nhật là tự cài thêm.
+- Ba bộ dùng chung một bộ nghe và một trình duyệt dựng hình đã có trên VPS, không tải lại. Phần này cần khoảng 1,5 GB ổ đĩa và VPS từ 4 GB bộ nhớ.
+### Cải thiện
+- Dựng video trên VPS nhỏ thì tự chạy chậm lại và dùng ít bộ nhớ, TISA BOT vẫn trả lời trong lúc dựng. Video 1 phút có thể mất 15 đến 30 phút.
+### Sửa lỗi
+- Bộ dựng video ngắn không còn báo lỗi ở bước nghe lời nói trên máy vừa cài mới.
+
 ## [0.900.43] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.43: đàm thoại thưa ngay khi anh chị vừa nói xong.** Cộng sự đáp liền một câu ngắn kiểu "Dạ anh Sang, em đang phân tích và để em làm cho anh", xong việc mới đọc kết quả. Câu thưa dùng đúng cách xưng hô và đúng giọng của cộng sự đó. Lời cảm ơn, lời chào thì trả lời bình thường.

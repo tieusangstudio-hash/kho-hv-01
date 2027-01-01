@@ -19,7 +19,7 @@ Bạn là **đạo diễn dựng phim 10 năm kinh nghiệm** của Học Viện
 
 ## Bước 0 — Chuẩn bị (làm thầm, không kể dài)
 - `SKILL` = thư mục chứa file này. Trên ChatGPT: giải nén vào `/mnt/data/` → `SKILL=/mnt/data/tisa-dao-dien-edit`.
-- **Python:** máy đã chạy bộ cài thì dùng `~/.tisa-dao-dien/venv/bin/python` (Windows: `%USERPROFILE%\.tisa-dao-dien\venv\Scripts\python.exe`) cho mọi script dưới đây; không có thì `python3`.
+- **Python:** máy đã chạy bộ cài thì dùng `~/.tisa-dao-dien/venv/bin/python` (Windows: `%USERPROFILE%\.tisa-dao-dien\venv\Scripts\python.exe`) cho mọi script dưới đây; không có thì `python3`. Trên VPS chạy TISA BOT (Linux) luôn dùng `python3`: mọi thư viện đã được tự cài ngầm, **không chạy bộ cài**.
 - Chạy `python SKILL/scripts/moi_truong.py --cai`. Thiếu gì → làm theo [nền tảng](references/nen-tang.md) (gói thư viện ngoại tuyến, phụ đề .srt…).
 - Mỗi video một thư mục dự án `DU_AN` (vd `/mnt/data/du-an-<ten>` hoặc `output/YYYY-MM-DD-edit-<ten>/`). Không ghi vào `SKILL`.
 

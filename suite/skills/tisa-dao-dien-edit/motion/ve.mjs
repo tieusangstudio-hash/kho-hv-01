@@ -6,6 +6,7 @@
 import {bundle} from '@remotion/bundler';
 import {selectComposition, renderFrames} from '@remotion/renderer';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -44,7 +45,10 @@ async function layGoi(ten) {
   return (daGoi[ten] = ra);
 }
 
-const nhanh = Number(process.env.TISA_LUONG || 0) || undefined;
+// VPS (Linux không màn hình): nhường máy cho TISA BOT; máy nhỏ vẽ từng khung một để không hết bộ nhớ.
+const vps = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+if (vps) { try { os.setPriority(10); } catch { /* không được phép thì giữ như thường */ } }
+const nhanh = Number(process.env.TISA_LUONG || 0) || (vps && (os.totalmem() < 6 * 1024 ** 3 || os.cpus().length <= 2) ? 1 : undefined);
 let loi = 0;
 async function ve1(v, giay) {
   const serveUrl = await layGoi(v.goi);

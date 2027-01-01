@@ -89,6 +89,13 @@ pip install edge-tts numpy
 python scripts/gen_music.py            # tạo public/bgm.mp3 (hoặc chép track của người dùng vào đúng tên đó)
 ```
 
+**VPS chạy TISA BOT (Linux):** thư viện đã được tự cài sẵn trong `remotion-kit/kit/node_modules`, khỏi `npm install`, khỏi `pip`. Chép phần còn lại rồi nối thư viện sang:
+
+```bash
+KIT="<thư mục gói>/remotion-kit/kit"; mkdir -p "<dự án>/video" && tar -C "$KIT" --exclude=./node_modules -cf - . | tar -C "<dự án>/video" -xf -
+cd "<dự án>/video" && { [ -d "$KIT/node_modules/remotion" ] && ln -sfn "$KIT/node_modules" node_modules || npm install; }
+```
+
 Máy cần có `ffmpeg` + `ffprobe` trong PATH và Node 18 trở lên (đã kiểm ở Bước 0). Chỉ làm lớp chữ/Montage thì không cần `gen_music.py`; `Explainer` thì cần `gen_music.py` và `gen_voice.py` trước khi render.
 
 ## 6. Bước 3: làm một video giải thích (explainer)

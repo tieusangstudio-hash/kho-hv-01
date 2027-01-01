@@ -224,7 +224,9 @@ def main():
     C.yeu_cau("numpy", np, "kiem_tieng.py")
     if a.chep:
         try:
-            import faster_whisper  # noqa: F401
+            import bo_nghe
+            if not bo_nghe.san_sang():
+                raise ImportError
         except Exception:
             C.yeu_cau("faster-whisper", None, "--chep (chép lời)")
     tt = C.thong_tin(a.media)

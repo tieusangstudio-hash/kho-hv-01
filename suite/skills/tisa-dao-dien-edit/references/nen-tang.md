@@ -21,6 +21,11 @@ Lõi dựng chỉ cần **Python 3.9+, Pillow, numpy, ffmpeg**. Tách chủ th�
 - Có mạng, thường có ffmpeg. Có thể dùng faster-whisper để bóc lời chính xác (nghe được cả à/ừm).
 - Có kết nối Google Drive (MCP) thì nhận/gửi qua Drive; chú ý giới hạn 10 MB/file của kết nối (xem `drive.md`).
 
+## VPS chạy TISA BOT (Linux)
+- TISA BOT tự cài ngầm đủ: ffmpeg, Pillow, numpy, OpenCV, onnxruntime, faster-whisper (mô hình small), thư viện Remotion và trình duyệt dựng hình. Dùng `python3`, **không chạy** `cai-dat-mac.sh`, không `pip`, không `npm install`.
+- Còn thiếu (VPS vừa cài xong vài phút) → chạy `python3 <skill ts-dung-video>/scripts/doctor.py`, làm đúng một lệnh nó in ra.
+- VPS 2 nhân, 4 GB: mỗi lúc chỉ dựng một video, chạy nền, báo trước thời gian (chậm hơn máy Mac 5 đến 10 lần).
+
 ## Tốc độ tham khảo (Mac M-series)
 - Cắt + tăng tốc + xử lý giọng 30 giây: ~5 giây.
 - Dựng: ~25–40 khung/giây khi không tách chủ thể; ~6–10 khung/giây ở đoạn tách chủ thể.

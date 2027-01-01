@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.44] - 2027-01-01
+### Added
+- **TISA suite V6.44: the VPS installs the whole video editing kit by itself, in the background.** Once the VPS is set up, TISA BOT also fetches the motion graphics libraries and the rendering browser for all three bundled kits: short video builder (`/ts-dung-video`), Video Edit Director and Video Production. Just ask a teammate: silence cutting, captions that follow the speech, motion graphics, MP4 export. Nothing to confirm, no command to paste. On a VPS that is already running, press Update and it installs the rest.
+- The three kits share one speech recogniser and one rendering browser already on the VPS, nothing is downloaded twice. This part needs about 1.5 GB of disk and a VPS with at least 4 GB of memory.
+### Improved
+- Rendering on a small VPS slows itself down and uses less memory, so TISA BOT keeps answering meanwhile. A 1 minute video can take 15 to 30 minutes.
+### Fixed
+- The short video builder no longer fails at the speech recognition step on a freshly installed machine.
+
 ## [0.900.43] - 2027-01-01
 ### Added
 - **TISA V6.43: voice calls answer the moment you stop talking.** Your teammate says one short line right away, such as "Sure, let me check", then reads out the result when it is ready. The line uses the way you like to be addressed and that teammate's own voice. Thanks and greetings get a normal reply.

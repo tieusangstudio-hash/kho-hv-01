@@ -82,8 +82,9 @@ def main() -> int:
         errors += 1
 
     # --- Python deps: STT + face detection ---
-    missing_mods = []
-    for mod in ("faster_whisper", "cv2", "numpy"):
+    import bo_nghe
+    missing_mods = [] if bo_nghe.san_sang() else ["faster_whisper"]
+    for mod in ("cv2", "numpy"):
         try:
             __import__(mod)
         except ImportError:
@@ -96,7 +97,7 @@ def main() -> int:
         print(f"{OK}Python deps đã cài (faster-whisper, OpenCV, numpy)")
         cache = Path.home() / ".cache" / "huggingface" / "hub"
         has_model = cache.exists() and any(cache.glob("models--*faster-whisper*"))
-        if has_model:
+        if has_model or bo_nghe.co_mo_hinh("small"):
             print(f"{OK}Model whisper đã có trong cache")
         else:
             print(f"{WARN}Model whisper (~460MB) sẽ tự tải ở LẦN CHẠY ĐẦU — "
@@ -113,6 +114,12 @@ def main() -> int:
     print()
     if errors:
         print(f"KẾT QUẢ: thiếu {errors} thành phần bắt buộc — sửa các dòng [LỖI] ở trên rồi chạy lại.")
+        # VPS chạy TISA BOT tự cài ngầm đủ các thành phần này: một lệnh làm nốt phần còn thiếu, không cần quyền quản trị
+        tu_cai = next((p / "server" / "tisa_do_nghe.py" for p in list(Path(sys.executable).parents)[:4] + [Path("/app")]
+                       if (p / "server" / "tisa_bo_edit.py").is_file()), None)
+        if sys.platform.startswith("linux") and tu_cai:
+            print("TISA BOT trên VPS này tự cài ngầm các thành phần trên. Muốn xong ngay, chạy (khoảng 2 đến 5 phút, "
+                  f"chạy lại được nhiều lần, không cần pip hay npm):\n  {sys.executable} {tu_cai} dung_phim mat nghe edit")
         return 1
     print("KẾT QUẢ: môi trường sẵn sàng. Chạy: python scripts/run-pipeline.py raw/<clip>.mp4 --smart --render")
     return 0

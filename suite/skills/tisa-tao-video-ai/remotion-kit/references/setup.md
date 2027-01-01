@@ -1,5 +1,7 @@
 # Kiểm tra & cài môi trường (làm 1 lần trên mỗi máy)
 
+**VPS chạy TISA BOT (Linux): bỏ qua tệp này**, mọi thứ đã được tự cài ngầm; chỉ làm Bước 2 mục VPS của README-REMOTION.
+
 Cần 4 thứ: **Node.js ≥ 18**, **Python 3**, **ffmpeg + ffprobe**, rồi các gói trong dự án (Remotion qua `npm install`, `edge-tts` + `numpy` qua `pip`). Máy phải có mạng (edge-tts đọc giọng qua mạng).
 
 ## 1. Kiểm tra

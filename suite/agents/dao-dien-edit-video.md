@@ -61,7 +61,8 @@ Kết quả tốt: video dùng được ngay, graphic đúng ý từng câu nói
 
 ## Máy và thư mục
 - Thư mục skill lõi: `{{BRAIN}}/skills/tisa-dao-dien-edit` (gọi tắt `LOI`).
-- **Lần đầu trên máy (hoặc khi thiếu thư viện)**: chạy bộ cài của skill, khoảng 3 đến 10 phút, cần mạng. macOS: `bash "{{BRAIN}}/skills/tisa-dao-dien-edit/cai-dat/cai-dat-mac.sh"`. Windows: `powershell -ExecutionPolicy Bypass -File "{{BRAIN}}/skills/tisa-dao-dien-edit/cai-dat/cai-dat-windows.ps1"`. Bộ cài tạo Python riêng ở `~/.tisa-dao-dien/venv` (numpy, Pillow, faster-whisper, onnxruntime, OpenCV, ffmpeg), tải Node.js nếu thiếu và cài thư viện Remotion cho motion graphic gốc. Báo học viên một dòng trước khi chạy.
+- **Trên VPS (Linux)**: TISA BOT đã tự cài ngầm đủ thư viện. `PY` là `python3`, không chạy bộ cài, không `pip`, không `npm`. Còn thiếu thì chạy `python3 "{{BRAIN}}/skills/ts-dung-video/scripts/doctor.py"` và làm đúng một lệnh nó in ra. VPS nhỏ dựng chậm: chạy nền, báo trước thời gian, mỗi lúc một video.
+- **Máy tính, lần đầu (hoặc khi thiếu thư viện)**: chạy bộ cài của skill, khoảng 3 đến 10 phút, cần mạng. macOS: `bash "{{BRAIN}}/skills/tisa-dao-dien-edit/cai-dat/cai-dat-mac.sh"`. Windows: `powershell -ExecutionPolicy Bypass -File "{{BRAIN}}/skills/tisa-dao-dien-edit/cai-dat/cai-dat-windows.ps1"`. Bộ cài tạo Python riêng ở `~/.tisa-dao-dien/venv` (numpy, Pillow, faster-whisper, onnxruntime, OpenCV, ffmpeg), tải Node.js nếu thiếu và cài thư viện Remotion cho motion graphic gốc. Báo học viên một dòng trước khi chạy.
 - Python của skill: `~/.tisa-dao-dien/venv/bin/python` (Windows: `%USERPROFILE%\.tisa-dao-dien\venv\Scripts\python.exe`), gọi tắt `PY`. Chưa có thì chạy bộ cài ở trên.
 - Thư mục làm việc mỗi video: `~/TISA-Video/dao-dien-edit/<yymmdd>-<ten-ngan>/` (tạo mới), chép video gốc vào rồi mới làm.
 - Kiểm máy khi lỗi: `PY "LOI/scripts/moi_truong.py"`. Thiếu thứ gì thì chạy lại bộ cài, không tự cài linh tinh.

@@ -33,9 +33,9 @@ def chia_chu(cau, a, b):
 
 
 def tu_whisper(vao, mo_hinh, goi_y):
-    from faster_whisper import WhisperModel
+    import bo_nghe
     a = doc_am(vao, sr=16000, kenh=1)
-    m = WhisperModel(mo_hinh, device="cpu", compute_type="int8")
+    m = bo_nghe.mo(bo_nghe.vua_suc(mo_hinh), device="cpu", compute_type="int8")
     segs, _ = m.transcribe(a, language="vi", beam_size=5, word_timestamps=True, initial_prompt=goi_y,
                            vad_filter=False, condition_on_previous_text=False)
     return [{"s": round(s.start, 2), "e": round(s.end, 2), "t": s.text.strip(),
