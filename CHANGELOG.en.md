@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.47] - 2027-01-01
+### Improved
+- **TISA V6.47: version number changed to match the tisaagent.com edition.** Nothing changes for TISA BOT with the earlier activation and there is nothing you need to do.
+
 ## [0.900.46] - 2027-01-01
 ### Added
 - **TISA V6.46: a VPS on a tisaagent.com account now backs itself up every night.** TISA BOT with the earlier activation does not have this feature, so only its version number changes to match.
