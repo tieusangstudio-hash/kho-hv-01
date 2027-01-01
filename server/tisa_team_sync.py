@@ -346,7 +346,7 @@ class Sync:
         known = state["agents"]
         by_slug = {a["slug"]: ma for ma, a in roster.items()}
         files = {p.stem: p for p in self.agents.glob("*.md") if p.stem not in HE_THONG}   # trợ lý hệ thống của TISA Agent không phải nhân sự của đội
-        kit_dirty = False
+        kit_dirty = tisa_ten.sua_phong(team)
         if self.chi_tu_nay and not state.get("da_chup"):
             # Chụp danh sách hồ sơ đang có (chưa thuộc bảng) làm mốc: các hồ sơ này không bị đẩy lên bảng.
             state["bo_qua"] = sorted(s for s in files if s not in by_slug)

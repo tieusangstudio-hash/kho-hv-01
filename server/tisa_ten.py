@@ -26,6 +26,16 @@ def sua_thu(thu: dict) -> dict:
     return thu
 
 
+def sua_phong(team: dict) -> bool:
+    """Phòng Cộng Sự do phần mềm tự lập từ trước khi đổi tên còn dòng mô tả mang tên cũ. Mô tả chủ máy tự gõ giữ nguyên. Trả True khi có đổi."""
+    doi = False
+    for o in ("rooms", "roomsX"):
+        for r in team.get(o) or []:
+            if isinstance(r, dict) and r.get("id") == "x-cong-su" and r.get("desc") == "Cộng sự tạo bên " + TEN_CU:
+                r["desc"], doi = "Cộng sự tạo bên " + TEN, True
+    return doi
+
+
 # Một câu trong lời dặn gốc: bộ nhớ, ghi chú, tin nhắn cũ của người dùng còn ghi tên cũ nên phải nói rõ là cùng một thứ.
 KHOI_PROMPT = (f"\n\nPhần mềm này tên là {TEN} (trước 01/01/2027 tên là {TEN_CU}, cùng một thứ). Bộ nhớ, ghi chú, tin nhắn cũ còn ghi "
                f"tên cũ thì hiểu là {TEN}. Khi nhắc tới phần mềm hoặc xưng tên mặc định, luôn nói {TEN}.\n")
