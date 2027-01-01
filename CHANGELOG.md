@@ -6,6 +6,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.36] - 2027-01-01
+### Sửa lỗi
+- **Bộ TISA V6.36: dùng nhiều máy với tài khoản tisaagent.com không còn sót tệp khi Google Drive vừa kết nối lại.** TISA BOT kích hoạt kiểu cũ không có phần này nên chỉ đổi số phiên bản cho khớp.
+
 ## [0.900.35] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.35: nói chuyện giao nhiều việc một lúc thì hiện thẻ việc 1, 2, 3.** Mỗi thẻ cho biết việc đang làm, đang chờ hay đã xong, đang ở bước nào và chạy bao lâu. Ba việc chạy cùng lúc, việc thứ tư tự chờ tới lượt.

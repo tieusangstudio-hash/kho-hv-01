@@ -8,6 +8,10 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.36] - 2027-01-01
+### Fixed
+- **TISA V6.36: using several computers with a tisaagent.com account no longer leaves a file behind when Google Drive has just come back.** TISA BOT with the earlier activation does not have this feature, so only its version number changes to match.
+
 ## [0.900.35] - 2027-01-01
 ### Added
 - **TISA V6.35: give several tasks in one spoken sentence and see them as numbered cards 1, 2, 3.** Each card shows whether the task is running, waiting or done, which step it is on and for how long. Three tasks run at once, and the fourth waits its turn.
