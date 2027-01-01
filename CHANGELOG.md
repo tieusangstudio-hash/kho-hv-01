@@ -10,7 +10,10 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 ### Thêm mới
 - **Bộ TISA V6.44: VPS tự cài ngầm đủ bộ edit video.** Cài xong VPS là TISA BOT tự lấy thêm phần đồ hoạ động và trình duyệt dựng hình cho cả ba bộ dựng đi kèm: dựng video ngắn (`/ts-dung-video`), Đạo Diễn Edit Video và Sản Xuất Video. Nhắn cộng sự là dựng được luôn: cắt khoảng lặng, phụ đề bám lời, đồ hoạ động, xuất MP4. Không phải gõ "cài đi", không phải dán lệnh nào. VPS đang chạy thì bấm Cập nhật là tự cài thêm.
 - Ba bộ dùng chung một bộ nghe và một trình duyệt dựng hình đã có trên VPS, không tải lại. Phần này cần khoảng 1,5 GB ổ đĩa và VPS từ 4 GB bộ nhớ.
+- **Nói chuyện được với cộng sự ngay lúc đang làm việc.** Đang gọi mà cộng sự bận một việc dài, như Đạt đang nối công cụ, thì anh chị cứ nói: hỏi thì được đáp ngay bằng tiếng, dặn thêm thì cộng sự nghe và làm theo, nói "xong rồi" thì làm tiếp liền. Trước đây lời nói phải chờ hết việc nên nghe như im lặng.
+- **VPS 4 GB có giọng Việt VieNeu.** Trước đây bộ giọng cần máy từ 6 GB. Nay VPS tự tải bản nhẹ (khoảng 300 MB) rồi dùng, mỗi cộng sự một giọng như trên máy tính. Lúc máy chủ gần hết bộ nhớ thì tạm đọc bằng giọng miễn phí để không làm chậm việc.
 ### Cải thiện
+- Máy chủ đọc không kịp bằng bộ giọng đủ thì tự chuyển sang bản nhẹ.
 - Dựng video trên VPS nhỏ thì tự chạy chậm lại và dùng ít bộ nhớ, TISA BOT vẫn trả lời trong lúc dựng. Video 1 phút có thể mất 15 đến 30 phút.
 ### Sửa lỗi
 - VPS đang khởi động lại hay vừa cập nhật thì hiện màn chờ rồi tự vào lại, thay cho trang lỗi 1033 của Cloudflare.

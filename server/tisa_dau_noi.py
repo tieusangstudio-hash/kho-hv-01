@@ -363,6 +363,30 @@ def giong_cho_dat(conv_sid: str, cau: str):
     return "Em đã chuyển lời anh cho Đạt." + (" Đạt vừa làm: " + gan_nhat + "." if gan_nhat else "")
 
 
+def dang_cho(conv_sid: str) -> str:
+    """Việc người dùng cần làm mà ô chat này đang đứng chờ ("" là không chờ gì)."""
+    try:
+        import tisa_browser as B
+        with B._khoa:
+            cn = dict(B._tt.get("cho_nguoi") or {})
+    except Exception:  # noqa: BLE001
+        return ""
+    return str(cn.get("ly_do") or "").strip().rstrip(".") if cn and str(cn.get("chat") or conv_sid) == conv_sid else ""
+
+
+def noi_xong(conv_sid: str, cau: str) -> bool:
+    """(01/01/2027) Anh NÓI "xong rồi" trong cuộc gọi bằng Claude lúc ô chat này đang chờ anh."""
+    cau = str(cau or "").strip()
+    return bool(len(cau) <= 80 and _RE_XONG.search(cau.lower()) and not _RE_HOI.search(cau) and not re.search(r"không|đừng", cau.lower()) and dang_cho(conv_sid))
+
+
+def cho_lam_tiep() -> None:
+    import tisa_browser as B
+    with B._khoa:
+        if B._tt.get("cho_nguoi"):
+            B._tt["nguoi_xong"] = True
+
+
 def gan(app) -> None:
     from fastapi.responses import JSONResponse
 

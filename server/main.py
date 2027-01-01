@@ -27539,7 +27539,10 @@ async def _chat_socket(ws):
             Not sure, or not a question after all: the message goes to the running turn as before."""
             t0, dap = time.monotonic(), ""
             try:
-                dap = await tisa_viec_chen.hoi_ben(sid, txt, truoc_do, getattr(job, "viec", ""), tisa_viec_chen.nhat_ky(job))
+                import tisa_dau_noi
+                cho = tisa_dau_noi.dang_cho(sid)
+                dap = await tisa_viec_chen.hoi_ben(sid, txt, truoc_do, getattr(job, "viec", ""), tisa_viec_chen.nhat_ky(job)
+                                                   + (f"\nCộng sự đang đứng chờ người dùng làm bước này: {cho}." if cho else ""))
             except Exception as e:  # noqa: BLE001 - no side answer only means the running turn answers it
                 print(f"[tra loi rieng] {type(e).__name__}: {e}", file=sys.stderr)
             print(f"[tra loi rieng] {sid[:12]} {'dap' if dap else 'chuyen'} {time.monotonic() - t0:.1f}s", file=sys.stderr)
@@ -27850,6 +27853,21 @@ async def _chat_socket(ws):
                     _row = store.get_session(_sid) if _sid else None
                     if not _row or not _txt:
                         continue
+                    # 01/01/2027: said in a call run by Claude while a long turn works (Đạt connecting a service). Until
+                    # then it waited, in silence, for the whole turn to end. A short voice turn keeps the old queue ("doi").
+                    _giong = bool(payload.get("giong"))
+                    if _giong and not steer_inbox.INBOX.running(_sid):
+                        await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid, "steer_id": 0, "mode": "doi"})
+                        continue
+                    if _giong:
+                        _CHAT_RUNTIME.giu_loa(_sid, _cua)
+                        import tisa_dau_noi as _dau_noi
+                        if _dau_noi.noi_xong(_sid, _txt):
+                            store.append_message(_sid, "user", _txt)
+                            await send_client({"type": "steer_ack", "session_id": _sid, "client_id": _cid, "steer_id": 0, "mode": "xong"})
+                            await push_to_chat(_sid, localefmt.chu("Dạ, em làm tiếp ngay ạ.", "Great, I am going on now."), chen=True)
+                            _dau_noi.cho_lam_tiep()       # after the reply is out, so it is heard before the next step
+                            continue
                     # The chat before this message, for an answer on the side (read before the message joins it).
                     _job_steer = _CHAT_RUNTIME.get_job(_sid)
                     _dung, _con = tisa_viec_chen.la_dung(_txt) if _job_steer else ("", "")
@@ -27890,6 +27908,10 @@ async def _chat_socket(ws):
                             cancel_all(_tag)
                         continue
                     await _xep_tin_chen(_sid, _txt, _cid, _row.get("brain") or "brain", goal=_goal)
+                    if _giong and not steer_inbox.INBOX.live(_sid) and _dau_noi.dang_cho(_sid):
+                        # An engine that reads nothing before its turn ends: at least say what it waits for.
+                        await push_to_chat(_sid, localefmt.chu("Dạ em nghe rồi ạ. Giờ anh cần làm: ", "I heard you. What I need from you now: ")
+                                           + _dau_noi.dang_cho(_sid) + ".", chen=True)
                     continue
                 if action == "steer_now":
                     # 31/12/2026: the button under a waiting message, "stop the current work and do this one now". The

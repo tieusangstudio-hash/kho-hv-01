@@ -12,7 +12,10 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Added
 - **TISA suite V6.44: the VPS installs the whole video editing kit by itself, in the background.** Once the VPS is set up, TISA BOT also fetches the motion graphics libraries and the rendering browser for all three bundled kits: short video builder (`/ts-dung-video`), Video Edit Director and Video Production. Just ask a teammate: silence cutting, captions that follow the speech, motion graphics, MP4 export. Nothing to confirm, no command to paste. On a VPS that is already running, press Update and it installs the rest.
 - The three kits share one speech recogniser and one rendering browser already on the VPS, nothing is downloaded twice. This part needs about 1.5 GB of disk and a VPS with at least 4 GB of memory.
+- **Talk to a teammate while it is working.** On a call, when a teammate is busy with a long job, such as Đạt connecting a tool, just speak: a question is answered aloud right away, extra instructions are heard and followed, and "done" makes it carry on at once. What you said used to wait until the whole job ended, which sounded like silence.
+- **A 4 GB VPS now has the VieNeu Vietnamese voices.** The voice pack used to need 6 GB. Small servers now download a light version (about 300 MB) and give each teammate its own voice, as on a computer. When the server is nearly out of memory it reads with the free voice for a while, so work is not slowed down.
 ### Improved
+- A server that cannot keep up with the full voice pack switches to the light version by itself.
 - Rendering on a small VPS slows itself down and uses less memory, so TISA BOT keeps answering meanwhile. A 1 minute video can take 15 to 30 minutes.
 ### Fixed
 - While the VPS restarts or has just updated, a waiting screen appears and lets you back in by itself, instead of the Cloudflare 1033 error page.

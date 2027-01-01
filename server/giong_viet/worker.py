@@ -51,6 +51,24 @@ TEP = [
     ("am_thanh", "codec_browser_onnx_meta.json", _C, _CB, "codec_browser_onnx_meta.json", 17036,
      "3e291c883bb7d11ff2fe8e964e3e495519760358859f35c951254c7741592731"),
 ]
+# Bản nhẹ (int8 do chính tác giả phát hành, 01/01/2027) cho máy chủ ít bộ nhớ hoặc đọc không kịp: cần khoảng 700 MB thay vì 1,4 GB, nhanh hơn
+# chừng 1,5 lần. Đo trên ba đời máy chủ: nghe chép lại sai 4 trên 237 chữ, bản đủ sai 2.
+TEP_NHE = [
+    ("mo_hinh_nhe", "vieneu_prefill.onnx", _V, _VB, "onnx_int8/vieneu_prefill.onnx", 1090823,
+     "c6a80dabf67c820de798f8deb7d4e0f37d81b5d76e33fbe20ab5a67f2d371f4e"),
+    ("mo_hinh_nhe", "vieneu_decode_step.onnx", _V, _VB, "onnx_int8/vieneu_decode_step.onnx", 1062040,
+     "2c5b30bd8ccb751c58d651f44c074df10c4113efd08719adaa8e3dec6a6ce2ca"),
+    ("mo_hinh_nhe", "vieneu_acoustic_cached.onnx", _V, _VB, "onnx_int8/vieneu_acoustic_cached.onnx", 7207223,
+     "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4"),
+    ("mo_hinh_nhe", "vieneu_backbone_shared.data", _V, _VB, "onnx_int8/vieneu_backbone_shared.data", 103891968,
+     "bb683925f7c8d826fadca4f8a0252ae4d5fc5b7837c14f6857e18f4c6666588d"),
+    ("mo_hinh_nhe", "vieneu_v3_heads.npz", _V, _VB, "onnx_int8/vieneu_v3_heads.npz", 52219622,
+     "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e"),
+    ("mo_hinh_nhe", "config.json", _V, _VB, "onnx_int8/config.json", 2152,
+     "a9f8d9c4b4736448ab355d1a98cfe48f5e39aecf2916c37b0806c228612e9a2d"),
+    ("mo_hinh_nhe", "tokenizer.json", _V, _VB, "onnx_int8/tokenizer.json", 22320,
+     "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158"),
+] + [t for t in TEP if t[0] == "am_thanh"]
 CAU_DO = "Dạ em chào anh chị, hôm nay em đọc thử một câu để xem máy mình đọc nhanh hay chậm ạ."
 
 
@@ -112,14 +130,15 @@ def _pip(goc, them, cac):
         raise RuntimeError("pip: " + " ".join((r.stdout or "").split())[-240:])
 
 
-def cai(goc):
+def cai(goc, nhe=False):
     os.makedirs(os.path.join(goc, "lib"), exist_ok=True)
     noi(buoc="thu_vien", phan_tram=1)
     _pip(goc, [], THU_VIEN)
     _pip(goc, ["--no-deps"], THU_VIEN_LE)
-    tong, xong, luc = sum(t[5] for t in TEP), 0, [0.0]
+    bo = TEP_NHE if nhe else TEP
+    tong, xong, luc = sum(t[5] for t in bo), 0, [0.0]
     noi(buoc="mo_hinh", phan_tram=12)
-    for thu_muc, ten, kho, ban, duong, can, sha in TEP:
+    for thu_muc, ten, kho, ban, duong, can, sha in bo:
         os.makedirs(os.path.join(goc, thu_muc), exist_ok=True)
 
         def bao(co, truoc=xong):
@@ -129,11 +148,42 @@ def cai(goc):
         _tai(KHO.format(kho=kho, ban=ban, tep=duong), os.path.join(goc, thu_muc, ten), can, sha, bao)
         xong += can
     noi(buoc="thu_giong", phan_tram=96)
-    noi(ok=True, **do(goc))
+    kq = do(goc, nhe=nhe)
+    if nhe:
+        import shutil
+        shutil.rmtree(os.path.join(goc, "mo_hinh"), ignore_errors=True)      # bản đủ tải trước đó đọc không kịp: trả lại hơn 400 MB ổ đĩa
+    noi(ok=True, **kq)
 
 
 # ---------------------------------------------------------------- nạp và đọc
-def nap(goc, luong=0):
+class _DeDanh:
+    """Bộ giải mã cả câu: máy đọc luôn đọc theo dòng nên không đụng tới. Chỉ nạp thật nếu có ngày cần."""
+
+    def __init__(self, tao):
+        self._tao, self._that = tao, None
+
+    def __getattr__(self, ten):
+        if self._that is None:
+            self._that = self._tao()
+        return getattr(self._that, ten)
+
+
+def _nap_nhe():
+    """onnxruntime trả bộ nhớ lại sau mỗi câu thay vì giữ kho riêng, và bỏ bộ giải mã không dùng."""
+    import onnxruntime as ort
+    goc = ort.InferenceSession
+    if getattr(goc, "_tisa_nhe", False):
+        return
+
+    def mo(p, so=None, **k):
+        if so is not None:
+            so.enable_cpu_mem_arena = so.enable_mem_pattern = False
+        return _DeDanh(lambda: goc(p, so, **k)) if "decode_full" in str(p) else goc(p, so, **k)
+    mo._tisa_nhe = True
+    ort.InferenceSession = mo
+
+
+def nap(goc, luong=0, nhe=False):
     sys.path.insert(0, os.path.join(goc, "lib"))
     # Gói vieneu nạp huggingface_hub ngay dòng đầu dù mọi tệp đã nằm trên máy. Thay bằng cái vỏ: khỏi cài thêm, khỏi gọi ra mạng.
     vo = types.ModuleType("huggingface_hub")
@@ -142,9 +192,11 @@ def nap(goc, luong=0):
         raise RuntimeError("offline")
     vo.hf_hub_download = vo.snapshot_download = _khong
     sys.modules["huggingface_hub"] = vo
+    if nhe:
+        _nap_nhe()
     from vieneu._v3_turbo_engine import onnx_runtime_lite as may
     from vieneu.v3turbo import V3TurboVieNeuTTS
-    gm, gc = os.path.join(goc, "mo_hinh"), os.path.join(goc, "am_thanh")
+    gm, gc = os.path.join(goc, "mo_hinh_nhe" if nhe else "mo_hinh"), os.path.join(goc, "am_thanh")
     from pathlib import Path
     may.OnnxV3LiteEngine._fetch = staticmethod(lambda kho, tep, con: Path(gc if kho == _C else gm))
     may.OnnxV3LiteEngine._load_denoiser = lambda self: None          # chỉ cần khi nhân bản giọng
@@ -239,10 +291,10 @@ def doc(m, chu, giong, he_so=1.0, bo_dem=0.0):
     yield b"".join(gom)
 
 
-def do(goc, luong=0):
+def do(goc, luong=0, nhe=False):
     """Máy này đọc nhanh cỡ nào: ty_le < 1 là làm xong trước khi nghe hết."""
     t0 = time.time()
-    m = nap(goc, luong)
+    m = nap(goc, luong, nhe)
     t1 = time.time()
     b"".join(doc(m, "Dạ em nghe đây ạ.", "Trúc Ly"))         # câu đầu còn nguội, không tính
     dai = cham = 0.0
@@ -254,10 +306,10 @@ def do(goc, luong=0):
                 dau = time.time() - t
             dai += len(a) / SR
         cham += time.time() - t
-    return {"ty_le": round(cham / max(dai, 0.1), 3), "nap": round(t1 - t0, 2), "tieng_dau": round(dau or 0, 2)}
+    return {"ty_le": round(cham / max(dai, 0.1), 3), "nap": round(t1 - t0, 2), "tieng_dau": round(dau or 0, 2), "nhe": bool(nhe)}
 
 
-def phuc_vu(goc, luong=0):
+def phuc_vu(goc, luong=0, nhe=False):
     ra = os.fdopen(os.dup(1), "wb", buffering=0)
     os.dup2(2, 1)                                             # thư viện có in gì ra cũng không lẫn vào dòng tiếng
     sys.stdout = sys.stderr
@@ -273,7 +325,13 @@ def phuc_vu(goc, luong=0):
             while goi:
                 n = ra.write(goi)
                 goi = goi[n:]
-    m = nap(goc, luong)
+    if nhe and sys.platform == "linux":
+        try:                                                  # máy chủ hết bộ nhớ thì tắt máy đọc trước, đừng tắt TISA BOT hay Claude
+            with open("/proc/self/oom_score_adj", "w", encoding="ascii") as f:
+                f.write("800")
+        except OSError:
+            pass
+    m = nap(goc, luong, nhe)
     b"".join(doc(m, "Dạ em nghe đây ạ.", "Trúc Ly"))
     hang, bo = queue.Queue(), set()
 
@@ -315,6 +373,7 @@ def main(argv=None):
     p.add_argument("viec", choices=["install", "do", "serve"])
     p.add_argument("--goc", required=True)
     p.add_argument("--luong", type=int, default=0)
+    p.add_argument("--nhe", action="store_true")
     a = p.parse_args(argv)
     try:
         os.nice(5)
@@ -322,11 +381,11 @@ def main(argv=None):
         pass
     try:
         if a.viec == "install":
-            cai(a.goc)
+            cai(a.goc, a.nhe)
         elif a.viec == "do":
-            noi(ok=True, **do(a.goc, a.luong))
+            noi(ok=True, **do(a.goc, a.luong, a.nhe))
         else:
-            phuc_vu(a.goc, a.luong)
+            phuc_vu(a.goc, a.luong, a.nhe)
         return 0
     except Exception as e:      # noqa: BLE001 - máy chủ đọc dòng JSON, không đọc vết lỗi
         import traceback

@@ -197,6 +197,12 @@ class SteerInbox:
         with self._lock:
             return any(i.get("id") == item_id for i in self._pending.get(sid, []))
 
+    def moi_toi(self, sid: str, tu: float) -> bool:
+        """01/01/2027: a message of the owner reached the running turn of `sid` after `tu` and the turn can read it at its
+        next step. A tool that stands still (tisa_browser wait_user) returns early on it, so the owner gets an answer."""
+        with self._lock:
+            return bool(self._live.get(sid)) and any(not i.get("nhe") and i.get("at", 0) > tu for i in self._pending.get(sid, []))
+
     # -- a running turn reads --
     def take(self, sid: str) -> List[dict]:
         with self._lock:

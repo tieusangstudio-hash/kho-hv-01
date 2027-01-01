@@ -39,8 +39,9 @@ DA_GO = GOC / "da-go"                           # người dùng bấm gỡ: đ�
 PHAN = STATE_DIR / "giong-cong-su.json"
 DUNG_LUONG_TAI = "khoảng 600 MB"
 RAM_TOI_THIEU, O_TOI_THIEU = 5.5, 3.0           # GB
+RAM_NHE, O_NHE, TRONG_NHE = 3.3, 1.5, 0.9       # GB: máy chủ Linux 4 GB chạy bản nhẹ, lúc mở máy đọc phải còn trống chừng này
 TY_LE_CHAM = 0.85                               # làm 1 giây tiếng mất hơn chừng này giây thì gọi sẽ vấp
-NGHI_S = 600.0
+NGHI_S, NGHI_NHE_S = 600.0, 150.0
 CHO_NAP, CHO_TIENG = 30.0, 12.0
 KIEU = ("cong_su", "co_dinh")
 
@@ -103,7 +104,8 @@ def _so_do() -> dict:
 
 
 def da_co() -> bool:
-    return bool(_so_do().get("ty_le"))
+    d = _so_do()
+    return bool(d.get("ty_le")) and (bool(d.get("nhe")) or not la_nhe())     # đổi sang bản nhẹ mà chưa tải xong thì coi như chưa có
 
 
 def cham() -> bool:
@@ -116,7 +118,7 @@ def dung_duoc() -> bool:
 
 
 def trang_thai() -> dict:
-    d = {"dung_luong": DUNG_LUONG_TAI, "phan_tram": _viec["phan_tram"], "ty_le": _so_do().get("ty_le"), "ly_do": ""}
+    d = {"dung_luong": "khoảng 300 MB" if la_nhe() else DUNG_LUONG_TAI, "phan_tram": _viec["phan_tram"], "ty_le": _so_do().get("ty_le"), "ly_do": ""}
     if _viec["dang_tai"]:
         return {**d, "ma": "dang_tai"}
     if da_co():
@@ -135,27 +137,44 @@ def _ram_gb() -> float:
         return 0.0
 
 
+def la_nhe() -> bool:
+    """Máy này dùng bản nhẹ của bộ giọng: máy chủ Linux dưới 6 GB, hoặc đã đo bản đủ mà đọc không kịp (tệp BO/nhe)."""
+    if sys.platform != "linux":
+        return False
+    return 0 < _ram_gb() < RAM_TOI_THIEU or (BO / "nhe").exists()
+
+
+def _trong_gb() -> float:
+    """Bộ nhớ còn dùng được lúc này, GB. 0.0 là không biết."""
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            return next((int(d.split()[1]) / 1024 ** 2 for d in f if d.startswith("MemAvailable:")), 0.0)
+    except (OSError, ValueError):
+        return 0.0
+
+
 def _khong_hop() -> str:
     """Vì sao máy này không chạy được bộ giọng ("" là chạy được)."""
     if sys.maxsize < 2 ** 32 or sys.version_info < (3, 10):
         return "Máy cần Python 64-bit từ 3.10 trở lên."
-    ram = _ram_gb()
-    if ram and ram < RAM_TOI_THIEU:
-        return f"Máy có {ram:.0f} GB bộ nhớ, bộ giọng cần từ 6 GB."
+    ram, nhe = _ram_gb(), la_nhe()
+    if ram and ram < (RAM_NHE if nhe else RAM_TOI_THIEU):
+        return f"Máy có {ram:.0f} GB bộ nhớ, bộ giọng cần từ {'4' if nhe else '6'} GB."
     try:
         GOC.parent.mkdir(parents=True, exist_ok=True)
         trong = shutil.disk_usage(GOC.parent).free / 1024 ** 3
     except OSError:
         return ""
-    return f"Ổ đĩa còn {trong:.1f} GB, cần trống ít nhất {O_TOI_THIEU:.0f} GB." if trong < O_TOI_THIEU else ""
+    can = O_NHE if nhe else O_TOI_THIEU
+    return f"Ổ đĩa còn {trong:.1f} GB, cần trống ít nhất {can:g} GB." if trong < can else ""
 
 
 def _lenh(viec: str) -> list:
-    return [sys.executable, "-s", str(WORKER), viec, "--goc", str(BO)]
+    return [sys.executable, "-s", str(WORKER), viec, "--goc", str(BO)] + (["--nhe"] if la_nhe() else [])
 
 
 def _moi_truong() -> dict:
-    return dict(os.environ, PYTHONNOUSERSITE="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", TOKENIZERS_PARALLELISM="false")
+    return dict(os.environ, PYTHONNOUSERSITE="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", TOKENIZERS_PARALLELISM="false", **({"MALLOC_ARENA_MAX": "2"} if la_nhe() else {}))
 
 
 def _chay_cai(viec: str) -> None:
@@ -181,7 +200,7 @@ def _chay_cai(viec: str) -> None:
         finally:
             hen.cancel()
         if cuoi.get("ok") and cuoi.get("ty_le"):
-            _ghi_json(SO_DO, {k: cuoi[k] for k in ("ty_le", "nap", "tieng_dau") if k in cuoi})
+            _ghi_json(SO_DO, {k: cuoi[k] for k in ("ty_le", "nap", "tieng_dau", "nhe") if k in cuoi})
             _NHO_DO["luc"] = -1e9
             _viec["loi"] = ""
             for x in GOC.iterdir():                      # bộ của bản trước
@@ -210,12 +229,31 @@ def bat_dau(viec: str = "install") -> bool:
     return True
 
 
+def _may_chu_dang_cai() -> bool:
+    """VPS đang cài tuần tự các công cụ (bộ giọng cũng nằm trong lượt đó): đợi, khỏi dồn hai lượt tải vào một máy nhỏ."""
+    try:
+        import tisa_do_nghe
+        return tisa_do_nghe.dang_cai()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 async def _tu_tai() -> None:
     """Sau khi khởi động một lúc: máy đủ sức mà chưa có bộ giọng thì tải ngầm. Hỏng thì vài giờ sau thử lại."""
     await asyncio.sleep(float(os.getenv("TISA_GIONG_VIET_CHO") or 75))
-    cho = 1800.0
+    cho, do_lai = 1800.0, False
     while not os.getenv("TISA_SKIP_GIONG_VIET"):
-        if da_co() or DA_GO.exists():
+        if da_co() and cham() and sys.platform == "linux" and not la_nhe() and not DA_GO.exists():
+            (BO / "nhe").touch()                         # bản đủ đọc không kịp trên máy này: tải thêm bản nhẹ (165 MB) rồi đo lại
+        if not _viec["dang_tai"] and not DA_GO.exists() and await asyncio.to_thread(_may_chu_dang_cai):
+            await asyncio.sleep(30)
+            continue
+        if da_co() and cham() and la_nhe() and not do_lai and not _viec["dang_tai"] and not DA_GO.exists():
+            do_lai = True                                # lần đo trước có thể rơi vào lúc máy chủ đang bận
+            bat_dau("do")
+            await asyncio.sleep(60)
+            continue
+        if (da_co() and not _viec["dang_tai"]) or DA_GO.exists():
             return
         if not _viec["dang_tai"] and not await asyncio.to_thread(_khong_hop):
             if _viec["loi"]:
@@ -249,6 +287,8 @@ class _May:
             self.loop, self.khoa, self.p, self.hang = asyncio.get_running_loop(), asyncio.Lock(), None, {}
         async with self.khoa:
             if not self.song():
+                if la_nhe() and 0 < _trong_gb() < TRONG_NHE:
+                    raise RuntimeError(f"máy chủ còn trống {_trong_gb():.1f} GB bộ nhớ, chưa mở máy đọc")
                 self.san = asyncio.Event()
                 nk = open(GOC / "may-doc.log", "wb")    # noqa: SIM115 - tiến trình con giữ tệp này
                 try:
@@ -299,7 +339,7 @@ class _May:
     async def _tu_tat(self, p) -> None:
         while p.returncode is None:
             await asyncio.sleep(30)
-            if not self.hang and time.monotonic() - self.luc > NGHI_S:
+            if not self.hang and time.monotonic() - self.luc > (NGHI_NHE_S if la_nhe() else NGHI_S):
                 self.tat(p)
                 return
 

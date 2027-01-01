@@ -441,5 +441,5 @@
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(khoiPhuc, 400); });
   else setTimeout(khoiPhuc, 400);
   setInterval(function () { if (mo) nhoTrangThai(); }, 60000);          // còn đang mở thì giữ trạng thái "mới", không hết hạn khi anh để lâu
-  W.TISATroLyNoi = { nguoiNoi: nguoiNoi, bat: bat, dong: function () { mo = false; ep = false; nhoTrangThai(); if (el) hienTheoTrang(); }, gui: guiVaoChat };
+  W.TISATroLyNoi = { nguoiNoi: nguoiNoi, bat: bat, bao: function (c) { if (mo && el) tt(c, true); }, dong: function () { mo = false; ep = false; nhoTrangThai(); if (el) hienTheoTrang(); }, gui: guiVaoChat };
 })();
