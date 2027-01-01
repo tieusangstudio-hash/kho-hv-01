@@ -76,9 +76,20 @@ TEN_BUOC = {"tt": "Tìm video TikTok theo từ khóa", "ttbl": "Đọc bình lu�
             "qc": "Xem quảng cáo đối thủ đang chạy", "xh": "Xem xu hướng tìm kiếm Google"}
 
 
+def _kien_nhan(viec, cho=(.01, .02, .03, .05, .08, .12, .2, .3, .4, .5)):
+    """Windows từ chối đọc hay thay tệp trong tích tắc phần mềm khác (diệt virus, Google Drive) đang giữ tệp đó: chờ một chút rồi làm lại.
+    Sổ lần quét ghi hỏng là mất phần đã trả tiền, đọc hụt là tưởng video chưa quét rồi trả tiền lần nữa."""
+    for c in cho:
+        try:
+            return viec()
+        except PermissionError:
+            time.sleep(c)
+    return viec()
+
+
 def _doc_json(p: Path, md=None):
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(_kien_nhan(lambda: p.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return md
 
@@ -86,8 +97,14 @@ def _doc_json(p: Path, md=None):
 def _ghi_json(p: Path, d) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     t = p.with_name(p.name + ".%s.tmp" % uuid.uuid4().hex[:6])
-    t.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(t, p)
+    try:
+        t.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        _kien_nhan(lambda: os.replace(t, p))
+    finally:
+        try:
+            t.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def bang_gia() -> tuple[dict, str]:
@@ -1294,7 +1311,7 @@ def _ghi_xlsx(p: Path, trang: list) -> None:
                 z.writestr("xl/worksheets/sheet%d.xml" % i, dau + '<worksheet %s><sheetViews><sheetView workbookViewId="0"%s><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' % (ns, ' tabSelected="1"' if i == 1 else "")
                            + "".join('<col min="%d" max="%d" width="%s" customWidth="1"/>' % (c, c, w) for c, w in enumerate(rong, 1)) + "</cols><sheetData>" + than + "</sheetData>"
                            + '<autoFilter ref="A1:%s%d"/>' % (_cot(len(rong)), max(1, len(dong))) + "</worksheet>")
-        os.replace(tam, p)
+        _kien_nhan(lambda: os.replace(tam, p), (.05, .1, .2))      # đang mở trong Excel thì giữ lâu, chờ thêm cũng vô ích
     finally:
         tam.unlink(missing_ok=True)
 
