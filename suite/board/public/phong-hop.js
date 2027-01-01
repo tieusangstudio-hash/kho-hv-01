@@ -96,10 +96,8 @@
         });
       })(0);
     }
-    function docMay(id, chu) {
-      var ss = window.speechSynthesis, v = ss && ss.getVoices().filter(function (y) { return /^vi/i.test(y.lang); })[0]; if (!v) { bao("Máy này chưa phát được tiếng, " + G + " đọc phụ đề giúp em."); return lang(chu); }
-      return new Promise(function (x) { var u = new SpeechSynthesisUtterance(chu); u.voice = v; u.lang = v.lang; u.rate = 1.06; u.pitch = nam(A[id]) ? .8 : 1.05 + A[id].__so % 4 * .08; u.onend = u.onerror = x; S.cau = u; ss.speak(u); setTimeout(x, 3500 + chu.length * 100); });
-    }
+    /* 01/01/2027, chủ dặn bỏ giọng robot của máy: không còn đường đọc nào thì hiện phụ đề, đừng đọc bằng giọng đó. */
+    function docMay(id, chu) { bao("Máy này chưa phát được tiếng, " + G + " đọc phụ đề giúp em."); return lang(chu); }
     function lang(chu) { var lan = S.lan, t = Math.max(1300, chu.split(" ").length * 250), d = Date.now(); return (function vong() { return S.lan !== lan || Date.now() - d > t ? Promise.resolve() : cho(120).then(vong); })(); }
     function docTieng(id, chu) {
       chu = sach(chu); if (!chu) return Promise.resolve(); if (!S.am) return lang(chu);
@@ -125,7 +123,7 @@
       var v = S.noi ? mucAm() : 0; if (K.__v !== v) { K.__v = v; K.style.setProperty("--muc", v.toFixed(2)); }
       if (S.o3 && O().dangNoi) O().dangNoi(S.noi, v);
     }
-    function ngungTieng() { Object.keys(MG).forEach(function (k) { MG[k].im(); }); if (nguon) { var n = nguon; nguon = null; try { n.s.stop(); } catch (e) {} n.x(); } if (window.speechSynthesis && S.cau) { speechSynthesis.cancel(); S.cau = null; } }
+    function ngungTieng() { Object.keys(MG).forEach(function (k) { MG[k].im(); }); if (nguon) { var n = nguon; nguon = null; try { n.s.stop(); } catch (e) {} n.x(); } }
 
     // ---------------------------------------------------------------- nói qua nói lại
     function gui(chu) {
@@ -360,7 +358,7 @@
       ds = (ds || []).filter(function (x) { return A[x]; }).slice(0, TOI_DA); if (!ds.length) return false;
       if (S.mo) { ds.forEach(function (x) { if (them(x) && !ban()) chaoVao(x); }); return true; }
       o = o || {}; S.mo = true; S.ds = ds.slice(); S.hoi = ""; S.log = []; S.su = []; S.hang = []; S.the = []; S.boLoi = {}; RG = {}; S.moGiong = false; S.daGiao = 0; S.ghi = []; S.noi = ""; S.nghi = S.chay = S.chon = S.ketThuc = false; S.baoDen = 0; S.lan++; S.phien = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      S.o3 = la3D(); S.kieu = ds.length > 1 ? "hop" : "gap"; dungKhung(); moKhoa(); if (window.speechSynthesis) speechSynthesis.getVoices();
+      S.o3 = la3D(); S.kieu = ds.length > 1 ? "hop" : "gap"; dungKhung(); moKhoa();
       if (S.o3) { if (S.kieu === "gap") O().gap(ds[0]); else O().moHop(ds, { bang: bang() }); }
       requestAnimationFrame(nhip); S.nghe = o.mic !== false; var p = S.phien;
       Promise.all([goi(), hoiViet()]).then(function (t) {

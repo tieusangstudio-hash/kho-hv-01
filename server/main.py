@@ -22905,6 +22905,7 @@ async def tts(
     en: str = Query(""),
     sid: str = Query(""),
     brain: str = Query("brain"),
+    ai: str = Query(""),
 ):
     """Sinh audio đúng nhà cung cấp đã chọn; lỗi không được âm thầm đổi giọng (giọng Việt miễn phí có giọng dự phòng, trình duyệt
     hiện một dòng báo khi đang đọc tạm: tisa_giong_du_phong).
@@ -22912,7 +22913,8 @@ async def tts(
     `en` ("1" | "0"): whether the whole message is English, decided by the browser. An English
     answer is read in English, a Vietnamese one keeps the Vietnamese way of saying English words.
 
-    `sid`, `brain`: hội thoại đang đọc, để biết cộng sự nào đang nói (tisa_giong_viet: mỗi cộng sự một giọng)."""
+    `sid`, `brain`: hội thoại đang đọc, để biết cộng sự nào đang nói (tisa_giong_viet: mỗi cộng sự một giọng).
+    `ai`: mã cộng sự đang nói, cho các trang không có hội thoại (tisa-doc.js: lời chào của Đạt, Hân ở Hội nhóm, Tâm ở Đội Quân)."""
     import sys
     from fastapi import HTTPException, Response
     if voice == "auto":
@@ -22927,7 +22929,7 @@ async def tts(
     # Range trên một stream không có Content-Length.
     _stream_headers = {"Cache-Control": "no-cache", "Accept-Ranges": "none"}
     import tisa_giong_viet as _gv
-    _viet, _edge_thay = await _gv.cho_tts(text, voice, rate, en, sid[:120], brain[:400], cfg)
+    _viet, _edge_thay = await _gv.cho_tts(text, voice, rate, en, sid[:120], brain[:400], cfg, ai[:120])
     if _viet is not None:
         return StreamingResponse(_viet, media_type="audio/mpeg", headers=_stream_headers)
     if _edge_thay:

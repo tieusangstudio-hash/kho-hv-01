@@ -231,15 +231,16 @@
   /* ---------- (21/12/2026) giọng nói + bảng các bước khi kết nối ---------- */
   function noiBat() { return doc("noi") !== "0"; }
   function veNutNoi() { var n = D.getElementById("tlnNoi"); if (!n) return; var b = noiBat(); n.textContent = b ? "🔊" : "🔇"; n.classList.toggle("tat", !b); n.title = b ? "Đang bật: tự gọi và nói khi kết nối. Bấm để tắt (chỉ hiện chữ)." : "Đang tắt giọng nói. Bấm để bật: tự gọi và nói khi kết nối."; }
-  // Chưa nối được cuộc gọi thì đọc bằng giọng tiếng Việt của máy, để anh vẫn nghe lời chào.
-  function noiMay(t) {
-    try {
-      var ss = W.speechSynthesis; if (!ss || !t) return;
-      var u = new SpeechSynthesisUtterance(String(t)); u.lang = "vi-VN"; u.rate = 1.08;
-      var vs = ss.getVoices().filter(function (v) { return /^vi/i.test(v.lang || ""); }); if (vs.length) u.voice = vs[0];
-      ss.cancel(); ss.speak(u);
-    } catch (e) {}
+  /* (01/01/2027, chủ: "Đạt nói giọng cũ nghe như robot") Gọi bằng Claude hay đường thường thì liveDangBat() luôn là không, nên trước đây lời chào
+     lần nào cũng rơi về giọng đọc có sẵn của máy. Giờ: đang gọi thì khung chat đọc (cùng hàng đợi, micro biết đường nghỉ), chưa gọi được thì
+     TISADoc đọc. Cả hai đều là giọng riêng của Đạt. */
+  var DAT = "tisa-dau-noi";
+  function noiDat(t) {
+    if (!t) return;
+    if (dangGoi() && typeof W.TISADocTrongCuocGoi === "function" && W.TISADocTrongCuocGoi(String(t), DAT)) return;
+    if (W.TISADoc) W.TISADoc.doc(String(t), { ai: DAT, toc: "+5%" });
   }
+  function imDat() { if (W.TISADoc) W.TISADoc.im(); }
   function liveDangBat() { try { return !!(W.TISAVoiceLive && W.TISAVoiceLive.isOn && W.TISAVoiceLive.isOn()); } catch (e) { return false; } }
   function veBuoc(text, can) {
     var o = D.getElementById("tlnBuoc"); if (!o) return;
@@ -259,14 +260,26 @@
   function keDoc(s, text, now) {
     // (21/12/2026) docQuaLive của app.js cũ không còn: đọc thẳng bằng giọng cuộc gọi (TISAVoiceLive.read), không thì cửa sổ này câm.
     var doc = typeof W.docQuaLive === "function" ? W.docQuaLive : (W.TISAVoiceLive && typeof W.TISAVoiceLive.read === "function" ? function (t) { return W.TISAVoiceLive.read(t); } : null);
-    if (!doc) return;
     var cn = s && s.cho_nguoi, ly = cn ? String(cn.ly_do || "") : "";
+    /* Cuộc gọi không phải ChatGPT Live: khung chat tự đọc câu trả lời rồi, ở đây chỉ chào, nhắc bước anh cần làm và xin duyệt. */
+    if (!liveDangBat() && W.TISAKieuGoi && W.TISAKieuGoi() !== "live") {
+      if (!noiBat()) return;
+      if (loiChao && !daChaoTts) { daChaoTts = true; noiDat(loiChao); }
+      if (ly && ly !== daDocNguoi) { daDocNguoi = ly; noiDat("Anh làm giúp em bước này nhé: " + ngan(ly)); }
+      if (!ly) daDocNguoi = "";
+      ((s && s.cho_duyet) || []).forEach(function (x) {
+        if (!x || daDocDuyet[x.id]) return;
+        daDocDuyet[x.id] = 1; noiDat("Em đang xin anh duyệt: " + ngan(x.mo_ta || "một thao tác") + ". Anh bấm nút duyệt trên màn hình nhé.");
+      });
+      return;
+    }
+    if (!doc) return;
     if (!daChao) {
       var live = W.TISAVoiceLive && W.TISAVoiceLive.isOn && W.TISAVoiceLive.isOn();
       if (!live) return;                       // chờ cuộc gọi nối xong rồi mới chào
       daChao = true; daDocNguoi = ly; daDoc = text || "";
       var v = loiChao && !daChaoTts ? loiChao : loiChao ? "Em nghe máy rồi anh, cứ nói với em nhé." : "Em đang giúp anh việc: " + tieuDe + ".";
-      daChaoTts = true; try { W.speechSynthesis.cancel(); } catch (e) {}
+      daChaoTts = true; imDat();
       if (ly) v += " Giờ anh cần làm: " + ngan(ly);
       else if (text) v += " Vừa rồi em báo: " + ngan(cuoiDoan(text));
       doc(v);
@@ -343,7 +356,7 @@
       goiVe();
       veBuoc(text, can);
       if (buocHet && !can) { tr.textContent = "Đã nối xong"; ch.className = "tln-cham"; }
-      if (loiChao && !daChaoTts && noiBat() && !liveDangBat() && now - choGoiLuc > 9000) { daChaoTts = true; noiMay(loiChao); }   // cuộc gọi chưa nối được: máy đọc lời chào
+      if (loiChao && !daChaoTts && noiBat() && !liveDangBat() && now - choGoiLuc > 9000) { daChaoTts = true; noiDat(loiChao); }   // cuộc gọi chưa nối được: Đạt vẫn chào
       if (dangGoi()) keDoc(s || {}, text, now); else daChao = false;
       hienTheoTrang();
     });
@@ -374,8 +387,8 @@
     var t = e.target.closest && e.target.closest("[data-tln]");
     if (!t) return;
     var k = t.getAttribute("data-tln");
-    if (k === "dong") { try { W.speechSynthesis.cancel(); } catch (x) {} choGoi = false; mo = false; ep = false; nhoTrangThai(); if (goiTuDay && dangGoi()) { try { D.getElementById("voiceBtn").click(); } catch (x) {} } goiTuDay = false; hienTheoTrang(); clearInterval(tim); tim = null; }
-    else if (k === "noi") { luu("noi", noiBat() ? "0" : "1"); veNutNoi(); if (!noiBat()) { try { W.speechSynthesis.cancel(); } catch (x) {} } tt(noiBat() ? "Đã bật giọng nói: lần kết nối sau em tự gọi và nói với anh." : "Đã tắt giọng nói: em chỉ hiện chữ. Muốn nói chuyện thì bấm Gọi.", false); }
+    if (k === "dong") { imDat(); choGoi = false; mo = false; ep = false; nhoTrangThai(); if (goiTuDay && dangGoi()) { try { D.getElementById("voiceBtn").click(); } catch (x) {} } goiTuDay = false; hienTheoTrang(); clearInterval(tim); tim = null; }
+    else if (k === "noi") { luu("noi", noiBat() ? "0" : "1"); veNutNoi(); if (!noiBat()) imDat(); tt(noiBat() ? "Đã bật giọng nói: lần kết nối sau em tự gọi và nói với anh." : "Đã tắt giọng nói: em chỉ hiện chữ. Muốn nói chuyện thì bấm Gọi.", false); }
     else if (k === "cd") { try { W.TISADauNoi.moCaiDat(); } catch (x) {} }
     else if (k === "to") { var b = el.classList.toggle("to"); luu("to", b ? "1" : "0"); try { datViTri(); } catch (x) {} }
     else if (k === "thu") { thu = true; ep = false; nhoTrangThai(); hienTheoTrang(); }
@@ -396,6 +409,7 @@
      Lần gọi bat() thứ hai (guiNgam, sau khi mở phiên Đạt) không có o: giữ bảng bước và lời chào, rồi tự bật cuộc gọi nếu đang chờ. */
   function bat(ten, khoiPhuc, o) {
     dungKhung(); veNutNoi();
+    if (o && W.TISADoc && noiBat()) { W.TISADoc.moKhoa(); W.TISADoc.nong(); }      // đang trong cú bấm của anh: mở khoá loa, mở sẵn máy đọc
     var tenMoi = String(ten || "Hỗ trợ cài đặt").slice(0, 60), cungViec = mo && tenMoi === tieuDe && (buoc.length || loiChao);
     if (o) { buoc = (o.buoc || []).slice(0, 8); buocHt = 0; buocHet = false; loiChao = String(o.chao || ""); daChaoTts = false; choGoi = !!o.goi && noiBat(); choGoiLuc = Date.now(); }
     else if (!cungViec && !khoiPhuc) { buoc = []; loiChao = ""; choGoi = false; }

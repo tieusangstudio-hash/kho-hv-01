@@ -236,12 +236,23 @@ def _viet_then_edge(gid: str):
 
 
 async def _edge(text: str, voice: str) -> bytes:
+    """Giọng miễn phí của Microsoft. 01/01/2027: giọng Việt của họ có lúc câm cả ngày, khi đó đọc bằng giọng dự phòng của khung chat."""
     import edge_tts   # lazy: optional feature, kept off the startup path (see test_khoi_dong_nhe)
     try:
         import phien_am
         text, voice = phien_am.speech_plan(text, voice)
     except Exception:
         pass
+    try:
+        import tisa_giong_du_phong as dp
+        if dp.ap_dung(text, voice):
+            kieu, luong = await dp.doc(text, voice, chosen_rate())
+            am = b"".join([k async for k in luong])
+            if am and kieu == "audio/mpeg":
+                return am
+    except Exception as e:  # noqa: BLE001 - đi đường cũ bên dưới
+        import sys
+        print(f"[voice note] giọng dự phòng: {type(e).__name__}", file=sys.stderr)
     out = b""
     async for chunk in edge_tts.Communicate(text, voice, rate=chosen_rate()).stream():
         if chunk.get("type") == "audio":

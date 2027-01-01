@@ -3805,7 +3805,7 @@ button.kh-med{cursor:zoom-in}
     return {open:open,close:close,isOpen:function(){return !wrap.hidden;}};
   })();
   /* Hình robot của từng nhân sự; chưa chụp xong thì dùng biểu tượng cũ. */
-  var HINH_NV={},VP_BAN='0101b';
+  var HINH_NV={},VP_BAN='0101c';
   function hinhNV(id){return HINH_NV[id]?'<img class="cd" src="'+HINH_NV[id]+'" alt="" draggable="false">':(ICON[id]||ICON.crown);}
   window.__hinhNV=hinhNV;
   function dHead(id,title,sub,extra){
@@ -3827,16 +3827,16 @@ button.kh-med{cursor:zoom-in}
     function audio(key){if(!cache[key]){var el=new Audio();el.preload='auto';el.src=VOICE_BASE+key+'.mp3';cache[key]=el;}return cache[key];}
     /* Một loa duy nhất: từng người nói xong mới tới người kế. Nhân sự nói thì Sếp và Trợ lý (văn phòng 3D) im. */
     var storyN=0,lastVoice=0;
-    function hushStory(){if(storyN&&window.speechSynthesis){try{speechSynthesis.cancel();}catch(e){}}storyN=0;}
+    function hushStory(){if(storyN&&window.TISADoc){try{TISADoc.im();}catch(e){}}storyN=0;}
     function pump(){if(playing||!queue.length)return;var key=queue.shift();var el=audio(key);playing=el;hushStory();
       var done=function(){el.onended=el.onerror=null;playing=null;lastVoice=Date.now();setTimeout(pump,450);};
       el.onended=done;el.onerror=done;try{el.currentTime=0;var p=el.play();if(p&&p.catch)p.catch(done);}catch(e){done();}}
     function enqueue(key){if(!on||!key||(window.TISAHop&&window.TISAHop.dangMo()))return;if(queue[queue.length-1]===key)return;queue.push(key);if(queue.length>6)queue.splice(0,queue.length-6);pump();}
     function play(id,ev){if(!id||!ev)return;id=canonId(id);if(id==='chu')return;enqueue(voiceOf(id)+'-'+ev);}
-    function story(text,who,voice){if(!on||!text||!voice||!window.speechSynthesis||(window.TISAHop&&window.TISAHop.dangMo()))return false;
+    function story(text,who){if(!on||!text||!window.TISADoc||(window.TISAHop&&window.TISAHop.dangMo()))return false;
       if(playing||queue.length||Date.now()-lastVoice<2500||storyN>=2)return false;
-      try{var u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=1.02;u.pitch=who==='b'?.78:1.22;
-        var end=function(){storyN=Math.max(0,storyN-1);};u.onend=end;u.onerror=end;storyN++;speechSynthesis.speak(u);return true;}catch(e){return false;}}
+      /* 01/01/2027: Sếp và Em Thư Ký nói bằng bộ giọng Việt (tisa-doc.js), không còn giọng máy chỉnh cao thấp. */
+      storyN++;var end=function(){storyN=Math.max(0,storyN-1);};TISADoc.doc(text,{giong:who==='b'?'adam':'doan-trang',noi:true}).then(end,end);return true;}
     function sync(){$$('[data-sound]').forEach(function(b){b.setAttribute('aria-pressed',String(on));var i=b.querySelector('.snd-ico');if(i)i.innerHTML=on?ICON.vol:ICON.mute;var l=b.querySelector('.snd-label');if(l)l.textContent=l.hasAttribute('data-short')?(on?'Tắt tiếng':'Bật tiếng'):(on?'Đang bật âm thanh':'Bật âm thanh');});}
     function set(v){on=v;if(on){ensure();chime();loop();play('tam','hello');['tam-start','tam-plan','tam-finish'].forEach(audio);}
       else{clearTimeout(tickTimer);queue=[];hushStory();if(playing){try{playing.pause();}catch(e){}playing=null;}}sync();}
@@ -5614,22 +5614,19 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
   var Talk=(function(){
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     var btn=$('#talk-btn'),box=$('#talk-box'),ta=$('#demo-input'),auto=$('#talk-auto');
-    var rec=null,listening=false,heard='',base='',silence=null,cd=null,cdLeft=0,session=false,voice=null,synthOk=!!window.speechSynthesis;
+    var rec=null,listening=false,heard='',base='',silence=null,cd=null,cdLeft=0,session=false;
     var micBlocked=false,dict=false,dictTimer=null,dictStart='';
     try{auto.checked=localStorage.getItem('vp-talk-auto')!=='0';}catch(e){}
     if(auto)auto.addEventListener('change',function(){try{localStorage.setItem('vp-talk-auto',auto.checked?'1':'0');}catch(e){}});
-    function pickVoice(){if(!synthOk)return null;var vs=[];try{vs=speechSynthesis.getVoices()||[];}catch(e){}
-      var vi=vs.filter(function(v){return /^vi/i.test(v.lang||'');});
-      var score=function(v){var n=v.name||'';return (/natural|neural|premium|enhanced|siri/i.test(n)?5:0)+(/linh/i.test(n)?3:0)+(/google/i.test(n)?2:0)+(/microsoft/i.test(n)?1:0);};
-      vi.sort(function(a,b){return score(b)-score(a);});voice=vi[0]||null;return voice;}
-    if(synthOk){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
-    function chunks(t){var out=[],cur='';String(t).replace(/\s+/g,' ').split(/([.!?…]+\s)/).forEach(function(p){cur+=p;if(/[.!?…]\s$/.test(cur)||cur.length>170){out.push(cur.trim());cur='';}});if(cur.trim())out.push(cur.trim());return out.filter(Boolean);}
+    /* 01/01/2027: Tâm nói bằng giọng riêng của mình trong bộ giọng Việt. Bảng mở riêng ngoài TISA BOT thì không có đường đọc: dùng tiếng thu sẵn. */
+    var coDoc=!!window.__DQ_BASE,napDoc=null;
+    function docGiong(){if(window.TISADoc)return Promise.resolve(window.TISADoc);if(!coDoc)return Promise.reject(new Error('khong co'));
+      if(!napDoc)napDoc=new Promise(function(ok,no){var s=document.createElement('script');s.src='/static/tisa-doc.js?v=1';s.onload=function(){ok(window.TISADoc);};s.onerror=function(){napDoc=null;no(new Error('tisa-doc'));};document.head.appendChild(s);});return napDoc;}
     function speak(text,cb){var done=function(){if(cb){var c=cb;cb=null;c();}};
-      if(!synthOk||!text||Sound.busy()){done();return false;}if(!voice)pickVoice();if(!voice){done();return false;}
-      try{speechSynthesis.cancel();var parts=chunks(text),i=0;
-        (function next(){if(i>=parts.length){done();return;}var u=new SpeechSynthesisUtterance(parts[i++]);u.voice=voice;u.lang=voice.lang;u.rate=1.04;u.pitch=1.02;u.onend=next;u.onerror=done;speechSynthesis.speak(u);})();
-        setTimeout(done,Math.min(60000,1500+String(text).length*95));return true;}catch(e){done();return false;}}
-    function unlock(){if(!synthOk)return;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
+      if(!coDoc||!text||Sound.busy()){done();return false;}
+      docGiong().then(function(d){return d.doc(text,{ai:'dq-tam-tong-quan',toc:'+5%'});}).then(done,done);
+      setTimeout(done,Math.min(60000,4000+String(text).length*95));return true;}
+    function unlock(){docGiong().then(function(d){d.moKhoa();d.nong();}).catch(function(){});}
     function clip(key){Sound.clip(key);}
     var MIC=btn?btn.querySelector('.mic').innerHTML:'';
     function ui(){if(!btn)return;var on=listening||dict;btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-on',on);btn.querySelector('.tl').textContent=listening?'Đang nghe… bấm để dừng':dict?'Đang chờ anh nói…':'Nói với '+TAM_SHORT+'';}
@@ -5660,7 +5657,7 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
       if(policyMic()===false)return Promise.reject({name:'policy'});
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve();
       return navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){try{st.getTracks().forEach(function(t){t.stop();});}catch(e){}});}
-    function start(){clearCd();if(listening){stop();return;}if(dict){exitDict();hide();return;}unlock();if(synthOk)try{speechSynthesis.cancel();}catch(e){}
+    function start(){clearCd();if(listening){stop();return;}if(dict){exitDict();hide();return;}unlock();if(window.TISADoc)TISADoc.im();
       if(!SR){fallback('nosr');return;}
       if(micBlocked){fallback('policy');return;}
       show('info','Đang xin quyền dùng micro…');
@@ -5702,7 +5699,7 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
       if((t=e.target.closest('[data-talk-stop]'))){stop();return;}
       if((t=e.target.closest('[data-talk-run]'))){runNow();return;}
       if((t=e.target.closest('[data-talk-cancel]'))){clearCd();var c=box.querySelector('[data-cd]');if(c)c.remove();t.remove();try{ta.focus();}catch(x){}return;}
-      if((t=e.target.closest('[data-talk-close]'))){clearCd();exitDict();hide();if(synthOk)try{speechSynthesis.cancel();}catch(x){}return;}
+      if((t=e.target.closest('[data-talk-close]'))){clearCd();exitDict();hide();if(window.TISADoc)TISADoc.im();return;}
       if((t=e.target.closest('[data-talk-reply]'))){unlock();exitDict();session=true;reply(ta.value.trim());return;}});
     /* đội làm xong: Tâm đọc báo cáo ngắn nếu anh vừa giao bằng giọng nói */
     window.__talkDone=function(J,stopped){if(!session||stopped||!J)return;session=false;
@@ -5710,7 +5707,7 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
       var n=J.plan.filter(function(p){return p.state==='duyet';}).length;
       speak('Dạ anh, đội làm xong việc '+J.title+' rồi. '+(first?first+'. ':'')+(n?'Có '+n+' phần chờ anh duyệt, anh xem giúp em nhé.':'Anh mở kết quả để xem chi tiết nhé.'));};
     /* lời thoại Sếp và Em Thư Ký: đọc thành tiếng khi đang bật âm thanh */
-    window.__storySpeak=function(text,who){if(!synthOk||!Sound.isOn()||!text)return;if(!voice)pickVoice();if(!voice)return;Sound.story(text,who,voice);};
+    window.__storySpeak=function(text,who){if(!coDoc||!Sound.isOn()||!text)return;docGiong().then(function(){Sound.story(text,who);}).catch(function(){});};
     return {speak:speak};
   })();
 

@@ -160,32 +160,21 @@
   function dungGPT() { return !!(MG && !S.duPhong && S.gi && S.gi.co && MG.duoc()); }
   function loiGiong(h) { var o = $("hnnGiLoi"); if (o.dataset.h === h) return; o.dataset.h = h; o.innerHTML = h; o.style.display = h ? "block" : "none"; }
   function biChan(t) { S.cauChan = t; loiGiong('Trình duyệt đang chặn tiếng của trang này.<button type="button" data-hnn="motieng">Bấm để nghe em nói</button>'); }
-  function giongMay() {                                                    // Chrome nạp danh sách giọng trễ: lần hỏi đầu hay ra trống
-    var ss = window.speechSynthesis; if (!ss) return Promise.resolve(null);
-    var lay = function () { return ss.getVoices().filter(function (x) { return /^vi/i.test(x.lang); })[0] || null; };
-    if (ss.getVoices().length) return Promise.resolve(lay());
-    return new Promise(function (r) { var f = function () { r(lay()); }; ss.addEventListener("voiceschanged", f, { once: true }); setTimeout(f, 1500); });
-  }
+  /* (01/01/2027) Không dùng ChatGPT thì Hân nói bằng giọng riêng của mình trong bộ giọng Việt (tisa-doc.js), không còn Hoài My hay giọng của máy. */
   function docDuPhong(t, lan, het, ly) {
-    var ngung = false, dung = function () { return ngung || S.lanDoc !== lan; };
-    if (ly) loiGiong(esc(String(ly).replace(/[.\s]+$/, "")) + ". Em tạm nói bằng giọng Hoài My.");
-    function mayDoc() {                                                    // giọng máy chủ không phát được: dùng giọng tiếng Việt có sẵn trên máy
-      if (dung()) return; ngung = true;
-      giongMay().then(function (v) {
-        if (S.lanDoc !== lan) return;
-        if (!v) { loiGiong("Em chưa phát được thành tiếng trên máy này. Anh chị xem mạng, hoặc nối ChatGPT ở trang Models để em nói bằng giọng ChatGPT."); return het(); }
-        var ss = window.speechSynthesis, u = new SpeechSynthesisUtterance(t); u.lang = "vi-VN"; u.voice = v; u.rate = 1.08; u.onend = u.onerror = het; S.cau = u; ss.cancel(); ss.speak(u); setTimeout(het, 4000 + t.length * 110);
-      });
-    }
-    var a = S.loa || (S.loa = new Audio()); a.onended = function () { if (!dung()) { ngung = true; het(); } }; a.onerror = mayDoc;
-    a.src = "/tts?voice=vi-VN-HoaiMyNeural&rate=" + encodeURIComponent("+8%") + "&en=0&text=" + encodeURIComponent(t);
-    var p = a.play(); if (p && p.then) p.then(function () { if (!ly) loiGiong(""); }, function (e) { if (e && e.name === "NotAllowedError" && !dung()) { ngung = true; biChan(t); het(); } });
-    setTimeout(function () { if (!dung() && a.currentTime === 0 && a.readyState < 2) { try { a.pause(); } catch (e) {} mayDoc(); } }, 12000);
+    if (ly) loiGiong(esc(String(ly).replace(/[.\s]+$/, "")) + ". Em tạm nói bằng giọng Việt của TISA BOT.");
+    if (!window.TISADoc) return het();
+    TISADoc.doc(t, { ai: "han-hoi-nhom", toc: "+8%" }).then(function (kq) {
+      if (S.lanDoc !== lan || kq === "ngung") return;
+      if (kq === "chan") biChan(t);
+      else if (kq === "hong") loiGiong("Em chưa phát được thành tiếng trên máy này, câu trả lời vẫn hiện bằng chữ. Anh chị xem lại mạng giúp em.");
+      else if (!ly) loiGiong("");
+      het();
+    });
   }
   // Trình duyệt chỉ cho phát tiếng sau một cú bấm: mở khoá loa ngay trong cú bấm, câu trả lời tới sau mới có tiếng.
-  var IM = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
-  function moKhoaLoa() { if (MG) MG.moKhoa(); if (!S.loa) { S.loa = new Audio(); S.loa.src = IM; var p = S.loa.play(); if (p && p.catch) p.catch(function () {}); } }
-  function im() { S.hang = []; S.lanDoc = (S.lanDoc || 0) + 1; if (MG) MG.im(); if (S.loa) try { S.loa.pause(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); if (S.noi) { S.noi = false; goiY(); if (S.nghe) setTimeout(nghe, 300); } }
+  function moKhoaLoa() { if (MG) MG.moKhoa(); if (window.TISADoc) { TISADoc.moKhoa(); if (!dungGPT()) TISADoc.nong(); } }
+  function im() { S.hang = []; S.lanDoc = (S.lanDoc || 0) + 1; if (MG) MG.im(); if (window.TISADoc) TISADoc.im(); if (S.noi) { S.noi = false; goiY(); if (S.nghe) setTimeout(nghe, 300); } }
 
   // ---------------------------------------------------------------- chọn giọng
   var NU = { juniper: 1, maple: 1, sol: 1, vale: 1 };
@@ -196,9 +185,9 @@
     var g = S.gi || { co: false, cac_giong: [] }, o = $("hnnGi"), chon = g.co && !S.duPhong ? g.giong : "du_phong";
     var ds = (g.cac_giong || []).slice().sort(function (a, b) { return (NU[b] || 0) - (NU[a] || 0); });
     o.innerHTML = (g.co ? ds.map(function (x) { return '<option value="' + esc(x) + '">ChatGPT, ' + esc(x.charAt(0).toUpperCase() + x.slice(1)) + (NU[x] ? " (nữ)" : " (nam)") + "</option>"; }).join("") : "") +
-      '<option value="du_phong">Hoài My (không cần ChatGPT)</option>';
+      '<option value="du_phong">Giọng Việt (không cần ChatGPT)</option>';
     o.value = chon;
-    if (!g.co && g.ly_do && !S.duPhong) loiGiong(esc(g.ly_do) + " Em tạm nói bằng giọng Hoài My.");
+    if (!g.co && g.ly_do && !S.duPhong) loiGiong(esc(g.ly_do) + " Em tạm nói bằng giọng Việt của TISA BOT.");
   }
   $("hnnGi").addEventListener("change", function () {
     var v = this.value; moKhoaLoa(); im(); if (MG) MG.dong(); loiGiong(""); S.duPhong = v === "du_phong"; S.am = true; luu(); veNut();

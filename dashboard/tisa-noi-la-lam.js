@@ -252,6 +252,7 @@
     if (!S.bat || S.nghe || !S.san) return;
     if (S.tt.song && !S.hongSong && window.RTCPeerConnection && navigator.mediaDevices) { S.nghe = true; moSong(typeof chao === "string" ? chao : ""); ve(); return; }
     if (!SR) { cau("Trình duyệt này chưa nghe được giọng nói. Anh mở TISA BOT bằng Chrome hoặc Edge, hoặc gõ lệnh ở ô dưới.", true); return; }
+    if (S.am && window.TISADoc) { TISADoc.moKhoa(); TISADoc.nong(); }
     S.nghe = true; S.hongMic = 0; ve(); chay();
   }
   function chay() {
@@ -435,16 +436,13 @@
   }
 
   // ---------------------------------------------------------------- nói lại (chỉ câu hỏi và câu trả lời; micro nghỉ trong lúc đó để không nghe chính mình)
-  function giong() { var v = window.speechSynthesis ? speechSynthesis.getVoices() : []; return v.filter(function (x) { return /^vi/i.test(x.lang); })[0]; }
-  function imLang() { if (window.speechSynthesis) speechSynthesis.cancel(); if (S.noi) { S.noi = false; if (S.nghe) hen(chay, 120); } }
+  // (01/01/2027) đọc bằng bộ giọng Việt của TISA BOT (tisa-doc.js), không dùng giọng đọc có sẵn của máy nữa.
+  function imLang() { if (window.TISADoc) TISADoc.im(); if (S.noi) { S.noi = false; if (S.nghe) hen(chay, 120); } }
   function noi(t) {
-    if (S.song || !S.am || !t || !window.speechSynthesis) return;      // đang có giọng ChatGPT thì máy chủ đưa câu cho ChatGPT đọc
-    var g = giong(); if (!g) return;
-    speechSynthesis.cancel(); S.noi = true; nghiMic();
-    var u = new SpeechSynthesisUtterance(t.slice(0, 260)); u.voice = g; u.lang = g.lang; u.rate = 1.12;
-    var da = false, lan = ++S.lan, het = function () { if (da || lan !== S.lan) return; da = true; S.noi = false; if (S.nghe) hen(chay, 180); };
-    u.onend = het; u.onerror = het; hen(het, 2500 + t.length * 95);
-    speechSynthesis.speak(u);
+    if (S.song || !S.am || !t || !window.TISADoc) return;      // đang có giọng ChatGPT thì máy chủ đưa câu cho ChatGPT đọc
+    S.noi = true; nghiMic();
+    var lan = ++S.lan;
+    TISADoc.doc(t.slice(0, 260), { toc: "+8%" }).then(function () { if (lan !== S.lan) return; S.noi = false; if (S.nghe) hen(chay, 180); });
   }
 
   // ---------------------------------------------------------------- làm
@@ -511,7 +509,7 @@
   window.TisaNoiLaLam = { mo: mo, dong: dong, _S: S, _lenh: nhan, _suKien: suKien, _ve: ve };
   // Chỉ hiện nút khi máy chủ có tính năng này và người đang đăng nhập là chủ máy (nhân viên bị từ chối nên không thấy nút).
   function dat(lan) {
-    json("trang-thai").then(function (t) { if (t.auth_required) { setTimeout(function () { dat(0); }, 8000); return; } if (!t.ok || !t.ho_tro) return; S.tt = t; nut(); setInterval(nut, 2500); if (window.speechSynthesis) speechSynthesis.getVoices(); })
+    json("trang-thai").then(function (t) { if (t.auth_required) { setTimeout(function () { dat(0); }, 8000); return; } if (!t.ok || !t.ho_tro) return; S.tt = t; nut(); setInterval(nut, 2500); })
       .catch(function () { if (!(lan > 3)) setTimeout(function () { dat((lan > 0 ? lan : 0) + 1); }, 15000); });
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { dat(0); }); else dat(0);
