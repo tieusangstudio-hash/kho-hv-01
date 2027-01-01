@@ -135,9 +135,17 @@ def _lay_ma(app: Path) -> str:
         r = _git("clone", "-q", "--depth", "1", kho, str(app))
         if r.returncode != 0:
             raise ValueError("Chưa tải được mã nguồn từ GitHub. Kiểm tra mạng rồi thử lại.")
-    r = _git("-C", str(app), "fetch", "-q", "origin", "main")
+    import tisa_kho_ma
+    try:
+        nguon = tisa_kho_ma.chuan_bi()["tep"]
+    except (tisa_kho_ma.LoiKho, OSError, subprocess.SubprocessError) as e:
+        _git("-C", str(app), "fetch", "-q", str(ROOT), "HEAD")
+        _git("-C", str(app), "reset", "-q", "--hard", "FETCH_HEAD")
+        return f"{e} Bản thử dùng đúng phiên bản của bản chính."
+    _git("-C", str(app), "fetch", "-q", str(ROOT), "HEAD")            # để có đủ mã gốc trước khi nhận phần thêm
+    r = _git("-C", str(app), "fetch", "-q", nguon, "main")
     if r.returncode != 0:
-        return "Không vào được GitHub nên bản thử dùng đúng phiên bản của bản chính."
+        return "Chưa lấy được bản mới nên bản thử dùng đúng phiên bản của bản chính."
     r = _git("-C", str(app), "reset", "-q", "--hard", "FETCH_HEAD")
     if r.returncode != 0:
         raise ValueError("Chưa đổi được sang bản mới nhất: " + r.stderr.strip()[-200:])

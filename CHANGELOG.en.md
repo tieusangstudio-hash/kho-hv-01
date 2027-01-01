@@ -8,6 +8,11 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.41] - 2027-01-01
+### Improved
+- **TISA V6.41: Update now downloads the new version straight from tisaagent.com.** The whole version is downloaded first and TISA BOT only stops to switch, so it is offline for less time. If the network drops, the next press carries on from where it stopped and your current version keeps running. No sign-in and nothing to fill in again.
+- When an update cannot finish, the screen says why and what to do. A computer that has not been updated for a long time can use the one command at tisaagent.com/cap-nhat to go straight to the newest version; your data is kept.
+
 ## [0.900.39] - 2027-01-01
 ### Improved
 - **TISA V6.39: teammates now speak with a human voice instead of a robotic one.** Dat, Han, Dung, Tam, Boss, Secretary, Coach and Say-and-do all use the Vietnamese voice pack, each with its own voice, and start speaking sooner.

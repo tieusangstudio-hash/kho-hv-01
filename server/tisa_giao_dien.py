@@ -271,7 +271,7 @@ _BANG_MANG = {"luc": 0.0, "bang": {}}
 
 
 async def _bang_tren_mang(can: str = ""):
-    """Bảng số nội bộ -> tên V trên nhánh main của repo học viên, đệm 10 phút. Lỗi mạng thì trả bảng cũ.
+    """Bảng số nội bộ -> tên V của bản phát hành mới nhất, đệm 10 phút. Lỗi mạng thì trả bảng cũ.
     `can`: số bản đang cần tên mà bảng đệm chưa có (vừa phát hành): tải lại nếu bảng đệm đã quá 45 giây, khỏi chờ hết 10 phút."""
     import time
     gia = time.time() - _BANG_MANG["luc"]
@@ -279,11 +279,11 @@ async def _bang_tren_mang(can: str = ""):
         return _BANG_MANG["bang"]
     _BANG_MANG["luc"] = time.time()
     try:
-        repo = getattr(__import__("sys").modules.get("main"), "GITHUB_REPO", "") or "tieusangstudio-hash/tisa-bot"
-        async with httpx.AsyncClient(timeout=8) as cli:
-            r = await cli.get("https://raw.githubusercontent.com/%s/main/TISA_BAN.json" % repo)
-        if r.status_code == 200:
-            _BANG_MANG["bang"] = dict((r.json() or {}).get("ban") or {})
+        import asyncio
+        import tisa_kho_ma
+        b = await asyncio.to_thread(tisa_kho_ma.ten_ban)
+        if b:
+            _BANG_MANG["bang"] = {**_BANG_MANG["bang"], **b}
     except Exception:  # noqa: BLE001
         pass
     return _BANG_MANG["bang"]

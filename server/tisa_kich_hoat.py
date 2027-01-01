@@ -39,10 +39,9 @@ THU_MUC = STATE_DIR / "kich_hoat"
 TEP_MAY = THU_MUC / "may.json"            # trạng thái máy học viên
 TEP_MAY_CHU = THU_MUC / "may_chu.json"    # có tệp này = máy chủ cấp mã
 TEP_DB = THU_MUC / "hoc_vien.db"
-TEP_DS_CACHE = THU_MUC / "dia_chi.json"   # danh sách máy chủ đã biết (từ GitHub, từ máy chủ trả về)
+TEP_DS_CACHE = THU_MUC / "dia_chi.json"   # danh sách máy chủ đã biết (từ tisaagent.com, từ máy chủ trả về)
 TEP_CAU_HINH = Path(__file__).parent / "tisa_kich_hoat.json"
 TEP_KHOA_KY = THU_MUC / "khoa_ky.json"    # khoá ký mã (chỉ máy chủ). Khoá công khai nằm trong tisa_kich_hoat.json
-URL_GITHUB = "https://raw.githubusercontent.com/tieusangstudio-hash/tisa-bot/main/server/tisa_kich_hoat.json"
 UA = "TISA-BOT-kich-hoat"
 ZALO_MAC_DINH = "0768068994"
 
@@ -287,6 +286,15 @@ def ky_ma(hid: str, het: float, loai: str = "kich_hoat", tao: bool = False) -> s
     if not k or not hid:
         return ""
     tai = json.dumps({"i": hid, "e": int(het or 0), "l": "d" if loai == "doi_may" else "k"}, separators=(",", ":")).encode()
+    return "TSK1." + _b64e(tai) + "." + _b64e(k.sign(tai))
+
+
+def ky_kho() -> str:
+    """Máy chủ của Học Viện tự ký một thẻ ngắn hạn để lấy bản mới ở tisaagent.com (tisa_kho_ma.py). Loại "t", không dùng được vào việc khác."""
+    k = _khoa_rieng()
+    if not k:
+        return ""
+    tai = json.dumps({"i": "may-chu", "e": int(time.time()) + 600, "l": "t"}, separators=(",", ":")).encode()
     return "TSK1." + _b64e(tai) + "." + _b64e(k.sign(tai))
 
 
@@ -1411,12 +1419,12 @@ def kiem_tra() -> dict:
     return j
 
 
-def _lay_github() -> None:
+def _lay_ds_may_chu() -> None:
     try:
-        import httpx
-        r = httpx.get(URL_GITHUB, headers={"user-agent": UA}, timeout=15)
-        if r.status_code == 200:
-            j = r.json()
+        import tisa_kho_ma
+        t = tisa_kho_ma.chung("tisa_kich_hoat.json")      # tisaagent.com trước, GitHub khi còn mở
+        if t:
+            j = json.loads(t)
             if isinstance(j, dict):
                 cache = _doc(TEP_DS_CACHE, {}) or {}
                 cache["github"] = {"bat_v2": bool(j.get("bat_v2")), "may_chu": list(j.get("may_chu") or [])[:6], "zalo": j.get("zalo"),
@@ -1444,7 +1452,7 @@ def _vong_nen() -> None:
             else:
                 if now - lan_gh > 6 * 3600:
                     lan_gh = now
-                    _lay_github()
+                    _lay_ds_may_chu()
                 s = trang_thai_may()
                 if (s.get("cho_gui") or s.get("ma_ky")) and not s.get("token") and now - lan_gl > 600:
                     lan_gl = now

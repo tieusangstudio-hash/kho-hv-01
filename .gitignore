@@ -287,6 +287,8 @@ server/push_policy.json
 server/.updater-ban-moi.py
 # Ghi chú cuộc họp: tiếng ghi âm, lời chép của người dùng
 server/cuoc-hop/
+# Gói mã tải từ tisaagent.com. Riêng từng máy, không bao giờ lên repo.
+server/kho-ma/
 # Dữ liệu cũ của máy, cất riêng khi nhận gói từ máy khác hoặc khi ghép vào Nhiều máy
 /_truoc-chuyen-may-*/
 /_truoc-khi-ghep-*/

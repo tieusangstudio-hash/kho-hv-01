@@ -11,6 +11,7 @@ job KeepAlive: KHÔNG kill PID mà `launchctl kickstart -k` - xem has_launchd_jo
 (Mac không launchd hoặc Linux không systemd: kill PID rồi tự chạy lại uvicorn nền).
 Chỉ dùng stdlib (chạy được cả khi bản mới hỏng dependency)."""
 import argparse
+import json
 import datetime
 import os
 import re
@@ -86,12 +87,20 @@ def _danh_tinh_git():
     return _DANH_TINH
 
 
+# git chạy ngầm, không ai ngồi trả lời: cấm hỏi mật khẩu ở cửa sổ lệnh, cấm Git Credential Manager bật cửa sổ đăng nhập (Windows), và mạng đứng
+# quá một phút thì bỏ. Thiếu mấy dòng này mà kho không mở cho máy thì lượt cập nhật treo mãi trong khi TISA BOT đang tắt.
+GIT_IM = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_ASKPASS": "",
+          "GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
+
+
 def run(cmd):
     log("$ " + " ".join(cmd))
+    them = {}
     if cmd and cmd[0] == "git":
         cmd = ["git"] + _danh_tinh_git() + list(cmd[1:])
+        them = {"env": {**os.environ, **GIT_IM}, "stdin": subprocess.DEVNULL}
     r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
-                       creationflags=_CAM)
+                       creationflags=_CAM, **them)
     if r.returncode != 0:
         log(f"  (rc={r.returncode}) " + (r.stderr or r.stdout or "").strip()[:500])
     return r
@@ -511,8 +520,21 @@ def drop_update_stash(stash_oid, restored):
 
 
 def release_source():
-    """The same official release branch that /version checks in main.py."""
-    return "https://github.com/tieusangstudio-hash/tisa-bot.git", "main"
+    """The same official release that /version checks in main.py.
+
+    Mã lấy từ tisaagent.com, tải sẵn thành một gói git trên đĩa (tisa_kho_ma.py, ghi ở kho-ma/nguon.json) trong lúc TISA BOT còn chạy. Máy cũ
+    đang được chuyển sang hệ thống mới (chuyen_he.py) cũng để sẵn gói ở đó."""
+    try:
+        d = json.loads((us.STATE_DIR / "kho-ma" / "nguon.json").read_text(encoding="utf-8"))
+        if Path(d["tep"]).is_file() and time.time() - float(d["luc"]) < 6 * 3600:
+            return d["tep"], "main"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        import tisa_kho_ma
+    except ImportError:          # bộ cập nhật này chạy hộ một bản chưa biết lấy mã từ tisaagent.com: bản đó chỉ có GitHub
+        return "https://github.com/tieusangstudio-hash/tisa-bot.git", "main"
+    return tisa_kho_ma.nguon(), "main"
 
 
 def _clean_tracked_tree():
@@ -714,13 +736,17 @@ def chan_doan_pull_hong(loi: str, nhanh: str = "", theo_doi: str = "",
     if "you are not currently on a branch" in thap or nhanh == "HEAD":
         return _chu("Máy đang ở trạng thái detached HEAD; hãy chọn một nhánh trước khi cập nhật.",
                     "This machine is on a detached HEAD; check out a branch before updating.")
-    if "authentication" in thap or "permission denied" in thap or "403" in thap:
-        return _chu("GitHub từ chối quyền truy cập. Kiểm tra lại thông tin đăng nhập git của máy.",
-                    "GitHub denied access. Check this machine's git credentials.")
+    if "chua-tai-duoc-ban-moi" in thap:
+        return _chu("Chưa tải được bản mới từ tisaagent.com. Kiểm tra mạng rồi bấm cập nhật lại.",
+                    "Could not download the new version from tisaagent.com. Check the network, then press update again.")
+    if ("authentication" in thap or "permission denied" in thap or "403" in thap or "could not read username" in thap
+            or "terminal prompts disabled" in thap or "repository not found" in thap):
+        return _chu("Nơi lấy bản mới đã đổi. Mở tisaagent.com/cap-nhat và làm theo một lệnh ở đó, dữ liệu giữ nguyên.",
+                    "Updates have moved. Open tisaagent.com/cap-nhat and run the one command there; your data is kept.")
     if ("could not resolve host" in thap or "unable to access" in thap
             or "connection" in thap or "timed out" in thap):
-        return _chu("Không nối được tới GitHub. Kiểm tra mạng rồi bấm cập nhật lại.",
-                    "Could not reach GitHub. Check the network, then press update again.")
+        return _chu("Không nối được tới nơi lấy bản mới. Kiểm tra mạng rồi bấm cập nhật lại.",
+                    "Could not reach the update server. Check the network, then press update again.")
     if "local changes" in thap or "would be overwritten" in thap:
         return _chu("Có file cục bộ chặn bản phát hành. Kiểm tra git status, cất hoặc đổi tên "
                     "file đó rồi cập nhật lại; bản sao sửa đổi đã cất vẫn ở git stash.",

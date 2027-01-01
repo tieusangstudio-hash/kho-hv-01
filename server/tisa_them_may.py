@@ -164,6 +164,9 @@ def tao_loi_moi() -> dict:
     """Bấm Thêm máy. Trả lệnh NGAY, phần đóng gói chạy ở luồng nền. Bấm lại khi lệnh còn hạn thì trả lại đúng lệnh đó."""
     if not nm.dang_bat():
         raise ValueError("Máy này chưa bật Nhiều máy.")
+    import tisa_kho_ma
+    if not os.getenv("TISA_NGUON_CAI") and not tisa_kho_ma.he_moi() and not tisa_kho_ma.github_mo():
+        raise ValueError("Máy mới giờ cài bằng tài khoản tisaagent.com. Vào tisaagent.com, mục Máy, bấm Thêm máy. Chưa có tài khoản thì nhắn Học Viện TISA.")
     with _khoa_moi_lock:
         m = nm._doc(LOI_MOI, {}) or {}
         import tisa_chon_dong_bo as chon
