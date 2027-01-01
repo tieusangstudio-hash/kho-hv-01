@@ -54,6 +54,7 @@ import skill_finder      # 2026-11-27: find a skill by its whole description (se
 import skill_router
 import skill_usage
 import team_gate
+import tisa_tam_dung
 import tool_finder
 import tool_images
 import tool_pins
@@ -2579,7 +2580,7 @@ async def _discover_all_cached(mode="full", vault_root=None, include_plugins=Tru
             continue
         tools_spec.append(t)
         route[t["fn"]] = {
-            "call": _guard(raw, t["fn"], mode), "conn": conn, "tool": raw["tool"],
+            "call": tisa_tam_dung.boc(raw, t, _guard(raw, t["fn"], mode)), "conn": conn, "tool": raw["tool"],      # V6.41: quảng cáo TikTok tạo ra luôn ở trạng thái tắt
             # Metadata dùng bởi Registry/Resolver shadow; không tham gia dispatch.
             "source_type": "mcp", "source_id": conn.get("id") or conn.get("namespace"),
             "effect": cls,

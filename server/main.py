@@ -9,6 +9,12 @@ TISA BOT KHÔNG gọi Anthropic API trực tiếp. Mọi reasoning + tool callin
 # (2026-11-19, see port_guard.py). Does nothing when main is imported by tests.
 import port_guard
 port_guard.claim_port()
+# Lượt cập nhật trước bị ngắt giữa chừng (tắt máy, mất điện): thu xếp TRƯỚC khi nạp thư viện ngoài, vì có thể chúng cài chưa xong.
+try:
+    import tisa_tu_lui
+    tisa_tu_lui.luc_khoi_dong(port_guard.server_launch(port_guard.sys.argv))
+except Exception as _e_tl:      # noqa: BLE001
+    print(f"[tisa_tu_lui] {type(_e_tl).__name__}: {_e_tl}")
 # V4.53: bản sao lưu anh vừa chọn khôi phục được đặt vào chỗ thật TRƯỚC khi mở cơ sở dữ liệu (server/tisa_sao_luu.py).
 try:
     import tisa_sao_luu as _tisa_sao_luu_som
@@ -21256,39 +21262,19 @@ async def _watchtower_ly_do() -> str:
 
 
 async def _latest_remote_version(cur: str = ""):
-    """(bản mới nhất trên nhánh main, lỗi | None), lấy số LỚN HƠN giữa hai nguồn.
+    """(bản mới nhất, lỗi | None). Lấy ở tisaagent.com; tisa_kho_ma.py tự lùi về GitHub khi cần và còn lùi được.
 
-    Vì sao hai nguồn (0.64.69): raw.githubusercontent.com đệm MỖI FILE riêng 5 phút
-    (Cache-Control max-age=300, thêm ?query cũng không lách được: đã thử, vẫn HIT). Ngay sau
-    một lần phát hành, VERSION có thể còn số cũ trong khi CHANGELOG.md đã mới, hoặc ngược lại.
-    Chủ dự án gặp đúng cảnh đó 27/09: khung trên báo "đang dùng bản mới nhất (v0.64.66)",
-    danh sách bên dưới lại báo "Có bản mới: v0.64.67", và không có nút cập nhật.
-    Nhật ký đã có cache 10 phút riêng (_cl_remote_releases); VERSION chưa thấy bản mới mà cache
-    đó đã cũ hơn một phút thì tải lại, để bấm "Kiểm tra lại" không phải chờ hết 10 phút.
+    Nhớ 10 phút. Chưa thấy bản mới mà lần hỏi trước đã quá một phút thì hỏi lại ngay, để bấm "Kiểm tra lại" không phải chờ hết 10 phút.
     """
-    latest, err = None, None
     try:
-        import httpx
-        url = f"{RELEASE_RAW}/VERSION"
-        async with httpx.AsyncClient(timeout=8) as client:
-            r = await client.get(url)
-            if r.status_code == 200:
-                latest = (r.text or "").strip() or None
-            else:
-                err = localefmt.chu(f"VERSION chưa có trên nhánh main (HTTP {r.status_code})",
-                                    f"VERSION is not on the main branch yet (HTTP {r.status_code})")
-    except Exception as e:
-        err = f"{type(e).__name__}: {e}"
-    try:
-        cu = time.monotonic() - (_CL_REMOTE.get("at") or 0) > 60
-        rels, _ = await _cl_remote_releases(refresh=bool(cu and not _ver_newer(latest, cur)))
-        ban = [r.get("version") for r in (rels or []) if _ver_tuple(r.get("version"))]
-        top = max(ban, key=_ver_tuple) if ban else None
-        if top and (not latest or _ver_newer(top, latest)):
-            latest, err = top, None
-    except Exception:
-        pass
-    return latest, err
+        import tisa_kho_ma
+        chu, err = await asyncio.to_thread(tisa_kho_ma.doc, "VERSION")
+        if chu and not _ver_newer(chu.strip(), cur) and tisa_kho_ma.cu_qua(60):
+            chu2, err2 = await asyncio.to_thread(tisa_kho_ma.doc, "VERSION", True)
+            chu, err = (chu2, err2) if chu2 else (chu, err2 or err)
+        return (chu or "").strip() or None, err
+    except Exception as e:  # noqa: BLE001
+        return None, f"{type(e).__name__}: {e}"
 
 
 @app.get("/version")
@@ -21573,6 +21559,16 @@ async def _update_core():
                 "'git clone' or update manually."),
             "manual": "./update.sh"}, status_code=400)
     old_sha = _git_head(root)
+    # Tải trọn bản mới trong lúc TISA BOT vẫn chạy; tải không được thì chưa đụng gì, máy giữ nguyên bản đang dùng.
+    import asyncio
+    import tisa_kho_ma
+    try:
+        latest = (await asyncio.to_thread(tisa_kho_ma.chuan_bi))["version"] or latest
+    except Exception as e:  # noqa: BLE001
+        _write_update_state({"phase": "idle"})
+        return JSONResponse({"ok": False, "current": cur, "latest": latest, "error": str(e) if isinstance(e, tisa_kho_ma.LoiKho) else
+                             localefmt.chu(f"Chưa tải được bản mới ({type(e).__name__}). Thử lại sau ít phút.",
+                                           f"Could not download the new version ({type(e).__name__}). Try again in a few minutes.")}, status_code=400)
     _write_update_state({"phase": "preparing", "old_version": cur, "old_sha": old_sha,
                          "target_version": latest, "result": None, "error": None, "stashed": False,
                          "started_at": now(), "finished_at": None})
@@ -21907,7 +21903,7 @@ def _release_plain(value: str) -> str:
 
 
 async def _load_community_announcements():
-    """Local làm fallback; bản trên GitHub main ghi đè cùng id để phát tin không cần release."""
+    """Tin trong bản đang cài làm nền; tin của bản mới nhất ghi đè cùng id, nên phát tin không cần máy phải cập nhật."""
     by_id, err = {}, None
     local_path = PROJECT_ROOT / "ANNOUNCEMENTS.json"
     try:
@@ -21917,15 +21913,10 @@ async def _load_community_announcements():
     except Exception:
         pass
     try:
-        import httpx
-        url = f"{RELEASE_RAW}/ANNOUNCEMENTS.json"
-        async with httpx.AsyncClient(timeout=8) as client:
-            response = await client.get(url)
-            if response.status_code == 200:
-                for item in _parse_announcements(response.text):
-                    by_id[item["id"]] = item
-            else:
-                err = f"HTTP {response.status_code}"
+        import tisa_kho_ma
+        chu, err = await asyncio.to_thread(tisa_kho_ma.doc, "ANNOUNCEMENTS.json")
+        for item in _parse_announcements(chu or "[]"):
+            by_id[item["id"]] = item
     except Exception as e:
         err = type(e).__name__
     return list(by_id.values()), err
@@ -21971,7 +21962,7 @@ def _cl_local_releases():
 
 
 async def _cl_remote_releases(refresh: bool = False):
-    """Nhật ký trên nhánh main của GitHub (để nêu cả bản CHƯA cài). Cache 10 phút.
+    """Nhật ký của bản phát hành mới nhất (để nêu cả bản CHƯA cài). Cache 10 phút.
 
     Hỏng mạng thì GIỮ bản cũ đã tải được thay vì trả rỗng: mất mạng năm phút không phải lý do
     để danh sách phiên bản mới biến mất khỏi trang.
@@ -21981,15 +21972,12 @@ async def _cl_remote_releases(refresh: bool = False):
         return _CL_REMOTE["releases"], _CL_REMOTE["err"]
     err = None
     try:
-        import httpx
-        url = f"{RELEASE_RAW}/CHANGELOG.md"
-        async with httpx.AsyncClient(timeout=8) as client:
-            r = await client.get(url)
-        if r.status_code == 200:
-            rel = await asyncio.to_thread(_parse_changelog, r.text)
-            _CL_REMOTE.update({"at": now, "releases": rel, "err": None})
-            return rel, None
-        err = f"HTTP {r.status_code}"
+        import tisa_kho_ma
+        chu, err = await asyncio.to_thread(tisa_kho_ma.doc, "CHANGELOG.md", refresh)
+        if chu is not None:
+            rel = await asyncio.to_thread(_parse_changelog, chu)
+            _CL_REMOTE.update({"at": now, "releases": rel, "err": err})
+            return rel, err
     except Exception as e:
         err = type(e).__name__
     # Thất bại: lùi mốc thời gian lại để lượt sau thử lại sớm, nhưng vẫn trả bản cũ.
@@ -22055,22 +22043,17 @@ def _cl_dich_local(ma: str) -> dict:
 
 
 async def _cl_dich_remote(ma: str, refresh: bool = False) -> dict:
-    """Bản dịch trên GitHub, để phiên bản CHƯA cài cũng hiện đúng ngôn ngữ. Cache như bản gốc;
+    """Bản dịch của bản phát hành mới nhất, để phiên bản CHƯA cài cũng hiện đúng ngôn ngữ. Cache như bản gốc;
     hỏng mạng thì giữ bản đã có (thiếu thì chỉ là hiện bản tiếng Việt, không sao)."""
     now = time.monotonic()
     c = _CL_DICH_REMOTE.get(ma) or {"at": 0.0, "map": {}}
     if not refresh and c["map"] and now - c["at"] < _CL_REMOTE_TTL:
         return c["map"]
     try:
-        import httpx
-        url = f"{RELEASE_RAW}/CHANGELOG.{ma}.md"
-        async with httpx.AsyncClient(timeout=8) as client:
-            r = await client.get(url)
-        if r.status_code == 200:
-            rel = await asyncio.to_thread(_parse_changelog, r.text)
-            c = {"at": now, "map": {x["version"]: x for x in rel}}
-        else:
-            c = {"at": now - _CL_REMOTE_TTL + 300, "map": c["map"]}
+        import tisa_kho_ma
+        chu, _ = await asyncio.to_thread(tisa_kho_ma.doc, f"CHANGELOG.{ma}.md")
+        c = ({"at": now, "map": {x["version"]: x for x in await asyncio.to_thread(_parse_changelog, chu)}} if chu
+             else {"at": now - _CL_REMOTE_TTL + 300, "map": c["map"]})
     except Exception:
         c = {"at": now - _CL_REMOTE_TTL + 30, "map": c["map"]}
     _CL_DICH_REMOTE[ma] = c
@@ -41808,6 +41791,13 @@ try:
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_don_dep] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
+
+# ---- Bộ TISA: Nối công cụ, mỗi công cụ một nút, làm trọn trên điện thoại (server/tisa_noi_cong_cu.py, trang /tisa-noi-cong-cu/, V6.41) ----
+try:
+    import tisa_noi_cong_cu
+    tisa_noi_cong_cu.gan(app)
+except Exception as e:  # noqa: BLE001
+    print(f"[tisa_noi_cong_cu] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # ---- Bộ TISA: Google Drive, một kết nối dùng chung cho mọi phần (server/tisa_drive_chung.py, trang /tisa-drive/) ----
 try:

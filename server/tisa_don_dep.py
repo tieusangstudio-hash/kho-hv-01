@@ -2086,7 +2086,7 @@ def gan(app) -> None:
     async def _chi_tu_trang(request: Request, call_next):
         # Nút ghi của trang Dọn dẹp chỉ nhận lời gọi từ chính trang trong trình duyệt (có Origin trùng máy chủ). Lệnh
         # curl/script của AI không gửi Origin nên bị chặn: AI xin dọn qua op=de_xuat, không tự bấm duyệt thay chủ.
-        if request.method == "POST" and request.scope.get("path", "").startswith(("/tisa-don-dep/api/", "/tisa-kho-tep/api/", "/tisa-drive/api/")):
+        if request.method == "POST" and request.scope.get("path", "").startswith(("/tisa-don-dep/api/", "/tisa-kho-tep/api/", "/tisa-drive/api/", "/tisa-noi-cong-cu/api/")):
             o = request.headers.get("origin") or ""
             h = request.headers.get("host") or ""
             hop = False

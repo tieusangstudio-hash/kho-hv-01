@@ -6,6 +6,38 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.42] - 2027-01-01
+### Cải thiện
+- **Bộ TISA V6.42: bấm Cập nhật là tải bản mới thẳng từ tisaagent.com.** Tải xong trọn bản mới rồi TISA BOT mới tắt để đổi, nên thời gian tắt ngắn hơn. Mạng đứt giữa chừng thì lần bấm sau tải tiếp, máy vẫn chạy bản đang dùng. Không phải đăng nhập hay điền lại gì.
+- Cập nhật không được thì màn hình nói rõ lý do và cách xử lý. Máy để lâu chưa cập nhật có thêm một lệnh ở tisaagent.com/cap-nhat để lên thẳng bản mới nhất, dữ liệu giữ nguyên.
+- **Cập nhật gặp lỗi thì TISA BOT tự quay về bản đang dùng.** Bản mới không lên được, lên rồi tắt, trang chính báo lỗi, hay máy tắt giữa lúc cập nhật đều tự quay về và chạy lại như cũ, dữ liệu và phần sửa riêng giữ nguyên. Màn hình nói rõ vì sao. Ổ đĩa gần đầy thì báo trước, chưa đụng gì tới bản đang chạy.
+
+## [0.900.41] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.41: nối công cụ trọn trên điện thoại.** Menu Kết nối có trang Nối công cụ: Kết nối Meta, Zernio, Zalo, SnapGen, HeyGen, Higgsfield, Gemini, Facebook Ads, TikTok Ads, Google, kênh YouTube, Apify, Cloudflare, Composio, mỗi công cụ một nút và các bước ngắn. Đăng nhập ở trang của chính hãng, trang tự báo khi nối xong.
+- **TikTok Ads nối bằng đăng nhập, không phải tạo ứng dụng rồi chờ duyệt.** Quảng cáo TISA BOT tạo trên TikTok luôn ở trạng thái tắt, chủ bảo bật mới chạy.
+- **Đăng bài, trả lời tin nhắn Fanpage không cần tạo ứng dụng Meta:** đăng nhập Zernio một lần, nối Fanpage, Instagram, TikTok, YouTube ở đó. Quảng cáo tạo qua Zernio cũng luôn ở trạng thái tắt.
+- **Facebook Ads nối qua tài khoản Claude:** trang có sẵn link điền tên và địa chỉ, bấm thêm, đăng nhập Facebook rồi bấm Kiểm tra. Nối xong có nút lên chiến dịch cùng Đại Quảng Cáo và nút bật canh tự động.
+- Chỉ có một điện thoại vẫn nối được Zalo: bấm Lưu ảnh mã, rồi trong Zalo chọn quét từ ảnh.
+- Công cụ không có trong danh sách thì gõ tên, Đạt tìm cách nối. Mỗi công cụ có nút Nhờ Đạt khi bị kẹt. Tin nhắn Fanpage và Google Ads thì Đạt làm các bước, chủ chỉ tự gõ mật khẩu.
+### Sửa lỗi
+- **Canh quảng cáo không còn tắt nhầm khi Facebook chỉ nối qua Claude.** Trước đây số của cả kỳ đã lấy bị tính là của hôm nay, nên tưởng vượt ngân sách. Nay cộng sự đọc số mới từ Facebook rồi máy mới chấm.
+- Tăng ngân sách Facebook qua Claude: Đại Quảng Cáo xuất bản thay đổi và đọc lại, không báo xong khi mới nằm ở bản nháp.
+- Đăng nhập kênh YouTube trên điện thoại hoặc trên VPS không còn kẹt ở trang lỗi: dán địa chỉ trang đó vào là nối xong.
+- Hướng dẫn nối Facebook Ads ở trang Quảng Cáo chỉ sai đường, đã sửa.
+- Bấm Kết nối lại trên iPhone không còn bị chặn cửa sổ đăng nhập.
+- Kết nối có nhiều công cụ hơn một trang thì nay lấy đủ danh sách.
+
+## [0.900.40] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.40: đăng hội nhóm Facebook chạy ngay trên VPS, không cần máy tính.** Mở menu Hội nhóm, bấm Đăng nhập Facebook rồi tự gõ tài khoản, mật khẩu, mã xác thực trong khung hiện ra, làm được cả trên điện thoại. Chỉ cần làm một lần, sau đó VPS tự đăng bài, xin vào nhóm và chạy lịch tự đăng cả lúc tắt máy tính. TISA BOT không đọc và không lưu mật khẩu.
+- Nút Xem trực tiếp: đang đăng thì bấm để xem TISA làm tới đâu trên Facebook.
+- Thêm được nhiều tài khoản Facebook trên VPS, mỗi tài khoản một trình duyệt riêng.
+- Tài khoản có cả VPS và máy tính: Hội nhóm vẫn chạy ở máy tính như trước, có nút chuyển sang VPS và chuyển về. Lịch bật ở máy nào thì máy đó chạy, không đăng trùng.
+### Sửa lỗi
+- Đếm đúng số nhóm đã đăng trong ngày khi chưa chọn tài khoản mặc định, để giới hạn mỗi ngày được giữ đúng.
+- Mục Cài đặt của trang Hội nhóm không còn tràn ngang trên điện thoại.
+
 ## [0.900.39] - 2027-01-01
 ### Cải thiện
 - **Bộ TISA V6.39: cộng sự nói bằng giọng người, không còn giọng máy.** Đạt Đấu Nối, Hân Hội Nhóm, Dũng, Tâm, Sếp, Thư Ký, Coach và Nói là làm đều đọc bằng bộ giọng Việt, mỗi người một giọng riêng, bắt đầu nói nhanh hơn trước.

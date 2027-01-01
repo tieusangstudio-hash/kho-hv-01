@@ -25,7 +25,7 @@ Luôn thử từ trên xuống; xuống mức khó hơn chỉ khi mức dễ kh�
 | Mức | Đường | Việc của anh | Thời gian | Ví dụ |
 |---|---|---|---|---|
 | 1. Dễ | MCP chính chủ hoặc đã có sẵn, chỉ bấm Cho phép (OAuth) | Đăng nhập, bấm Cho phép | 2 đến 5 phút | Meta Ads MCP chính chủ, MCP của Claude Code (Meta Ads, Drive, Canva), `tisa_add_mcp` với MCP công khai không cần mã |
-| 2. Vừa | Dán một khóa hoặc token | Đăng nhập nền tảng | 5 đến 15 phút | Telegram bot (BotFather), Cloudflare API token, GitHub token, HeyGen, Bunny, Zernio, Composio, API tùy chỉnh |
+| 2. Vừa | Dán một khóa hoặc token | Đăng nhập nền tảng | 5 đến 15 phút | Telegram bot (BotFather), Cloudflare API token, GitHub token, HeyGen, Bunny, Composio, API tùy chỉnh |
 | 3. Khá khó | Tự tạo ứng dụng OAuth, xin quyền | Đăng nhập, đồng ý, đôi khi mã xác thực | 15 đến 40 phút | Google OAuth client (Drive, Gmail, Sheets, Lịch), ứng dụng Meta cho Fanpage và Messenger, ứng dụng Zalo OA, Zalo MCP đăng nhập QR |
 | 4. Khó | Có bước xét duyệt hoặc cấu hình hạ tầng | Chờ duyệt (giờ đến nhiều ngày), xác minh doanh nghiệp | Nửa ngày đến vài ngày | Google Ads Developer Token, TikTok Ads app review, Meta ads_management ở chế độ Live và xác minh doanh nghiệp, mẫu ZNS Zalo, tên miền và DNS Cloudflare, webhook thanh toán (SePay, PayOS) |
 

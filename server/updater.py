@@ -5,18 +5,23 @@ Server spawn DETACHED:
     python updater.py --old-sha <sha> --old-version <v> --target <v> --port <p> --server-pid <pid>
 
 Chuỗi: stop server -> fetch/merge bản phát hành (stash nếu cây bẩn) -> pip -> start -> health.
-/health không lên → git reset --hard <old-sha> -> pip -> start (rollback tự động).
+/health không lên, lên rồi chạy không yên, lỗi lạ giữa chừng, hay máy tắt ngang: git reset --hard <old-sha> -> pip -> start (_quay_ve).
 4 chế độ restart (service_mode): windows (bat/vbs), systemd (systemctl), launchd (Mac có
 job KeepAlive: KHÔNG kill PID mà `launchctl kickstart -k` - xem has_launchd_job), nohup
 (Mac không launchd hoặc Linux không systemd: kill PID rồi tự chạy lại uvicorn nền).
 Chỉ dùng stdlib (chạy được cả khi bản mới hỏng dependency)."""
 import argparse
+import json
 import datetime
 import os
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
+import traceback
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -86,12 +91,20 @@ def _danh_tinh_git():
     return _DANH_TINH
 
 
+# git chạy ngầm, không ai ngồi trả lời: cấm hỏi mật khẩu ở cửa sổ lệnh, cấm Git Credential Manager bật cửa sổ đăng nhập (Windows), và mạng đứng
+# quá một phút thì bỏ. Thiếu mấy dòng này mà kho không mở cho máy thì lượt cập nhật treo mãi trong khi TISA BOT đang tắt.
+GIT_IM = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_ASKPASS": "",
+          "GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
+
+
 def run(cmd):
     log("$ " + " ".join(cmd))
+    them = {}
     if cmd and cmd[0] == "git":
         cmd = ["git"] + _danh_tinh_git() + list(cmd[1:])
+        them = {"env": {**os.environ, **GIT_IM}, "stdin": subprocess.DEVNULL}
     r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
-                       creationflags=_CAM)
+                       creationflags=_CAM, **them)
     if r.returncode != 0:
         log(f"  (rc={r.returncode}) " + (r.stderr or r.stdout or "").strip()[:500])
     return r
@@ -511,8 +524,21 @@ def drop_update_stash(stash_oid, restored):
 
 
 def release_source():
-    """The same official release branch that /version checks in main.py."""
-    return "https://github.com/tieusangstudio-hash/tisa-bot.git", "main"
+    """The same official release that /version checks in main.py.
+
+    Mã lấy từ tisaagent.com, tải sẵn thành một gói git trên đĩa (tisa_kho_ma.py, ghi ở kho-ma/nguon.json) trong lúc TISA BOT còn chạy. Máy cũ
+    đang được chuyển sang hệ thống mới (chuyen_he.py) cũng để sẵn gói ở đó."""
+    try:
+        d = json.loads((us.STATE_DIR / "kho-ma" / "nguon.json").read_text(encoding="utf-8"))
+        if Path(d["tep"]).is_file() and time.time() - float(d["luc"]) < 6 * 3600:
+            return d["tep"], "main"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        import tisa_kho_ma
+    except ImportError:          # bộ cập nhật này chạy hộ một bản chưa biết lấy mã từ tisaagent.com: bản đó chỉ có GitHub
+        return "https://github.com/tieusangstudio-hash/tisa-bot.git", "main"
+    return tisa_kho_ma.nguon(), "main"
 
 
 def _clean_tracked_tree():
@@ -609,7 +635,9 @@ def merge_release():
                      "This install comes from a different source, so its history does not share a root with the release; "
                      "nothing was changed. Move it to the release repository, then update again.")
         return subprocess.CompletedProcess(["git", "merge-base"], 1, "", error), True
-    da_cat = _cat_tep_chan_ban_moi()
+    da_cat = DANG["da_cat"] = _cat_tep_chan_ban_moi()
+    if da_cat:
+        us.write_state({"da_cat": [[rel, str(dich)] for rel, dich in da_cat]})
     merged = run(["git", "merge", "--no-edit", "FETCH_HEAD"])
     if merged.returncode == 0:
         if _clean_tracked_tree():
@@ -714,13 +742,17 @@ def chan_doan_pull_hong(loi: str, nhanh: str = "", theo_doi: str = "",
     if "you are not currently on a branch" in thap or nhanh == "HEAD":
         return _chu("Máy đang ở trạng thái detached HEAD; hãy chọn một nhánh trước khi cập nhật.",
                     "This machine is on a detached HEAD; check out a branch before updating.")
-    if "authentication" in thap or "permission denied" in thap or "403" in thap:
-        return _chu("GitHub từ chối quyền truy cập. Kiểm tra lại thông tin đăng nhập git của máy.",
-                    "GitHub denied access. Check this machine's git credentials.")
+    if "chua-tai-duoc-ban-moi" in thap:
+        return _chu("Chưa tải được bản mới từ tisaagent.com. Kiểm tra mạng rồi bấm cập nhật lại.",
+                    "Could not download the new version from tisaagent.com. Check the network, then press update again.")
+    if ("authentication" in thap or "permission denied" in thap or "403" in thap or "could not read username" in thap
+            or "terminal prompts disabled" in thap or "repository not found" in thap):
+        return _chu("Nơi lấy bản mới đã đổi. Mở tisaagent.com/cap-nhat và làm theo một lệnh ở đó, dữ liệu giữ nguyên.",
+                    "Updates have moved. Open tisaagent.com/cap-nhat and run the one command there; your data is kept.")
     if ("could not resolve host" in thap or "unable to access" in thap
             or "connection" in thap or "timed out" in thap):
-        return _chu("Không nối được tới GitHub. Kiểm tra mạng rồi bấm cập nhật lại.",
-                    "Could not reach GitHub. Check the network, then press update again.")
+        return _chu("Không nối được tới nơi lấy bản mới. Kiểm tra mạng rồi bấm cập nhật lại.",
+                    "Could not reach the update server. Check the network, then press update again.")
     if "local changes" in thap or "would be overwritten" in thap:
         return _chu("Có file cục bộ chặn bản phát hành. Kiểm tra git status, cất hoặc đổi tên "
                     "file đó rồi cập nhật lại; bản sao sửa đổi đã cất vẫn ở git stash.",
@@ -756,18 +788,85 @@ def read_current_version():
         return "0.0.0"
 
 
-def poll_health(port, timeout_s=90):
+def poll_health(port, timeout_s=90, mark=None):
+    """Chờ máy chủ trả lời. Có `mark` (mark_server_logs): hết giờ mà nhật ký chưa báo lỗi gì thì chờ thêm một lượt nữa, vì máy yếu
+    nạp bản mới lần đầu có thể lâu hơn 90 giây; quay về lúc đó là quay về oan."""
     url = f"http://127.0.0.1:{port}/health"
-    deadline = time.time() + timeout_s
-    while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(url, timeout=4) as r:
-                if r.status == 200:
-                    return True
-        except Exception:
-            pass
-        time.sleep(3)
+    for lan in range(2 if mark else 1):
+        deadline = time.time() + timeout_s
+        while time.time() < deadline:
+            try:
+                with urllib.request.urlopen(url, timeout=4) as r:
+                    if r.status == 200:
+                        return True
+            except Exception:
+                pass
+            time.sleep(3)
+        if mark and lan == 0:
+            if startup_error(_read_new_log(mark)):
+                return False
+            log("Chưa thấy trả lời nhưng nhật ký không báo lỗi: chờ thêm.")
     return False
+
+
+# ─── Lên rồi còn phải chạy yên ───
+# /health trả lời một lần chưa chắc đã ổn: bản mới có thể lên được rồi tắt sau vài giây, hoặc lên mà trang chính báo lỗi máy chủ.
+CHAY_YEN_S, CHAY_YEN_TOI_DA_S, TAT_HAN_S = 20, 150, 60
+TRANG_KIEM = ("/", "/auth/status")          # hai trang mở được khi chưa đăng nhập
+
+
+class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _hoi(port, duong, cho=5):
+    """"song": có trả lời; "loi": lỗi máy chủ (5xx); "cham": đang bận, chưa trả lời kịp; "chet": không ai nghe cổng."""
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({}), _KhongChuyenHuong).open(
+                f"http://127.0.0.1:{port}{duong}", timeout=cho) as r:
+            r.read(4096)
+            return "song"
+    except urllib.error.HTTPError as e:
+        return "loi" if e.code >= 500 else "song"
+    except Exception as e:  # noqa: BLE001
+        ly_do = getattr(e, "reason", e)
+        return "cham" if isinstance(ly_do, TimeoutError) or "timed out" in str(ly_do) else "chet"
+
+
+def chay_yen(port, trang_truoc=None):
+    """(True, "") khi bản mới trả lời liền 20 giây và trang chính mở được. (False, lý do) khi nó tắt hẳn, tắt bật liên tục, hay trang đang
+    mở được ở bản cũ nay báo lỗi máy chủ. Máy chậm (chưa trả lời kịp) không bị tính là hỏng; tự khởi động lại một lần cũng không."""
+    dau = moc = time.monotonic()
+    nga, chet_tu = 0, None
+    while True:
+        kq, nay = _hoi(port, "/health"), time.monotonic()
+        if kq in ("chet", "loi"):
+            if chet_tu is None:
+                nga, chet_tu = nga + 1, nay
+            moc = None
+            if nay - chet_tu >= TAT_HAN_S:
+                return False, _chu("bản mới lên rồi tắt", "the new version started, then stopped")
+        elif kq == "song":
+            chet_tu = None
+            moc = nay if moc is None else moc
+            if nay - moc >= CHAY_YEN_S:
+                break
+        if nay - dau >= CHAY_YEN_TOI_DA_S:
+            if chet_tu is not None or nga >= 2:
+                return False, _chu(f"bản mới tắt bật liên tục ({nga} lần)", f"the new version kept stopping ({nga} times)")
+            break
+        time.sleep(2)
+    for duong in TRANG_KIEM:
+        if (trang_truoc or {}).get(duong) != "song":
+            continue                         # bản cũ cũng không mở được, hoặc không biết: không đổ cho bản mới
+        for lan in range(4):
+            if _hoi(port, duong, 15) != "loi":
+                break
+            time.sleep(2)
+        else:
+            return False, _chu(f"bản mới lên nhưng trang {duong} báo lỗi", f"the new version is up but page {duong} fails")
+    return True, ""
 
 
 # ─── Why the new version did not start ───
@@ -898,6 +997,8 @@ def _systemd_worker_command(a, service_name, user=False):
         "--target", a.target, "--port", str(a.port),
         "--server-pid", str(a.server_pid), "--systemd-worker",
     ]
+    if a.hoan_tat:
+        command.append("--hoan-tat")
     if user:
         command.append("--restart-by-signal")
     return command
@@ -1006,45 +1107,22 @@ def _chay_updater_ban_moi():
     return rc
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--old-sha", default="")
-    ap.add_argument("--old-version", default="")
-    ap.add_argument("--target", default="")
-    ap.add_argument("--port", default=os.getenv("TISA_PORT", "7777"))
-    ap.add_argument("--server-pid", type=int, default=0,
-                    help="PID server đang chạy (để chế độ nohup kill đúng tiến trình)")
-    ap.add_argument("--systemd-worker", action="store_true",
-                    help="Updater đã được tách khỏi cgroup của TISA BOT")
-    ap.add_argument("--restart-by-signal", action="store_true",
-                    help="Worker under the user's systemd: restart the service by signal, not systemctl")
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--tu-ban-moi", action="store_true",
-                    help="Đang chạy bản updater lấy từ bản phát hành (không tự làm mới thêm lần nữa)")
-    a = ap.parse_args()
+DANG = {}          # thứ đã cất trong lượt này, để quay về đúng chỗ dù hỏng ở bước nào
 
-    if a.dry_run:
-        remote, branch = release_source()
-        print(f"PLAN: stop -> fetch({remote}/{branch}) + merge(stash nếu bẩn) "
-              f"-> pip -> start -> health({a.port}) "
-              f"-> rollback(reset {a.old_sha or '?'}) nếu không lên")
-        return 0
 
-    mode = service_mode()
-    if mode == "systemd" and not a.systemd_worker:
-        return 0 if _launch_systemd_worker(a) else 1
-    if mode == "systemd" and a.restart_by_signal:
-        mode = "systemd-signal"
-
-    if not a.tu_ban_moi:
-        rc_moi = _chay_updater_ban_moi()
-        if rc_moi is not None:
-            return rc_moi
-
+def _cap_nhat(a, mode):
     target = a.target or None
     us.write_state({"phase": "preparing", "started_at": _now(), "finished_at": None,
                     "result": None, "error": None, "cause": None, "old_sha": a.old_sha,
-                    "old_version": a.old_version, "target_version": target, "stashed": False})
+                    "old_version": a.old_version, "target_version": target, "stashed": False, "stash_oid": None, "da_cat": None,
+                    "trang_truoc": {x: _hoi(a.port, x, 15) for x in TRANG_KIEM}})
+    DANG["trang"] = (us.read_state() or {}).get("trang_truoc") or {}
+    trong = _o_trong()
+    if trong < O_TRONG_TOI_THIEU:            # đầy ổ giữa lúc đổi mã thì quay về cũng khó: dừng trước khi đụng gì
+        us.write_state({"phase": "error", "result": "error", "finished_at": _now(), "error": _chu(
+            f"Ổ đĩa chỉ còn trống {trong // 1048576} MB nên chưa cập nhật. Dọn bớt cho trống ít nhất 1 GB rồi bấm cập nhật lại. TISA BOT vẫn chạy bản cũ.",
+            f"Only {trong // 1048576} MB of disk space is left, so nothing was updated. Free at least 1 GB, then update again. TISA BOT keeps running the old version.")})
+        return 1
 
     log(f"Chế độ restart: {mode}")
 
@@ -1054,7 +1132,7 @@ def main():
 
     us.write_state({"phase": "pulling"})
     _go_khoa_git()
-    runtime_saved = set_aside_runtime_state()
+    runtime_saved = DANG["runtime"] = set_aside_runtime_state()
     stash_oid, stash_error = stash_local_changes()
     if stash_error:
         log(stash_error)
@@ -1066,7 +1144,8 @@ def main():
                         "finished_at": _now()})
         return 1
     if stash_oid:
-        us.write_state({"stashed": True})
+        DANG["stash"] = stash_oid
+        us.write_state({"stashed": True, "stash_oid": stash_oid})
     truoc_merge = _head_hien_tai()
     pull, tree_safe = merge_release()
     if (pull.returncode != 0 and not tree_safe and stash_oid and truoc_merge and _head_hien_tai() == truoc_merge
@@ -1079,21 +1158,8 @@ def main():
         git_error = "\n".join(x for x in (pull.stdout, pull.stderr) if x)
         log("Hợp nhất bản phát hành LỖI:\n" + git_error)
         if not tree_safe:
-            note = (_chu(f"Không xác nhận được cây Git an toàn. Kiểm tra git status và update.log "
-                         f"trước khi khởi động lại; "
-                         f"bản sao sửa đổi {stash_oid[:12]} vẫn trong git stash.",
-                         f"Could not confirm the Git tree is safe. Check git status and update.log "
-                         f"before restarting; "
-                         f"the copy of your changes {stash_oid[:12]} is still in git stash.")
-                    if stash_oid else
-                    _chu("Không xác nhận được cây Git an toàn. Kiểm tra git status và update.log "
-                         "trước khi khởi động lại.",
-                         "Could not confirm the Git tree is safe. Check git status and update.log "
-                         "before restarting."))
-            put_back_runtime_state(runtime_saved)
-            us.write_state({"phase": "error", "result": "pull_failed", "error": note,
-                            "finished_at": _now()})
-            return 1
+            DANG["la"] = True
+            return _quay_ve(a, mode, vi_sao=("Gộp bản mới không thành", "The new version could not be merged"))
         stash_note = ""
         if stash_oid:
             restored, restore_error = restore_local_changes(stash_oid)
@@ -1144,7 +1210,7 @@ def main():
 
     us.write_state({"phase": "installing"})
     log("Cài thư viện…")
-    pip_moi = pip_install()
+    DANG["pip"] = pip_install().returncode
 
     us.write_state({"phase": "restarting"})
     log("Khởi động bản mới…")
@@ -1153,7 +1219,9 @@ def main():
 
     us.write_state({"phase": "health_check"})
     log("Kiểm tra sức khoẻ…")
-    healthy = poll_health(a.port, 90)
+    healthy, khong_yen = poll_health(a.port, 90, log_mark), ""
+    if healthy:
+        healthy, khong_yen = chay_yen(a.port, DANG.get("trang"))
     current = read_current_version()
     outcome = us.update_outcome(healthy, current, a.old_version, target)
     log(f"health={healthy} current={current} → {outcome}")
@@ -1186,12 +1254,23 @@ def main():
                         "finished_at": _now()})
         return 1
 
-    # need_rollback
     # Read the failed start's output now: the old version's start below rotates or appends to the same log.
     cause = record_startup_failure(mode, log_mark)
-    log("Bản mới KHÔNG lên được → tự lùi về bản cũ…")
+    log("Bản mới KHÔNG chạy được → tự quay về bản cũ…" + (f" ({khong_yen})" if khong_yen else ""))
+    return _quay_ve(a, mode, khong_yen or cause)
+
+
+def _quay_ve(a, mode, cause="", vi_sao=None):
+    """Đưa máy về đúng bản đang dùng trước lượt cập nhật này rồi bật lại: mã nguồn, phần sửa riêng, tệp đã cất, thư viện.
+    Gọi được ở mọi bước, kể cả khi lượt cập nhật gặp lỗi lạ. vi_sao: (câu Việt, câu Anh) thay cho "Bản mới không khởi động được"."""
+    stash_oid, hong, stash_note = DANG.get("stash") or "", [], ""
     us.write_state({"phase": "rolling_back", "cause": cause or None})
+    # Bản mới có thể đang chạy dở (lên tiến trình nhưng /health đỏ): dừng hẳn trước khi đổi mã, kẻo nó giữ tệp (Windows) và giữ cổng.
+    # --hoan-tat: máy chủ vừa gọi mình có thể còn đang nạp, chưa mở cổng, nên phải dừng theo PID nó đưa.
+    stop_server(mode, a.server_pid if a.hoan_tat else 0, a.port)
+    time.sleep(2)
     if not a.old_sha:
+        start_server(mode, a.port)
         us.write_state({"phase": "error", "result": "rollback_failed",
                         "error": (_chu(f"Bản mới lỗi ({cause}). ", f"The new version failed ({cause}). ") if cause else "")
                                  + _chu("Không có commit cũ để lùi. ", "There is no old commit to roll back to. ")
@@ -1199,15 +1278,29 @@ def main():
                                          f"The copy of your changes {stash_oid[:12]} is still in git stash.")
                                     if stash_oid else ""), "finished_at": _now()})
         return 1
-    # Từ đây trở xuống mọi bước đều KIỂM MÃ LỖI. Trước đây không bước nào kiểm, nên khi đường
-    # lùi hỏng người dùng nhận đúng một câu "Xem update.log" - vô dụng trên bản Windows và
-    # Docker, nơi họ không biết log nằm ở đâu. Tệ hơn: không ai biết mã nguồn lúc đó đang là
-    # bản CŨ hay vẫn là bản MỚI đang hỏng, mà hai tình huống ấy cần hai cách chữa khác hẳn.
-    hong = []
-
-    rs = run(["git", "reset", "--hard", a.old_sha])
-    head = _head_hien_tai()
-    if rs.returncode != 0 or not head.startswith(a.old_sha[:7]):
+    _go_khoa_git()
+    if run(["git", "rev-parse", "--verify", "-q", "MERGE_HEAD"]).returncode == 0:
+        run(["git", "merge", "--abort"])
+    if DANG.get("la") and git_dirty():
+        # Hỏng ở chỗ không lường trước: cất phần đang dở trên cây git trước khi đưa mã về, không đoán đó là của ai.
+        run(["git", "stash", "push", "-m", "tisa-sau-loi-cap-nhat"])
+        if git_dirty():
+            try:
+                (_noi_cat() / "truoc-khi-quay-ve.patch").write_text(run(["git", "diff", "--binary", "HEAD"]).stdout or "", encoding="utf-8")
+            except OSError as e:
+                log(f"Không lưu được phần dở dang: {e}")
+    # Từ đây trở xuống mọi bước đều KIỂM MÃ LỖI: khi đường lùi hỏng phải nói được mã nguồn đang là bản CŨ hay vẫn là bản MỚI đang lỗi,
+    # vì hai tình huống ấy cần hai cách chữa khác hẳn.
+    ve_cu = False
+    for lan in range(3):
+        rs = run(["git", "reset", "--hard", a.old_sha])
+        head = _head_hien_tai()
+        ve_cu = rs.returncode == 0 and head.startswith(a.old_sha[:7])
+        if ve_cu:
+            break
+        time.sleep(3)                        # tệp còn bị giữ (trình quét vi-rút, tiến trình chưa tắt hẳn) hoặc khoá git sót lại
+        _go_khoa_git(5)
+    if not ve_cu:
         # Reset trượt là chuyện NẶNG NHẤT ở đây: mã nguồn vẫn là bản mới đang hỏng, nên bật
         # lại bao nhiêu lần cũng hỏng y như vậy. Phải nói thẳng, kèm lệnh chữa.
         hong.append(_chu(f"lùi mã nguồn KHÔNG thành (git reset rc={rs.returncode}, "
@@ -1216,15 +1309,13 @@ def main():
                          f"rolling back the code FAILED (git reset rc={rs.returncode}, "
                          f"HEAD={head[:7] or '?'}). The code is still the broken new version. "
                          f"Run by hand: git reset --hard {a.old_sha[:12]}"))
-
+    _tra_lai_tep_da_cat(DANG.get("da_cat") or [])
     # Reset xóa cả sửa đổi đã áp trên bản mới; áp lại từ bản sao nếu đã về commit cũ.
+    stash_restored = False
     if stash_oid:
-        stash_restored = False
-        if rs.returncode == 0 and head.startswith(a.old_sha[:7]):
+        if ve_cu:
             stash_restored, restore_error = restore_local_changes(stash_oid)
-            if stash_restored:
-                stash_note = ""
-            else:
+            if not stash_restored:
                 stash_note = _chu(f"Chưa khôi phục được sửa đổi sau rollback; bản sao "
                                   f"{stash_oid[:12]} vẫn trong git stash: {restore_error}",
                                   f"Could not restore your changes after rollback; the copy "
@@ -1232,41 +1323,37 @@ def main():
         else:
             stash_note = _chu(f"Bản sao sửa đổi {stash_oid[:12]} vẫn trong git stash.",
                               f"The copy of your changes {stash_oid[:12]} is still in git stash.")
-    put_back_runtime_state(runtime_saved)
+    put_back_runtime_state(DANG.get("runtime"))
 
-    if pip_install().returncode != 0:
+    try:
+        pip_ok = pip_install().returncode == 0
+    except Exception as e:  # noqa: BLE001 - thư viện cũ thường vẫn dùng được, cứ bật lên đã
+        log(f"pip: {type(e).__name__}: {e}")
+        pip_ok = False
+    if not pip_ok:
         hong.append(_chu("cài lại thư viện cho bản cũ thất bại - kiểm tra mạng rồi chạy lại: "
                          "pip install -r requirements.txt",
                          "reinstalling libraries for the old version failed - check the network, then run: "
                          "pip install -r requirements.txt"))
 
-    # Bản mới có thể đang chạy dở (lên tiến trình nhưng /health đỏ) → dừng hẳn trước khi
-    # bật bản cũ, kẻo nohup bind trùng cổng. Windows/systemd dừng lại cũng vô hại.
-    stop_server(mode, 0, a.port)
-    time.sleep(2)
     start_server(mode, a.port)
-    if poll_health(a.port, 90):
-        if stash_oid and stash_restored:
-            if drop_update_stash(stash_oid, stash_restored):
-                us.write_state({"stashed": False})
-            else:
-                stash_note = _chu(f"Bản sao sửa đổi {stash_oid[:12]} vẫn trong git stash.",
-                                  f"The copy of your changes {stash_oid[:12]} is still in git stash.")
+    if poll_health(a.port, 90, mark_server_logs()):
+        if stash_oid and stash_restored and drop_update_stash(stash_oid, stash_restored):
+            us.write_state({"stashed": False, "stash_oid": None})
         if stash_note:
             us.write_state({"phase": "error", "result": "rollback_failed",
                             "error": _chu("Bản cũ đã chạy lại nhưng ", "The old version is running again, but ") + stash_note,
                             "finished_at": _now()})
             return 1
-        us.write_state({"phase": "done", "result": "rolled_back",
-                        "error": (_chu(f"Bản mới không khởi động được ({cause}), đã tự quay về bản cũ.",
-                                       f"The new version did not start ({cause}), so TISA BOT rolled back to the old one.")
-                                  if cause else
-                                  _chu("Bản mới lỗi, đã tự quay về bản cũ.",
-                                       "The new version failed, so TISA BOT rolled back to the old one.")),
-                        "finished_at": _now()})
+        vi, en = vi_sao or (("Bản mới không chạy được", "The new version did not run") if cause else ("Bản mới lỗi", "The new version failed"))
+        duoi = f" ({cause})" if cause else ""
+        us.write_state({"phase": "done", "result": "rolled_back", "finished_at": _now(),
+                        "error": _chu(f"{vi}{duoi}, đã tự quay về bản cũ. Dữ liệu giữ nguyên.",
+                                      f"{en}{duoi}, so TISA BOT went back to the old one. Your data is kept.")})
+        log("Đã quay về bản cũ, TISA BOT chạy lại.")
         return 0
 
-    if pip_moi.returncode != 0:
+    if (DANG.get("pip") or 0) != 0:
         hong.append(_chu("bản mới cũng không cài nổi thư viện, nên nhiều khả năng lỗi nằm ở môi "
                          "trường chứ không ở mã nguồn",
                          "the new version could not install its libraries either, so the problem is "
@@ -1286,6 +1373,127 @@ def main():
                                       "server still does not start - most likely another process holds the port."))),
                     "finished_at": _now()})
     return 1
+
+
+def _hoan_tat(a, mode):
+    """Lượt trước bị ngắt giữa chừng (tắt máy, mất điện): tisa_tu_lui.py gọi lúc TISA BOT bật lại. Bản mới đã cài xong và chạy yên thì nhận,
+    còn lại đều quay về bản cũ."""
+    st = us.read_state() or {}
+    oid = str(st.get("stash_oid") or "")
+    DANG.update(la=True, trang=st.get("trang_truoc") or {}, da_cat=[(x[0], Path(x[1])) for x in st.get("da_cat") or []],
+                stash=oid if oid and st.get("stashed") and run(["git", "cat-file", "-e", oid]).returncode == 0 else "")
+    log(f"Lượt cập nhật trước bị ngắt ở bước {st.get('phase')}: thu xếp cho xong.")
+    if st.get("phase") in ("restarting", "health_check") and poll_health(a.port, 90) and chay_yen(a.port, DANG["trang"])[0]:
+        ban = read_current_version()
+        if us.update_outcome(True, ban, a.old_version, a.target or None) == "success":
+            us.record_boot_version(ban)
+            # Không biết chắc phần sửa riêng đã áp lại chưa nên để nguyên bản sao trong git stash, không tự xoá.
+            us.write_state({"phase": "done", "result": "success", "error": None, "finished_at": _now(),
+                            "note": _chu(f"Bản sao phần sửa riêng vẫn trong git stash ({DANG['stash'][:12]}).",
+                                         f"The copy of your own edits is still in git stash ({DANG['stash'][:12]}).") if DANG["stash"] else None})
+            log(f"Bản mới {ban} đã cài xong và chạy yên.")
+            return 0
+    return _quay_ve(a, mode, vi_sao=("Máy tắt giữa lúc cập nhật", "The computer went off during the update"))
+
+
+# ─── Nhịp: còn tệp này mà không ai ghi nữa nghĩa là bộ cập nhật đã bị ngắt giữa chừng (xem tisa_tu_lui.py) ───
+TEP_NHIP = us.STATE_DIR / "update_nhip"
+O_TRONG_TOI_THIEU = 300 * 1048576
+
+
+def _o_trong():
+    try:
+        return shutil.disk_usage(ROOT).free
+    except OSError:
+        return O_TRONG_TOI_THIEU
+
+
+def _dap_nhip():
+    def chay():
+        while DANG.get("nhip"):
+            try:
+                TEP_NHIP.write_text(str(time.time()), encoding="utf-8")
+            except OSError:
+                pass
+            time.sleep(2)
+    DANG["nhip"] = True
+    threading.Thread(target=chay, daemon=True).start()
+
+
+def _thoi_nhip():
+    DANG["nhip"] = False
+    time.sleep(.1)
+    for _ in range(5):
+        try:
+            TEP_NHIP.unlink()
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(.5)
+
+
+def _an_toan(a, mode, viec):
+    """Chạy một lượt; gặp lỗi lạ ở bất kỳ bước nào cũng đưa máy về bản cũ, không để TISA BOT nằm tắt."""
+    _dap_nhip()
+    try:
+        try:
+            return viec(a, mode)
+        except Exception as e:  # noqa: BLE001
+            log("Lỗi lạ khi cập nhật:\n" + traceback.format_exc())
+            DANG["la"] = True
+            return _quay_ve(a, mode, f"{type(e).__name__}: {e}"[:200], vi_sao=("Cập nhật gặp lỗi", "The update hit an error"))
+    except Exception as e:  # noqa: BLE001 - quay về cũng gặp lỗi lạ: ít nhất bật TISA BOT lên
+        log("Lỗi lạ khi quay về bản cũ:\n" + traceback.format_exc())
+        try:
+            start_server(mode, a.port)
+        except Exception as e2:  # noqa: BLE001
+            log(f"Không bật lại được: {e2}")
+        us.write_state({"phase": "error", "result": "rollback_failed", "finished_at": _now(), "error": _chu(
+            f"Cập nhật gặp lỗi và chưa quay về bản cũ trọn vẹn ({type(e).__name__}: {e}). Mở tisaagent.com/cap-nhat và làm theo một lệnh ở đó.",
+            f"The update hit an error and could not go back completely ({type(e).__name__}: {e}). Open tisaagent.com/cap-nhat and run the one command there.")})
+        return 1
+    finally:
+        _thoi_nhip()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--old-sha", default="")
+    ap.add_argument("--old-version", default="")
+    ap.add_argument("--target", default="")
+    ap.add_argument("--port", default=os.getenv("TISA_PORT", "7777"))
+    ap.add_argument("--server-pid", type=int, default=0,
+                    help="PID server đang chạy (để chế độ nohup kill đúng tiến trình)")
+    ap.add_argument("--systemd-worker", action="store_true",
+                    help="Updater đã được tách khỏi cgroup của TISA BOT")
+    ap.add_argument("--restart-by-signal", action="store_true",
+                    help="Worker under the user's systemd: restart the service by signal, not systemctl")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--tu-ban-moi", action="store_true",
+                    help="Đang chạy bản updater lấy từ bản phát hành (không tự làm mới thêm lần nữa)")
+    ap.add_argument("--hoan-tat", action="store_true",
+                    help="Lượt cập nhật trước bị ngắt giữa chừng (tắt máy, mất điện): thu xếp cho xong")
+    a = ap.parse_args()
+
+    if a.dry_run:
+        remote, branch = release_source()
+        print(f"PLAN: stop -> fetch({remote}/{branch}) + merge(stash nếu bẩn) "
+              f"-> pip -> start -> health({a.port}) "
+              f"-> rollback(reset {a.old_sha or '?'}) nếu không lên")
+        return 0
+
+    mode = service_mode()
+    if mode == "systemd" and not a.systemd_worker:
+        return 0 if _launch_systemd_worker(a) else 1
+    if mode == "systemd" and a.restart_by_signal:
+        mode = "systemd-signal"
+
+    if not a.tu_ban_moi and not a.hoan_tat:
+        rc_moi = _chay_updater_ban_moi()
+        if rc_moi is not None:
+            return rc_moi
+
+    return _an_toan(a, mode, _hoan_tat if a.hoan_tat else _cap_nhat)
 
 
 if __name__ == "__main__":

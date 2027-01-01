@@ -21,16 +21,16 @@
       "Quay lại TISA BOT, tab <b>Kết nối</b>, ở thẻ <b>Facebook / Meta</b> bấm <b>Tôi đã có mã</b>, dán mã tài khoản và mã truy cập, bấm <b>Lưu và kiểm tra</b>. Thấy <b>● Nối được</b> là xong.",
       "Muốn bật tắt, đổi ngân sách: chỉ cần ra lệnh trong chat hoặc bấm nút trong bảng, làm ngay, không cần công tắc hay mã."],
       luu_y: "Báo thiếu quyền thì kiểm tra lại bước 5 và bước 7. Mã hết hạn thì tạo mã mới ở bước 7 rồi nhập lại." },
-    facebook_mcp: { ten: "Facebook: nối Meta Ads MCP chính chủ (không cần tự tạo mã)", nen: "facebook", thoi_gian: "khoảng 5 phút", buoc: [
-      "Bấm <b>Mở trang Kết nối</b> ở cuối khung Nền tảng quảng cáo (hoặc vào menu <b>Kết nối</b> bên trái).",
-      "Tìm thẻ <b>Meta Ads</b> (MCP chính chủ của Meta), bấm <b>Kết nối</b> hoặc <b>Cài</b>.",
-      "Cửa sổ đăng nhập Facebook mở ra. Đăng nhập, chọn doanh nghiệp và tài khoản quảng cáo cho phép TISA BOT truy cập, bấm <b>Cho phép</b>.",
-      "Quay lại, thẻ hiện đèn xanh. Trang này tự nhận trong khoảng 15 giây (hiện ở thẻ Facebook / Meta).",
-      "Dùng: hỏi trợ lý bằng tiếng Việt ở ô <b>Hỏi trợ lý</b> trên tab Tổng quan. Kết nối này mặc định chỉ đọc số liệu; việc tạo, bật quảng cáo luôn chờ anh duyệt."],
-      luu_y: "TISA BOT chưa kiểm chứng trọn đường nối này với mọi tài khoản. Nếu bấm Kết nối vẫn báo lỗi thì dùng cách API ở trên, hoặc bấm Nhờ TISA BOT làm giúp." },
+    facebook_mcp: { ten: "Facebook: nối qua tài khoản Claude (không cần tự tạo mã)", nen: "facebook", thoi_gian: "khoảng 5 phút", buoc: [
+      "Meta chỉ cho một số ứng dụng AI đăng nhập thẳng, trong đó có Claude. Vì vậy thêm Facebook Ads vào tài khoản Claude, rồi TISA BOT dùng qua gói Claude đó. Cần gói Claude Pro hoặc Max và TISA BOT đang chạy bằng gói này.",
+      "Vào menu <b>Kết nối &gt; Nối công cụ</b>, bấm thẻ <b>Facebook Ads</b>, bấm <b>Mở Claude</b>. Trang Claude hiện sẵn tên và địa chỉ, bấm <b>Add</b> rồi <b>Connect</b>.",
+      "Đăng nhập Facebook có quyền chạy quảng cáo, chọn Trang và doanh nghiệp, bấm lưu.",
+      "Quay lại thẻ Facebook Ads, bấm <b>Kiểm tra</b>. Hiện <b>Đã nối</b> là xong. Làm được trọn trên điện thoại.",
+      "Dùng: hỏi trợ lý bằng tiếng Việt ở ô <b>Hỏi trợ lý</b> trên tab Tổng quan. Quảng cáo mới tạo ở trạng thái tạm dừng, anh bảo bật mới chạy."],
+      luu_y: "Một số tài khoản quảng cáo Meta chưa mở cho cách này, nối lại cũng không được. Khi đó dùng cách mã truy cập ở trên." },
     mcp_khac: { ten: "Nối một kết nối MCP quảng cáo khác (TikTok, Google Ads, công cụ riêng)", nen: "facebook", thoi_gian: "khoảng 5 đến 10 phút", buoc: [
       "Bấm <b>Mở trang Kết nối</b> ở cuối khung Nền tảng quảng cáo (hoặc vào menu <b>Kết nối</b> bên trái TISA BOT).",
-      "Tìm trong danh mục kết nối nền tảng quảng cáo anh dùng (ví dụ TikTok Ads, Google Ads). Thấy thẻ phù hợp thì bấm <b>Kết nối</b> và đăng nhập khi được hỏi.",
+      "TikTok Ads: vào menu <b>Kết nối &gt; Nối công cụ</b>, thẻ <b>TikTok Ads</b>, bấm đăng nhập là xong, không phải chờ duyệt ứng dụng. Nền tảng khác thì tìm trong danh mục, thấy thẻ phù hợp bấm <b>Kết nối</b> và đăng nhập khi được hỏi.",
       "Không thấy thẻ phù hợp: bấm <b>Thêm kết nối riêng</b>, dán địa chỉ MCP (dạng https://...) mà nhà cung cấp đưa cho anh, đặt tên dễ nhớ rồi lưu.",
       "Bật kết nối, chờ đèn xanh <b>Nối được</b>. Trang này tự nhận trong khoảng 15 giây, hiện ở thẻ nền tảng tương ứng.",
       "Nên chọn quyền <b>chỉ đọc</b> trước. Khi cần tạo hoặc sửa quảng cáo thì nâng quyền sau, và luôn kiểm tra kỹ rồi mới duyệt."],
@@ -142,10 +142,10 @@
       quyen: "ads_read; chỉ thêm ads_management khi anh nói muốn bật, tắt, đổi ngân sách"
     },
     facebook_mcp: {
-      muc_tieu: "nối kết nối Meta Ads MCP chính chủ vào TISA BOT (không cần tự tạo mã)",
-      claude: ["Mở trang Kết nối trong TISA BOT (menu Kết nối bên trái)", "Tìm thẻ Meta Ads, bấm Kết nối hoặc Cài", "Theo dõi cửa sổ đăng nhập Facebook mở ra và báo cho anh"],
-      anh: ["ĐĂNG NHẬP Facebook trong cửa sổ hiện ra (mật khẩu, mã xác thực 2 lớp)", "CHỌN doanh nghiệp và tài khoản quảng cáo cho phép TISA BOT truy cập", "TỰ bấm nút Cho phép (Allow) ở màn hình xin quyền. AI không bấm đồng ý quyền thay anh"],
-      quyen: "chỉ đọc số liệu"
+      muc_tieu: "nối Facebook Ads vào TISA BOT qua tài khoản Claude của anh (không cần tự tạo mã)",
+      claude: ["Kiểm tra TISA BOT đang trả lời bằng gói Claude đăng nhập, không phải khoá API", "Chỉ anh mở menu Kết nối > Nối công cụ > thẻ Facebook Ads > Mở Claude. Không thêm https://mcp.facebook.com/ads vào trang Ứng dụng, API vì Meta chặn đường đó", "Anh báo xong thì hỏi thử danh sách tài khoản quảng cáo bằng công cụ của Meta"],
+      anh: ["BẤM Add rồi Connect ở trang Claude, đúng tài khoản Claude đang dùng ở TISA BOT", "ĐĂNG NHẬP Facebook (mật khẩu, mã xác thực 2 lớp), CHỌN Trang và doanh nghiệp, TỰ bấm lưu"],
+      quyen: "theo các quyền Meta hiện ra, anh tự chọn"
     },
     mcp_khac: {
       muc_tieu: "nối một kết nối MCP quảng cáo khác (TikTok Ads, Google Ads hoặc công cụ riêng) vào TISA BOT",
