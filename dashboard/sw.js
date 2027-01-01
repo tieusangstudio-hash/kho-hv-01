@@ -13,9 +13,57 @@
    (/static/i18n/*.json) vẫn LUÔN hỏi máy chủ trước và dùng bản mới. Chỉ khi máy chủ không trả lời được (mất mạng, 502,
    503, 504, 520-530) mới đưa ra bản tốt gần nhất đã thấy, để người dùng thấy TISA BOT kèm dải "Đang kết nối lại" thay cho
    trang lỗi. Bản đó có thể cũ hơn máy chủ: freshness.js hỏi phiên bản ngay khi máy chủ lên lại và tải lại trang khi
-   lệch. Mọi yêu cầu khác service worker không đụng tới, nên lý do "không cache" ở trên vẫn nguyên. */
+   lệch. Mọi yêu cầu khác service worker không đụng tới, nên lý do "không cache" ở trên vẫn nguyên.
+
+   V6.44: trình duyệt mới vào lần đầu thì chưa có bản nào để đưa ra, tải lại đúng lúc đó vẫn lòi trang lỗi của Cloudflare
+   (chủ gặp 01/01/2027 trên VPS: "Error 1033"). Khi ấy đưa màn chờ vẽ sẵn ngay trong tệp này, tự vào lại khi máy chủ lên. */
 const KHO = "tisa-khung-v1";
 const tam = (s) => s === 502 || s === 503 || s === 504 || (s >= 520 && s <= 530);
+
+/* Màn chờ: không tải thêm tệp nào vì lúc này máy chủ không trả lời. Hỏi /health, đủ hai lần liền đều được mới tải lại. */
+const MAN_CHO = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TISA BOT</title><style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f7fc;color:#14224d;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:420px;text-align:center}
+.q{width:46px;height:46px;margin:0 auto 22px;border-radius:50%;border:4px solid rgba(255,107,53,.22);border-top-color:#ff6b35;animation:q 1s linear infinite}
+@keyframes q{to{transform:rotate(360deg)}}
+h1{font-size:22px;line-height:1.3;margin:0 0 10px}p{margin:0 0 8px;opacity:.82}
+button{margin-top:16px;min-height:46px;padding:0 22px;border:0;border-radius:12px;background:#c2410c;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+button:focus-visible{outline:3px solid #14224d;outline-offset:3px}
+@media (prefers-color-scheme:dark){body{background:#0f1730;color:#eef2ff}button:focus-visible{outline-color:#fff}}
+@media (prefers-reduced-motion:reduce){.q{animation-duration:6s}}
+</style></head><body><main id="tisaCho" role="status" aria-live="polite"><div class="q" aria-hidden="true"></div>
+<h1 id="t"></h1><p id="m"></p><button id="b" type="button" hidden></button></main><script>
+(function () {
+  var nn = ""; try { nn = localStorage.getItem("tisa.ui_lang") || ""; } catch (e) {}
+  var vi = (nn || navigator.language || "vi").toLowerCase().indexOf("vi") === 0;
+  var C = vi ? { t: "TISA BOT đang khởi động lại", m: "Trang tự mở lại khi xong, thường trong khoảng một phút. Anh/chị không cần bấm gì.",
+      tl: "Chưa vào được TISA BOT", lau: "Lâu hơn bình thường. Nếu TISA BOT cài trên VPS, xem VPS còn bật không. Nếu cài trên máy tính, mở lại TISA BOT trên máy đó.",
+      tm: "Chưa có mạng", mang: "Thiết bị này đang mất mạng. Có mạng lại thì trang tự mở.", b: "Thử lại" }
+    : { t: "TISA BOT is restarting", m: "This page opens again by itself, usually within a minute. You do not need to do anything.",
+      tl: "TISA BOT is not answering", lau: "This is taking longer than usual. If TISA BOT runs on a VPS, check that the VPS is on. If it runs on a computer, open TISA BOT there again.",
+      tm: "No internet connection", mang: "This device is offline. The page opens again once you are back online.", b: "Try again" };
+  var $ = function (i) { return document.getElementById(i); }, dau = Date.now(), dat = 0, cu = "";
+  if (!vi) document.documentElement.lang = "en";
+  $("b").textContent = C.b; $("b").onclick = function () { location.reload(); };
+  function ve() {
+    var mat = navigator.onLine === false, lau = Date.now() - dau > 120000, chu = mat ? C.mang : lau ? C.lau : C.m;
+    if (chu !== cu) { cu = chu; $("t").textContent = mat ? C.tm : lau ? C.tl : C.t; $("m").textContent = chu; }
+    $("b").hidden = !lau;
+  }
+  function hoi() {
+    var h = new AbortController(), g = setTimeout(function () { h.abort(); }, 8000);
+    fetch("/health", { cache: "no-store", signal: h.signal }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      clearTimeout(g); dat = d && d.status === "ok" ? dat + 1 : 0;
+      if (dat >= 2) { location.reload(); return; }
+      ve(); setTimeout(hoi, dat ? 700 : 2000);
+    });
+  }
+  ve(); hoi();
+})();
+</script></body></html>`;
+const manCho = () => new Response(MAN_CHO, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5" } });
 
 function khoaKhung(req) {
   if (req.method !== "GET") return "";
@@ -44,11 +92,16 @@ self.addEventListener("fetch", (event) => {
         await kho.put(khoa, r.clone()).catch(() => {});
         return r;
       }
-      if (tam(r.status)) { const cu = await caches.match(khoa); if (cu) return cu; }
+      if (tam(r.status)) {
+        const cu = await caches.match(khoa);
+        if (cu) return cu;
+        if (event.request.mode === "navigate") return manCho();
+      }
       return r;
     } catch (loi) {
       const cu = await caches.match(khoa);
       if (cu) return cu;
+      if (event.request.mode === "navigate") return manCho();
       throw loi;
     }
   })());
