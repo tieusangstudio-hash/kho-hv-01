@@ -294,9 +294,9 @@ def trang_thai_cong_cu(co_nghe_chung: bool = False) -> dict:
             "nghe_cai": _nghe_cai()}
 
 
-def _pip(goi: List[str]) -> str:
-    """Cài gói vào chính Python đang chạy TISA BOT. Trả "" nếu được, ngược lại là lỗi."""
-    lenh = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "-q", "--upgrade"] + goi
+def _pip(goi: List[str], truoc: Optional[List[str]] = None) -> str:
+    """Cài gói vào chính Python đang chạy TISA BOT. Trả "" nếu được, ngược lại là lỗi. `truoc`: lệnh đứng trước, vd. nice để nhường máy."""
+    lenh = (truoc or []) + [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "-q", "--upgrade"] + goi
     _PIP["dang"] += 1
     try:
         r = subprocess.run(lenh, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800, **_an_cua_so())
@@ -336,10 +336,9 @@ def cai_cong_cu_nen(ids: List[str]) -> None:
             if any(x["id"] == "nghe" for x in can):
                 _cc["buoc"] = "Đang cài bộ nghe offline (khoảng 1 GB, chạy tiếp ở nền)"
                 try:
-                    import optional_tools  # type: ignore
-                    r = optional_tools.bat_dau_cai("local_ear")
-                    if not r.get("ok"):
-                        _cc["loi"] = "Bộ nghe offline: " + str(r.get("error") or "chưa cài được")
+                    import tisa_do_nghe  # type: ignore
+                    # (V6.33) Luồng này không có vòng asyncio nên gọi optional_tools.bat_dau_cai ở đây là lỗi ngay, trước giờ bấm cài bộ nghe không được.
+                    threading.Thread(target=tisa_do_nghe._doi_cong_cu, args=("local_ear", 3600), daemon=True, name="tisa-cai-bo-nghe").start()
                 except Exception as e:  # noqa: BLE001
                     _cc["loi"] = "Máy này chưa cài được bộ nghe offline: %s" % e
             con = trang_thai_cong_cu()["thieu"]

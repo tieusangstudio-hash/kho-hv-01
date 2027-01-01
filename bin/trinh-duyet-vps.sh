@@ -17,8 +17,16 @@ if command -v apt-get >/dev/null 2>&1; then
     if apt-cache show "${g}t64" >/dev/null 2>&1; then cac="$cac ${g}t64"
     elif apt-cache show "$g" >/dev/null 2>&1; then cac="$cac $g"; fi
   done
+  # VPS mới thuê hay tự cập nhật đúng lúc này: thử lại một lần. Vẫn vướng thì cài từng gói, một gói hỏng không kéo theo cả loạt.
   # shellcheck disable=SC2086
-  goi install -y -qq --no-install-recommends $cac >/dev/null || { echo "Chưa cài đủ thư viện. Đợi vài phút (VPS mới hay tự cập nhật) rồi chạy lại đúng lệnh này."; exit 1; }
+  if ! goi install -y -qq --no-install-recommends $cac >/dev/null 2>&1; then
+    sleep 15; goi update -qq >/dev/null 2>&1 || true
+    if ! goi install -y -qq --no-install-recommends $cac >/dev/null 2>&1; then
+      hong=""
+      for g in $cac; do goi install -y -qq --no-install-recommends "$g" >/dev/null 2>&1 || hong="$hong $g"; done
+      [ -z "$hong" ] || { echo "Chưa cài được:$hong. TISA BOT sẽ tự lấy phần còn thiếu khi chạy."; exit 1; }
+    fi
+  fi
 elif command -v dnf >/dev/null 2>&1; then
   dnf install -y -q nss nspr dbus-libs libxkbcommon libXcomposite libXdamage libXfixes libXrandr mesa-libgbm pango cairo atk at-spi2-atk at-spi2-core cups-libs \
     libdrm alsa-lib liberation-fonts google-noto-sans-fonts google-noto-emoji-color-fonts >/dev/null || { echo "Chưa cài đủ thư viện cho trình duyệt."; exit 1; }

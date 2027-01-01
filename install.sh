@@ -166,7 +166,11 @@ ok "$("$PYTHON_BIN" --version) ($PYTHON_BIN)"
 # --- 2. system deps: git, ripgrep, ffmpeg (best-effort) ---
 log "Installing system deps (git, ripgrep, ffmpeg)..."
 if command -v apt-get >/dev/null 2>&1; then
-  $SUDO apt-get install -y git ripgrep ffmpeg curl >/dev/null 2>&1 || warn "some deps skipped"
+  # One package at a time when the batch fails: a broken one must not take ffmpeg (video export) down with it.
+  $SUDO apt-get -o DPkg::Lock::Timeout=300 install -y git ripgrep ffmpeg curl >/dev/null 2>&1 || {
+    for p in git ripgrep ffmpeg curl; do
+      $SUDO apt-get -o DPkg::Lock::Timeout=300 install -y "$p" >/dev/null 2>&1 || warn "$p skipped (TISA BOT fills in what it needs by itself)"
+    done; }
 elif command -v dnf >/dev/null 2>&1; then
   $SUDO dnf install -y git ripgrep ffmpeg curl >/dev/null 2>&1 || warn "some deps skipped"
 elif command -v brew >/dev/null 2>&1; then
@@ -175,11 +179,12 @@ fi
 
 # --- 2b. Trình duyệt ngầm trên VPS (V6.28) ---
 # VPS không có Google Chrome. TISA BOT tự tải trình duyệt riêng về lúc khởi động, còn thư viện hệ thống và phông chữ cho nó thì cần quyền root:
-# cài luôn ở đây để cài xong là bấm nút Trình duyệt dùng được ngay. Hỏng thì vẫn cài tiếp, khung Trình duyệt sẽ chỉ đúng một lệnh để làm sau.
+# cài luôn ở đây để cài xong là bấm nút Trình duyệt dùng được ngay. Hỏng thì vẫn cài tiếp: từ V6.33 TISA BOT tự lấy phần còn thiếu, không cần quyền root.
+# Trình duyệt, bộ dựng video, bộ nghe làm phụ đề (hơn 1 GB) không tải ở đây để người dùng khỏi đợi: TISA BOT tải ngầm ngay khi chạy (server/tisa_do_nghe.py).
 if [ "$(uname -s)" = "Linux" ] && [ -f "$APP_DIR/bin/trinh-duyet-vps.sh" ] && ! command -v google-chrome >/dev/null 2>&1 \
    && { [ "$(id -u)" -eq 0 ] || [ -n "$SUDO" ]; }; then
   log "Installing libraries and fonts for the built-in browser..."
-  $SUDO bash "$APP_DIR/bin/trinh-duyet-vps.sh" >/dev/null 2>&1 && ok "Built-in browser: ready" || warn "browser libraries skipped"
+  $SUDO bash "$APP_DIR/bin/trinh-duyet-vps.sh" >/dev/null 2>&1 && ok "Built-in browser: libraries ready" || warn "some browser libraries are missing, TISA BOT will fetch them by itself"
 fi
 
 # --- 3. Node.js 22 LTS (system pkg -> nodejs.org tarball fallback) ---

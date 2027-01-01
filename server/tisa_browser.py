@@ -1335,6 +1335,12 @@ def thieu_thu_vien(exe: str) -> str:
         return ""
 
 
+def _loi_thu_vien(loi: str) -> dict:
+    """VPS chưa tự cài được thư viện (mất mạng, ổ đầy, hệ điều hành lạ): nút Thử lại đi trước, lệnh tay chỉ là đường cuối, khung gập lại."""
+    return {"ok": False, "ten": "Chưa cài xong thư viện cho trình duyệt", "lenh": lenh_cai_thu_vien(),
+            "loi": (loi.rstrip(". ") + ". " if loi else "") + "TISA BOT sẽ tự thử lại. Anh/chị cũng có thể bấm Thử lại sau vài phút."}
+
+
 _KHOA_THU_VIEN = threading.Lock()
 
 
@@ -1375,9 +1381,10 @@ async def chuan_bi(bao) -> dict:
     thieu = await asyncio.to_thread(thieu_thu_vien, exe)
     if thieu:
         await bao({"ten": "Đang cài thư viện cho trình duyệt ngầm", "chu": "Chỉ làm một lần, khoảng 1 phút.", "phan_tram": 0})
-        if not await asyncio.to_thread(_cai_thu_vien_ngay) or await asyncio.to_thread(thieu_thu_vien, exe):
-            return {"ok": False, "ten": "VPS còn thiếu một bước", "lenh": lenh_cai_thu_vien(),
-                    "loi": "VPS chưa có vài thư viện mà trình duyệt cần. Anh mở cửa sổ dòng lệnh của VPS, dán lệnh dưới đây rồi Enter, chỉ làm một lần."}
+        import tisa_do_nghe as DN       # (V6.33) không cần quyền quản trị của VPS, không bắt ai dán lệnh
+        loi = await asyncio.to_thread(DN.cai_thu_vien)
+        if loi or await asyncio.to_thread(thieu_thu_vien, exe):
+            return _loi_thu_vien(loi)
     return {"ok": True}
 
 
@@ -1496,7 +1503,7 @@ async def mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> d
         return await _mo_trinh_duyet(url, x["id"], hien)
 
 
-async def _mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> dict:
+async def _mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False, _lai: bool = False) -> dict:
     """Mở cửa sổ của MỘT trình duyệt (mỗi trình duyệt một hồ sơ và một cổng riêng). Đã mở thì đưa lên trước, có url thì mở thêm tab.
     (V4.59) Trình duyệt bật "chạy ngầm" (cờ ngam) thì bật không cửa sổ; hien=True (anh bấm Mở để đăng nhập) thì vẫn hiện cửa sổ."""
     x = tim_ho_so(hoso) if hoso else next((y for y in ds_ho_so() if y["id"] == _hs()), None)
@@ -1574,7 +1581,11 @@ async def _mo_trinh_duyet(url: str = "", hoso: str = "", hien: bool = False) -> 
                 return {"ok": False, "loi": "Không mở được trình duyệt: %s" % e}
     thieu = await asyncio.to_thread(thieu_thu_vien, exe)
     if thieu:
-        return {"ok": False, "ten": "VPS còn thiếu một bước", "lenh": lenh_cai_thu_vien(), "loi": "VPS chưa có thư viện mà trình duyệt cần (%s). Chạy một lần trên VPS: %s" % (thieu, lenh_cai_thu_vien())}
+        import tisa_do_nghe as DN
+        loi = "" if _lai else await asyncio.to_thread(DN.cai_thu_vien)
+        if not _lai and not loi and not await asyncio.to_thread(thieu_thu_vien, exe):
+            return await _mo_trinh_duyet(url, hoso, hien, True)       # vừa có đủ thư viện: bật lại một lần, AI khỏi phải hỏi người dùng
+        return _loi_thu_vien(loi or "VPS chưa có thư viện mà trình duyệt cần (%s)" % thieu)
     if tien_trinh.poll() is not None:
         return {"ok": False, "loi": "Cửa sổ Chrome của trình duyệt \"%s\" đang mở sẵn theo cách TISA không điều khiển được. Anh đóng hết các cửa sổ Chrome đó (hoặc khởi động lại máy) rồi chạy lại." % _ten_hs(hoso)}
     return {"ok": False, "loi": "Trình duyệt chưa sẵn sàng. Máy có màn hình không? Thử bấm Mở trình duyệt lại."}

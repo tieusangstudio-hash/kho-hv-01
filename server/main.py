@@ -41911,6 +41911,14 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhieu_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
+# ---- Bộ TISA: VPS tự có đủ công cụ, trình duyệt và bộ dựng video, không phải gõ lệnh (server/tisa_do_nghe.py, V6.33) ----
+try:
+    import tisa_do_nghe
+    tisa_do_nghe.gan(app, chu=_coach_chu)
+except Exception as e:      # noqa: BLE001
+    print(f"[tisa_do_nghe] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 # ---- Bộ TISA: "Cài VPS giúp tôi", TISA BOT tự vào VPS vừa thuê và cài hết (server/tisa_cai_vps.py, trang /tisa-cai-vps/, V6.10) ----
 try:
     import tisa_cai_vps
