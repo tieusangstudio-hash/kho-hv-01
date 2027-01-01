@@ -51,7 +51,7 @@ async function layGoi(ten) {
 // VPS (Linux không màn hình): nhường máy cho TISA BOT; máy nhỏ vẽ từng khung một để không hết bộ nhớ.
 const vps = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
 if (vps) { try { os.setPriority(10); } catch { /* không được phép thì giữ như thường */ } }
-const nhanh = Number(process.env.TISA_LUONG || 0) || (vps && (os.totalmem() < 6 * 1024 ** 3 || os.cpus().length <= 2) ? 1 : undefined);
+const nhanh = Number(process.env.TISA_LUONG || 0) || (vps && (Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity) < 6 * 1024 ** 3 || os.cpus().length <= 2) ? 1 : undefined);
 let loi = 0;
 async function ve1(v, giay) {
   const serveUrl = await layGoi(v.goi);
