@@ -34,7 +34,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set lowercase image name
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+        # VPS đã cài kéo image theo đúng tên tisa-bot. Kho này có thể đổi tên, nên nhận ra nó bằng số hiệu (không đổi theo tên);
+        # kho khác chạy cùng tệp này (tisa-agent) vẫn ra image mang tên của nó, không đè lên image của học viên.
+        run: |
+          image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          [ "$GITHUB_REPOSITORY_ID" != "1445650424" ] || image="ghcr.io/tieusangstudio-hash/tisa-bot"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
 
       - name: Read app version
         run: |
