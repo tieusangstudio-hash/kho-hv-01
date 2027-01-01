@@ -34,6 +34,7 @@ from fastapi import Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 import config as cfgmod
+import tisa_do_nghe
 import tisa_web_noi_crm as NC
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -158,6 +159,9 @@ def _moi_truong(node):
     env = dict(os.environ)
     thu_muc = str(Path(node).parent)
     env["PATH"] = thu_muc + os.pathsep + env.get("PATH", "")
+    if tisa_do_nghe.la_may_chu():          # (V6.34) bộ biên dịch đi kèm khung web giữ gần 400 MB dù không ai dùng: nhắc nó trả bộ nhớ sớm
+        env.setdefault("GOMEMLIMIT", "96MiB")
+        env.setdefault("GOGC", "50")
     return env
 
 
@@ -1074,7 +1078,7 @@ def gan(app):
             return
         tt = await asyncio.to_thread(_trang_thai_bo, bo)
         if not tt["crm_chay"]:
-            if tt["dang_khoi_dong"] or _TU_NOI["chay"] >= 3 or not _node()[2]:
+            if tt["dang_khoi_dong"] or _TU_NOI["chay"] >= 3 or tisa_do_nghe.dang_cai() or not _node()[2]:
                 return
             _TU_NOI["chay"] += 1
             kq = await _api_chay(_GiaYeuCau({"bo": bo["id"], "_he_thong": True}))
@@ -1301,7 +1305,7 @@ def gan(app):
         (crm / ".local").mkdir(parents=True, exist_ok=True)
         nhat_ky = open(crm / ".local" / "tisa-chay.log", "w", encoding="utf-8")
         _CHAY[bo["id"]] = subprocess.Popen(
-            [node, "scripts/demo-local.mjs", "--background", "--lead=" + str(_goc(bo) / "lead")], cwd=str(crm), env=env,
+            tisa_do_nghe.nhe() + [node, "scripts/demo-local.mjs", "--background", "--lead=" + str(_goc(bo) / "lead")], cwd=str(crm), env=env,
             stdout=nhat_ky, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         nhat_ky.close()

@@ -442,7 +442,7 @@ class Khung:
         if not t:
             # Ô chat này chưa có tab: mở MỘT tab trống riêng cho ô chat trong trình duyệt ngầm (không có cửa sổ nào hiện ra).
             try:
-                tid = await B._tab_moi("about:blank")
+                tid = await B.mo_lai_trang(self.hs, self.chat) or await B._tab_moi("about:blank")
             except RuntimeError:
                 _VUA_MO[self.chat or ""] = ("", time.time())   # Chrome đã nhận lệnh mở: 30 giây tới không mở thêm
                 raise
@@ -529,7 +529,8 @@ class Khung:
                 await k.gui("Emulation.clearDeviceMetricsOverride", {}, 5)
         except Exception:  # noqa: BLE001
             pass
-        ti = max(1.0, min(self.dpr or 1.0, 1.5))
+        vps = not B.co_man_hinh()          # (V6.34) VPS vẽ và nén hình bằng nhân của máy, không có card: bớt nửa số hình, nét vừa đủ đọc
+        ti = max(1.0, min(self.dpr or 1.0, 1.2 if vps else 1.5))
         mw = int(min(TOI_DA_CANH, max(320, (self.w or 1000) * ti)))
         mh = int(min(TOI_DA_CANH, max(240, (self.h or 800) * ti)))
         try:
@@ -537,7 +538,7 @@ class Khung:
         except Exception:  # noqa: BLE001
             pass
         try:
-            await k.gui("Page.startScreencast", {"format": "jpeg", "quality": CHAT_LUONG, "maxWidth": mw, "maxHeight": mh, "everyNthFrame": 1}, 5)
+            await k.gui("Page.startScreencast", {"format": "jpeg", "quality": CHAT_LUONG, "maxWidth": mw, "maxHeight": mh, "everyNthFrame": 2 if vps else 1}, 5)
         except Exception:  # noqa: BLE001
             pass
         self.luc_khung = 0.0
@@ -886,6 +887,7 @@ def gan(app) -> None:
         if not kh.dang_cho:
             await gui_len({"t": "san_sang", "ten": B._ten_hs(hs), "hoso": hs, "ngoai": bool(B._ngoai(hs))})
         cac_vong = [asyncio.create_task(kh.vong_gui()), asyncio.create_task(kh.vong_tab())]
+        B.NGUOI_XEM[id(kh)] = kh
         try:
             while True:
                 m = await ws.receive_text()
@@ -906,6 +908,8 @@ def gan(app) -> None:
         except Exception:  # noqa: BLE001 - anh đóng khung / mất mạng
             pass
         finally:
+            B.NGUOI_XEM.pop(id(kh), None)
+            B._DUNG.setdefault(B._cong(kh.hs), [0, 0.0])[1] = time.time()          # tính giờ nghỉ từ lúc đóng khung
             for v in cac_vong:
                 v.cancel()
             await kh.dong()

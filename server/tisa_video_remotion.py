@@ -290,7 +290,10 @@ def _chay_lenh(jid: str, args: List[str], *, cwd: Optional[str] = None, env: Opt
                cho_toi_da: int = 3600) -> str:
     if doc(jid).get("huy"):
         raise Huy()
-    p = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
+    import tisa_do_nghe
+    if tisa_do_nghe.may_yeu():          # (V6.34) VPS nhỏ: dựng từng lớp một, khỏi hết bộ nhớ giữa chừng
+        env = dict(env or os.environ, PAR_LOP="1", TISA_LOP_CUNG_LUC="1")
+    p = subprocess.Popen(tisa_do_nghe.nhe() + list(args), cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
     _dang.update(id=jid, proc=p)
     ra: List[str] = []
     bd = time.time()

@@ -446,7 +446,7 @@ def doc_giong(viec: List[tuple], giong: dict, t: Path) -> List[Path]:
         ds = [[text, ten, str(t / ("tho-" + out)), mau] for text, out in viec]
         (t / "vieneu.json").write_text(json.dumps(ds, ensure_ascii=False), encoding="utf-8")
         (t / "vieneu_chay.py").write_text(VIENEU_CHAY, encoding="utf-8")
-        r = subprocess.run([py, "-I", str(t / "vieneu_chay.py"), str(t / "vieneu.json")], capture_output=True, text=True, encoding="utf-8", errors="replace",
+        r = subprocess.run(T._truoc_lenh_nang() + [py, "-I", str(t / "vieneu_chay.py"), str(t / "vieneu.json")], capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=120 + 40 * len(ds), cwd=str(t), **T._an_cua_so())
         if r.returncode:
             raise RuntimeError("VieNeu đọc lỗi: " + (r.stderr or "")[-300:])
@@ -513,7 +513,7 @@ def lam_mau_giong(nguon: str, ds_ten: List[str]) -> None:
             ds = [[CAU_MAU, x, str(t / ("tho-" + _ten_mau(nguon, x)))] for x in thieu]
             (t / "vieneu.json").write_text(json.dumps(ds, ensure_ascii=False), encoding="utf-8")
             (t / "vieneu_chay.py").write_text(VIENEU_CHAY, encoding="utf-8")
-            r = subprocess.run([py, "-I", str(t / "vieneu_chay.py"), str(t / "vieneu.json")], capture_output=True, text=True, encoding="utf-8", errors="replace",
+            r = subprocess.run(T._truoc_lenh_nang() + [py, "-I", str(t / "vieneu_chay.py"), str(t / "vieneu.json")], capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=120 + 40 * len(ds), cwd=str(t), **T._an_cua_so())
             if r.returncode:
                 raise RuntimeError("VieNeu đọc lỗi: " + (r.stderr or "")[-300:])

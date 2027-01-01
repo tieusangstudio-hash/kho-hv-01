@@ -165,8 +165,9 @@ async def transcribe(data: bytes, file_name: str = "audio", lang: Optional[str] 
                HF_HOME=str(ROOT / "hf"))
     try:
         async with _ONE:
+            import tisa_do_nghe
             proc = await asyncio.create_subprocess_exec(
-                sys.executable, "-s", str(WORKER), "--lib", str(LIB_DIR), "--model", MODEL, "--model-dir",
+                *tisa_do_nghe.nhe(), sys.executable, "-s", str(WORKER), "--lib", str(LIB_DIR), "--model", MODEL, "--model-dir",
                 str(MODEL_DIR), "--lang", str(lang or ""), "--threads", str(_threads()), str(src),
                 stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                 cwd=str(ROOT), env=env, **winproc.kwargs_no_window())

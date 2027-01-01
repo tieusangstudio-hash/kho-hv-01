@@ -190,6 +190,15 @@ def _an_cua_so() -> dict:
     return {}
 
 
+def _truoc_lenh_nang() -> List[str]:
+    """(V6.34) VPS nhân ít: xuất video nhường máy cho ô chat. Máy cá nhân: rỗng."""
+    try:
+        import tisa_do_nghe
+        return tisa_do_nghe.nhe()
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def bo_ma_hoa(ff: str) -> List[str]:
     if "enc" in _ff_cache:
         return _ff_cache["enc"]
@@ -1291,13 +1300,13 @@ def bat_dau_xuat(d: dict, khung: List[dict], anh: Dict[int, bytes], cao: int) ->
     def chay():
         nhat = []
         try:
-            lenh = args
+            lenh, nhe = args, _truoc_lenh_nang()
             try:
                 a1, lenh = tach_hai_buoc(args, thu_tam / "tieng.wav")
             except (ValueError, IndexError):
                 a1 = None      # không tách được (lệnh lạ) thì chạy một lượt như cũ
             if a1:
-                p1 = subprocess.Popen(a1, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **_an_cua_so())
+                p1 = subprocess.Popen(nhe + a1, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **_an_cua_so())
                 v["proc"] = p1
                 try:
                     _, err1 = p1.communicate(timeout=max(120, tong * 6))
@@ -1309,7 +1318,7 @@ def bat_dau_xuat(d: dict, khung: List[dict], anh: Dict[int, bytes], cao: int) ->
                 if p1.returncode != 0:
                     raise RuntimeError("ffmpeg trộn tiếng lỗi: " + " | ".join((err1 or "").strip().splitlines()[-4:])[-600:])
                 v["phan_tram"] = 3
-            p = subprocess.Popen(lenh, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **_an_cua_so())
+            p = subprocess.Popen(nhe + lenh, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **_an_cua_so())
             v["proc"] = p
 
             def doc_loi():

@@ -1720,11 +1720,14 @@ class _Phien:
         import websockets
         self.ws = await websockets.connect(self.url, max_size=60 * 2 ** 20, ping_interval=None, open_timeout=8)
         self.tac_vu = asyncio.create_task(self._nghe())
+        _ghi_dung(self.url, 1)
         if "/devtools/page/" in str(self.url):
             await _bat_tieu_diem(self)
         return self
 
     async def __aexit__(self, *a):
+        if self.tac_vu:
+            _ghi_dung(self.url, -1)
         try:
             if self.tac_vu:
                 self.tac_vu.cancel()
@@ -2764,6 +2767,88 @@ async def thuc_hien(op: str, a: dict) -> str:
     return (ghi + "\n" + kq) if ghi else kq
 
 
+# ---- (V6.34) VPS ít bộ nhớ: trình duyệt ngầm không ai xem, AI không dùng một lúc lâu thì tự đóng. Đăng nhập nằm trong hồ sơ và Chrome mở lại
+# đúng các trang cũ (--restore-last-session) nên lần sau dùng tiếp như thường. Máy cá nhân không đụng tới.
+NGUOI_XEM: dict = {}                   # các khung Trình duyệt đang mở trên trang
+_DUNG: dict = {}                       # cổng của trình duyệt -> [số kết nối đang mở, lần cuối dùng]. Mọi việc (AI, đăng nhóm, Flow) đều qua _Phien nên ghi ở đó.
+
+
+_TRANG_CU: dict = {}                   # (mã trình duyệt, ô chat) -> trang đang xem lúc trình duyệt tự nghỉ
+
+
+def _ghi_dung(ws_url: str, them: int) -> None:
+    m = re.match(r"ws://[^/:]+:(\d+)/", str(ws_url))
+    if m:
+        x = _DUNG.setdefault(int(m.group(1)), [0, 0.0])
+        x[0], x[1] = max(0, x[0] + them), time.time()
+
+
+def _dang_dot_dang() -> bool:
+    """Đợt đăng nhóm đang chạy: giữa hai nhóm có thể nghỉ cả tiếng, không được đóng trình duyệt lúc đó."""
+    v = getattr(sys.modules.get("tisa_hoi_nhom"), "_viec", None) or {}
+    return bool(v.get("loai") or v.get("dot"))
+
+
+def _nghi_sau() -> float:
+    """Bao nhiêu giây không dùng thì đóng. VPS nhỏ 30 phút, VPS lớn 2 giờ, máy có màn hình thì không bao giờ."""
+    if co_man_hinh():
+        return 0.0
+    try:
+        return float(os.environ["TISA_TD_NGHI"])
+    except (KeyError, ValueError):
+        pass
+    import tisa_do_nghe
+    return 1800.0 if tisa_do_nghe.may_yeu() else 7200.0
+
+
+async def dong_khi_ranh(cho: float) -> list:
+    """Đóng những trình duyệt riêng đã rảnh quá `cho` giây. Trả mã các trình duyệt vừa đóng."""
+    ra = []
+    if _dang_dot_dang():
+        return ra
+    for x in ds_ho_so():
+        h, cong = x["id"], int(x.get("cong") or 0)
+        if x.get("loai") == "ngoai" or any(k.hs == h for k in list(NGUOI_XEM.values())) or not cong or not await asyncio.to_thread(_cong_mo, cong):
+            continue
+        so, luc = _DUNG.setdefault(cong, [0, time.time()])
+        if so or time.time() - luc < cho:
+            continue
+        _DUNG.pop(cong, None)
+        tep = {t["id"]: str(t.get("url") or "") for t in await asyncio.to_thread(_trang_dang_co, h)}
+        with _khoa:
+            for c, e in _tab_chat.items():
+                if re.match(r"https?://", tep.get(e.get("tab"), "")):
+                    _TRANG_CU[(h, c)] = tep[e["tab"]]
+        await dong_trinh_duyet(h)
+        ra.append(h)
+    return ra
+
+
+async def mo_lai_trang(h: str, c: str) -> str:
+    """Khung của ô chat mở lại sau khi trình duyệt tự nghỉ: về đúng trang đang xem dở thay vì trang trắng. Trả mã tab, "" nếu không có gì để mở lại."""
+    url = _TRANG_CU.pop((h, c), "")
+    if not url:
+        return ""
+    with _khoa:
+        co_chu = {x for e in _tab_chat.values() for x in e.get("tabs") or []}
+    for t in await asyncio.to_thread(_trang_dang_co, h):          # Chrome đã tự mở lại trang này thì nhận luôn, khỏi mở thêm tab
+        if t["id"] not in co_chu and str(t.get("url") or "") == url:
+            return t["id"]
+    return await _tab_moi(url)
+
+
+async def _canh_nghi() -> None:
+    while True:
+        cho = await asyncio.to_thread(_nghi_sau)
+        if cho <= 0:
+            return
+        await asyncio.sleep(min(60.0, max(5.0, cho / 4)))
+        try:
+            await dong_khi_ranh(cho)
+        except Exception as e:  # noqa: BLE001
+            print("[trinh duyet] tự nghỉ: %s" % type(e).__name__, file=sys.stderr)
+
+
 async def _thuc_hien_trong(op: str, a: dict) -> str:
     op = str(op or "").strip().lower()
     a = a or {}
@@ -3696,6 +3781,10 @@ def dang_ky_hub(add, vault_root=None) -> None:
 
 
 def gan(app) -> None:
+    @app.on_event("startup")
+    async def _bat_canh_nghi():
+        app.state.tisa_canh_nghi = asyncio.create_task(_canh_nghi())
+
     @app.get("/trinh-duyet/trang-thai")
     async def tb_trang_thai(request: Request, nhe: int = 0, hoso: str = ""):
         from fastapi.responses import JSONResponse

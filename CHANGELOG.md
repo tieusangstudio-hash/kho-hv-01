@@ -11,6 +11,9 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 - **Bộ TISA V6.34: VPS tự cài đủ công cụ, không phải dán lệnh nào.** Cài VPS xong là vào dùng được ngay. Trình duyệt, phông chữ tiếng Việt, bộ cắt ghép và xuất video, bộ tải video, bộ tìm khuôn mặt, bộ nghe lời nói làm phụ đề và giọng đọc Việt được TISA BOT tải tiếp phía sau.
 - VPS đã cài từ trước thì cập nhật lên bản này là tự bù phần còn thiếu. Lần nào mạng rớt thì TISA BOT tự thử lại.
 - VPS yếu hoặc ổ sắp đầy thì bỏ qua món nặng và ghi rõ lý do: bộ nghe cần từ 4 GB RAM và 5 GB ổ trống, giọng đọc cần từ 6 GB RAM.
+### Cải thiện
+- **VPS chạy nhẹ hơn.** Việc nặng như xuất video, nghe lời nói làm phụ đề, cài công cụ nhường máy cho ô chat. VPS nhỏ thì dựng hình chuyển động từng lớp một để khỏi hết bộ nhớ.
+- Trên VPS, trình duyệt ngầm không ai dùng thì tự nghỉ để trả lại bộ nhớ (VPS nhỏ sau 30 phút, VPS lớn sau 2 giờ), lần sau mở lại vẫn còn đăng nhập. Máy tính cá nhân giữ như cũ.
 ### Sửa lỗi
 - **Dựng video:** nút cài "Nghe lời nói làm phụ đề" báo lỗi ngay khi bấm, nay cài được bình thường, cả trên máy tính lẫn VPS.
 - Khung Trình duyệt trên VPS thiếu thư viện thì tự cài rồi mở tiếp, nút chính là Thử lại.

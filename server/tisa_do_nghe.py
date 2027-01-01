@@ -60,11 +60,18 @@ def la_may_chu() -> bool:
 
 
 def _ram() -> float:
+    """GB. Docker đặt giới hạn thấp hơn máy thật thì tính theo giới hạn đó."""
     try:
         with open("/proc/meminfo", encoding="utf-8") as f:
-            return int(re.search(r"MemTotal:\s*(\d+)", f.read()).group(1)) / 1024 ** 2
+            co = int(re.search(r"MemTotal:\s*(\d+)", f.read()).group(1)) / 1024 ** 2
     except (OSError, AttributeError, ValueError):
         return 0.0
+    for t in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            co = min(co, int(Path(t).read_text().strip()) / 1024 ** 3)
+        except (OSError, ValueError):
+            pass
+    return co
 
 
 def _o_trong() -> float:
@@ -122,8 +129,23 @@ def dung_kho() -> None:
 
 
 def _nhe() -> List[str]:
-    """Nhường máy cho việc trả lời khách."""
-    return ["nice", "-n", "10"] if shutil.which("nice") else []
+    """Nhường nhân và ổ đĩa cho việc trả lời khách."""
+    return (["nice", "-n", "10"] if shutil.which("nice") else []) + (["ionice", "-c", "2", "-n", "7"] if shutil.which("ionice") else [])
+
+
+def nhe() -> List[str]:
+    """Đặt trước lệnh nặng (xuất video, nghe lời nói) để trên VPS nó nhường máy, ô chat vẫn nhanh. Máy cá nhân: rỗng, chạy hết sức như trước."""
+    return _nhe() if la_may_chu() else []
+
+
+def dang_cai() -> bool:
+    """VPS đang tự cài công cụ: việc nặng khác của TISA BOT đợi xong hãy chạy, khỏi dồn một lúc."""
+    return la_may_chu() and bool(_tt["dang"])
+
+
+def may_yeu() -> bool:
+    """VPS cỡ nhỏ: dưới 6 GB RAM hoặc không quá 2 nhân."""
+    return la_may_chu() and (0 < _ram() < 5.5 or (os.cpu_count() or 2) <= 2)
 
 
 def _goi_con_thieu(goi: List[str]) -> List[str]:

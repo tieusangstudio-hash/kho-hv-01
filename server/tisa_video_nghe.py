@@ -82,7 +82,8 @@ def _an() -> dict:
 
 
 async def _chay(args: List[str], toi_da: float = 600) -> Tuple[int, str, str]:
-    p = await asyncio.create_subprocess_exec(*args, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+    import tisa_do_nghe
+    p = await asyncio.create_subprocess_exec(*tisa_do_nghe.nhe(), *args, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
                                              stderr=asyncio.subprocess.PIPE, **_an())
     try:
         out, err = await asyncio.wait_for(p.communicate(), toi_da)
@@ -309,8 +310,9 @@ async def _nghe_offline(am: Path, ngon_ngu: str, ff: str = "", tu_rieng: str = "
         am = wav
     env = dict(os.environ, HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONNOUSERSITE="1",
                HF_HOME=str(local_stt.ROOT / "hf"))
+    import tisa_do_nghe
     p = await asyncio.create_subprocess_exec(
-        sys.executable, "-s", str(local_stt.WORKER.with_name("tisa_video_worker.py")), "--lib", str(local_stt.LIB_DIR), "--model", local_stt.MODEL,
+        *tisa_do_nghe.nhe(), sys.executable, "-s", str(local_stt.WORKER.with_name("tisa_video_worker.py")), "--lib", str(local_stt.LIB_DIR), "--model", local_stt.MODEL,
         "--model-dir", str(local_stt.MODEL_DIR), "--lang", ngon_ngu or "", "--threads", str(local_stt._threads()),
         "--hotwords=" + tu_rieng, str(am), stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE, cwd=str(local_stt.ROOT), env=env, **_an())

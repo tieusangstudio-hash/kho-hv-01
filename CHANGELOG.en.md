@@ -13,6 +13,9 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 - **TISA V6.34: a VPS now installs all its tools by itself, with no command to paste.** You can start working as soon as the VPS is installed. The browser, Vietnamese fonts, video cutting and export, video download, face finding, speech-to-subtitle and the Vietnamese voices are fetched in the background.
 - A VPS installed earlier fills in whatever is missing after this update, and retries by itself when the network drops.
 - On a small VPS or a nearly full disk the heavy tools are skipped with a clear reason: speech-to-subtitle needs 4 GB of RAM and 5 GB of free disk, the voices need 6 GB of RAM.
+### Improved
+- **Lighter on a VPS.** Heavy work such as exporting video, transcribing speech and installing tools gives way to the chat. On a small VPS, motion graphics are rendered one layer at a time so memory does not run out.
+- On a VPS, the background browser closes by itself when nobody uses it (30 minutes on a small VPS, 2 hours on a larger one) and keeps its sign-ins for next time. Personal computers work as before.
 ### Fixed
 - **Video editor:** the "speech to subtitle" install button failed as soon as it was pressed. It now installs normally, on computers too.
 - The Browser panel on a VPS installs missing libraries and then continues. The main button is Try again.

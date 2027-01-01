@@ -20,6 +20,7 @@ const serveUrl = await bundle({entryPoint: path.join(path.resolve(RD), 'src', 'i
 const PARAMS = {codec: 'prores', proResProfile: '4444', pixelFormat: 'yuva444p10le', imageFormat: 'png', muted: true};
 const chromiumOptions = {gl: null};
 const PAR = Math.max(1, Number(process.env.PAR_LOP) || 2);
+const CUNG_LUC = Math.max(1, Number(process.env.TISA_LOP_CUNG_LUC) || 3);
 
 let xong = 0;
 async function mot(j) {
@@ -30,7 +31,7 @@ async function mot(j) {
   const part = j.out + '.part.mov';
   for (let lan = 0; lan < 2; lan++) {
     try {
-      await renderMedia({composition, serveUrl, ...PARAMS, outputLocation: part, inputProps, concurrency: 3, chromiumOptions,
+      await renderMedia({composition, serveUrl, ...PARAMS, outputLocation: part, inputProps, concurrency: CUNG_LUC, chromiumOptions,
         frameRange: [f0, f1 - 1], offthreadVideoCacheSizeInBytes: 256 * 1024 * 1024});
       break;
     } catch (err) {
