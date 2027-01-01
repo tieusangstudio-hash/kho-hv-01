@@ -10,7 +10,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 
 ## [0.900.47] - 2027-01-01
 ### Improved
-- **TISA V6.47: version number changed to match the tisaagent.com edition.** Nothing changes for TISA BOT with the earlier activation and there is nothing you need to do.
+- **TISA V6.47: version number changed to match the tisaagent.com edition.** Nothing changes for TISA Agent with the earlier activation and there is nothing you need to do.
 
 ## [0.900.46] - 2027-01-01
 ### Added

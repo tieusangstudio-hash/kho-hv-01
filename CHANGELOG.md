@@ -8,7 +8,7 @@ Lịch sử phiên bản TISA Agent. Bản mới nhất ở trên cùng. Xem nga
 
 ## [0.900.47] - 2027-01-01
 ### Cải thiện
-- **Bộ TISA V6.47: đổi số phiên bản cho khớp với bản tisaagent.com.** TISA BOT kích hoạt kiểu cũ không có gì thay đổi, anh chị không cần làm gì thêm.
+- **Bộ TISA V6.47: đổi số phiên bản cho khớp với bản tisaagent.com.** TISA Agent kích hoạt kiểu cũ không có gì thay đổi, anh chị không cần làm gì thêm.
 
 ## [0.900.46] - 2027-01-01
 ### Thêm mới
