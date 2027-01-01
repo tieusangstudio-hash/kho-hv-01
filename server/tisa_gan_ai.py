@@ -20,12 +20,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 import tisa_tai_khoan as tk
 
 HANG = {
     "claude": {"ten": "Claude", "nha": "anthropic-api", "o": "anthropic_api_key", "dau": "sk-ant-", "lay": "https://platform.claude.com/keys/api-keys", "nap": "https://platform.claude.com/settings/billing",
-               "mau": {"tiet_kiem": r"claude-haiku-(\d+)-(\d+)$", "thong_minh": r"claude-sonnet-(\d+)-(\d+)$", "manh": r"claude-opus-(\d+)-(\d+)$"}, "du": {"tiet_kiem": "claude-haiku-5-5", "thong_minh": "claude-sonnet-5-6", "manh": "claude-opus-5-6"}},
+               "mau": {k: rf"claude-{d}-(\d{{1,2}})(?:-(\d{{1,2}}))?$" for k, d in (("tiet_kiem", "haiku"), ("thong_minh", "sonnet"), ("manh", "opus"))}, "du": {"tiet_kiem": "claude-haiku-5-5", "thong_minh": "claude-sonnet-5-6", "manh": "claude-opus-5-6"}},
     "chatgpt": {"ten": "ChatGPT", "nha": "openai", "o": "openai_api_key", "dau": "sk-", "lay": "https://platform.openai.com/api-keys", "nap": "https://platform.openai.com/settings/organization/billing/overview",
                 "mau": {"tiet_kiem": r"gpt-(\d+)(?:\.(\d+))?-mini$", "thong_minh": r"gpt-(\d+)(?:\.(\d+))?$"}, "du": {"tiet_kiem": "gpt-4o-mini", "thong_minh": "gpt-4o"}},
     "gemini": {"ten": "Gemini", "nha": "gemini", "o": "gemini_api_key", "dau": "", "lay": "https://aistudio.google.com/apikey", "nap": "https://aistudio.google.com/usage",
@@ -40,6 +41,8 @@ GOI = {
 }
 MUC = ("tiet_kiem", "thong_minh", "manh")
 CAU_THU = "Trả lời đúng một chữ: OK"
+HAN_CHO = 14 * 60              # giây: mã ChatGPT sống 15 phút
+_cho: dict = {}                # lượt đăng nhập đang chờ. Điện thoại hay tải lại trang khi chuyển qua lại, mở lại thì làm tiếp được đúng mã cũ
 
 
 def la_vps() -> bool:
@@ -168,19 +171,33 @@ def goi_mo(hang: str) -> dict:
     """Xin link (Claude) hoặc mã (ChatGPT) của chính hãng. Claude Code quá cũ thì tự nâng trước, trang hỏi lại sau vài giây."""
     import main as M
     _chi_vps(hang)
+    _cho.clear()
     if hang == "claude":
         r = M.claude_login_start()
         if r.get("updating"):
             return {"ok": True, "cho": True, "chu": "Đang nâng Claude Code trên VPS lên bản mới, mất 1 đến 2 phút."}
         if not r.get("ok") or not r.get("url"):
             raise tk.LoiCong(str(r.get("error") or "Chưa lấy được link đăng nhập. Đợi một phút rồi bấm lại."))
-        return {"ok": True, "link": r["url"]}
+        return _nho(hang, r["url"])
     import openai_oauth
     try:
         d = openai_oauth.start_device()
     except Exception as e:  # noqa: BLE001 - lỗi mạng, hãng từ chối: nói lại đúng câu đã Việt hóa sẵn
         raise tk.LoiCong(str(e) or "Chưa xin được mã từ ChatGPT. Đợi một phút rồi bấm lại.") from e
-    return {"ok": True, "link": d.get("verification_uri") or d.get("url") or "https://auth.openai.com/codex/device", "ma": d.get("user_code") or ""}
+    return _nho(hang, d.get("verification_uri") or d.get("url") or "https://auth.openai.com/codex/device", d.get("user_code") or "")
+
+
+def _nho(hang: str, link: str, ma: str = "") -> dict:
+    _cho.update(hang=hang, link=link, ma=ma, luc=time.time())
+    return {"ok": True, "link": link, "ma": ma}
+
+
+def goi_dang() -> dict:
+    """Lượt đăng nhập còn đang chờ trên VPS này, để trang vừa tải lại hiện đúng mã, đúng link cũ."""
+    c = dict(_cho)
+    if not c or not la_vps() or time.time() - c["luc"] > HAN_CHO:
+        return {"ok": True, "hang": ""}
+    return {"ok": True, "hang": c["hang"], "link": c["link"], "ma": c["ma"]}
 
 
 def goi_xem(hang: str) -> dict:
@@ -189,9 +206,13 @@ def goi_xem(hang: str) -> dict:
     _chi_vps(hang)
     if hang == "claude":
         d = M.claude_login_poll()
-        return {"ok": True, "xong": bool(d.get("connected")), "loi": str(d.get("error") or "") if d.get("ended") else ""}
-    d = M.oauth_openai_poll()
-    return {"ok": True, "xong": d.get("status") == "connected", "loi": str(d.get("error") or "") if d.get("status") == "error" else ""}
+        ra = {"ok": True, "xong": bool(d.get("connected")), "loi": str(d.get("error") or "") if d.get("ended") else ""}
+    else:
+        d = M.oauth_openai_poll()
+        ra = {"ok": True, "xong": d.get("status") == "connected", "loi": str(d.get("error") or "") if d.get("status") == "error" else ""}
+    if ra["xong"] or ra["loi"]:
+        _cho.clear()
+    return ra
 
 
 def goi_ma(hang: str, ma: str) -> dict:
@@ -272,8 +293,13 @@ def goi_xong(hang: str, muc: str = "") -> dict:
         ds = openai_oauth.list_models() or []
         ds = asyncio.run(ds) if asyncio.iscoroutine(ds) else ds
     ds = [str(x.get("id") or "") if isinstance(x, dict) else str(x) for x in ds]
-    model = _chon(hang, ds, muc, GOI)
+    # VPS mới cài: Claude Code chưa kịp tải danh mục, chỉ biết model lúc nó ra đời. Thử bản mới nhất TISA BOT biết trước, gói không có thì mới lùi về danh sách đó.
+    moi = GOI[hang]["du"].get(muc)
+    cu, model = _chon(hang, ds, muc, GOI), _chon(hang, ds + [moi] if moi else ds, muc, GOI)
     duoc, chu = _hoi_goi(hang, model)
+    if not duoc and model != cu and re.search(r"model", chu, re.I):
+        model = cu
+        duoc, chu = _hoi_goi(hang, model)
     if not duoc:
         tk.nhat_ky(f"gói {ten} chưa trả lời thử ({model}): {chu[-160:]}")
         raise tk.LoiCong(_loi_goi(hang, chu))
@@ -281,6 +307,7 @@ def goi_xong(hang: str, muc: str = "") -> dict:
     M._set_main_model(cfg, g["nha"], model)
     cfgmod.write_settings(cfg)
     M._clear_pin_limit(g["nha"])
+    _cho.clear()
     _bao_doi()
     tk.nhat_ky(f"VPS dùng gói {ten}, {model}")
     return {"ok": True, "chu": f"VPS đang dùng gói {ten} của anh/chị ({model}). AI vừa trả lời thử được.", "model": model}

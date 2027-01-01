@@ -630,7 +630,7 @@ def tinh_trang_ai() -> dict:
 def viec_ai(viec: str, b: dict) -> dict:
     import tisa_gan_ai as ga
     c = lambda ten, dai: str(b.get(ten) or "")[:dai]          # noqa: E731
-    lam = {"goi-mo": lambda: ga.goi_mo(c("hang", 10)), "goi-xem": lambda: ga.goi_xem(c("hang", 10)), "goi-ma": lambda: ga.goi_ma(c("hang", 10), c("ma", 400)),
+    lam = {"goi-mo": lambda: ga.goi_mo(c("hang", 10)), "goi-dang": ga.goi_dang, "goi-xem": lambda: ga.goi_xem(c("hang", 10)), "goi-ma": lambda: ga.goi_ma(c("hang", 10), c("ma", 400)),
            "goi-xong": lambda: ga.goi_xong(c("hang", 10), c("muc", 12)), "khoa": lambda: ga.gan(c("hang", 10), c("khoa", 400), c("muc", 12))}.get(viec)
     if not lam:
         raise ValueError("Không có việc này.")

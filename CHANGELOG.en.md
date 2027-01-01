@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.37] - 2027-01-01
+### Added
+- **TISA V6.37: connect ChatGPT or Claude to your VPS from your phone.** tisaagent.com students see the Connect AI screen the first time they open their VPS, with two buttons. ChatGPT: one button copies the code and opens the sign-in page, then TISA BOT picks it up by itself. Claude: approve on Claude's page, copy the code, come back and tap once to paste it.
+- If the page reloads or you switch devices halfway, the screen shows the same code again so you can carry on.
+- After connecting one provider, a button lets you add the second one.
+### Fixed
+- **On a newly installed VPS, connecting a Claude plan now uses the newest model right away.** TISA BOT could pick the older Sonnet 4.6 before. If your VPS was connected earlier, choose the model once more on the Models page.
+- Opening the Connect AI page inside Zalo or Facebook now shows a reminder to use a browser, because Google does not allow sign-in there.
+
 ## [0.900.36] - 2027-01-01
 ### Fixed
 - **TISA V6.36: using several computers with a tisaagent.com account no longer leaves a file behind when Google Drive has just come back.** TISA BOT with the earlier activation does not have this feature, so only its version number changes to match.

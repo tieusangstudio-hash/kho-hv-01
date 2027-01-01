@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.37] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.37: nối ChatGPT hoặc Claude cho VPS ngay trên điện thoại.** Học viên tisaagent.com mở VPS lần đầu là thấy màn Nối AI với hai nút. ChatGPT: bấm một nút để chép mã và mở trang đăng nhập, xong thì TISA BOT tự nhận. Claude: đồng ý ở trang của Claude, chép mã, quay lại bấm Dán mã và nối.
+- Lỡ tải lại trang hay đổi sang máy khác giữa chừng thì màn Nối AI hiện lại đúng mã cũ để làm tiếp.
+- Nối xong một hãng thì có nút nối thêm hãng thứ hai.
+### Sửa lỗi
+- **VPS mới cài, nối gói Claude thì dùng ngay mô hình mới nhất.** Trước đây TISA BOT có thể chọn bản cũ Sonnet 4.6. VPS đã nối từ trước thì vào trang Models chọn lại một lần.
+- Mở trang Nối AI bên trong Zalo hoặc Facebook thì có lời nhắc mở bằng trình duyệt, vì Google không cho đăng nhập ở đó.
+
 ## [0.900.36] - 2027-01-01
 ### Sửa lỗi
 - **Bộ TISA V6.36: dùng nhiều máy với tài khoản tisaagent.com không còn sót tệp khi Google Drive vừa kết nối lại.** TISA BOT kích hoạt kiểu cũ không có phần này nên chỉ đổi số phiên bản cho khớp.
