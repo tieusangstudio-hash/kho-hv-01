@@ -6,6 +6,18 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.43] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.43: đàm thoại thưa ngay khi anh chị vừa nói xong.** Cộng sự đáp liền một câu ngắn kiểu "Dạ anh Sang, em đang phân tích và để em làm cho anh", xong việc mới đọc kết quả. Câu thưa dùng đúng cách xưng hô và đúng giọng của cộng sự đó. Lời cảm ơn, lời chào thì trả lời bình thường.
+- **Nói là làm chọn được giọng:** Claude, VieNeu (25 giọng Việt có sẵn) hoặc ChatGPT. Máy không gắn ChatGPT vẫn nói chuyện được. Chọn Claude thì Claude hiểu lệnh, giọng Việt đọc trả lời.
+### Sửa lỗi
+- **Hết cảnh hai giọng đọc cùng một câu.** Trước đây máy chủ khựng vài giây giữa câu thì giọng có sẵn của trình duyệt đọc lại cả câu. Nay đọc tiếp từ chỗ đang dở, cùng một giọng.
+- Mở nhiều cửa sổ cùng một hội thoại thì chỉ cửa sổ đang nói mới đọc trả lời.
+- Nói là làm không còn kẹt ở chữ Đang nối: quá 10 giây chưa nối được ChatGPT thì tự chuyển sang giọng Việt và báo cho anh chị biết.
+- Đàm thoại ít lấy nhầm câu nghe thiếu chữ.
+### Cải thiện
+- Câu trả lời hiện ra trước rồi mới lưu, máy chủ đọc ít tệp cài đặt hơn nên đỡ khựng khi nhiều việc cùng chạy.
+
 ## [0.900.42] - 2027-01-01
 ### Cải thiện
 - **Bộ TISA V6.42: bấm Cập nhật là tải bản mới thẳng từ tisaagent.com.** Tải xong trọn bản mới rồi TISA BOT mới tắt để đổi, nên thời gian tắt ngắn hơn. Mạng đứt giữa chừng thì lần bấm sau tải tiếp, máy vẫn chạy bản đang dùng. Không phải đăng nhập hay điền lại gì.

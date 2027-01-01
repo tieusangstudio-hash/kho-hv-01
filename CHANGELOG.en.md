@@ -8,6 +8,18 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.43] - 2027-01-01
+### Added
+- **TISA V6.43: voice calls answer the moment you stop talking.** Your teammate says one short line right away, such as "Sure, let me check", then reads out the result when it is ready. The line uses the way you like to be addressed and that teammate's own voice. Thanks and greetings get a normal reply.
+- **Say and do lets you pick a voice:** Claude, VieNeu (25 built-in Vietnamese voices) or ChatGPT. It works without a ChatGPT account. With Claude selected, Claude understands the request and a Vietnamese voice reads the reply.
+### Fixed
+- **No more two voices reading the same sentence.** When the server paused for a few seconds mid-sentence, the browser's own voice used to read the whole sentence again. It now carries on from where it stopped, in the same voice.
+- With several windows open on one conversation, only the window you are talking to reads the reply.
+- Say and do no longer hangs on Connecting: if ChatGPT does not connect within 10 seconds it switches to a Vietnamese voice and tells you.
+- Voice calls pick the wrong, shortened transcript less often.
+### Improved
+- Replies appear before they are saved, and the server reads fewer settings files, so it stalls less when many jobs run at once.
+
 ## [0.900.42] - 2027-01-01
 ### Improved
 - **TISA V6.42: Update now downloads the new version straight from tisaagent.com.** The whole version is downloaded first and TISA BOT only stops to switch, so it is offline for less time. If the network drops, the next press carries on from where it stopped and your current version keeps running. No sign-in and nothing to fill in again.
