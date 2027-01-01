@@ -5,6 +5,9 @@
 (function () {
   "use strict";
   if (window.TISAKhungTD) return;
+  // (V6.40) Trang khác mượn khung này cho một việc riêng (Hội nhóm trên VPS: đăng nhập Facebook, xem TISA đăng bài): đặt window.TKD_RIENG trước khi nạp tệp.
+  // { chat: mã khung, url: trang cần mở, da: trang đang mở đúng chưa (hàm), xem: chỉ xem, gan(el): dựng xong, dong(): vừa đóng }.
+  var RIENG = window.TKD_RIENG || null;
   var D = document, LS = "tkd-", MOBI = 820;
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>';
   function luu(k, v) { try { localStorage.setItem(LS + k, v); } catch (e) {} }
@@ -100,6 +103,9 @@
       ".tkd-gl{position:fixed;right:16px;bottom:16px;z-index:2147482000;max-width:420px;padding:12px 14px;border-radius:12px;background:var(--the,#141a33);color:var(--chu,#eef1ff);border:1px solid var(--cam-vien);box-shadow:var(--bong);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;line-height:1.45;font-family:inherit;font-family:inherit}" +
       ".tkd-gl p{margin:0;flex:1 1 100%}.tkd-gl[hidden]{display:none}" +
       "@media (max-width:" + MOBI + "px){.tkd{width:100%!important;left:0;border-left:0;z-index:2147481000}.tkd-keo{display:none}body.tkd-mo #cview{right:0!important}body.tkd-mo>.hud,body.tkd-mo.has-rail>.hud{width:100%}.tkd-gl{left:12px;right:12px;bottom:12px;max-width:none}.tkd-dc,.tkd-mk-nhac input,.tkd-may-thanh input,.tkd-hop input{font-size:16px}.tkd-ic{min-width:38px;height:38px}.tkd-nut,.tkd-muc{height:36px}.tkd-chan{padding-bottom:calc(7px + env(safe-area-inset-bottom))}.tkd-dau{padding-top:calc(8px + env(safe-area-inset-top))}}";
+    if (RIENG) s.textContent += ".tkd.rieng{left:0;width:100%!important;border-left:0;z-index:2147481000;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}" +
+      ".tkd.rieng .tkd-keo,.tkd.rieng .tkd-dau,.tkd.rieng .tkd-chan,.tkd.rieng [data-k=nha],.tkd.rieng [data-k=tab_moi],.tkd.xem .tkd-thanh,.tkd.xem .tkd-tabs,.tkd.xem .tkd-mk-nhac{display:none!important}.tkd.xem .tkd-man canvas{pointer-events:none}" +
+      "@media (min-width:" + (MOBI + 1) + "px){.tkd.rieng{inset:22px max(22px,calc(50vw - 620px));width:auto!important;border:1px solid var(--vien);border-radius:18px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(8,12,32,.55),var(--bong)}}";
     D.head.appendChild(s);
   }
 
@@ -114,7 +120,7 @@
   // Anh ngồi máy khác vẫn thấy bot đang làm gì và tự bấm, gõ được trên máy chủ.
   var MAY = false, MAY_TAY = false, mayImg = null, henMay = null, mayUrl = "", mayDang = false, mayLan = 0;
   // Mỗi ô chat một trình duyệt riêng (tab riêng): đổi ô chat thì khung nối lại, chỉ thấy tab của ô chat đó.
-  function chatHienTai() { try { return (window.TISASessions && window.TISASessions.current && window.TISASessions.current()) || ""; } catch (e) { return ""; } }
+  function chatHienTai() { if (RIENG) return RIENG.chat || ""; try { return (window.TISASessions && window.TISASessions.current && window.TISASessions.current()) || ""; } catch (e) { return ""; } }
   function theoChat() {
     if (!mo) return;
     var c = chatHienTai();
@@ -132,7 +138,7 @@
   }
   function datBeRong(w) { D.documentElement.style.setProperty("--tkd-w", w + "px"); }
 
-  function gui(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  function gui(o) { if (RIENG && RIENG.xem && !/^(kt|vua)$/.test(o.t)) return; if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function bao(chu, giu) {
     if (!el) return; var b = el.querySelector(".tkd-bao"); if (!b) return;
     b.textContent = chu || ""; b.hidden = !chu; clearTimeout(bao.t); clearInterval(demNoi);
@@ -250,7 +256,7 @@
     ["ig", "Instagram", "https://www.instagram.com/", "#c13584", "I"], ["zl", "Zalo OA", "https://oa.zalo.me/", "#0068ff", "Z"], ["cv", "Canva", "https://www.canva.com/", "#7d2ae8", "C"]];
   function veNha() {
     if (!el) return;
-    var o = el.querySelector(".tkd-nha"), hien = !MAY && (!!CAI || (SAN && trong()));
+    var o = el.querySelector(".tkd-nha"), hien = !MAY && (!!CAI || (SAN && !RIENG && trong()));
     if (o.hidden === hien) { o.hidden = !hien; if (hien) taiTk(); }
     if (!hien) return;
     var h;
@@ -433,6 +439,12 @@
     veTabs(); taiTk();
     if (MO_URL) { gui({ t: "tab_moi", url: MO_URL }); MO_URL = ""; }
   }
+  // Khung mượn: chưa đúng trang cần làm thì đi tới, một lần cho mỗi lượt mở. Đang ở đúng trang (đăng nhập dở, TISA vừa dùng) thì để nguyên.
+  function moRieng() {
+    if (RIENG.xem || !RIENG.url || RIENG.toi) return;
+    RIENG.toi = true;
+    if (!(RIENG.da && RIENG.da(TT.url))) { bao("Đang mở trang...", true); gui({ t: "di", url: RIENG.url }); setTimeout(function () { bao(""); }, 4000); }
+  }
   function datMoi(on) {
     MOI = on; if (!el) return;
     var dc = el.querySelector(".tkd-dc"); dc.placeholder = on ? "Địa chỉ trang mới, rồi Enter" : "Gõ địa chỉ hoặc điều cần tìm";
@@ -466,6 +478,7 @@
     var o = man.querySelector(".tkd-duoi"); o.insertBefore(d, o.firstChild);
   }
   function veHop() {
+    if (RIENG && RIENG.xem) return;
     var c = man && man.querySelector(".tkd-hop"); if (c) c.remove();
     if (!hop || !man) return;
     var o = man.querySelector(".tkd-duoi");
@@ -483,6 +496,10 @@
   function kichThuoc() {
     if (!man) return { t: "kt", w: 0, h: 0, dpr: window.devicePixelRatio || 1, vua: vua };   // khung chưa dựng xong (báo lỗi null trên điện thoại)
     var r = man.getBoundingClientRect();
+    if (RIENG) {       // chỉ xem thì giữ nguyên cỡ trang TISA đang làm; trên điện thoại trang Facebook cần ít nhất 500 điểm ngang, hẹp hơn là cụt chữ
+      var k = Math.max(1, 500 / (r.width || 500));
+      return { t: "kt", w: Math.round(r.width * k), h: Math.round(r.height * k), dpr: (window.devicePixelRatio || 1) / k, vua: !RIENG.xem };
+    }
     return { t: "kt", w: Math.round(r.width), h: Math.round(r.height), dpr: window.devicePixelRatio || 1, vua: vua };
   }
   function noi() {
@@ -503,7 +520,7 @@
       if (d.t === "hinh") {
         if (d.m) meta = { w: d.m.w || meta.w, h: d.m.h || meta.h };
         veHinh(d.d);
-      } else if (d.t === "trang") { var cu0 = trong(); TT = d; KHOAN = null; veTabs(); if (trong() && !cu0) taiTk(); }
+      } else if (d.t === "trang") { var cu0 = trong(); TT = d; KHOAN = null; veTabs(); if (RIENG) moRieng(); else if (trong() && !cu0) taiTk(); }
       else if (d.t === "san_sang") { bao(d.ngoai ? "Đang xem trang TISA BOT mở trong Chrome của anh (chỉ trang của việc này)" : ""); sanSang(null, !!d.ngoai); }
       else if (d.t === "cho") { bao(""); sanSang({ loi: d.loi || "" }, !!d.ngoai); }
       else if (d.t === "cai") { SAN = false; CAI = d; bao(""); veNha(); }
@@ -857,24 +874,26 @@
     var cho = !!(opts && opts.cho); if (opts && opts.url) { if (mo && SAN) { gui({ t: "tab_moi", url: opts.url }); return; } MO_URL = opts.url; }
     if (mo) { if (cho !== CHO) { CHO = cho; thu = 0; noi(); } else if (el && !cho) el.querySelector(".tkd-dc").focus(); return; }
     CHO = cho;
-    mo = true; luu("mo", "1");
+    mo = true; if (RIENG) RIENG.toi = false; else luu("mo", "1");
     datBeRong(beRong());
     if (!el) dung(); else el.hidden = false;
     D.body.classList.add("tkd-mo");
     MAY = false; MAY_TAY = false; CAI = null; MENU = ""; GT = false; DAN = false; RA = "";
+    if (RIENG) { el.classList.add("rieng"); el.classList.toggle("xem", !!RIENG.xem); if (RIENG.gan) RIENG.gan(el); noi(); return; }
     noi(); taiTT(); taiHs(); henTt = setInterval(function () { if (!D.hidden) taiTT(); }, 4000);
     henChat = setInterval(theoChat, 1000);
     capNhatNut(); baoKhung();
   }
   function dong() {
     if (CHAT) { try { sessionStorage.setItem(LS + "tat:" + CHAT, "1"); } catch (e) {} }      // anh tự đóng: không tự mở lại cho ô chat này
-    mo = false; CHO = false; luu("mo", "0");
+    mo = false; CHO = false; if (!RIENG) luu("mo", "0");
     clearTimeout(henNoi); clearInterval(demNoi); clearInterval(henTt); clearInterval(henChat); clearTimeout(henMay); MAY = false;
     if (mayUrl) { URL.revokeObjectURL(mayUrl); mayUrl = ""; }
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
     if (el) { el.remove(); el = null; man = img = go = mayImg = null; tai = null; }
     D.body.classList.remove("tkd-mo");
     capNhatNut(); baoKhung();
+    if (RIENG && RIENG.dong) RIENG.dong();
   }
 
   /* ------------------------------------------------------------ nút trên thanh khung chat */
@@ -931,6 +950,8 @@
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); chay(); } });
     });
   }
+  window.TISAKhungTD = { mo: moKhung, dong: dong, dangMo: function () { return mo; }, san: function () { return SAN; } };
+  if (RIENG) { window.addEventListener("resize", function () { if (mo) gui(kichThuoc()); }); return; }       // trang mượn khung tự mở, tự đóng; phần dưới là của ô chat
   var henCam = 0;
   new MutationObserver(function () { if (henCam) return; henCam = setTimeout(function () { henCam = 0; camNut(); camTuDong(); }, 300); }).observe(D.documentElement, { childList: true, subtree: true });
   camNut();
@@ -958,6 +979,4 @@
       if (d.moi || d.may) { moKhung({ cho: true }); if (d.may && !d.moi) batMay(true); }
     }, function () { henTu = 0; });
   }, 3000);
-
-  window.TISAKhungTD = { mo: moKhung, dong: dong, dangMo: function () { return mo; } };
 })();

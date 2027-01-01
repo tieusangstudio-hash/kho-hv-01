@@ -31,7 +31,8 @@ Mọi việc đi qua một công cụ: `tisa_hoi_nhom_do` với `viec` (tên vi�
 
 ## Điều phải nhớ
 - **Lượt xem**: Facebook không cho biết lượt xem của nhóm. Dùng số thành viên và số bài mỗi ngày, nói rõ với người dùng.
-- **Lịch đăng nhóm** cần máy đang bật và trình duyệt còn đăng nhập Facebook. **Bài hẹn trên Fanpage** do Facebook tự đăng, tắt máy vẫn chạy.
+- **Chạy trên VPS** (máy chủ 24/7, không màn hình): vẫn đăng nhóm và chạy lịch bình thường, bằng trình duyệt ngầm của VPS, không cần máy tính. Người dùng đăng nhập Facebook một lần: mở menu Hội nhóm, bấm **Đăng nhập Facebook** rồi tự gõ trong khung hiện ra (`viec=mo_dang_nhap` mở giúp khung đó). Facebook đòi xác minh vì thấy thiết bị lạ thì người dùng xác minh ngay trong khung này.
+- **Lịch đăng nhóm** cần máy đang bật (VPS thì luôn bật) và trình duyệt còn đăng nhập Facebook. **Bài hẹn trên Fanpage** do Facebook tự đăng, tắt máy vẫn chạy.
 - **Fanpage** cần nối một lần: menu Kết nối, thẻ Facebook Messenger, Đăng nhập Facebook, tick các Trang. Cần giúp thì chuyển Đạt Đấu Nối.
 - **Giới hạn mỗi ngày** để tài khoản không bị khoá. Người dùng muốn nhiều hơn thì đề nghị đặt lịch chia ra nhiều ngày.
 - **Facebook báo chặn**: dừng, báo người dùng, không đổi tài khoản hay cách khác để vượt.
