@@ -37,6 +37,9 @@
     // 01/01/2027: loa vừa thưa câu này ngay khi người dùng nói xong (tisa-thua-ngay.js). Không dặn thì bộ não lại mở đầu bằng "Dạ, để em xem ngay".
     var th = clip(ctx.thua, 120);
     if (th) parts.push('loa_đã_thưa="' + safe(th) + '" (người dùng đã nghe câu này, đừng thưa lại hay nhắc lại ý nhận việc, nói thẳng vào nội dung)');
+    // 01/01/2027: người dùng đang tải tệp lên mà nói luôn, lời đi trước, tệp tới sau (app.js canhTepTheoSau).
+    var td = clip(ctx.dangTai, 200);
+    if (td) parts.push('tệp_đang_tải="' + safe(td) + '" (CHƯA tới, chưa xem được; tải xong hệ thống tự gửi vào đây, lúc đó mới bắt đầu làm)');
     // Đang nói chuyện bằng giọng (mic bật, câu trả lời sẽ ĐỌC ra loa): model phải trả lời như
     // người đang nói, ngắn và không dàn trang (V3). channel_context.py giải thích khoá này.
     if (ctx.voice) parts.push("kênh=giọng");

@@ -230,9 +230,13 @@ _GOI = ("anh", "chị", "cô", "chú", "bác", "em", "sếp", "thầy", "bạn",
 
 
 def cau_thua(hs: dict = None, anh: bool = False) -> dict:
-    """{"hoi": câu thưa khi được hỏi, "lam": khi được giao việc, "chung": khi chỉ nói chuyện}. Chưa khai tên thì dùng câu không gọi tên."""
+    """{"hoi": câu thưa khi được hỏi, "lam": khi được nhờ, "chung": khi chỉ nói chuyện, "cho": khi người dùng mới báo trước hay đang dặn dở}.
+
+    01/01/2027, chủ: "chưa gì hết mà bắt đầu là đã làm rồi". Câu thưa phát TRƯỚC khi bộ não hiểu đủ hay thiếu, nên không câu nào được nói "em làm ngay",
+    "em nhận việc rồi": nhận việc là lời của bộ não, khi việc đã mở thật. Chưa khai tên thì dùng câu không gọi tên."""
     if anh:
-        return {"hoi": ["Sure, let me check.", "Okay, one moment."], "lam": ["Got it, I'm on it.", "Sure, working on it now."], "chung": ["I hear you.", "Okay, got it."]}
+        return {"hoi": ["Sure, let me see.", "Okay, one moment."], "lam": ["Okay, let me look at that.", "I hear you, one moment."], "chung": ["I hear you.", "Okay, got it."],
+                "cho": ["I'm listening.", "Sure, take your time."]}
     if hs is None:
         try:
             import tisa_ho_so
@@ -248,13 +252,14 @@ def cau_thua(hs: dict = None, anh: bool = False) -> dict:
     else:
         ngan = goi
     if not goi:
-        return {"hoi": [f"Dạ, để {x} xem ngay ạ.", f"Dạ, chờ {x} chút, {x} xem liền."],
-                "lam": [f"Dạ, {x} nhận rồi, để {x} làm ngay.", f"Dạ vâng, {x} đang phân tích và làm liền đây."],
-                "chung": [f"Dạ, {x} nghe rồi ạ.", f"Dạ vâng ạ, {x} hiểu rồi."]}
-    return {"hoi": [f"Dạ {goi}, để {x} xem ngay ạ.", f"Dạ, {x} kiểm tra cho {ngan} liền đây.", f"Dạ {goi} chờ {x} chút, {x} xem liền."],
-            "lam": [f"Dạ {goi}, {x} đang phân tích và để {x} làm cho {ngan}.", f"Dạ, {x} nhận rồi, {x} làm ngay cho {ngan} đây.",
-                    f"Dạ vâng {goi}, {x} bắt tay vào làm liền."],
-            "chung": [f"Dạ {goi}, {x} nghe rồi ạ.", f"Dạ vâng ạ, {x} hiểu rồi."]}
+        return {"hoi": [f"Dạ, để {x} xem ạ.", f"Dạ, chờ {x} chút xíu ạ."],
+                "lam": [f"Dạ, {x} nghe rồi, để {x} xem ạ.", f"Dạ vâng, chờ {x} chút xíu ạ."],
+                "chung": [f"Dạ, {x} nghe rồi ạ.", f"Dạ vâng ạ, {x} hiểu rồi."],
+                "cho": [f"Dạ, {x} nghe đây ạ.", f"Dạ vâng, cứ thong thả, {x} chờ ạ."]}
+    return {"hoi": [f"Dạ {goi}, để {x} xem ạ.", f"Dạ, {ngan} chờ {x} chút xíu nha.", f"Dạ {goi}, {x} nghe rồi, để {x} xem."],
+            "lam": [f"Dạ {goi}, {x} nghe rồi, để {x} xem ạ.", f"Dạ, {x} đang xem ý {ngan} dặn đây ạ.", f"Dạ vâng {goi}, chờ {x} chút xíu nha."],
+            "chung": [f"Dạ {goi}, {x} nghe rồi ạ.", f"Dạ vâng ạ, {x} hiểu rồi."],
+            "cho": [f"Dạ {goi}, {x} nghe đây ạ.", f"Dạ vâng, {ngan} cứ thong thả, {x} chờ ạ."]}
 
 
 def la_tieng_anh(ngon: str) -> bool:

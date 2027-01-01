@@ -193,6 +193,9 @@
     // Một tiếng gọi tên thường là mở đầu câu ra lệnh. Chờ thêm một nhịp để không gửi
     // riêng "TISA" trước khi người dùng nói tiếp; vẫn đáp nếu họ chỉ gọi tên.
     if (/^(tisa|jarvis)( ơi)?$/.test(normalize(text))) return this.opts.maxDelay;
+    // 01/01/2027: "bây giờ anh sẽ up cho em một video" thường còn vế sau ("sau đó em cắt..."): chờ thêm một nhịp để nghe trọn ý.
+    var T = typeof window !== "undefined" && window.TISAThuaNgay;
+    if (T && T.baoTruoc && normalize(text).split(" ").length <= 14 && T.baoTruoc(text)) return this.opts.maxDelay;
     return looksUnfinished(text) ? this.opts.maxDelay : this.opts.minDelay;
   };
 

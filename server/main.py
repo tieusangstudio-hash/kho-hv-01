@@ -24001,6 +24001,15 @@ async def voice_live_ws(ws: WebSocket, session_id: str = Query(""), brain: str =
             # model giao thành nhiều mẩu thì câu nói cuối chỉ là một mẩu: dùng bản đã gộp cho cả đường làm nhanh
             _nguyen_van = req if gom.so_mau > 1 else ""
             req = tisa_mot_viec.cau_day_du(req, spoken["text"])
+            # 01/01/2027: người dùng mới báo sẽ gửi video, chưa gửi: chưa có việc nào, chờ họ gửi (tisa_nghe_y).
+            import tisa_nghe_y
+            _thu = tisa_nghe_y.chan_giao(spoken["text"], req)
+            if _thu:
+                try:
+                    await prov.send_tool_ack(cid, name, tisa_nghe_y.LIVE_CHUA_GIAO.format(thu=_thu))
+                except Exception:  # noqa: BLE001
+                    pass
+                return
             # Việc giao ngay trước đó còn đang khởi động (chưa mở hộp thư): đợi một nhịp để lời này vào đúng việc đó, không thành việc thứ hai
             import tisa_noi_la_lam as _nll
             for _ in range(25):
@@ -27132,7 +27141,7 @@ async def _chat_socket(ws):
                 _CHAT_RUNTIME.finish_job(conv_sid, asyncio.current_task())
 
         async def run_voice_turn(conv_sid, user_message, brain, turn_tag, runtime_trace, conf,
-                                 voice_turn_id="", giu_ban_chep=False, user_mid=0):
+                                 voice_turn_id="", giu_ban_chep=False, user_mid=0, tu_mic=True):
             """LÀN NHANH giọng nói (Voice V2, docs/dev/2026-10-voice-call-spec.md phụ lục A3).
 
             Tin đến từ mic đi qua bộ não giọng (voice_brain) thay vì bộ não chính: trả lời
@@ -27189,7 +27198,8 @@ async def _chat_socket(ws):
                 pass
             text, sent_upto, brain_obj = "", 0, None
             _nghe_xong = False      # đã xét dòng đầu (TISA_NGHE) của lượt này chưa
-            _nghe_hop_le = False
+            # Tin gõ tay hay tệp vừa tải lên xong thì không có gì nghe nhầm: yêu cầu model gom từ các câu trước đi nguyên vẹn tới bộ não chính.
+            _nghe_hop_le = not tu_mic
             original_message = user_message
             # Lời người dùng cho tisa_goal: câu gốc, bóc khối ngữ cảnh giao diện (Resonance M2).
             _loi_goc = nghe_sua.split_ui_context(original_message)[1]
@@ -27207,6 +27217,8 @@ async def _chat_socket(ws):
                 âm thầm. Lượt có biên nhận (giu_ban_chep) giữ nguyên bản lưu vì utterance_id đã
                 chốt nội dung; câu diễn giải vẫn dùng để trả lời."""
                 nonlocal user_message
+                if not tu_mic:
+                    return True
                 nghe = (nghe or "").strip()
                 _, candidate = nghe_sua.split_ui_context(nghe)
                 if not candidate:
@@ -27352,7 +27364,12 @@ async def _chat_socket(ws):
             _giao, _noi_them, _tat = [(t, y, False) for t, y in _lenh["giao"]], _lenh["them"], _lenh["tat"]
             _vua_noi = nghe_sua.split_ui_context(user_message)[1].strip()
             _nao = f"voice:{brain_obj.provider}"
-            if not (_giao or _noi_them or _tat):
+            # 01/01/2027: anh mới báo sẽ gửi video, chưa gửi, mà model đã giao việc trên chính video đó: chưa mở việc, chờ anh gửi (tisa_nghe_y).
+            import tisa_nghe_y
+            _cho_anh, _thu = _lenh["cho"], tisa_nghe_y.chan_giao(_vua_noi, _giao[0][1]) if len(_giao) == 1 and not (_noi_them or _tat) else ""
+            if _thu:
+                _giao, _cho_anh = [], f"anh gửi {_thu}"
+            if not (_giao or _noi_them or _tat or _cho_anh):
                 try:
                     import tisa_giong_lam_that
                     # Đang có việc mà anh chỉ hỏi "tới đâu rồi": câu "em đang kiểm tra" là báo tiến độ, không phải lời hứa mới.
@@ -27362,17 +27379,20 @@ async def _chat_socket(ws):
                 except Exception:  # noqa: BLE001
                     pass
             # Phần nói ra loa đứng trước dòng lệnh đầu tiên; đọc nốt phần chưa đọc.
-            if _lenh["giao"] or _noi_them or _tat:
+            if _lenh["giao"] or _noi_them or _tat or _cho_anh:
                 text = text[:_lenh["dau"]]
                 sent_upto = min(sent_upto, len(text))
             await _flush(final=True)
             clean = "\n".join(d for d in text.split("\n") if not d.lstrip().startswith(voice_brain.MARKERS)).strip()
             if not (_giao or _noi_them or _tat):
-                if not clean:
-                    clean = localefmt.chu("Em nghe chưa rõ, anh nói lại giúp em nhé.", "I did not catch that, please say it again.")
-                    await _xong_luot(clean, _nao, brain_obj.model, doc=clean)
-                    return
-                await _xong_luot(clean, _nao, brain_obj.model)
+                _them_cho = {"cho": _cho_anh} if _cho_anh else {}      # thanh gọi ghi "Đang chờ: ..." thay vì để anh tưởng em đang làm
+                _noi_nua = ""
+                if _thu:
+                    _noi_nua = f"Anh gửi {_thu} xong là em bắt đầu ạ."
+                elif not clean:
+                    _noi_nua = "Dạ, em nghe đây, anh cứ nói tiếp ạ." if _cho_anh else localefmt.chu(
+                        "Em nghe chưa rõ, anh nói lại giúp em nhé.", "I did not catch that, please say it again.")
+                await _xong_luot((clean + " " + _noi_nua).strip(), _nao, brain_obj.model, doc=(" " + _noi_nua if _noi_nua else ""), **_them_cho)
                 return
             # V3 TÁCH NÓI KHỎI LÀM (spec mục 14): lượt giọng KẾT THÚC NGAY sau câu xác nhận, phiên rảnh để nói tiếp; mỗi yêu cầu
             # là một việc riêng có số trên bảng việc (tisa_viec_goi), xong thì push_to_chat đẩy kết quả về và loa đọc phần tóm tắt.
@@ -28386,7 +28406,8 @@ async def _chat_socket(ws):
                     _voice_coro = run_voice_turn(
                         conv_sid, user_message, brain, turn_tag, runtime_trace, _vconf,
                         voice_turn_id=str(payload.get("voice_turn_id") or ""),
-                        giu_ban_chep=bool(_voice_uid), user_mid=_user_mid)
+                        giu_ban_chep=bool(_voice_uid), user_mid=_user_mid,
+                        tu_mic=bool(payload.get("voice_input", True)))
                     task = asyncio.create_task(voice_turn_protocol.run(_voice_coro, store, conv_sid, _voice_uid) if _voice_uid else _voice_coro)
                 else:
                     # `effort`: a level for this one message, never saved. _do_turn ignores anything off the ladder. TISA BOT

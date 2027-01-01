@@ -69,7 +69,7 @@
       el.dataset.state = shown;
       engineEl.textContent = engine;
       engineEl.hidden = !engine;
-      stateEl.textContent = (shown === "working" && detail) ? t("call.working", { tool: detail }) : t(STATE_KEYS[shown] || STATE_KEYS.listening);
+      stateEl.textContent = (shown === "working" && detail) ? t("call.working", { tool: detail }) : (shown === "listening" && detail) ? t("call.waiting_you", { what: detail }) : t(STATE_KEYS[shown] || STATE_KEYS.listening);
       clockEl.textContent = startedAt ? clock((now() - startedAt) / 1000) : "";
       swLb.textContent = t(muted ? "call.mic_off" : "call.mic_on");
       muteBtn.setAttribute("aria-checked", muted ? "false" : "true");

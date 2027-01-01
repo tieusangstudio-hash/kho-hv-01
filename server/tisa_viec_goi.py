@@ -20,6 +20,7 @@ import unicodedata
 import uuid
 
 import tisa_mot_viec
+import tisa_nghe_y
 import tisa_tinh_hinh
 
 CHAY_CUNG_LUC = 3
@@ -29,7 +30,7 @@ NHIP_BAO_S = 0.4        # bước đổi liên tục thì gộp lại, không b�
 
 # Kết quả được ĐỌC cho anh nghe: trang chỉ đọc đoạn đầu (docViecNen trong app.js), phần còn lại hiện trong khung chat.
 LOI_DOC = ("[Anh đang nghe qua cuộc gọi, kết quả này sẽ được đọc thành tiếng. ĐOẠN ĐẦU TIÊN là 1 đến 3 câu nói tự nhiên, trả lời thẳng điều anh hỏi kèm con số "
-           "chính, không tiêu đề, không gạch đầu dòng, không ký hiệu. Cần chi tiết (bảng, danh sách, link) thì cách một dòng trống rồi mới viết.]")
+           "chính, không tiêu đề, không gạch đầu dòng, không ký hiệu. Cần chi tiết (bảng, danh sách, link) thì cách một dòng trống rồi mới viết.]\n" + tisa_nghe_y.DAN_THIEU)
 
 DANG = ("cho", "lam")
 _SO: dict = {}          # khung chat -> {"dem": số đã phát, "ds": [việc]}

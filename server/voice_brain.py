@@ -29,6 +29,7 @@ import winproc         # lệnh con câm lặng trên Windows (canary test_windo
 import localefmt
 import nghe_sua
 import phien_am
+import tisa_nghe_y
 
 MARKER = "TISA_ASK_MAIN:"
 # Đường TẮT cho việc chỉ đụng tới giao diện: bộ não giọng tự phát, server gọi thẳng dashboard,
@@ -48,8 +49,9 @@ BO_QUA_MARKER = "TISA_BO_QUA:"
 # Bảng việc của cuộc gọi (tisa_viec_goi, 01/01/2027): người dùng thấy việc 1, việc 2, việc 3 trên màn hình và gọi theo số.
 THEM_MARKER = "TISA_THEM_VIEC:"     # "<số> | lời dặn thêm": đưa vào đúng việc đang làm
 TAT_MARKER = "TISA_TAT_VIEC:"       # "<số>" hoặc "het": không cần nữa
+CHO_MARKER = tisa_nghe_y.CHO_MARKER   # "<thứ đang chờ>": chưa giao việc nào (tisa_nghe_y, 01/01/2027)
 # Mọi dòng lệnh: không bao giờ ra loa (split_speakable), luôn bị bóc khỏi câu trả lời.
-MARKERS = (MARKER, UI_MARKER, NGHE_MARKER, BO_QUA_MARKER, THEM_MARKER, TAT_MARKER)
+MARKERS = (MARKER, UI_MARKER, NGHE_MARKER, BO_QUA_MARKER, THEM_MARKER, TAT_MARKER, CHO_MARKER)
 IDLE_S = 300.0
 TURN_TIMEOUT_S = 90.0
 DON_THUA_S = 4.0         # đọc bỏ phần thừa của câu trả lời bị bỏ dở tối đa chừng này rồi mở tiến trình mới
@@ -96,7 +98,9 @@ SYSTEM_PROMPT = (
     "CHỈ GIAO khi câu đó thật sự là lời nhờ làm hay hỏi dữ liệu. Nhắc tới chữ 'việc', 'công việc', "
     "'task', kể chuyện công việc, than thở, bàn kế hoạch, suy nghĩ thành tiếng, hỏi ý kiến: đều KHÔNG "
     "phải lời nhờ, trả lời thẳng. Không chắc họ muốn làm ngay hay chỉ đang nói chuyện thì HỎI LẠI một "
-    "câu ngắn nếu đó chỉ là bàn bạc (ví dụ 'Anh muốn em làm luôn không?'); còn lời RA LỆNH làm hay hỏi số liệu thì giao ngay, đừng hỏi lại. Khi giao, trả lời đúng khuôn này: MỘT câu xác nhận ngắn, tự nhiên ở dòng đầu (kiểu 'Ừ, để xem "
+    "câu ngắn nếu đó chỉ là bàn bạc (ví dụ 'Anh muốn em làm luôn không?'); còn lời ra lệnh ĐÃ RÕ VÀ ĐỦ hay hỏi số liệu thì giao ngay, đừng hỏi lại.\n"
+    + tisa_nghe_y.LUAT +
+    "Khi giao, trả lời đúng khuôn này: MỘT câu xác nhận ngắn, tự nhiên ở dòng đầu (kiểu 'Ừ, để xem "
     "ngay.', 'Rồi, kiểm tra ngay đây.', xưng hô theo người dùng), rồi một dòng riêng bắt đầu bằng "
     + MARKER + " theo sau là "
     "tên việc thật ngắn (3 đến 7 từ), dấu |, rồi yêu cầu ĐẦY ĐỦ, tự đứng được (bộ não chính không nghe cuộc nói chuyện này) để bộ não chính của "
@@ -365,6 +369,7 @@ def parse_marker(text: str):
     return filler, m.group(1).strip()
 
 
+_CHO_RE = re.compile(r"^[ \t]*" + re.escape(CHO_MARKER) + r"[ \t]*(.*?)[ \t]*$", re.M)
 _THEM_RE = re.compile(r"^[ \t]*" + re.escape(THEM_MARKER) + r"[ \t]*(.+?)[ \t]*$", re.M)
 _TAT_RE = re.compile(r"^[ \t]*" + re.escape(TAT_MARKER) + r"[ \t]*(.+?)[ \t]*$", re.M)
 TEN_VIEC_DAI = 70
@@ -379,7 +384,7 @@ def tach_ten_viec(yeu_cau: str):
 
 
 def parse_viec(text: str) -> dict:
-    """Mọi dòng lệnh về VIỆC trong một câu trả lời: {"noi", "dau": chỗ dòng lệnh đầu tiên, "giao": [(tên, yêu cầu)], "them": [(số, lời)], "tat": [số] | "het"}.
+    """Mọi dòng lệnh về VIỆC trong một câu trả lời: {"noi", "dau": chỗ dòng lệnh đầu tiên, "giao": [(tên, yêu cầu)], "them": [(số, lời)], "tat": [số] | "het", "cho": thứ đang chờ người dùng}.
 
     `noi` là phần nói ra loa: chữ đứng TRƯỚC dòng lệnh đầu tiên (như parse_marker), dòng lệnh không bao giờ lọt vào."""
     t = str(text or "")
@@ -398,8 +403,10 @@ def parse_viec(text: str) -> dict:
             tat.extend(x for x in so if x not in tat)
         elif not so and re.search(r"h[eế]t|tất cả|all", m.group(1), re.I):
             tat = "het"
-    dau = min([m.start() for r in (_MARK_RE, _THEM_RE, _TAT_RE) for m in [r.search(t)] if m] or [len(t)])
-    return {"noi": t[:dau].strip(), "dau": dau, "giao": giao, "them": them, "tat": tat}
+    dau = min([m.start() for r in (_MARK_RE, _THEM_RE, _TAT_RE, _CHO_RE) for m in [r.search(t)] if m] or [len(t)])
+    m = None if giao else _CHO_RE.search(t)
+    return {"noi": t[:dau].strip(), "dau": dau, "giao": giao, "them": them, "tat": tat,
+            "cho": (m.group(1).strip(" .\"'<>")[:60] or "anh nói tiếp") if m else ""}
 
 
 def parse_ui(text: str):

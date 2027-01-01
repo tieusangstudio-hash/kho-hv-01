@@ -50,6 +50,7 @@ import unicodedata
 from typing import Any, AsyncIterator, Dict, List, Optional
 
 import localefmt
+import tisa_nghe_y
 
 _OPENAI_VOICES = ["marin", "cedar", "alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"]
 # Giọng của realtime v3 trên gói ChatGPT (Codex app-server). marin/alloy... của API bị v3 từ chối.
@@ -75,7 +76,7 @@ PROVIDERS = {
 MOT_VIEC_RULES = (
     " Mỗi ý của người dùng chỉ giao MỘT lần, bằng một yêu cầu trọn vẹn: họ còn đang nói thì nghe hết câu rồi mới giao, không giao từng mẩu. "
     "Đang có việc chạy mà họ sửa hay bổ sung (tên, số điện thoại, địa chỉ, bấm chỗ khác) thì giao đúng phần mới đó: nó được chuyển vào việc đang làm, "
-    "không phải việc thứ hai. Không tự nhắc lại hay giao lại việc đang chạy, không hứa thêm việc họ không nhờ."
+    "không phải việc thứ hai. Không tự nhắc lại hay giao lại việc đang chạy, không hứa thêm việc họ không nhờ." + tisa_nghe_y.LUAT_LIVE
 )
 ASK_TISA_TOOL = {
     "name": "ask_tisa",
