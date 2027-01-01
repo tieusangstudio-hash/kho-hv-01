@@ -4,7 +4,8 @@
    Trước đây loa im từ lúc nói xong tới lúc có câu trả lời: nghe lại bằng tai tốt hơn 1 đến 3 giây, bộ não nghĩ 3 đến 8 giây, rồi mới dựng tiếng.
    Nay lúc bấm gọi trang tải sẵn vài câu thưa bằng đúng giọng cộng sự đang gọi; trình duyệt chốt xong câu nói là phát liền.
 
-   loai(chu): "hoi" | "lam" | "chung" | "" (không thưa: câu chào, câu quá ngắn, bảo chờ, bảo dừng, tắt việc).
+   loai(chu): "cho" | "hoi" | "lam" | "chung" | "" (không thưa: câu chào, câu quá ngắn, bảo chờ, bảo dừng, tắt việc).
+   "cho" (01/01/2027, chủ: "chưa giao việc xong mà AI báo đang làm"): mới báo sắp gửi video, mới mở lời, đang dặn dở. Mẫu câu GIỐNG HỆT server/tisa_nghe_y.py.
    Câu thưa lấy từ máy chủ (GET /tts/thua-ngay), theo cách xưng hô chủ đã khai. Tắt bằng localStorage tisa.thuaNgay = "0". */
 (function () {
   "use strict";
@@ -14,11 +15,27 @@
   var LAM = /(^| )(giúp|dùm|giùm|làm|tạo|viết|gửi|đăng|lấy|báo cáo|kiểm tra|xem|mở|tìm|soạn|phân tích|thống kê|lên|chạy|sửa|đặt|nhắc|gọi|tổng hợp|so sánh|đọc|dựng|thiết kế|lập|quét|cập nhật|tải|make|create|write|send|check|find|open|show|run|fix|build)(?= |$)/;
   var DUOI = /( đi| nha| nhé| nghen| nghe| liền| ngay)( em| nha| nhé)*$/;
 
+  var BAO_TRUOC = [
+    /(?:^| )(?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp) (?:sẽ|sắp|chuẩn bị|đang|định|tính|mới)(?: \S+){0,2}? (?:up|úp|ắp|upload|áp lốt|gửi|gởi|đưa|tải|quay|chụp|thả|kéo|chuyển|share|cung cấp|bỏ)(?: \S+){0,4}? (?:cho|lên|qua|vô|vào|em|đây|sang|xuống)(?= |$)/,
+    /(?:^| )(?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp) (?:sẽ|sắp|chuẩn bị|đang|định|tính|mới)(?: \S+){0,2}? (?:nói|kể|hướng dẫn|chỉ|dặn|giải thích|trình bày|mô tả|giao|nhờ|hỏi|đọc)(?= |$)/,
+    /(?:^| )(?:để|chờ|đợi) (?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp)(?: \S+){0,2}? (?:(?:up|úp|ắp|upload|áp lốt|gửi|gởi|đưa|tải|quay|chụp|thả|kéo|chuyển|share|cung cấp|bỏ)|(?:nói|kể|hướng dẫn|chỉ|dặn|giải thích|trình bày|mô tả|giao|nhờ|hỏi|đọc))(?= |$)/,
+    /(?:^| )(?:lát|chút|tí|xíu|hồi|lúc)(?: nữa)?(?: \S+){0,1}? (?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp)(?: \S+){0,2}? (?:(?:up|úp|ắp|upload|áp lốt|gửi|gởi|đưa|tải|quay|chụp|thả|kéo|chuyển|share|cung cấp|bỏ)|(?:nói|kể|hướng dẫn|chỉ|dặn|giải thích|trình bày|mô tả|giao|nhờ|hỏi|đọc))(?= |$)/,
+    /(?:^| )(?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp) (?:chưa|còn chưa|vẫn chưa) (?:(?:up|úp|ắp|upload|áp lốt|gửi|gởi|đưa|tải|quay|chụp|thả|kéo|chuyển|share|cung cấp|bỏ)|(?:nói|kể|hướng dẫn|chỉ|dặn|giải thích|trình bày|mô tả|giao|nhờ|hỏi|đọc))(?= |$)/,
+    /(?:^| )(?:anh|chị|cô|chú|bác|thầy|tôi|tui|mình|tớ|sếp) (?:có|đang có|muốn) (?:(?:cái|một|mấy|vài) )?(?:việc |chuyện |cái |này |điều )*(?:muốn |cần |định )?(?:nhờ|hỏi|nói|trao đổi|bàn)(?: \S+){0,3}$/
+  ];
+  var NGUOI_KHAC = / cho (?:khách|sếp|họ|nó|team|nhóm|nhân viên|đối tác|học viên|mọi người|bên|người ta|bạn|ông|bà|tụi)(?= |$)/;
+  var VIEC_NGAY = /(?:^| )(?:giờ|trước mắt|tiện thể|trong lúc (?:đó|chờ|đợi|này)|còn bây giờ|trước hết|trước tiên)(?: thì)? em(?= |$)|(?:^| )em \S+(?: \S+){0,12} trước (?:đi|nha|nhé|giúp)/;
+
   function gon(t) { return String(t == null ? "" : t).toLowerCase().replace(/[.,!?;:…"“”()]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function baoTruoc(chu) {
+    var t = gon(chu);
+    return !!t && !NGUOI_KHAC.test(t) && !VIEC_NGAY.test(t) && BAO_TRUOC.some(function (r) { return r.test(t); });
+  }
   function loai(chu) {
     var t = gon(chu), n = t ? t.split(" ").length : 0;
     if (n < 3) return "";
     if (KHONG.test(t) && n < 7) return "";
+    if (baoTruoc(chu)) return "cho";
     if (/\?\s*$/.test(chu) || HOI.test(t) || HOI_DAU.test(t)) return "hoi";
     if (LAM.test(t) || DUOI.test(t)) return "lam";
     return n < 4 ? "" : "chung";
@@ -36,7 +53,7 @@
       .then(function (r) { return r.json(); }).then(function (d) { return (me.cau = d && d.ok && d.cau || null); });
     return san.then(function (c) {
       if (!c) return false;
-      var ds = [], k = ["lam", "hoi", "chung"];
+      var ds = [], k = ["lam", "cho", "hoi", "chung"];
       for (var i = 0; i < 3; i++) k.forEach(function (x) { if (c[x] && c[x][i]) ds.push(c[x][i]); });
       return ds.reduce(function (truoc, cau) {
         return truoc.then(function () { return lan === me.lan ? me._tai(cau, ban, lan) : null; });
@@ -63,7 +80,7 @@
     this.cu[l] = c;
     return c;
   };
-  var api = { Bo: Bo, loai: loai };
+  var api = { Bo: Bo, loai: loai, baoTruoc: baoTruoc };
   if (typeof window !== "undefined") window.TISAThuaNgay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

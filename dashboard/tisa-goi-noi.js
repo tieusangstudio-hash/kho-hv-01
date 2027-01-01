@@ -44,9 +44,9 @@
     ".gn-chu{display:grid;gap:3px;min-width:0}",
     ".gn-chu small{font-size:12.5px;font-weight:500;line-height:1.15;color:#c9d6ff;white-space:nowrap}",
     ".gn-ten{font-size:15.5px;font-weight:750;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}",
-    ".gn-tt{display:grid;gap:3px;width:148px;box-sizing:border-box;padding-left:12px;border-left:1px solid rgba(255,255,255,.2)}",
+    ".gn-tt{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;width:148px;box-sizing:border-box;padding-left:12px;border-left:1px solid rgba(255,255,255,.2)}",
     ".gn-tt span{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:650;line-height:1.15;white-space:nowrap}",
-    ".gn-tt span b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;max-width:150px}",
+    ".gn-tt span b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;min-width:0}.gn-tt.cho{width:246px}",
     ".gn-tt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gn-mau)}",
     ".gn-gio em{font-style:normal}",
     ".gn-gio{font-size:12.5px;line-height:1.15;color:#c9d6ff;font-variant-numeric:tabular-nums;padding-left:16px}",
@@ -72,11 +72,11 @@
     ".goi-noi.hep .gn-b.gn-giong{flex:0 0 46px}",
     ".goi-noi .gn-viec[aria-expanded=true]{background:#fff;color:#172f72}.goi-noi.hep .gn-b.gn-viec{flex:0 0 auto;padding:0 12px}",
     /* vừa, nhỏ: bỏ bớt chữ trên nút, luôn giữ chữ Cúp máy */
-    ".goi-noi.vua .gn-dung span,.goi-noi.vua .gn-may{display:none}.goi-noi.vua{gap:9px}.goi-noi.vua .gn-b{padding:0 11px}.goi-noi.vua .gn-dung{width:38px;padding:0}.goi-noi.vua .gn-ten{max-width:150px}.goi-noi.vua .gn-tt{width:120px;padding-left:10px}.goi-noi.vua .gn-ve svg{display:none}",
+    ".goi-noi.vua .gn-dung span,.goi-noi.vua .gn-may{display:none}.goi-noi.vua{gap:9px}.goi-noi.vua .gn-b{padding:0 11px}.goi-noi.vua .gn-dung{width:38px;padding:0}.goi-noi.vua .gn-ten{max-width:150px}.goi-noi.vua .gn-tt{width:120px;padding-left:10px}.goi-noi.vua .gn-tt.cho{width:170px}.goi-noi.vua .gn-ve svg{display:none}",
     ".goi-noi.nho .gn-ve span,.goi-noi.nho .gn-mic span{display:none}.goi-noi.nho .gn-ve svg{display:block}.goi-noi.nho .gn-ve{width:34px;padding:0}.goi-noi.nho .gn-mic{width:38px;padding:0}.goi-noi.nho .gn-ten{max-width:130px}",
     /* hẹp (điện thoại, cửa sổ nhỏ): hai hàng */
     ".goi-noi.hep{flex-wrap:wrap;height:auto;gap:9px 10px;padding:10px;border-radius:20px;width:calc(100vw - 16px);max-width:440px}",
-    ".goi-noi.hep .gn-ai{flex:1 1 0}.goi-noi.hep .gn-ten{max-width:none}.goi-noi.hep .gn-tt{width:auto;border:0;padding:0;justify-items:end}.goi-noi.hep .gn-gio{padding:0}.goi-noi.hep .gn-ve{flex:none;width:40px;height:40px;padding:0;justify-content:center}.goi-noi.hep .gn-ve span{display:none}",
+    ".goi-noi.hep .gn-ai{flex:1 1 0}.goi-noi.hep .gn-ten{max-width:none}.goi-noi.hep .gn-tt{width:auto;max-width:52vw;border:0;padding:0;justify-items:end}.goi-noi.hep .gn-gio{padding:0}.goi-noi.hep .gn-ve{flex:none;width:40px;height:40px;padding:0;justify-content:center}.goi-noi.hep .gn-ve span{display:none}",
     ".goi-noi.hep .gn-nut{flex:1 0 100%;gap:8px}.goi-noi.hep .gn-b:not(.gn-ve){flex:1 1 0;height:44px;border-radius:14px;padding:0 6px}.goi-noi.hep .gn-ve{order:1}.goi-noi.hep .gn-tt{order:0}.goi-noi.hep .gn-nut{order:2}",
     "body.goi-noi-hien #callBar{display:none!important}",
     "@media (prefers-reduced-motion:reduce){.goi-noi,.gn-anh::after{animation:none!important}}",
@@ -233,8 +233,9 @@
     var s = tt.muted ? "muted" : tt.state;
     if (el.dataset.tt !== s) el.dataset.tt = s;
     n.nhan.textContent = t("call.pop_with");
-    n.chu.textContent = s === "working" && tt.detail ? t("call.working", { tool: tt.detail }) : t(CHU[s] || CHU.listening);
+    n.chu.textContent = s === "working" && tt.detail ? t("call.working", { tool: tt.detail }) : s === "listening" && tt.detail ? t("call.waiting_you", { what: tt.detail }) : t(CHU[s] || CHU.listening);
     n.chu.title = n.chu.textContent;
+    var cho = s === "listening" && !!tt.detail; if (n.tt.classList.contains("cho") !== cho) { n.tt.classList.toggle("cho", cho); datCho(); }
     n.gio.firstChild.textContent = tt.clock || "";
     n.gio.lastChild.textContent = tt.engine ? " · " + tt.engine : "";
     n.ai.title = o ? "" : t("call.pop_back_tip", { name: nguoi ? nguoi.name : "" });

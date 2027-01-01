@@ -5,12 +5,15 @@ viết dòng TISA_ASK_MAIN, nên lượt kết thúc ở câu nói: không ai đ
 MÁY CHỦ, không dựa vào việc model nhớ viết dòng lệnh:
 
   nen_giao_viec(user, reply): câu trả lời vừa HỨA làm (không có kèm dòng lệnh), hoặc người dùng vừa RA LỆNH
-                              làm / hỏi số liệu mà câu trả lời không phải câu hỏi lại.
+                              làm / hỏi số liệu mà câu trả lời không phải câu hỏi lại. Anh mới báo trước, hay câu đáp
+                              đang chờ anh đưa thêm (tisa_nghe_y) thì KHÔNG.
   yeu_cau(user):              yêu cầu đầy đủ, tự đứng được, giao cho bộ não chính chạy thật.
 """
 from __future__ import annotations
 
 import re
+
+import tisa_nghe_y
 
 _DONG_TU = (r"xem|kiểm tra|check|làm|tìm|lấy|chạy|tra|soạn|viết|tạo|gửi|đọc|lên|dựng|phân tích|"
             r"tổng hợp|rà soát|rà|lục|thống kê|tải|cập nhật|đăng|đặt|nhắc|kéo|quét|sửa|thêm|xuất")
@@ -46,11 +49,13 @@ def nen_giao_viec(user: str, reply: str) -> bool:
         return False
     if _TU_CHOI.search(u[:200]) and not _LENH.search(u):
         return False
+    # 01/01/2027, chủ: "anh chưa giao xong, chưa gửi video mà em báo đang làm". Anh mới báo trước, hay câu đáp đang chờ anh đưa thêm: chưa có việc nào.
+    if tisa_nghe_y.bao_truoc(u) or tisa_nghe_y.dang_cho(r):
+        return False
+    hoi = tisa_nghe_y.dang_hoi(r)
     if _HUA.search(r):
-        return True
-    if len(u.split()) >= 4 and _LENH.search(u) and not r.endswith("?"):
-        return True
-    return False
+        return not hoi or bool(_LENH.search(u))
+    return len(u.split()) >= 4 and bool(_LENH.search(u)) and not hoi
 
 
 def yeu_cau(user: str) -> str:
@@ -61,7 +66,7 @@ def yeu_cau(user: str) -> str:
 
 
 NHAC_PROMPT = (
-    "QUY TẮC CỨNG: người dùng RA LỆNH làm gì (kiểm tra, xem số liệu, tạo, viết, gửi, chạy, dựng, tìm, báo cáo...) "
+    "QUY TẮC CỨNG cho kiểu C: người dùng ra lệnh đã rõ và đủ (kiểm tra, xem số liệu, tạo, viết, gửi, chạy, dựng, tìm, báo cáo...) "
     "hoặc hỏi một con số thật thì BẮT BUỘC giao ngay bằng dòng " + "TISA_ASK_MAIN: ... " +
     "ngay trong lượt này, KHÔNG hỏi lại 'anh muốn em làm luôn không'. Cấm nói 'để em kiểm tra', 'em xem ngay', "
     "'em làm đây' mà không kèm dòng lệnh đó: nói xong mà không giao là lời hứa suông, người dùng sẽ ngồi chờ một việc không ai làm.\n"

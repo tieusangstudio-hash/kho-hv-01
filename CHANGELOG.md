@@ -17,6 +17,14 @@ Lịch sử phiên bản TISA Agent. Bản mới nhất ở trên cùng. Xem nga
 ### Sửa lỗi
 - Thám Thị Trường trên Windows không còn mất sổ lần quét khi phần mềm diệt vi rút đang giữ tệp.
 - Chuyển trang thật nhanh không còn sinh lỗi ngầm ở trang Kết nối, Kênh và Tài khoản.
+## [0.900.48] - 2027-01-01
+### Cải thiện
+- **Bộ TISA V6.48: gọi điện cho cộng sự, cộng sự nghe hết ý rồi mới nhận việc.** Anh chị mới nói "lát nữa anh gửi video" hay "anh dặn em từng bước" thì cộng sự đáp là đang nghe và chờ, không nói "em đang làm", không hiện thẻ việc.
+- Thiếu thứ bắt buộc, như chưa có video hay chưa biết gửi cho ai, thì cộng sự hỏi đúng một câu. Lời đã dặn trước đó vẫn được nhớ và đi kèm khi giao việc.
+- Thanh gọi ghi rõ đang chờ gì, ví dụ "Đang chờ: video gốc của anh".
+- Câu thưa đầu tiên không còn hứa "em làm ngay" khi chưa biết việc gì.
+### Sửa lỗi
+- Đang gọi mà tệp lớn còn đang tải lên thì lời nói đi ngay, không phải đợi tệp. Tải xong thì tệp tự gửi sang cộng sự.
 
 ## [0.900.47] - 2027-01-01
 ### Cải thiện

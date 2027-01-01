@@ -19,6 +19,14 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 ### Fixed
 - Thám Thị Trường on Windows no longer loses its scan log while antivirus software is holding the file.
 - Switching pages very quickly no longer causes hidden errors on the Connections, Channels and Account pages.
+## [0.900.48] - 2027-01-01
+### Improved
+- **TISA V6.48: on a call, teammates hear you out before they take a job.** Say "I will send you a video in a moment" or "let me walk you through it" and the teammate answers that they are listening and waiting. They no longer say they are already working, and no job card appears.
+- When something essential is missing, such as the video itself or who to send it to, the teammate asks one question. What you already told them is remembered and goes with the job.
+- The call bar shows what it is waiting for, for example "Waiting for: your original video".
+- The first short reply no longer promises to start before the job is known.
+### Fixed
+- While a large file is still uploading during a call, your words are sent right away instead of waiting for the file. The file follows by itself once the upload finishes.
 
 ## [0.900.47] - 2027-01-01
 ### Improved

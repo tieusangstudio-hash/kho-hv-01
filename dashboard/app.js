@@ -697,6 +697,7 @@ function tenDuongGoi() {
   if (_callInfo.engine === "chatgpt") return "ChatGPT Live";
   return window.t("call.engine_api", { provider: _TEN_LIVE_API[_callInfo.live_provider] || "API" });
 }
+var _choAnh = {};   // hội thoại -> thứ bộ não giọng đang chờ người dùng đưa (khung response, `cho`). `var`: capNhatOrb chạy trước dòng này
 function capNhatThanhGoi() {
   if (!callBar || !handsFree) return;
   const live = window.TISAVoiceLive;
@@ -711,6 +712,8 @@ function capNhatThanhGoi() {
     // ask_tisa là "giao bộ não chính", không phải tên công cụ người dùng hiểu: để "Đang làm việc".
     if (turn.tool && turn.tool !== "ask_tisa") info = compactToolLabel(turn.tool).label;
   }
+  // 01/01/2027: chưa giao việc nào, cộng sự đang đợi anh gửi hay nói nốt thì ghi rõ đang chờ gì.
+  if (st === "listening" && turn.state !== "user_speaking") info = _choAnh[sidTieng()] || "";
   callBar.setState(st, info);
 }
 // Tắt mic giữa cuộc gọi: TISA Agent vẫn nói được, chỉ không nghe. Live tắt track; đường Cơ bản dừng
@@ -1742,6 +1745,7 @@ function handleMessage(data) {
     }
     // /goal: dòng ẩn TISA_GOAL bóc ra TRƯỚC khối hỏi ngược, và đọc cả trong chữ đã stream khi khung
     // response không mang lại nội dung. Chỉ ghi nhận ở đây; việc QUYẾT ĐỊNH chạy tiếp để turn_done làm.
+    if (data.lane === "voice") _choAnh[sid] = String(data.cho || "").slice(0, 60);
     const _gl = window.TISALenh ? window.TISALenh.tachMucTieu(data.content || "") : { clean: data.content || "", goal: null };
     const { clean: askClean, ask } = window.TISAAsk.extract(_gl.clean);
     try {
@@ -2286,7 +2290,10 @@ function sendMessage(text, opts) {
   // được file - đúng lỗi chủ repo báo 2026-09-10. Chip trên thanh đính kèm vẫn hiện "đang
   // tải..." nên người dùng thấy vì sao tin chưa đi.
   const dangTai = pendingAttachments.filter(a => a.uploading);
-  if (dangTai.length) {
+  // 01/01/2027: đang gọi mà video 388 MB còn đang tải thì lời nói KHÔNG đợi tệp (trước đây im lặng suốt mấy phút): lời đi ngay kèm ghi chú "tệp đang
+  // tải", tệp tới sau bằng một tin riêng khi tải xong.
+  const loiDiTruoc = dangTai.length > 0 && _tuGiong && handsFree && voiceMode !== "live" && !goiNgoaiManHinh() && !(opts && opts.adaptive);
+  if (dangTai.length && !loiDiTruoc) {
     if (!_choTaiLen) {
       showActivity(escapeHtml(window.t("app.att_wait_send")));
       const epoch = _sendEpoch;
@@ -2302,12 +2309,12 @@ function sendMessage(text, opts) {
   }
   // File tải lên HỎNG cũng không được lặng lẽ bỏ qua: chip đã ghi lý do, thêm một dòng nói
   // thẳng để người dùng gỡ file lỗi hoặc thử lại, rồi mới gửi.
-  if (pendingAttachments.some(a => !a.uploading && !a.path)) {
+  if (!loiDiTruoc && pendingAttachments.some(a => !a.uploading && !a.path)) {
     attachNote = window.t("app.att_failed_send");
     renderChips();
     return;
   }
-  const atts = pendingAttachments.filter(a => a.path);
+  const atts = loiDiTruoc ? [] : pendingAttachments.filter(a => a.path);
   if (!msg && atts.length === 0) return;
   // Trích dẫn (0.171.0): đoạn trích đứng ở đầu tin dạng "> ...", là một phần chữ của tin. Chỉ gắn vào
   // tin thường, không gắn vào lệnh "/" và lượt tự động, rồi xoá chip để tin sau không mang theo nữa.
@@ -2466,7 +2473,8 @@ function sendMessage(text, opts) {
   outMsg = boiNguCanh(outMsg, _tuGiong || _goiO, _tuGiong ? layThua() : "");
 
   chatInput.value = ""; chatInput.style.height = "auto";
-  clearAttachments();
+  if (loiDiTruoc) canhTepTheoSau(sid); else clearAttachments();
+  _choAnh[sid] = "";
   turns[sid] = { text: "", bubble: null, spoke: false, running: true, id: ++_luotSeq, giong: !!(_tuGiong || _goiO) };
   setSessionRunning(sid, true);
   if (sid === sidTieng()) runActions(turn.turnStart(0, vuaThua()));
@@ -2529,12 +2537,37 @@ function tinDocFile(atts, than) {
     ? `${ctx}\n\n${than}`
     : `${ctx}\n\nHãy đọc (các) file trên và phản hồi / tóm tắt nội dung chính.`;
 }
+// Lời nói đã đi trước (sendMessage, loiDiTruoc): tải xong hết thì gửi tệp vào đúng hội thoại đó, không bắt người dùng bấm gửi.
+// Chờ người dùng nói xong, loa đọc xong, lượt đang chạy xong. Câu nói tiếp theo đã mang tệp đi hay người dùng gỡ tệp thì thôi.
+let _tepSau = "";
+function canhTepTheoSau(sid) {
+  if (_tepSau === sid) return;
+  _tepSau = sid;
+  const thoi = () => { if (_tepSau === sid) _tepSau = ""; };
+  const xem = () => {
+    if (_tepSau !== sid || savedSessionId !== sid || !pendingAttachments.length) return thoi();
+    // Nhìn lại thanh đính kèm theo nhịp, không đợi lời hứa của từng tệp: tệp bị gỡ giữa chừng thì lời hứa đó còn treo rất lâu, tệp mới phải nằm chờ.
+    if (pendingAttachments.some(a => a.uploading)) { setTimeout(xem, 400); return; }
+    if ((turns[sid] && turns[sid].running) || (handsFree && (turn.state === "user_speaking" || turn.processing || voice.isSpeaking() || _cauChoLuot.length))) { setTimeout(xem, 400); return; }
+    thoi();
+    if (pendingAttachments.some(a => !a.path)) {
+      attachNote = window.t("app.att_failed_send"); renderChips();
+      if (handsFree && voice.ttsEnabled) voice.enqueueSpeak(window.t("app.att_call_fail"), { uncounted: true });
+      return;
+    }
+    const nhap = chatInput.value;       // chữ đang gõ dở không phải của tin này
+    sendMessage(window.t("app.att_call_done", { ten: pendingAttachments.map(a => a.name).join(", ") }));
+    if (nhap) { chatInput.value = nhap; }
+  };
+  xem();
+}
 // Ngữ cảnh giao diện (trang, đoạn bôi đen, câu bị ngắt lời) rồi file đang ghim, bọc NGOÀI tin.
 // Thứ tự này chuNguoiGo gỡ ngược lại được, nên bong bóng vẫn chỉ hiện đúng câu người dùng gõ.
 function boiNguCanh(outMsg, voice, thua) {
   try {
     const ctxUi = window.TISAUiContext ? window.TISAUiContext.build({
       page: nguCanhTrang(), selection: nguCanhChon(), interruptedAt: _ngatLoiTai, voice: voice, thua: thua || "",
+      dangTai: voice ? pendingAttachments.filter(a => a.uploading).map(a => a.name + " (" + a.statusText + ")").join(", ") : "",
     }) : "";
     if (ctxUi) outMsg = `${ctxUi}\n\n${outMsg}`;
   } catch (e) {}
@@ -5443,7 +5476,7 @@ function tatRanhTay() {
   clearTimeout(_tinChoTimer); _tinChoTimer = null; _tinChoLuot = null;
   _cauChoLuot = []; _cauChoOpts = null;   // 0.65.28: cúp máy thì bỏ câu đang chờ lượt
   clearTimeout(_tinDutMangTimer); _tinDutMangTimer = null; _tinDutMang = [];
-  _choTaiLen = null; _tuGiong = false;
+  _choTaiLen = null; _tuGiong = false; _choAnh = {};
   handsFree = false;
   voice.handsFree = false;        // thôi rình ngắt lời ngay, đừng đợi vòng 500 ms
   voiceBtn.classList.remove("handsfree");
