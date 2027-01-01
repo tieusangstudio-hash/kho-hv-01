@@ -8,6 +8,12 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.39] - 2027-01-01
+### Improved
+- **TISA V6.39: teammates now speak with a human voice instead of a robotic one.** Dat, Han, Dung, Tam, Boss, Secretary, Coach and Say-and-do all use the Vietnamese voice pack, each with its own voice, and start speaking sooner.
+- The 125 AI Team voice lines were recorded again with the new voices.
+- Small machines or VPS that cannot run the voice pack use Microsoft's Vietnamese voice. The browser's own voice is only the last resort when both fail.
+
 ## [0.900.38] - 2027-01-01
 ### Added
 - **TISA V6.38: save your VPS data to Google Drive with one tap, from your phone.** Open Google Drive in the menu and tap the save button. On iPhone pick Drive in the share sheet, on Android and computers use Google's own Save button. No computer, no keys and no Google setup needed.
