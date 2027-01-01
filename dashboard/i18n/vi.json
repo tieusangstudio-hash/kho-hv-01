@@ -461,7 +461,7 @@
   "call.working": "Đang làm: {tool}",
   "call.working_plain": "Đang làm việc",
   "call.waiting_you": "Đang chờ: {what}",
-  "call.waiting_wake": "Đang chờ, cứ nói là TISA BOT nghe",
+  "call.waiting_wake": "Đang chờ, cứ nói là TISA Agent nghe",
   "call.reconnecting": "Đang nối lại",
   "call.muted": "Mic đang tắt",
   "call.mute": "Tắt mic",
