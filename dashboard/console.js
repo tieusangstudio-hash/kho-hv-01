@@ -7431,6 +7431,7 @@
           VIEW_META.mcp ? VIEW_META.mcp.label : window.t("page.mcp.label"), b.dataset.mocoi);
       }
     });
+    if (!document.getElementById("mcpStrict")) return;      // đã sang trang khác trong lúc chờ dữ liệu
     document.getElementById("mcpStrict").onchange = (e) => postJson("/mcp/strict", { strict: e.target.checked });
     // Gỡ một dịch vụ có sẵn. Luồng hỏi lại nằm trong `TISAPacks.goApp` chứ không viết lại ở
     // đây: dấu × trên thẻ và nút Gỡ trong kho là CÙNG một hành động, nên phải hỏi y hệt nhau -
@@ -8221,6 +8222,7 @@
       return "";
     }
 
+    if (!$id("save")) return;      // đã sang trang khác trong lúc chờ dữ liệu
     $id("save").onclick = async () => {
       const data = collect();
       const miss = missingField(data);
@@ -8404,6 +8406,7 @@
     renderSecurity();
     renderForgot(document.getElementById("acForgot"));
     const wsStatus = document.getElementById("acWsStatus");
+    if (!wsStatus) return;      // đã sang trang khác trong lúc chờ dữ liệu
     document.getElementById("acWsSave").onclick = async () => {
       wsStatus.textContent = window.t("settings.saving");
       const r = await saveSetting("general", { workspace_name: document.getElementById("acWs").value.trim() });
