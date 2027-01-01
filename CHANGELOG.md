@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.34] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.34: VPS tự cài đủ công cụ, không phải dán lệnh nào.** Cài VPS xong là vào dùng được ngay. Trình duyệt, phông chữ tiếng Việt, bộ cắt ghép và xuất video, bộ tải video, bộ tìm khuôn mặt, bộ nghe lời nói làm phụ đề và giọng đọc Việt được TISA BOT tải tiếp phía sau.
+- VPS đã cài từ trước thì cập nhật lên bản này là tự bù phần còn thiếu. Lần nào mạng rớt thì TISA BOT tự thử lại.
+- VPS yếu hoặc ổ sắp đầy thì bỏ qua món nặng và ghi rõ lý do: bộ nghe cần từ 4 GB RAM và 5 GB ổ trống, giọng đọc cần từ 6 GB RAM.
+### Sửa lỗi
+- **Dựng video:** nút cài "Nghe lời nói làm phụ đề" báo lỗi ngay khi bấm, nay cài được bình thường, cả trên máy tính lẫn VPS.
+- Khung Trình duyệt trên VPS thiếu thư viện thì tự cài rồi mở tiếp, nút chính là Thử lại.
+
 ## [0.900.33] - 2027-01-01
 ### Cải thiện
 - **Bộ TISA V6.33: Văn phòng 3D nhẹ hơn nhiều, máy yếu vẫn dùng được.** Cảnh vẽ nhanh gấp 2 đến 3 lần ở cùng độ nét, đảo, biển, robot và đèn đêm vẫn giữ nguyên. Lại gần thì robot tự nét hơn.

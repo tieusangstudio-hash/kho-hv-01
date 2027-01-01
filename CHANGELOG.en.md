@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.34] - 2027-01-01
+### Added
+- **TISA V6.34: a VPS now installs all its tools by itself, with no command to paste.** You can start working as soon as the VPS is installed. The browser, Vietnamese fonts, video cutting and export, video download, face finding, speech-to-subtitle and the Vietnamese voices are fetched in the background.
+- A VPS installed earlier fills in whatever is missing after this update, and retries by itself when the network drops.
+- On a small VPS or a nearly full disk the heavy tools are skipped with a clear reason: speech-to-subtitle needs 4 GB of RAM and 5 GB of free disk, the voices need 6 GB of RAM.
+### Fixed
+- **Video editor:** the "speech to subtitle" install button failed as soon as it was pressed. It now installs normally, on computers too.
+- The Browser panel on a VPS installs missing libraries and then continues. The main button is Try again.
+
 ## [0.900.33] - 2027-01-01
 ### Improved
 - **TISA V6.33: the 3D office is much lighter and stays usable on weaker computers.** The scene draws 2 to 3 times faster at the same sharpness, with the island, sea, robots and night lights kept. Robots get sharper as you move closer.

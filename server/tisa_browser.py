@@ -1381,7 +1381,7 @@ async def chuan_bi(bao) -> dict:
     thieu = await asyncio.to_thread(thieu_thu_vien, exe)
     if thieu:
         await bao({"ten": "Đang cài thư viện cho trình duyệt ngầm", "chu": "Chỉ làm một lần, khoảng 1 phút.", "phan_tram": 0})
-        import tisa_do_nghe as DN       # (V6.33) không cần quyền quản trị của VPS, không bắt ai dán lệnh
+        import tisa_do_nghe as DN       # (V6.34) không cần quyền quản trị của VPS, không bắt ai dán lệnh
         loi = await asyncio.to_thread(DN.cai_thu_vien)
         if loi or await asyncio.to_thread(thieu_thu_vien, exe):
             return _loi_thu_vien(loi)

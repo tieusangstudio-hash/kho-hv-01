@@ -41911,7 +41911,7 @@ except Exception as e:      # noqa: BLE001
     print(f"[tisa_nhieu_may] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 
-# ---- Bộ TISA: VPS tự có đủ công cụ, trình duyệt và bộ dựng video, không phải gõ lệnh (server/tisa_do_nghe.py, V6.33) ----
+# ---- Bộ TISA: VPS tự có đủ công cụ, trình duyệt và bộ dựng video, không phải gõ lệnh (server/tisa_do_nghe.py, V6.34) ----
 try:
     import tisa_do_nghe
     tisa_do_nghe.gan(app, chu=_coach_chu)

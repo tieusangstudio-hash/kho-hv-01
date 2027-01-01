@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Đồ nghề của VPS (V6.33): máy chủ Linux tự có đủ công cụ để làm việc, người dùng không phải gõ lệnh nào.
+"""Đồ nghề của VPS (V6.34): máy chủ Linux tự có đủ công cụ để làm việc, người dùng không phải gõ lệnh nào.
 
-Trên VPS, TISA BOT chạy bằng tài khoản thường, không có quyền quản trị. Trước V6.33 thiếu thư viện cho trình duyệt thì khung Trình duyệt bảo người dùng
+Trên VPS, TISA BOT chạy bằng tài khoản thường, không có quyền quản trị. Trước V6.34 thiếu thư viện cho trình duyệt thì khung Trình duyệt bảo người dùng
 dán một lệnh vào cửa sổ dòng lệnh. Nay TISA BOT lấy đúng các gói đó từ kho của hệ điều hành về một thư mục RIÊNG (`STATE_DIR/do-nghe`), không đụng vào hệ
 thống nên không cần mật khẩu: apt tải và tự kiểm chữ ký, dpkg-deb bung ra, rồi trình duyệt được chỉ sang đó qua LD_LIBRARY_PATH.
 
@@ -184,6 +184,7 @@ def _cai_rieng(goi: List[str]) -> str:
             x = chay(["dpkg-deb", "-x", str(p), str(KHO)], 300)
             if x.returncode != 0:
                 return "Gói %s bung lỗi: %s" % (p.name, (x.stderr or "").strip()[-160:])
+        (KHO / ".du").write_text("1")                          # dấu bung trọn: tắt máy giữa chừng thì lần sau làm lại
     except (OSError, subprocess.SubprocessError) as e:
         return "VPS chưa tự cài được thư viện (%s)." % type(e).__name__
     finally:
@@ -214,7 +215,7 @@ def _thieu_tv() -> str:
     if exe:
         return B.thieu_thu_vien(exe)
     try:
-        con = [] if _thu_muc_lib() else _goi_con_thieu(GOI_THU_VIEN)
+        con = [] if (KHO / ".du").exists() else _goi_con_thieu(GOI_THU_VIEN)
     except (OSError, subprocess.SubprocessError):
         return ""
     return ", ".join(con[:6])
@@ -361,6 +362,8 @@ def _lam(ds: List[str], ep: bool = False, bao: Optional[Callable[[str], None]] =
 def _xong(mon: str) -> None:
     _nho["co"][mon] = True             # bảng tiến độ đổi sang "đã có" ngay, khỏi đợi lần soi sau
     _nho["vua"][mon] = time.time()
+    if _tt["mon"] == mon:
+        _tt["mon"] = ""
     _tt["loi"].pop(mon, None)
     _tt["bo_qua"].pop(mon, None)
     da = _doc_so().get("da_co") or []
@@ -437,7 +440,7 @@ def trang_thai(moi: bool = False) -> dict:
         _nho.update(co=co, luc=luc)
     ds = []
     for i, ten, d in MON:
-        t = "co" if _nho["co"].get(i) else "dang" if _tt["mon"] == i else "loi" if i in _tt["loi"] else "bo_qua" if i in _tt["bo_qua"] or _bo_qua(i) else "cho"
+        t = "dang" if _tt["mon"] == i else "co" if _nho["co"].get(i) else "loi" if i in _tt["loi"] else "bo_qua" if i in _tt["bo_qua"] or _bo_qua(i) else "cho"
         ds.append({"id": i, "ten": ten, "dung_de": d, "tt": t, "ly_do": str(_tt["loi"].get(i) or "") if t == "loi" else str(_tt["bo_qua"].get(i) or _bo_qua(i)) if t == "bo_qua" else ""})
     can = [x for x in ds if x["tt"] != "bo_qua"]
     xong = sum(1 for x in can if x["tt"] == "co")

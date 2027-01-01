@@ -179,7 +179,7 @@ fi
 
 # --- 2b. Trình duyệt ngầm trên VPS (V6.28) ---
 # VPS không có Google Chrome. TISA BOT tự tải trình duyệt riêng về lúc khởi động, còn thư viện hệ thống và phông chữ cho nó thì cần quyền root:
-# cài luôn ở đây để cài xong là bấm nút Trình duyệt dùng được ngay. Hỏng thì vẫn cài tiếp: từ V6.33 TISA BOT tự lấy phần còn thiếu, không cần quyền root.
+# cài luôn ở đây để cài xong là bấm nút Trình duyệt dùng được ngay. Hỏng thì vẫn cài tiếp: từ V6.34 TISA BOT tự lấy phần còn thiếu, không cần quyền root.
 # Trình duyệt, bộ dựng video, bộ nghe làm phụ đề (hơn 1 GB) không tải ở đây để người dùng khỏi đợi: TISA BOT tải ngầm ngay khi chạy (server/tisa_do_nghe.py).
 if [ "$(uname -s)" = "Linux" ] && [ -f "$APP_DIR/bin/trinh-duyet-vps.sh" ] && ! command -v google-chrome >/dev/null 2>&1 \
    && { [ "$(id -u)" -eq 0 ] || [ -n "$SUDO" ]; }; then

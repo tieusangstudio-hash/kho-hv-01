@@ -337,7 +337,7 @@ def cai_cong_cu_nen(ids: List[str]) -> None:
                 _cc["buoc"] = "Đang cài bộ nghe offline (khoảng 1 GB, chạy tiếp ở nền)"
                 try:
                     import tisa_do_nghe  # type: ignore
-                    # (V6.33) Luồng này không có vòng asyncio nên gọi optional_tools.bat_dau_cai ở đây là lỗi ngay, trước giờ bấm cài bộ nghe không được.
+                    # (V6.34) Luồng này không có vòng asyncio nên gọi optional_tools.bat_dau_cai ở đây là lỗi ngay, trước giờ bấm cài bộ nghe không được.
                     threading.Thread(target=tisa_do_nghe._doi_cong_cu, args=("local_ear", 3600), daemon=True, name="tisa-cai-bo-nghe").start()
                 except Exception as e:  # noqa: BLE001
                     _cc["loi"] = "Máy này chưa cài được bộ nghe offline: %s" % e
