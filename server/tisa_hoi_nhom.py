@@ -1269,6 +1269,25 @@ async def _cho_dong(tk: str, giay: float = 15) -> None:
         await asyncio.sleep(0.5)
 
 
+async def _don_tab_cu(tk: str, khung: str) -> int:
+    """VPS cho trình duyệt nghỉ lúc rảnh rồi mở lại đúng các thẻ cũ, nên mỗi lần nghỉ là thừa thêm một thẻ Facebook của đợt trước, VPS ít bộ nhớ chậm dần.
+    Trước mỗi việc: nhận lại một thẻ Facebook không của ô chat nào, đóng các thẻ thừa còn lại. Thẻ của ô chat khác và trang khác không đụng tới."""
+    B = _B()
+    if B.thieu_trinh_duyet() or not await asyncio.to_thread(B._cong_mo, B._cong(tk)):
+        r = await asyncio.wait_for(B.mo_trinh_duyet("", tk), 90)
+        if not r.get("ok"):
+            return 0
+    ds = await asyncio.to_thread(B._trang_dang_co, tk)
+    thua = [t["id"] for t in ds if re.match(r"https://(www\.|web\.|m\.)?facebook\.com/(groups/|\?|$)", str(t.get("url") or "")) and not B.chu_cua_tab(t["id"])]
+    if thua and B._lay_tab(khung) not in {t["id"] for t in ds}:
+        B._dat_tab(thua.pop(0), khung)
+    if thua:
+        async with B._Phien(await B._ws_url_trinh_duyet()) as b:
+            for tid in thua:
+                await b.gui("Target.closeTarget", {"targetId": tid}, timeout=8)
+    return len(thua)
+
+
 async def _dat_tk(tk: str) -> None:
     """(V4.59) Chọn trình duyệt cho việc này, và đưa nó về đúng chế độ anh chọn: bật Chạy ngầm mà cửa sổ đăng nhập còn mở thì đóng cửa sổ đó
     (lệnh mở trang kế tiếp tự bật lại không cửa sổ, đăng nhập giữ nguyên); tắt Chạy ngầm mà đang chạy ngầm thì đóng để bật lại có cửa sổ."""
@@ -1284,6 +1303,7 @@ async def _dat_tk(tk: str) -> None:
                 if kh.chat == _viec["khung"] and kh.vua:
                     kh.vua = False
                     await kh.ap_kich_thuoc()
+            await _don_tab_cu(tk, _viec["khung"])
         if hasattr(B, "_HS_RIENG"):
             # Trình duyệt riêng của TISA, hoặc thẻ MỘT hồ sơ Chrome cụ thể (vd "QUẢNG CÁO FB TISA" = Profile 2): giữ đúng tài khoản này cho việc. Không giữ thì
             # mỗi lệnh trình duyệt kéo về trình duyệt mặc định (hồ sơ Chrome ghim, vd "TiSa"), tab vừa mở đúng Profile 2 bị coi là sai hồ sơ (SAI_HO_SO) và cả đợt dừng
