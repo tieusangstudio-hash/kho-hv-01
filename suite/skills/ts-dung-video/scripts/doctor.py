@@ -84,7 +84,9 @@ def main() -> int:
 
     # --- Python deps: STT + face detection ---
     import bo_nghe
-    missing_mods = [] if bo_nghe.san_sang() else ["faster_whisper"]
+    # separate process: on macOS, faster-whisper's and OpenCV's bundled ffmpeg libraries print scary warnings when loaded together
+    check = subprocess.run([sys.executable, "-c", "import sys, bo_nghe; sys.exit(not bo_nghe.san_sang())"], cwd=str(Path(__file__).resolve().parent), capture_output=True)
+    missing_mods = [] if check.returncode == 0 else ["faster_whisper"]
     for mod in ("cv2", "numpy"):
         try:
             __import__(mod)
