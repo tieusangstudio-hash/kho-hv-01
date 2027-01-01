@@ -8,7 +8,7 @@ Lịch sử phiên bản TISA Agent. Bản mới nhất ở trên cùng. Xem nga
 
 ## [0.900.49] - 2027-01-01
 ### Thêm mới
-- **Bộ TISA V6.49: cộng sự nào cũng có nút Bắt đầu.** Bấm vào là cộng sự chào, tự giới thiệu làm được gì, rồi hỏi từng câu một. Phần lớn câu hỏi có sẵn lựa chọn để bấm, chưa biết trả lời thì bấm "Em gợi ý giúp". Hỏi xong, cộng sự tóm tắt lại và bắt tay làm việc đầu tiên luôn.
+- **Bộ TISA V6.49: cộng sự nào cũng có nút Bắt đầu.** Bấm vào là cộng sự chào, tự giới thiệu làm được gì, rồi hỏi từng câu một. Phần lớn câu hỏi có sẵn lựa chọn để bấm, chưa biết trả lời thì nói "không biết", cộng sự đưa vài gợi ý đúng ngành để chọn. Hỏi xong, cộng sự tóm tắt lại và bắt tay làm việc đầu tiên luôn.
 - **Cộng sự đọc Bộ não thứ 2 trước khi nói.** Hồ sơ đã có ngành nghề, khách hàng, giọng văn thì cộng sự dùng luôn và chỉ hỏi phần còn thiếu, câu trả lời theo đúng việc kinh doanh của anh chị.
 - **Bộ não còn trống thì Hà Hồ Sơ giúp nạp trước.** Hà hỏi vài câu dễ trả lời rồi cất vào hồ sơ doanh nghiệp, từ đó cả đội cùng biết. Người khác cũng có nút mời qua Hà khi thấy hồ sơ còn trống.
 ### Cải thiện

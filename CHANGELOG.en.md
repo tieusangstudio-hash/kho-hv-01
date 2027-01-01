@@ -10,7 +10,7 @@ Format: each release is a `## [x.y.z] - date` block, with changes grouped under 
 
 ## [0.900.49] - 2027-01-01
 ### Added
-- **TISA V6.49: every partner has a Start button.** Press it and the partner says hello, explains what it can do, then asks one question at a time. Most questions come with choices to tap, and "Suggest for me" helps when you are not sure. After the questions the partner sums up and starts on the first job.
+- **TISA V6.49: every partner has a Start button.** Press it and the partner says hello, explains what it can do, then asks one question at a time. Most questions come with choices to tap, and if you say you do not know, the partner offers a few ideas for your line of work. After the questions the partner sums up and starts on the first job.
 - **Partners read your second brain before they speak.** When your profile already holds your business, your customers and your tone of voice, the partner uses them and only asks for what is missing, so the answers fit your business.
 - **When the brain is still empty, Hà Hồ Sơ fills it with you first.** Hà asks a few easy questions and saves the answers to your business profile, so the whole team knows them. Other partners offer to send you to Hà when they see an empty profile.
 ### Improved
