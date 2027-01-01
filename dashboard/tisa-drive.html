@@ -72,9 +72,11 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
   <h1>Google Drive</h1>
   <p class="mo">Nối một lần, mọi phần của TISA BOT cùng dùng.</p>
   <section class="the" id="noi" aria-live="polite"><p class="mo">Đang xem kết nối...</p></section>
+  <section class="the" id="cat" hidden></section>
   <section class="the" id="phan" hidden></section>
   <div id="tu"></div>
 </main>
+<script src="/static/tisa-cat-drive.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -148,11 +150,13 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
         "<ol style=\"margin:14px 0 0;padding-left:22px\"><li>Trên " + daydu(m) + ", mở TISA BOT.</li><li>Vào menu <b>Google Drive</b>, bấm nút nối rồi đăng nhập Gmail.</li>" + (v.so_sai ? "<li>Bấm <b>Bật và sao lưu ngay</b> khi máy hỏi, mỗi đêm tự lên Drive.</li>" : "<li>Bấm <b>Đưa bộ não lên Google Drive</b>.</li>") + "</ol>" +
         (m.mo ? '<div class="nuts">' + moMay(m, "Mở " + ten + " để nối", 1) + "</div>" : "") + (m.bat === false ? '<p class="mo nho" style="margin-top:10px">' + ten + " đang tắt, bật máy lên trước.</p>" : "");
     } else {
-      h += '<h2><span class="cham tat"></span>Cần một máy tính để nối Google Drive</h2><p class="mo">Google chỉ có ứng dụng Drive cho Windows và Mac. Cài TISA BOT trên máy tính của anh, ' + (v.so_sai ? "nối với VPS ở mục <b>Nhiều máy</b>" : "đăng nhập cùng tài khoản này") + ' rồi nối Google Drive ở đó. Máy tính sẽ đưa cả phần VPS làm lên Drive.</p>' +
-        '<p class="mo" style="margin-top:8px">Chưa có máy tính thì dữ liệu vẫn nằm đủ trên VPS, chỉ là chưa có bản thứ hai.</p>' + veMsg();
+      h += '<h2>Chỉ có điện thoại vẫn cất được vào Google Drive</h2><p class="mo">Bấm nút ở khung ngay dưới, khoảng một phút. Nên làm mỗi tuần một lần.</p>' +
+        '<p class="mo" style="margin-top:8px">Muốn mỗi đêm tự lên Drive, không phải bấm, thì cài TISA BOT trên một máy tính, ' + (v.so_sai ? "nối với VPS ở mục <b>Nhiều máy</b>" : "đăng nhập cùng tài khoản này") + " rồi nối Google Drive ở đó. Google không cho máy chủ tự đẩy dữ liệu lên Drive.</p>" + veMsg();
     }
     $("noi").className = "the noi"; $("noi").innerHTML = h + "</div>";
   }
+  /* Cất vào Drive bằng một chạm và lấy về, làm được trên điện thoại (V6.38, tisa-cat-drive.js): mọi VPS đều có. */
+  function veCat() { if (S.d.vps && S.d.vps.may && window.TISACatDrive && !S.coCat) { S.coCat = true; $("cat").hidden = false; TISACatDrive.gan($("cat")); } }
   function veNoi() {
     if (oVps()) return veVps();
     var d = S.d, h = LOGO + "<div>", c = canh(), app = (d.app || [])[0], tkp = (d.phan || {}).tai_khoan || {};
@@ -234,7 +238,7 @@ input[type=text], input[type=password] { width: 100%; min-width: 0; height: 42px
       '<div class="o"><label>Client ID<input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com"></label><label>Client secret<input type="password" id="csec" autocomplete="off" spellcheck="false" placeholder="GOCSPX-..."></label></div>' +
       '<div class="nuts"><button type="button" class="nut chinh" data-a="khoa">Lưu khoá và đăng nhập</button><span id="khoaMsg" class="loi nho"></span></div><p class="mo nho" style="margin-top:10px">Khoá cất trong kho khoá của máy này, không đi qua AI. Google báo "chưa được xác minh" thì bấm <b>Nâng cao</b> rồi <b>Tiếp tục</b>.</p></div></details>';
   }
-  function ve() { if (!S.d) return; var o = $("dan"), v = o ? o.value : null, tt = o && document.activeElement === o; veNoi(); vePhan(); veTu(); if (v && $("dan")) $("dan").value = v; if (tt && $("dan")) $("dan").focus(); }
+  function ve() { if (!S.d) return; var o = $("dan"), v = o ? o.value : null, tt = o && document.activeElement === o; veNoi(); veCat(); vePhan(); veTu(); if (v && $("dan")) $("dan").value = v; if (tt && $("dan")) $("dan").focus(); }
 
   function nap() {
     return api("/tisa-drive/api/tong").then(function (r) {

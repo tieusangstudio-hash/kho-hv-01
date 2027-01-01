@@ -4,7 +4,7 @@ Chủ: "nếu là VPS thì làm sao đấu nối Google Drive để đưa data b
 
 Đúng vậy. Google chỉ làm ứng dụng Google Drive cho Windows và Mac, nên trên VPS chỉ còn cách lấy khoá Google, rất khó với người không rành. Mà cũng không cần: các máy của
 một chủ dùng chung một bộ não, máy tính nối Google Drive là phần VPS vừa làm cũng lên theo. Trang Google Drive trên VPS nói đúng điều đó: máy nào đang lo, bản sao lưu nào đã lên,
-máy đó tắt thì sao. Ai vẫn muốn VPS có Google Drive riêng thì cách cũ còn nguyên ở cuối trang.
+máy đó tắt thì sao. Không có máy tính thì cất bằng một chạm trên điện thoại (V6.38, tisa_cat_drive.py). Ai vẫn muốn VPS có Google Drive riêng thì cách cũ còn nguyên ở cuối trang.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def chi_dan() -> str:
     m = x.get("chep") or next((m for m in x["may"] if m.get("bat")), None) or next(iter(x["may"]), {})
     ten = m.get("ro") or m.get("ten") or ""
     if not ten:
-        return ("DRIVE_KHONG_O_VPS: VPS không có ứng dụng Google Drive và chưa máy tính nào vào cùng tài khoản. Nói với chủ: cài TISA BOT trên máy tính, đăng nhập cùng tài khoản, nối Google Drive ở đó. "
+        return ("DRIVE_KHONG_O_VPS: VPS không có ứng dụng Google Drive và chưa máy tính nào vào cùng tài khoản. Nói với chủ: muốn cất dữ liệu thì mở mục Google Drive trong TISA BOT, bấm Cất dữ liệu vào Google Drive, điện thoại làm được. Muốn mỗi đêm tự lên thì cài TISA BOT trên máy tính, đăng nhập cùng tài khoản, nối Google Drive ở đó. "
                 "ĐỪNG tự đi lấy khoá Google trừ khi chủ yêu cầu rõ là muốn VPS có Google Drive riêng.")
     if x.get("so_sai"):                                      # bản Nhiều máy chưa có công cụ giao việc sang máy khác từ ô chat
         return (f"DRIVE_KHONG_O_VPS: Google Drive nối ở máy tính ({ten}), VPS không cần nối. Nói ngắn với chủ: mở TISA BOT trên {ten} rồi nhờ đúng câu này ở ô chat của máy đó, "

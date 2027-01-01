@@ -41954,6 +41954,16 @@ try:
     tisa_sao_luu.gan(app, brains_dir=BRAINS_DIR)
 except Exception as e:      # noqa: BLE001
     print(f"[tisa_sao_luu] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
+# ---- V6.38: VPS cất dữ liệu vào Google Drive bằng một chạm, lấy về từ điện thoại (server/tisa_cat_drive.py) ----
+try:
+    import tisa_cat_drive
+
+    def _nhac_cat_drive(chu):
+        if _MAIN_LOOP[0] is not None:
+            asyncio.run_coroutine_threadsafe(_notify_owner("", chu, kind="system", label="Google Drive", source="cat-drive", level="important", dedup="cat-drive:" + time.strftime("%Y%m%d")), _MAIN_LOOP[0])
+    tisa_cat_drive.gan(app, gui=_nhac_cat_drive)
+except Exception as e:  # noqa: BLE001 - lỗi phần này không được làm hỏng main
+    print(f"[tisa_cat_drive] không bật được: {type(e).__name__}: {e}", file=sys.stderr)
 
 # ---- Bộ TISA: Nhiều máy, một bộ não, Trạm TISA trên Cloudflare của chủ (server/tisa_nhieu_may.py, V3.72). Chưa bật thì không làm gì ----
 try:

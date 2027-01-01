@@ -8,6 +8,15 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.38] - 2027-01-01
+### Added
+- **TISA V6.38: save your VPS data to Google Drive with one tap, from your phone.** Open Google Drive in the menu and tap the save button. On iPhone pick Drive in the share sheet, on Android and computers use Google's own Save button. No computer, no keys and no Google setup needed.
+- **Bring the data back when a VPS breaks or you rent a new one:** choose the TISA-BOT file from Google Drive, check the date of the copy, then restore it to this VPS. If the network drops, the upload carries on by itself. The new VPS keeps its own sign-in password, address and existing connections.
+- The package holds the brain, customers, chat history and settings. Large images and videos stay out unless you tick the box, and the page always says how much was left out.
+- TISA BOT reminds you once when more than a week has passed since the last save. It stays quiet when a computer already takes care of Google Drive.
+### Security
+- Backup packages no longer include this machine's ChatGPT, Claude or Google sign-in sessions.
+
 ## [0.900.37] - 2027-01-01
 ### Added
 - **TISA V6.37: connect ChatGPT or Claude to your VPS from your phone.** tisaagent.com students see the Connect AI screen the first time they open their VPS, with two buttons. ChatGPT: one button copies the code and opens the sign-in page, then TISA BOT picks it up by itself. Claude: approve on Claude's page, copy the code, come back and tap once to paste it.

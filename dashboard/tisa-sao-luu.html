@@ -73,10 +73,13 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
 <div class="wrap">
   <h1>💾 Sao lưu dữ liệu</h1>
   <p class="sub">Đưa dữ liệu quan trọng của TISA BOT lên Google Drive của anh. Lần đầu tải lên <b>gói gốc</b> đầy đủ, các lần sau chỉ tải <b>phần mới hoặc đã đổi</b>. Máy hỏng thì cài TISA BOT lên máy mới rồi khôi phục ở cuối trang này là có lại toàn bộ.</p>
+  <div class="the" id="cat" hidden></div>
   <div id="goc"><p class="mo">Đang tải…</p></div>
 </div>
 <div id="hop"></div>
+<script src="/static/tisa-cat-drive.js?v=1"></script>
 <script>
+fetch("/tisa-sao-luu/api/cat-tay", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (r) { if (r.ok && r.vps) { var o = document.getElementById("cat"); o.hidden = false; TISACatDrive.gan(o); } }).catch(function () {});
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -177,7 +180,7 @@ th { color: var(--mo); font-weight: 600; font-size: 12.5px; }
       (ch.id_drive && !/^m_/.test(ch.id_drive) ? '<a class="nut phu nho" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + esc(ch.id_drive) + '">Xem bản sao lưu trên Drive ↗</a>' : "") + "</div>";
     if (d.loi) h += '<div class="bao loi">Lần chạy gần nhất lỗi: ' + esc(d.loi) + "</div>";
     if (v.loai) {
-      h += '<div class="bao canh"><b>' + (v.loai === "sao_luu" ? "Đang sao lưu" : "Đang khôi phục") + ":</b> " + esc(v.buoc || "") + " (" + (v.phan_tram || 0) + "%)" +
+      h += '<div class="bao canh"><b>' + (v.loai === "sao_luu" ? "Đang sao lưu" : v.loai === "cat_tay" ? "Đang đóng gói" : "Đang khôi phục") + ":</b> " + esc(v.buoc || "") + " (" + (v.phan_tram || 0) + "%)" +
         '<div class="thanh"><i style="width:' + (v.phan_tram || 0) + '%"></i></div><div class="hang"><button class="nut do nho" data-dung>Dừng</button></div></div>';
     } else if (v.kq && st.daXemKq !== JSON.stringify(v.kq)) {
       h += v.kq.ok ? '<div class="bao ok">' + (v.kq.khong_doi ? "Không có gì mới từ lần trước, không cần tải lên." : v.kq.goi ? "Đã sao lưu gói " + v.kq.goi + ": " + v.kq.so_tep.toLocaleString("vi-VN") + " tệp, " + dl(v.kq.dung_luong) + (v.kq.so_phan > 1 ? " (" + v.kq.so_phan + " phần)" : "") + "." : "Xong.") + "</div>"

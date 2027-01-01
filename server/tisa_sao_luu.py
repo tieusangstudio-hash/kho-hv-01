@@ -69,9 +69,10 @@ NHOM_MO_TA = {
 }
 BO_THU_MUC = {"__pycache__", "node_modules", ".git", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".Trash", ".cache"}
 BO_MAY = {"cache", ".staging", "cat-khi-cap-nhat", "bin", "connector-home", "trinh-duyet", "local-ear", "giong-viet", "sao-luu", ".khoi-phuc-cho",
-          "branding-cache", "tmp", "temp", "thung-rac-tisa", "tai-khoan"}   # V4.65: thùng rác TISA (tisa_don_dep) không lên Drive
+          "branding-cache", "tmp", "temp", "thung-rac-tisa", "tai-khoan",   # V4.65: thùng rác TISA (tisa_don_dep) không lên Drive
+          "connector-cred"}   # V6.38: phiên đăng nhập Google của các kết nối (và auth.json bên dưới) trước đây lọt vào gói dù trang nói là không lưu
 DUOI_BO = (".log", ".pyc", ".pyo", ".part", ".tmp", ".orig", ".lock", "-wal", "-shm", "-journal", ".swp")
-TEN_BAO_MAT = re.compile(r"token|secret|cookie|credential|password|mat-khau|\.key$|\.pem$", re.I)
+TEN_BAO_MAT = re.compile(r"token|secret|cookie|credential|password|mat-khau|^auth\.json$|\.key$|\.pem$", re.I)
 DUOI_SQLITE = (".sqlite3", ".sqlite", ".db")
 DUOI_NEN_SAN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mp3", ".m4a", ".aac",
                 ".ogg", ".opus", ".zip", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar", ".pdf", ".docx", ".xlsx", ".pptx", ".woff", ".woff2"}
@@ -293,9 +294,10 @@ def _chup_sqlite(src: Path, dich: Path) -> bool:
         return False
 
 
-def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict, xong_phan=None, den_pt: float = 50) -> list:
+def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict, xong_phan=None, den_pt: float = 50, phan_toi_da: int | None = None) -> list:
     """Ghi các tệp vào các phần .zip (mỗi phần <= PHAN_TOI_DA). Trả danh sách đường dẫn phần. Phần cuối giữ mô tả đầy đủ.
-    `xong_phan(đường dẫn)`: gọi ngay khi một phần đóng xong, để chuyển đi rồi xóa."""
+    `xong_phan(đường dẫn)`: gọi ngay khi một phần đóng xong, để chuyển đi rồi xóa. `phan_toi_da` = 0: một tệp duy nhất (tisa_cat_drive)."""
+    toi_da = PHAN_TOI_DA if phan_toi_da is None else phan_toi_da
     thu_muc.mkdir(parents=True, exist_ok=True)
     chup = thu_muc / "_chup"
     chup.mkdir(exist_ok=True)
@@ -329,7 +331,7 @@ def _dong_goi(khoa_ds: list, ds: dict, thu_muc: Path, ten_goc: str, mo_ta: dict,
             _buoc("Đóng gói %d/%d tệp" % (i, len(khoa_ds)), 5 + (den_pt - 5) * da / tong)
         size, _, duong = ds[k]
         p = Path(duong)
-        if co and co + size > PHAN_TOI_DA:
+        if toi_da and co and co + size > toi_da:
             ghi_mo_ta(False)
             z.close()
             if xong_phan:
@@ -532,7 +534,7 @@ def _ban() -> str:
 def _chay(loai: str, ham, *a) -> None:
     with _khoa:
         if _viec["loai"]:
-            raise ValueError("Đang có việc %s chạy, chờ xong đã." % ("sao lưu" if _viec["loai"] == "sao_luu" else "khôi phục"))
+            raise ValueError("Đang có việc %s chạy, chờ xong đã." % ({"sao_luu": "sao lưu", "cat_tay": "đóng gói dữ liệu"}.get(_viec["loai"], "khôi phục")))
         _viec.update(loai=loai, buoc="Bắt đầu", phan_tram=0, bat_dau=time.time(), dung=False, kq=None)
 
     def chay():

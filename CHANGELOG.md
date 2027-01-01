@@ -6,6 +6,15 @@ Lịch sử phiên bản TISA BOT. Bản mới nhất ở trên cùng. Xem ngay 
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [0.900.38] - 2027-01-01
+### Thêm mới
+- **Bộ TISA V6.38: VPS cất dữ liệu vào Google Drive bằng một chạm, làm được trên điện thoại.** Mở mục Google Drive, bấm Cất dữ liệu vào Google Drive. iPhone thì chọn Drive ở bảng Chia sẻ, Android và máy tính thì bấm nút Lưu của Google. Không cần máy tính, không cần khoá hay cài đặt gì ở Google.
+- **Lấy dữ liệu về khi VPS hỏng hoặc thuê VPS mới:** bấm Chọn tệp đã cất, chọn tệp TISA-BOT trong Google Drive, xem ngày của bản lưu rồi bấm Lấy về VPS này. Mạng đứt giữa chừng thì tự gửi tiếp. Mật khẩu đăng nhập, địa chỉ và kết nối đang có của VPS mới được giữ nguyên.
+- Gói cất gồm bộ não, khách hàng, lịch sử chat, cài đặt. Ảnh và video nặng để riêng, muốn kèm thì bấm chọn, trang luôn ghi rõ còn để lại bao nhiêu.
+- Quá một tuần chưa cất thì TISA BOT nhắc một lần. VPS đã có máy tính lo phần Google Drive thì không nhắc.
+### Bảo mật
+- Gói sao lưu không còn mang theo phiên đăng nhập ChatGPT, Claude, Google của máy.
+
 ## [0.900.37] - 2027-01-01
 ### Thêm mới
 - **Bộ TISA V6.37: nối ChatGPT hoặc Claude cho VPS ngay trên điện thoại.** Học viên tisaagent.com mở VPS lần đầu là thấy màn Nối AI với hai nút. ChatGPT: bấm một nút để chép mã và mở trang đăng nhập, xong thì TISA BOT tự nhận. Claude: đồng ý ở trang của Claude, chép mã, quay lại bấm Dán mã và nối.
