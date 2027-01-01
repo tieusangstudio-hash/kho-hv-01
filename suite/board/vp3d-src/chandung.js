@@ -15,11 +15,11 @@ export async function chanDung(ctx, co) {
     const ds = ctx.AGENTS.map((a) => { const ng = ctx.AGENTS.filter((b) => b.room === a.room); return [a.id, () => Object.assign(dangRobot(a, ctx.mauPhong(a.room), ng.indexOf(a), ng.length), { cam: [] })]; });
     ds.push(['thu-ky', () => Object.assign(dangRobot({ id: 'thu-ky' }, '#E8559A', 0, 1), { cam: [] })]); if (ctx.chu) ds.push(['chu', () => dangSep(ctx.nu)]);
     for (let i = 0; i < ds.length; i++) {
-      const [id, lam] = ds[i], n = new Nguoi(lam(), 1); n.dat(0, 0, 0, .06); n.tu = 'dung'; n.chop = 9; n.pha = 1; s.add(n.goc); n.capNhat(1, .016);
+      const [id, lam] = ds[i], n = new Nguoi(lam(), .8); n.dat(0, 0, 0, .06); n.tu = 'dung'; n.chop = 9; n.pha = 1; s.add(n.goc); n.capNhat(1, .016);
       if (id === 'chu') { c.position.set(.4, 1.66, 2.3); c.lookAt(0, 1.52, 0); }
       CHUNG.uDen.value = t0; CHUNG.uDem.value = 0; ren.render(s, c); CHUNG.uDen.value = giuDen || t0; CHUNG.uDem.value = giuDem;
       const b = await new Promise((x) => ren.domElement.toBlob(x, 'image/png')); if (b) ra[id] = URL.createObjectURL(b);
-      s.remove(n.goc); n.luoi.geometry.dispose(); if (i % 3 === 2) await new Promise((x) => setTimeout(x, 0));
+      s.remove(n.goc); n.luoi.geometry.dispose(); n.luoi.skeleton.dispose(); await new Promise((x) => setTimeout(x, 8));   /* nghỉ sau mỗi người cho trang không khựng */
     }
     s.environment.dispose(); pm.dispose();
   } catch (e) { console.warn('[van phong] chua chup duoc chan dung', e); }

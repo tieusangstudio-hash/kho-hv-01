@@ -187,7 +187,7 @@ export class Nguoi {
   constructor(o, ct) {
     this.o = o; this.ct = ct || 1; const BD = o.robot ? BIND_R : BIND; this.xuong = BD.map(() => new THREE.Bone()); BD.forEach((p, i) => { const c = CHA[i], q = c < 0 ? [0, 0, 0] : BD[c]; this.xuong[i].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); if (c >= 0) this.xuong[c].add(this.xuong[i]); });
     this.goc = new THREE.Group(); this.goc.rotation.order = 'YXZ'; this.luoi = new THREE.SkinnedMesh(dungHinh(o, this.ct), vatLieuNguoi()); this.goc.add(this.xuong[0]); this.goc.add(this.luoi); this.goc.updateMatrixWorld(true);
-    this.luoi.bind(new THREE.Skeleton(this.xuong)); this.luoi.frustumCulled = false; this.luoi.castShadow = true; this.luoi.receiveShadow = true;
+    this.luoi.bind(new THREE.Skeleton(this.xuong)); this.luoi.frustumCulled = false; this.luoi.castShadow = false; /* bóng dưới chân vẽ riêng trong chinh.js */ this.luoi.receiveShadow = true;
     this.pha = Math.random() * 6.28; this.chop = 1 + Math.random() * 4; this.dangChop = 0; this.mo = 0; this.moMuon = 0; this.dau = new THREE.Vector3(0, 0, 0); this.tu = 'dung'; this.ghe = .42; this.nghieng = 0; this.nhin = null; this.kyLuat = 0;
     this.x = 0; this.y = 0; this.z = 0; this.h = 0; this.duong = []; this.toc = 3; this.cho = 0; this._gat = 0;
   }

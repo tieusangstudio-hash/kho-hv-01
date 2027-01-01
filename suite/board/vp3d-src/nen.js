@@ -1,7 +1,7 @@
 /* nen.js - hòn đảo, mặt biển, bầu trời theo giờ thật */
 import * as THREE from 'three';
 import { Me, ngau, mt, tron } from './hinh.js';
-import { datNan, CHUNG } from './vatlieu.js';
+import { datMo, CHUNG } from './vatlieu.js';
 const PI = Math.PI, kep = (v, a, b) => Math.max(a, Math.min(b, v)), mem = (t) => { t = kep(t, 0, 1); return t * t * (3 - 2 * t); };
 export const BIEN = -.46;
 
@@ -36,49 +36,52 @@ export function matDat(scene, dao, ve, CL) {
   for (let i = 0; i < 130; i++) { const x = r() * pw, z = r() * ph, q = (18 + r() * 52) * (pw / 2048), a = g.createRadialGradient(x, z, 0, x, z, q), s = r() < .5; a.addColorStop(0, s ? 'rgba(190,224,130,.34)' : 'rgba(96,156,78,.26)'); a.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = a; g.fillRect(x - q, z - q, q * 2, q * 2); }
   for (let i = 0; i < 24000 * (pw / 2048); i++) { g.fillStyle = r() < .5 ? 'rgba(74,136,62,.24)' : 'rgba(214,240,150,.26)'; g.fillRect(r() * pw, r() * ph, 1.4, 2 + r() * 2.6); }
   g.restore(); ve(g, X, Z, k, r);
-  const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 8; T.flipY = false;
+  const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = CL ? 2 : 4; T.flipY = false;
   /* lưới địa hình */
   const nx = Math.round((W + 16) / .9), nz = Math.round((H + 16) / .9), pos = [], uv = [], id = [], aux = [], col = [], w2 = dao.X + 8, z0 = dao.Z0 - 8;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = -w2 + i / nx * w2 * 2, z = z0 + j / nz * (H + 16); pos.push(x, dao.cao(x, z), z); uv.push((x + dao.X) / W, (z - dao.Z0) / H); aux.push(0, 1); const d = dao.bo(x, z), uot = 1 - .3 * mem((1.5 - d) / 1.7); col.push(uot, uot, uot * (d < 1.4 ? .97 : 1)); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, e = a + nx + 1, f = e + 1; id.push(a, e, b, b, e, f); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute('aux', new THREE.Float32BufferAttribute(aux, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(id); G.computeVertexNormals();
-  const M = new THREE.Mesh(G, datNan({ map: T })); M.receiveShadow = true; M.matrixAutoUpdate = false; scene.add(M); return M;
+  const M = new THREE.Mesh(G, datMo({ map: T })); M.receiveShadow = true; M.matrixAutoUpdate = false; scene.add(M); return M;
 }
 
 /* ---------- biển ---------- */
+/* Hoa văn nước vẽ sẵn một lần thành ảnh lặp 256x256: R lưới nắng, G gợn lớn, BA độ nghiêng mặt nước.
+   Trước đây card đồ hoạ phải tính lại hoa văn cho từng điểm ảnh ở mọi khung hình, riêng mặt biển đã đủ làm máy yếu bị giật. */
+function anhNuoc() {
+  const n = 256, D = new Uint8Array(n * n * 4), r = ngau(91), luoi = (k) => { const g = new Float32Array(k * k); for (let i = 0; i < g.length; i++) g[i] = r(); return (x, y) => { x *= k; y *= k; const i = Math.floor(x), j = Math.floor(y); let f = x - i, h = y - j; f = f * f * (3 - 2 * f); h = h * h * (3 - 2 * h); const a = i % k, b = (i + 1) % k, c = (j % k) * k, d = ((j + 1) % k) * k; return (g[c + a] * (1 - f) + g[c + b] * f) * (1 - h) + (g[d + a] * (1 - f) + g[d + b] * f) * h; }; };
+  const a1 = luoi(5), a2 = luoi(11), a3 = luoi(23), b1 = luoi(9), b2 = luoi(21), b3 = luoi(45), H = new Float32Array(n * n), G = new Float32Array(n * n), k = 9, px = new Float32Array(k * k), py = new Float32Array(k * k); for (let i = 0; i < k * k; i++) { px[i] = .12 + r() * .76; py[i] = .12 + r() * .76; }
+  let lo = 9, hi = -9; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / n, y = j / n, q = j * n + i, v = a1(x, y) * .6 + a2(x, y) * .28 + a3(x, y) * .12; G[q] = v; if (v < lo) lo = v; if (v > hi) hi = v; H[q] = b1(x, y) * .5 + b2(x, y) * .32 + b3(x, y) * .18; }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i, x = i / n * k + (G[q] - .5) * .9, y = j / n * k + (H[q] - .5) * .9, cx = Math.floor(x), cy = Math.floor(y); let d = 9, e = 9; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const gx = cx + u, gy = cy + v, o = ((gy % k + k) % k) * k + (gx % k + k) % k, ax = gx + px[o] - x, ay = gy + py[o] - y, l = ax * ax + ay * ay; if (l < d) { e = d; d = l; } else if (l < e) e = l; }
+    const m = 1 - Math.min(1, (Math.sqrt(e) - Math.sqrt(d)) / .34), nx = H[j * n + (i + 1) % n] - H[j * n + (i + n - 1) % n], ny = H[((j + 1) % n) * n + i] - H[((j + n - 1) % n) * n + i]; D[q * 4] = m * 255; D[q * 4 + 1] = (G[q] - lo) / (hi - lo) * 255; D[q * 4 + 2] = kep(128 + nx * 900, 0, 255); D[q * 4 + 3] = kep(128 + ny * 900, 0, 255); }
+  const t = new THREE.DataTexture(D, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+}
 export function matBien(scene, dao) {
-  const u = { uT: { value: 0 }, uK: { value: dao.anhKhoangCach() }, uO: { value: new THREE.Vector4(dao.lx0, dao.lz0, 1 / dao.nx, 1 / dao.nz) }, uNong: { value: new THREE.Color() }, uSau: { value: new THREE.Color() }, uChan: { value: new THREE.Color() }, uTroi: { value: new THREE.Color() }, uNang: { value: new THREE.Color() }, uHuong: { value: new THREE.Vector3(0, 1, 0) }, uChoi: { value: 1 }, uDem: CHUNG.uDem };
+  const u = { uT: { value: 0 }, uN: { value: anhNuoc() }, uK: { value: dao.anhKhoangCach() }, uO: { value: new THREE.Vector4(dao.lx0, dao.lz0, 1 / dao.nx, 1 / dao.nz) }, uNong: { value: new THREE.Color() }, uSau: { value: new THREE.Color() }, uChan: { value: new THREE.Color() }, uTroi: { value: new THREE.Color() }, uNang: { value: new THREE.Color() }, uHuong: { value: new THREE.Vector3(0, 1, 0) }, uChoi: { value: 1 }, uDem: CHUNG.uDem };
   const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `
-varying vec3 w; uniform float uT,uChoi,uDem; uniform sampler2D uK; uniform vec4 uO; uniform vec3 uNong,uSau,uChan,uTroi,uNang,uHuong;
-float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float f2(vec2 p){return n2(p)*.6+n2(p*2.1+7.)*.28+n2(p*4.3+3.)*.12;}
-float o2(vec2 p){vec2 i=floor(p),f=fract(p);float d=1.,e=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);float r=h2(i+g);vec2 q=g+.5+.38*sin(uT*.7+6.283*vec2(r,fract(r*7.3)))-f;float k=dot(q,q);if(k<d){e=d;d=k;}else if(k<e)e=k;}return sqrt(e)-sqrt(d);}
+varying vec3 w; uniform float uT,uChoi,uDem; uniform sampler2D uK,uN; uniform vec4 uO; uniform vec3 uNong,uSau,uChan,uTroi,uNang,uHuong;
 void main(){
-  vec2 p=w.xz; float d=-texture2D(uK,(p-uO.xy)*uO.zw).r; vec2 bien=abs((p-uO.xy)*uO.zw-.5); if(max(bien.x,bien.y)>.5)d=26.;
-  float ra=smoothstep(20.,26.,d); d=mix(d,26.,ra*.0);
-  float e=f2(p*.16+uT*.05), song=f2(p*.55+vec2(uT*.22,-uT*.16));
-  float sau=1.-exp(-max(d,0.)*(.105+.03*(e-.5)));
+  vec2 p=w.xz, k=(p-uO.xy)*uO.zw, bien=abs(k-.5); float d=max(bien.x,bien.y)>.5?26.:-texture2D(uK,k).r;
+  vec4 A=texture2D(uN,p*.0135+vec2(uT*.0035,uT*.002)), B=texture2D(uN,p*.047+vec2(uT*.016,-uT*.011)), C=texture2D(uN,p*.039+vec2(-uT*.009,uT*.013)+A.g*.05);
+  float e=A.g, song=B.g, dd=max(d,0.), sau=1.-exp(-dd*(.105+.03*(e-.5)));
   vec3 c=mix(uNong,uSau,sau); c=mix(c,mix(uNong,uSau,.8)*1.18,smoothstep(.45,.9,e)*.35*sau);
-  /* lưới nắng đáy biển ở vùng nông */
-  float luoi=smoothstep(.13,.0,o2(p*.62+e*1.4)); c+=uNong*luoi*.42*exp(-max(d,0.)*.17)*mix(1.,.35,uDem);
-  c+=uNong*smoothstep(.09,0.,o2(p*.21+song*.7+uT*.03))*.11*(1.-.5*uDem);
+  /* lưới nắng đáy biển: hai lớp trôi ngược nhau, lấy chỗ giao */
+  float luoi=min(B.r,C.r); luoi=luoi*luoi*luoi; c+=uNong*luoi*(1.5*exp(-dd*.17)*mix(1.,.35,uDem)+.2*(1.-.5*uDem));
   /* bọt sóng: viền sát bờ và ba vòng lan ra */
-  float mep=.06+.2*sin(uT*.75+e*7.)+song*.42; float bot=smoothstep(mep+.3,mep-.05,d);
-  float vong=0.; for(int i=0;i<3;i++){float f=fract(uT*.055+float(i)/3.),r=7.4*(1.-f)+.4; vong+=smoothstep(.2+.16*f,0.,abs(d-r-(e-.5)*2.6-song*.8))*smoothstep(0.,.25,f)*(1.-smoothstep(.82,1.,f))*smoothstep(.36,.62,song+f*.28);}
-  float tr=clamp(bot*.95+vong*.62,0.,1.); 
-  /* pháp tuyến giả, tia lấp lánh, ánh trời */
-  vec3 N=normalize(vec3((f2(p*.9+vec2(uT*.35,0.))-.5)*.5+(n2(p*2.7-uT*.5)-.5)*.34,1.,(f2(p*.9+vec2(5.,uT*.3))-.5)*.5+(n2(p*2.7+9.+uT*.45)-.5)*.34));
-  vec3 Vv=normalize(cameraPosition-w); float fr=pow(1.-max(dot(N,Vv),0.),4.); c=mix(c,uTroi,clamp(fr*.75,0.,.6));
-  vec3 R=reflect(-Vv,N); float g=max(dot(R,normalize(uHuong)),0.); float xg=smoothstep(170.,40.,length(w-cameraPosition)); c+=uNang*(pow(g,mix(90.,240.,xg))*mix(.35,1.3,xg)+pow(g,14.)*.14)*uChoi;
-  float lap=step(.992,h2(floor(p*2.4)+floor(uT*1.6)))*smoothstep(3.,16.,d); c+=uNang*lap*.32*uChoi;
+  float mep=.06+.2*sin(uT*.75+e*7.)+song*.42, bot=smoothstep(mep+.3,mep-.05,d), vong=0.;
+  if(d<11.)for(int i=0;i<3;i++){float f=fract(uT*.055+float(i)/3.),r=7.4*(1.-f)+.4;vong+=smoothstep(.2+.16*f,0.,abs(d-r-(e-.5)*2.6-song*.8))*smoothstep(0.,.25,f)*(1.-smoothstep(.82,1.,f))*smoothstep(.36,.62,song+f*.28);}
+  float tr=clamp(bot*.95+vong*.62,0.,1.);
+  /* mặt nước nghiêng, ánh trời, tia lấp lánh */
+  vec2 ng=(B.ba+C.ba+texture2D(uN,p*.17+vec2(uT*.03,uT*.024)).ba-1.5)*.34; vec3 N=normalize(vec3(ng.x,1.,ng.y)),toi=cameraPosition-w; float xa=length(toi); vec3 Vv=toi/xa;
+  float fr=1.-max(dot(N,Vv),0.); fr*=fr; fr*=fr; c=mix(c,uTroi,min(fr*.75,.6));
+  float g=max(dot(reflect(-Vv,N),uHuong),0.), xg=smoothstep(170.,40.,xa); c+=uNang*(pow(g,mix(90.,240.,xg))*mix(.35,1.3,xg)+pow(g,14.)*.14)*uChoi;
   c=mix(c,mix(vec3(.95,.99,1.),vec3(.42,.55,.75),uDem),tr*.94);
-  float xa=length(w-cameraPosition); c=mix(c,uChan,smoothstep(150.,520.,xa));
+  c=mix(c,uChan,smoothstep(150.,520.,xa));
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }` });
-  const M = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), m); M.rotation.x = -PI / 2; M.position.y = BIEN; M.matrixAutoUpdate = false; M.updateMatrix(); scene.add(M); return { u, luoi: M };
+  const M = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), m); M.rotation.x = -PI / 2; M.position.y = BIEN; M.matrixAutoUpdate = false; M.updateMatrix(); M.renderOrder = 1; scene.add(M); return { u, luoi: M };
 }
 
 /* ---------- trời, mây, sao, trăng ---------- */
@@ -95,10 +98,10 @@ void main(){vec3 v=normalize(d);float k=pow(clamp(v.y,0.,1.),.55);vec3 c=mix(uCh
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }` });
-  const M = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), m); M.frustumCulled = false; M.renderOrder = -10; scene.add(M);
+  const M = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), m); M.frustumCulled = false; M.renderOrder = 2; scene.add(M);
   /* mây khối, trôi chậm quanh đảo */
-  const may = new THREE.Group(), r = ngau(77), vl = datNan({ roughness: 1, transparent: true, opacity: .94, depthWrite: true }), ds = [];
-  for (let k = 0; k < 9; k++) { const e = new Me(), n = 5 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const t = i / (n - 1) - .5, R = 1.5 + (1 - Math.abs(t) * 1.7) * 1.9 + r() * .7; e.cau(R, '#ffffff', t * 11, R * .42, (r() - .5) * 2.6, { sy: .74, seg: 16, b: 1 }); } const l = new THREE.Mesh(e.hinh(), vl), a = k / 9 * PI * 2 + r() * .5; l.scale.setScalar(.8 + r() * .8); ds.push({ l, a, R: 66 + r() * 40, y: 8 + r() * 8, v: .0035 + r() * .004 }); may.add(l); }
+  const may = new THREE.Group(), r = ngau(77), vl = datMo(), ds = [];
+  for (let k = 0; k < 9; k++) { const e = new Me(), n = 5 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const t = i / (n - 1) - .5, R = 1.5 + (1 - Math.abs(t) * 1.7) * 1.9 + r() * .7; e.cau(R, '#ffffff', t * 11, R * .42, (r() - .5) * 2.6, { sy: .74, seg: 12, b: 1 }); } const l = new THREE.Mesh(e.hinh(), vl), a = k / 9 * PI * 2 + r() * .5; l.scale.setScalar(.8 + r() * .8); ds.push({ l, a, R: 66 + r() * 40, y: 8 + r() * 8, v: .0035 + r() * .004 }); may.add(l); }
   scene.add(may); return { u, luoi: M, may, ds, vl };
 }
 
@@ -125,13 +128,21 @@ export function banDoDen(dao, ve, veToi) {
   const T = new THREE.DataTexture(D, n, n); T.magFilter = T.minFilter = THREE.LinearFilter; T.needsUpdate = true; CHUNG.uDen.value = T; CHUNG.uDenO.value.set(-dao.X, dao.Z0, 1 / W, 1 / H); return T;
 }
 
+/* ---------- quầng sáng quanh đèn ban đêm: một lệnh vẽ cho tất cả, thay cho hiệu ứng loá toàn màn hình ---------- */
+export function quangDen(scene, ds, anh) {
+  const p = [], c = [], s = [], C = new THREE.Color(); ds.forEach((q) => { p.push(q[0], q[1], q[2]); C.set(q[3]); c.push(C.r, C.g, C.b); s.push(q[4]); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('mau', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('co', new THREE.Float32BufferAttribute(s, 1));
+  const u = { uA: { value: anh }, uH: { value: 800 }, uDem: CHUNG.uDem }, m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec3 mau;attribute float co;uniform float uH,uDem;varying vec3 v;void main(){v=mau;vec4 q=modelViewMatrix*vec4(position,1.);q.z+=.5;gl_Position=projectionMatrix*q;gl_PointSize=uDem<.05?0.:min(220.,co*uH*projectionMatrix[1][1]/gl_Position.w);}', fragmentShader: 'varying vec3 v;uniform sampler2D uA;uniform float uDem;void main(){gl_FragColor=vec4(v,texture2D(uA,gl_PointCoord).a*uDem*.62);\n#include <colorspace_fragment>\n}' });
+  const l = new THREE.Points(g, m); l.frustumCulled = false; l.renderOrder = 8; scene.add(l); return { l, u };
+}
+
 /* ---------- cây cỏ ---------- */
 export function duaCay(m, x, y, z, cao, h, r) {
   const n = 7, ng = .5 + r() * .5; let px = x, py = y, pz = z; for (let i = 0; i < n; i++) { const t = (i + 1) / n, nx = x + Math.sin(h) * ng * t * t * 1.7, nz = z + Math.cos(h) * ng * t * t * 1.7, ny = y + cao * t; const d = new THREE.Vector3(nx - px, ny - py, nz - pz), L = d.length(), qt = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.them(new THREE.CylinderGeometry(.13 - t * .045, .17 - t * .045, L * 1.06, 9), new THREE.Matrix4().compose(new THREE.Vector3((px + nx) / 2, (py + ny) / 2, (pz + nz) / 2), qt, new THREE.Vector3(1, 1, 1)), i % 2 ? '#b98a5c' : '#a97a4e', { b: .95 }); px = nx; py = ny; pz = nz; }
   for (let k = 0; k < 9; k++) { const a = k / 9 * PI * 2 + r() * .3, g = laDua(1.55 + r() * .35, .5 + r() * .25); m.them(g, mt(px, py + .02, pz, 0, a, 0), k % 2 ? '#5fae58' : '#4b9a52', { b: .75, mau2: undefined }); } for (let k = 0; k < 3; k++) m.cau(.115, '#8a5a34', px + Math.cos(k * 2.1) * .16, py - .1, pz + Math.sin(k * 2.1) * .16, { seg: 9 });
 }
 function laDua(l, ru) { const n = 7, pos = [], id = []; for (let i = 0; i <= n; i++) { const t = i / n, z = l * t, y = Math.sin(t * PI * .62) * .42 - t * t * ru * 1.7, w = Math.sin(Math.min(1, t * 1.15 + .1) * PI) * .3 + .02; pos.push(-w, y - w * .35, z, 0, y, z, w, y - w * .35, z); if (i < n) { const a = i * 3; id.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); id.push(a + 1, a + 3, a, a + 4, a + 3, a + 1, a + 2, a + 4, a + 1, a + 5, a + 4, a + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(id); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, (i % 3 - 1) * .4, .9, .1); return g; }
-export function cayTron(m, x, y, z, s, r, mauLa) { const c = mauLa || ['#7cc06a', '#69b063', '#8fcb6c', '#5fa764'][Math.floor(r() * 4)]; m.tru(.1 * s, .15 * s, .8 * s, '#a8754a', x, y + .4 * s, z, { seg: 9 }); m.cau(.62 * s, c, x, y + 1.25 * s, z, { sy: .92, b: .95, seg: 18, mau2: undefined }); m.cau(.42 * s, tron(c, '#eaf7b0', .22), x + .3 * s, y + 1.55 * s, z + .16 * s, { b: .95, seg: 14 }); m.cau(.4 * s, tron(c, '#20503c', .16), x - .36 * s, y + 1.08 * s, z + .1 * s, { b: .95, seg: 14 }); }
+export function cayTron(m, x, y, z, s, r, mauLa) { const c = mauLa || ['#7cc06a', '#69b063', '#8fcb6c', '#5fa764'][Math.floor(r() * 4)]; m.tru(.1 * s, .15 * s, .8 * s, '#a8754a', x, y + .4 * s, z, { seg: 9 }); m.cau(.62 * s, c, x, y + 1.25 * s, z, { sy: .92, b: .95, seg: 26 }); m.cau(.42 * s, tron(c, '#eaf7b0', .22), x + .3 * s, y + 1.55 * s, z + .16 * s, { b: .95, seg: 20 }); m.cau(.4 * s, tron(c, '#20503c', .16), x - .36 * s, y + 1.08 * s, z + .1 * s, { b: .95, seg: 18 }); }
 export function cayThong(m, x, y, z, s, r) { const c = r() < .5 ? '#4f9a68' : '#5ca874'; m.tru(.09 * s, .12 * s, .5 * s, '#9a6a42', x, y + .25 * s, z, { seg: 8 }); for (let i = 0; i < 3; i++) m.non((.72 - i * .17) * s, .82 * s, tron(c, '#d8f0a8', i * .1), x, y + (.8 + i * .48) * s, z, { seg: 14, b: .95 }); }
 export function buiCo(m, x, y, z, s, r) { const c = ['#79bd66', '#66ad5f', '#8dca70'][Math.floor(r() * 3)]; m.cau(.32 * s, c, x, y + .16 * s, z, { sy: .8, seg: 12, b: .95 }); m.cau(.22 * s, tron(c, '#e8f7ae', .2), x + .24 * s, y + .12 * s, z + .1 * s, { seg: 10, b: .95 }); if (r() < .55) for (let i = 0; i < 4; i++) m.cau(.05 * s, ['#ff8fab', '#ffd166', '#ffffff', '#c79bff'][Math.floor(r() * 4)], x + (r() - .5) * .5 * s, y + (.24 + r() * .14) * s, z + .14 * s + r() * .12, { seg: 7 }); }
 export function da(m, x, y, z, s, r) { m.them(new THREE.IcosahedronGeometry(.5 * s, 1), mt(x, y + .12 * s, z, r() * 3, r() * 3, r() * 3, 1, .72, .9), ['#b9b3ab', '#a9a49f', '#c8c1b6'][Math.floor(r() * 3)], { b: 1 }); }

@@ -103,6 +103,9 @@ html:root[data-theme="dark"] .plan2d{background:radial-gradient(rgba(255,255,255
 @container (max-width:560px){.sd-cot{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.sd-tam-h::after,.sd-p.is-dang .sd-av,.sd-the.is-nhan,.sd-tam.is-nhan{animation:none}}
 /* ===== Nhãn của cảnh 3D mới ===== */
+/* làm mờ nền (backdrop-filter) trên cảnh 3D đang chạy bắt máy tính lại ở mọi khung hình: đổi sang nền đặc hơn một chút */
+.stage.canh-moi:not(.mode-2d):not(.mode-img) :is(.rb,.stage-modes,.stage-time,.room-panel){-webkit-backdrop-filter:none;backdrop-filter:none}
+.stage.canh-moi:not(.mode-2d):not(.mode-img) :is(.stage-modes,.stage-time){background:rgba(14,18,32,.82)}.stage.canh-moi .room-panel{overscroll-behavior:contain;background:var(--surface)}
 .v3-phong,.v3-ten,.v3-noi{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-family:var(--font-body)}
 .v3-phong{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:clamp(9.5px,1.02cqw,13px);line-height:1;color:#1b2147;background:rgba(255,255,255,.93);padding:.5em .85em .5em .7em;border-radius:999px;box-shadow:0 6px 16px -8px rgba(10,20,50,.65)}
 .v3-phong i{flex:none;width:.72em;height:.72em;border-radius:50%;background:var(--rc)}.v3-phong b{font-weight:700}.v3-phong em{font-style:normal;font-weight:600;color:#66708f}
@@ -3802,7 +3805,7 @@ button.kh-med{cursor:zoom-in}
     return {open:open,close:close,isOpen:function(){return !wrap.hidden;}};
   })();
   /* Hình robot của từng nhân sự; chưa chụp xong thì dùng biểu tượng cũ. */
-  var HINH_NV={},VP_BAN='3112i';
+  var HINH_NV={},VP_BAN='0101b';
   function hinhNV(id){return HINH_NV[id]?'<img class="cd" src="'+HINH_NV[id]+'" alt="" draggable="false">':(ICON[id]||ICON.crown);}
   window.__hinhNV=hinhNV;
   function dHead(id,title,sub,extra){
@@ -6850,14 +6853,17 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
     /* ---- Văn phòng 3D: chỉ tải khi mở tab ---- */
     var LIBS=window.__THREE_LIBS||[],loading=null;
     function loadScript(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error(u));};document.head.appendChild(s);});}
-    function weak(){var c=navigator.hardwareConcurrency||4,m=navigator.deviceMemory||4;return c<=2||m<=2;}
+    function weak(){var c=navigator.hardwareConcurrency||4,m=navigator.deviceMemory||4;return c<=4||(navigator.deviceMemory&&m<=4);}
     /* 31/12/2026: cảnh 3D mới (public/vp3d.js, mã nguồn vp3d-src). Máy không chạy được cảnh mới, hoặc người dùng chọn "Cảnh 3D cũ", thì dựng cảnh cũ như trước. */
     var VP3D='/vp3d.js?v='+VP_BAN,napMoi=null;
     function canhCu(){try{return localStorage.getItem('vp-3d-cu')==='1';}catch(e){return false;}}
     function nap3DMoi(){if(!napMoi)napMoi=window.TISA_VP3D?Promise.resolve():loadScript((window.__DQ_BASE||'')+VP3D);return napMoi.then(function(){if(!window.TISA_VP3D)throw new Error('vp3d');return window.TISA_VP3D;});}
     function dungMoi(){return nap3DMoi().then(function(V){var st=$('#stage'),lb=$('#labels');
       try{var real=V.build({stage:st,labels:lb,AGENTS:AGENTS,ROOMS:ROOMS,OWNER:OWNER,STORIES:VP_CHUYEN,it:reduceMotion,tenCeo:OWNER.short,tenDoi:BIZ.team,nu:OWNER.gender==='f'||OWNER_CALL==='chị',ten:function(a){return shortName(a.id);},
-          dangXem:function(){return S.view==='van-phong'&&(S.officeMode||'3d')==='3d';},chon:function(id){if(!window.__DQ_BASE)return openAgent(id);phongHop().then(function(H){if(!H.rieng(id))openAgent(id);}).catch(function(){openAgent(id);});},chonHop:function(id){if(window.TISAHop)window.TISAHop.chon(id);}});
+          dangXem:function(){return S.view==='van-phong'&&(S.officeMode||'3d')==='3d';},chon:function(id){if(!window.__DQ_BASE)return openAgent(id);phongHop().then(function(H){if(!H.rieng(id))openAgent(id);}).catch(function(){openAgent(id);});},chonHop:function(id){if(window.TISAHop)window.TISAHop.chon(id);},
+          /* máy mất card đồ hoạ giữa chừng: báo nhẹ, dựng lại; không dựng lại được thì về sơ đồ 2D, lần sau mở 3D ở mức nhẹ hơn */
+          bao:function(chu){var m=$('#stage-msg');if(m){m.hidden=!chu;if(chu)m.textContent=chu;}},
+          hong:function(ly){Office.ready=false;loading=null;var m=$('#stage-msg');if(m)m.hidden=true;if(ly==='cham')try{localStorage.setItem('vp-office-pref','2d');}catch(e){}if(window.__setOfficeMode){window.__setOfficeMode('2d');rerender();}toast(ly==='cham'?'Máy này vẽ 3D chậm nên em chuyển sang sơ đồ 2D cho mượt. Muốn xem 3D tiếp thì bấm 3D lần nữa.':'Máy đang thiếu bộ nhớ hình nên em chuyển sang sơ đồ 2D. Bấm 3D để mở lại bản nhẹ hơn.');}});
         if(!real||!real.ready)throw new Error('chưa dựng được');real.moi=true;return real;}
       catch(e){Array.prototype.forEach.call(st.querySelectorAll('canvas,.stage-time'),function(x){x.remove();});lb.innerHTML='';lb.className='labels';throw e;}});}
     function dungCu(){return LIBS.reduce(function(p,u){return p.then(function(){return loadScript(u);});},Promise.resolve()).then(function(){return __buildOffice();});}
@@ -6886,7 +6892,13 @@ function tisaGoi(tu,den,mau){if(window.__plan2dTia)window.__plan2dTia(tu,den);re
       phongHop().then(function(H){if(Drawer&&Drawer.close)Drawer.close();if(S.view!=='van-phong'){location.hash='van-phong';}
         setTimeout(function(){if(b.hasAttribute('data-hop-doi'))H.mo(['tam'],{moi:true});else if(b.hasAttribute('data-hop-phong'))H.hop(b.getAttribute('data-hop-phong'));else H.mo([b.getAttribute('data-hop')]);},S.view==='van-phong'?0:350);
       }).catch(function(){toast('Chưa mở được phòng họp, anh thử lại giúp em.');});});
-    var chup=null;function chanDung(){if(chup)return chup;chup=nap3DMoi().then(function(V){return V.chanDung({AGENTS:AGENTS,mauPhong:function(r){return (ROOM_BY[r]||{}).color||'#7D8A99';},nu:OWNER.gender==='f'||OWNER_CALL==='chị',chu:true});}).then(function(o){Object.keys(o).forEach(function(k){HINH_NV[k]=o[k];});remoteSig='';rerender();if(window.TISAHop&&window.TISAHop.ve)window.TISAHop.ve();return o;}).catch(function(){return {};});return chup;}
+    /* Chụp một lần rồi cất trong trình duyệt: lần sau mở trang lấy ra dùng ngay, khỏi dựng lại cả đội (máy yếu mất vài giây giật). Đổi người, đổi phòng, đổi bản thì tự chụp lại. */
+    function khoHinh(khoa,du){return Promise.race([new Promise(function(ok){setTimeout(function(){ok(null);},1500);}),new Promise(function(ok){try{var q=indexedDB.open('tisa-van-phong',1);q.onupgradeneeded=function(){q.result.createObjectStore('hinh');};q.onerror=q.onblocked=function(){ok(null);};
+      q.onsuccess=function(){var d=q.result;try{var t=d.transaction('hinh',du?'readwrite':'readonly'),s=t.objectStore('hinh');if(du){s.clear();s.put(du,khoa);t.oncomplete=t.onerror=t.onabort=function(){d.close();ok(1);};}else{var g=s.get(khoa);g.onsuccess=function(){d.close();ok(g.result||null);};g.onerror=function(){d.close();ok(null);};}}catch(e){d.close();ok(null);}};}catch(e){ok(null);}})]);}
+    function chupMoi(khoa){return nap3DMoi().then(function(V){return V.chanDung({AGENTS:AGENTS,mauPhong:function(r){return (ROOM_BY[r]||{}).color||'#7D8A99';},nu:OWNER.gender==='f'||OWNER_CALL==='chị',chu:true});}).then(function(o){var ds=Object.keys(o);
+      if(ds.length>=AGENTS.length)Promise.all(ds.map(function(k){return fetch(o[k]).then(function(r){return r.blob();});})).then(function(b){var x={};ds.forEach(function(k,i){x[k]=b[i];});return khoHinh(khoa,x);}).catch(function(){});return o;});}
+    var chup=null;function chanDung(){if(chup)return chup;var khoa=VP_BAN+'|'+OWNER.gender+OWNER_CALL+'|'+AGENTS.map(function(a){return [a.id,a.name,a.title,a.room,(ROOM_BY[a.room]||{}).color].join('~');}).join('|');
+      chup=khoHinh(khoa).then(function(x){if(!x)return chupMoi(khoa);var o={};Object.keys(x).forEach(function(k){o[k]=URL.createObjectURL(x[k]);});return o;}).then(function(o){Object.keys(o).forEach(function(k){HINH_NV[k]=o[k];});remoteSig='';rerender();if(window.TISAHop&&window.TISAHop.ve)window.TISAHop.ve();return o;}).catch(function(){return {};});return chup;}
     /* Không tự đổi sang 3D (khỏi giật từ 2D sang 3D): chỉ nạp sẵn thư viện ngầm để lúc anh bấm 3D là vào ngay. */
     viewHooks.office3d=function(v){if(v!=='van-phong')return;nutCanh();
       if(Office.ready){if(S.officeMode==='3d')Office.resume();return;}

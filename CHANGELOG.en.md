@@ -8,6 +8,14 @@ English entries start at 0.66.0. Every earlier release is described in the Vietn
 
 Format: each release is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [0.900.33] - 2027-01-01
+### Improved
+- **TISA V6.33: the 3D office is much lighter and stays usable on weaker computers.** The scene draws 2 to 3 times faster at the same sharpness, with the island, sea, robots and night lights kept. Robots get sharper as you move closer.
+- On a weak computer the scene lowers its sharpness or frame rate just enough to avoid stutter, and remembers that for next time. If the lightest setting is still too slow it switches to the 2D map with a notice, and pressing 3D again keeps you in 3D.
+### Fixed
+- Zooming the 3D scene while the computer ran out of graphics memory left a black box. The scene now rebuilds itself in a lighter form, or switches to 2D with a notice if it cannot.
+- Scrolling with the pointer over a name tag or a button in the 3D scene moved the whole page. It now zooms the scene as expected.
+
 ## [0.900.32] - 2026-12-31
 ### Fixed
 - **TISA V6.32: a finished download no longer removes the page's question in the browser panel.** Before, if a file finished downloading while the page was asking something or waiting for you to pick a file, the "Downloaded" notice wiped that box along with what you had typed, and the page kept waiting with no way to answer. The notice now sits on its own line above, and the question stays.
